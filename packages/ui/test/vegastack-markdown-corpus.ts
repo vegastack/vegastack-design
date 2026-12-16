@@ -22,7 +22,7 @@ import {
 import { textEditSchema } from "../registry/lib/text-edit-schema";
 
 // Every fixture as its raw text. (The suite's `ImportMeta.glob` typing — declared in
-// `animated-icons.test.tsx` — knows only `eager`; Vite reads `query` and `import` too.)
+// `test/import-meta-glob.d.ts` — knows only `eager`; Vite reads `query` and `import` too.)
 const files = import.meta.glob<string>(
   "./fixtures/vegastack-markdown/**/*.{md,json,loss}",
   { query: "?raw", import: "default", eager: true } as { eager: true },

@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-+YFPR8FgcR+ISXz6Szg4y+HynOYiA+gStqS29U6tcF8=
+// @vegastack agent-face@0.166.1 sha256-xpuH7Ro2xgZjj7zZjrlCVKNRWH/MgYJeT4Vaa/6Lfco=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -124,7 +124,8 @@ const CUE_ORIGIN = {
  * as a person's circle does at the same size step (no container: the face is the avatar). The
  * floating shadow, a ring's ends and a cue may reach past it (`overflow-visible`).
  */
-const PEBBLE_BOX = "10 9 80 80";
+const PEBBLE_FRAME = [10, 9, 80] as const;
+const PEBBLE_BOX = PEBBLE_FRAME.join(" ") + " 80";
 const PEBBLE_ZOOM = 100 / 80;
 const BODY_ORIGIN = { transformOrigin: `${CX}px ${CY + R}px` } as const;
 /** The small form's body moves pivot on the bottom of its box. */
@@ -764,12 +765,12 @@ function Shade({
           <radialGradient id={`${id}-w`}>
             <stop
               offset="0"
-              stopColor="color-mix(in oklab, var(--warning), var(--face-highlight) 45%)"
+              stopColor="var(--face-highlight)"
               stopOpacity={dark ? 0.24 : 0.45}
             />
             <stop
               offset="1"
-              stopColor="color-mix(in oklab, var(--warning), var(--face-highlight) 45%)"
+              stopColor="var(--face-highlight)"
               stopOpacity="0"
             />
           </radialGradient>
@@ -873,6 +874,18 @@ function Shade({
         }
         strokeOpacity={n2((glass ? 0.6 : dark ? 0.32 : 0.26) * rim)}
       />
+      {neutral ? (
+        // A near-white body (Mist, Glass) takes a hairline edge, the input ink a step toward the
+        // text ink, so it holds its silhouette on a light page and stays a faint line on a dark one.
+        <path
+          data-slot="agent-face-edge"
+          d={d}
+          fill="none"
+          stroke="color-mix(in oklab, var(--input), var(--foreground) 18%)"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+        />
+      ) : null}
     </g>
   );
 }
@@ -1241,7 +1254,7 @@ function Cue({
           strokeLinecap="round"
         >
           <path d={d} stroke={ring} strokeWidth={n2(R * 0.085 + hw * 1.2)} />
-          <path d={d} stroke="var(--warning)" strokeWidth={n2(R * 0.085)} />
+          <path d={d} stroke="var(--foreground)" strokeWidth={n2(R * 0.085)} />
         </g>
       );
     }
@@ -1361,48 +1374,35 @@ function Bang({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-// ---------- the badge (the Mini: needs-you, replied, failed) ----------
+// ---------- the presence dot (every form: working and thinking only) ----------
+// R14/R15: only a working or thinking agent carries a mark at its face's bottom-end corner — one
+// 6px presence dot with a surface-coloured gap, the Mini and the Pebble alike (D3: "one periwinkle
+// corner dot"). Idle, needs you, done and failed carry none: needs you is the still Hand and its
+// words in the row, done settles still. `box` is the form's viewBox: its origin and its side.
 function Badge({
   state,
   size,
   ring,
-  motion,
+  box = [0, 0, 100],
 }: {
   state: FaceState;
   size: number;
   ring: string;
-  motion: boolean;
+  box?: readonly [number, number, number];
 }) {
-  if (state !== "needs-you" && state !== "replied" && state !== "failed")
-    return null;
-  const k = 100 / size;
-  const rpx = Math.max(2.6, Math.min(size * 0.12, 9));
+  if (state !== "working" && state !== "thinking") return null;
+  const [x0, y0, side] = box;
+  const k = side / size;
+  const rpx = Math.min(3, size * 0.12);
   const r = rpx * k;
   const gap = Math.max(1.5, size * 0.03) * k;
-  const x = 100 - r - 3;
-  const y = 100 - r - 3;
-  const fill =
-    state === "needs-you"
-      ? "var(--warning)"
-      : state === "replied"
-        ? "var(--unread)"
-        : "var(--destructive)";
+  const inset = (3 * side) / 100;
+  const x = x0 + side - r - inset;
+  const y = y0 + side - r - inset;
   return (
     <g data-slot="agent-face-badge" data-badge={state}>
-      {state === "needs-you" && motion ? (
-        <circle
-          cx={n2(x)}
-          cy={n2(y)}
-          r={n2(r)}
-          fill="var(--warning)"
-          opacity={0}
-          className="motion-face-ping"
-          style={{ transformOrigin: `${n2(x)}px ${n2(y)}px` }}
-        />
-      ) : null}
       <circle cx={n2(x)} cy={n2(y)} r={n2(r + gap)} fill={ring} />
-      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill={fill} />
-      {state === "failed" && rpx >= 5 ? <Bang x={x} y={y} r={r} /> : null}
+      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill="var(--presence)" />
     </g>
   );
 }
@@ -1765,7 +1765,7 @@ function Mini({
           </g>
         </g>
       </g>
-      <Badge state={state} size={size} ring={ring} motion={motion} />
+      <Badge state={state} size={size} ring={ring} />
     </>
   );
 }
@@ -1776,7 +1776,7 @@ function Mini({
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
  * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder,
  * and a badge for the states that need a person. The face shows nine states (`FaceState`): motion means busy, the cue's
- * colour says who acts next (the agent's colour: it's busy; amber: you; blue: something new;
+ * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *
  * Server-safe and CSS only: every animation is a `motion-face-*` utility that starts and ends on
@@ -1853,15 +1853,18 @@ function AgentFace({
           uid={uid}
         />
       ) : (
-        <Pebble
-          def={def}
-          pal={pal}
-          state={state}
-          size={size}
-          motion={motion}
-          ring={ring}
-          uid={uid}
-        />
+        <>
+          <Pebble
+            def={def}
+            pal={pal}
+            state={state}
+            size={size}
+            motion={motion}
+            ring={ring}
+            uid={uid}
+          />
+          <Badge state={state} size={size} ring={ring} box={PEBBLE_FRAME} />
+        </>
       )}
     </svg>
   );

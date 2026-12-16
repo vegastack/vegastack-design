@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🔧 **Polish A design fixes** (L4, L12, L14, L15, ICO-8, COL-31, COL-32). `ChatComposer` rests by default in the `chat` and `comment` variants: one 48px line (placeholder · Send, or Stop) while empty and unfocused; focus or anything to send reveals + · agent · model, its height easing on `duration-layout ease-enter` through CSS `interpolate-size` (no measured height). A draft keeps the card open, and the agent no longer stays on the resting line. `hero` never rests. ⚠ `rest` now defaults to `true` (was `false` for `chat`); a resting draft's first-line preview is gone. `LiveLine`'s bolt hangs in the 16px gutter column with the work log's step glyphs; a running step shows the still bolt instead of ◐. `MiniCalendar`'s now line never crosses an event's words. `MiniFaces` is an ordered cluster: agents at 40px, then a 32px stack of people, then "+n". ⚠ `PreviewCard` drops `eyebrow` and `accent="pixel"`; `live` puts a presence dot beside the title. ⚠ `CreateSheetKind.icon` is required, the dialog form shows each kind's icon, and shortcuts show only when every kind has one. `EmptyHero` draws its grain stronger so it shows on the canvas.

@@ -61,11 +61,19 @@ const GROUPS: StatusGroup[] = [
   "active",
   "inactive",
 ];
-const KEYS: { group: StatusGroup; semanticKey: StatusSemanticKey }[] = [
-  { group: "started", semanticKey: "in_review" },
-  { group: "canceled", semanticKey: "duplicate" },
-  { group: "planned", semanticKey: "paused" },
+const KEYS: {
+  group: StatusGroup;
+  semanticKey: StatusSemanticKey;
+  label: string;
+}[] = [
+  { group: "started", semanticKey: "in_review", label: "In review" },
+  { group: "canceled", semanticKey: "duplicate", label: "Duplicate" },
+  { group: "planned", semanticKey: "paused", label: "Paused" },
 ];
+
+/** A group's name as people read it ("triage" → "Triage"); every group is one word. */
+const groupName = (group: StatusGroup) =>
+  group.charAt(0).toUpperCase() + group.slice(1);
 
 export function statusIconStates(): ReactNode {
   return (
@@ -74,15 +82,15 @@ export function statusIconStates(): ReactNode {
         {GROUPS.map((group) => (
           <span key={group} className="flex items-center gap-2 text-sm">
             <StatusIcon group={group} size="sm" label="" />
-            {group}
+            {groupName(group)}
           </span>
         ))}
       </div>
       <div className="flex flex-wrap gap-3">
-        {KEYS.map((k) => (
+        {KEYS.map(({ label, ...k }) => (
           <span key={k.semanticKey} className="flex items-center gap-2 text-sm">
             <StatusIcon {...k} size="sm" label="" />
-            {k.semanticKey}
+            {label}
           </span>
         ))}
       </div>
@@ -163,7 +171,7 @@ export function statusIconStatusSizeMatrix(): ReactNode {
   const sizes = ["xs", "sm", "md", "lg"] as const;
   return (
     <Wrapper>
-      <div className="grid grid-cols-4 gap-6">
+      <div className="grid grid-cols-4 place-items-center gap-6">
         {STATUSES.map((s) =>
           sizes.map((size) => (
             <StatusIcon key={`${s.value}-${size}`} {...s.icon} size={size} />
@@ -281,7 +289,18 @@ export function statusIconSelect(): ReactNode {
     <Wrapper>
       <Select items={STATUSES} defaultValue="progress">
         <SelectTrigger className="w-44" aria-label="Status">
-          <SelectValue />
+          {/* The chosen value carries its icon, as every option does. */}
+          <SelectValue className="items-center gap-2">
+            {(value: Status) => {
+              const s = STATUSES.find((x) => x.value === value);
+              return s ? (
+                <>
+                  <StatusIcon {...s.icon} size="sm" label="" />
+                  {s.label}
+                </>
+              ) : null;
+            }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {STATUSES.map((s) => (
@@ -319,6 +338,34 @@ export function statusIconCombobox(): ReactNode {
           </ComboboxContent>
         </Combobox>
       </div>
+    </Wrapper>
+  );
+}
+
+/** A Started group of three statuses, then the same group with a fourth: each fills by its place. */
+export function statusIconOrder(): ReactNode {
+  const three = ["Scoping", "In progress", "In review"];
+  const four = ["Scoping", "In progress", "Testing", "In review"];
+  const row = (names: string[]) => (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {names.map((name, index) => (
+        <span key={name} className="inline-flex items-center gap-1.5 text-sm">
+          <StatusIcon
+            group="started"
+            index={index}
+            count={names.length}
+            size="sm"
+            label=""
+          />
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      {row(three)}
+      {row(four)}
     </Wrapper>
   );
 }

@@ -73,7 +73,8 @@ everywhere … use primary checkmarks only"). [`StatusGlyph`](/docs/components/s
 | not started                                             | ◌ `CircleDashed`         | `text-muted-foreground`                                |
 | skipped                                                 | ⊘ `CircleSlash`          | `text-muted-foreground`                                |
 | failed — always with words                              | ✗ `X`                    | `text-muted-foreground`                                |
-| needs you, partial, a cost warning                      | ⚠ `TriangleAlert`        | `text-warning-text`, the glyph only                    |
+| needs you — the person's turn, always with its words    | ✋ `Hand`                | `text-foreground`, the words in weight, never amber    |
+| partial, a cost warning                                 | ⚠ `TriangleAlert`        | `text-warning-text`, the glyph only                    |
 
 `success`, `warning` and `destructive` are never a fill in agent UI and never the ink of a check;
 red text stays for destructive buttons and form errors. `design-lint` enforces it in the registry
@@ -105,18 +106,6 @@ operator, 2026-11-18).
 The shell re-points `--background` to the card inside it and `--sidebar` to the column, so cards and
 menus (`card`, `popover`, `oklch(0.205 0 0)` in dark) sit lifted on the near-black page. Only
 `Shell` and the global bar paint them; components keep reading `background` and `sidebar`.
-
-### Check-in
-
-`bg-check-in` is a soft violet gradient at 135° (`--check-in-from`, `--check-in-via` at 58%,
-`--check-in-to`), with `text-check-in-foreground`, `text-check-in-muted-foreground` and
-`border-check-in-border` on it, in light and dark. Both inks hold AA on every stop (COL-28). Only the
-Check-in card on Home uses it.
-
-<div className="not-prose max-w-sm rounded-card border border-check-in-border bg-check-in p-4">
-  <p className="text-sm font-medium text-check-in-foreground">Check-in</p>
-  <p className="text-sm text-check-in-muted-foreground">How did today go?</p>
-</div>
 
 ### Desktop glass
 
@@ -175,13 +164,13 @@ is no per-token foreground; use surface tokens for text and axes and never rely 
 | Token | Light | Dark |
 |---|---|---|
 | `--chart-1` | `oklch(0.546 0.245 262.88)` | `oklch(0.623 0.214 259.81)` |
-| `--chart-2` | `oklch(0.581 0.118 184.7)` | `oklch(0.696 0.17 162.48)` |
-| `--chart-3` | `oklch(0.398 0.07 227.39)` | `oklch(0.769 0.188 70.08)` |
+| `--chart-2` | `oklch(0.581 0.118 184.7)` | `oklch(0.74 0.13 185)` |
+| `--chart-3` | `oklch(0.62 0.13 235)` | `oklch(0.82 0.12 220)` |
 | `--chart-4` | `oklch(0.623 0.222 41.12)` | `oklch(0.75 0.183 55.93)` |
 | `--chart-5` | `oklch(0.632 0.246 16.44)` | `oklch(0.645 0.246 16.44)` |
-| `--chart-6` | `oklch(0.505 0.213 27.52)` | `oklch(0.69 0.21 25)` |
-| `--chart-7` | `oklch(0.598 0.127 104.2)` | `oklch(0.72 0.15 103.9)` |
-| `--chart-8` | `oklch(0.531 0.182 256)` | `oklch(0.72 0.13 256)` |
+| `--chart-6` | `oklch(0.505 0.213 27.52)` | `oklch(0.58 0.19 27)` |
+| `--chart-7` | `oklch(0.56 0.2 315)` | `oklch(0.72 0.17 315)` |
+| `--chart-8` | `oklch(0.5 0.19 350)` | `oklch(0.66 0.2 350)` |
 {/* DESIGN-TOKENS:charts:END */}
 
 <Callout type="info">
@@ -283,5 +272,11 @@ Brand and `success` share the green region deliberately (the brand IS a green); 
 distinguished by hue alone — an AI-live marker always pairs shape/motion/label with the color
 (pulse dot + "LIVE"/"REASONING" mono label), and success states always carry an icon. Under
 deuteranopia/protanopia simulation the pair keeps a luminance separation (ΔL ≈ 0.10 light /
-0.28 dark) on top of those structural cues, and `chart-7` was reassigned from green to olive
-(hue 104) so data series never collide with the marker.
+0.28 dark) on top of those structural cues, and `chart-7` was reassigned from green
+so data series never collide with the marker: first to olive (hue 104), then (15-12-2026) to a
+clean violet (hue 315), because the olive read muddy beside the other hues. The same day the set
+was retuned so every pair reads apart in both themes (OKLab ΔE ≥ 0.08, and the calm six 1, 2, 7,
+3, 8, 4 still apart under deuteranopia and protanopia simulation): `chart-3` is a sky blue in both
+themes (it was a dark slate in light and an amber in dark), `chart-8` moved off blue to a rose
+(hue 350), and the dark `chart-6` is a deeper red so the two failure reds part. The dark `chart-2` then moved from an emerald to the teal it is in light (hue 185), so a
+KPI tile's metric hue never reads as the success green beside a red change.

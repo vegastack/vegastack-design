@@ -1,4 +1,4 @@
-// @vegastack command-search@0.166.1 sha256-uy/Bonqw0MD9LLbNSa7ztnuBTV63kA2DD5wwyEUCLU0=
+// @vegastack command-search@0.166.1 sha256-8rVzwLFTVtWpcw09WeX4rO2bmPnqnVlNxFHTU2N4Px4=
 
 "use client";
 
@@ -425,7 +425,8 @@ const CHIP_CLASS = toggleVariants({ variant: "outline", size: "sm" });
 /**
  * `CommandSearchScopes` — one row of scope chips that never wraps: the chips that fit (or
  * `maxVisible`) and a `More ▾` menu with the rest and, when offered, "Include archived". A scope
- * picked from More names the trigger and presses it. Re-measures as the palette resizes.
+ * picked from More names the trigger and presses it, closes the menu and returns the caret to the
+ * search field. Re-measures as the palette resizes.
  *
  * @example
  * <CommandSearchScopes
@@ -452,6 +453,8 @@ export function CommandSearchScopes({
   const [fit, setFit] = React.useState(cap);
   const row = React.useRef<HTMLDivElement>(null);
   const measure = React.useRef<HTMLDivElement>(null);
+  // Whether More last closed on a picked scope; read once by its final focus.
+  const picked = React.useRef(false);
   const archivable = onIncludeArchivedChange !== undefined;
   const key = scopes.map((s) => `${s.value}:${s.label}`).join("|");
 
@@ -565,7 +568,12 @@ export function CommandSearchScopes({
         </ToggleGroup>
       ) : null}
       {showMore ? (
-        <DropdownMenu>
+        <DropdownMenu
+          onOpenChange={(open, details) => {
+            // Only a scope closes the menu by press (Include archived keeps it open).
+            picked.current = !open && details.reason === "item-press";
+          }}
+        >
           <DropdownMenuTrigger
             data-slot="command-search-more"
             data-state={moreActive ? "on" : undefined}
@@ -584,6 +592,19 @@ export function CommandSearchScopes({
             align="start"
             data-slot="command-search-more-content"
             onKeyDown={(event) => event.stopPropagation()}
+            // A picked scope hands the keyboard back to the search field, caret at the end, so the
+            // next key types; Escape or an outside press leaves it on the trigger as usual.
+            finalFocus={() => {
+              if (!picked.current) return true;
+              picked.current = false;
+              const input = row.current
+                ?.closest("[cmdk-root]")
+                ?.querySelector<HTMLInputElement>("[cmdk-input]");
+              if (!input) return true;
+              input.focus();
+              input.setSelectionRange(input.value.length, input.value.length);
+              return false;
+            }}
           >
             {overflow.length > 0 ? (
               <DropdownMenuGroup>
@@ -592,7 +613,11 @@ export function CommandSearchScopes({
                   onValueChange={(next) => onValueChange(String(next))}
                 >
                   {overflow.map((s) => (
-                    <DropdownMenuRadioItem key={s.value} value={s.value}>
+                    <DropdownMenuRadioItem
+                      key={s.value}
+                      value={s.value}
+                      closeOnClick
+                    >
                       {s.label}
                     </DropdownMenuRadioItem>
                   ))}
@@ -647,7 +672,7 @@ export function CommandSearchResults({
         data-stale={pending ? "" : undefined}
         aria-busy={pending ? true : undefined}
         className={cn(
-          "max-h-[min(60dvh,32.5rem)] min-w-0 flex-1 transition-opacity duration-150 data-stale:opacity-60 data-[size=lg]:max-h-[min(60dvh,32.5rem)] data-[size=xl]:max-h-[min(60dvh,32.5rem)]",
+          "max-h-[min(60dvh,32.5rem)] min-w-0 flex-1 transition-opacity duration-quick ease-standard data-stale:opacity-60 data-[size=lg]:max-h-[min(60dvh,32.5rem)] data-[size=xl]:max-h-[min(60dvh,32.5rem)]",
           className,
         )}
         {...props}

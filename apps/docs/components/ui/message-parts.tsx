@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.166.1 sha256-L2uxwEaGZPG2TQFkdp1xp4cxEh+3G3kMEz5WU89b/wQ=
+// @vegastack message-parts@0.166.1 sha256-RL2kOAA5hzLigTQaZxDLfx8WNlqys7FTtnudvmi8c10=
 
 "use client";
 
@@ -41,8 +41,11 @@ import { ToolCallChip } from "@/components/ui/tool-call-chip";
  * `MessageContent`.
  *
  * These live in their own item, not in `message.tsx`: that file is upstream's, and a new export
- * there would be a hunk no decision row covers. A person's message needs nothing here: it is
- * `Bubble` with `align="end"`.
+ * there would be a hunk no decision row covers.
+ *
+ * Who is speaking reads at a glance (API-52): the person's own message is a filled bubble
+ * (`MessageBubble`), the agent's reply is plain text with no bubble, and a note from the system is
+ * one small muted line centred on the column (`MessageSystemNote`).
  *
  * None of these parts is a live region by default. A conversation is `role="log"`, so a part that
  * were also `role="status"` would be read twice, and a past failure would interrupt whenever the
@@ -660,12 +663,16 @@ export function MessageVersionSwitch({
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `MessageBubble`. */
-export type MessageBubbleProps = React.ComponentProps<typeof Bubble>;
+export type MessageBubbleProps = Omit<
+  React.ComponentProps<typeof Bubble>,
+  "variant"
+>;
 
 /**
- * `MessageBubble` — a person's message in a conversation: `Bubble` on the muted surface with
- * foreground text, the line breaks they typed kept, at the same reading size and leading as the
- * answer beside it (`proseReading.root`, the reading scale's body). End-aligned by default.
+ * `MessageBubble` — a person's own message in a conversation, the one filled shape in it (API-52):
+ * `Bubble` on the muted surface with foreground text, the line breaks they typed kept, at the same
+ * reading size and leading as the answer beside it (`proseReading.root`, the reading scale's body).
+ * The agent's reply beside it is plain text. End-aligned by default.
  *
  * @example
  * <Message align="end">
@@ -675,19 +682,48 @@ export type MessageBubbleProps = React.ComponentProps<typeof Bubble>;
  * </Message>
  */
 export function MessageBubble({
-  variant = "muted",
   align = "end",
   children,
   ...props
 }: MessageBubbleProps) {
   return (
-    <Bubble data-message-bubble="" variant={variant} align={align} {...props}>
+    <Bubble data-message-bubble="" variant="muted" align={align} {...props}>
       <BubbleContent
         className={cn("whitespace-pre-wrap text-foreground", proseReading.root)}
       >
         {children}
       </BubbleContent>
     </Bubble>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * MessageSystemNote
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `MessageSystemNote`. */
+export type MessageSystemNoteProps = React.ComponentProps<"p">;
+
+/**
+ * `MessageSystemNote` — something that happened in the conversation rather than something someone
+ * said: one small muted line centred on the column, with no bubble and no avatar (API-52).
+ *
+ * @example
+ * <MessageSystemNote>Asha added Ravi to this chat</MessageSystemNote>
+ */
+export function MessageSystemNote({
+  className,
+  ...props
+}: MessageSystemNoteProps) {
+  return (
+    <p
+      data-slot="message-system-note"
+      className={cn(
+        "w-full min-w-0 text-center text-xs text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 

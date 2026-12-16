@@ -1,4 +1,4 @@
-// @vegastack chart-scene@0.166.1 sha256-mGwF8RqQUmaz9ayiD0L4+w8efB8hMux2PB/7SqoRows=
+// @vegastack chart-scene@0.166.1 sha256-2BCFz6JpYIK/0vIoNvPngs9sJJ7KtqbHv2McafMRsYQ=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
@@ -20,6 +20,7 @@ import {
   COMPARE_COLOR,
   SEQUENTIAL_COLORS,
   sequentialStep,
+  metricSeriesColors,
   specSeriesColors,
 } from "@/lib/chart-tones";
 import {
@@ -512,7 +513,8 @@ function measuresOf(ctx: Ctx): Measure[] {
       : "y" in spec && spec.y
         ? [{ field: spec.y }]
         : [];
-  const colors = specSeriesColors(list);
+  // R8: each measure is drawn in its metric's identity hue (stable across the app).
+  const colors = metricSeriesColors(list);
   return list.map((s, i) => ({
     key: s.field,
     label: ("label" in s && s.label) || labelOf(ctx, s.field),

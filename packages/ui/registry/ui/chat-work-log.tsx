@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-1q2nSeT5JVQwap2us2Zka0WFnhVua5E5cjylvXsxFjU=
+// @vegastack chat-work-log@0.166.1 sha256-bRiFJ6/VIOYaRQvomNfZS9IdSNmZPRAZNg3QZGP//6w=
 
 "use client";
 
@@ -9,17 +9,23 @@ import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatRow } from "@/components/ui/thread-block-rows";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { StatusGlyph } from "@/components/ui/status-glyph";
+import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";
 
 /* ------------------------------------------------------------------------------------------------
  * The work of one agent turn, read as sentences (Claude Code's two weights).
  *
- * While the turn runs, ONE line moves: `LiveLine`, the bolt spinner, the current step's words and
- * a timer. When the answer starts it crossfades into `WorkSummary`, a muted line of the same 28px
- * height, so nothing below it moves. Both open `WorkLog`: a fold of rows that read as a muted verb,
- * the subject in the body ink and muted meta, with the agent's thinking as muted notes. No row has
- * an icon or a spinner of its own; "Running" is a word.
+ * While the turn runs, ONE line moves: `LiveLine`, the bolt spinner and the current step's words in
+ * Geist Pixel (the machine's voice, TYP-22) and a timer. When the answer starts it crossfades into
+ * `WorkSummary`, a muted line of the same 28px height, so nothing below it moves. Both open
+ * `WorkLog`: a fold of rows that read as a muted verb, the subject in the body ink and muted meta,
+ * with the agent's thinking as muted notes.
+ *
+ * Unindented (polish L4, API-50): rows start on the message's own text column — no rail, no inset.
+ * A step's 16px glyph (its connected app's logo, or its state) hangs in the 24px gutter before the
+ * column, so the host keeps that gutter free. Each step can carry a `result` under its row (media,
+ * a record card), on the same column. A turn whose only work was one quick step shows that step's
+ * row instead of a "Worked for 2s · 1 step" summary (`WorkSummary` with `parts`).
  *
  * The parts are the AI SDK's `UIMessage` part shapes, typed structurally here so the registry needs
  * no `ai` dependency: an app's `UIMessage` parts are assignable to `ChatPart`. Every sentence comes
@@ -282,21 +288,28 @@ export interface LiveLineProps {
 const LINE =
   "-mx-2 flex h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground";
 
-function Chevron({ open }: { open?: boolean }) {
+// The summary wraps rather than cut its counts at a phone's width (C16): the line grows, and its
+// chevron stays on the first line.
+const WRAP = "h-auto min-h-7 items-start py-1 whitespace-normal text-pretty";
+
+function Chevron({ open, className }: { open?: boolean; className?: string }) {
   return (
     <ChevronRight
       aria-hidden="true"
       strokeWidth={1.5}
       data-open={open ? "" : undefined}
       data-icon-tone="muted"
-      className="size-3.5 shrink-0 transition-transform duration-state ease-enter data-open:rotate-90 rtl:rotate-180 rtl:data-open:rotate-90"
+      className={cn(
+        "size-3.5 shrink-0 transition-transform duration-state ease-enter data-open:rotate-90 rtl:rotate-180 rtl:data-open:rotate-90",
+        className,
+      )}
     />
   );
 }
 
 /**
- * The turn's one moving thing: the bolt spinner, the current step in words and a live timer, in
- * one 28px line. After 45 seconds with no event a second line says what the turn waits on, with Stop
+ * The turn's one moving thing: the bolt spinner (hung in the 24px gutter, on the steps' icon column),
+ * the current step in words and a live timer, in one 28px line. After 45 seconds with no event a second line says what the turn waits on, with Stop
  * and Keep waiting. When the answer starts, swap it for `WorkSummary`: same height, no reflow.
  *
  * @example
@@ -331,8 +344,10 @@ function LiveLine({
     now >= quietUntil;
   const content = (
     <>
-      <TextSpinner variant={waiting ? "waiting" : "working"} label="" />
-      <span data-slot="live-line-words" className="min-w-0 truncate">
+      <span
+        data-slot="live-line-words"
+        className="min-w-0 truncate font-pixel text-muted-foreground"
+      >
         {words}
       </span>
       {startedAt || (workedMs != null && countedAt) ? (
@@ -354,8 +369,22 @@ function LiveLine({
     <div
       data-slot="live-line"
       data-stuck={isStuck ? "" : undefined}
-      className={cn("flex min-w-0 flex-col", className)}
+      className={cn("relative flex min-w-0 flex-col", className)}
     >
+      {/* Agent presence (COL-32): the bolt is the turn's one presence mark; the words stay muted
+          ink (R14: agent text is never presence-coloured). The bolt hangs in the 16px icon column of the gutter, the same column as the steps' glyphs below
+          (polish L4), so the words start on the text column. */}
+      <span
+        aria-hidden="true"
+        data-slot="live-line-gutter"
+        className="absolute -start-6 top-1.5 flex size-4 items-center justify-center"
+      >
+        <TextSpinner
+          variant={waiting ? "waiting" : "working"}
+          label=""
+          className="text-presence"
+        />
+      </span>
       {onToggle ? (
         <Button
           variant="ghost"
@@ -381,7 +410,7 @@ function LiveLine({
       {isStuck ? (
         <div
           data-slot="live-line-stuck"
-          className="flex min-h-7 min-w-0 animate-in flex-wrap items-center gap-x-3 gap-y-1 ps-8 pe-2 text-xs text-muted-foreground duration-quick fade-in-0"
+          className="flex min-h-7 min-w-0 animate-in flex-wrap items-center gap-x-3 gap-y-1 pe-2 text-xs text-muted-foreground duration-quick fade-in-0"
         >
           <span className="min-w-0">
             {waitingOn ? `Waiting on ${waitingOn}` : "No news for a while"}
@@ -429,8 +458,40 @@ export interface WorkSummaryProps {
   onToggle?: () => void;
   /** Fade in: only when it replaces a live line, never on a history load. @default false */
   animate?: boolean;
+  /**
+   * The turn's parts. With them, a turn whose only work was one quick step (`isTrivialWork`) shows
+   * that step's own row — and its `renderResult` — instead of the summary line, so "Worked for 2s
+   * · 1 step" never stands over a single search. @default undefined
+   */
+  parts?: readonly ChatPart[];
+  /** The turn's working time, for `isTrivialWork`. @default undefined */
+  workedMs?: number;
+  /** A step's result under its row, for the single-step case (see `WorkLog`). @default undefined */
+  renderResult?: (part: ChatToolPart) => React.ReactNode;
+  /** A step's connected-app logo, for the single-step case (see `WorkLog`). @default undefined */
+  toolIcon?: (part: ChatToolPart) => React.ReactNode;
   /** Extra classes on the line. @default undefined */
   className?: string;
+}
+
+/** A step this quick, alone in its turn, needs no summary line. */
+const TRIVIAL_STEP_MS = 3000;
+
+/**
+ * Whether a turn's work is one quick step and nothing else: exactly one tool call (no thinking
+ * notes), settled without an error or a refusal, in under 3 seconds. Such a turn shows the step's
+ * own row instead of a summary line.
+ *
+ * @example
+ * isTrivialWork(message.parts, turn.workedMs) // one 1.2s search → true
+ */
+function isTrivialWork(parts: readonly ChatPart[], workedMs?: number): boolean {
+  const work = parts.filter(isWorkPart);
+  if (work.length !== 1 || !isToolPart(work[0]!)) return false;
+  const step = work[0] as ChatToolPart;
+  if (step.state !== "output-available" || step.preliminary) return false;
+  const ms = wordsOf(step).durationMs ?? workedMs;
+  return ms != null && ms < TRIVIAL_STEP_MS;
 }
 
 /**
@@ -445,19 +506,45 @@ function WorkSummary({
   open,
   onToggle,
   animate = false,
+  parts,
+  workedMs,
+  renderResult,
+  toolIcon,
   className,
 }: WorkSummaryProps) {
+  if (parts && isTrivialWork(parts, workedMs)) {
+    const step = parts.find(isWorkPart) as ChatToolPart;
+    return (
+      <div
+        data-slot="work-summary"
+        data-single-step=""
+        className={cn(
+          "min-w-0",
+          animate && "animate-in duration-quick fade-in-0",
+          className,
+        )}
+      >
+        <WorkToolRow
+          part={step}
+          showInput={false}
+          icon={toolIcon?.(step)}
+          result={renderResult?.(step)}
+        />
+      </div>
+    );
+  }
   if (!onToggle)
     return (
       <p
         data-slot="work-summary"
         className={cn(
           LINE,
+          WRAP,
           animate && "animate-in duration-quick fade-in-0",
           className,
         )}
       >
-        <span className="min-w-0 truncate">{summary}</span>
+        <span className="min-w-0">{summary}</span>
       </p>
     );
   return (
@@ -469,18 +556,20 @@ function WorkSummary({
       data-disclosure=""
       className={cn(
         LINE,
+        WRAP,
         "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
         animate && "animate-in duration-quick fade-in-0",
         className,
       )}
     >
-      <span className="min-w-0 truncate">{summary}</span>
-      <Chevron open={open} />
+      <span className="min-w-0">{summary}</span>
+      {/* On the first line's centre: 14px on a 20px line. */}
+      <Chevron open={open} className="mt-0.75" />
     </Button>
   );
 }
 
-/** A thought or narration: 13px muted, two lines until opened (when it runs longer than two). */
+/** A thought or narration: 14px muted like every step, two lines until opened (when it runs longer than two). */
 function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
@@ -510,7 +599,7 @@ function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
     return (
       <p
         data-slot="work-note"
-        className="-mx-2 min-w-0 px-2 py-0.5 text-xs whitespace-pre-line text-muted-foreground"
+        className="-mx-2 min-w-0 px-2 py-0.5 text-sm whitespace-pre-line text-muted-foreground"
       >
         {body}
       </p>
@@ -522,7 +611,7 @@ function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
       onClick={() => setOpen((value) => !value)}
       data-slot="work-note"
       data-disclosure=""
-      className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-xs font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
+      className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-sm font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
     >
       {body}
     </Button>
@@ -546,15 +635,73 @@ function inputText(input: unknown): string | null {
   }
 }
 
-/** One tool call as a row: muted verb, the subject, muted meta; states are words, not icons. */
+/** A step's state, as the glyph in its gutter. */
+function stepStatus(part: ChatToolPart): ChatStatus {
+  if (part.state === "output-error") return "failed";
+  if (part.state === "output-denied") return "skipped";
+  if (part.state === "approval-requested") return "needs-you";
+  return isToolRunning(part) ? "running" : "done";
+}
+
+/**
+ * A step's 16px glyph, hung in the 24px gutter before the text column: the connected app's logo
+ * when it has one, else its state (a still bolt while it runs). A step that settles while on screen plays `motion-check` once;
+ * one loaded from history is still.
+ */
+function StepGlyph({
+  part,
+  icon,
+}: {
+  part: ChatToolPart;
+  icon?: React.ReactNode;
+}) {
+  const status = stepStatus(part);
+  const seen = React.useRef(status);
+  const settled = seen.current === "running" && status === "done";
+  React.useEffect(() => {
+    seen.current = status;
+  }, [status]);
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="work-row-gutter"
+      className="absolute -start-6 top-1.5 flex size-4 items-center justify-center [&_svg:not([data-slot=text-spinner-bolt])]:size-4"
+    >
+      {icon != null ? (
+        icon
+      ) : status === "running" ? (
+        // A running step is the bolt (ICO-8), never a circled glyph — held still: the live line
+        // above is the turn's one moving thing (one Strike per turn), so this bolt doesn't spin.
+        <TextSpinner
+          label=""
+          data-slot="work-row-bolt"
+          className="text-muted-foreground [&_circle]:animate-none"
+        />
+      ) : (
+        <StatusGlyph
+          status={status}
+          label={null}
+          className={cn("text-muted-foreground", settled && "motion-check")}
+        />
+      )}
+    </span>
+  );
+}
+
+/**
+ * One tool call as a row: its glyph in the gutter, a muted verb, the subject, muted meta, and the
+ * step's `result` under it on the same column.
+ */
 function WorkToolRow({
   part,
   showInput,
   icon,
+  result,
 }: {
   part: ChatToolPart;
   showInput: boolean;
   icon?: React.ReactNode;
+  result?: React.ReactNode;
 }) {
   const words = wordsOf(part);
   const name = humanize(toolNameOf(part));
@@ -571,9 +718,13 @@ function WorkToolRow({
   }
   const input = showInput ? inputText(part.input) : null;
   return (
-    <div data-slot="work-row" data-state={part.state} className="min-w-0">
+    <div
+      data-slot="work-row"
+      data-state={part.state}
+      className="relative min-w-0"
+    >
+      <StepGlyph part={part} icon={icon} />
       <ChatRow
-        icon={icon}
         verb={verb}
         subject={words.subject ?? part.title ?? name}
         meta={meta}
@@ -586,6 +737,11 @@ function WorkToolRow({
         >
           {input}
         </pre>
+      ) : null}
+      {result != null ? (
+        <div data-slot="work-row-result" className="min-w-0 pt-1 pb-2">
+          {result}
+        </div>
       ) : null}
     </div>
   );
@@ -601,28 +757,37 @@ export interface WorkLogProps {
   open?: boolean;
   /**
    * The logo of the connected app a call used (`ConnectionIcon`), before its verb; `null` for a
-   * call of VegaStack's own tools, which reads as words.
+   * call of VegaStack's own tools, which shows its state glyph instead. It hangs in the gutter.
    * @default undefined
    */
   toolIcon?: (part: ChatToolPart) => React.ReactNode;
+  /**
+   * What a step produced, under its row on the text column: `MessageMedia` for images, video and
+   * frames, a `RecordCard` for a record it made, a few source chips. Return `null` for none.
+   * @default undefined
+   */
+  renderResult?: (part: ChatToolPart) => React.ReactNode;
   /** Extra classes on the log. @default undefined */
   className?: string;
 }
 
 /**
- * The rows of a turn's work behind one hairline guide: each tool call as a muted verb, the subject in
- * the body ink and muted meta and duration, the agent's thinking as 13px muted notes clamped to two
- * lines. No spinner per row; a call that used a connected app may lead with its logo (`toolIcon`). Opened by `LiveLine` or `WorkSummary`.
+ * The rows of a turn's work on the message's own text column — no rail, no inset: each tool call as
+ * a muted verb, the subject in the body ink and muted meta and duration, its 16px glyph (state, or
+ * the connected app's logo) in the gutter and its `renderResult` under it; the agent's thinking as
+ * 13px muted notes clamped to two lines. Opened by `LiveLine` or `WorkSummary`.
  *
  * @example
- * <WorkSummary summary={turn.summary} open={open} onToggle={toggle} />
- * <WorkLog parts={message.parts} detail="normal" open={open} />
+ * <WorkSummary summary={turn.summary} parts={message.parts} open={open} onToggle={toggle} />
+ * <WorkLog parts={message.parts} detail="normal" open={open}
+ *   renderResult={(step) => <MessageMedia items={mediaOf(step)} />} />
  */
 function WorkLog({
   parts,
   detail = "summary",
   open = true,
   toolIcon,
+  renderResult,
   className,
 }: WorkLogProps) {
   const verbose = detail === "verbose";
@@ -631,13 +796,15 @@ function WorkLog({
     <Collapsible
       open={open}
       data-slot="work-log-root"
-      // The panel clips, so it reaches into both gutters to keep the rows' hanging fills.
-      className="min-w-0 [&>[data-slot=work-log]]:-mx-2 [&>[data-slot=work-log]]:w-[calc(100%+1rem)]"
+      // The panel clips, so it reaches 32px into the start gutter (the steps' glyphs and the rows'
+      // hanging fills) and 8px into the end one, and pads back: the rows stay on the text column.
+      className="min-w-0 [&>[data-slot=work-log]]:-ms-8 [&>[data-slot=work-log]]:-me-2 [&>[data-slot=work-log]]:w-[calc(100%+2.5rem)]"
     >
       <CollapsibleContent
         data-slot="work-log"
         className={cn(
-          "ms-3.5 flex min-w-0 flex-col gap-1 border-s border-chat-hairline ps-4 pe-2 pt-1",
+          // R10: one size and one colour for every step's text (verb, subject, meta, notes).
+          "flex min-w-0 flex-col gap-1 ps-8 pe-2 pt-1 [&_[data-slot=chat-row-meta]]:text-sm [&_[data-slot=chat-row-subject]]:text-muted-foreground",
           className,
         )}
       >
@@ -654,6 +821,7 @@ function WorkLog({
               part={part as ChatToolPart}
               showInput={verbose}
               icon={toolIcon?.(part as ChatToolPart)}
+              result={renderResult?.(part as ChatToolPart)}
             />
           ),
         )}
@@ -690,11 +858,11 @@ function NoticeRow({
       )}
     >
       <StatusGlyph
-        status={kind === "error" ? "needs-you" : "pending"}
+        status={kind === "error" ? "failed" : "pending"}
         label={null}
-        className="mt-0.5"
+        className="mt-0.5 text-muted-foreground"
       />
-      <p className="min-w-0 flex-1 text-foreground">
+      <p className="min-w-0 flex-1 text-muted-foreground">
         {words}
         {changed ? (
           <span className="text-muted-foreground"> {changed}</span>
@@ -715,7 +883,7 @@ function NoticeRow({
 }
 
 /**
- * A step or turn that couldn't finish, as a quiet row: the amber ⚠ glyph only, plain words, what
+ * A step or turn that couldn't finish, as a quiet row: a neutral ⚠ glyph (R10: shape, not colour), muted words, what
  * was and wasn't changed, and one action. Never a red fill or a red ✕.
  *
  * @example
@@ -748,6 +916,7 @@ export {
   isSubagentPart,
   isToolPart,
   isToolRunning,
+  isTrivialWork,
   isWorkPart,
   toolNameOf,
   wordsOf,

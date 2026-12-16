@@ -296,3 +296,4 @@ Upstream's file plus `packages/ui/upstream/patches/command.patch`. Every hunk:
   foreground layer (`--state-hover`, `--state-pressed`) over whatever fill is there, so the step
   reads the same on every surface in both themes; selected, open and highlighted fills are `bg-
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
+- **LAY-28** — the list fades at the edges it runs past (`scroll-fade-y`), only while more is past each one, so no call site adds it; the bottom fade stops above a sticky `CommandActions` footer, which stays solid (operator, 16-12-2026).

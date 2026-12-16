@@ -469,6 +469,48 @@ function selfTest() {
     process.exit(1);
   }
 
+  const testless = { name: "x" };
+  const declared = {
+    name: "x",
+    invariants: ["An async confirm runs once per press"],
+    testFiles: [subject.sourceFiles[0]],
+  };
+  const invariantDrifts = [
+    [
+      "testFiles with no invariants",
+      { name: "x", testFiles: declared.testFiles },
+    ],
+    [
+      "invariants with no testFiles",
+      { name: "x", invariants: declared.invariants },
+    ],
+    ["an empty invariants list", { ...declared, invariants: [] }],
+    ["a blank invariant", { ...declared, invariants: [" "] }],
+    [
+      "a missing test file",
+      { ...declared, testFiles: ["packages/ui/registry/ui/gone.test.tsx"] },
+    ],
+  ];
+  for (const [label, record] of invariantDrifts) {
+    if (invariantTestProblems(record, "x").length === 0) {
+      console.error(
+        `✗ verify-component-contracts self-test: "${label}" was NOT rejected`,
+      );
+      process.exit(1);
+    }
+  }
+  if (
+    invariantTestProblems(testless, "x").length !== 0 ||
+    invariantTestProblems(declared, "x").length !== 0
+  ) {
+    console.error(
+      "✗ verify-component-contracts self-test: a test-less record or a declared invariant with its test was rejected",
+    );
+    process.exit(1);
+  }
+  console.log(
+    `✓ verify-component-contracts self-test: ${invariantDrifts.length} invariant-test shapes rejected (DOC-13); a test-less record and a declared invariant accepted`,
+  );
   console.log(
     `✓ verify-component-contracts self-test: dataAttributes drift on \`${subject.name}.${part}\` rejected in five shapes (added, dropped, changed value, phantom part, missing field); the extracted record accepted`,
   );
@@ -476,6 +518,37 @@ function selfTest() {
 }
 
 if (process.argv.includes("--self-test")) selfTest();
+
+/**
+ * Tests hold invariants only (DOC-13, Regent operator 2026-12-15). A record needs no test: its
+ * source, docs page, nav entry and preview module are required, and the preview is what the Sonnet
+ * preview pass captures. A record that declares `invariants` (short strings naming the behaviour
+ * each test holds) must list the `testFiles` that hold them, and they must exist; a record with
+ * `testFiles` must say which invariants they hold.
+ */
+function invariantTestProblems(record, label) {
+  const problems = [];
+  const { invariants, testFiles } = record;
+  if (invariants === undefined && testFiles === undefined) return problems;
+  if (
+    !Array.isArray(invariants) ||
+    invariants.length === 0 ||
+    !invariants.every(
+      (line) => typeof line === "string" && line.trim().length > 0,
+    )
+  )
+    problems.push(
+      `${label}: testFiles need a non-empty invariants list naming the behaviour they hold (DOC-13); a test with no invariant is deleted, not kept`,
+    );
+  if (!Array.isArray(testFiles) || testFiles.length === 0)
+    problems.push(
+      `${label}: invariants are declared but no testFiles hold them (DOC-13)`,
+    );
+  for (const path of Array.isArray(testFiles) ? testFiles : [])
+    if (!existsSync(join(root, path)))
+      problems.push(`${label}: test file is missing: ${path}`);
+  return problems;
+}
 
 function validateRichRecord(record, item, label) {
   assert(
@@ -620,16 +693,8 @@ function validateRichRecord(record, item, label) {
     `${label} npmDependencies`,
   );
 
-  assert(
-    Array.isArray(record.testFiles) && record.testFiles.length > 0,
-    `${label}: testFiles must be non-empty`,
-  );
-  for (const path of record.testFiles ?? []) {
-    assert(
-      existsSync(join(root, path)),
-      `${label}: test file is missing: ${path}`,
-    );
-  }
+  for (const problem of invariantTestProblems(record, label))
+    assert(false, problem);
   assert(
     record.coverage && typeof record.coverage === "object",
     `${label}: missing coverage model`,
@@ -911,13 +976,10 @@ assert(
   "affectedTestPolicy is required",
 );
 assert(
-  typeof affectedPolicy?.geometryTestFile === "string",
-  "affectedTestPolicy.geometryTestFile is required",
-);
-assert(
-  Array.isArray(affectedPolicy?.geometryCanaries) &&
-    affectedPolicy.geometryCanaries.length > 0,
-  "affectedTestPolicy.geometryCanaries must be non-empty",
+  ["geometryTestFile", "geometryCanaries", "geometryUnswept"].every(
+    (key) => !(key in (affectedPolicy ?? {})),
+  ),
+  "affectedTestPolicy: the geometry suite is retired (DOC-13); the preview modules are captured by the Sonnet preview pass",
 );
 assert(
   Array.isArray(affectedPolicy?.crossCuttingTests),
@@ -958,12 +1020,6 @@ for (const entry of affectedPolicy?.crossCuttingTests ?? []) {
     );
   }
 }
-assert(
-  (affectedPolicy?.crossCuttingTests ?? []).some(
-    (entry) => entry.file === affectedPolicy?.geometryTestFile,
-  ),
-  "affectedTestPolicy.geometryTestFile must be owned by crossCuttingTests",
-);
 
 const waveCounts = Object.fromEntries(
   Object.keys(expectedWaves).map((wave) => [wave, 0]),
@@ -1047,13 +1103,6 @@ for (const record of components) {
       );
     }
   }
-  const testSource = (record.testFiles ?? [])
-    .map((path) => readFileSync(join(root, path), "utf8"))
-    .join("\n");
-  assert(
-    testSource.includes("expectNoA11yViolations"),
-    `component ${record.name}: browser test lacks the axe helper`,
-  );
 }
 for (const [wave, count] of Object.entries(expectedWaves)) {
   assert(
@@ -1214,11 +1263,10 @@ const animatedBrowserTest = readFileSync(
   join(root, "packages/ui/registry/ui/animated-icons.test.tsx"),
   "utf8",
 );
+// The one invariant suite the 467 mirrors share: every icon honours reduced motion (DOC-13).
 assert(
-  animatedBrowserTest.includes("import.meta.glob") &&
-    animatedBrowserTest.includes(`toHaveLength(${expected.animatedIcons})`) &&
-    animatedBrowserTest.includes("prefers-reduced-motion"),
-  "animated-icon browser test must eagerly import all members and verify reduced motion",
+  animatedBrowserTest.includes("prefers-reduced-motion"),
+  "animated-icon browser test must verify reduced motion",
 );
 
 for (const record of hooks) {
@@ -1260,20 +1308,13 @@ for (const record of blocks) {
     ),
     `block ${record.name}: preview module missing`,
   );
-  const testSource = (record.testFiles ?? [])
-    .map((path) => readFileSync(join(root, path), "utf8"))
-    .join("\n");
-  assert(
-    testSource.includes("expectNoA11yViolations"),
-    `block ${record.name}: browser test lacks the axe helper`,
-  );
 }
 
 // ── the chart blocks, reconciled member by member against their shared contract ─────────────────
 // The shape animatedIcons established: one contract for the family, a compact member list, and a
 // gate that still checks EVERY member against the registry and the source. What is shared is the
-// docs page, the preview module and the test file; what is not shared is membership, the file, its
-// exports, or its dependency lists.
+// docs page and the preview module (no test: a chart block holds no behaviour invariant, DOC-13);
+// what is not shared is membership, the file, its exports, or its dependency lists.
 const chartShared = contracts.chartBlocks?.sharedContract;
 assert(
   chartShared && typeof chartShared === "object",
@@ -1283,17 +1324,9 @@ assert(
   chartShared?.ported === "new-york-v4",
   "chartBlocks.sharedContract.ported must name the style the members were ported from",
 );
-const chartTestFile = chartShared?.testFile ?? "";
 assert(
-  existsSync(join(root, chartTestFile)),
-  `chartBlocks.sharedContract.testFile is missing on disk: ${chartTestFile}`,
-);
-const chartTestSource = existsSync(join(root, chartTestFile))
-  ? readFileSync(join(root, chartTestFile), "utf8")
-  : "";
-assert(
-  chartTestSource.includes("expectNoA11yViolations"),
-  "the chart blocks' shared browser test lacks the axe helper",
+  chartShared?.testFile === undefined,
+  "chartBlocks.sharedContract.testFile is retired: chart blocks are checked by their preview fixtures (DOC-13)",
 );
 const chartFamilies = new Set();
 for (const member of chartBlocks) {
@@ -1360,12 +1393,8 @@ for (const member of chartBlocks) {
     existsSync(join(root, "apps/docs/content", `${member.docsSlug}.mdx`)),
     `${label}: gallery page missing for ${member.docsSlug}`,
   );
-  // Every member is RENDERED by the shared suite and PREVIEWED by its family module — the two
-  // things the per-item exemption gives up, proven per member rather than assumed.
-  assert(
-    chartTestSource.includes(`"${member.name}":`),
-    `${label}: the shared browser test does not render it`,
-  );
+  // Every member is PREVIEWED by its family module, so the Sonnet preview pass captures it —
+  // proven per member rather than assumed.
   const previewSource = readFileSync(
     join(root, "apps/docs/components/preview", `${member.previewModule}.tsx`),
     "utf8",
@@ -1508,12 +1537,6 @@ const allPreviewFixtureExports = new Set(
     ),
   ),
 );
-for (const fixture of affectedPolicy?.geometryCanaries ?? []) {
-  assert(
-    allPreviewFixtureExports.has(fixture),
-    `affected geometry canary ${fixture} is not exported by a preview module`,
-  );
-}
 
 // The homepage catalog is a contract-derived build output, and until WP4 nothing
 // reconciled it: a generator mutated to drop a component, mis-group one, or emit a wrong title
@@ -1710,7 +1733,7 @@ console.log(
   `  inventory: ${modeledNames.length} unique items (${components.length} components + ${icons.length} animated icons + ${hooks.length} hooks + ${blocks.length} blocks + ${chartBlocks.length} chart blocks + ${libs.length} libs)`,
 );
 console.log(
-  `  component audit matrix: ${components.length}/${components.length} source + test + docs + nav + preview contracts reconciled`,
+  `  component audit matrix: ${components.length}/${components.length} source + docs + nav + preview contracts reconciled (the preview is what the Sonnet preview pass captures); ${[...components, ...hooks, ...blocks, ...libs].filter((record) => record.invariants).length} items hold declared invariants with their browser tests (DOC-13)`,
 );
 console.log(
   `  chart blocks: ${chartBlocks.length}/${chartBlocks.length} members reconciled through the shared contract across ${chartGallerySlugs.length} family galleries`,

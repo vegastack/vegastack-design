@@ -1,4 +1,4 @@
-// @vegastack person-name@0.165.0 sha256-fEB6up0uUoaxnU4ypgLWKvKFZpFVZPgvQDQvU06kpVo=
+// @vegastack person-name@0.165.0 sha256-ftp+P4q3uwUI39511gA8wmGY065DbByjo+M2iTRAmsM=
 
 /**
  * Names as plain text — for the places that can't draw `PersonName` or `AgentName`: a notice's
@@ -35,8 +35,8 @@ export interface PlainNamePerson {
 export interface PlainNameAgent {
   /** The agent's name. */
   name: string;
-  /** `removed` — the agent was removed. @default "active" */
-  status?: "active" | "removed" | null;
+  /** `removed` — the agent was removed; `archived` — archived by its maintainers. @default "active" */
+  status?: "active" | "removed" | "archived" | null;
 }
 
 const same = (a: string, b: string) =>
@@ -95,6 +95,8 @@ export function plainAgentName(
   const name =
     agent.status === "removed"
       ? `${agent.name.trim()} (Removed)`
-      : agent.name.trim();
+      : agent.status === "archived"
+        ? `${agent.name.trim()} (Archived)`
+        : agent.name.trim();
   return forPerson ? `${name}, for ${plainName(forPerson, everyone)}` : name;
 }

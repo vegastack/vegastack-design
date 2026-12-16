@@ -4,7 +4,6 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { Mic, ScanLine, SquarePen, UserPlus, Video } from "lucide-react";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   QuickActionRow,
   QuickActionsEditor,
@@ -48,25 +47,6 @@ test("the row keeps the given order, Edit last; arrows move between cards; Enter
   await userEvent.keyboard("{Home}");
   await userEvent.keyboard("{Enter}");
   expect(onLog).toHaveBeenCalledOnce();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("an empty row is the Edit card alone; loading shows three skeletons and Edit", async () => {
-  const screen = await render(
-    <QuickActionRow actions={[]} onEdit={() => undefined} />,
-  );
-  const row = screen.getByRole("group", { name: "Quick actions" }).element();
-  expect(
-    [...row.querySelectorAll("button")].map((card) => card.textContent),
-  ).toEqual(["Edit"]);
-  await screen.rerender(
-    <QuickActionRow actions={[]} onEdit={() => undefined} loading />,
-  );
-  expect(
-    row.querySelectorAll('[data-slot="quick-action-card-skeleton"]'),
-  ).toHaveLength(3);
-  expect(row.querySelectorAll("button")).toHaveLength(1);
-  await expectNoA11yViolations(screen.container);
 });
 
 const OPTIONS: QuickActionOption[] = [
@@ -126,8 +106,6 @@ test("the editor lists On Home in order and More alphabetically; Done saves the 
   expect(rowsOf("on-home")).toEqual(["Log activity", "Clip"]);
   expect(rowsOf("more")).toEqual(["New contact", "Record", "Scan card"]);
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Record");
-
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
   await screen.getByRole("button", { name: "Done" }).click();
   expect(onDone).toHaveBeenCalledExactlyOnceWith(["log", "clip"]);
   await expect

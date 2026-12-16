@@ -1,4 +1,4 @@
-// @vegastack picker-panel@0.166.1 sha256-Pwvs3nQCIlsUrFx0es/Czs+5G4e/+Sgh8POKvpHIFs0=
+// @vegastack picker-panel@0.166.1 sha256-Yw7GCcBAaNzJMuG3Otcndtr9d+5k6S53M4cADfKX+hs=
 
 "use client";
 import * as React from "react";
@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyDescription } from "@/components/ui/empty";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
 /** Shared category glyphs for standalone and combined emoji panels. */
@@ -127,13 +127,20 @@ export function PickerPanel({
       (_, row) => Math.min(columns, section.entries.length - row * columns),
     ),
   );
-  const nav = useListNav({ count: flat.length, columns, rowLengths });
-  const quickNav = useListNav({
+  const nav = useRovingFocus({
+    orientation: "both",
+    count: flat.length,
+    columns,
+    rowLengths,
+  });
+  const quickNav = useRovingFocus({
+    orientation: "both",
     count: quick.length,
     columns: quick.length || 1,
   });
   const categories = sections.filter((section) => section.name !== "Recent");
-  const categoryNav = useListNav({
+  const categoryNav = useRovingFocus({
+    orientation: "both",
     count: categories.length,
     columns: categories.length || 1,
   });

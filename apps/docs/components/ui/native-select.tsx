@@ -1,4 +1,4 @@
-// @vegastack native-select@0.166.1 sha256-vSHmvmbRDnAOmdvIZFSLCrT8+/MRTcSqeVKXawjd3OU=
+// @vegastack native-select@0.166.1 sha256-Rzx4tpIrfO4aSAFzj0/jAhQo3vIlktge5xtJ5EGlr7M=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -25,7 +25,7 @@ function NativeSelect({
       <select
         data-slot="native-select"
         data-size={size}
-        className="h-8 w-full min-w-0 appearance-none rounded-control border border-input bg-transparent state-layer py-1 pe-8 ps-2.5 text-sm transition-colors select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-7 data-[size=sm]:py-0.5 dark:bg-input/30 dark:aria-invalid:border-destructive/50"
+        className="h-8 w-full min-w-0 appearance-none rounded-control border border-border bg-transparent state-layer py-1 pe-8 ps-2.5 text-sm transition-colors select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-7 data-[size=sm]:py-0.5 dark:bg-input/30 dark:aria-invalid:border-destructive/50"
         {...props}
       />
       <ChevronDownIcon

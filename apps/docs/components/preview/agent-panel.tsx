@@ -28,7 +28,7 @@ const claude = {
   name: "Claude Code",
   for: "Priya",
   access: "Read & write",
-  provider: "Claude Code",
+  provider: "claude.ai",
 };
 const longName = {
   name: "QA agent for the Meridian proposal in Claude Code",
@@ -56,7 +56,8 @@ const runs: AgentPanelRun[] = [
   {
     id: "r1",
     changeCount: 3,
-    at: NOW - 4 * MINUTE,
+    // An earlier run, finished: the working one isn't in Runs yet, so its "4 min" says once (C22).
+    at: NOW - 2 * 60 * MINUTE,
     onView: () => {},
     onUndo: () => {},
   },
@@ -132,7 +133,7 @@ export function agentPanelStates(): ReactNode {
   // question, an approval, a failure, a missing access, a pause, a stop), Done — and a Done card
   // whose agent was disconnected since.
   return (
-    <Wrapper className="grid items-start justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <Wrapper className="grid items-stretch justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-3">
       <AgentPanel
         className="w-full max-w-80"
         agent={claude}

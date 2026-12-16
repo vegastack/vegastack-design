@@ -38,10 +38,11 @@ import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
  * Upstream's trigger surface, with one change: upstream's `pointer-fine:`/`pointer-coarse:` pair of
  * labels is collapsed to a single one, so the fixture reads the same on every input device the
  * geometry lane measures. Every menu is CLOSED at rest — a context menu opens at the pointer, so
- * there is nothing for an always-open popup to anchor to.
+ * there is nothing for an always-open popup to anchor to. The dashed edge is the field edge
+ * (`border-input`), not the faint hairline, so the drop zone reads at rest in both themes.
  */
 const TRIGGER_SURFACE =
-  "flex aspect-video w-full max-w-xs items-center justify-center rounded-card border border-dashed border-border text-sm text-muted-foreground";
+  "flex aspect-video w-full max-w-xs items-center justify-center rounded-card border border-dashed border-input p-3 text-center text-sm text-balance text-muted-foreground";
 
 export function contextMenu(): ReactNode {
   return (

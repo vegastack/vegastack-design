@@ -1,4 +1,4 @@
-// @vegastack item@0.166.1 sha256-5DEftsgY6HPyVLg6x74tx12yGZ3PldmosgUmy5gWb1s=
+// @vegastack item@0.166.1 sha256-7JJFbkUyaIuXtNFH4WeigG+bMQerLjMVOEu6cceEcYs=
 
 "use client";
 
@@ -100,7 +100,7 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-100 [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
+  "group/item flex w-full flex-wrap items-center border text-sm transition-colors duration-instant ease-standard [a]:transition-colors [a]:state-layer group-data-[variant=flush]/item-group:rounded-item",
   {
     variants: {
       variant: {
@@ -300,7 +300,12 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-actions"
-      className={cn("flex items-center gap-2", className)}
+      className={cn(
+        // LAY-27 (polish micro-craft 3): a row of several lines holds its trailing parts on the
+        // first line, centred in a 20px box, the same rule as the leading media.
+        "flex items-center gap-2 group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
+        className,
+      )}
       {...props}
     />
   );

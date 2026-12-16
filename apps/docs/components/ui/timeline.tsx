@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-cl1CAzb5ll8doYZkTgQpg6gaXOZAKmNFEC/MxrK8TOA=
+// @vegastack timeline@0.166.1 sha256-F1ka/p3s96Ct2INZEMp57qjYKKLsuOBaTe8UWNbUVus=
 
 "use client";
 
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/milestone-list";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /* ---
 `Timeline` lays a list of dated work out against the calendar, one row each: a sticky label
@@ -350,7 +350,7 @@ function anchorOf(row: TimelineRow): number | null {
 }
 
 function useRowNav(count: number) {
-  const nav = useListNav({ count });
+  const nav = useRovingFocus({ orientation: "both", count });
   // ↑/↓, Home and End move between rows; ←/→ pass through so the box still scrolls sideways.
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (
@@ -490,7 +490,7 @@ export function Timeline({
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-6 animate-pulse rounded-item bg-muted"
+                  className="h-6 animate-pulse rounded-item bg-state-tile"
                 />
               ))}
             </div>
@@ -710,7 +710,7 @@ function TimelineBars({
           <div
             className={cn(
               LABEL_COLUMN,
-              "sticky start-0 z-20 flex shrink-0 items-center gap-2 border-e bg-(--timeline-bg) px-3",
+              "sticky start-0 z-20 flex shrink-0 items-center gap-2 border-e bg-(--timeline-bg) px-3 sticky-fade-e [--sticky-fade-color:var(--timeline-bg)]",
             )}
           >
             {row.leading ? (
@@ -834,7 +834,9 @@ function TimelineBars({
               data-slot="timeline-label-column"
               className={cn(
                 LABEL_COLUMN,
-                "sticky start-0 z-20 shrink-0 border-e bg-(--timeline-bg)",
+                // Fades at its end like the rows' label cells, so a calendar heading scrolled
+                // under it eases out instead of being cut mid-word.
+                "sticky start-0 z-20 shrink-0 border-e bg-(--timeline-bg) sticky-fade-e [--sticky-fade-color:var(--timeline-bg)]",
               )}
             />
             <div className="relative shrink-0" style={{ width }}>
@@ -1034,27 +1036,30 @@ function TimelineMonths({
                             </span>
                           ) : null}
                         </span>
-                        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                        {/* Dates are short and must read whole: the meta lines wrap (their mark
+                            stays on the first line) rather than cut "Oct 31, 20…". */}
+                        <span className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground">
                           <span
                             data-slot="timeline-swatch"
                             className={cn(
-                              "h-1.5 w-3 shrink-0 rounded-full",
+                              "mt-1.5 h-1.5 w-3 shrink-0 rounded-full",
                               BAR[row.status],
                             )}
                           />
-                          <span className="truncate">
+                          <span className="min-w-0">
                             {row.statusLabel ?? labels.status[row.status]} ·{" "}
                             {datesInWords(row, formatDate, labels)}
                           </span>
                         </span>
                         {next ? (
-                          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                          <span className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground">
                             <MilestoneGlyph
                               state={next.state}
                               size={14}
                               label={null}
+                              className="mt-px"
                             />
-                            <span className="truncate">
+                            <span className="min-w-0">
                               {next.label} · {formatDate(next.date)}
                             </span>
                           </span>

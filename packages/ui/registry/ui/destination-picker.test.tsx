@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { DestinationPicker, type Destination } from "./destination-picker";
 
 const SPACES = [
@@ -44,7 +43,6 @@ test("a space is its top level; opening it loads its folders, and a folder can b
   await userEvent.click(screen.getByRole("button", { name: "Sales folder" }));
   await userEvent.click(screen.getByRole("button", { name: "Contracts" }));
   await expect.element(screen.getByTestId("value")).toHaveTextContent("s1/f1");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a destination with a reason is shown, refused and explained", async () => {

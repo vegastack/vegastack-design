@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { ShoppingBag } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,56 +82,67 @@ function DrawerDemo(): ReactNode {
 
   return (
     <Wrapper>
-      <Drawer
-        open={open}
-        onOpenChange={setOpen}
-        showSwipeHandle={isMobile}
-        swipeDirection={isMobile ? "down" : "right"}
+      <ContextRow
+        icon={<ShoppingBag />}
+        title="Order 2841"
+        meta="3 items · ready to send"
       >
-        <DrawerTrigger render={<Button variant="secondary" />}>
-          Open Drawer
-        </DrawerTrigger>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>Pick a delivery time</DrawerTitle>
-            <DrawerDescription>
-              We&apos;ll prepare your order as soon as possible.
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-4">
-            <RadioGroup
-              value={deliveryTime}
-              onValueChange={setDeliveryTime}
-              className="gap-2"
+        <Drawer
+          open={open}
+          onOpenChange={setOpen}
+          showSwipeHandle={isMobile}
+          swipeDirection={isMobile ? "down" : "right"}
+        >
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Delivery time
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Pick a delivery time</DrawerTitle>
+              <DrawerDescription>
+                We&apos;ll prepare your order as soon as possible.
+              </DrawerDescription>
+            </DrawerHeader>
+            <div
+              tabIndex={0}
+              className="flex-1 scroll-fade-y overflow-y-auto p-4"
             >
-              {deliveryTimes.map((time) => (
-                <FieldLabel key={time.value} htmlFor={time.id}>
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldTitle className="flex items-center gap-2">
-                        {time.label}
-                        {time.badge ? (
-                          <Badge variant="secondary">{time.badge}</Badge>
-                        ) : null}
-                      </FieldTitle>
-                      <FieldDescription>{time.description}</FieldDescription>
-                    </FieldContent>
-                    <RadioGroupItem value={time.value} id={time.id} />
-                  </Field>
-                </FieldLabel>
-              ))}
-            </RadioGroup>
-          </div>
-          <DrawerFooter>
-            <Button onClick={() => setOpen(false)}>
-              Confirm Delivery Time
-            </Button>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Cancel
-            </DrawerClose>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+              <RadioGroup
+                value={deliveryTime}
+                onValueChange={setDeliveryTime}
+                className="gap-2"
+              >
+                {deliveryTimes.map((time) => (
+                  <FieldLabel key={time.value} htmlFor={time.id}>
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle className="flex items-center gap-2">
+                          {time.label}
+                          {time.badge ? (
+                            // Outline, not secondary: a secondary fill matches the chosen
+                            // card's own selected fill in dark and the chip disappears.
+                            <Badge variant="outline">{time.badge}</Badge>
+                          ) : null}
+                        </FieldTitle>
+                        <FieldDescription>{time.description}</FieldDescription>
+                      </FieldContent>
+                      <RadioGroupItem value={time.value} id={time.id} />
+                    </Field>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
+            </div>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+              <Button onClick={() => setOpen(false)}>
+                Confirm Delivery Time
+              </Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
     </Wrapper>
   );
 }
@@ -151,10 +163,10 @@ export function drawerComposition(): ReactNode {
             Deleting the project removes its history and its deploy hooks.
           </div>
           <DrawerFooter>
-            <Button>Submit</Button>
             <DrawerClose render={<Button variant="secondary" />}>
               Cancel
             </DrawerClose>
+            <Button>Submit</Button>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -173,11 +185,14 @@ export function drawerCustomSizes(): ReactNode {
           <DrawerHeader>
             <DrawerTitle>Half height</DrawerTitle>
             <DrawerDescription>
-              `h-*` and `max-h-*` on DrawerContent override the content-sized
-              default.
+              A height on the drawer's content overrides its content-sized
+              default; the rows below scroll inside it.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div
+            tabIndex={0}
+            className="flex-1 scroll-fade-y overflow-y-auto p-4"
+          >
             <div className="flex flex-col gap-2">
               {Array.from({ length: 24 }, (_, index) => (
                 <div
@@ -233,15 +248,14 @@ export function drawerStyling(): ReactNode {
           <DrawerHeader>
             <DrawerTitle>Inset Drawer</DrawerTitle>
             <DrawerDescription>
-              Set the sizing variables on DrawerContent, and the overlay
-              variable on `[data-slot=drawer-overlay]` in your own CSS.
+              The panel floats off the viewport edges, with the overlay showing
+              around it.
             </DrawerDescription>
           </DrawerHeader>
           <div className="flex-1 p-4">
             <div className="rounded-block bg-muted p-4 text-sm text-muted-foreground group-data-[swipe-axis=y]/drawer-popup:h-40">
-              Descendants can target the popup&apos;s state with
-              `group-data-[swipe-axis=y]/drawer-popup:` — this block is only
-              tall on a vertical drawer.
+              Content can follow the drawer&apos;s swipe direction: this block
+              is only tall on a vertical drawer.
             </div>
           </div>
           <DrawerFooter>
@@ -306,8 +320,8 @@ export function drawerPosition(): ReactNode {
                 {swipeDirection} drawer
               </DrawerTitle>
               <DrawerDescription>
-                `swipeDirection` picks the edge the drawer rests against and the
-                gesture that dismisses it.
+                The drawer rests against this edge, and swiping back toward it
+                dismisses it.
               </DrawerDescription>
             </DrawerHeader>
             <div className="flex-1 p-4">
@@ -372,6 +386,9 @@ function DrawerNested(): ReactNode {
             <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
           </div>
           <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
             <Drawer showSwipeHandle={isMobile} swipeDirection={swipeDirection}>
               <DrawerTrigger render={<Button variant="outline" />}>
                 Open Nested Drawer
@@ -387,6 +404,9 @@ function DrawerNested(): ReactNode {
                   <div className="rounded-block bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full" />
                 </div>
                 <DrawerFooter>
+                  <DrawerClose render={<Button variant="secondary" />}>
+                    Close
+                  </DrawerClose>
                   <Drawer
                     showSwipeHandle={isMobile}
                     swipeDirection={swipeDirection}
@@ -411,15 +431,9 @@ function DrawerNested(): ReactNode {
                       </DrawerFooter>
                     </DrawerContent>
                   </Drawer>
-                  <DrawerClose render={<Button variant="secondary" />}>
-                    Close
-                  </DrawerClose>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
-            <DrawerClose render={<Button variant="secondary" />}>
-              Close
-            </DrawerClose>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -493,7 +507,10 @@ function DrawerSnapPoints(): ReactNode {
               the full height.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <div
+            tabIndex={0}
+            className="flex flex-1 flex-col gap-3 overflow-y-auto p-4"
+          >
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Active snap point</span>
               <Badge variant="secondary">{String(snapPoint)}</Badge>

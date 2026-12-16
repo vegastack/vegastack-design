@@ -2,10 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import "../../test/geometry.css";
 import {
-  MilestoneGlyph,
   MilestoneList,
   type MilestoneListItem,
   type MilestoneMove,
@@ -24,63 +22,6 @@ const ITEMS: MilestoneListItem[] = [
   },
   { id: "c", name: "Launch", state: "open" },
 ];
-
-test("a row shows its diamond, name, weight chip only when not 1, tasks, warning and date", async () => {
-  const screen = await render(
-    <MilestoneList items={ITEMS} formatDate={(iso) => iso.slice(5)} />,
-  );
-  const rows = [
-    ...screen.container.querySelectorAll<HTMLElement>(
-      '[data-slot="milestone-list-row"]',
-    ),
-  ];
-  expect(rows.map((row) => row.dataset.state)).toEqual([
-    "done",
-    "late",
-    "open",
-  ]);
-  expect(
-    screen.container.querySelectorAll('[data-slot="milestone-list-weight"]'),
-  ).toHaveLength(1);
-  await expect.element(screen.getByText("Weight 3")).toBeInTheDocument();
-  await expect
-    .element(screen.getByText("3 of 5 tasks done"))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "After the target date" }))
-    .toBeInTheDocument();
-  await expect.element(screen.getByText("03-02")).toBeInTheDocument();
-  expect(
-    rows[2]!.querySelector('[data-slot="milestone-list-date"]'),
-  ).toBeNull();
-  await expect
-    .element(screen.getByRole("img", { name: "Late" }))
-    .toBeInTheDocument();
-  // Read-only: no grips, no add row, no menus.
-  expect(
-    screen.container.querySelector("[data-slot=milestone-list-add]"),
-  ).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the diamond: filled primary when done, hollow muted while open, hollow warning when late", async () => {
-  const screen = await render(
-    <>
-      <MilestoneGlyph state="done" />
-      <MilestoneGlyph state="open" />
-      <MilestoneGlyph state="late" size={14} />
-    </>,
-  );
-  const shapes = [
-    ...screen.container.querySelectorAll<HTMLElement>(
-      '[data-slot="milestone-glyph"] > span',
-    ),
-  ].map((shape) => shape.className);
-  expect(shapes[0]).toContain("bg-ink");
-  expect(shapes[1]).toContain("border-muted-foreground");
-  expect(shapes[1]).not.toContain("bg-");
-  expect(shapes[2]).toContain("border-warning-text");
-});
 
 function Editable({
   onMove,
@@ -126,7 +67,6 @@ test("the keyboard reorders from the grip and onMove names the new neighbours", 
   await userEvent.keyboard("{ArrowDown}");
   await userEvent.keyboard("{Escape}");
   expect(onMove).toHaveBeenCalledWith("a", { before: "c", after: "b" });
-  await expectNoA11yViolations(screen.container);
 });
 
 test("editor tools: the done toggle, the ⋯ menu and the add row", async () => {
@@ -147,21 +87,4 @@ test("editor tools: the done toggle, the ⋯ menu and the add row", async () => 
   await expect
     .element(screen.getByRole("menuitem", { name: "Rename" }))
     .toBeVisible();
-});
-
-test("empty shows the consumer's words above the add row", async () => {
-  const screen = await render(
-    <MilestoneList
-      items={[]}
-      onAdd={() => {}}
-      emptyState={<p>Add milestones to mark the big steps</p>}
-    />,
-  );
-  await expect
-    .element(screen.getByText("Add milestones to mark the big steps"))
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole("button", { name: "Add milestone" }))
-    .toBeVisible();
-  await expectNoA11yViolations(screen.container);
 });

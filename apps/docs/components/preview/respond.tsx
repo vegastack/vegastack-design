@@ -76,7 +76,7 @@ const NEW_DATE: RequestAnswer = {
 const HAND_OVER: RequestAnswer = {
   id: "hand-over",
   label: "Hand over",
-  line: "Someone else decides; they get your note.",
+  line: "Someone else decides, with your note.",
   kind: "neutral",
   needs: "person_note",
   people: {
@@ -99,7 +99,7 @@ const BLOCKED: RequestAnswer = {
 const DECLINE: RequestAnswer = {
   id: "decline",
   label: "Decline",
-  line: "The order keeps the standard price; Scout is told why.",
+  line: "The order keeps the standard price. Scout is told why.",
   kind: "decline",
   needs: "note",
 };

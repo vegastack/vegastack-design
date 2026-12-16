@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-s6J/36jYx5RYi0c1b7XReuIFezFPT5bZ040k/YBkY/k=
+// @vegastack text-edit@0.170.0 sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns=
 
 "use client";
 
@@ -733,7 +733,7 @@ export interface TextEditCollaboration {
  * The editor surface (ProseMirror's `.tiptap` root) wears the shared `prose` recipe — the SAME
  * string `MarkdownView` puts on its root — so edited and rendered markdown are one typography.
  * Added here: no outline, no border and NO fill in any state — the caret is the focus cue
- * (`data-focus-cue="caret"`); the placeholder as a faint zero-height pseudo-element (no reflow on
+ * (`data-focus-cue="caret"`); the placeholder as a muted zero-height pseudo-element (the field placeholder ink, AA on the page) (no reflow on
  * the first keystroke), which becomes the "Type / for commands" hint while focused; the table
  * scroll box, the selected-cell wash and the column-resize line; and the selected-node wash
  * `MarkdownView` has no equivalent of.
@@ -743,7 +743,7 @@ const editorBaseClassName = cn(
   "tiptap min-h-6 min-w-0 max-w-full outline-none",
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
-  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground/60 [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+  "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
   "[&_.tableWrapper]:my-2 [&_.tableWrapper]:w-full [&_.tableWrapper]:max-w-full [&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-accent",
   // A wide table fades at an edge with more beyond it (24px), like `MarkdownView`'s. CSS only —
   // scroll-driven, so nothing writes to the editable DOM ProseMirror watches; a browser without
@@ -766,7 +766,7 @@ const editorBaseClassName = cn(
   // shows its outline instead (the image node view).
   "[&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:rounded-inline [&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:bg-accent",
   // An empty toggle title or body shows its hint (the Placeholder extension's `is-empty`).
-  "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:pointer-events-none [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:float-start [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:h-0 [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:text-muted-foreground/60 [&_[data-slot=toggle-content]>[data-node-view-content-react]>[data-slot=toggle-summary].is-empty]:before:content-[attr(data-placeholder)] [&_[data-slot=toggle-content]>[data-node-view-content-react]>p.is-empty]:before:content-['Empty_toggle._Type_or_press_/_for_commands']",
+  "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:pointer-events-none [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:float-start [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:h-0 [&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:text-muted-foreground [&_[data-slot=toggle-content]>[data-node-view-content-react]>[data-slot=toggle-summary].is-empty]:before:content-[attr(data-placeholder)] [&_[data-slot=toggle-content]>[data-node-view-content-react]>p.is-empty]:before:content-['Empty_toggle._Type_or_press_/_for_commands']",
 );
 
 /**
@@ -833,7 +833,7 @@ const COMPOSER_ROOT = "grid min-h-8 items-end gap-x-1 bg-muted/30 p-[3px]";
 const COMPOSER_LEADING =
   "col-start-1 row-start-1 flex shrink-0 items-center gap-1 self-end";
 const COMPOSER_CONTENT =
-  "relative row-start-1 max-h-[calc(10*1.5rem)] overflow-y-auto md:max-h-[calc(10*1.25rem+0.25rem)] [&>*]:py-0 [&>*]:text-base [&>*]:leading-6 md:[&>*]:text-sm md:[&>*]:leading-5 md:[&_[role=textbox]]:py-0.5 [&>*>*:first-child]:mt-0 [&>*>*:last-child]:mb-0 [&_[data-slot=inline-chip]]:before:hidden";
+  "relative row-start-1 max-h-[calc(10*1.5rem)] scroll-fade-y overflow-y-auto md:max-h-[calc(10*1.25rem+0.25rem)] [&>*]:py-0 [&>*]:text-base [&>*]:leading-6 md:[&>*]:text-sm md:[&>*]:leading-5 md:[&_[role=textbox]]:py-0.5 [&>*>*:first-child]:mt-0 [&>*>*:last-child]:mb-0 [&_[data-slot=inline-chip]]:before:hidden";
 const COMPOSER_ACTIONS =
   "row-start-1 flex shrink-0 items-center gap-1 self-end";
 // An empty footer (a host passing a wrapper with no files in it) takes no room.
@@ -2620,7 +2620,9 @@ export function TextEdit(props: TextEditProps) {
     // and end at the same place.
     "relative flow-root min-w-0 max-w-full",
     minCss != null && "min-h-[var(--te-min-h)]",
-    maxCss != null && "relative max-h-[var(--te-max-h)] overflow-y-auto",
+    // A capped area fades only at the edge where content runs past (L17).
+    maxCss != null &&
+      "relative max-h-[var(--te-max-h)] scroll-fade-y overflow-y-auto print:mask-none",
     composer && COMPOSER_CONTENT,
     composer && (leading ? "col-start-2" : "col-start-1"),
   );
@@ -2730,7 +2732,7 @@ export function TextEdit(props: TextEditProps) {
         // `boxed`: text entry's border cue (FOC-3) — a subtle darker border that eases in while
         // the editor holds focus, never a fill; an invalid box keeps its destructive border.
         boxed &&
-          "rounded-card border border-input transition-[color,background-color,border-color] duration-150 ease-out has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
+          "rounded-card border border-border transition-[color,background-color,border-color] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
         boxed && !composer && "px-2.5 py-2",
         composer && COMPOSER_ROOT,
         composer &&
@@ -2797,7 +2799,10 @@ export function TextEdit(props: TextEditProps) {
             <div {...surface}>
               <p
                 className="is-empty is-editor-empty"
-                data-placeholder={editable ? placeholder : undefined}
+                // A disabled field still says what goes in it; a read-only one says nothing.
+                data-placeholder={
+                  editable || disabled ? placeholder : undefined
+                }
               >
                 <br />
               </p>

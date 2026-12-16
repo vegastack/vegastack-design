@@ -29,7 +29,7 @@
         "whenToUse": "Group related content into collapsible sections — FAQs, settings groups.",
         "whenNotToUse": "Hiding critical content, or sequential steps (stepper).",
         "version": "0.166.1",
-        "integrity": "sha256-hzUpeSaqDvIyydXDJpZGpSmebcyqWWLFenfaMtRHj10="
+        "integrity": "sha256-VNa8XTiVwl6e2UZ15FVzW2uc+zFYfXG3m9V7qZ/8Xq8="
       }
     },
     {
@@ -120,7 +120,7 @@
         "whenToUse": "A decision that must be made before anything else continues — deleting, discarding, signing out.",
         "whenNotToUse": "Anything dismissible by clicking away, or a form — use a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-Y4iNrFDVsGuWLfI5gus9Q0Bp0mazVGjKJgUtl0MQVYY="
+        "integrity": "sha256-ero8Wn9TjVo4gj2pI9UsGiRjhsk58XdjmC6JmZ8eMDE="
       }
     },
     {
@@ -195,7 +195,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-3n1Vn9Unrs5qOVK1GffP0KD0hWP0zeC8g7pJ6SBEVfo="
+        "integrity": "sha256-w5kzzyeJ2bVI6pH0ff1NCEONJlYJz65d5V8ovRGdO7w="
       }
     },
     {
@@ -223,7 +223,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.166.1",
-        "integrity": "sha256-jWSysTefGay1lMLeDqiBnXv6YbE7kr8oDD8rPImDEJY="
+        "integrity": "sha256-BtXviUiKj9iBwkw1kDP7Xxt7LqJ1/32BPa7a9+yKQk4="
       }
     },
     {
@@ -261,7 +261,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.166.1",
-        "integrity": "sha256-LOKPvBTb5xOUcllNS4goS5TOpWctTyQLERn7TcwzWBs="
+        "integrity": "sha256-XAU0Vdz1EGd8oKLx4JjFFLQxWKCTRf9pG7a+BTl5+FM="
       }
     },
     {
@@ -294,7 +294,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.166.1",
-        "integrity": "sha256-aBf4+YBqfShX+MXr6rfs69dGFhr5l54byEdZsLi6/Tk="
+        "integrity": "sha256-+S2CPTIkK142kqKowdnh//61YB4t+YFoYu3rzQ5wNKs="
       }
     },
     {
@@ -315,8 +315,9 @@
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/input-group",
-        "@vegastack/skeleton",
         "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/skeleton",
         "@vegastack/use-overflow"
       ],
       "files": [
@@ -350,7 +351,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.166.1",
-        "integrity": "sha256-QiuvdMx0bfC4Rr9+dQ5XAGmWEHWpYtpJiJCizl8Hqmc="
+        "integrity": "sha256-F6g3mcqUPvxyYJwenpfDSFYQ7HevADunLo8Q3RjQ+0g="
       }
     },
     {
@@ -385,14 +386,14 @@
         "whenToUse": "Looking at a record from a list, board, table, search result, Inbox or a mention chip, without leaving it: ↑ ↓ walk the list, ⤢ opens the full page.",
         "whenNotToUse": "Working on one record — open its page (RecordLayout); a form or a confirmation — Dialog or Sheet.",
         "version": "0.166.1",
-        "integrity": "sha256-g+Z7thHcwwD/1Vpk3uWQMTXSTsx5yDU+fvBnIH9YnYk="
+        "integrity": "sha256-K3TLmI98wOaDadAKvJVzbsnSGl7FKI1pQkCD3d0zndg="
       }
     },
     {
       "name": "record-layout",
       "type": "registry:ui",
       "title": "Record Layout",
-      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone.",
+      "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone — and the page bar's typed actions (members · Share · Watch · ☆ · ⋯ · ▥).",
       "categories": [
         "layout"
       ],
@@ -406,8 +407,11 @@
         "@vegastack/collapsible",
         "@vegastack/kbd",
         "@vegastack/peek",
+        "@vegastack/shell",
         "@vegastack/skeleton",
+        "@vegastack/toggle",
         "@vegastack/tooltip",
+        "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-platform"
       ],
@@ -427,7 +431,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.166.1",
-        "integrity": "sha256-cwvHuLLmAcz5Bc+c+3zeYFF2Vipart05xJcT1188OJU="
+        "integrity": "sha256-yg4FFZ/qP6C0SUhkXpLGFbgTJuTZxs30tq+wgzmNbtU="
       }
     },
     {
@@ -446,11 +450,14 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/attachment",
+        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/chat-composer",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
         "@vegastack/file-viewer",
+        "@vegastack/input",
         "@vegastack/load-more",
         "@vegastack/markdown-view",
         "@vegastack/person-avatar",
@@ -459,6 +466,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/spinner",
+        "@vegastack/status-glyph",
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query"
@@ -474,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-ckL802LORDOANv7AxxPUIo/P3rAcc1iUsmYfeZFR4xc="
+        "integrity": "sha256-hEMcEg1z35Gcn4FZ383lrsSpLNVyj+ACpRqbF8f49VU="
       }
     },
     {
@@ -509,7 +517,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.166.1",
-        "integrity": "sha256-M0sFClVEumVOervU/wZlCCw+Zf78WyeVfs4qXfCMIIE="
+        "integrity": "sha256-Doo7A2JnzNPtyOg+bc8pHnKBXg7NU3yvP6Y01QAm6WU="
       }
     },
     {
@@ -537,7 +545,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
         "version": "0.166.1",
-        "integrity": "sha256-vxL5evreYcz6iY+9ewvpn2fHVyjhupWHoF325diTck4="
+        "integrity": "sha256-aPGcp3Q08Gs4PjEgz+WZi9T1aTiBbTF/59ls4FpxmZ0="
       }
     },
     {
@@ -560,7 +568,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -573,7 +581,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-1Q2JnKZxjYZNvQVHrNbQlkDD5vmBORKoiUGTPe89UXo="
+        "integrity": "sha256-dq8HW3upavQefrOaqpbOT3LdALVdmw/8DqKVqB5Quxo="
       }
     },
     {
@@ -609,7 +617,7 @@
         "whenToUse": "A document's full history in DialogContent size=\"fullscreen\": read a version or its changes beside the list, and restore or copy it.",
         "whenNotToUse": "A short history beside a page (VersionList alone), an activity feed (ActivityFeed), or comparing two arbitrary texts (DiffView).",
         "version": "0.166.1",
-        "integrity": "sha256-JILrJkMQJ8Luwtb79K1+GAIApUKNUh+slBGMSY1O6PE="
+        "integrity": "sha256-slO2kOUQF2gNBjQ/HkTRPQ7PI9KhMXk1zEVAhmTw8r0="
       }
     },
     {
@@ -675,7 +683,7 @@
         "whenToUse": "Internal to TextEdit and MarkdownView: pass blockViews to either rather than mounting it.",
         "whenNotToUse": "Showing code (CodeBlock) or a standalone diagram (MermaidBlock).",
         "version": "0.166.1",
-        "integrity": "sha256-6mc+iudhRZS4RVvClbiZ0Fi6JB9/QRgmZKonbfQRM8A="
+        "integrity": "sha256-VMicV44OuJcs3jmAvPmLtbVy2hmnVXzzbVV8veJHW9I="
       }
     },
     {
@@ -706,7 +714,7 @@
         "whenToUse": "Diagrams written as ```mermaid fences — in a TextEdit or MarkdownView (blockViews={{ mermaid: mermaidBlockView }}) or on their own (MermaidBlock, renderMermaid).",
         "whenNotToUse": "Charts of data (Chart), or an image someone uploaded (FileViewer).",
         "version": "0.166.1",
-        "integrity": "sha256-o8pMgqfqXQTFPs6VL7I4LW/os/lberUkDAMm1V3aJyA="
+        "integrity": "sha256-XmJeABxMHUSSe+1pcM0YBMKDSXyO41Y0iDtMCr/CqKw="
       }
     },
     {
@@ -853,7 +861,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.166.1",
-        "integrity": "sha256-aPmloZaf8XbxYuqs4/CSiWwmSNblRPcqlCo6K6krFWk="
+        "integrity": "sha256-jSZQH1Ek9MovWlk5R/WSaFYjx8KFgJyGfJVnXG4+h4I="
       }
     },
     {
@@ -924,7 +932,7 @@
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
         "version": "0.166.1",
-        "integrity": "sha256-HZKOGGLhmhs02feDjX41VrPnSl3WwQiE4DkRIXhiDes="
+        "integrity": "sha256-VCpnqMQgtaBNVxznitLryTj9JjZZBlZDwgfdgsID7yY="
       }
     },
     {
@@ -987,7 +995,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.166.1",
-        "integrity": "sha256-kMgVdw65wlza2jwi8wskekY9fTW5EiZIR2hcKzwlKvs="
+        "integrity": "sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM="
       }
     },
     {
@@ -1124,7 +1132,7 @@
         "whenToUse": "A profile or member settings row where someone sets their own photo.",
         "whenNotToUse": "Attaching files to a record (Dropzone / Attachment) or picking a person (SearchableSelect).",
         "version": "0.166.1",
-        "integrity": "sha256-okJCpVfc2imy5uX6GK8NEFrwKwuPHI7059y2nw5eg1I="
+        "integrity": "sha256-pxPNppqf+c/wvoFJSjFQDHyl0l+eFcvPPbSseheYbLI="
       }
     },
     {
@@ -1153,7 +1161,7 @@
         "whenToUse": "Label or annotate status, counts, or categories — e.g. Active, Beta, 3 New.",
         "whenNotToUse": "An action — use a Button. A Badge is a label; it can be a link through render, but never a control.",
         "version": "0.166.1",
-        "integrity": "sha256-peI7OSpF5AjQl1lS3zVbTEfPAMA8lqAbSvGMHCw7HRw="
+        "integrity": "sha256-H318IxMcPZDfgZaZp+bBk8n/xf4LbupnC+DRHgzgB7c="
       }
     },
     {
@@ -1197,7 +1205,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.166.1",
-        "integrity": "sha256-4bXa6c/FKi2T0GKlLgB55ySTZCk+XO71kqKcN0FPaHM="
+        "integrity": "sha256-aGs/WcS20Cy8k9FrakeKTiZZ4VNwZlcqn+7zxwsXQro="
       }
     },
     {
@@ -1235,7 +1243,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-RGcB5KOCp+ZIQFZORdpJ4L2Xe6a4l5f+NaLDCEBMWdQ="
+        "integrity": "sha256-VNOHYtJr1LvULLjaXOJ2HmgoJsbqnRBOf1WAZOzqRfA="
       }
     },
     {
@@ -1305,14 +1313,14 @@
         "whenToUse": "A file browser's trail: drop rows onto a parent folder's crumb, or jump to a sibling folder from a segment's menu.",
         "whenNotToUse": "A plain location trail (Breadcrumb alone), or primary navigation.",
         "version": "0.166.1",
-        "integrity": "sha256-T3pMcM4Wb6loAl6NZWDKcLbfsmSFKODQWVayi9ULE88="
+        "integrity": "sha256-CMNSmXPVgAp3PkUixm+0J94wMaIMZaOwYGkceoWYFL4="
       }
     },
     {
       "name": "bubble",
       "type": "registry:ui",
       "title": "Bubble",
-      "description": "A chat speech bubble - 7 token-driven variants (incl. brand-tinted), start/end alignment, interactive content, and a floating reactions chip.",
+      "description": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
       "categories": [
         "communication"
       ],
@@ -1334,7 +1342,7 @@
         "whenToUse": "The speech surface inside a Message - sent/received styling, reactions, interactive bubbles.",
         "whenNotToUse": "Non-conversational callouts - use Alert or Card.",
         "version": "0.166.1",
-        "integrity": "sha256-62A/p7Oia0YAuzVbpfQ20mdhK3nC+4HNYiWv8bEYPZk="
+        "integrity": "sha256-gnIOI+RlhHCt5tGKoddFtJ+cWBAI6Yb+XYEAANj2nJ0="
       }
     },
     {
@@ -1365,7 +1373,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.166.1",
-        "integrity": "sha256-E4LsUgJmWEwKSsN7Yb64T8hmi/M+N1mC+4qN1Dztz4o="
+        "integrity": "sha256-+iO/qr+I//Qtgu6gHP9cO0kb3piDaxVdQP0OYZW5oWk="
       }
     },
     {
@@ -1427,7 +1435,7 @@
         "whenToUse": "Choosing one or more dates from a month grid — a booking range, a report period, a due date inside a Popover.",
         "whenNotToUse": "A free-text date a user already knows (an input with a mask) or a time-only value.",
         "version": "0.166.1",
-        "integrity": "sha256-C7YOHm6xNiNFDPYFOpgX0nkRHYEv3PJG+pmB7qdTJXc="
+        "integrity": "sha256-wTZvKU0BEtYF8M91BQl6cxVxG2azj/MjrRFQ8cLG/jo="
       }
     },
     {
@@ -1455,7 +1463,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.166.1",
-        "integrity": "sha256-fu7Ad+RIetiIYTlDvelX0ef/jSZ1/xguNnnicvaIxaY="
+        "integrity": "sha256-Hi7NOhVjCbcixPXjoK+3GX99wYlaa4BMVbPqCc7iO0A="
       }
     },
     {
@@ -1514,7 +1522,7 @@
         "whenToUse": "Visualizing series data (trends, comparisons, breakdowns) with a Line/Bar/Area/Pie/Radar chart that needs to match the design system's theme automatically in light and dark. Draw a one-series chart in --chart-single and reach for --chart-1…--chart-8 from two series up.",
         "whenNotToUse": "Tabular/exact-value data a user needs to read precisely (Table), a single KPI number (a stat tile), or a progress/completion metric (Progress).",
         "version": "0.166.1",
-        "integrity": "sha256-UX/UOap361MQR4HLPbaGjBoJr348g3fKy3bcZAvLjTo="
+        "integrity": "sha256-fNFyYdIEHkMxhzzE0vMlvKR/8F/aewctMQtKBb4nf9k="
       }
     },
     {
@@ -1543,7 +1551,7 @@
         "whenToUse": "Toggle a single option on/off, accept terms, or drive a 'select all' parent with indeterminate.",
         "whenNotToUse": "Mutually-exclusive choices (RadioGroup); instant self-saving settings (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-q9AjAPxq2/wQ6RQKErwi7cltO2df7Dfr+JTcMKVvyao="
+        "integrity": "sha256-iVixVA3352cM36uLmApBJaPVTcL8gnVJbCq6R/D9eBk="
       }
     },
     {
@@ -1574,7 +1582,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.166.1",
-        "integrity": "sha256-vLdmAq0O04eA2Bgdkk7ZQ+GgYzZd0VjjOgoe0F2z1wY="
+        "integrity": "sha256-Ad68jznr/gThILrVrG8dii2AoRT189IXiEO0aRwN7Po="
       }
     },
     {
@@ -1605,7 +1613,7 @@
         "whenToUse": "Entering an open set of short tokens — tags, e-mail recipients, domains, webhook events — where values are typed or pasted, not picked from a finite list.",
         "whenNotToUse": "Selection from a known item set (Combobox multiple), or a read-only label list (TagGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-1POemi0YgHDlKI7GEZUDHdMbqDM/ZP6Wg7R5+eF2OwU="
+        "integrity": "sha256-Y1tS/59ijayI80xfKQjgEw+WkXup1jCoheTNJsy+JG0="
       }
     },
     {
@@ -1651,7 +1659,8 @@
       "registryDependencies": [
         "@vegastack/copy-button",
         "@vegastack/code-highlight",
-        "@vegastack/block-toolbar"
+        "@vegastack/block-toolbar",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -1664,7 +1673,7 @@
         "whenToUse": "Fenced/source code that deserves a labelled, copyable panel.",
         "whenNotToUse": "Inline code (a mono chip) or terminal output theatre (Terminal).",
         "version": "0.166.1",
-        "integrity": "sha256-O0NE71vczKmP77HTsCh1DzvgjVqZQwsHA2KjuHgT7nc="
+        "integrity": "sha256-fuD7IdwBg5wdabl2EZh+Z8QASchbSMu2oB2Paz6Jr0Y="
       }
     },
     {
@@ -1710,7 +1719,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/popover",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -1723,7 +1732,7 @@
         "whenToUse": "Pick a single color from a small curated set — labels, tags, calendar categories.",
         "whenNotToUse": "Full-spectrum hue/saturation/alpha selection.",
         "version": "0.166.1",
-        "integrity": "sha256-Hf61pGOzEkHMuc7BWapEkjXZbbU3sVKnOAUhMkIxJio="
+        "integrity": "sha256-W3KW06/8cWPnq0AU5JHmt9GDs5N5/L+7iuGLGIHk1xM="
       }
     },
     {
@@ -1757,7 +1766,7 @@
         "whenToUse": "Choosing from a large or dynamic set that benefits from typing to narrow it down — searchable pickers, tag/label multi-select, async-loaded results. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "A small, fixed set with no need to search (Select), boolean on/off (Switch), or a few always-visible options (radios/checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-zJj2wZl1U1ykmk7kJjXCmuncEgOLr6ygqhye9r4LlD0="
+        "integrity": "sha256-Si/OxD4Fm+VGX/AN7wZ2VpwBt1SETmtnwDFLOqtSKVE="
       }
     },
     {
@@ -1780,7 +1789,8 @@
         "@vegastack/item",
         "@vegastack/kbd",
         "@vegastack/use-announcer",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -1793,7 +1803,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-Pl68ZYkZR1N938k0UVRecSQK9jMRBds1KUhp3fA9ctY="
+        "integrity": "sha256-u9kkC8oMtxKfAOSC5M9qAKB7ZKsFPUyr44n3DrSj3OE="
       }
     },
     {
@@ -1811,7 +1821,9 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -1824,7 +1836,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.166.1",
-        "integrity": "sha256-nX8dLQUjNZJgqeKiiEvzST6APSlfCnaWS87R+J7Cg68="
+        "integrity": "sha256-1gQA1kgtCLRfadexpxXx/wjWuf6wOSJUKdAU31ggl6s="
       }
     },
     {
@@ -1874,13 +1886,18 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/action-bar",
+        "@vegastack/add-row",
         "@vegastack/auto-save-input",
         "@vegastack/button",
+        "@vegastack/checkbox",
         "@vegastack/context-menu",
         "@vegastack/cursor-pager",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/editable-cell",
+        "@vegastack/empty",
+        "@vegastack/floating-cell-editor",
         "@vegastack/grid-clipboard",
         "@vegastack/load-more",
         "@vegastack/skeleton",
@@ -1888,11 +1905,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-grid-selection",
-        "@vegastack/checkbox",
-        "@vegastack/empty",
-        "@vegastack/action-bar",
-        "@vegastack/floating-cell-editor"
+        "@vegastack/use-grid-selection"
       ],
       "files": [
         {
@@ -1905,7 +1918,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.169.0",
-        "integrity": "sha256-6g/6Y9FNRknlyFzFVs/iEYFvtuUxY8+irO9/M4OWM1M="
+        "integrity": "sha256-TcK54vZNKRVGt9v1sWFqReQjUl1MIEzracw5H13VUAM="
       }
     },
     {
@@ -1982,7 +1995,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/chip",
         "@vegastack/color-picker",
@@ -2005,7 +2018,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.173.2",
-        "integrity": "sha256-jnW9jEGDCjfeOu/Enb/BCuykKzkaQ3oZpJ0GtjyKNaw="
+        "integrity": "sha256-dtAj4eCqK4rUzbwPLy39jfak74C6EnZtYb3F86f4WHI="
       }
     },
     {
@@ -2022,6 +2035,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/alert",
         "@vegastack/button",
         "@vegastack/chip",
@@ -2043,7 +2057,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.173.0",
-        "integrity": "sha256-wfF7BhLLqfHowuYD/qH9UDRmnsUW6sNWvPWmvWZaeBI="
+        "integrity": "sha256-0PqA5iblwqdEaYuZirS569IGdszj1zOQj/sCEuLE4dc="
       }
     },
     {
@@ -2123,7 +2137,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-OSOQxd0KB2crsBYHGZqKdPLicuvg3MnSjy6Q7QTQROw="
+        "integrity": "sha256-gdbzPcvFy6FVRAZAFN7hvALa7AbmRWk5kt04ZfSYGLU="
       }
     },
     {
@@ -2217,7 +2231,7 @@
         "whenToUse": "The footer of a keyset (cursor) list — DataList's or DataGrid's loadMore, a board lane, a feed: load the next batch, retry a failed one, optionally say the list has ended.",
         "whenNotToUse": "Numbered pages with a known total (DataListPager); loading on scroll with no button.",
         "version": "0.166.1",
-        "integrity": "sha256-nvB8YiyrfPX72SY4rftY9EHJR2Gzep2zGhk7q1qlthM="
+        "integrity": "sha256-XZj7KndU46fmXAQhAqFL013T6DOAjScprKtaRvNd3pw="
       }
     },
     {
@@ -2247,7 +2261,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-1uvUCIZoCzlALEtbR+MAng28QuLzYZPm1diK0trR6j0="
+        "integrity": "sha256-mfQqgUByiMQainkqxuLbI7OgNDHhryGHCWdU2ozJSKI="
       }
     },
     {
@@ -2415,7 +2429,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-oz7s9E4a807IBCKEu11+H4lu7DKhYPFIk+RIAqU60pQ="
+        "integrity": "sha256-ANFFLjwkF1syyg/mRnn1HCybUve0HpmowcB7t9hfC2Q="
       }
     },
     {
@@ -2449,7 +2463,7 @@
         "whenToUse": "Adding a filter to a FilterRow — by field or, with the page's AI filter, in plain language.",
         "whenNotToUse": "Choosing a value for one known field (a facet), or a free-text search (SearchInput).",
         "version": "0.166.1",
-        "integrity": "sha256-p4ARkvER6uk8UuuDKkACXUjbny4Zmjp/MGrppOKZ5no="
+        "integrity": "sha256-NOcI+ujXLY9gpu5A4vaecbuJCPbknYSWvgNc7u9/YAY="
       }
     },
     {
@@ -2554,7 +2568,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.169.0",
-        "integrity": "sha256-eLbR/XYTVFQ3qR0fmI/zuzLTJ89c5dJrhPnPYOffvM8="
+        "integrity": "sha256-Hk6MTqWUqTbhuqm0y3LDeiwF4xi0xzpGLZbjyMQLBLg="
       }
     },
     {
@@ -2597,7 +2611,7 @@
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
         "version": "0.166.1",
-        "integrity": "sha256-pQY/JW7USuoqbemMiCMIhFdfRSoCNkDfn5dRqM0OZGw="
+        "integrity": "sha256-9WANmaNO6pQ7nUEvMl6E6iBKAj7yBz3/y9jHCBdjYRE="
       }
     },
     {
@@ -2668,7 +2682,7 @@
         "whenToUse": "Choosing how something repeats — a Repeat property, a schedule, a reminder — inside the host's popover or ResponsiveDialog, with presets built from the record's date and the host's formatted next dates.",
         "whenNotToUse": "Picking one date (DatePicker) or a time alone (TimeField); computing occurrences (the host's RRULE engine).",
         "version": "0.166.1",
-        "integrity": "sha256-XjOtI3DSiWrBArsU8q0Sz0oiRVzANKnAyRUdCBdVrEM="
+        "integrity": "sha256-gfpJLgO1AhzCVu+lcJ29m+wRJzCfvPOENYQW6uKvgjk="
       }
     },
     {
@@ -2687,7 +2701,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -2700,7 +2715,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-VJPwG8l6W+NCMSEy3ekoT3OIXtTTavtd2mQMzSC0y88="
+        "integrity": "sha256-gF7+m0CP3NvkuEzOYXIMx8KS7iSRg7FF4FwvBtfPaqU="
       }
     },
     {
@@ -2779,7 +2794,7 @@
         "whenToUse": "A person's or an agent's name as text: a notice's title and body, an email, a toast, an accessible label.",
         "whenNotToUse": "A name on screen (PersonName or AgentName, which open the card).",
         "version": "0.165.0",
-        "integrity": "sha256-fEB6up0uUoaxnU4ypgLWKvKFZpFVZPgvQDQvU06kpVo="
+        "integrity": "sha256-ftp+P4q3uwUI39511gA8wmGY065DbByjo+M2iTRAmsM="
       }
     },
     {
@@ -3030,7 +3045,33 @@
         "version": "0.158.2",
         "whenToUse": "Choosing a series', outcome's or threshold's colour in any chart, tile or badge, and a heatmap or change-map cell's step.",
         "whenNotToUse": "A colour by name: a chart names a meaning or nothing, never a hue.",
-        "integrity": "sha256-XEAYdGtnDDCiqtpjl2eywKm+gHSDahq9oY+EnH3+hTM="
+        "integrity": "sha256-X5L3hQeLLQrph6K7sXTVAhYppwLRWyKltznZOxF3w4Q="
+      }
+    },
+    {
+      "name": "stage-color",
+      "type": "registry:lib",
+      "title": "Stage Color",
+      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the stage-won green, lost muted, a configured tag hue itself, and anything else its own six distinct stage hues (stage-1 to stage-6, not the chart series) by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@vegastack/chip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/stage-color.ts",
+          "type": "registry:lib",
+          "target": "@lib/stage-color.ts"
+        }
+      ],
+      "meta": {
+        "version": "0.173.2",
+        "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
+        "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone).",
+        "integrity": "sha256-WPUoyXlxpYfep1WiKlIlWhHm/qU/cZlO3O54nTbFFN0="
       }
     },
     {
@@ -3057,7 +3098,7 @@
         "version": "0.157.2",
         "whenToUse": "Any number a chart, tile, table, tooltip or CSV shows from analytics: money, percentages, bytes, durations, date axes and changes.",
         "whenNotToUse": "Dates as instants (date-time's formatDate) or anything that would re-aggregate: format what the server sent.",
-        "integrity": "sha256-hrPe8n9+38G5n/3XAy3BnJX3HTue8Ual7Hkc4Wky+44="
+        "integrity": "sha256-Ejd9W+2dhx31bq6DbhTV/OxQ7M4MTgbV1YjXlAmW1p0="
       }
     },
     {
@@ -3089,7 +3130,7 @@
         "version": "0.166.1",
         "whenToUse": "Rendering a chart on a server for an export (renderChartSvg), or reading a payload's table model and stat cards.",
         "whenNotToUse": "Drawing a chart in the app: use Chart, which reads this module.",
-        "integrity": "sha256-mGwF8RqQUmaz9ayiD0L4+w8efB8hMux2PB/7SqoRows="
+        "integrity": "sha256-2BCFz6JpYIK/0vIoNvPngs9sJJ7KtqbHv2McafMRsYQ="
       }
     },
     {
@@ -3392,7 +3433,7 @@
         "whenToUse": "Choosing how wide a page is — declare every route's width once with definePageWidths and read it from the page's ShellPage, its loading skeleton and a route test.",
         "whenNotToUse": "A page outside the Shell (sign-in, a marketing page) — it owns its own layout.",
         "version": "0.101.0",
-        "integrity": "sha256-Bd8nVjQS7DIEOvWiKlzSFaQQ6SChkFMwMbpEH4tmVJE="
+        "integrity": "sha256-wKJLSl2Lbx61+Gk6OnfXAWU1OmvvIHMk8bL3DF2KA3c="
       }
     },
     {
@@ -3444,6 +3485,30 @@
       }
     },
     {
+      "name": "add-row",
+      "type": "registry:lib",
+      "title": "Add Row",
+      "description": "The one recipe for an add-row action — a ghost sm Button in ink with a leading Plus, hung under a column of fields — shared by MultiValueField, FormDialogOptional, OptionListEditor, MilestoneList, DataGrid and StatusGroupEditor.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/add-row.ts",
+          "type": "registry:lib",
+          "target": "@lib/add-row.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A \"+ Add {thing}\" action that ends a list or a repeating group of fields — spread addRowButtonProps on the Button and, under a column, add addRowHangClasses.",
+        "whenNotToUse": "A page or toolbar primary (\"New {thing}\") — that is a default Button; an empty state's action — that follows Empty.",
+        "version": "0.148.1",
+        "integrity": "sha256-klM8ScQWph+O4+fS2Kjs4X0CesB8tcd+NKbc1ic/2hc="
+      }
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -3470,7 +3535,7 @@
         "whenToUse": "A touch-first panel the user drags — a mobile action sheet, a half-height detail panel, a stack of nested steps.",
         "whenNotToUse": "A desktop side panel with no gesture (Sheet), or a centred modal (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-hnn4l7Ob6opIPKlM8DSHStvJIBrbWKLmDQ4+1AhdiiY="
+        "integrity": "sha256-gb8mBc2RgSvQZ5Pen4RUX7EWFq1hQO/Hv3jt7Gz3/aU="
       }
     },
     {
@@ -3488,7 +3553,9 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/item"
+        "@vegastack/item",
+        "@vegastack/kbd",
+        "@vegastack/shortcuts"
       ],
       "files": [
         {
@@ -3501,7 +3568,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.166.1",
-        "integrity": "sha256-Rq7Z/MtB6DBk0h7rudTejdWs/o1trE+X0Dy5SLi5dW8="
+        "integrity": "sha256-Ja6lgGQDjQ3nqqHKjmPOIG+hUeVmcxOmlkZC4l6txe8="
       }
     },
     {
@@ -3575,7 +3642,7 @@
       "name": "editable-cell",
       "type": "registry:ui",
       "title": "Editable Cell",
-      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry.",
+      "description": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
       "categories": [
         "form"
       ],
@@ -3607,7 +3674,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-P2Pg0P6wEWADsaeJ1RqR47GxWq7kePvPB5/Z6OXRdug="
+        "integrity": "sha256-a2yLtxcnBjV0eTlNaLXWbsal8VzCM/XvxnuHZ0MRrC0="
       }
     },
     {
@@ -3803,7 +3870,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.166.1",
-        "integrity": "sha256-jGKHPGzoaYFIyrogCsvFdzdXMEXEwXRURa2p1QDlhxA="
+        "integrity": "sha256-WbcIecDKlVhF/KXBFVuALOoWkTkJjzMGe/2Z4pjYdOc="
       }
     },
     {
@@ -3836,7 +3903,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.166.1",
-        "integrity": "sha256-W+NndHsEeIilyxByAloWKe8d/zNgOvag9S4vkvSHpGU="
+        "integrity": "sha256-xn0uXRR0S6UzLZO8rOEzGXUo0Kq1VfvRLcCF+1xd0TU="
       }
     },
     {
@@ -3955,7 +4022,7 @@
         "whenToUse": "A non-essential preview of what a link points at — a profile, a repository, a document card.",
         "whenNotToUse": "Essential content or anything a touch user must reach — hover is not available there.",
         "version": "0.166.1",
-        "integrity": "sha256-KjsylpI7eYncZQ9Lt5D/8fyu4Jkb2ksbBNP70GN+sSU="
+        "integrity": "sha256-bFLPgyG37K8CvuFMXKRS67/hpf4WvCF3Y7CplWNTQoY="
       }
     },
     {
@@ -17088,7 +17155,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.166.1",
-        "integrity": "sha256-6fgU4K7LZbN3snu4/bcMH5mDrKJGYJyPJXjI9aQFqrA="
+        "integrity": "sha256-+XdiMeglx2LaPPHglZ06AqT1C5UNrjbXwui+gJoWRgw="
       }
     },
     {
@@ -17111,7 +17178,7 @@
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -17124,7 +17191,7 @@
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
         "version": "0.166.1",
-        "integrity": "sha256-m7NsQuI3JLjErc1AWnryZ8nkGmspN/LXNRFt570UPlk="
+        "integrity": "sha256-F19QD54DE3rfsz8ZCZrKXMku+nJ7J+yU6W+6dYNWvac="
       }
     },
     {
@@ -17143,7 +17210,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/sheet",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -17157,7 +17224,7 @@
         "whenToUse": "Headings of a long document (TextEdit onOutlineChange, MarkdownView headingIds) as an “On this page” list or rail, with a trigger instance in the header below the rail's breakpoint.",
         "whenNotToUse": "App navigation between pages (Sidebar, NavigationMenu, Breadcrumb), or a folder hierarchy (FolderTree).",
         "version": "0.166.1",
-        "integrity": "sha256-iAGxIr/g1pvb1BgYZGkiqqQHCXeZLq03M4rhO62tmUc="
+        "integrity": "sha256-pR8ylH582cc5n8UvaVebdy65BIik9cpGL2CfThyVufU="
       }
     },
     {
@@ -17185,7 +17252,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.166.1",
-        "integrity": "sha256-InHcQiH+l7Uu0BjvcNBq1DJNlSqWYp6RAR71ZSjxEVA="
+        "integrity": "sha256-hnZhirtiPehM09j/Qdg/9gtZkmGaOzmZrQ97UeiMZr4="
       }
     },
     {
@@ -17213,7 +17280,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.166.1",
-        "integrity": "sha256-36N6vkQdK3TazK3FpueoHJLUCZJm1WNtg+5gJTQInOI="
+        "integrity": "sha256-9nQTzpizpgXcITznjHNDL39hReSja3bbUc44J0T87c8="
       }
     },
     {
@@ -17245,7 +17312,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.166.1",
-        "integrity": "sha256-64z3EUTZulmV9Gmmo1XKmKKkj3QASfmbedMXrMFY3s4="
+        "integrity": "sha256-EqQexTZjY5F1M3rUpDz3zrM3c559lj4jUz9h6fd+nmo="
       }
     },
     {
@@ -17274,7 +17341,7 @@
         "whenToUse": "Entering a short verification code — 2FA, email confirmation, a device-pairing PIN.",
         "whenNotToUse": "Any value longer than a handful of characters, or one the user may not know the length of — use an Input.",
         "version": "0.166.1",
-        "integrity": "sha256-pty6QQKFgULYce1KwijWdEZS6tGgXfIaGAEmDh7z3SY="
+        "integrity": "sha256-wJl3u0TPXWwnbggkjVhTd/1AZa6vrzHGsp4alt8YwkY="
       }
     },
     {
@@ -17306,7 +17373,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.166.1",
-        "integrity": "sha256-5DEftsgY6HPyVLg6x74tx12yGZ3PldmosgUmy5gWb1s="
+        "integrity": "sha256-7JJFbkUyaIuXtNFH4WeigG+bMQerLjMVOEu6cceEcYs="
       }
     },
     {
@@ -17333,7 +17400,7 @@
         "whenToUse": "Display a keyboard shortcut or key in menus, tooltips, command palettes, help text.",
         "whenNotToUse": "As an interactive control or to capture keystrokes — Kbd is presentational only.",
         "version": "0.166.1",
-        "integrity": "sha256-9i7i1s5k7asTC/6T5+6148bin7AMsqFgFOFcNcmvT+M="
+        "integrity": "sha256-lbzltSC5NUSNJHLSjddMxtAzm00dPxKFqHRDG6DxDCU="
       }
     },
     {
@@ -17395,7 +17462,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-egzxADxRDUCG/xUUercU7hU67gGGO1967L7rDYjfC/g="
+        "integrity": "sha256-uV+Y7gWzpjI2CyxHgmXORhE4gxU2KjvzFcKzdYa/wr4="
       }
     },
     {
@@ -17452,7 +17519,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-FtUI/nWshpt28F1NhvZvdMLE8Q01h1HGswDR4MYYR1k="
+        "integrity": "sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw="
       }
     },
     {
@@ -17548,7 +17615,7 @@
         "whenToUse": "A desktop-application shell where several menus stay visible and move focus between each other. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "A single button's actions (DropdownMenu), or site navigation (NavigationMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-L0Ngz/3GTzR6OB80dLqpPQlEoYCnsj11B62JQt7x75A="
+        "integrity": "sha256-s6DIbxBLDyqtAMzfAd6TzX9JYbZijzgEG5QJ03srzSU="
       }
     },
     {
@@ -17607,7 +17674,7 @@
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
         "version": "0.166.1",
-        "integrity": "sha256-2SwTQ+b/kzBWFEuZC0JupDiOvg9CA2pl1x1H9trsdmA="
+        "integrity": "sha256-GUMhOm6bZX1/L5GQYB59L7t9UWsEx9hGs+4IS8R6wP4="
       }
     },
     {
@@ -17669,7 +17736,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-Ce7qFPZnUJEtyrccrJnVZr2kxNaYHjOcZ4EyrrywCQE="
+        "integrity": "sha256-3BeF6MdORyKF/pmlB0W1MJA3lobdL8NxpxZBZPtUuic="
       }
     },
     {
@@ -17696,7 +17763,34 @@
         "whenToUse": "The facts line under a record's title — type, date and time, duration, who recorded it.",
         "whenNotToUse": "Labelled key/value details (PropertyList) or status (Badge, StatusLine).",
         "version": "0.166.1",
-        "integrity": "sha256-/MLGXwSnI/j8O4KPbjMBqW19iZjHg07ePv7jRcPeFWk="
+        "integrity": "sha256-ptlfCUCGMnacsieRkgqbnYkxegQ8TWa8DVWDrAszjm4="
+      }
+    },
+    {
+      "name": "section-header",
+      "type": "registry:ui",
+      "title": "Section Header",
+      "description": "A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/section-header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/section-header.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
+        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
+        "version": "0.166.1",
+        "integrity": "sha256-qEZk5UEBA//NzBZ6DbBvAd2fbig43+7ljeLwdgi2tps="
       }
     },
     {
@@ -17789,7 +17883,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.166.1",
-        "integrity": "sha256-urb53fLa2rxxFrvUYn9pxOyiKvpfslU2wMKIfvs9KBU="
+        "integrity": "sha256-bYqvZQYrmMnsfjuFfmvAkwf5rnvukKxUnkB0jqK9nPI="
       }
     },
     {
@@ -17824,7 +17918,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.166.1",
-        "integrity": "sha256-ZKggz0eU+1Oa+tW1QtOL7s5JjsrOnfV0vpPiK8Ew2os="
+        "integrity": "sha256-X9a1vu4LDTF2m8taQgQx6tCQRqV/+UNHlWNEjdICbDg="
       }
     },
     {
@@ -17856,7 +17950,7 @@
         "whenToUse": "A block in a document with controls of its own — a code block's copy, an image's caption and alt text, a diagram's expand — so every block's chrome sits in the same corner at the same size.",
         "whenNotToUse": "A page's or a panel's toolbar (a header row of actions), or a selection's formatting (TextEdit's bubble).",
         "version": "0.169.0",
-        "integrity": "sha256-etSdqB9BfKyeSi+HKwju5YFaKGAM2PH92tTEKK5TScQ="
+        "integrity": "sha256-L6sq5GhFIAucZl6uO1qm0oOOgMEPeVptb8UDoxSTjTw="
       }
     },
     {
@@ -18008,7 +18102,7 @@
         "whenToUse": "A short list of plain options where the platform picker is the better experience — mobile forms, dense tables, settings rows.",
         "whenNotToUse": "Options that need icons, descriptions or custom markup, or a list long enough to want search — use Select or Combobox.",
         "version": "0.166.1",
-        "integrity": "sha256-vSHmvmbRDnAOmdvIZFSLCrT8+/MRTcSqeVKXawjd3OU="
+        "integrity": "sha256-Rzx4tpIrfO4aSAFzj0/jAhQo3vIlktge5xtJ5EGlr7M="
       }
     },
     {
@@ -18037,7 +18131,7 @@
         "whenToUse": "Top-level site/product navigation with rich dropdown panels.",
         "whenNotToUse": "In-app action menus (DropdownMenu) or content tabs (Tabs).",
         "version": "0.166.1",
-        "integrity": "sha256-IEVezqgtd22vmqj/FBISacdybSFvg1RiLC3iLU43rdQ="
+        "integrity": "sha256-Mnv9OaMIfDjM7opBjp7UW5f976+dvFnJjwD/3HiEJOU="
       },
       "registryDependencies": []
     },
@@ -18077,7 +18171,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.173.0",
-        "integrity": "sha256-6zPGQeLtjIE48MAeuep1BLng2SmRzcfJebmOlcNu2f4="
+        "integrity": "sha256-T89c9Oa92f1mBJc12FRguE/zlL4fHyhAzbOBYsMAzcE="
       }
     },
     {
@@ -18167,7 +18261,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.166.1",
-        "integrity": "sha256-YhB+7lwS6/xDPj47SJK9Y8FnW6ULbrQY1RxviflmaKM="
+        "integrity": "sha256-5wzMkwXuAnTOXCqeE+FrGuv8nEd89BRzSLAy0gByafU="
       }
     },
     {
@@ -18225,7 +18319,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.169.0",
-        "integrity": "sha256-Jh2a94CaHFVg3pSbI+/A+tbFi8ckXWxCDhIRdjorU2s="
+        "integrity": "sha256-SZrKrwxUuhX7d87iY8qMdwVdfvM/1GDNTRkioVC/OCs="
       }
     },
     {
@@ -18254,7 +18348,7 @@
         "whenToUse": "Completion of a measurable task — uploads, multi-step forms, onboarding.",
         "whenNotToUse": "Indefinite waits (Spinner) or radial percentage display (out of scope).",
         "version": "0.166.1",
-        "integrity": "sha256-2bV9Fnt05F4Z48hVnZcED92PG1nKpPUygcQBHgFoHZo="
+        "integrity": "sha256-yggfRCaCtZwjNZjAQr4aOfX+MMdsqiu2wzruNW9cKeM="
       }
     },
     {
@@ -18285,7 +18379,7 @@
         "whenToUse": "An onboarding, survey or intake flow that asks one question at a time, validates each answer, and can be resumed.",
         "whenNotToUse": "A conventional form where every field is visible at once — compose Field with the form primitives instead.",
         "version": "0.166.1",
-        "integrity": "sha256-D88JAnraas4kt/TXkCS7MA5Y1vnXT3bsSEtqhfT6u5I="
+        "integrity": "sha256-5i4nrivyx1Ofds4ts5iW7FSjv0tIAixBh7wGuwVAKQE="
       }
     },
     {
@@ -18311,9 +18405,11 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-htSCoS25JIjrzk5LY/9dI1tPN82tL+zta6sKphuJ5U4="
+        "integrity": "sha256-AtH2lf6CdogZ6dTgTxA2epz7ORj9vwiMf+d3Gy/P1fY="
       },
-      "registryDependencies": []
+      "registryDependencies": [
+        "@vegastack/copy-button"
+      ]
     },
     {
       "name": "members-stack",
@@ -18347,7 +18443,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.168.0",
-        "integrity": "sha256-5P3KOL+oSbCRIIKzlNV+6QnywsbPxV4cGj8wSzXjwdI="
+        "integrity": "sha256-/2DE2Sq+I77g8ig50zEgW+j/h+VFRw998Q2yBrK6T2E="
       }
     },
     {
@@ -18391,7 +18487,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.168.0",
-        "integrity": "sha256-w5eOaifRnSCUlBRuCuflbYYYdJg4jTIWG4QoBqlJXw4="
+        "integrity": "sha256-yu+xMam/yFcQsBsKLfjR2QX1Yuq20R9C4bqWvB5WmXs="
       }
     },
     {
@@ -18420,7 +18516,7 @@
         "whenToUse": "Installed with FileCard; use it for an agent's name on a surface many pages render but whose name card is rarely opened.",
         "whenNotToUse": "An agent's name in a thread, a picker or a list row — that is AgentName, whose card is part of the surface. A name inside a link or button is plain text (NoNameCards).",
         "version": "0.166.1",
-        "integrity": "sha256-WG/OCwQN1LEeCtAUf5J8cpw3MVyszpehWPFc0Tgl84s="
+        "integrity": "sha256-ETu9WA8K63s7ARDZlao02AAlq+m/aKo9pNlI2wu9kXQ="
       }
     },
     {
@@ -18460,7 +18556,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.169.0",
-        "integrity": "sha256-WtD4tLw/9j3CjUWRJgF52YqeIeb2cwUlf7M11rVijPs="
+        "integrity": "sha256-gW7TVaaKjPlg8pnbVjf4STp+IAugjNAyFKbhYONqWBI="
       }
     },
     {
@@ -18575,10 +18671,14 @@
         "overlay"
       ],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
+        "@vegastack/button",
+        "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/sheet",
         "@vegastack/use-mobile"
@@ -18594,7 +18694,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Sheet).",
         "version": "0.166.1",
-        "integrity": "sha256-OYEzlZ86HRVhk1OBZrq9Edmo+AWkCPGwOlSoLMj0yao="
+        "integrity": "sha256-ZN6UeXf9f1G1E4s13Uw5UrfEdrNtaXFBVQLU8O+6qjQ="
       }
     },
     {
@@ -18743,7 +18843,7 @@
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
         "version": "0.166.1",
-        "integrity": "sha256-+YFPR8FgcR+ISXz6Szg4y+HynOYiA+gStqS29U6tcF8="
+        "integrity": "sha256-xpuH7Ro2xgZjj7zZjrlCVKNRWH/MgYJeT4Vaa/6Lfco="
       }
     },
     {
@@ -18776,7 +18876,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.168.0",
-        "integrity": "sha256-zI/4dTwLqv1N8PEQYUawKW1RMIeXlhOq0WxetVcNYDc="
+        "integrity": "sha256-fFDr4+KizuCFWWMuwJDg9ZOlfct33oLP+KwsEmoH3No="
       }
     },
     {
@@ -18813,7 +18913,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-6AS6yx3P8G56EXj254x0RegHon/kStfXmhiJNP6EPx8="
+        "integrity": "sha256-wG5ej21D7qOG6ABjynrtAeAd6dezGWZ9pIzqnfhky9M="
       }
     },
     {
@@ -18845,7 +18945,7 @@
         "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.166.1",
-        "integrity": "sha256-AQfC1K8U4orkegEZKHDl45ORumgIASO1OKQUdwAurng="
+        "integrity": "sha256-tw5KJj850uJBb1lO3R6Ja4oE9VLLULjAkCE+UYr+RpI="
       }
     },
     {
@@ -18906,7 +19006,156 @@
         "whenToUse": "A form value from 2–5 mutually-exclusive choices, all visible at once.",
         "whenNotToUse": "An immediate view or scope switch over the same content (ToggleGroup), many options (Select), or non-exclusive multi-select (Checkboxes).",
         "version": "0.166.1",
-        "integrity": "sha256-c/VktFjD3lkRFEzlpHhjDV+7eWcVjhlhN3fIAS8PdF4="
+        "integrity": "sha256-+8RijMTArCw6X7Z8TzQhePbqEpphIaFDV7gBsxJzymo="
+      }
+    },
+    {
+      "name": "status-picker",
+      "type": "registry:ui",
+      "title": "Status Picker",
+      "description": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/command",
+        "@vegastack/editable-cell",
+        "@vegastack/popover",
+        "@vegastack/record-chip",
+        "@vegastack/status-icon",
+        "@vegastack/stage-color"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/status-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/status-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
+        "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
+        "version": "0.173.0",
+        "integrity": "sha256-Q56Pc/1NzKydKg/MuFRAChfu87acnapX76UQfTeFuPw="
+      }
+    },
+    {
+      "name": "record-files",
+      "type": "registry:ui",
+      "title": "Record Files",
+      "description": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/data-table-parts",
+        "@vegastack/dropzone",
+        "@vegastack/file-card",
+        "@vegastack/file-kind",
+        "@vegastack/file-viewer",
+        "@vegastack/list-error",
+        "@vegastack/person-hover-card",
+        "@vegastack/relative-time",
+        "@vegastack/toast",
+        "@vegastack/toggle-group",
+        "@vegastack/use-file-drop"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-files.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-files.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
+        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
+        "version": "0.173.0",
+        "integrity": "sha256-QiWsSuCoFUeq7O3YF3YfdrvUsytT/vEjE0FCMnHUjWo="
+      }
+    },
+    {
+      "name": "message-media",
+      "type": "registry:ui",
+      "title": "Message Media",
+      "description": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/file-kind",
+        "@vegastack/file-preview",
+        "@vegastack/file-viewer",
+        "@vegastack/image",
+        "@vegastack/skeleton",
+        "@vegastack/tile-overlay",
+        "@vegastack/video-player"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/message-media.tsx",
+          "type": "registry:ui",
+          "target": "@ui/message-media.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Images, videos, recording frames and files an agent made or looked at, drawn in the message from its AI SDK file parts.",
+        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (ChatComposer), a link to a record (RecordCard).",
+        "version": "0.173.0",
+        "integrity": "sha256-eKes7K1ZR3WTYVfYA/umnfJj2Pum4uRFgqtTGpEVCsc="
+      }
+    },
+    {
+      "name": "record-card",
+      "type": "registry:ui",
+      "title": "Record Card",
+      "description": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/skeleton",
+        "@vegastack/status-picker"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
+        "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
+        "version": "0.173.0",
+        "integrity": "sha256-nFOyPFFStQ0acFrdxlnA+LBJXEAK+FxNsnpJOUB3+2I="
       }
     },
     {
@@ -18937,7 +19186,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.166.1",
-        "integrity": "sha256-1R244bZHU+Bi6Ch0wvRXyHAhDjHhpqtMSCoUNX5ksaM="
+        "integrity": "sha256-1Xk/GueMQ7GSguShoHQVlAwC5A42vDlklE90letm3oY="
       }
     },
     {
@@ -18993,7 +19242,7 @@
         "whenToUse": "Bounded panels whose content overflows — sidebars, log viewers, modal bodies, chat histories.",
         "whenNotToUse": "Whole-page scrolling, or content that already fits.",
         "version": "0.166.1",
-        "integrity": "sha256-nWQmo+TjyW5sjFoK7FP5yGYKMC8S40+84POjgb/4vD8="
+        "integrity": "sha256-QrqGAmeyMTDVneiKASx+Hzgh9j5x6gJTUux7S2beHF4="
       }
     },
     {
@@ -19032,7 +19281,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.166.1",
-        "integrity": "sha256-KsO88aK/bzejEZoBIsYmTDpEC2gE9u7EutGhTKxcnUo="
+        "integrity": "sha256-8VFWggpKsdzrw8q1++6Ez2uPKwYhKFchc1m0j6Q3y70="
       }
     },
     {
@@ -19093,7 +19342,7 @@
         "whenToUse": "A reusable search field with a consistent token-colored clear action, and a settled (debounced, Enter-flushed) value for sending the query.",
         "whenNotToUse": "A general text field without search semantics, or a command palette with result navigation.",
         "version": "0.166.1",
-        "integrity": "sha256-4uQGfRGfr0s9GRgCTkrI2KAvrhNILydHbBp0JbRXooQ="
+        "integrity": "sha256-yTCqh2+iWRdtgwCv7j/aZtM/25V2NYJm+B4X4Ou3zpQ="
       }
     },
     {
@@ -19127,7 +19376,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-hErq/T0X/RNpDzHgP9VqXz1/56FhSyxkZ53Ja+BZRNM="
+        "integrity": "sha256-P5wpQE/rlVQZPAxcltbXyFAQJFoA5k5cUD/0HnbII6M="
       }
     },
     {
@@ -19185,7 +19434,203 @@
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
         "version": "0.173.0",
-        "integrity": "sha256-Yz0CL7K7rOAi7E62IYUi0W9VhgnQIrzndi+b/15rI+4="
+        "integrity": "sha256-19TTIvU3Ejr4GE1s0mjJ4crYJGHtu35BbAup3LtpHb0="
+      }
+    },
+    {
+      "name": "preview-card",
+      "type": "registry:ui",
+      "title": "Preview Card",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/chip",
+        "@vegastack/person-avatar",
+        "@vegastack/skeleton",
+        "@vegastack/status-icon",
+        "@vegastack/chart-tones",
+        "@vegastack/stage-color"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/preview-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/preview-card.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-calendar.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-list.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-list.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-chart.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-doc.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-doc.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-thread.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-thread.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-route.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-route.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-faces.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-faces.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/mini-stages.tsx",
+          "type": "registry:ui",
+          "target": "@ui/mini-stages.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
+        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "version": "0.173.0",
+        "integrity": "sha256-ujt3cyf4TvGM03gD+KhnWhb+gcNExD56Vf6+VC1LcH4="
+      }
+    },
+    {
+      "name": "record-brief",
+      "type": "registry:ui",
+      "title": "Record Brief",
+      "description": "A record's AI brief: two Geist Serif sentences on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "categories": [
+        "ai"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/markdown-view",
+        "@vegastack/person-avatar",
+        "@vegastack/relative-time",
+        "@vegastack/text-spinner",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-brief.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-brief.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
+        "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
+        "version": "0.173.0",
+        "integrity": "sha256-078iXp0MQ4IXrabAkh3hxDDwumkl4qmHqDpL1XL8fwk="
+      }
+    },
+    {
+      "name": "record-overview",
+      "type": "registry:ui",
+      "title": "Record Overview",
+      "description": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (faces with their StrengthBars) and MoreDetails (the side panel's essentials and its fold).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/collapsible",
+        "@vegastack/person-avatar",
+        "@vegastack/property-list",
+        "@vegastack/relative-time",
+        "@vegastack/section-header",
+        "@vegastack/strength-bars"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-overview.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-overview.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/up-next.tsx",
+          "type": "registry:ui",
+          "target": "@ui/up-next.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/people-strip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/people-strip.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/more-details.tsx",
+          "type": "registry:ui",
+          "target": "@ui/more-details.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
+        "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
+        "version": "0.173.0",
+        "integrity": "sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE="
+      }
+    },
+    {
+      "name": "create-sheet",
+      "type": "registry:ui",
+      "title": "Create Sheet",
+      "description": "Create anywhere: one labelled list of every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/command",
+        "@vegastack/kbd",
+        "@vegastack/link-provider",
+        "@vegastack/responsive-dialog",
+        "@vegastack/use-roving-focus"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/create-sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/create-sheet.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
+        "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
+        "version": "0.173.0",
+        "integrity": "sha256-Czz5kdbreFGHDybepOSSGWZjkEd/CGbAh3vsqhi1Nfs="
       }
     },
     {
@@ -19204,7 +19649,9 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/section-header",
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -19217,7 +19664,7 @@
         "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
         "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-snS6VLUjuaEGeZWVCMDccPitcwLiF7INqW3KoQm4CwY="
+        "integrity": "sha256-YhZtSa/H/A++hEceaDnuBrnyY0n54D0PreS9aR8CTOM="
       }
     },
     {
@@ -19238,6 +19685,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
+        "@vegastack/shortcuts",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -19252,7 +19700,37 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.166.1",
-        "integrity": "sha256-AQ6Ii9tMwmWIUBkilOWMmUxbAP4PQbLzMbsKjLY9slg="
+        "integrity": "sha256-/JVD6DiEdHBXHZ3R0DW4W4va6v3eqQqkicyocL2Qa6U="
+      }
+    },
+    {
+      "name": "shortcuts",
+      "type": "registry:ui",
+      "title": "Shortcuts",
+      "description": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut and useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/kbd",
+        "@vegastack/use-platform"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/shortcuts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcuts.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
+        "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
+        "version": "0.1.0",
+        "integrity": "sha256-6m6dhDVCqHKtJ6qWqsD2M3z3/zEOgxDcvyezDAgj1hE="
       }
     },
     {
@@ -19279,7 +19757,7 @@
         "whenToUse": "Reserve layout space while content loads to avoid layout shift.",
         "whenNotToUse": "Indeterminate progress with no known layout (Spinner) or determinate tasks (progress bar).",
         "version": "0.166.1",
-        "integrity": "sha256-YeJOe4ZJGX9RRbbuly3wPstrou97cDWTBeRseYpnCbQ="
+        "integrity": "sha256-Vdq+4pNJwNUwzRBFSPgzWfzvMIw8oZRkNSEfNwsD4j0="
       }
     },
     {
@@ -19307,7 +19785,7 @@
         "whenToUse": "An imprecise value over a bounded range — volume, brightness, a price filter.",
         "whenNotToUse": "Exact values or large/open ranges (number input); on/off (Switch).",
         "version": "0.166.1",
-        "integrity": "sha256-b6MnZUJadLUZmuAtD6AINMtiPuumyPZbhYL2IXv8ByI="
+        "integrity": "sha256-8by0/AV4kDbGB7ppdyYKLRc/mLWIrzjIUMkzYzstaEw="
       }
     },
     {
@@ -19343,7 +19821,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.169.0",
-        "integrity": "sha256-M3HKHVNwDkamokRH7eEmaaBz9qlkN/5XBniY4ZgPVRU="
+        "integrity": "sha256-2QxXpvEfXFvD2sPvUdeLt0I2kz6yag4TibkF3icMZ6A="
       }
     },
     {
@@ -19398,11 +19876,12 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-Zr72pJvEyHwJxU8fK/tyGia5nCHU/mkoOrwzMP7ea9Q="
+        "integrity": "sha256-bLdcOgTQ+Yaea39iLtVGkRRzYDpL1kGJyq+GHbYxK+Q="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/chart-tones"
       ]
     },
     {
@@ -19428,7 +19907,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.166.1",
-        "integrity": "sha256-86tArU8IdOQKtFBXJkHKpgumct7cXhrkVfomApJ7dSs="
+        "integrity": "sha256-xl0e680kMmtG9x4x3OAzV2Dyu651yi4mxuRsr1qKwM0="
       },
       "registryDependencies": [
         "@vegastack/basis-badge",
@@ -19437,7 +19916,9 @@
         "@vegastack/chart-spec",
         "@vegastack/info-hint",
         "@vegastack/skeleton",
-        "@vegastack/stat"
+        "@vegastack/stat",
+        "@vegastack/chart-tones",
+        "@vegastack/truncated-text"
       ]
     },
     {
@@ -19467,7 +19948,7 @@
         "version": "0.166.1",
         "whenToUse": "Beside any analytics number, cost or chart title whose basis isn't measured.",
         "whenNotToUse": "Status (Badge) or a decorative label (Chip).",
-        "integrity": "sha256-VTjGOPe3tXe5mnIzYegz9DNC69PtZhmnegmj7WFgbIo="
+        "integrity": "sha256-3GJLFn6VJI4NGkzhH/pnCq7GX2ymkTrk584/vnrr50o="
       }
     },
     {
@@ -19489,7 +19970,8 @@
         "@vegastack/chart-check",
         "@vegastack/chart-spec",
         "@vegastack/chart-scene",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -19502,7 +19984,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart, stat-card set or data table that comes as a ChartSpec payload: agent answers, analytics pages, Your activity.",
         "whenNotToUse": "A bespoke Recharts composition (Chart's primitives in `chart`), or a single number (KpiCard).",
-        "integrity": "sha256-14+Wa7gT1oLXOEjl7SaafKsmkSDOax2HjmV/wFWF0GA="
+        "integrity": "sha256-BuxLoEd7gJ3xJ8XUUFjYB/i0LlME138nVDFHFyR7j1w="
       }
     },
     {
@@ -19545,7 +20027,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-n8sY5BaNa3NKn4ERY9ZBXaQRgFuag+AmjWgjf6MRy5E="
+        "integrity": "sha256-PQVXvObD0gxzqCzHOVT57NHQlikH9UwH2jiHCtsXfuQ="
       }
     },
     {
@@ -19605,7 +20087,7 @@
         "version": "0.166.1",
         "whenToUse": "Steps people pass through: invited, joined, active.",
         "whenNotToUse": "Parts of one whole (a donut or stacked bar).",
-        "integrity": "sha256-1KXehZiOP3k0vZ9GnnBOrd2pf5ITF/S84tiUvNLGsfI="
+        "integrity": "sha256-Qzk3xhk2PwKtjLJCeN6N/2UhU1grElSnuQ91LJkhCWo="
       }
     },
     {
@@ -19651,7 +20133,9 @@
       "dependencies": [
         "@vegastack/design@^0.41.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/stat"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/change-line.tsx",
@@ -19663,7 +20147,7 @@
         "version": "0.166.1",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-YvHZjKzCSoReUgDzbhBcXq8Dy3jEQMJ3mKgqNRhpis4="
+        "integrity": "sha256-hY9YQzJhBlnNzHwKnR+94TlpnDmQ34rmug5ZGR/7XbQ="
       }
     },
     {
@@ -19759,7 +20243,7 @@
         "version": "0.166.1",
         "whenToUse": "Any analytics page, card, drill-down or export that takes a range.",
         "whenNotToUse": "Choosing dates in a form (DateRangePicker).",
-        "integrity": "sha256-YWxrWU1T/W1r+Ddy+TdrSQnZXqJfoqYtKDs4SgFcQB4="
+        "integrity": "sha256-OYvXGWxydEZbWpnlDONq+rN7ZOnNxurRgSaT4wtFbsc="
       }
     },
     {
@@ -19865,7 +20349,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/chip"
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -19878,7 +20362,7 @@
         "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
         "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
         "version": "0.166.1",
-        "integrity": "sha256-7xWL3sxgK/lPvk1MWb2YzcOcE9PsR0rjFv3QXPLQXyI="
+        "integrity": "sha256-ktxgPxyeSB8RMgOAmZ+TEsIYoGRk3GqILKMheebSooI="
       }
     },
     {
@@ -19894,7 +20378,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/chip"
+        "@vegastack/stage-color"
       ],
       "files": [
         {
@@ -19907,7 +20391,35 @@
         "whenToUse": "Marking a deal stage or an option's colour beside its name.",
         "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
         "version": "0.166.1",
-        "integrity": "sha256-p9WGI3Qm9Klf+gOO7kIxRBq9OKayLOQhDsQUzc2hHB0="
+        "integrity": "sha256-PRdQ4nY5omO/iGvSBRXAC/isX876wjcyybxFSkP6njs="
+      }
+    },
+    {
+      "name": "strength-bars",
+      "type": "registry:ui",
+      "title": "Strength Bars",
+      "description": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover (\"Strong · last touch 1d ago\"); strengthLevelFromBand maps the app's bands.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/strength-bars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/strength-bars.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "How strong a relationship is: people cards, contact rows, connections, deal contacts, pickers.",
+        "whenNotToUse": "A value against a limit (Meter), progress (Progress), or a score that is not a relationship.",
+        "version": "0.173.2",
+        "integrity": "sha256-+q23SkAVcDHRWxaQ+4xoeyTxk8RrQslYXQV40frOFDs="
       }
     },
     {
@@ -20002,7 +20514,7 @@
         "whenToUse": "Settings that apply instantly — notifications, dark mode, feature flags.",
         "whenNotToUse": "Inside a form needing a Submit step — use a Checkbox.",
         "version": "0.166.1",
-        "integrity": "sha256-fvci8Wy3taqaXLt0W5K3B8patRmkgp8W/llzNZ8IOIw="
+        "integrity": "sha256-QaViFkcFhjZaY/NRLlUZbaJWBDthNvH1lsmr7Oj/jz4="
       }
     },
     {
@@ -20028,7 +20540,7 @@
         "whenToUse": "Display tabular data with header/body/footer rows — lists, comparisons, summaries.",
         "whenNotToUse": "Page layout or non-tabular content — use a grid/flex layout.",
         "version": "0.166.1",
-        "integrity": "sha256-8u4cWSTmD+mwc5cYJfoXAn3yXW0dV/RXxwMGYZc8g7I="
+        "integrity": "sha256-xpQt4TCamAUHMlTOVM82VCekhoQOTuvLv3z/sNRG7hE="
       }
     },
     {
@@ -20061,7 +20573,7 @@
         "whenToUse": "Organize related content into peer sections the user switches between in place; a count after a trigger's label is an aria-hidden tabular number plus an sr-only suffix, so it reads as part of the tab's name. A line list scrolls sideways inside itself when the tabs outnumber the width; orientation=\"vertical\" suits a stable column of settings sections. For tabs that are separate pages, draw a nav of links from tabsListVariants and tabsTriggerVariants with aria-current=\"page\" (route tabs).",
         "whenNotToUse": "Sequential multi-step flows (stepper), single-select form input (radio/select), sections that must be visible at once, or page-level navigation rendered as a tablist — route tabs are links, not tabs.",
         "version": "0.172.1",
-        "integrity": "sha256-3mwHAr+Y405K5BvMrfxbQqzPrG44RGnYQiqD7boHPko="
+        "integrity": "sha256-REmrmO9sadBgzxGNjZ4S492Jm8UNpiWwWgaa6sPfeRE="
       }
     },
     {
@@ -20164,7 +20676,7 @@
         "whenToUse": "Marketing or description text built from spec placeholders (\"Recessed @Power downlight with @Efficacy…\"), stored as {{id}} tokens a renderer fills in.",
         "whenNotToUse": "Formatted rich text (TextEdit), plain text with no placeholders (Textarea), or a single-line value (Input).",
         "version": "0.166.1",
-        "integrity": "sha256-6AXwsmyh11GObFIE/hJz8JQfsgr9TZsoxsO7wLlX674="
+        "integrity": "sha256-tc4SC5CXzD8HEgkLvEVQgRUTQfv5jVY/4thKUo7jrTY="
       }
     },
     {
@@ -20233,7 +20745,8 @@
         "@vegastack/task-inline",
         "@vegastack/block-toolbar",
         "@vegastack/use-platform",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -20251,7 +20764,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-s6J/36jYx5RYi0c1b7XReuIFezFPT5bZ040k/YBkY/k="
+        "integrity": "sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns="
       }
     },
     {
@@ -20279,7 +20792,7 @@
         "whenToUse": "Multi-line free text — descriptions, comments, messages, notes.",
         "whenNotToUse": "Single-line entry (input), rich text (editor), or fixed options (select).",
         "version": "0.166.1",
-        "integrity": "sha256-bt3Co/8pwD6wo3B5jbV+/xuejg4QzMYopfkxlqZy5wA="
+        "integrity": "sha256-rnH5pC7esJY2b/mruV0Wsb+yKy2TO4tcY5rwYz1X71k="
       }
     },
     {
@@ -20312,7 +20825,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-dFCF+T6cxUVZDGvHNWSU8P7MxoNZ+W/VR+ClsjL9CD0="
+        "integrity": "sha256-EHyPBbbbL0H81jr8LxZRPXte4cIZLV89YtbDvSaOuHE="
       }
     },
     {
@@ -20343,7 +20856,7 @@
         "whenToUse": "A binary on/off control that persists — bold/italic, mute, pin.",
         "whenNotToUse": "One-shot action (Button) or mutually-exclusive options (ToggleGroup/RadioGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-pKPpXHO/inFChnx1N+NlGasYdozpz9iCiLWmwDwPaQo="
+        "integrity": "sha256-mxfZavkttRMQ4K5dgCeWs1dAFjBp2jbPVovG822kif0="
       }
     },
     {
@@ -20401,7 +20914,7 @@
         "whenToUse": "Tool invocations in an agent/chat transcript (searched, executed, created).",
         "whenNotToUse": "Status badges (Badge) or long-running task rows (Marker + Spinner).",
         "version": "0.166.1",
-        "integrity": "sha256-tslYVUiKZGpOFwMpxhTwRnUWANICKDVCmgdr81qw8ik="
+        "integrity": "sha256-B3rhfkaZVXW1HK1Ny6iRCEYp+DU+q/tfBhaDqbape3c="
       },
       "registryDependencies": [
         "@vegastack/badge"
@@ -20500,7 +21013,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (ForYouCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.166.1",
-        "integrity": "sha256-jRQUgAO9KPwTVecgEUC5qdj7+vA+NILY6k2POcMPW68="
+        "integrity": "sha256-d2+gu3+I3kyPanoW8XN9HUPUVRswjMXZ1Yr6Fhjo00Y="
       }
     },
     {
@@ -20611,7 +21124,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-eIwB9ZZQXOavpnfta9WI2rNU2lEQMnn3pdGudvMbpvE="
+        "integrity": "sha256-P9g1ETGCBWdNezDbxVXgmpdJ5yOsBlWdpeAJSHDQlGM="
       }
     },
     {
@@ -20741,7 +21254,7 @@
         "whenToUse": "A list of who covers for a person: delegates in Settings, on a profile.",
         "whenNotToUse": "Members of a place (MemberList), or handing a record to an agent (DelegatePopover).",
         "version": "0.166.1",
-        "integrity": "sha256-1IHXdr7IAdeQu2SFF7ajas2BBSfvYh+sBXfDDawy47Y="
+        "integrity": "sha256-+8genaep73jbtUpq20DsggcEEUiBJdHJD9DsIrJ6PT4="
       }
     },
     {
@@ -20788,7 +21301,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge"
+        "@vegastack/status-picker"
       ],
       "files": [
         {
@@ -20801,7 +21314,7 @@
         "whenToUse": "A request's status in a row, a header or a card.",
         "whenNotToUse": "A task's workflow status (StatusIcon), or any other record's tag (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-l09s1Jci+fERmFEEnPxE9aLFmNfa49ZMBExgfhuqbAw="
+        "integrity": "sha256-lKGzQj+v3khfNXtSq9e9iM9PTTm50S3dwxR3ktPWwYY="
       }
     },
     {
@@ -20822,7 +21335,7 @@
         "@vegastack/load-more",
         "@vegastack/milestone-list",
         "@vegastack/toggle-group",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -20836,7 +21349,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-cl1CAzb5ll8doYZkTgQpg6gaXOZAKmNFEC/MxrK8TOA="
+        "integrity": "sha256-F1ka/p3s96Ct2INZEMp57qjYKKLsuOBaTe8UWNbUVus="
       }
     },
     {
@@ -20881,6 +21394,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
+        "@vegastack/add-row",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/data-table-parts",
@@ -20900,7 +21414,7 @@
         "whenToUse": "The big steps of an initiative or project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.166.1",
-        "integrity": "sha256-71gEANwsYxtpt1EzXitdW0QN2xyQRVJZRS4uf2PlrSA="
+        "integrity": "sha256-mLhRuvecaf2CeEKWggB5+lGwUh+9xNZkjh67CBpELYc="
       }
     },
     {
@@ -20962,7 +21476,7 @@
         "whenToUse": "A mode or a choice in ChatComposer: Plan after ChatComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.166.1",
-        "integrity": "sha256-aefVQ6cB24qorx4rn8nQEGkGKW0lODCKzqudIW64A6w="
+        "integrity": "sha256-S+9195usAFiuGaKgZoEXky2n+F2BM9pD48VQafZmNaU="
       }
     },
     {
@@ -21028,7 +21542,7 @@
       "name": "status-glyph",
       "type": "registry:ui",
       "title": "Status Glyph",
-      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ⚠ needs you — never green, never a fill.",
+      "description": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink — never green, never a fill.",
       "categories": [
         "chat"
       ],
@@ -21049,7 +21563,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-scv+kiNfjVoHDTlFl6E2M8Vucr5p3ngLdZdJqyJEnQk="
+        "integrity": "sha256-yvu06tNjDwfOKbwMSWXG0nP3B+fzm8zfhz99EKG7mkY="
       }
     },
     {
@@ -21082,7 +21596,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-nwt9jWNDpei+UqB339Q2B1rif+t0wvZDYyCIWin4G0I="
+        "integrity": "sha256-FrYJf3TO8QKo6zZnA75T3GQ1QAtxJayi99ERzx3PkOQ="
       }
     },
     {
@@ -21180,7 +21694,7 @@
         "whenToUse": "Web search results an agent's answer cites, under the answer, and the cards its [[n]] pills open.",
         "whenNotToUse": "The person's own things such as a Doc, a Meet or a pull request (ResourcePill), records cited by a summary (CitedList), or search results the agent looked at but didn't cite (the work log).",
         "version": "0.166.1",
-        "integrity": "sha256-UvIRaUTp6fySGzrmYmg+6nMOmQ2cQsWHj62AW/UWY6Y="
+        "integrity": "sha256-BOCH5YEHJ5Nnzt3a9Mg4+7+02G2dCZ2HKiLt7Fc+U/w="
       }
     },
     {
@@ -21349,7 +21863,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.166.1",
-        "integrity": "sha256-K1FSo/G5fl+5MlfHukvruy6/RObzPMjLzbiNDnX06Mo="
+        "integrity": "sha256-fn4JP0PkipYHEBeXVqD8JL4BJXep+0k2BGt+1OBLhrA="
       }
     },
     {
@@ -21383,7 +21897,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-1q2nSeT5JVQwap2us2Zka0WFnhVua5E5cjylvXsxFjU="
+        "integrity": "sha256-bRiFJ6/VIOYaRQvomNfZS9IdSNmZPRAZNg3QZGP//6w="
       }
     },
     {
@@ -21413,7 +21927,7 @@
         "whenToUse": "Live or partly failed background work, Subagents running, or a count that opens a panel.",
         "whenNotToUse": "Settled work (a muted line), a person's own things such as a Doc or a PR (a resource pill), or a filter or tag (Chip).",
         "version": "0.166.1",
-        "integrity": "sha256-AXcdejXFhGM+F/9aS+dVKX1uVJahdc5p3U5hzlwDTPU="
+        "integrity": "sha256-B9j23EOXH2ZrmE+l9Ch0uKSSzG49BdTXNvHJDlgyjuY="
       }
     },
     {
@@ -21547,7 +22061,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-z0Ms2D6AUBu1lr+W8mYM4E/2pVRE6eLWdBU1+Ti/hAQ="
+        "integrity": "sha256-M2Uu4peQNbgxEP9uo3Dqdy7Tq5wi0tCp4o8ql5dpla4="
       }
     },
     {
@@ -21587,7 +22101,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-GjF5hjGYdmTm7CdR29OlBdnfNTygQHXd+Rzwoo79uC8="
+        "integrity": "sha256-dpEkZS21HBiF/T1vgeMYOsQP1m7N8z+WkUzqS00euwU="
       }
     },
     {
@@ -21604,13 +22118,13 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
         "@vegastack/link-provider",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
         "@vegastack/relative-time",
@@ -21630,7 +22144,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-Slai9OYcPta+S+GjKIOgF+jSILMfIO54yFHibeyAU7A="
+        "integrity": "sha256-PHOQo7FNrdvC/Tot7VXCcAjnHpT4FvEFqqWNeVMDPh0="
       }
     },
     {
@@ -21819,7 +22333,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-Pdi6cfCU1qhbe49LE0VJHLFCqS4N170/+yw1SFLqHLQ="
+        "integrity": "sha256-4z51m+/MHn9yx5OgPRIC/iDrBGJupw0bW7tFfmkKWyk="
       }
     },
     {
@@ -21856,7 +22370,7 @@
         "whenToUse": "An aside about the thread that shouldn't interrupt it.",
         "whenNotToUse": "A new thread (ChatComposer) or a reply in the thread itself.",
         "version": "0.173.1",
-        "integrity": "sha256-X4s6qtNoyKbT+3vlngtO6kk/jWz8n7jBGkiMjQ26Bww="
+        "integrity": "sha256-ERmqsqLc46hT9UtyMZkGyLkXImpAyC9x+3dlaKRNJUQ="
       }
     },
     {
@@ -21923,7 +22437,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.166.1",
-        "integrity": "sha256-n9eaSLRmWuJ3CHP9+76OXcQ6ILZJAl8Upgi/KYh9IyM="
+        "integrity": "sha256-1P2yQOmLR9iO37SSjEn32ZKv/U5au7LDKYvY5E2rDXY="
       }
     },
     {
@@ -21940,7 +22454,6 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
@@ -21959,7 +22472,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.166.1",
-        "integrity": "sha256-uzm7KKQ9ri0OGGE2PSEqCtOuzcwWU7194zk99fCBUi8="
+        "integrity": "sha256-BB86AbiQ0zE/8HPPKjFwKwDmILRL621TXs0rvHRyLcE="
       }
     },
     {
@@ -21993,7 +22506,7 @@
         "whenToUse": "Show what an agent run used: the chip under an answer, the panel in a run drawer, the table of model calls for maintainers and admins.",
         "whenNotToUse": "Workspace-wide spend over time (a chart) or a single context gauge in the composer (ContextRing).",
         "version": "0.166.1",
-        "integrity": "sha256-Up0W/fVc87EgUAjrFJCzTaNv0Y5/9s6IrYzO1KtYG7w="
+        "integrity": "sha256-V3iBCQATbGsbSMu8asmGIpGKjSE4Zt3yN2bM/iqJKdw="
       }
     },
     {
@@ -22027,7 +22540,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-apz4bKnhAczGb8JuhHCHYBHzwo67T6jwYSCBQ5jGTHE="
+        "integrity": "sha256-pviDRJZIUK+NTyg0bnYJK6VETW5KeIKwKdBoeNdR5gU="
       }
     },
     {
@@ -22091,7 +22604,7 @@
         "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ChatComposerActionsEnd).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.166.1",
-        "integrity": "sha256-WaskFiaYASJnMTFueUFEaWlFjFHVi50Q6crmjeUTc+Y="
+        "integrity": "sha256-1l/J+ieBtjHBu46ZMU8ZeVdlqvunD8dJ1bfcIhE8S8o="
       }
     },
     {
@@ -22162,7 +22675,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.166.1",
-        "integrity": "sha256-L2uxwEaGZPG2TQFkdp1xp4cxEh+3G3kMEz5WU89b/wQ="
+        "integrity": "sha256-RL2kOAA5hzLigTQaZxDLfx8WNlqys7FTtnudvmi8c10="
       }
     },
     {
@@ -22192,7 +22705,7 @@
         "whenToUse": "Short supplementary labels on icon buttons, toolbar actions, and controls — optionally with a shortcut hint.",
         "whenNotToUse": "Interactive content (links/buttons) or essential information — a tooltip isn't reliably reachable; use a Popover.",
         "version": "0.166.1",
-        "integrity": "sha256-IBLE+m8xjT3+L/9XufWfzLKrYMJ6PHKUmxzy20DX8Iw="
+        "integrity": "sha256-bblRiqjelo7qBNQ2EwNl7JxcSxkjOkUfxhg3a/BUhfM="
       }
     },
     {
@@ -22223,7 +22736,7 @@
         "whenToUse": "Long values in constrained layouts — table cells, nav labels, IDs/paths.",
         "whenNotToUse": "Essential action text or content that must be fully visible.",
         "version": "0.166.1",
-        "integrity": "sha256-kgttx0XJbPRZkLm1bUceo+wmHyXxC11j0cKVxHL+xjw="
+        "integrity": "sha256-VMFgsBljHmZjJrNM8zoLbL7F+3KfihkP1dVN9MoXO14="
       }
     },
     {
@@ -22306,7 +22819,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.123.5",
-        "integrity": "sha256-Ey++uf5mFeiDouPblaTsL+JnLBcdccWAh1bpERvPuPc="
+        "integrity": "sha256-/M0QDUvZHk2tBX7Vr5MeTjjbnhzkZ/96dFOo8siOK3s="
       }
     },
     {
@@ -22362,10 +22875,10 @@
       }
     },
     {
-      "name": "use-list-nav",
+      "name": "use-roving-focus",
       "type": "registry:hook",
-      "title": "useListNav",
-      "description": "Roving-tabindex keyboard navigation for a list or grid of focusable items — one Tab stop per collection, RTL-aware arrows, Home/End jumps scoped to the collection or the row.",
+      "title": "useRovingFocus",
+      "description": "The one roving-tabindex engine for lists, menus, tab strips and grids we draw ourselves — orientation, loop, skip, Home/End, optional typeahead and J/K.",
       "categories": [
         "hook"
       ],
@@ -22373,16 +22886,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "packages/ui/registry/ui/use-list-nav.ts",
+          "path": "packages/ui/registry/ui/use-roving-focus.ts",
           "type": "registry:hook",
-          "target": "@ui/use-list-nav.ts"
+          "target": "@ui/use-roving-focus.ts"
         }
       ],
       "meta": {
-        "whenToUse": "Any hand-rolled collection of focusable items that should read as ONE Tab stop with arrow-key movement — swatch grids, emoji grids, card lists, custom pickers.",
-        "whenNotToUse": "Base UI-owned collections (Select, Combobox, Menu, Tabs) — their primitives already own roving focus; and single controls that need no internal navigation.",
-        "version": "0.26.4",
-        "integrity": "sha256-LQvuR6e6ZZ2bj7Jz6xPAyiSSQshg7WpW9TuldcMbX74="
+        "whenToUse": "A hand-drawn collection of focusable items that should be one Tab stop with arrow-key movement — record lists (J/K), our own tab strips (horizontal), long lists (typeahead), card grids.",
+        "whenNotToUse": "Base UI collections (Menu, Select, Combobox, Tabs, Toolbar) — their primitives already rove; a single control.",
+        "version": "0.1.0",
+        "integrity": "sha256-sr6CmEr/LY2sSfyohh7AmqfVTd5fGgBkYxMP2Sa5ScY="
       }
     },
     {
@@ -22483,7 +22996,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.166.1",
-        "integrity": "sha256-cVUPUN1J3zVUlCuAtcilEx5QX8Np3Xk2E/w4gL1J//c="
+        "integrity": "sha256-OYcJcTI8D3SLaDCPOIRS9MRGy29KQ+6rG3YXzyoVvLg="
       }
     },
     {
@@ -22507,7 +23020,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll.",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.26.4",
-        "integrity": "sha256-iPqFH5BKtSs0HO09MABi60Q5TSYTaGIqYhP5UwmMEZk="
+        "integrity": "sha256-9VQYQ91iRyx9DDniBim/z1JgB9wt2M75wFd55/8vpNQ="
       }
     },
     {
@@ -22572,7 +23085,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.166.1",
-        "integrity": "sha256-dmITxW645GjdaAoEyS2B/y6BXAbkhXAph9+M7TnDUyY="
+        "integrity": "sha256-PZ3Dg+KQ+kqGH1DPfKakx0CxV4C9YEuUWQh/O7/9RKc="
       }
     },
     {
@@ -22792,7 +23305,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.168.0",
-        "integrity": "sha256-GJvwI1qDq5aHaiWf0ddOlfM+N4BG1Bcpt6uRIzJczpw="
+        "integrity": "sha256-R2Q0p2z4BGFyEG93R9nvnLhgCqo363FM//AvjrhegOI="
       }
     },
     {
@@ -22810,7 +23323,7 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/alert-dialog",
+        "@vegastack/confirm-dialog",
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
@@ -22843,7 +23356,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.168.0",
-        "integrity": "sha256-L7V/Xx9C0ufJO8iWXPrELsrV0xqFMw/2ILYWYZUZSCo="
+        "integrity": "sha256-59PMCpN+wQRFn78mqxhWeOJjpA0zp/R6e03rE3Cnjs4="
       }
     },
     {
@@ -25161,7 +25674,7 @@
         "whenToUse": "Starting a preferences, profile or workspace-settings route — copy it once and wire each row to your own state.",
         "whenNotToUse": "One setting inside another page — compose settings-row directly.",
         "version": "0.166.1",
-        "integrity": "sha256-UV+XR0qYBQWAYKio8aoY4JeXUtz9rmGQFPiKR8DpHd0="
+        "integrity": "sha256-exhfp+taQCEB7WqeHZhFb/bynwd5Z5d+jfogEt6yVN4="
       }
     },
     {
@@ -25311,7 +25824,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.165.0",
-        "integrity": "sha256-mK7xdXyE5LQqF6dL8NbYDC8FmE0wuoJ403yxvipkHvU="
+        "integrity": "sha256-b6pCdX1IeJRVMokSwJcOYfDcNKrfO29eS1JthtC9Gow="
       }
     },
     {
@@ -25715,7 +26228,7 @@
         "@vegastack/picker-search",
         "@vegastack/skeleton",
         "@vegastack/use-announcer",
-        "@vegastack/use-list-nav"
+        "@vegastack/use-roving-focus"
       ],
       "files": [
         {
@@ -25728,7 +26241,7 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.166.1",
-        "integrity": "sha256-Pwvs3nQCIlsUrFx0es/Czs+5G4e/+Sgh8POKvpHIFs0="
+        "integrity": "sha256-Yw7GCcBAaNzJMuG3Otcndtr9d+5k6S53M4cADfKX+hs="
       }
     },
     {
@@ -25874,7 +26387,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-2tzIuFceFinXWFemBkaowdufsF/Ke9wamHqdw2QDniI="
+        "integrity": "sha256-ZR6RyY6EX3g2DU8suTey9l4lqUbC8/N5M4XC73uLiXQ="
       }
     },
     {
@@ -26048,7 +26561,7 @@
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
         "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
         "version": "0.172.1",
-        "integrity": "sha256-M7C7AQ//OFmsnbNuoh3botB/Zzb+gR6rfnyx/6yRwgg="
+        "integrity": "sha256-LsYiqwtEbAhVtymqRDzogg+josxmBiAObaHxdHIw4I8="
       }
     },
     {
@@ -26084,7 +26597,7 @@
         "whenToUse": "App-wide search behind ⌘K: scopes, results from your search call (with useAsyncSearch), recents and places when empty.",
         "whenNotToUse": "A command menu of actions only (Command), or filtering one list in place (ListToolbar's search).",
         "version": "0.166.1",
-        "integrity": "sha256-uy/Bonqw0MD9LLbNSa7ztnuBTV63kA2DD5wwyEUCLU0="
+        "integrity": "sha256-8rVzwLFTVtWpcw09WeX4rO2bmPnqnVlNxFHTU2N4Px4="
       }
     },
     {
@@ -26106,7 +26619,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/skeleton",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-media-query",
         "@vegastack/link-provider"
       ],
@@ -26121,7 +26634,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.166.1",
-        "integrity": "sha256-aAotI/DUsvDjGV7/PM0aDsH7Vsh509IRqyhEn/uog+g="
+        "integrity": "sha256-TgFJtdpi/LuyQoxq1J1TRqd1FAWT+pE2Lt94s3SUsd4="
       }
     },
     {
@@ -26146,7 +26659,7 @@
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
-        "@vegastack/use-list-nav",
+        "@vegastack/use-roving-focus",
         "@vegastack/use-mobile",
         "@vegastack/use-drag-reorder"
       ],
@@ -26161,7 +26674,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.166.1",
-        "integrity": "sha256-+D4vK2gV8HfSlL9+1WptawxzJs5wpGEZ1TB2LraUqNY="
+        "integrity": "sha256-0zLLWryTnDe1NivMoA3UhY9Yx0hxcwXbfPfDv5rC3Yw="
       }
     },
     {
@@ -26226,7 +26739,7 @@
         "whenToUse": "Choosing an activity's type in Log activity.",
         "whenNotToUse": "Filtering a list by type (FilterRow), a view switch (ToggleGroup), or a form value with many options (Select).",
         "version": "0.166.1",
-        "integrity": "sha256-xjWYN8Dveaphd3KTm/Rd7WQWv/JUyn9zs4bPFuNN07Q="
+        "integrity": "sha256-IjCRi+UstE32CPHWEmDpqteXSDZDCaULg+P+8ZDPJ4k="
       }
     },
     {
@@ -26384,7 +26897,7 @@
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
         "version": "0.166.1",
-        "integrity": "sha256-Gth7hPAtCjz3bwTt3T8M7tTzb26wcH5DlSZS/WREXPM="
+        "integrity": "sha256-sxpwpyHsLY4qM9Y6NcrXjFzjZLhZuMSPyI7CDLaoVuU="
       }
     },
     {
@@ -26423,7 +26936,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-GO1aA96XtOISxoNpOtuGUZk6h3LlWPRLMoFVSjAgSf8="
+        "integrity": "sha256-riaUEv7NhMNABEVhAV2pegu1Izmouhu/Bhk7tlNzDAs="
       }
     },
     {
@@ -26468,7 +26981,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.166.1",
-        "integrity": "sha256-WoiPy+kmfVTGtT1Ig22HO0Js7lmzx44miUvkCjTzyN0="
+        "integrity": "sha256-ToBsNV8QadDYW7GJYUhJsd6l3EdFAJpEDOBYHA6jcT4="
       }
     },
     {
@@ -26537,7 +27050,7 @@
         "whenToUse": "Checking, storing, searching or showing a phone, email, domain or address — in an input, on the server, in an import.",
         "whenNotToUse": "A URL field that keeps the full address (field-cell's url type), or free text.",
         "version": "0.173.3",
-        "integrity": "sha256-gC9O8+p9qGQvyxvi1aLWsb/2cf4h1x46vBm4sihAEoY="
+        "integrity": "sha256-hVq7KNW+3yQwGnbZ0Yc3L2dNjVJcoVPpOdnlV0ZBHu8="
       }
     },
     {
@@ -26599,7 +27112,7 @@
         "whenToUse": "Entering a phone number anywhere — a record's phones, a form, a table's phone field.",
         "whenNotToUse": "Showing a stored number (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-pHuJkrlBsX/6U25tH4oJ5dc1V30pLrVgdzGpFWKiQns="
+        "integrity": "sha256-2Gh0MXqdPR/O2c5nUgDte02ZSx55AQPN3EhyhWvs/68="
       }
     },
     {
@@ -26616,7 +27129,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -26629,7 +27143,7 @@
         "whenToUse": "Entering an email address — a contact's emails, a form, a table's email field.",
         "whenNotToUse": "Showing a stored address (ContactValue).",
         "version": "0.166.1",
-        "integrity": "sha256-XyrawS9xIIIWvVYd46LL/pSvfww6VdlnRyJkDp2SfJQ="
+        "integrity": "sha256-1HIA4IBFoJt3qPoCFKR6vGd2qM4HGlnH2DtSLSDpHIk="
       }
     },
     {
@@ -26646,7 +27160,8 @@
       ],
       "registryDependencies": [
         "@vegastack/input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/input-group"
       ],
       "files": [
         {
@@ -26659,7 +27174,7 @@
         "whenToUse": "A company's domains, or any field that stores a bare domain.",
         "whenNotToUse": "A URL field that keeps the full address (Input type=url).",
         "version": "0.166.1",
-        "integrity": "sha256-TgtFSdfxcP7P0wTL+VC0OigbOZXyT+32RP77fXnvnbE="
+        "integrity": "sha256-1zYzVxnbbYsgxrmXv/GoCz3GgtHfszBBdQSF6rZq9D4="
       }
     },
     {
@@ -26676,9 +27191,10 @@
         "@vegastack/design-tokens@^0.41.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
+        "@vegastack/add-row",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/input-group",
         "@vegastack/select"
       ],
       "files": [
@@ -26692,7 +27208,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-0B2eA04K8y2uSQFUhi16ghstZPZ4OjG4tIV8hSoOG1s="
+        "integrity": "sha256-/iEAa2ms5wr8THNcGGVgH++ovsY+gK/PNtLYAhUhIyE="
       }
     },
     {
@@ -26761,7 +27277,7 @@
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
         "version": "0.166.1",
-        "integrity": "sha256-yNvwAh6ogwnOEDn/aQl1jkLBsVaOZZkQ7oEgShuEGgo="
+        "integrity": "sha256-bXMfurkS5bn9UW6CcFTMCDXXBTQ2GTz59ecmIcMZg7w="
       }
     },
     {
@@ -26797,7 +27313,7 @@
         "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
         "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
         "version": "0.166.1",
-        "integrity": "sha256-W74r8mY88twfXCcmrOfrZnmZjU1+v7BIfNo3q7Iz7eg="
+        "integrity": "sha256-U5t7qcsW5om4nYGbOteTkOVhYK0FtwzVTF8+zujKFhg="
       }
     },
     {
@@ -26830,7 +27346,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-zHc6wPHKwwzrKSHNqF2tRWOo7ftRgBALFDTRBAqU/TU="
+        "integrity": "sha256-qXCLth+lLseFsTEkgE4dRmAYP2pBqra2USPwMSbjmlc="
       }
     },
     {
@@ -26870,7 +27386,7 @@
       "name": "interaction-summary",
       "type": "registry:ui",
       "title": "Interaction Summary",
-      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
+      "description": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and their StrengthBars.",
       "categories": [
         "display"
       ],
@@ -26885,7 +27401,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/tooltip"
+        "@vegastack/strength-bars"
       ],
       "files": [
         {
@@ -26898,7 +27414,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.173.1",
-        "integrity": "sha256-SZHzhv841M2+9lazJH0i0GXOuAZIGMyH4Mowc91WTTc="
+        "integrity": "sha256-ftkkExM/WNpwiIBB42mUjHVtc06jGZIEzJxIrMcqfts="
       }
     },
     {
@@ -26931,7 +27447,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-hbMdicehT1Zg31P7wW40RBT7JLBztzehdzcLb4MM2Aw="
+        "integrity": "sha256-6pKVGq+Vokjfdjb1O9VEAiVnLbvvPCSzHkt8tGEWp2M="
       }
     },
     {
@@ -26963,7 +27479,222 @@
         "whenToUse": "The one menu button of a company, contact, lead or deal header, beside Log activity.",
         "whenNotToUse": "One value's own actions (ContactValue).",
         "version": "0.173.3",
-        "integrity": "sha256-Q7bxSPoeD4sMK3jQw3139yUxtSrorNjoubh9U5/yVyA="
+        "integrity": "sha256-TLBPXW3UDkqT6DJ+yqSlJbk2vkj3VfRrdT2ALk9nwa4="
+      }
+    },
+    {
+      "name": "list-page-header",
+      "type": "registry:ui",
+      "title": "List Page Header",
+      "description": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/list-toolbar",
+        "@vegastack/page-header"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/list-page-header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/list-page-header.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The head of every list page — Tasks, Library, Projects, Members, Search.",
+        "whenNotToUse": "A record page (RecordHeader) or a settings page (PageHeader).",
+        "version": "0.166.1",
+        "integrity": "sha256-8dJT7mli9NkEWQC+6uwWR6efe1yI8JiKLLU2FIkvcQk="
+      }
+    },
+    {
+      "name": "scope-tabs",
+      "type": "registry:ui",
+      "title": "Scope Tabs",
+      "description": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
+      "categories": [
+        "navigation"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/route-tabs",
+        "@vegastack/tabs"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/scope-tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/scope-tabs.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
+        "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
+        "version": "0.166.1",
+        "integrity": "sha256-OL1wOQ8tx3YUkGx/DXfe/fT9rucn2hvTWf8L/ZBbC+o="
+      }
+    },
+    {
+      "name": "new-button",
+      "type": "registry:ui",
+      "title": "New Button",
+      "description": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
+      "categories": [
+        "action"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/button-group",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/new-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/new-button.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A page's primary create action — ListToolbar's primary, an EmptyHero's action.",
+        "whenNotToUse": "Adding an existing thing (Add {thing}), inviting someone (Invite), any secondary action.",
+        "version": "0.166.1",
+        "integrity": "sha256-qJvFd/Tc/LZ6ndlFI5pg0Ip/Y73f0D8Q4qL/CXVkz+8="
+      }
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert-dialog",
+        "@vegastack/button",
+        "@vegastack/use-modal-inert"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/confirm-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/confirm-dialog.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
+        "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
+        "version": "0.166.1",
+        "integrity": "sha256-izcORA2A+LTUSn9LHXCG6j5DrcX8JuJKtzgRxiWXj4k="
+      }
+    },
+    {
+      "name": "record-menu",
+      "type": "registry:ui",
+      "title": "Record Menu",
+      "description": "A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.",
+      "categories": [
+        "overlay"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/confirm-dialog",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/tooltip"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-menu.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The ⋯ at the end of a list row, a card or a record's page bar.",
+        "whenNotToUse": "A list's ⋯ on the view (ListToolbarMenu), a chat composer's pickers (ChatMenu).",
+        "version": "0.166.1",
+        "integrity": "sha256-iZ8qGSuNVYGugTt7m2KrFIVyIEKxh9LmdsJA1wd3zcY="
+      }
+    },
+    {
+      "name": "empty-hero",
+      "type": "registry:ui",
+      "title": "Empty Hero",
+      "description": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/empty-hero.tsx",
+          "type": "registry:ui",
+          "target": "@ui/empty-hero.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
+        "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
+        "version": "0.166.1",
+        "integrity": "sha256-LIG9JcRkN/7Llpg78kohPyKv+gKdG8x0MMcAWhv7WI8="
+      }
+    },
+    {
+      "name": "vegastack-mark",
+      "type": "registry:ui",
+      "title": "VegaStack Mark",
+      "description": "The canonical VegaStack V (or the wordmark) in currentColor, shared by web, desktop and phone, with an optional quiet arrival.",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/vegastack-mark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/vegastack-mark.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The product's own mark: the app frame, sign-in, a splash, the download page, docs chrome.",
+        "whenNotToUse": "A provider or tool's logo (BrandLogo), an agent (AgentFace).",
+        "version": "0.166.1",
+        "integrity": "sha256-gENMMA+fPxXtSoXyRGqrrpBpSxsBvh0Yg65Xuklj3y8="
       }
     }
   ]

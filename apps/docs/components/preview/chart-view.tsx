@@ -192,8 +192,12 @@ export function chartViewRanked(): ReactNode {
 
 export function chartViewDonut(): ReactNode {
   return (
-    <Wrapper className="block">
-      <Chart payload={DONUT} />
+    // A donut and its key are as wide as they need: centred in the frame, not hugging its
+    // start edge with the rest empty (C21).
+    <Wrapper>
+      <div className="w-full max-w-xl">
+        <Chart payload={DONUT} />
+      </div>
     </Wrapper>
   );
 }

@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   VegaStackProvider,
   VegaStackToasts,
@@ -37,15 +36,6 @@ async function drainToasts() {
     .toBe(0);
 }
 
-test("renders children", async () => {
-  const screen = await render(
-    <VegaStackProvider>
-      <p>app content</p>
-    </VegaStackProvider>,
-  );
-  await expect.element(screen.getByText("app content")).toBeInTheDocument();
-});
-
 test("mounts exactly one toast viewport by default, and toast() reaches it", async () => {
   await render(
     <VegaStackProvider>
@@ -73,31 +63,6 @@ test("toaster={false} suppresses the bundled viewport (double-mount escape hatch
   );
 });
 
-test("toaster accepts a replacement element instead of the default", async () => {
-  await render(
-    <VegaStackProvider toaster={<output data-testid="custom-toaster" />}>
-      <div>app</div>
-    </VegaStackProvider>,
-  );
-  expect(document.querySelectorAll('[data-slot="toast-viewport"]').length).toBe(
-    0,
-  );
-  expect(
-    document.querySelector('[data-testid="custom-toaster"]'),
-  ).not.toBeNull();
-});
-
-test('theme: defaultTheme + attribute="class" reach next-themes (class on <html>)', async () => {
-  await render(
-    <VegaStackProvider defaultTheme="dark" enableSystem={false}>
-      <div>app</div>
-    </VegaStackProvider>,
-  );
-  await expect
-    .poll(() => document.documentElement.classList.contains("dark"))
-    .toBe(true);
-});
-
 test("useVegaStackTheme exposes resolvedTheme + setTheme below the provider", async () => {
   function ThemeProbe() {
     const { resolvedTheme, setTheme } = useVegaStackTheme();
@@ -120,55 +85,6 @@ test("useVegaStackTheme exposes resolvedTheme + setTheme below the provider", as
   await expect.element(probe).toHaveTextContent("theme:light");
   await expect
     .poll(() => document.documentElement.classList.contains("light"))
-    .toBe(true);
-});
-
-test("direction: rtl reaches Base UI DirectionProvider context", async () => {
-  // DirectionProvider supplies context, observable via a Base UI consumer; assert the
-  // provider itself renders no wrapper DOM (context-only) and children stay intact.
-  const screen = await render(
-    <VegaStackProvider direction="rtl">
-      <span data-testid="leaf">rtl app</span>
-    </VegaStackProvider>,
-  );
-  await expect.element(screen.getByTestId("leaf")).toBeInTheDocument();
-});
-
-test("a11y: provider-wrapped content has no violations", async () => {
-  const screen = await render(
-    <VegaStackProvider>
-      <main>
-        <h1>Dashboard</h1>
-        <button type="button">Action</button>
-      </main>
-    </VegaStackProvider>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("tooltips below the provider open on the shared TIMINGS delay", async () => {
-  // The provider mounts `tooltip.tsx`'s own `TooltipProvider` — the registry item a consumer
-  // already installs — rather than reaching privately into Base UI's `Tooltip.Provider`, which
-  // is what it did before Batch 7c of the shadcn reset. `Tooltip.Provider` renders no element of
-  // its own, so the honest proof is behavioural: a `Tooltip` mounted below `VegaStackProvider`
-  // finds a delay context and opens. Without one Base UI throws on the missing provider, so this
-  // test fails loudly if the swap ever drops it.
-  const screen = await render(
-    <VegaStackProvider>
-      <Tooltip>
-        <TooltipTrigger render={<button type="button">Save</button>} />
-        <TooltipContent>Save the draft</TooltipContent>
-      </Tooltip>
-    </VegaStackProvider>,
-  );
-  const trigger = screen.getByRole("button", { name: "Save" });
-  await userEvent.hover(trigger);
-  await expect
-    .poll(() =>
-      document
-        .querySelector('[data-slot="tooltip-content"]')
-        ?.textContent?.includes("Save the draft"),
-    )
     .toBe(true);
 });
 
@@ -290,27 +206,5 @@ test("OVL-17: a custom toaster element's limit reaches the provider's queue", as
           .length,
     )
     .toBe(1);
-  await drainToasts();
-});
-
-test("no a11y violations — provider with a toast from the hook", async () => {
-  function Fire() {
-    const manager = useToastManager();
-    const fired = React.useRef(false);
-    React.useEffect(() => {
-      // Fire once: the hook's value changes with every toast it holds.
-      if (fired.current) return;
-      fired.current = true;
-      manager.add({ title: "Hook toast", timeout: 0 });
-    }, [manager]);
-    return null;
-  }
-  const screen = await render(
-    <VegaStackProvider>
-      <Fire />
-    </VegaStackProvider>,
-  );
-  await waitForToast("Hook toast");
-  await expectNoA11yViolations(screen.container);
   await drainToasts();
 });

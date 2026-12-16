@@ -1,0 +1,57 @@
+---
+title: Choreography
+description: From load to use — what moves on a first visit, a revisit, data arriving, a hover, a press, a completion and an undo.
+audience: public
+---
+
+The [motion spec](/docs/foundations/motion) says how a thing moves. Choreography says **when**, from
+the moment a page loads to the moment a person is done with it (L23). Everything below is built on
+the motion tokens and collapses to rest under reduced motion.
+
+## Load
+
+- **First visit**: a page's sections settle in once, a short stagger of at most five (`motion-stagger`,
+  a fade and a 4px rise). `RecordOverview` does it with `settle`.
+- **Revisit and back**: instant. Nothing replays; scroll position is restored.
+- **Data arriving later** crossfades in place. Its room is held by a skeleton of the same size, so
+  nothing shifts.
+
+## Use
+
+| Moment            | What moves                                                  |
+| ----------------- | ----------------------------------------------------------- |
+| Hover a row       | Its actions appear (opacity); the row's tone lifts one step |
+| Press             | A 1px nudge down                                            |
+| Complete a row    | It strikes through, then collapses (`motion-list-remove`)   |
+| Undo              | The same motion, reversed                                   |
+| A brief generates | Its words stream in on `duration-stream-word`, once         |
+| A sheet opens     | It rises on `enter`; it leaves faster on `exit`             |
+
+## AI arriving
+
+A brief writes itself once, word by word, and is still every time after:
+
+<ComponentPreview
+  name="recordBriefStreaming"
+  file="components/preview/record-brief.tsx"
+/>
+
+## Empty
+
+An empty section shows the dot-matrix mark of the thing and one starter. A whole empty view is an
+[EmptyHero](/docs/components/empty-hero), arriving once in a quiet stagger.
+
+## Phone
+
+The phone mirrors this with implicit animations; haptics fire on commit actions only (send,
+complete, delete), never on navigation.
+
+<DoDont
+  do="Move a thing when something real changes, once, and let a revisit be instant."
+  dont="Replay an entrance on every visit, animate a list from history, or loop anything that is not working."
+/>
+
+## Related
+
+- [Motion](/docs/foundations/motion) — the tokens and the spec.
+- [Empty states](/docs/foundations/empty-states)

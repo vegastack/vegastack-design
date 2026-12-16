@@ -121,6 +121,54 @@ function outputPathForUrl(value) {
   return output;
 }
 
+// The rendered `article:modified_time` comes from fumadocs-mdx's last-modified plugin, which
+// walks `git log --name-only -- <collection dir>` and takes each file's first listed commit.
+// Merge commits list no names there, so a conflict resolved in a merge never dates a page; a
+// per-file `git log -1 -- <file>` would pick that merge instead and report false drift. Read
+// git the same way the plugin does, so the check compares the page against the source of truth
+// it is built from.
+const gitTimestampCache = new Map();
+function gitTimestamps(dir) {
+  const cached = gitTimestampCache.get(dir);
+  if (cached) return cached;
+  const timestamps = new Map();
+  gitTimestampCache.set(dir, timestamps);
+  let root;
+  let log;
+  try {
+    root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: dir,
+      encoding: "utf8",
+    }).trim();
+    log = execFileSync(
+      "git",
+      [
+        "-c",
+        "core.quotepath=off",
+        "log",
+        "--format=commit:%aI",
+        "--name-only",
+        "--",
+        dir,
+      ],
+      { cwd: dir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
+    );
+  } catch {
+    return timestamps;
+  }
+  let date;
+  for (const line of log.split("\n")) {
+    if (line.startsWith("commit:")) {
+      const parsed = new Date(line.slice(7));
+      date = Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+    } else if (line.length > 0 && date) {
+      const file = path.join(root, line);
+      if (!timestamps.has(file)) timestamps.set(file, date);
+    }
+  }
+  return timestamps;
+}
+
 function parseFrontmatter(file, contents, baseRoute) {
   const frontmatter = contents.match(/^---\n([\s\S]*?)\n---/);
   assert.ok(frontmatter, `${file}: missing frontmatter`);
@@ -143,20 +191,7 @@ function parseFrontmatter(file, contents, baseRoute) {
     description: value("description"),
     audience: value("audience"),
     body: contents.slice(frontmatter[0].length).trim(),
-    lastModified: (() => {
-      try {
-        const value = execFileSync(
-          "git",
-          ["log", "-1", "--format=%aI", "--", file],
-          {
-            encoding: "utf8",
-          },
-        ).trim();
-        return value ? new Date(value).toISOString() : undefined;
-      } catch {
-        return undefined;
-      }
-    })(),
+    lastModified: gitTimestamps(baseRoute.contentDir).get(path.resolve(file)),
   };
 }
 

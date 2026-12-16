@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.166.1 sha256-M0sFClVEumVOervU/wZlCCw+Zf78WyeVfs4qXfCMIIE=
+// @vegastack activity-feed@0.166.1 sha256-Doo7A2JnzNPtyOg+bc8pHnKBXg7NU3yvP6Y01QAm6WU=
 
 "use client";
 
@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  CircleAlert,
   CircleCheck,
   CirclePlay,
   CirclePlus,
@@ -27,6 +26,7 @@ import {
   CornerDownRight,
   Flag,
   FolderInput,
+  Hand,
   HardHat,
   Link2,
   ListTodo,
@@ -51,7 +51,7 @@ import {
   type Person,
 } from "@/components/ui/person-avatar";
 import { PersonName } from "@/components/ui/person-hover-card";
-import { RelativeTime } from "@/components/ui/relative-time";
+import { DateTime, RelativeTime } from "@/components/ui/relative-time";
 import {
   Select,
   SelectContent,
@@ -107,7 +107,7 @@ export interface ActivityFeedProps extends Omit<
 > {
   /** The heading (an `h2`). @default "Activity" */
   title?: string;
-  /** The number of comments, after the heading through `countLabel`; hidden at zero. @default undefined */
+  /** The number of comments, after the heading through `countLabel`; hidden at zero and while the filter shows only activity. @default undefined */
   count?: number;
   /**
    * The count's words, so the number says what it counts ("Activity · 2 comments").
@@ -436,7 +436,9 @@ export function ActivityFeed({
         >
           {title}
           {/* A space keeps the name "Activity 3 comments", not "Activity3 comments". */}{" "}
-          {count ? (
+          {/* The count says what the list shows: with only changes shown, a comment count
+              described nothing on screen (C15). */}
+          {count && filter !== "activity" ? (
             <span
               data-slot="activity-feed-count"
               className="font-normal whitespace-nowrap text-muted-foreground tabular-nums"
@@ -635,7 +637,8 @@ const KIND_ICONS: Record<
   "agent-queued": Clock,
   // Started, not spinning: a history line never stops loading.
   "agent-working": CirclePlay,
-  "agent-needs-you": CircleAlert,
+  // ✋ the person's turn, in the body ink (COL-25 amended 2026-12-15).
+  "agent-needs-you": Hand,
   "agent-done": CircleCheck,
   "agent-failed": CircleX,
   "agent-step": CornerDownRight,
@@ -660,7 +663,7 @@ const KIND_TONES: Partial<Record<ActivityKind, string>> = {
   requested: "text-warning-text",
   delegated: "text-tag-purple-text",
   "agent-working": "text-info-text",
-  "agent-needs-you": "text-warning-text",
+  "agent-needs-you": "text-foreground",
   "agent-done": "text-check",
   "agent-failed": "text-muted-foreground",
 };
@@ -732,6 +735,11 @@ export interface ActivityEventProps {
   date: Date | string | number;
   /** Pin the clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * How the time reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM") for an event under
+   * a day divider that already names its day, so the day isn't said twice. @default "relative"
+   */
+  time?: "relative" | "clock";
   /** Classes for the row. @default undefined */
   className?: string;
 }
@@ -753,6 +761,7 @@ export function ActivityEvent({
   children,
   date,
   now,
+  time = "relative",
   className,
 }: ActivityEventProps) {
   // An agent is its actor's `kind`.
@@ -783,7 +792,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1 text-xs/6 text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-pretty text-muted-foreground">
         {who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (
@@ -796,10 +805,28 @@ export function ActivityEvent({
         ) : null}
         {/* Agent-first: "Claude Code for Manoj changed …" — its face says it is an agent, so
             the line carries no label. */}
-        {children}{" "}
-        {/* The dot travels with the time: a wrapped line never ends on it. */}
+        {/* The dot and the time travel with the last word: a wrapped line never ends on the dot
+            nor starts with it. In a sentence a short time ("1h") starts right after its dot;
+            its 24px target extends past it instead of leaving a gap before it. */}
+        {children}
+        {"\u00a0"}
         <span className="whitespace-nowrap">
-          <span aria-hidden>·</span> <RelativeTime date={date} now={now} />
+          <span aria-hidden>·</span>{" "}
+          {/* Its 24px target overhangs the 20px line (-my-0.5) instead of opening the line. */}
+          {time === "clock" ? (
+            <DateTime
+              date={date}
+              variant="time"
+              options={now !== undefined ? { now } : undefined}
+              className="-my-0.5 justify-start"
+            />
+          ) : (
+            <RelativeTime
+              date={date}
+              now={now}
+              className="-my-0.5 justify-start"
+            />
+          )}
         </span>
       </p>
     </div>
@@ -940,6 +967,7 @@ export function ActivityEventGroup({
       actor: first.actor,
       date: latest.date,
       now: latest.now ?? first.now,
+      time: latest.time ?? first.time,
     };
     if (folds) {
       const summary = summarizeRun?.(combined) ?? changesLabel(combined.length);
@@ -963,7 +991,8 @@ export function ActivityEventGroup({
                 aria-controls={listId}
                 data-slot="activity-run-toggle"
                 onClick={() => setOpen((o) => !o)}
-                className="-my-1 -ms-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-xs font-normal whitespace-normal text-muted-foreground hover:text-foreground"
+                // Its padding overhangs both ends, so "made 3 changes ⌄ · 10m" keeps the line's own spacing (C6).
+                className="-my-1 -ms-1 -me-1 h-auto min-h-6 gap-0.5 px-1 py-0.5 text-xs font-normal whitespace-normal text-muted-foreground hover:text-foreground"
               >
                 {summary}
                 <ChevronDown
@@ -1620,7 +1649,10 @@ export function ActivityFeedSkeleton() {
         {event("w-56")}
         {event("w-40")}
       </div>
-      <div className="flex flex-col gap-1 rounded-card border border-border px-4 py-3">
+      <div
+        data-surface=""
+        className="flex flex-col gap-1 rounded-card bg-card px-4 py-3"
+      >
         <div className="flex h-6 items-center gap-2">
           <Skeleton className="size-5 shrink-0 rounded-full" />
           <Skeleton className="h-3.5 w-28" />
@@ -1632,7 +1664,10 @@ export function ActivityFeedSkeleton() {
         </div>
       </div>
       {event("w-48")}
-      <div className="flex flex-col rounded-card border border-border px-4 pt-3 pb-2">
+      <div
+        data-surface=""
+        className="flex flex-col rounded-card bg-card px-4 pt-3 pb-2"
+      >
         <Skeleton className="h-3.5 w-32" />
         <div className="flex justify-end gap-1 pt-5">
           <Skeleton className="size-6 rounded-segment" />

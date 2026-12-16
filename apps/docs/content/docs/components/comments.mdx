@@ -181,6 +181,32 @@ The add-reaction button sits in the hover actions and stays visible on touch scr
 yet"); a failed send is `error`, not a hint. A trailing lone "@" — a mention started and then
 left — is dropped as a comment, reply or edit posts, so "Thanks @" sends "Thanks".
 
+### Compact
+
+`compact` rests the composer at one line — the same card, one line tall, never a link row — and
+opens it with the caret in it on a click, a tap or <kbd>Enter</kbd>; an empty card folds back when
+it is left. Use it on every record's comments (a page's, a task's, a customer's), so they read as
+one composer. Its surface is `ChatComposer`'s (`composerSurfaceVariants`): `surface` at rest,
+`raised` with the grain and the presence glow while focused.
+
+<ComponentPreview
+  name="commentsCompactComposer"
+  file="components/preview/comments.tsx"
+/>
+
+### Guest mode
+
+For a public link's comments (a recording's, a moment's popover): `CommentList` with `guest` is
+read-only — no edits, answers or new reactions (the pills still show) — and its composer is the
+same `CommentComposer` with `guest`: plain text only (no mentions, slash commands or uploads), an
+inline "Your name" field until the visitor gives one (`onNameChange`, or `onRequestName` to ask
+your own way when they send), "Commenting as \{name\}" under the box and a sign-in line
+(`signInHref`). A visitor's comment carries `guest: true`: "Guest" after the name, its body shown
+as the plain text they typed, never Markdown. `renderMeta` puts a moment to play from after the
+time. This replaces the public, guest and moment comment forks.
+
+<ComponentPreview name="commentsGuest" file="components/preview/comments.tsx" />
+
 ### Posting and error
 
 `posting` and `error` are controlled overrides. Without them the composer follows `onSubmit`'s
@@ -289,8 +315,8 @@ comment's files — and its `mentionHref` links the mention chips in the body. P
 ### Agent comments
 
 An author with `kind: "agent"` (and `forPerson`, the member it works for) marks an agent's words:
-a violet bar at the row's start, its face and "Claude Code, for Arjun" — two names, each with its
-own card (`AgentName`), with no label.
+its face and "Claude Code, for Arjun" — two names, each with its own card (`AgentName`), with no
+label and no bar or tint (presence colour is only for small signals).
 
 An agent's comment renders as `untrusted` (see [`MarkdownView`](/docs/components/markdown-view)):
 it says where each external link goes, and loads and fetches nothing by itself. `agentMarkdown` says
@@ -298,8 +324,8 @@ where its images may load from on this site and how to offer the rest on request
 items you render yourself too. A person's comments use none of this. `agentWritten` renders a body
 this way when its author doesn't show as an agent, as when the app hides agents.
 
-A question waiting on the viewer is `tone: "question"`: an amber bar and a "Needs your reply" label,
-with its `choices` as buttons under the body when you pass `onChoose` (only to whoever may answer).
+A question waiting on the viewer is `tone: "question"`: a ✋ and "Needs your reply" in the body ink
+after the name, never amber (COL-25), with its `choices` as buttons under the body when you pass `onChoose` (only to whoever may answer).
 A promise keeps the picked button busy. Set `tone` back to `default` once it is answered. Every
 author's name — a person's or an agent's — opens their hover card.
 

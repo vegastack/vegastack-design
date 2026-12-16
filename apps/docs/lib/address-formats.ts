@@ -1,4 +1,4 @@
-// @vegastack contact-values@0.173.3 sha256-gC9O8+p9qGQvyxvi1aLWsb/2cf4h1x46vBm4sihAEoY=
+// @vegastack contact-values@0.173.3 sha256-hVq7KNW+3yQwGnbZ0Yc3L2dNjVJcoVPpOdnlV0ZBHu8=
 
 /**
  * Each country's address layout, copied once from Google's address metadata (libaddressinput,

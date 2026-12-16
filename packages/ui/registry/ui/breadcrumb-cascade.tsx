@@ -1,4 +1,4 @@
-// @vegastack breadcrumb-cascade@0.166.1 sha256-T3pMcM4Wb6loAl6NZWDKcLbfsmSFKODQWVayi9ULE88=
+// @vegastack breadcrumb-cascade@0.166.1 sha256-CMNSmXPVgAp3PkUixm+0J94wMaIMZaOwYGkceoWYFL4=
 
 "use client";
 
@@ -350,8 +350,9 @@ export interface BreadcrumbTrailProps extends Omit<
   collapsedLabel?: string;
   /**
    * The compact trail for a narrow header: `‹` and the parent's name, one link back to the
-   * parent — the nearest earlier step with an `href`. The name always shows; past the trail's
-   * room it is cut short, never to nothing. `true` always; `"auto"` while the trail's container is
+   * parent — the nearest earlier step with an `href`. The name shows whole or not at all: past the
+   * trail's room the link drops to `‹` alone (its accessible name still says where it goes), never
+   * a name cut mid-word ("Projec…"). `true` always; `"auto"` while the trail's container is
    * narrower than 40rem — a phone's header, a split view. The link renders `linkRender`;
    * `renderStep`, `renderCurrent` and drop targets belong to the full trail.
    * @default false
@@ -403,6 +404,9 @@ export function BreadcrumbTrail({
   const compactNow = compact === true || (compact === "auto" && narrow);
   const navRef = React.useRef<HTMLElement | null>(null);
   const measureRef = React.useRef<HTMLOListElement | null>(null);
+  // The compact link's name: bare (‹ alone) while the room it is given is narrower than the name.
+  const backNameRef = React.useRef<HTMLSpanElement | null>(null);
+  const [bare, setBare] = React.useState(false);
   const mergedRef = React.useMemo(() => mergeRefs(navRef, ref), [ref]);
 
   React.useLayoutEffect(() => {
@@ -448,6 +452,18 @@ export function BreadcrumbTrail({
       observer.observe(nav.parentElement);
     return () => observer.disconnect();
   }, [foldable, steps, compact]);
+
+  // The compact name shows whole or not at all (polish Phase A: "Projec…" in a phone's bar).
+  // The name keeps its box while hidden, so the measure never feeds on its own result.
+  React.useLayoutEffect(() => {
+    const name = backNameRef.current;
+    if (!compactNow || !name) return;
+    const fit = () => setBare(name.scrollWidth > name.clientWidth + 0.5);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(name);
+    return () => observer.disconnect();
+  }, [compactNow, steps]);
 
   const content = (step: BreadcrumbTrailStep, index: number) => {
     if (index === last) {
@@ -502,18 +518,26 @@ export function BreadcrumbTrail({
                 })}
                 aria-label={backLabel(parent.label)}
                 // A ghost button's shape on a real link. No negative margin: it would come off the
-                // trail's own width and clip the name it was sized to hold. At least ‹ and a few
-                // letters stay, however tight the bar.
+                // trail's own width and clip the name it was sized to hold. Too tight for the whole
+                // name, ‹ stays alone, a 36px target.
+                data-bare={bare ? "" : undefined}
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "lg" }),
-                  "max-w-full min-w-16 justify-start gap-0.5 ps-0.5 pe-2 text-base font-medium text-foreground hover:text-foreground",
+                  "max-w-full justify-start gap-0.5 ps-0.5 pe-2 text-base font-medium text-foreground hover:text-foreground",
                 )}
               >
                 <ChevronLeft
                   aria-hidden
                   className="size-5.5 text-muted-foreground rtl:-scale-x-100"
                 />
-                <span className="min-w-0 truncate">{parent.label}</span>
+                {/* Whole or hidden: never shown cut. The link's name says where it goes either way. */}
+                <span
+                  ref={backNameRef}
+                  aria-hidden
+                  className="min-w-0 overflow-hidden whitespace-nowrap in-data-bare:invisible"
+                >
+                  {parent.label}
+                </span>
               </BreadcrumbLink>
             ) : (
               <BreadcrumbPage className="block min-w-0">

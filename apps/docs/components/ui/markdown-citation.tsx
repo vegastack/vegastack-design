@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-FtUI/nWshpt28F1NhvZvdMLE8Q01h1HGswDR4MYYR1k=
+// @vegastack markdown-view@0.166.1 sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw=
 
 "use client";
 
@@ -45,12 +45,15 @@ export interface MarkdownCitationMarkerProps extends MarkdownCitation {
 
 /**
  * How far to move a card that starts at the marker back inside the reading column (the
- * `MarkdownView` around it) so its end stays inside the column's, never past the column's start.
+ * `MarkdownView`, or a `RecordBrief`'s text, around it) so its end stays inside the column's, never past the column's start.
  * The offset is logical: negative moves the card toward its start side, so one sign serves a
  * left-to-right column (the card shifts left) and a right-to-left one (it shifts right).
  */
 function columnShift(trigger: HTMLElement | null, width: number): number {
-  const column = trigger?.closest<HTMLElement>("[data-slot=markdown-view]");
+  // A brief's text is a reading column too (RecordBrief renders its words without a MarkdownView).
+  const column = trigger?.closest<HTMLElement>(
+    "[data-slot=markdown-view], [data-slot=record-brief-text]",
+  );
   if (!trigger || !column) return 0;
   const marker = trigger.getBoundingClientRect();
   const bounds = column.getBoundingClientRect();
@@ -72,7 +75,7 @@ const LONG_PRESS_MS = 450;
 // keeps its height. Keyboard focus is `base.css`'s own background tint — no ring (FOC-13). The
 // `after:` box grows the hit area to 24px without moving the text (WCAG 2.5.8).
 const MARKER =
-  "h-4 min-w-4 rounded-chip bg-muted px-1.5 text-xs leading-none font-medium text-muted-foreground tabular-nums no-underline state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground after:absolute after:-inset-1.5";
+  "h-4 min-w-4 rounded-capsule bg-muted px-1.5 text-xs leading-none font-medium text-muted-foreground tabular-nums no-underline state-layer hover:text-foreground aria-expanded:bg-state-selected aria-expanded:text-foreground after:absolute after:-inset-1.5";
 
 /**
  * `MarkdownCitationMarker` — the citation `MarkdownView` renders for a `[[n]]` marker when its

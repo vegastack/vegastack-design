@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.166.1 sha256-n8sY5BaNa3NKn4ERY9ZBXaQRgFuag+AmjWgjf6MRy5E=
+// @vegastack chart-card@0.166.1 sha256-PQVXvObD0gxzqCzHOVT57NHQlikH9UwH2jiHCtsXfuQ=
 
 "use client";
 
@@ -646,7 +646,7 @@ export function ChartFullScreen({
             <div className="flex shrink-0 items-center gap-1 max-sm:-ms-2.5 max-sm:basis-full">
               {askAi ? (
                 <Button variant="ghost" size="sm" onClick={askAi}>
-                  <Sparkles aria-hidden className="text-info" />
+                  <Sparkles aria-hidden />
                   Ask AI
                 </Button>
               ) : null}
@@ -677,7 +677,8 @@ export function ChartFullScreen({
           <div className="flex flex-col gap-6 pb-4">
             <div
               data-slot="chart-full-screen-chart"
-              className="min-w-0 rounded-card border border-border bg-card px-5 py-4"
+              data-surface=""
+              className="min-w-0 rounded-card bg-card px-5 py-4"
             >
               {body}
             </div>
@@ -697,7 +698,10 @@ export function ChartFullScreen({
                     {table.rows.length === 1 ? "row" : "rows"}
                   </span>
                 </h3>
-                <div className="min-w-0 rounded-card border border-border bg-card px-2 py-1">
+                <div
+                  data-surface=""
+                  className="min-w-0 rounded-card bg-card px-2 py-1"
+                >
                   <ChartTableView
                     table={shown}
                     variant="data"
@@ -724,7 +728,10 @@ export function ChartFullScreen({
               </section>
             ) : null}
             {ready && provenance ? (
-              <div data-slot="chart-card-provenance" className="min-w-0">
+              <div
+                data-slot="chart-card-provenance"
+                className="min-w-0 [&_[data-slot=chat-group-trigger]]:text-xs"
+              >
                 {provenance}
               </div>
             ) : null}
@@ -873,7 +880,7 @@ export function ChartCard({
       role="region"
       aria-labelledby={heading ? titleId : undefined}
       className={cn(
-        "group/chart-card relative gap-3 px-5 transition-[border-color,box-shadow] duration-100 pointer-fine:hover:border-input",
+        "group/chart-card relative gap-3 px-5 transition-[border-color,box-shadow] duration-instant ease-standard pointer-fine:hover:border-input",
         attached && "ring-2 ring-info/25",
         className,
       )}
@@ -936,7 +943,7 @@ export function ChartCard({
         <div
           data-slot="chart-card-actions"
           className={cn(
-            "flex shrink-0 items-center gap-0.5 transition-opacity duration-100",
+            "flex shrink-0 items-center gap-0.5 transition-opacity duration-instant ease-standard",
             // Hover and focus reveal the actions on a pointer; on touch only ⋯ shows. Attached,
             // Ask AI stays in view, pressed; in chat, Full screen is always there.
             !attached &&
@@ -956,7 +963,7 @@ export function ChartCard({
                 attached && "bg-state-selected",
               )}
             >
-              <Sparkles aria-hidden className="text-info" />
+              <Sparkles aria-hidden />
               <span className="@max-[28rem]/chart-card-header:sr-only">
                 Ask AI
               </span>
@@ -1044,7 +1051,10 @@ export function ChartCard({
       </div>
 
       {provenance && ready ? (
-        <div data-slot="chart-card-provenance" className="min-w-0">
+        <div
+          data-slot="chart-card-provenance"
+          className="min-w-0 [&_[data-slot=chat-group-trigger]]:text-xs"
+        >
           {provenance}
         </div>
       ) : null}

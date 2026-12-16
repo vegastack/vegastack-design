@@ -8,17 +8,23 @@
     "spacing",
     "shell",
     "page-layout",
+    "record-anatomy",
+    "density-and-quiet-colour",
     "scrolling",
     "list-toolbar",
     "radius",
     "elevation",
+    "grain",
     "glass",
     "motion",
+    "choreography",
     "interaction-patterns",
     "icons",
     "data-visualisation",
     "empty-states",
+    "ai-in-the-flow",
     "accessibility",
+    "micro-craft",
     "theming"
   ]
 }

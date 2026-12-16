@@ -27,8 +27,6 @@ import {
   DocumentLayoutPageList,
   DocumentLayoutSection,
   DocumentLayoutSectionButton,
-  DocumentLayoutSectionHeader,
-  DocumentLayoutSectionTitle,
   DocumentLayoutBody,
   DocumentLayoutContents,
   DocumentLayoutFoot,
@@ -87,7 +85,7 @@ function Header() {
         <DocumentLayoutTitle>Pricing v2</DocumentLayoutTitle>
       </DocumentLayoutTitleGroup>
       <p className="truncate text-sm text-muted-foreground">
-        Updated 3m ago by Sanjay · 3 pages inside
+        Updated 3m ago by Sanjay
       </p>
     </DocumentLayoutHeader>
   );
@@ -253,16 +251,16 @@ export function documentLayoutSections(): ReactNode {
           </DocumentLayoutBlock>
         </DocumentLayoutBody>
         <DocumentLayoutFoot>
-          <DocumentLayoutSection>
-            <DocumentLayoutSectionHeader>
-              <DocumentLayoutSectionTitle count={2}>
-                Pages inside
-              </DocumentLayoutSectionTitle>
+          <DocumentLayoutSection
+            title="Pages inside"
+            count={5}
+            action={
               <Button variant="ghost" size="sm">
                 <Plus aria-hidden />
                 Add page
               </Button>
-            </DocumentLayoutSectionHeader>
+            }
+          >
             <DocumentLayoutPageList>
               <DocumentLayoutPageItem>
                 <DocumentLayoutPageLink

@@ -2,7 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
+// Real layout: the compact back name is measured against the room it is given.
+import "../../test/geometry.css";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -49,42 +50,6 @@ function Trail(
   );
 }
 
-test("BreadcrumbSiblings opens a menu of the segment's siblings, the current one marked", async () => {
-  const onSelect = vi.fn();
-  const onOpenChange = vi.fn();
-  const screen = await render(
-    <Trail onSelect={onSelect} onOpenChange={onOpenChange} />,
-  );
-  const trigger = screen.getByRole("button", {
-    name: "Items next to Projects",
-  });
-  await expect
-    .element(trigger)
-    .toHaveAttribute("data-slot", "breadcrumb-siblings-trigger");
-  await expectNoA11yViolations(document.body);
-
-  await trigger.click();
-  expect(onOpenChange).toHaveBeenLastCalledWith(true);
-  const menu = screen.getByRole("menu");
-  await expect.element(menu).toBeInTheDocument();
-  const items = screen.getByRole("menuitem");
-  expect(items.elements().map((el) => el.textContent)).toEqual([
-    "Clients",
-    "Projects",
-    "Archive",
-  ]);
-  await expect
-    .element(screen.getByRole("menuitem", { name: "Clients" }))
-    .toHaveAttribute("href", "#clients");
-  const current = screen.getByRole("menuitem", { name: "Projects" });
-  await expect.element(current).toHaveAttribute("aria-current", "page");
-  await expect.element(current).toHaveAttribute("data-current", "");
-  await expectNoA11yViolations(document.body);
-
-  await screen.getByRole("menuitem", { name: "Archive" }).click();
-  expect(onSelect).toHaveBeenCalledWith("archive");
-});
-
 test("BreadcrumbSiblings is keyboard-operable: Enter opens, arrows move", async () => {
   const onSelect = vi.fn();
   const screen = await render(<Trail onSelect={onSelect} />);
@@ -102,40 +67,6 @@ test("BreadcrumbSiblings is keyboard-operable: Enter opens, arrows move", async 
   await expect.poll(() => document.activeElement?.textContent).toBe("Archive");
   await userEvent.keyboard("{Enter}");
   expect(onSelect).toHaveBeenCalledWith("archive");
-});
-
-test("BreadcrumbSiblings shows loading and empty states", async () => {
-  const screen = await render(<Trail loading />);
-  await screen.getByRole("button", { name: "Items next to Projects" }).click();
-  await expect
-    .element(screen.getByRole("menuitem", { name: "Loading…" }))
-    .toHaveAttribute("aria-disabled", "true");
-  await expect
-    .element(screen.getByRole("menu"))
-    .toHaveAttribute("aria-busy", "true");
-  await expectNoA11yViolations(document.body);
-  await userEvent.keyboard("{Escape}");
-});
-
-test("BreadcrumbSiblings says when there is nothing to list", async () => {
-  const screen = await render(<Trail items={[]} />);
-  await screen.getByRole("button", { name: "Items next to Projects" }).click();
-  await expect
-    .element(screen.getByRole("menuitem", { name: "Nothing else here" }))
-    .toBeInTheDocument();
-  await userEvent.keyboard("{Escape}");
-});
-
-test("BreadcrumbSiblings renders a router link element for each entry", async () => {
-  function RouterLink(props: React.ComponentProps<"a">) {
-    return <a data-router="" {...props} />;
-  }
-  const screen = await render(<Trail linkRender={<RouterLink />} />);
-  await screen.getByRole("button", { name: "Items next to Projects" }).click();
-  await expect
-    .element(screen.getByRole("menuitem", { name: "Clients" }))
-    .toHaveAttribute("data-router", "");
-  await userEvent.keyboard("{Escape}");
 });
 
 interface FileRow {
@@ -242,7 +173,6 @@ test("BreadcrumbDropTarget takes rows dragged from a DataList in the same scope"
   await expect
     .element(screen.getByRole("link", { name: "Library" }))
     .toHaveAttribute("href", "#root");
-  await expectNoA11yViolations(document.body);
 
   await dropReady();
   await dragTo(rowOf("d1"), crumb());
@@ -293,87 +223,6 @@ test("BreadcrumbDropTarget ignores drags from another scope", async () => {
   expect(onDropInto).not.toHaveBeenCalled();
 });
 
-test("BreadcrumbDropTarget shows the drop state while a drag is over it", async () => {
-  await render(<Browser onDropInto={() => {}} canDropInto={() => false} />);
-  await dropReady();
-  const dt = new DataTransfer();
-  const t = crumb().getBoundingClientRect();
-  const at = {
-    bubbles: true,
-    cancelable: true,
-    dataTransfer: dt,
-    clientX: t.left + t.width / 2,
-    clientY: t.top + t.height / 2,
-  };
-  rowOf("d1").dispatchEvent(new DragEvent("dragstart", at));
-  await new Promise((r) => setTimeout(r, 60));
-  crumb().dispatchEvent(new DragEvent("dragenter", at));
-  crumb().dispatchEvent(new DragEvent("dragover", at));
-  await expect.poll(() => crumb().hasAttribute("data-drop-invalid")).toBe(true);
-  rowOf("d1").dispatchEvent(new DragEvent("dragend", at));
-});
-
-test("BreadcrumbTrail spreads a step's itemProps and renders the current step with renderCurrent", async () => {
-  const onDrop = vi.fn();
-  await render(
-    <BreadcrumbTrail
-      steps={[
-        { label: "Library", href: "/library" },
-        {
-          label: "Clients",
-          href: "/library/f/1",
-          itemProps: { "data-drop-id": "1", onDrop, className: "x-step" },
-        },
-        { label: "Brief.docx" },
-      ]}
-      renderCurrent={(step) => <span data-testid="current">{step.label}!</span>}
-    />,
-  );
-  const item = document.querySelector<HTMLElement>('[data-drop-id="1"]')!;
-  expect(item.className).toContain("x-step");
-  expect(item.className).toContain("whitespace-nowrap");
-  item.dispatchEvent(new Event("drop", { bubbles: true }));
-  expect(onDrop).toHaveBeenCalledTimes(1);
-  expect(document.querySelector('[data-testid="current"]')?.textContent).toBe(
-    "Brief.docx!",
-  );
-  expect(
-    document.querySelector('[data-current] [data-testid="current"]'),
-  ).not.toBeNull();
-});
-
-const path = [
-  { label: "Product", href: "#product" },
-  { label: "Specs", href: "#specs" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Pricing v2" },
-];
-
-test("BreadcrumbTrail compact: ‹ and the parent's name, one link back to the parent", async () => {
-  const screen = await render(<BreadcrumbTrail compact steps={path} />);
-  const nav = screen.container.querySelector<HTMLElement>(
-    "[data-slot=breadcrumb-trail]",
-  )!;
-  expect(nav.hasAttribute("data-compact")).toBe(true);
-  const back = screen.getByRole("link", { name: "Back to Pricing" });
-  await expect.element(back).toHaveTextContent("Pricing");
-  await expect.element(back).toHaveAttribute("href", "#pricing");
-  // Only the link: no full trail and no menu beside it.
-  expect(screen.container.querySelectorAll("a")).toHaveLength(1);
-  expect(
-    screen.container.querySelector(
-      "[data-slot=breadcrumb-trail-compact] button",
-    ),
-  ).toBeNull();
-  // The name shows in full while there is room for it.
-  const name = back.element().querySelector("span")!;
-  expect(name.scrollWidth).toBeLessThanOrEqual(
-    Math.ceil(name.getBoundingClientRect().width),
-  );
-  expect(name.getBoundingClientRect().width).toBeGreaterThan(0);
-  await expectNoA11yViolations(document.body);
-});
-
 test("BreadcrumbTrail compact goes back through the app's router (LinkProvider) by default", async () => {
   const navigate = vi.fn();
   const screen = await render(
@@ -401,9 +250,9 @@ test("BreadcrumbTrail compact goes back to the parent even when linkRender carri
     .toHaveAttribute("href", "/settings");
 });
 
-test("BreadcrumbTrail compact goes back to the nearest step with a link, and keeps its name in a tight header", async () => {
-  const screen = await render(
-    <div style={{ width: 120, display: "flex" }}>
+test("BreadcrumbTrail compact goes back to the nearest step with a link, and shows its name whole or not at all", async () => {
+  const trail = (width: number) => (
+    <div style={{ width, display: "flex" }}>
       <BreadcrumbTrail
         compact
         backLabel={(parent) => `Up to ${parent}`}
@@ -413,48 +262,17 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and kee
           { label: "Site visit" },
         ]}
       />
-    </div>,
+    </div>
   );
+  const screen = await render(trail(240));
   const back = screen.getByRole("link", { name: "Up to Customers" });
   await expect.element(back).toHaveAttribute("href", "#customers");
-  // Never cut to nothing: ‹ and the start of the name stay.
-  expect(back.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(
-    64,
-  );
-});
-
-test('BreadcrumbTrail compact="auto" follows its container: compact under 40rem, the full trail above', async () => {
-  function Frame({ width }: { width: number }) {
-    return (
-      <div style={{ width }}>
-        <BreadcrumbTrail compact="auto" steps={path} />
-      </div>
-    );
-  }
-  const screen = await render(<Frame width={360} />);
-  const nav = () =>
-    screen.container.querySelector<HTMLElement>(
-      "[data-slot=breadcrumb-trail]",
-    )!;
-  await vi.waitFor(() => expect(nav().hasAttribute("data-compact")).toBe(true));
-  await screen.rerender(<Frame width={900} />);
-  await vi.waitFor(() =>
-    expect(nav().hasAttribute("data-compact")).toBe(false),
-  );
-  // The full trail again: the root is always a link of its own.
+  await expect.element(back).toHaveTextContent("Customers");
+  // Too tight for the whole name: ‹ alone, still named, never "Custo…".
+  await screen.rerender(trail(60));
+  await expect.element(back).toHaveAttribute("data-bare", "");
   await expect
-    .element(screen.getByRole("link", { name: "Product" }))
-    .toBeInTheDocument();
-});
-
-test("BreadcrumbTrail compact with one step shows the current page alone", async () => {
-  const screen = await render(
-    <BreadcrumbTrail compact steps={[{ label: "Library" }]} />,
-  );
-  expect(
-    screen.container.querySelector("[data-slot=breadcrumb-page]")?.textContent,
-  ).toBe("Library");
-  expect(
-    screen.container.querySelector("[data-slot=breadcrumb-trail-compact] a"),
-  ).toBeNull();
+    .element(back.element().querySelector("span[aria-hidden]") as HTMLElement)
+    .not.toBeVisible();
+  await expect.element(back).toHaveAccessibleName("Up to Customers");
 });

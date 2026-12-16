@@ -1,4 +1,4 @@
-// @vegastack source-list@0.166.1 sha256-UvIRaUTp6fySGzrmYmg+6nMOmQ2cQsWHj62AW/UWY6Y=
+// @vegastack source-list@0.166.1 sha256-BOCH5YEHJ5Nnzt3a9Mg4+7+02G2dCZ2HKiLt7Fc+U/w=
 
 "use client";
 
@@ -209,14 +209,10 @@ export function SourceList({
           <span className="inline-flex min-w-0 items-center gap-2 align-middle">
             <span
               aria-hidden="true"
-              className="flex shrink-0 items-center -space-x-0.5"
+              className="flex shrink-0 items-center gap-0.5"
             >
               {sources.slice(0, 3).map((source, index) => (
-                <SiteIcon
-                  key={`${source.href}-${index}`}
-                  src={source.icon}
-                  className="bg-background ring-2 ring-background"
-                />
+                <SiteIcon key={`${source.href}-${index}`} src={source.icon} />
               ))}
             </span>
             <span className="min-w-0 truncate">

@@ -69,7 +69,7 @@ const COLOR_GROUPS: { label: string; tokens: string[] }[] = [
   },
   {
     label: "Lines & focus",
-    tokens: ["border", "input", "ring"],
+    tokens: ["border", "control-boundary", "input", "ring"],
   },
   {
     label: "Brand",
@@ -477,9 +477,9 @@ const TYPE_STEPS: { token: string; px: string; ls?: string; note?: string }[] =
     { token: "text-3xl", px: "30 / 38", ls: "−0.04em" },
     {
       token: "text-page-title",
-      px: "26 / 32",
+      px: "26 / 32 · 600",
       ls: "−0.04em",
-      note: "a page's title only (TYP-21)",
+      note: "a page's title only (TYP-21); carries its weight",
     },
     { token: "text-2xl", px: "24 / 32", ls: "−0.04em" },
     { token: "text-xl", px: "20 / 26", ls: "−0.02em" },

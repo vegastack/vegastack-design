@@ -1,4 +1,4 @@
-// @vegastack phone-input@0.166.1 sha256-pHuJkrlBsX/6U25tH4oJ5dc1V30pLrVgdzGpFWKiQns=
+// @vegastack phone-input@0.166.1 sha256-2Gh0MXqdPR/O2c5nUgDte02ZSx55AQPN3EhyhWvs/68=
 
 "use client";
 
@@ -32,6 +32,7 @@ import {
   countryName,
   formatPhone,
   parsePhone,
+  phoneExample,
   typedCountry,
   type Country,
   type CountryCode,
@@ -115,8 +116,16 @@ export interface PhoneInputProps {
   "aria-invalid"?: boolean;
   /** @default false */
   autoFocus?: boolean;
-  /** @default undefined */
+  /**
+   * The number's placeholder.
+   * @default the selected country's example number, as typed after its code ("98765 43210" for IN)
+   */
   placeholder?: string;
+  /**
+   * Content inside the field at its end, as an `InputGroupAddon align="inline-end"` (a
+   * `MultiValueField` row's kind and primary state). @default undefined
+   */
+  end?: React.ReactNode;
   /** Extra classes for the root. @default undefined */
   className?: string;
 }
@@ -145,6 +154,7 @@ export function PhoneInput({
   "aria-invalid": ariaInvalid = false,
   autoFocus,
   placeholder,
+  end,
   className,
 }: PhoneInputProps) {
   const labels = { ...LABELS, ...labelsProp };
@@ -277,7 +287,7 @@ export function PhoneInput({
               .join(" ") || undefined
           }
           autoFocus={autoFocus}
-          placeholder={placeholder}
+          placeholder={placeholder ?? phoneExample(country)}
           disabled={disabled}
           value={value.text}
           onChange={(event) => {
@@ -291,6 +301,7 @@ export function PhoneInput({
               commit();
           }}
         />
+        {end}
       </InputGroup>
       {message ? (
         <p id={messageId} className="text-xs text-destructive-text">

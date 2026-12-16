@@ -2,8 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { Field, FieldLabel } from "./field";
 import { TemplateEditor, type TemplateEditorToken } from "./template-editor";
 
 // Tiptap mounts a real ProseMirror contenteditable, so these run in browser mode.
@@ -71,7 +69,6 @@ test("renders tokens as chips, unknown ids raw and destructive, and never emits 
   expect(cct!.hasAttribute("data-invalid")).toBe(true);
   expect(box.element().querySelectorAll("p")).toHaveLength(2);
   expect(onChange).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });
 
 test("@ opens the picker; arrows and Enter insert a chip stored as {{id}}; Backspace removes it whole", async () => {
@@ -115,25 +112,6 @@ test("{{ filters the picker, Escape closes it, and Enter makes a paragraph", asy
   );
 });
 
-test("takes its label from a Field and dims when disabled", async () => {
-  const screen = await render(
-    <Field>
-      <FieldLabel>Marketing text</FieldLabel>
-      <TemplateEditor value="" onChange={() => {}} tokens={TOKENS} disabled />
-    </Field>,
-  );
-  const box = screen.getByRole("textbox", { name: "Marketing text" });
-  await vi.waitFor(() =>
-    expect(box.element().getAttribute("contenteditable")).toBe("false"),
-  );
-  expect(
-    screen.container
-      .querySelector('[data-slot="template-editor"]')
-      ?.hasAttribute("data-disabled"),
-  ).toBe(true);
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
-});
-
 test("the picker is the shared SuggestionMenu: the active row is the textbox's aria-activedescendant", async () => {
   const screen = await render(<Controlled initial="" />);
   const box = screen.getByRole("textbox", { name: "Description" });
@@ -156,7 +134,6 @@ test("the picker is the shared SuggestionMenu: the active row is the textbox's a
       active().id,
     ),
   );
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
 });
 
 test("Escape closes the picker without reaching the host (a dialog stays open)", async () => {

@@ -1,4 +1,4 @@
-// @vegastack basis-badge@0.166.1 sha256-VTjGOPe3tXe5mnIzYegz9DNC69PtZhmnegmj7WFgbIo=
+// @vegastack basis-badge@0.166.1 sha256-3GJLFn6VJI4NGkzhH/pnCq7GX2ymkTrk584/vnrr50o=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -23,7 +23,8 @@ const BASIS_CLASSES: Record<ChartBasis, string> = {
   included: "bg-tag-purple-subtle text-tag-purple-text",
   missing: "bg-tag-yellow-subtle text-tag-yellow-text",
   unknown: "bg-tag-yellow-subtle text-tag-yellow-text",
-  agent: "bg-tag-orange-subtle text-tag-orange-text",
+  // An agent mark is never amber or orange (R14): the neutral tag in the body ink.
+  agent: "bg-muted text-foreground",
 };
 
 /** The two heights: 20px on a title or a value line, 18px on a KPI tile's last line. */

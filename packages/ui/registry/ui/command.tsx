@@ -1,4 +1,4 @@
-// @vegastack command@0.166.1 sha256-Pl68ZYkZR1N938k0UVRecSQK9jMRBds1KUhp3fA9ctY=
+// @vegastack command@0.166.1 sha256-u9kkC8oMtxKfAOSC5M9qAKB7ZKsFPUyr44n3DrSj3OE=
 
 "use client";
 
@@ -16,6 +16,11 @@ import {
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
 import { SearchIcon, CheckIcon } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import {
+  ShortcutKeys,
+  useShortcutList,
+  type RegisteredShortcut,
+} from "@/components/ui/shortcuts";
 import { usePlatform } from "@/components/ui/use-platform";
 
 import {
@@ -396,15 +401,27 @@ function CommandList({
   // this.
   // OVL-20: a `CommandActions` footer keeps its options while the search matches nothing, so the
   // list stays a listbox for as long as it holds ANY option, not only a filtered result.
+  // The list's `aria-label` goes with the role (a `<div>` with no role cannot be named: axe
+  // `aria-prohibited-attr`, serious) and is parked on `data-label` until the role comes back.
   React.useLayoutEffect(() => {
     const node = listRef.current;
     if (!node) return;
     if (
       count === 0 &&
       !node.querySelector("[data-slot=command-actions] [cmdk-item]")
-    )
+    ) {
       node.removeAttribute("role");
-    else node.setAttribute("role", "listbox");
+      const label = node.getAttribute("aria-label");
+      if (label !== null) {
+        node.setAttribute("data-label", label);
+        node.removeAttribute("aria-label");
+      }
+    } else {
+      node.setAttribute("role", "listbox");
+      const parked = node.getAttribute("data-label");
+      if (parked !== null && !node.hasAttribute("aria-label"))
+        node.setAttribute("aria-label", parked);
+    }
   });
 
   return (
@@ -413,7 +430,7 @@ function CommandList({
       data-size={size}
       ref={setRef}
       className={cn(
-        "relative no-scrollbar max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
+        "relative no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
         className,
       )}
       {...props}
@@ -539,7 +556,7 @@ function CommandFooter({
     <div
       data-slot="command-footer"
       className={cn(
-        "-mx-1 -mb-1 mt-1 flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground",
+        "-mx-1 -mb-1 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground *:whitespace-nowrap",
         className,
       )}
       {...props}
@@ -636,11 +653,25 @@ function CommandGroup({
 
 function CommandSeparator({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  const setRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(nodeRef, ref),
+    [ref],
+  );
+  // A11Y-7 (a role only where the context licenses it): a listbox owns options and groups only, so
+  // a `separator` inside the list is a critical axe `aria-required-children` violation. cmdk writes
+  // `role="separator"` after spreading props, so the line is made presentational on the node, every
+  // render, as `CommandList` does with its own role.
+  React.useLayoutEffect(() => {
+    nodeRef.current?.setAttribute("role", "none");
+  });
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      ref={setRef}
       className={cn("-mx-1 h-px bg-border", className)}
       {...props}
     />
@@ -705,6 +736,49 @@ function CommandShortcut({
   );
 }
 
+/**
+ * OVL-24: the app's registered keyboard shortcuts (`useShortcutList`, from a `ShortcutProvider`)
+ * as one searchable group, each row its label and its keys as `Kbd` chips — so ⌘K lists every
+ * shortcut a person can press. Only the bindings that can fire now are listed; renders nothing when
+ * there are none. `onSelect` runs when a row is chosen (to close the palette, or to run the action).
+ *
+ * @example
+ * <CommandList>
+ *   <CommandGroup heading="Pages">…</CommandGroup>
+ *   <CommandShortcutsGroup onSelect={() => setOpen(false)} />
+ * </CommandList>
+ */
+function CommandShortcutsGroup({
+  heading = "Shortcuts",
+  onSelect,
+  ...props
+}: Omit<React.ComponentProps<typeof CommandPrimitive.Group>, "onSelect"> & {
+  /** Runs with the chosen shortcut. @default undefined */
+  onSelect?: (shortcut: RegisteredShortcut) => void;
+}) {
+  const shortcuts = useShortcutList().filter((shortcut) => shortcut.active);
+  if (shortcuts.length === 0) return null;
+  return (
+    <CommandGroup heading={heading} {...props}>
+      {shortcuts.map((shortcut) => (
+        <CommandItem
+          key={shortcut.id}
+          value={`shortcut ${shortcut.group} ${shortcut.label}`}
+          keywords={[shortcut.group, ...shortcut.keys]}
+          onSelect={() => onSelect?.(shortcut)}
+        >
+          <span className="min-w-0 flex-1 truncate">{shortcut.label}</span>
+          <ShortcutKeys
+            data-slot="command-shortcut"
+            keys={shortcut.keys}
+            className="ms-auto"
+          />
+        </CommandItem>
+      ))}
+    </CommandGroup>
+  );
+}
+
 export type { CommandHint };
 export {
   Command,
@@ -719,5 +793,6 @@ export {
   CommandGroup,
   CommandItem,
   CommandShortcut,
+  CommandShortcutsGroup,
   CommandSeparator,
 };

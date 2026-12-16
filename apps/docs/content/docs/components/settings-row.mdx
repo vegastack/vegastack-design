@@ -1,6 +1,6 @@
 ---
 title: Settings Row
-description: Settings sections, cards of label-plus-control rows on one control measure, and a settings × channels switch matrix.
+description: Settings sections on tonal cards of label-plus-control rows on one control measure, a settings × channels switch matrix, and the settings overview pattern.
 audience: public
 registry: settings-row
 status: stable
@@ -85,7 +85,7 @@ All three are flat named exports — there is no dotted namespace.
 
 ### Settings layouts
 
-A bordered card grouping a mix of rows — a `Switch`, a `Select`, and another `Switch`:
+A card grouping a mix of rows — a `Switch`, a `Select`, and another `Switch`:
 
 <ComponentPreview
   name="settingsRow"
@@ -96,6 +96,18 @@ A full section with a titled header above a card of switch rows:
 
 <ComponentPreview
   name="settingsSection"
+  file="components/preview/settings-row.tsx"
+/>
+
+### Settings overview
+
+The settings landing page is airy (L13): a `PreviewCardGrid` of `PreviewCard`s, one per area, each
+with a small living preview of what is inside — who is in the workspace, what you hear about, the
+agents at work, this month's usage. Each card opens that area's page of `SettingsSection`s, 720px
+wide (`max-w-reading`).
+
+<ComponentPreview
+  name="settingsOverview"
   file="components/preview/settings-row.tsx"
 />
 
@@ -220,8 +232,9 @@ Each row of `rows`:
 - Every `SettingsMatrix` switch is named by its row and its column ("Mentions Email") through
   `aria-labelledby`; the column header is visual only, and on a narrow matrix the column name is
   visible beside the switch.
-- Rows are separated by `border-border` rather than by elevation, so the divided list stays legible
-  in high-contrast and forced-colors modes; the card's own hairline is `Card`'s `border border-border` (BRD-1).
+- A settings card is a resting tonal surface (BRD-14): no hairline, rows separated by their own
+  spacing. It carries `data-surface`, so forced-colors mode draws its edge back; the rows need no
+  divider there either, since each row's label and control already read as one line.
 
 | Key                                 | Action                                                      |
 | ----------------------------------- | ----------------------------------------------------------- |

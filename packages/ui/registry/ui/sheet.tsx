@@ -1,4 +1,4 @@
-// @vegastack sheet@0.166.1 sha256-snS6VLUjuaEGeZWVCMDccPitcwLiF7INqW3KoQm4CwY=
+// @vegastack sheet@0.166.1 sha256-YhZtSa/H/A++hEceaDnuBrnyY0n54D0PreS9aR8CTOM=
 
 "use client";
 
@@ -7,8 +7,10 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
+import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/ui/section-header";
 import { XIcon } from "lucide-react";
 
 const SheetModalContext =
@@ -45,7 +47,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/20 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/50",
+        "fixed inset-0 z-50 bg-black/20 transition-opacity duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/50",
         className,
       )}
       {...props}
@@ -106,7 +108,7 @@ function SheetContent({
         data-side={side}
         data-size={size}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm wrap-break-word text-popover-foreground shadow-lg outline-none transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:pb-[env(safe-area-inset-bottom)] data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:sm:w-3/4 data-[side=left]:border-e data-[side=left]:data-ending-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-ending-style:-translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-starting-style:-translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:sm:w-3/4 data-[side=right]:border-s data-[side=right]:data-ending-style:translate-x-[2.5rem] rtl:data-[side=right]:data-ending-style:-translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] rtl:data-[side=right]:data-starting-style:-translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-[85dvh] data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-[side=left]:data-[size=sm]:sm:max-w-xs data-[side=right]:data-[size=sm]:sm:max-w-xs data-[side=left]:data-[size=lg]:sm:max-w-2xl data-[side=right]:data-[size=lg]:sm:max-w-2xl data-[side=left]:data-[size=xl]:sm:max-w-5xl data-[side=right]:data-[size=xl]:sm:max-w-5xl data-[side=left]:max-sm:border-e-0 data-[side=right]:max-sm:border-s-0 data-[side=left]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)] data-[side=right]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)]",
+          "fixed z-50 flex flex-col gap-4 surface-popup border-popover-border bg-popover bg-clip-padding text-sm wrap-break-word text-popover-foreground shadow-lg outline-none transition-[opacity,translate] duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:pb-[env(safe-area-inset-bottom)] data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:sm:w-3/4 data-[side=left]:border-e data-[side=left]:data-ending-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-ending-style:-translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-starting-style:-translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:sm:w-3/4 data-[side=right]:border-s data-[side=right]:data-ending-style:translate-x-[2.5rem] rtl:data-[side=right]:data-ending-style:-translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] rtl:data-[side=right]:data-starting-style:-translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-[85dvh] data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-[side=left]:data-[size=sm]:sm:max-w-xs data-[side=right]:data-[size=sm]:sm:max-w-xs data-[side=left]:data-[size=lg]:sm:max-w-2xl data-[side=right]:data-[size=lg]:sm:max-w-2xl data-[side=left]:data-[size=xl]:sm:max-w-5xl data-[side=right]:data-[size=xl]:sm:max-w-5xl data-[side=left]:max-sm:border-e-0 data-[side=right]:max-sm:border-s-0 data-[side=left]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)] data-[side=right]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)]",
           // LAY-17: the corner × sits over the header's end; a header with no `SheetAction` (which
           // clears it already) keeps clear of it, so a long title wraps before the ×.
           showCloseButton &&
@@ -166,11 +168,28 @@ function SheetAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+function SheetBody({
+  className,
+  ref,
+  tabIndex,
+  ...props
+}: React.ComponentProps<"div">) {
+  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
+  // body holding fields or controls is reached through them and gains no stop.
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const tabStop = useScrollTabStop(node);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
   return (
     <div
+      ref={mergedRef}
+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
       data-slot="sheet-body"
-      className={cn("relative min-h-0 flex-1 overflow-y-auto px-4", className)}
+      className={cn(
+        // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
+        // so content cut by the footer reads as "more", not a hard cut.
+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
+        className,
+      )}
       {...props}
     />
   );
@@ -215,58 +234,57 @@ function SheetDescription({
   );
 }
 
+/** Props accepted by `SheetSection`. */
+interface SheetSectionProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /** The section's title; with it, the shared `SectionHeader` (`sm`, an `h3`) names the section. */
+  title?: React.ReactNode;
+  /** How many the section holds, after the title in the muted ink. */
+  count?: React.ReactNode;
+  /** The section's action at the end of its title row. */
+  action?: React.ReactNode;
+}
+
 /**
- * `SheetSection` — one part of a sheet's body: a header (`SheetSectionHeader`, holding a
- * `SheetSectionTitle` and an action at its end) over its content, 8px apart. Space a body's
- * sections with the body's own gap.
+ * `SheetSection` — one part of a sheet's body: with a `title`, its title row is the shared
+ * `SectionHeader` (title, `count`, `action` at the end) over its content, 8px apart. Space a
+ * body's sections with the body's own gap.
  *
  * @example
- * <SheetSection>
- *   <SheetSectionHeader><SheetSectionTitle>Open comments</SheetSectionTitle></SheetSectionHeader>
+ * <SheetSection title="Open comments" action={<Button variant="ghost" size="xs">Resolve all</Button>}>
  *   <SheetSectionDescription>No open comments.</SheetSectionDescription>
  * </SheetSection>
  */
 function SheetSection({
+  title,
+  count,
+  action,
   className,
+  children,
   ...props
-}: React.ComponentProps<"section">) {
+}: SheetSectionProps) {
+  const id = React.useId();
   return (
     <section
       data-slot="sheet-section"
+      aria-labelledby={title == null ? undefined : id}
       className={cn("flex min-w-0 flex-col gap-2", className)}
       {...props}
-    />
-  );
-}
-
-/** `SheetSectionHeader` — a section's title row: the title, then an action pushed to its end. */
-function SheetSectionHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-section-header"
-      className={cn(
-        "flex min-w-0 items-center gap-2 *:data-[slot=button]:ms-auto",
-        className,
+    >
+      {title == null ? null : (
+        <SectionHeader
+          size="sm"
+          headingLevel="h3"
+          titleId={id}
+          title={title}
+          count={count}
+          action={action}
+        />
       )}
-      {...props}
-    />
-  );
-}
-
-/** `SheetSectionTitle` — a section's heading: 14px medium, in the foreground ink. */
-function SheetSectionTitle({
-  className,
-  ...props
-}: React.ComponentProps<"h3">) {
-  return (
-    <h3
-      data-slot="sheet-section-title"
-      className={cn("text-sm font-medium text-foreground", className)}
-      {...props}
-    />
+      {children}
+    </section>
   );
 }
 
@@ -313,8 +331,7 @@ export {
   SheetTitle,
   SheetDescription,
   SheetSection,
-  SheetSectionHeader,
-  SheetSectionTitle,
+  type SheetSectionProps,
   SheetSectionLabel,
   SheetSectionDescription,
 };

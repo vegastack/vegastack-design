@@ -41,7 +41,7 @@ cards.) A `RecordAsideCard` holds
 tooltip (`RecordAsideAction`) or a small Button — above its content:
 
 - an inline [`PropertyList`](/docs/components/property-list) (a fixed label column, values
-  left-aligned at one x; quiet pickers; `PropertyEmpty` for "—"), with `PropertyPerson` for an
+  left-aligned at one x; quiet pickers; a row with no value is left out, never "—"), with `PropertyPerson` for an
   avatar value;
 - `PropertySection`s for values too big for a row: a [`MembersStack`](/docs/components/members-stack)
   of people (names on hover, the rest behind "+N"), linked-record chips stacked,
@@ -84,7 +84,8 @@ tasks"), then the AI's suggestions with "Create N tasks". Rows run to the card's
 
 ### Empty sections
 
-A section with nothing in it keeps its header and says so in one muted line — no icon, no box.
+A section with nothing in it (`count={0}`) is one quiet line: its title, muted, and its action — no
+"0", no empty-state line under a heading, no icon, no box (R4).
 
 <ComponentPreview
   name="recordAsideEmpty"

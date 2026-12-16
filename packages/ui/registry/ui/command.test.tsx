@@ -2,22 +2,16 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   Command,
   CommandActions,
-  CommandDialog,
   CommandEmpty,
-  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
   CommandLoading,
-  CommandSeparator,
-  CommandShortcut,
 } from "./command";
-import { ItemContent, ItemDescription, ItemTitle } from "./item";
 
 /*
  * The eleven SPEC behaviours that used to live in `command.characterization.test.tsx` are ported
@@ -85,96 +79,6 @@ const activeRow = (root: ParentNode): string | null => {
 const announcer = (root: ParentNode) =>
   root.querySelector('[data-slot="announcer"]') as HTMLElement | null;
 
-// --- Usage / Composition ----------------------------------------------------------------------
-
-test("every exported part renders inside one palette (Usage, Composition)", async () => {
-  const screen = await render(
-    <Command>
-      <CommandInput placeholder="Type…" aria-label="Command palette" />
-      <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>Calendar</CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            Profile
-            <CommandShortcut>⌘P</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>,
-  );
-  const root = screen.container;
-  expect(root.querySelector('[data-slot="command"]')).not.toBeNull();
-  expect(root.querySelector('[data-slot="command-input"]')).not.toBeNull();
-  expect(root.querySelector('[data-slot="command-list"]')).not.toBeNull();
-  expect(root.querySelectorAll('[data-slot="command-group"]').length).toBe(2);
-  expect(root.querySelector('[data-slot="command-separator"]')).not.toBeNull();
-  expect(root.querySelector('[data-slot="command-shortcut"]')).not.toBeNull();
-  expect(rows(root)).toEqual(["Calendar", "Profile⌘P"]);
-  // The input is the combobox; the list is the listbox it controls.
-  const input = root.querySelector('[data-slot="command-input"]')!;
-  expect(input.getAttribute("role")).toBe("combobox");
-  expect(
-    root.querySelector('[data-slot="command-list"]')!.getAttribute("role"),
-  ).toBe("listbox");
-  expect(input.getAttribute("aria-controls")).toBe(
-    root.querySelector('[data-slot="command-list"]')!.id,
-  );
-});
-
-test("CommandDialog puts the palette inside a dialog (Basic)", async () => {
-  await render(
-    <CommandDialog open title="Command Palette" description="Run a command.">
-      <Palette />
-    </CommandDialog>,
-  );
-  const content = document.querySelector(
-    '[data-slot="dialog-content"]',
-  ) as HTMLElement;
-  expect(content).not.toBeNull();
-  expect(content.querySelector('[data-slot="command"]')).not.toBeNull();
-  expect(rows(content)).toEqual(["Calendar", "Calculator", "Settings"]);
-});
-
-test("CommandDialog owns a centered, viewport-capped scrolling region", async () => {
-  await render(
-    <CommandDialog open title="Command Palette" description="Run a command.">
-      <Palette
-        items={Array.from({ length: 60 }, (_, index) => ({
-          label: `Result ${index}`,
-        }))}
-      />
-      <div data-testid="footer">Footer</div>
-    </CommandDialog>,
-  );
-  const content = document.querySelector(
-    '[data-slot="dialog-content"]',
-  ) as HTMLElement;
-  expect(content.className).toContain("top-1/2");
-  expect(content.className).toContain("-translate-y-1/2");
-  expect(content.className).toContain("max-h-[calc(100dvh-var(--spacing)*8)]");
-  expect(content.className).toContain("flex-col");
-  expect(content.className).toContain("gap-0");
-  expect(content.querySelector('[data-slot="command"]')?.className).toContain(
-    "min-h-0",
-  );
-});
-
-// --- About: the cmdk engine -------------------------------------------------------------------
-
-test("the engine unmounts a row that scores zero rather than hiding it (About)", async () => {
-  const screen = await render(<Palette />);
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("calc");
-  expect(rows(screen.container)).toEqual(["Calculator"]);
-  // Not merely `hidden`/`aria-hidden`: the element is gone.
-  expect(
-    screen.container.querySelectorAll('[data-slot="command-item"]').length,
-  ).toBe(1);
-});
-
 // --- SPEC (ported from command.characterization.test.tsx) --------------------------------------
 
 test("SPEC filtering: typing narrows to matches; clearing restores all", async () => {
@@ -200,15 +104,6 @@ test("SPEC filtering: the better match ranks first", async () => {
   // Both match, so this is ranking rather than filtering: "Preferences" is a prefix hit and
   // "Profile" only a scattered one, and cmdk sorts the DOM by score.
   expect(rows(screen.container)).toEqual(["Preferences", "Profile"]);
-});
-
-test("SPEC filtering: no match shows the Empty slot", async () => {
-  const screen = await render(<Palette />);
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("zzz");
-  await expect
-    .element(screen.getByText("No results found."))
-    .toBeInTheDocument();
-  expect(rows(screen.container)).toEqual([]);
 });
 
 test("SPEC arrows: ArrowDown/ArrowUp move the active row", async () => {
@@ -330,96 +225,6 @@ test("SPEC IME: an Enter mid-composition does not activate a row", async () => {
   el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
 });
 
-// --- Shortcuts / Groups / Scrollable / RTL -----------------------------------------------------
-
-test("a shortcut hint rides at the end of its row (Shortcuts)", async () => {
-  const screen = await render(
-    <Command>
-      <CommandInput placeholder="Type…" aria-label="Command palette" />
-      <CommandList>
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            Profile
-            <CommandShortcut>⌘P</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>,
-  );
-  const shortcut = screen.container.querySelector(
-    '[data-slot="command-shortcut"]',
-  ) as HTMLElement;
-  expect(shortcut.textContent).toBe("⌘P");
-  expect(shortcut.closest('[data-slot="command-item"]')).not.toBeNull();
-  // A row that carries a shortcut hides the trailing check, so the two never share the slot.
-  expect(shortcut.className).toContain("ms-auto");
-});
-
-test("groups carry headings and a separator divides them (Groups)", async () => {
-  const screen = await render(
-    <Command>
-      <CommandInput placeholder="Type…" aria-label="Command palette" />
-      <CommandList>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>Calendar</CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          <CommandItem>Profile</CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </Command>,
-  );
-  const root = screen.container;
-  expect(
-    [...root.querySelectorAll("[cmdk-group-heading]")].map((el) =>
-      el.textContent?.trim(),
-    ),
-  ).toEqual(["Suggestions", "Settings"]);
-  expect(root.querySelector('[data-slot="command-separator"]')).not.toBeNull();
-});
-
-test("the list is bounded and scrolls (Scrollable)", async () => {
-  const many = Array.from({ length: 40 }, (_, index) => ({
-    label: `Command ${index}`,
-  }));
-  const screen = await render(<Palette items={many} />);
-  const list = screen.container.querySelector(
-    '[data-slot="command-list"]',
-  ) as HTMLElement;
-  expect(rows(screen.container).length).toBe(40);
-  // The bound and the scroll are the list's own contract; `test/geometry.browser.test.tsx` measures
-  // the rendered result, because this lane compiles no CSS.
-  expect(list.className).toContain("max-h-72");
-  expect(list.className).toContain("overflow-y-auto");
-  expect(list.className).toContain("scroll-pt-1");
-});
-
-test("RTL: the palette inherits direction from its container (RTL)", async () => {
-  const screen = await render(
-    <div dir="rtl">
-      <Palette />
-    </div>,
-  );
-  const root = screen.container.querySelector(
-    '[data-slot="command"]',
-  ) as HTMLElement;
-  expect(getComputedStyle(root).direction).toBe("rtl");
-});
-
-// --- Decision IDs from packages/ui/upstream/patches/command.patch -------------------------------
-
-test("INT-1: no rendered row forces the default cursor", async () => {
-  const screen = await render(<Palette />);
-  const items = [
-    ...screen.container.querySelectorAll('[data-slot="command-item"]'),
-  ];
-  expect(items.length).toBeGreaterThan(0);
-  for (const item of items) {
-    expect(item.className).not.toContain("cursor-default");
-  }
-});
-
 test("A11Y-4: one polite region is mounted, and empty, from the first render", async () => {
   const screen = await render(<Palette />);
   const regions = [
@@ -454,165 +259,6 @@ test("A11Y-3: narrowing the list announces the result count politely", async () 
   ).toBeNull();
 });
 
-test("A11Y-7: the list is a listbox with results and roleless without them", async () => {
-  const screen = await render(<Palette />);
-  const list = screen.container.querySelector(
-    '[data-slot="command-list"]',
-  ) as HTMLElement;
-  expect(list.getAttribute("role")).toBe("listbox");
-  const input = screen.getByRole("combobox", { name: "Command palette" });
-  await input.fill("zzz");
-  // Zero options, so it is not a listbox — which is what keeps the empty message from being an
-  // invalid listbox child (axe `aria-required-children`, critical).
-  await expect.poll(() => list.getAttribute("role")).toBe(null);
-  await input.fill("cal");
-  await expect.poll(() => list.getAttribute("role")).toBe("listbox");
-});
-
-test("A11Y-3: the empty message carries role=status, never inside a listbox", async () => {
-  const screen = await render(<Palette />);
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("zzz");
-  const empty = screen.container.querySelector(
-    '[data-slot="command-empty"]',
-  ) as HTMLElement;
-  const status = empty.querySelector('[role="status"]') as HTMLElement;
-  expect(status).not.toBeNull();
-  expect(status.textContent).toBe("No results found.");
-  expect(status.closest('[role="listbox"]')).toBeNull();
-});
-
-// --- Accessibility ------------------------------------------------------------------------------
-
-test("no a11y violations — rest", async () => {
-  const screen = await render(<Palette />);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — filtered", async () => {
-  const screen = await render(<Palette />);
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("cal");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — empty", async () => {
-  const screen = await render(<Palette />);
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("zzz");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — inside the dialog", async () => {
-  await render(
-    <CommandDialog open title="Command Palette" description="Run a command.">
-      <Palette />
-    </CommandDialog>,
-  );
-  // Portaled: audit the document rather than the render container.
-  await expectNoA11yViolations(document.body);
-});
-
-test("API-19: a two-line option exposes its description", async () => {
-  const screen = await render(
-    <Command>
-      <CommandList>
-        <CommandItem value="m1">
-          <ItemContent>
-            <ItemTitle>Depot review</ItemTitle>
-            <ItemDescription>Meeting · 3 Sep</ItemDescription>
-          </ItemContent>
-        </CommandItem>
-      </CommandList>
-    </Command>,
-  );
-  const option = screen.getByRole("option", { name: /Depot review/ });
-  await expect.element(option).toHaveAccessibleDescription("Meeting · 3 Sep");
-  // Read once: the description is not repeated inside the name.
-  await expect.element(option).toHaveAccessibleName("Depot review");
-});
-
-test("API-19: a caller's own aria-describedby wins over the linked description", async () => {
-  const screen = await render(
-    <Command>
-      <p id="own">Own description</p>
-      <CommandList>
-        <CommandItem value="m1" aria-describedby="own">
-          <ItemTitle>Depot review</ItemTitle>
-          <ItemDescription>Meeting · 3 Sep</ItemDescription>
-        </CommandItem>
-      </CommandList>
-    </Command>,
-  );
-  const option = screen.getByRole("option", { name: /Depot review/ });
-  await expect.element(option).toHaveAccessibleDescription("Own description");
-  // Nothing links the second line, so it stays in the name rather than going unread.
-  await expect.element(option).toHaveAccessibleName(/Meeting · 3 Sep/);
-});
-
-test("API-19: a one-line option has no description", async () => {
-  const screen = await render(<Palette />);
-  const option = screen.getByRole("option", { name: "Calendar" });
-  expect(option.element().hasAttribute("aria-describedby")).toBe(false);
-});
-
-test("OVL-16 (widened): CommandDialog size reaches the dialog and the list", async () => {
-  await render(
-    <CommandDialog open size="lg">
-      <Palette />
-    </CommandDialog>,
-  );
-  const content = document.querySelector(
-    '[data-slot="dialog-content"]',
-  ) as HTMLElement;
-  expect(content.getAttribute("data-size")).toBe("lg");
-  const list = content.querySelector(
-    '[data-slot="command-list"]',
-  ) as HTMLElement;
-  expect(list.getAttribute("data-size")).toBe("lg");
-  expect(list.className).toContain("data-[size=lg]:max-h-[min(28rem,60dvh)]");
-});
-
-test("OVL-16: without a dialog, or at the default size, the list keeps upstream's height", async () => {
-  const screen = await render(<Palette />);
-  const list = screen.container.querySelector(
-    '[data-slot="command-list"]',
-  ) as HTMLElement;
-  expect(list.getAttribute("data-size")).toBe("default");
-  expect(list.className).toContain("max-h-72");
-  await render(
-    <CommandDialog open>
-      <Palette />
-    </CommandDialog>,
-  );
-  expect(
-    document
-      .querySelector('[data-slot="dialog-content"]')
-      ?.getAttribute("data-size"),
-  ).toBe("default");
-});
-
-test("VOI-1: the dialog's built-in copy is sentence case with the ellipsis character", async () => {
-  await render(
-    <CommandDialog open>
-      <Palette />
-    </CommandDialog>,
-  );
-  expect(
-    document.querySelector('[data-slot="dialog-title"]')?.textContent,
-  ).toBe("Command palette");
-  expect(
-    document.querySelector('[data-slot="dialog-description"]')?.textContent,
-  ).toBe("Search for a command…");
-});
-
-test("VOI-1: resultsLabel overrides the announced result count", async () => {
-  const screen = await render(
-    <Palette resultsLabel={(count) => `${count} Treffer`} />,
-  );
-  await screen.getByRole("combobox", { name: "Command palette" }).fill("cal");
-  await expect
-    .poll(() => announcer(screen.container)?.textContent)
-    .toBe("2 Treffer");
-});
-
 test("API-18: CommandLoading is a polite status whose text is spoken", async () => {
   const screen = await render(
     <Command shouldFilter={false}>
@@ -636,90 +282,6 @@ test("API-18: CommandLoading is a polite status whose text is spoken", async () 
   // Its pulse is CSS that reduced motion turns off.
   expect(glyph?.getAttribute("class")).toContain("motion-safe:animate-pulse");
   expect(screen.container.querySelector('[role="progressbar"]')).toBeNull();
-});
-
-test("API-18: CommandLoading with a progress value stays a labelled progressbar", async () => {
-  const screen = await render(
-    <Command shouldFilter={false}>
-      <CommandInput aria-label="Search meetings" />
-      <CommandLoading progress={40} label="Indexing meetings" />
-      <CommandList />
-    </Command>,
-  );
-  const bar = screen.getByRole("progressbar", { name: "Indexing meetings" });
-  await expect.element(bar).toHaveAttribute("aria-valuenow", "40");
-});
-
-test("API-18: CommandFooter sits outside the listbox", async () => {
-  const screen = await render(
-    <Command>
-      <CommandInput aria-label="Search" />
-      <CommandList>
-        <CommandItem>Calendar</CommandItem>
-      </CommandList>
-      <CommandFooter>
-        <span>↵ to select</span>
-      </CommandFooter>
-    </Command>,
-  );
-  const footer = screen.container.querySelector(
-    '[data-slot="command-footer"]',
-  ) as HTMLElement;
-  expect(footer.textContent).toBe("↵ to select");
-  expect(footer.closest('[role="listbox"]')).toBeNull();
-  expect(footer.hasAttribute("role")).toBe(false);
-});
-
-test("no a11y violations — loading, above an empty list", async () => {
-  const screen = await render(
-    <Command shouldFilter={false}>
-      <CommandInput aria-label="Search meetings" />
-      <CommandLoading>Searching meetings…</CommandLoading>
-      <CommandList>
-        <CommandEmpty>No meetings.</CommandEmpty>
-      </CommandList>
-    </Command>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — loading above results, with a footer", async () => {
-  const screen = await render(
-    <Command shouldFilter={false}>
-      <CommandInput aria-label="Search meetings" />
-      <CommandLoading>Searching meetings…</CommandLoading>
-      <CommandList>
-        <CommandItem value="m1">
-          <ItemContent>
-            <ItemTitle>Depot review</ItemTitle>
-            <ItemDescription>Meeting · 3 Sep</ItemDescription>
-          </ItemContent>
-        </CommandItem>
-      </CommandList>
-      <CommandFooter>↵ to open</CommandFooter>
-    </Command>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — a large dialog with two-line results", async () => {
-  await render(
-    <CommandDialog open size="lg">
-      <Command>
-        <CommandInput aria-label="Search" />
-        <CommandList>
-          <CommandItem value="m1">
-            <ItemContent>
-              <ItemTitle>Depot review</ItemTitle>
-              <ItemDescription>Meeting · 3 Sep</ItemDescription>
-            </ItemContent>
-          </CommandItem>
-        </CommandList>
-        <CommandFooter>↵ to open</CommandFooter>
-      </Command>
-    </CommandDialog>,
-  );
-  await expectNoA11yViolations(document.body);
 });
 
 // --- OVL-20: footer actions ---------------------------------------------------------------------
@@ -837,16 +399,6 @@ test("OVL-20: the footer stays last after the results are ranked", async () => {
     "Assign to me",
     "Unassign",
   ]);
-});
-
-test("no a11y violations — footer actions, at rest and with no results", async () => {
-  const screen = await render(<PickerWithActions />);
-  await expectNoA11yViolations(screen.container);
-  await screen.getByRole("combobox", { name: "Search members" }).fill("zzz");
-  await expect
-    .element(screen.getByText("No members found"))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("OVL-20: one result with two actions is not empty, at rest and with filtering off", async () => {

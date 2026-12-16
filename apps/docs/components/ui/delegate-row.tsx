@@ -1,4 +1,4 @@
-// @vegastack delegate-row@0.166.1 sha256-1IHXdr7IAdeQu2SFF7ajas2BBSfvYh+sBXfDDawy47Y=
+// @vegastack delegate-row@0.166.1 sha256-+8genaep73jbtUpq20DsggcEEUiBJdHJD9DsIrJ6PT4=
 
 "use client";
 
@@ -100,10 +100,7 @@ export function DelegateRow({
       className={cn("flex min-w-0 flex-col py-0.5", className)}
     >
       <div className="flex min-h-9 min-w-0 items-center gap-2">
-        <span
-          data-slot="delegate-row-avatar"
-          className={cn("inline-flex shrink-0", ended && "opacity-60")}
-        >
+        <span data-slot="delegate-row-avatar" className="inline-flex shrink-0">
           {person.avatar}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

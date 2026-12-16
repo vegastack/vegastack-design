@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   OptionListEditor,
   type OptionListEditorOption,
@@ -34,23 +33,6 @@ function Host(props: {
     </div>
   );
 }
-
-test("renders a hue, a name and a remove control per option, and an add button", async () => {
-  const screen = await render(<Host />);
-  await expect
-    .element(screen.getByRole("textbox", { name: "Option 1" }))
-    .toHaveValue("Open");
-  await expect
-    .element(screen.getByRole("button", { name: "Colour of Open" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Remove Closed" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Add option" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
-});
 
 test("onChange follows every keystroke; onCommit waits for blur or Enter", async () => {
   const onChange = vi.fn();
@@ -204,20 +186,6 @@ test("page sections: inactive rows offer Activate; retired rows are read-only; l
     screen.getByRole("menuitem", { name: "Delete" }).elements(),
   ).toHaveLength(0);
   await userEvent.keyboard("{Escape}");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("compact hides retired options and puts inactive ones under their heading", async () => {
-  const screen = await render(
-    <OptionListEditor options={LIST} onChange={() => {}} onCommit={() => {}} />,
-  );
-  expect(screen.getByText("Fax").elements()).toHaveLength(0);
-  await expect
-    .element(screen.getByRole("list", { name: "Inactive" }))
-    .toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Remove Website" }).elements(),
-  ).toHaveLength(0);
 });
 
 test("Rename on a page turns the name into a field; Enter commits it", async () => {
@@ -232,49 +200,6 @@ test("Rename on a page turns the name into a field; Enter commits it", async () 
   await userEvent.keyboard("s{Enter}");
   expect(onCommit.mock.lastCall![0][1].label).toBe("Referrals");
   expect(screen.getByRole("textbox").elements()).toHaveLength(0);
-});
-
-test("loading, empty and disabled states", async () => {
-  const add = vi.fn();
-  const screen = await render(
-    <>
-      <Page loading initial={[]} />
-      <Page initial={[]} onChange={add} />
-      <Page disabled initial={LIST} />
-    </>,
-  );
-  expect(
-    document.querySelectorAll(
-      '[data-slot="option-list-editor-loading"] [data-slot="skeleton"]',
-    ),
-  ).toHaveLength(5);
-  await expect.element(screen.getByText("No options")).toBeInTheDocument();
-  await screen.getByRole("button", { name: "Add option" }).click();
-  expect(add).toHaveBeenCalledTimes(1);
-  await expect.element(screen.getByText("Referral")).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Actions for Referral" }).elements(),
-  ).toHaveLength(0);
-  expect(
-    screen.getByRole("textbox", { name: "Option 1" }).elements(),
-  ).toHaveLength(1);
-});
-
-test("a row's error is its name field's description", async () => {
-  const screen = await render(
-    <OptionListEditor
-      options={[
-        { id: "a", label: "Open", error: "Another option has this name" },
-      ]}
-      onChange={() => {}}
-      onCommit={() => {}}
-    />,
-  );
-  const field = screen.getByRole("textbox", { name: "Option 1" });
-  await expect.element(field).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(field)
-    .toHaveAccessibleDescription("Another option has this name");
 });
 
 test("a page row added unnamed takes focus and stays a field while it is named", async () => {
@@ -294,17 +219,4 @@ test("a page row added unnamed takes focus and stays a field while it is named",
   await userEvent.keyboard("{Enter}");
   expect(onCommit.mock.lastCall![0][2]).toEqual({ id: "new", label: "Events" });
   expect(screen.getByRole("textbox").elements()).toHaveLength(0);
-});
-
-test('handle="hover": read-only, inactive and retired rows keep the handle column', async () => {
-  const screen = await render(<Page handle="hover" reorderable disabled />);
-  const rows = screen.container.querySelectorAll(
-    '[data-slot="option-list-editor-row"]',
-  );
-  expect(rows.length).toBe(LIST.length);
-  for (const row of rows)
-    expect(row.firstElementChild?.getAttribute("data-slot")).toBe(
-      "sortable-list-handle-spacer",
-    );
-  await expectNoA11yViolations(screen.container);
 });

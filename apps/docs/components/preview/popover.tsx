@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { Image } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/popover` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import { DirectionProvider } from "@/components/ui/direction";
@@ -26,45 +27,47 @@ import {
 export function popover(): ReactNode {
   return (
     <Wrapper>
-      <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>
-          Open popover
-        </PopoverTrigger>
-        <PopoverContent className="w-80">
-          <PopoverHeader>
-            <PopoverTitle>Dimensions</PopoverTitle>
-            <PopoverDescription>
-              Set the dimensions for the layer.
-            </PopoverDescription>
-          </PopoverHeader>
-          <FieldGroup className="gap-3">
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="popover-width" className="w-1/2">
-                Width
-              </FieldLabel>
-              <Input id="popover-width" defaultValue="100%" />
-            </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="popover-max-width" className="w-1/2">
-                Max. width
-              </FieldLabel>
-              <Input id="popover-max-width" defaultValue="300px" />
-            </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="popover-height" className="w-1/2">
-                Height
-              </FieldLabel>
-              <Input id="popover-height" defaultValue="25px" />
-            </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="popover-max-height" className="w-1/2">
-                Max. height
-              </FieldLabel>
-              <Input id="popover-max-height" defaultValue="none" />
-            </Field>
-          </FieldGroup>
-        </PopoverContent>
-      </Popover>
+      <ContextRow icon={<Image />} title="Hero image" meta="1200 × 630 · PNG">
+        <Popover>
+          <PopoverTrigger render={<Button variant="ghost" size="sm" />}>
+            Dimensions
+          </PopoverTrigger>
+          <PopoverContent className="w-80">
+            <PopoverHeader>
+              <PopoverTitle>Dimensions</PopoverTitle>
+              <PopoverDescription>
+                Set the dimensions for the layer.
+              </PopoverDescription>
+            </PopoverHeader>
+            <FieldGroup className="gap-3">
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="popover-width" className="w-1/2">
+                  Width
+                </FieldLabel>
+                <Input id="popover-width" defaultValue="100%" />
+              </Field>
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="popover-max-width" className="w-1/2">
+                  Max. width
+                </FieldLabel>
+                <Input id="popover-max-width" defaultValue="300px" />
+              </Field>
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="popover-height" className="w-1/2">
+                  Height
+                </FieldLabel>
+                <Input id="popover-height" defaultValue="25px" />
+              </Field>
+              <Field orientation="horizontal">
+                <FieldLabel htmlFor="popover-max-height" className="w-1/2">
+                  Max. height
+                </FieldLabel>
+                <Input id="popover-max-height" defaultValue="none" />
+              </Field>
+            </FieldGroup>
+          </PopoverContent>
+        </Popover>
+      </ContextRow>
     </Wrapper>
   );
 }

@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/kbd.tsx",
-      "content": "// @vegastack kbd@0.166.1 sha256-9i7i1s5k7asTC/6T5+6148bin7AMsqFgFOFcNcmvT+M=\n\nimport { cn } from \"@vegastack/design\";\n\nfunction Kbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction KbdGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex items-center gap-1\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { Kbd, KbdGroup };\n",
+      "content": "// @vegastack kbd@0.166.1 sha256-lbzltSC5NUSNJHLSjddMxtAzm00dPxKFqHRDG6DxDCU=\n\nimport { cn } from \"@vegastack/design\";\n\nfunction Kbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-state-tile px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction KbdGroup({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"inline-flex items-center gap-1\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { Kbd, KbdGroup };\n",
       "type": "registry:ui",
       "target": "@ui/kbd.tsx"
     }
@@ -20,7 +20,7 @@
     "whenToUse": "Display a keyboard shortcut or key in menus, tooltips, command palettes, help text.",
     "whenNotToUse": "As an interactive control or to capture keystrokes — Kbd is presentational only.",
     "version": "0.166.1",
-    "integrity": "sha256-9i7i1s5k7asTC/6T5+6148bin7AMsqFgFOFcNcmvT+M="
+    "integrity": "sha256-lbzltSC5NUSNJHLSjddMxtAzm00dPxKFqHRDG6DxDCU="
   },
   "categories": [
     "data-display"

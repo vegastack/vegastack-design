@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-pQY/JW7USuoqbemMiCMIhFdfRSoCNkDfn5dRqM0OZGw=
+// @vegastack date-picker@0.166.1 sha256-9WANmaNO6pQ7nUEvMl6E6iBKAj7yBz3/y9jHCBdjYRE=
 
 "use client";
 
@@ -291,6 +291,10 @@ export function DateRangePicker({
                 className={cn(
                   // `w-full` — see the single DatePicker's note in date-picker.tsx (audit B8-03).
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // A field at rest looks like every other field (FOC-17), the single DatePicker
+                  // included: `border` in both themes and no light fill, not the outline Button's
+                  // `bg-background` and dark `border-input`.
+                  "bg-transparent dark:border-border",
                   className,
                 )}
               >

@@ -25,7 +25,8 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
 
 Agent UI speaks one quiet status language (COL-25). Every check — done, selected, approved,
 allowed, remembered, uploaded — is `primary`, never green (near-black in light, near-white in dark). Not started, skipped and failed are
-muted, and failed always comes with words that say why. Only ⚠ takes a status ink, as a glyph.
+muted, and failed always comes with words that say why. Needs you is a ✋ in the body ink: the
+person's turn, not an error, so never ⚠ or amber (COL-25, amended 2026-12-15).
 Nothing here is ever a coloured fill. For a record's workflow status use
 [`StatusIcon`](/docs/components/status-icon); for the live loop use
 [`TextSpinner`](/docs/components/text-spinner).

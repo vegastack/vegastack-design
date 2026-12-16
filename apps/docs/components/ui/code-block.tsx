@@ -1,4 +1,4 @@
-// @vegastack code-block@0.166.1 sha256-O0NE71vczKmP77HTsCh1DzvgjVqZQwsHA2KjuHgT7nc=
+// @vegastack code-block@0.166.1 sha256-fuD7IdwBg5wdabl2EZh+Z8QASchbSMu2oB2Paz6Jr0Y=
 
 "use client";
 
@@ -8,10 +8,11 @@ import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { createLowlight } from "lowlight";
 import { CopyButton } from "@/components/ui/copy-button";
 import { BlockToolbar } from "@/components/ui/block-toolbar";
+import { useOverflow } from "@/components/ui/use-overflow";
 import { cn } from "@vegastack/design";
 
 /* ------------------------------------------------------------------------------------------------
- * CodeBlock — a Notion-style code panel: no border and no header bar, a soft `bg-muted/60` ground,
+ * CodeBlock — a Notion-style code panel: no border and no header bar, a soft ground (a 5% ink wash; `muted/60` in dark),
  * 13px mono with relaxed leading that scrolls sideways. On hover or focus inside (always on a
  * coarse pointer) the language shows top-left and a Copy button top-right. Syntax highlighting is
  * lowlight's `common` grammars (loaded lazily after mount; plain code renders first) rendered as React elements (never HTML strings), coloured by the
@@ -164,13 +165,15 @@ function highlight(
  * type (`utilities.css`, unlayered, so a prose root's `pre code` size cannot override it).
  */
 export const codeBlockSurfaceClassName =
-  "group/code-block relative w-full min-w-0 max-w-full rounded-block bg-muted/60 text-foreground";
+  // Light: a foreground wash, one visible step off a white page or a card (C23, C25); `muted/60`
+  // sat within 1% of the card's tone. Dark keeps `muted/60`, already a step off its surface.
+  "group/code-block relative w-full min-w-0 max-w-full rounded-block bg-foreground/5 text-foreground dark:bg-muted/60";
 /**
  * The code panel. Its `white-space` is an inline style (`codeBlockWrapStyle`): it must outrank
  * ProseMirror's own `.ProseMirror pre { white-space: pre-wrap }` in the editor.
  */
 export const codeBlockPreClassName =
-  "relative hljs overflow-x-auto overscroll-x-contain px-4 py-3 font-mono print:overflow-visible print:[--code-block-white-space:pre-wrap] print:[--code-block-overflow-wrap:anywhere]";
+  "relative hljs scroll-fade-x overflow-x-auto overscroll-x-contain px-4 py-3 font-mono print:overflow-visible print:mask-none print:[--code-block-white-space:pre-wrap] print:[--code-block-overflow-wrap:anywhere]";
 /**
  * `white-space` for a code panel: `pre` scrolls sideways inside the block, `pre-wrap` wraps. The
  * unwrapped values read `--code-block-white-space` / `--code-block-overflow-wrap`, which the
@@ -256,6 +259,10 @@ export function CodeBlock({
     typeof children === "string" && lowlight
       ? highlight(lowlight, children, grammar)
       : children;
+  // A11Y-6: a long line scrolls the `<pre>` sideways, and a scroller with nothing focusable in it
+  // is a tab stop only while it can actually scroll, so a keyboard can reach the rest of the line.
+  const [pre, setPre] = React.useState<HTMLPreElement | null>(null);
+  const scrollable = useOverflow(pre, { axis: "inline", paused: wrap });
   return (
     <figure
       ref={ref}
@@ -287,6 +294,8 @@ export function CodeBlock({
         </BlockToolbar>
       ) : null}
       <pre
+        ref={setPre}
+        tabIndex={scrollable && !wrap ? 0 : undefined}
         data-slot="code-block-pre"
         data-wrap={wrap ? "" : undefined}
         style={codeBlockWrapStyle(wrap)}

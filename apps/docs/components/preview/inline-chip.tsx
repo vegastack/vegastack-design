@@ -20,12 +20,18 @@ import {
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
+import { LinkChip } from "@/components/ui/link-chip";
+import { ResourcePill } from "@/components/ui/resource-pill";
+import { StageDot } from "@/components/ui/stage-dot";
+import { StatusIcon } from "@/components/ui/status-icon";
 
-const PEOPLE: Record<string, { name: string; email: string; image?: string }> =
-  {
-    u1: { name: "Asha Rao", email: "asha@acme.com" },
-    u2: { name: "Ben Okafor", email: "ben@acme.com" },
-  };
+const PEOPLE: Record<
+  string,
+  { name: string; email: string; image?: string; hue?: "purple" }
+> = {
+  u1: { name: "Asha Rao", email: "asha@acme.com", hue: "purple" },
+  u2: { name: "Ben Okafor", email: "ben@acme.com" },
+};
 
 /** The app's record kinds: each one's glyph and noun (the design system knows only people, agents and files). */
 const HOST_KINDS: InlineChipResolver["kinds"] = {
@@ -189,6 +195,148 @@ export function inlineChipClosed(): ReactNode {
           />{" "}
           is done.
         </p>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
+/** Every glyph a chip can lead with, by what it is: the one box, centred on the cap height. */
+const ANATOMY: InlineChipResolver = {
+  kinds: {
+    ...HOST_KINDS,
+    deal: { icon: <StageDot hue="green" />, noun: "Deal" },
+    company: { icon: <Building2 />, noun: "Company" },
+  },
+  href: (kind, id) => `#${kind}-${id}`,
+  person: (id) => PEOPLE[id],
+  avatar: (kind) =>
+    kind === "agent"
+      ? {
+          name: "Scout",
+          kind: "agent",
+          face: { v: 1, preset: "squish", palette: "violet" },
+        }
+      : kind === "company"
+        ? { name: "Acme Corp", kind: "workspace", hue: "orange" }
+        : kind === "project"
+          ? { name: "Website relaunch", kind: "project", hue: "green" }
+          : null,
+  state: (kind) =>
+    kind === "task"
+      ? {
+          icon: <StatusIcon group="started" semanticKey="in_review" label="" />,
+        }
+      : null,
+};
+
+/** One run of every kind, in a sentence. */
+function AnatomyRun() {
+  return (
+    <>
+      <InlineChip kind="user" targetId="u1" label="Asha Rao" /> and{" "}
+      <InlineChip
+        kind="user"
+        label="Ben Okafor"
+        person={{ name: "Ben Okafor", image: "/preview/avatar-2.svg" }}
+      />{" "}
+      asked <InlineChip kind="agent" targetId="a1" label="Scout" /> to finish{" "}
+      <InlineChip
+        kind="task"
+        targetId="T-889"
+        recordKey="T-889"
+        label="Measure lobby ceiling"
+      />{" "}
+      for <InlineChip kind="deal" targetId="d1" label="Lobby retrofit" /> at{" "}
+      <InlineChip kind="company" targetId="c1" label="Acme Corp" /> under{" "}
+      <InlineChip kind="project" targetId="pr1" label="Website relaunch" />,
+      from <InlineChip kind="page" targetId="p1" label="Q3 plan" />,{" "}
+      <InlineChip
+        kind="file"
+        label="spec.pdf"
+        contentType="application/pdf"
+        href="#spec.pdf"
+      />
+      ,{" "}
+      <LinkChip
+        href="https://www.ies.org/standards/lm-79"
+        title="IES LM-79-24"
+        icon="/preview/favicon-blue.svg"
+      />{" "}
+      and{" "}
+      <ResourcePill
+        data={{
+          kind: "doc",
+          url: "https://docs.google.com/document/d/1x",
+          title: "Lux survey",
+        }}
+      />
+      .
+    </>
+  );
+}
+
+/**
+ * Every kind side by side at each text size, in running text and in a table cell: one glyph box
+ * (14px at 12px text, 16px at 14px, 18px at 16px), centred on the label's cap height, 4px to the
+ * label. Avatars, faces, tiles and favicons fill 87.5% of it, outline icons and status rings all of
+ * it, a stage dot 37.5%.
+ */
+export function inlineChipAnatomy(): ReactNode {
+  return (
+    <Wrapper className="block space-y-5">
+      <InlineChipProvider value={ANATOMY}>
+        {(
+          [
+            ["text-xs leading-5", "12px"],
+            ["text-sm leading-6", "14px"],
+            ["text-base leading-7", "16px"],
+          ] as const
+        ).map(([size, name]) => (
+          <section key={name} className="space-y-1">
+            <p className="text-xs text-muted-foreground">{name}</p>
+            <p data-chip-context="inline" className={`max-w-xl ${size}`}>
+              <AnatomyRun />
+            </p>
+          </section>
+        ))}
+        <table className="w-full max-w-xl text-sm" data-chip-context="table">
+          <thead>
+            <tr className="text-start text-xs text-muted-foreground">
+              <th className="py-1 pe-3 text-start font-normal">Task</th>
+              <th className="py-1 pe-3 text-start font-normal">Owner</th>
+              <th className="py-1 text-start font-normal">Deal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t border-border">
+              <td className="py-2 pe-3">
+                <InlineChip
+                  kind="task"
+                  targetId="T-889"
+                  recordKey="T-889"
+                  label="Measure lobby ceiling"
+                />
+              </td>
+              <td className="py-2 pe-3">
+                <InlineChip kind="user" targetId="u1" label="Asha Rao" />
+              </td>
+              <td className="py-2">
+                <InlineChip kind="deal" targetId="d1" label="Lobby retrofit" />
+              </td>
+            </tr>
+            <tr className="border-t border-border">
+              <td className="py-2 pe-3">
+                <InlineChip kind="page" targetId="p1" label="Q3 plan" />
+              </td>
+              <td className="py-2 pe-3">
+                <InlineChip kind="agent" targetId="a1" label="Scout" />
+              </td>
+              <td className="py-2">
+                <InlineChip kind="company" targetId="c1" label="Acme Corp" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </InlineChipProvider>
     </Wrapper>
   );

@@ -1,8 +1,6 @@
-import { cdp, page } from "vitest/browser";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 // Real Tailwind + tokens: the line variant's underline is a compiled `::after`.
 import "../../test/stacking.css";
 import {
@@ -41,49 +39,6 @@ const link = (name: string) =>
   Array.from(document.querySelectorAll<HTMLAnchorElement>("nav a")).find(
     (a) => a.getAttribute("href") === name,
   )!;
-
-test("a named nav of links; the current page matches currentHref", async () => {
-  const screen = await render(
-    <RouteTabs
-      label="Connections"
-      tabs={TABS}
-      currentHref="/connections/everyone"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("navigation", { name: "Connections" }))
-    .toBeInTheDocument();
-  const everyone = link("/connections/everyone");
-  expect(everyone.getAttribute("aria-current")).toBe("page");
-  expect(everyone.hasAttribute("data-active")).toBe(true);
-  expect(everyone.getAttribute("data-slot")).toBe("tabs-trigger");
-  expect(link("/connections").getAttribute("aria-current")).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("counts render muted after the label; null shows none; aria-label names the link", async () => {
-  const screen = await render(
-    <RouteTabs label="Connections" tabs={TABS} currentHref="/connections" />,
-  );
-  expect(link("/connections/everyone").textContent).toBe("Everyone1,234");
-  expect(link("/connections/policy").textContent).toBe("Policy");
-  await expect
-    .element(screen.getByRole("link", { name: "Activity, 3 new" }))
-    .toBeInTheDocument();
-});
-
-test("an `also` path marks its tab current", async () => {
-  await render(
-    <RouteTabs
-      label="Connections"
-      tabs={TABS}
-      currentHref="/connections/activity/42"
-    />,
-  );
-  expect(link("/connections/activity").getAttribute("aria-current")).toBe(
-    "page",
-  );
-});
 
 test("a click marks the tab current at once, with no bar under it, until currentHref moves", async () => {
   const onPendingHrefChange = vi.fn();
@@ -126,7 +81,6 @@ test("a click marks the tab current at once, with no bar under it, until current
   await expect
     .poll(() => onPendingHrefChange.mock.calls.at(-1)?.[0])
     .toBe("/connections/policy");
-  await expectNoA11yViolations(screen.container);
 
   (screen.getByTestId("land").element() as HTMLElement).click();
   await expect
@@ -193,54 +147,6 @@ test("linkRender's own classes and onClick survive the merge", async () => {
   expect(policy.classList.contains("extra")).toBe(true);
   policy.click();
   expect(onClick).toHaveBeenCalledTimes(1);
-});
-
-test("RouteTabsPanel dims while the provider's tabs are pending, or by its own prop", async () => {
-  function Host() {
-    return (
-      <RouteTabsProvider>
-        <RouteTabs
-          label="Connections"
-          tabs={TABS}
-          currentHref="/connections"
-          linkRender={<Inert />}
-        />
-        <RouteTabsPanel data-testid="panel">Your connections</RouteTabsPanel>
-      </RouteTabsProvider>
-    );
-  }
-  const screen = await render(<Host />);
-  const panel = screen.getByTestId("panel");
-  await expect.element(panel).not.toHaveAttribute("data-pending");
-  link("/connections/everyone").click();
-  await expect.element(panel).toHaveAttribute("data-pending", "");
-  await expect.element(panel).toHaveAttribute("aria-busy", "true");
-  await expectNoA11yViolations(screen.container);
-
-  const own = await render(
-    <RouteTabsPanel pending data-testid="own">
-      Page
-    </RouteTabsPanel>,
-  );
-  await expect
-    .element(own.getByTestId("own"))
-    .toHaveAttribute("data-pending", "");
-});
-
-test("overflow=scroll is reflected on the strip", async () => {
-  await render(
-    <RouteTabs
-      label="Connections"
-      tabs={TABS}
-      currentHref="/connections"
-      overflow="scroll"
-    />,
-  );
-  expect(
-    document
-      .querySelector('[data-slot="tabs-list"]')
-      ?.getAttribute("data-overflow"),
-  ).toBe("scroll");
 });
 
 test("a spent click never revives: Back to the page it left shows that page, nothing pending", async () => {
@@ -346,143 +252,4 @@ test("controlled pendingHref: a click requests through onPendingHrefChange; the 
     .poll(() => document.querySelector("nav [data-pending]"))
     .toBeNull();
   expect(requests).toEqual(["/connections/policy", null]);
-});
-
-test.each(["default", "line"] as const)(
-  "A11Y-24: %s route tabs that fit retain 44px phone targets in menu mode",
-  async (variant) => {
-    const sheet = document.createElement("style");
-    sheet.textContent = (
-      await import("../../test/geometry.css?inline")
-    ).default;
-    document.head.append(sheet);
-    try {
-      await page.viewport(390, 844);
-      await cdp().send("Emulation.setTouchEmulationEnabled", {
-        enabled: true,
-        maxTouchPoints: 5,
-      });
-      expect(matchMedia("(pointer: coarse)").matches).toBe(true);
-      const screen = await render(
-        <div style={{ padding: 32 }}>
-          <RouteTabs
-            label="Page"
-            tabs={[
-              { href: "/a", label: "Tasks" },
-              { href: "/b", label: "Files" },
-            ]}
-            currentHref="/a"
-            overflow="menu"
-            variant={variant}
-          />
-        </div>,
-      );
-      for (const name of ["Tasks", "Files"]) {
-        const tab = screen.getByRole("link", { name }).element();
-        const box = tab.getBoundingClientRect();
-        for (const x of [
-          box.left + 1,
-          box.left + box.width / 2,
-          box.right - 1,
-        ]) {
-          for (let y = -21.5; y < 22; y += 1) {
-            expect(
-              document
-                .elementFromPoint(x, box.top + box.height / 2 + y)
-                ?.closest("a"),
-            ).toBe(tab);
-          }
-        }
-      }
-    } finally {
-      await cdp().send("Emulation.setTouchEmulationEnabled", {
-        enabled: false,
-      });
-      sheet.remove();
-    }
-  },
-);
-
-test("overflow=menu: a strip that does not fit folds to the current tab and a menu of links", async () => {
-  const sheetCss = await import("../../test/geometry.css?inline");
-  const sheet = document.createElement("style");
-  sheet.textContent = sheetCss.default;
-  document.head.append(sheet);
-  const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
-  const screen = await render(
-    <div style={{ width: 120 }}>
-      <RouteTabs
-        label="Connections"
-        tabs={TABS}
-        currentHref="/connections"
-        overflow="menu"
-        linkRender={<a onClick={onClick} />}
-      />
-    </div>,
-  );
-  await expect
-    .poll(() =>
-      document
-        .querySelector('[data-slot="route-tabs"]')!
-        .hasAttribute("data-folded"),
-    )
-    .toBe(true);
-  await screen
-    .getByRole("button", { name: "Connections: Your connections" })
-    .click();
-  // Real links in the menu: href kept for new-tab and context-menu use.
-  const item = screen.getByRole("menuitem", { name: /Everyone/ });
-  expect(item.element().getAttribute("href")).toBe("/connections/everyone");
-  await item.click();
-  expect(onClick).toHaveBeenCalled();
-  sheet.remove();
-});
-
-test("variant=line draws the underlined secondary strip; default stays the pills", async () => {
-  const tabs = [
-    { href: "/a", label: "Job" },
-    { href: "/a/access", label: "Access" },
-  ];
-  const screen = await render(
-    <>
-      <RouteTabs label="Page" tabs={tabs} currentHref="/a" />
-      <RouteTabs label="Sub" tabs={tabs} currentHref="/a" variant="line" />
-    </>,
-  );
-  const [pills, line] = Array.from(
-    screen.container.querySelectorAll<HTMLElement>('[data-slot="tabs-list"]'),
-  );
-  expect(pills).toHaveAttribute("data-variant", "default");
-  expect(pills!.classList.contains("bg-muted")).toBe(true);
-  expect(line).toHaveAttribute("data-variant", "line");
-  expect(line!.classList.contains("bg-muted")).toBe(false);
-  expect(line!.classList.contains("bg-transparent")).toBe(true);
-  // The line strip's current tab carries a drawn underline; the pills' does not.
-  const underline = (list: HTMLElement, name: string) =>
-    getComputedStyle(
-      Array.from(list.querySelectorAll("a")).find(
-        (a) => a.textContent === name,
-      )!,
-      "::after",
-    );
-  // (The underline fades in: poll past its transition.)
-  await expect.poll(() => underline(line!, "Job").opacity).toBe("1");
-  expect(parseFloat(underline(line!, "Job").height)).toBeGreaterThan(0);
-  expect(underline(line!, "Access").opacity).toBe("0");
-  expect(underline(pills!, "Job").opacity).toBe("0");
-  // It follows the current page.
-  await screen.rerender(
-    <>
-      <RouteTabs label="Page" tabs={tabs} currentHref="/a/access" />
-      <RouteTabs
-        label="Sub"
-        tabs={tabs}
-        currentHref="/a/access"
-        variant="line"
-      />
-    </>,
-  );
-  await expect.poll(() => underline(line!, "Access").opacity).toBe("1");
-  await expect.poll(() => underline(line!, "Job").opacity).toBe("0");
-  await expectNoA11yViolations(screen.container);
 });

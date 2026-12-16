@@ -1,4 +1,4 @@
-// @vegastack touchpoint-item@0.166.1 sha256-zHc6wPHKwwzrKSHNqF2tRWOo7ftRgBALFDTRBAqU/TU=
+// @vegastack touchpoint-item@0.166.1 sha256-qXCLth+lLseFsTEkgE4dRmAYP2pBqra2USPwMSbjmlc=
 
 "use client";
 
@@ -15,8 +15,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 /* ---
 `TouchpointItem` is one entry on a record's Activity tab — a call, a WhatsApp, an email, a meeting,
 a site visit, a note, a recording, a task — rendered inside an `ActivityFeedItem`. A row is the
-kind's icon tile, one title line ("Call · with Vikram Rao"), one muted secondary line at most and
-the time; an entry rolled up from a related record carries that record's name as a badge. The row
+kind's 16px icon, one title line ("Call · with Vikram Rao"), one muted secondary line (two at most when it wraps) and
+the time; an entry rolled up from a related record carries it as a badge ("via Nitin Shah",
+"on Hotel Pune – Job 214"). The row
 holds no buttons: Log activity lives in the record's header, and opening the entry is the row.
 --- */
 
@@ -34,8 +35,9 @@ export interface TouchpointItemProps {
   /** When it happened; the full date shows on hover. */
   at: Date | string;
   /**
-   * A rolled-up entry's related record (a contact on its company's tab), as an outline badge; a
-   * link to it when `href` is given and the row has no `onOpen`. @default undefined
+   * A rolled-up entry's related record, as an outline badge in the host's words: "via Nitin Shah"
+   * for a contact's entry on its company, "on Hotel Pune – Job 214" for a deal's. A link to it when
+   * `href` is given and the row has no `onOpen`. @default undefined
    */
   via?: { label: string; href?: string };
   /** Opens the entry: the whole row becomes a button. @default undefined */
@@ -47,10 +49,10 @@ export interface TouchpointItemProps {
 }
 
 const ROW =
-  "flex min-h-11 w-full min-w-0 items-start gap-3 rounded-item px-2 py-1.5 text-start";
+  "flex w-full min-w-0 items-start gap-3 rounded-item px-2 py-2 text-start";
 
 /**
- * `TouchpointItem` — one Activity entry: a 28px tile with the kind's icon, the title, one muted
+ * `TouchpointItem` — one Activity entry: the kind's 16px icon on the title's line, the title, one muted
  * line and the time at the end. `onOpen` makes the row itself the button; it never carries others.
  *
  * @example
@@ -73,7 +75,9 @@ export function TouchpointItem({
       <span
         aria-hidden
         data-slot="touchpoint-item-tile"
-        className="flex size-7 shrink-0 items-center justify-center rounded-tile bg-muted"
+        // A plain 16px icon on the title's first line, the one icon treatment of every record
+        // timeline (Up next, Recent, Activity; L4) — no tile.
+        className="flex h-5 w-4 shrink-0 items-center justify-center"
       >
         <ActivityKindIcon
           kind={kind}
@@ -81,7 +85,8 @@ export function TouchpointItem({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-center gap-2">
+        {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span
             data-slot="touchpoint-item-title"
             className="min-w-0 truncate text-sm"
@@ -103,13 +108,13 @@ export function TouchpointItem({
         {secondary != null && secondary !== "" ? (
           <span
             data-slot="touchpoint-item-secondary"
-            className="min-w-0 truncate text-xs text-muted-foreground"
+            className="line-clamp-2 min-w-0 text-xs text-muted-foreground"
           >
             {secondary}
           </span>
         ) : null}
       </span>
-      <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">
+      <span className="flex h-5 shrink-0 items-center text-xs text-muted-foreground tabular-nums">
         <RelativeTime
           date={at}
           now={now}
@@ -194,7 +199,9 @@ export function TouchpointItemSkeleton({ className }: { className?: string }) {
       data-slot="touchpoint-item-skeleton"
       className={cn(ROW, className)}
     >
-      <Skeleton className="size-7 shrink-0 rounded-tile" />
+      <span className="flex h-5 w-4 shrink-0 items-center">
+        <Skeleton className="size-4 rounded-mark" />
+      </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
         <Skeleton className="h-3.5 w-1/2" />
         <Skeleton className="h-3 w-1/3" />

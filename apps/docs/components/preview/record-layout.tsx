@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import type { ReactNode } from "react";
-import { FileText, Link2 } from "lucide-react";
+import { FileText, Link2, MoreHorizontal } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { FitFrame } from "./record-overview";
 import {
   PropertyLabel,
   PropertyList,
@@ -20,8 +21,15 @@ import {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
+  PageActions,
+  PageCopyLinkButton,
+  PageFavoriteToggle,
+  PageShareButton,
+  PageWatchToggle,
 } from "@/components/ui/record-layout";
+import { MembersStack } from "@/components/ui/members-stack";
+import { Button } from "@/components/ui/button";
+import { ShellTopBar, ShellTopBarTitle } from "@/components/ui/shell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /** The task's sections, in the order R4 fixes: Details · Related · Files · Watching. */
@@ -102,19 +110,24 @@ function TaskSections() {
   );
 }
 
-/** A 48px page bar with ▥ as its last control, after a divider. */
-function Bar({ children }: { children?: ReactNode }) {
+/** The page bar: where the task lives, then ▥, the bar's only control here (no divider before it). */
+function Bar() {
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between border-b ps-6 pe-2">
-      <span className="truncate text-sm text-muted-foreground">
-        {`Tasks › Dev Ops for App › #${129}`}
-      </span>
-      <div className="flex items-center gap-1">
-        {children}
-        <span aria-hidden className="mx-1 h-4.5 w-px bg-border" />
-        <RecordPanelToggle />
-      </div>
-    </div>
+    <ShellTopBar className="shrink-0">
+      <ShellTopBarTitle
+        parents={[
+          <a key="tasks" href="#tasks">
+            Tasks
+          </a>,
+          <a key="project" href="#project">
+            Dev Ops for App
+          </a>,
+        ]}
+      >
+        {`#${129}`}
+      </ShellTopBarTitle>
+      <PageActions panelToggle={<RecordPanelToggle />} />
+    </ShellTopBar>
   );
 }
 
@@ -128,7 +141,6 @@ function Work() {
       <h2 className="text-2xl font-semibold">
         Technical Datasheet design format
       </h2>
-      <RecordPanelTrigger />
       <p className="text-sm">
         Create a sample TDS PDF and share it for reference. Review the LightUp
         Black DALI-2 family for what Product Master captures today.
@@ -178,7 +190,10 @@ function RecordFrame({
 export function recordLayout(): ReactNode {
   return (
     <Wrapper className="block p-4">
-      <RecordFrame />
+      {/* A laptop's page scaled to the column, so the panel docks as it does in the app. */}
+      <FitFrame>
+        <RecordFrame />
+      </FitFrame>
     </Wrapper>
   );
 }
@@ -191,13 +206,17 @@ export function recordLayout(): ReactNode {
 export function recordLayoutWidths(): ReactNode {
   return (
     <Wrapper className="block p-4">
-      <div className="flex gap-6 overflow-x-auto pb-2">
+      <div className="flex flex-col gap-6">
         {[1440, 1024].map((w) => (
-          <figure key={w} className="flex shrink-0 flex-col gap-2">
+          <figure key={w} className="flex min-w-0 flex-col gap-2">
             <figcaption className="text-xs text-muted-foreground tabular-nums">
               {w}px
             </figcaption>
-            <RecordFrame width={w} height={460} />
+            {/* Laid out at its real width and scaled to the room, so each page docks or floats
+                as it would at that width. */}
+            <FitFrame width={w} alwaysScale>
+              <RecordFrame height={460} />
+            </FitFrame>
           </figure>
         ))}
       </div>
@@ -225,6 +244,83 @@ export function recordLayoutTabs(): ReactNode {
           </Tabs>
         </RecordLayoutMain>
       </RecordLayout>
+    </Wrapper>
+  );
+}
+
+/**
+ * The page bar's actions as typed slots: members · Share · Watch · ☆ · ⋯ · ▥, in that order
+ * whatever a page has. Every control ghost and 28px.
+ */
+export function recordLayoutPageActions(): ReactNode {
+  const [watching, setWatching] = React.useState(true);
+  const [starred, setStarred] = React.useState(false);
+  return (
+    <Wrapper className="block">
+      <RecordPanelProvider>
+        <ShellTopBar className="rounded-block bg-surface" data-surface="">
+          <ShellTopBarTitle parents={<a href="#projects">Projects</a>}>
+            Q4 range launch
+          </ShellTopBarTitle>
+          <PageActions
+            members={
+              <MembersStack
+                everyone={{ name: "Acme", kind: "workspace", hue: "purple" }}
+                people={[
+                  { name: "Asha Chen", hue: "blue" },
+                  { name: "Ravi Shah", hue: "green" },
+                ]}
+              />
+            }
+            share={<PageShareButton />}
+            watch={
+              <PageWatchToggle
+                pressed={watching}
+                onPressedChange={setWatching}
+              />
+            }
+            favorite={
+              <PageFavoriteToggle
+                pressed={starred}
+                onPressedChange={setStarred}
+              />
+            }
+            menu={
+              <Button variant="ghost" size="icon-sm" aria-label="More actions">
+                <MoreHorizontal />
+              </Button>
+            }
+            panelToggle={<RecordPanelToggle />}
+          />
+        </ShellTopBar>
+      </RecordPanelProvider>
+    </Wrapper>
+  );
+}
+
+/**
+ * Share honesty: a page with people to share with opens the Share dialog; a page that has only a
+ * link to give copies it with "Copy link", never a "Share" label that copies silently.
+ */
+export function recordLayoutCopyLink(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle parents={<a href="#projects">Projects</a>}>
+          Q4 range launch
+        </ShellTopBarTitle>
+        <PageActions share={<PageShareButton access="shared" />} />
+      </ShellTopBar>
+      <ShellTopBar className="rounded-block bg-surface" data-surface="">
+        <ShellTopBarTitle parents={<a href="#settings">Settings</a>}>
+          Analytics
+        </ShellTopBarTitle>
+        <PageActions
+          share={
+            <PageCopyLinkButton href="https://example.com/settings/analytics" />
+          }
+        />
+      </ShellTopBar>
     </Wrapper>
   );
 }

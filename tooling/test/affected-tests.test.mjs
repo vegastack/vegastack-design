@@ -70,10 +70,16 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
       "page-editor-01",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       // side-chat reads through MarkdownView and ThreadMessage (DS-7).
       "side-chat",
       // TextEdit's read view is a MarkdownView (2026-09-27).
@@ -87,15 +93,11 @@ describe("affected component closure", () => {
       "thread-message",
     ]);
     expect(result.componentTestFiles).toEqual([
-      "packages/ui/registry/blocks/issue-detail-01/issue-detail-01.test.tsx",
-      "packages/ui/registry/blocks/library-01/library-01.test.tsx",
-      "packages/ui/registry/blocks/page-editor-01/page-editor-01.test.tsx",
       "packages/ui/registry/ui/attachment.test.tsx",
       "packages/ui/registry/ui/block-view.test.tsx",
       "packages/ui/registry/ui/chat-composer.test.tsx",
       "packages/ui/registry/ui/chat-message-parts.test.tsx",
       "packages/ui/registry/ui/chat-user-bubble.test.tsx",
-      "packages/ui/registry/ui/code-block.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
       "packages/ui/registry/ui/draft-block.test.tsx",
       "packages/ui/registry/ui/field-cell.test.tsx",
@@ -103,7 +105,6 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/file-preview.test.tsx",
       "packages/ui/registry/ui/file-viewer.test.tsx",
       "packages/ui/registry/ui/home.test.tsx",
-      "packages/ui/registry/ui/link-chip.test.tsx",
       // markdown-view's measured lane: the reading scale and the citation pill (2026-11-10).
       "packages/ui/registry/ui/markdown-view-reading.test.tsx",
       "packages/ui/registry/ui/markdown-view.test.tsx",
@@ -113,7 +114,6 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/source-mark.test.tsx",
       "packages/ui/registry/ui/svg-block.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
-      "packages/ui/registry/ui/thread-message.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
     // text-edit's preview renders a MarkdownView beside the editor (the Markdown guide's parity demo).
@@ -154,9 +154,16 @@ describe("affected component closure", () => {
       // mermaid-block's previews draw diagrams in a MarkdownView and a TextEdit (B.2).
       "mermaid-block",
       "message",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' preview reads its answers through a MarkdownView at the reading scale.
       "message-parts",
       "page-editor-01",
+      "record-brief",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
+      // record-overview's preview opens with a RecordBrief.
+      "record-overview",
       // resource-pill's and source-list's previews read answers through a MarkdownView (Ph8).
       "resource-pill",
       "side-chat",
@@ -169,15 +176,14 @@ describe("affected component closure", () => {
       // version-compare's preview reads the selected version through a MarkdownView.
       "version-compare",
     ]);
-    expect(result.geometryFixtures).toContain("codeBlock");
-    expect(result.geometryFixtures).toContain("markdownView");
+    expect(result.previewModules).toContain("code-block");
+    expect(result.previewModules).toContain("markdown-view");
   });
 
   it("selects a preview that composes a changed component its owner does not depend on", () => {
     const result = plan(change("packages/ui/registry/ui/select.tsx"));
     expect(result.affectedItems).not.toContain("button-group");
     expect(result.previewModules).toContain("button-group");
-    expect(result.geometryFixtures).toContain("buttonGroupSelect");
   });
 
   it("expands a shared primitive without selecting unrelated components", () => {
@@ -210,9 +216,19 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
+      // property-list copies a code value with CopyButton (polish Phase A, Sales feedback).
+      "property-list",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
+      // record-overview composes PropertyList, which copies with CopyButton (polish Phase A).
+      "record-overview",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",
@@ -271,10 +287,16 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // message-media opens a FileViewer and composes FilePreview (polish Phase A).
+      "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
       "message-parts",
       "page-editor-01",
       "provider",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
+      // record-files composes FileCard and Attachment (polish Phase A).
+      "record-files",
       "side-chat",
       "source-list",
       "source-mark",
@@ -307,10 +329,10 @@ describe("path classification", () => {
     ]);
   });
 
-  it("runs preview geometry without component tests for a preview-only change", () => {
+  it("names the preview to capture, with no browser test, for a preview-only change", () => {
     const result = plan(change("apps/docs/components/preview/code-block.tsx"));
-    expect(result.componentTestFiles).toEqual([]);
-    expect(result.geometryFixtures).toEqual(["codeBlock", "codeBlockOverflow"]);
+    expect(result.browserTestFiles).toEqual([]);
+    expect(result.previewModules).toEqual(["code-block"]);
   });
 
   it("runs no browser tests for prose", () => {
@@ -321,19 +343,11 @@ describe("path classification", () => {
     expect(result.browserTestFiles).toEqual([]);
   });
 
-  it("selects dedicated contracts and fixed canaries for token changes", () => {
+  it("selects the owned cross-cutting suites for token changes", () => {
     const result = plan(change("packages/design-tokens/src/base.css"));
     expect(result.broadImpactGroups).toEqual(["tokens"]);
-    expect(result.geometryFixtures).toEqual(
-      [...contracts.affectedTestPolicy.geometryCanaries].sort(),
-    );
-    expect(result.crossCuttingTestFiles).toContain(
-      "packages/ui/test/contrast.browser.test.tsx",
-    );
-    expect(result.crossCuttingTestFiles).not.toContain(
-      "packages/ui/test/accessible-name.browser.test.tsx",
-    );
-    expect(result.broadImpactWarning).toMatch(/manual full-component audit/);
+    expect(result.crossCuttingTestFiles).toEqual([]);
+    expect(result.broadImpactWarning).toMatch(/manual full-component suite/);
   });
 
   it("treats token generators and the shipped preset as broad product inputs", () => {
@@ -429,19 +443,19 @@ describe("path classification", () => {
     const previousContracts = structuredClone(contracts);
     const current = structuredClone(contracts);
     current.components = current.components.filter(
-      (item) => item.name !== "code-block",
+      (item) => item.name !== "markdown-view",
     );
     const result = createAffectedPlan({
-      changes: change("packages/ui/registry/ui/code-block.tsx", "D"),
+      changes: change("packages/ui/registry/ui/markdown-view.tsx", "D"),
       contracts: current,
       previousContracts,
       registry,
       previousRegistry: registry,
       cwd: ROOT,
     });
-    expect(result.seedItems).toEqual(["code-block"]);
+    expect(result.seedItems).toEqual(["markdown-view"]);
     expect(result.componentTestFiles).toContain(
-      "packages/ui/registry/ui/code-block.test.tsx",
+      "packages/ui/registry/ui/markdown-view.test.tsx",
     );
   });
 
@@ -488,14 +502,12 @@ describe("affected policy integrity", () => {
     );
   });
 
-  it("rejects stale owners and canaries", () => {
+  it("rejects stale owners", () => {
     const changed = structuredClone(contracts);
     changed.affectedTestPolicy.crossCuttingTests[0].owners.push("missing-item");
-    changed.affectedTestPolicy.geometryCanaries.push("missingFixture");
     expect(validateAffectedPolicy(changed)).toEqual(
       expect.arrayContaining([
         expect.stringContaining("unknown owner missing-item"),
-        "unknown geometry canary missingFixture",
       ]),
     );
   });
@@ -503,11 +515,11 @@ describe("affected policy integrity", () => {
   it("reconciles cross-cutting owners against direct registry imports", () => {
     const changed = structuredClone(contracts);
     const suite = changed.affectedTestPolicy.crossCuttingTests.find((entry) =>
-      entry.file.endsWith("button-states.browser.test.tsx"),
+      entry.file.endsWith("stacking.browser.test.tsx"),
     );
     suite.owners = suite.owners.filter((owner) => owner !== "button");
     expect(validateAffectedPolicy(changed)).toContain(
-      "packages/ui/test/button-states.browser.test.tsx: imported registry owner button is undeclared",
+      "packages/ui/test/stacking.browser.test.tsx: imported registry owner button is undeclared",
     );
   });
 });

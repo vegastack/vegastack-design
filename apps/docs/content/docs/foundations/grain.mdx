@@ -1,0 +1,62 @@
+---
+title: Grain
+description: One static noise texture for canvas-level moments only — never on lists, tables, forms or text.
+audience: public
+---
+
+`surface-grain` lays one static SVG fractal-noise texture under the content of an element
+(decision **COL-31**, 15-12-2026). It gives a canvas-level moment a material feel without a colour
+or a line: about **3%** with `multiply` in light, about **5%** with `screen` in dark.
+
+<div className="not-prose grid gap-4 sm:grid-cols-2">
+  <div className="surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-canvas p-8 text-center">
+    <div className="font-heading text-lg font-semibold text-foreground">
+      No projects yet
+    </div>
+    <div className="text-sm text-muted-foreground">
+      At its real strength, as it ships.
+    </div>
+  </div>
+  <div className="surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-canvas p-8 text-center [--grain-opacity:0.18]">
+    <div className="font-heading text-lg font-semibold text-foreground">
+      Magnified
+    </div>
+    <div className="text-sm text-muted-foreground">
+      The same texture at 18%, to show its shape. Never ship this.
+    </div>
+  </div>
+</div>
+
+## Where it goes
+
+Only on **canvas-level moments**, where a person arrives rather than works:
+
+- Home's opening.
+- A tier-1 empty state (`EmptyHero`): a whole view with nothing in it yet.
+- The brief, onboarding and a creation hero.
+- The composer's focused glow.
+
+Never on dense lists, tables, forms, menus or running text, and never twice in one view.
+
+```tsx
+<section className="surface-grain rounded-card bg-card p-8">…</section>
+```
+
+## How it behaves
+
+- It is a `::before` under the element's content (`isolation: isolate` keeps it inside), so it
+  never covers text or catches a pointer. The element becomes `position: relative`.
+- It **never animates**.
+- **Print and forced colours** drop it, so it can never cost legibility.
+- `--grain-opacity` tunes it in one place; leave it at the default unless a surface is measured to
+  need less.
+
+<DoDont
+  do="Put surface-grain on a whole canvas-level moment — Home's opening, an EmptyHero."
+  dont="Grain a list, a table, a form, a card in a grid or a block of text, or animate it."
+/>
+
+## Related
+
+- [Elevation](/docs/foundations/elevation) — tone, not lines.
+- [Empty states](/docs/foundations/empty-states) — the tier-1 hero.

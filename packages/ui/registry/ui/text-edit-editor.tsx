@@ -1,8 +1,9 @@
-// @vegastack text-edit@0.170.0 sha256-s6J/36jYx5RYi0c1b7XReuIFezFPT5bZ040k/YBkY/k=
+// @vegastack text-edit@0.170.0 sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns=
 
 "use client";
 
 import * as React from "react";
+import { useOverflow } from "@/components/ui/use-overflow";
 import {
   inAppPath,
   isPlainClick,
@@ -1231,7 +1232,14 @@ function CodeBlockView({
   updateAttributes,
   getPos,
 }: ReactNodeViewProps) {
-  useEditorEditable(editor);
+  const editable = useEditorEditable(editor);
+  // A11Y-6: a read-only code block's long line scrolls the `<pre>` sideways, and nothing in it can
+  // take focus, so it is a tab stop while it can scroll. Editing, the caret already reaches it.
+  const [pre, setPre] = React.useState<HTMLPreElement | null>(null);
+  const scrollable = useOverflow(pre, {
+    axis: "inline",
+    paused: editable || Boolean(node.attrs.wrap),
+  });
   const language = (node.attrs.language as string | null) || undefined;
   const blockView = blockViewOf(editor, language);
   if (blockView && language)
@@ -1308,6 +1316,8 @@ function CodeBlockView({
         </BlockToolbar>
       </div>
       <pre
+        ref={setPre}
+        tabIndex={scrollable && !editable && !wrap ? 0 : undefined}
         data-slot="code-block-pre"
         data-wrap={wrap ? "" : undefined}
         style={codeBlockWrapStyle(wrap)}
@@ -3685,17 +3695,17 @@ const IMAGE_WRAPPER =
 // Notion-style side handles: a pill bar inside the left and right edges, shown on hover, while
 // selected (a tap on touch) and while resizing; never in a read-only editor.
 const IMAGE_HANDLE = cn(
-  "z-10 w-4 touch-none opacity-0 transition-opacity duration-150 group-hover/image:opacity-100 group-data-[resize-state=true]/image:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 in-[.ProseMirror[contenteditable=false]]:hidden pointer-coarse:w-6",
+  "z-10 w-4 touch-none opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 group-data-[resize-state=true]/image:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 in-[.ProseMirror[contenteditable=false]]:hidden pointer-coarse:w-6",
   "data-[resize-handle=left]:cursor-ew-resize data-[resize-handle=right]:cursor-ew-resize",
   "after:absolute after:inset-x-1.5 after:top-1/2 after:h-10 after:max-h-[60%] after:-translate-y-1/2 after:rounded-full after:border after:border-background after:bg-info after:shadow-sm pointer-coarse:after:inset-x-2",
 );
 /** The hover toolbar's frame: top-right on the image, a blurred translucent pill. */
 const IMAGE_MENU_SLOT =
-  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-150 group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
+  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
 const IMAGE_CAPTION =
   "mt-1.5 max-w-full text-sm leading-snug text-muted-foreground wrap-break-word select-text";
 const IMAGE_SIZE_LABEL =
-  "pointer-events-none absolute bottom-1.5 start-1/2 z-10 hidden -translate-x-1/2 rounded-chip bg-popover px-1.5 py-0.5 text-xs text-popover-foreground tabular-nums shadow-sm border border-popover-border surface-popup group-data-[resize-state=true]/image:block";
+  "pointer-events-none absolute bottom-1.5 start-1/2 z-10 hidden -translate-x-1/2 rounded-capsule bg-popover px-1.5 py-0.5 text-xs text-popover-foreground tabular-nums shadow-sm border border-popover-border surface-popup group-data-[resize-state=true]/image:block";
 const IMAGE_GUIDE =
   "pointer-events-none absolute top-0 bottom-0 z-10 w-0 border-s border-dashed border-border data-active:border-solid data-active:border-primary";
 
@@ -4849,7 +4859,7 @@ function toggleView(runtime: ToggleRuntime) {
           onClick={flip}
           // Notion's triangle: ▶ closed, turning 90° to ▼ open.
           // An open toggle is not a pressed button: no fill while open; `data-disclosure` keeps the hover layer.
-          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-150 group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
+          className="absolute start-0 top-0 cursor-pointer text-muted-foreground select-none hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground hover:aria-expanded:text-foreground [&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-standard group-data-open/toggle:[&_svg]:rotate-90 rtl:[&_svg]:-scale-x-100"
         >
           <Play aria-hidden data-icon-tone="" className="size-3 fill-current" />
         </Button>
@@ -6045,7 +6055,7 @@ function collaboratorCaret(
   label.setAttribute("data-slot", "text-edit-caret-label");
   label.setAttribute("data-active", "");
   label.className = cn(
-    "pointer-events-none absolute start-[-1px] bottom-full z-10 rounded-inline px-1 py-px font-sans text-xs leading-none font-medium whitespace-nowrap select-none opacity-0 transition-opacity duration-150 group-hover/caret:opacity-100 data-active:opacity-100",
+    "pointer-events-none absolute start-[-1px] bottom-full z-10 rounded-inline px-1 py-px font-sans text-xs leading-none font-medium whitespace-nowrap select-none opacity-0 transition-opacity duration-quick ease-standard group-hover/caret:opacity-100 data-active:opacity-100",
     hue.label,
   );
   if (!user) return caret;
@@ -6271,9 +6281,15 @@ function buildExtensions(
       Placeholder.configure({
         // Nested nodes too, so an empty toggle title or body gets its own hint.
         includeChildren: true,
-        placeholder: ({ node }) =>
+        // A disabled field still says what goes in it, like a disabled input; a read-only document
+        // gets no placeholder (its ref is empty) and no editing hints (the toggles' `is-empty`).
+        showOnlyWhenEditable: false,
+        emptyNodeClass: ({ editor }) => (editor.isEditable ? "is-empty" : ""),
+        placeholder: ({ editor, node }) =>
           node.type.name === "toggleSummary"
-            ? "Toggle"
+            ? editor.isEditable
+              ? "Toggle"
+              : ""
             : (placeholder.current ?? ""),
       }),
       CaretFromDom,
@@ -12474,8 +12490,10 @@ export function TextEditEditor({
     onFailedUploadsChange,
   ]);
 
-  const placeholderRef = React.useRef(placeholder);
-  placeholderRef.current = placeholder;
+  // A disabled field keeps its placeholder; a read-only document shows none.
+  const shownPlaceholder = readOnly && !disabled ? undefined : placeholder;
+  const placeholderRef = React.useRef(shownPlaceholder);
+  placeholderRef.current = shownPlaceholder;
   // `file` needs somewhere to send the file; `diagram` a view that draws ```mermaid.
   const allowedSlash = React.useMemo(
     () =>
@@ -14293,7 +14311,7 @@ export function TextEditEditor({
     view.dispatch(
       state.tr.setSelection(state.selection).setMeta("addToHistory", false),
     );
-  }, [editor, placeholder]);
+  }, [editor, shownPlaceholder]);
 
   React.useEffect(() => {
     if (!editor) return;

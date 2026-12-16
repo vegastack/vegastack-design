@@ -1,14 +1,19 @@
-// @vegastack property-list@0.166.1 sha256-htSCoS25JIjrzk5LY/9dI1tPN82tL+zta6sKphuJ5U4=
+// @vegastack property-list@0.166.1 sha256-AtH2lf6CdogZ6dTgTxA2epz7ORj9vwiMf+d3Gy/P1fY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { CopyButton } from "@/components/ui/copy-button";
 
 /* ------------------------------------------------------------------------------------------------
  * PropertyList — record-facts rows (Wave 2c, from the app-teardown facts-pane anatomy): an
  * icon + muted 12/500 label column beside a 14/500 value column, one row per attribute. Built as
  * a definition list (`<dl>/<dt>/<dd>`) so the label→value relationship is announced without extra
  * wiring. Server-safe, purely presentational — values are whatever you compose (text, a link,
- * a `TagGroup`, a muted placeholder span). Verified NOT a `DataList` fit: DataList is a `<table>` renderer
+ * a `TagGroup`). A row with no value is not drawn (L21): leave it out, or keep it under
+ * `MoreDetails`; an editable empty value is one muted "Add …" prompt on the label's edge, never
+ * "—": `PropertyValue` draws every empty editor that way (text, number, date, select, a record
+ * link or a person picker), whatever its own empty look.
+ * Verified NOT a `DataList` fit: DataList is a `<table>` renderer
  * for homogeneous collections; PropertyList is the heterogeneous key→value pane.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -16,12 +21,14 @@ import { cn } from "@vegastack/design";
 export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
   /**
    * `stacked` — the label column beside the value, stacking when the pane is narrow. `inline` —
-   * the record-aside row for a narrow rail card: a fixed 112px label column (a long label
-   * truncates, its full text in the tooltip), so every value starts at the same x, left-aligned,
-   * as in Linear or Notion; its editable values are quiet pickers — `RecordChip variant="ghost"`.
-   * `panel` — the record side panel's row (`RecordPanelSection`): a 92px muted key at the value's
-   * size, rows at least 30px tall and centred on one line, and a plain-text value that truncates
-   * (a value made of controls keeps their own truncation).
+   * the record-aside row for a narrow rail card. `panel` — the record side panel's row
+   * (`RecordPanelSection`): the key at the value's size, in the muted ink, rows at least 30px
+   * tall. Both share one key column down the whole list (a CSS subgrid): it is as wide as the
+   * longest key, from 80px up to 128px, so every value starts at the same x as in Linear or
+   * Notion; a key longer than that wraps to a second line before it truncates. Values wrap and
+   * never truncate (an id or a code breaks anywhere, `PropertyValue kind="code"`); editable
+   * values are one ghost inline-edit affordance — `RecordChip variant="ghost"` or an inline
+   * `EditableCell`, whose empty state is the muted prompt ("Add …", "Required"), never a pill.
    * @default "stacked"
    */
   variant?: "stacked" | "inline" | "panel";
@@ -47,7 +54,7 @@ export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
  *   </PropertyRow>
  *   <PropertyRow>
  *     <PropertyLabel icon={<UsersRound />}>Group</PropertyLabel>
- *     <PropertyValue><span className="text-sm text-muted-foreground">Set a value…</span></PropertyValue>
+ *     <PropertyValue>Enterprise</PropertyValue>
  *   </PropertyRow>
  * </PropertyList>
  */
@@ -62,6 +69,7 @@ export function PropertyList({
       data-slot="property-list"
       data-variant={variant}
       data-columns={columns}
+      data-shared={columns === 1 && variant !== "stacked"}
       className={cn(
         "group/property-list",
         // Named container: rows stack or sit side by side according to the PANE's
@@ -71,7 +79,13 @@ export function PropertyList({
         // Two columns: a two-track grid whose rows span both tracks until the container reaches
         // @xl (a container cannot query itself, so the ROWS read the width — see PropertyRow).
         columns === 2 && "grid grid-cols-2 gap-x-8",
-        variant === "panel" && "gap-0.5",
+        // One key column for the whole list (inline and panel): the rows are subgrids of these two
+        // tracks, so the key column is as wide as the longest key — at least 80px, at most 128px,
+        // where a longer key wraps (see `PropertyLabel`) — and every value starts at the same x.
+        columns === 1 &&
+          variant !== "stacked" &&
+          "grid grid-cols-[minmax(calc(var(--spacing)*20),fit-content(calc(var(--spacing)*32)))_minmax(0,1fr)] gap-x-3",
+        variant === "panel" && "gap-y-0",
         className,
       )}
       {...props}
@@ -88,20 +102,30 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
     <div
       data-slot="property-row"
       className={cn(
+        "group/property-row",
         // Below @xs the pane is too narrow for two tracks: the row stacks, so the
         // value gets the full width instead of being squeezed into a sliver.
-        "grid min-h-7 grid-cols-1 items-start gap-x-2 gap-y-0.5",
+        "grid min-h-7 items-start gap-x-2 gap-y-0.5 group-data-[shared=false]/property-list:grid-cols-1",
+        // Stacked, each label sits 2px over its value, so the groups part by a clear 12px (4px gap
+        // plus 8px) — a label reads as the start of the next pair, never the end of the last.
+        "group-data-[shared=false]/property-list:@max-xs/property-list:not-first:mt-2",
         // At @xs and up the label track SHRINKS TO ITS CONTENT above a 20-unit
         // (80px) floor, instead of the old fixed 112px: short labels stop wasting
         // the value column's width, and long ones are no longer clipped by a
         // track that never negotiated with them.
-        "@xs/property-list:min-h-7 @xs/property-list:grid-cols-[minmax(calc(var(--spacing)*20),max-content)_minmax(0,1fr)] @xs/property-list:gap-y-2",
-        // Inline: one line at every width — a fixed 112px label column, so every value starts at
-        // the same x, and the value takes the rest.
-        "group-data-[variant=inline]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)] group-data-[variant=inline]/property-list:gap-x-3",
-        // Panel: one line at every width — a 92px key column and a row at least 30px tall, its key
-        // and value centred on it (the record side panel, R3).
-        "group-data-[variant=panel]/property-list:min-h-7.5 group-data-[variant=panel]/property-list:grid-cols-[--spacing(23)_minmax(0,1fr)] group-data-[variant=panel]/property-list:items-center group-data-[variant=panel]/property-list:gap-x-2",
+        "group-data-[shared=false]/property-list:@xs/property-list:grid-cols-[minmax(calc(var(--spacing)*20),max-content)_minmax(0,1fr)] group-data-[shared=false]/property-list:@xs/property-list:gap-y-2",
+        // Inline and panel in one column: the row is a subgrid of the list's two tracks (the list's
+        // shared key column), so every value starts at the same x.
+        "group-data-[shared=true]/property-list:col-span-2 group-data-[shared=true]/property-list:grid-cols-subgrid",
+        // Below @2xs (288px) the shared key column would leave a value too little room, breaking an
+        // email or a code mid-token: the row stacks like the stacked variant, label over value.
+        "group-data-[shared=true]/property-list:@max-2xs/property-list:grid-cols-1 group-data-[shared=true]/property-list:@max-2xs/property-list:gap-y-0.5 group-data-[shared=true]/property-list:@max-2xs/property-list:not-first:mt-2",
+        // Inline in two columns: a fixed 112px key column inside each column.
+        "group-data-[variant=inline]/property-list:group-data-[columns=2]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)] group-data-[variant=inline]/property-list:gap-x-3",
+        // Panel: a row at least 30px tall; the key and the value's first line share one 20px line
+        // box 5px down, so a value that wraps (or a key on two lines) keeps its first line beside
+        // the other's (the record side panel, R3).
+        "group-data-[variant=panel]/property-list:min-h-7.5 group-data-[variant=panel]/property-list:py-1.25 group-data-[variant=panel]/property-list:gap-x-3",
         // `columns={2}`: a row spans both tracks of the list's grid below @xl, one track above.
         "group-data-[columns=2]/property-list:col-span-2 @xl/property-list:group-data-[columns=2]/property-list:col-span-1",
         // Top-aligned, never centred: the label sits on the value's FIRST line, so a value that wraps
@@ -132,7 +156,7 @@ export function PropertyLabel({
       className={cn(
         // `leading-5` is the value's line height (`text-sm`), so the label's line box IS the value's
         // first line box and the two share a centre whatever the value's length.
-        "flex min-w-0 items-center gap-1.5 text-xs leading-5 font-medium text-muted-foreground",
+        "flex min-w-0 items-start gap-1.5 text-xs leading-5 font-medium text-muted-foreground",
         // Panel: the key reads at the value's size, in the muted ink, at regular weight.
         "group-data-[variant=panel]/property-list:text-sm group-data-[variant=panel]/property-list:font-normal",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
@@ -141,12 +165,13 @@ export function PropertyLabel({
       {...props}
     >
       {icon ? (
-        <span aria-hidden className="shrink-0">
+        <span aria-hidden className="flex h-5 shrink-0 items-center">
           {icon}
         </span>
       ) : null}
+      {/* A long key wraps to a second line before it truncates ("Expected close date"). */}
       <span
-        className="min-w-0 truncate"
+        className="line-clamp-2 min-w-0 wrap-break-word"
         title={typeof children === "string" ? children : undefined}
       >
         {children}
@@ -155,24 +180,60 @@ export function PropertyLabel({
   );
 }
 
-/** Native description/value props for a property row. */
-export type PropertyValueProps = React.ComponentPropsWithRef<"dd">;
+/** Props for the description/value cell in a property row. */
+export interface PropertyValueProps extends React.ComponentPropsWithRef<"dd"> {
+  /**
+   * `text` — words wrap at word boundaries and a long unbroken word (an email address) breaks
+   * only where it must. `code` — an id, a code or a hash ("DEAL-MHF", a SKU): it breaks anywhere
+   * and keeps tabular figures. Neither ever truncates.
+   * @default "text"
+   */
+  kind?: "text" | "code";
+  /**
+   * A copy affordance after the value: the text written to the clipboard. A quiet 24px
+   * `CopyButton` that shows on the row's hover or keyboard focus (always on a touch screen).
+   * Use it for identifiers people paste elsewhere — an email, a phone number, a record code.
+   * @default undefined
+   */
+  copyValue?: string;
+  /** The copy button's accessible name. @default "Copy" */
+  copyLabel?: string;
+}
 
-/** `PropertyValue` — the value cell. @example <PropertyValue>VegaStack</PropertyValue> */
-export function PropertyValue({ className, ...props }: PropertyValueProps) {
+/**
+ * `PropertyValue` — the value cell. It wraps, never truncates; `kind="code"` breaks an id
+ * anywhere, and `copyValue` adds a copy affordance.
+ *
+ * @example
+ * <PropertyValue>VegaStack</PropertyValue>
+ * @example
+ * <PropertyValue kind="code" copyValue="DEAL-MHF">DEAL-MHF</PropertyValue>
+ */
+export function PropertyValue({
+  className,
+  kind = "text",
+  copyValue,
+  copyLabel = "Copy",
+  children,
+  ...props
+}: PropertyValueProps) {
   return (
     <dd
       data-slot="property-value"
+      data-kind={kind}
       className={cn(
-        // Wraps rather than truncates (D18's rule applied outside the table): a
-        // value is the point of the row, and `truncate` also meant `overflow:
-        // hidden`, which CLIPPED the focus ring of any link inside it (SP-03).
-        // Compose `TruncatedText` explicitly where a single line is genuinely
-        // required.
-        "m-0 min-w-0 text-sm wrap-anywhere text-foreground",
+        // Wraps rather than truncates (D18's rule applied outside the table): a value is the
+        // point of the row, and `truncate` also meant `overflow: hidden`, which CLIPPED the focus
+        // ring of any link inside it (SP-03). Words break at word boundaries; an id or a code
+        // breaks anywhere (`kind="code"`).
+        "m-0 min-w-0 text-sm wrap-break-word text-foreground",
+        kind === "code" && "break-all tabular-nums",
+        copyValue != null && "flex items-start gap-1",
         // A 28px quiet control (picker button, select trigger) hangs 4px above and below the 20px
         // first line, so its text shares the label's centre like a plain value does.
-        "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1",
+        "[&>[data-slot=button]]:-my-1 [&>[data-slot=select-trigger]]:-my-1 [&>[data-slot=popover-trigger]]:-my-1",
+        // A tag group's 28px tags hang the same way, so its first row centres on the label.
+        "[&>[data-slot=tag-group]]:-my-1",
         // A ghost RecordChip is a value that reads as plain text: its 24px box hangs 2px above and
         // below the line, and its 6px padding hangs past the column's start, so its text (or its
         // status icon or avatar) starts where plain values do and its tint sits in the gutter. A row
@@ -181,58 +242,72 @@ export function PropertyValue({ className, ...props }: PropertyValueProps) {
         // A ghost SpaceChip is the same 24px capsule with 6px of padding: hung the same way, so its
         // tile starts where a status icon or an avatar does.
         "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5",
+        // A ContactValue (a phone, an email, a website) keeps its link's 24px target but hangs it
+        // 2px above and below the line, so its text sits on the key's baseline and the row is as
+        // tall as a plain one; it wraps here rather than truncating (see ContactValue).
+        "[&>[data-slot=contact-value]]:-my-0.5",
+        // A date with its absolute-time tooltip owns a 24px target box: hung the same 2px, so its
+        // text sits on the key's line.
+        "[&>time[data-slot]]:-my-0.5",
         // An inline EditableCell gets the same compact box as a ghost chip, in every state: 6px and
         // 2px of padding hung outside the value by equal negative margins, so its text starts, sits
         // and wraps exactly where a read-only value's does, and the hover/focus tint extends just
         // past the text. The field laid over it while editing carries the same padding, so the
         // caret starts on the text and nothing moves entering or leaving edit.
-        "[&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:-mx-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:-my-0.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:max-w-[calc(100%+0.75rem)] [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:rounded-item [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:px-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:py-0.5",
-        "[&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:rounded-item [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:px-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:py-0.5",
+        "[&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:-mx-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:-my-0.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:max-w-[calc(100%+0.75rem)] [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:rounded-segment [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:px-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-display]]:py-0.5",
+        "[&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:rounded-segment [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:px-1.5 [&>[data-slot=editable-cell][data-variant=inline]_[data-slot=editable-cell-input]]:py-0.5",
         // An EditableCell `select` editor: its 28px trigger hangs 4px above and below the line and
         // its start padding plus border past the column, so the chosen option's text starts where
         // plain values do.
-        "[&>[data-slot=editable-cell]_[data-slot=select-trigger]]:-my-1 [&>[data-slot=editable-cell]_[data-slot=select-trigger]]:-ms-[calc(var(--spacing)*2.5+1px)]",
+        "[&>[data-slot=editable-cell]_[data-slot=select-trigger]:not([data-empty],[data-placeholder])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=select-trigger]:not([data-empty],[data-placeholder])]:-ms-[calc(var(--spacing)*2.5+1px)]",
+        // An EditableCell `date` editor with a date hangs the same way, so the date starts where
+        // plain values do instead of a padding-width in.
+        "[&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-ms-[calc(var(--spacing)*2.5+1px)]",
         // Inline: a quiet picker's ghost padding hangs past the column's start so its text lines
         // up with plain values.
         "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]]:-ms-2",
-        // Panel: a plain-text value stays on its line and truncates; a value made of controls
-        // (a picker, chips) keeps them unclipped, and a quiet picker hangs into the gutter as inline.
-        "group-data-[variant=panel]/property-list:not-has-[>*]:truncate group-data-[variant=panel]/property-list:[&>[data-slot=button]]:-ms-2",
-        // Panel: an editable value with nothing in it is the one empty picker every panel row uses
-        // (RecordChip ghost's): a dashed capsule around the muted prompt, 24px tall, its 5px
-        // padding plus the 1px border keeping the prompt where plain values start.
-        "group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:rounded-chip group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:border group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:border-dashed group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:border-border group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:px-1.25 group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:py-px group-data-[variant=panel]/property-list:[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:text-muted-foreground",
+        // Panel: a quiet picker hangs into the gutter as inline. A value never truncates.
+        "group-data-[variant=panel]/property-list:[&>[data-slot=button]]:-ms-2",
+        // An editable value with nothing in it is the one ghost inline-edit affordance every row
+        // uses (RecordChip ghost's): the muted prompt ("Add …", "Required") in the value's own
+        // box, the hover tint around it — never a pill, a dashed border or a dropdown.
+        "[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:text-muted-foreground",
+        // L21, enforced here whatever editor a caller passes: every EMPTY trigger at any depth — a
+        // date picker, a select, a record link or person picker (`RecordChip`, ghost or bordered) —
+        // is the text editor's prompt exactly: a borderless 24px box with 6px of padding hung into the gutter
+        // so "Add …" starts on the label's edge, muted 14px text, no border, fill, dashed edge or
+        // leading glyph. The hover and focus tint is the trigger's own; a ▾ appears only on hover,
+        // keyboard focus or while open, as it does on a filled ghost value.
+        "[&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:-my-0.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:-ms-1.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:h-auto [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:min-h-6 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:gap-1 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:rounded-segment [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:border-0 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:px-1.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:py-0.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:text-sm [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:font-normal [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:text-muted-foreground [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:shadow-none",
+        "[&_[data-slot=date-picker-trigger][data-empty]>svg]:hidden",
+        "[&_[data-slot=record-chip][data-empty]]:-my-0.5 [&_[data-slot=record-chip][data-empty]]:-ms-1.5 [&_[data-slot=record-chip][data-empty]]:border-0 [&_[data-slot=record-chip][data-empty]]:bg-transparent [&_[data-slot=record-chip][data-empty]]:p-0 [&_[data-slot=record-chip][data-empty]]:text-sm [&_[data-slot=record-chip][data-empty]]:font-normal [&_[data-slot=record-chip][data-empty]]:text-muted-foreground [&_[data-slot=record-chip][data-empty]]:shadow-none",
+        "[&_[data-slot=record-chip][data-empty]>button]:h-auto [&_[data-slot=record-chip][data-empty]>button]:min-h-6 [&_[data-slot=record-chip][data-empty]>button]:gap-1 [&_[data-slot=record-chip][data-empty]>button]:rounded-segment [&_[data-slot=record-chip][data-empty]>button]:px-1.5 [&_[data-slot=record-chip][data-empty]>button]:py-0.5 [&_[data-slot=record-chip][data-empty]>button]:text-sm [&_[data-slot=record-chip][data-empty]>button]:font-normal",
+        "[&_[data-slot=record-chip][data-empty]_[data-slot=record-chip-icon]]:hidden",
+        "[&_[data-slot=record-chip][data-empty]>button:not(:hover,:focus-visible,[aria-expanded=true])_[data-slot=record-chip-chevron]]:opacity-0 [&_[data-slot=select-trigger]:is([data-empty],[data-placeholder]):not(:hover,:focus-visible,[aria-expanded=true])>svg]:opacity-0",
         className,
       )}
       {...props}
-    />
-  );
-}
-
-/** Props for `PropertyEmpty`. */
-export interface PropertyEmptyProps extends React.ComponentPropsWithRef<"span"> {
-  /**
-   * What an unset value shows. Pass a quiet "+ Add" picker trigger instead when the value is
-   * editable.
-   * @default "—"
-   */
-  children?: React.ReactNode;
-}
-
-/** `PropertyEmpty` — an unset value: a muted "—". @example <PropertyValue><PropertyEmpty /></PropertyValue> */
-export function PropertyEmpty({
-  className,
-  children = "—",
-  ...props
-}: PropertyEmptyProps) {
-  return (
-    <span
-      data-slot="property-empty"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
     >
-      {children}
-    </span>
+      {copyValue != null ? (
+        <>
+          <span data-slot="property-value-text" className="min-w-0 flex-1">
+            {children}
+          </span>
+          <CopyButton
+            data-slot="property-value-copy"
+            value={copyValue}
+            copyLabel={copyLabel}
+            variant="ghost"
+            size="icon-xs"
+            // Hangs 2px above and below the 20px line, so the row keeps its height. Quiet until
+            // the row is hovered or focused on a fine pointer; always shown on touch.
+            className="-my-0.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-quick ease-standard group-focus-within/property-row:opacity-100 group-hover/property-row:opacity-100 pointer-coarse:opacity-100"
+          />
+        </>
+      ) : (
+        children
+      )}
+    </dd>
   );
 }
 

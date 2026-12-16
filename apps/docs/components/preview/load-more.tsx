@@ -15,7 +15,10 @@ export function loadMore(): ReactNode {
   const [error, setError] = React.useState<string | undefined>();
   return (
     <Wrapper className="flex-col items-stretch">
-      <div className="max-h-72 overflow-y-auto rounded-card border border-border p-2">
+      <div
+        tabIndex={0}
+        className="max-h-72 overflow-y-auto rounded-card bg-raised p-2"
+      >
         <ul className="flex flex-col gap-1 text-sm">
           {TASKS.slice(0, count).map((task) => (
             <li key={task} className="flex h-9 items-center rounded-item px-3">
@@ -51,7 +54,7 @@ export function loadMore(): ReactNode {
 
 export function loadMoreStates(): ReactNode {
   return (
-    <Wrapper className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <Wrapper className="flex-col items-stretch gap-6">
       <LoadMore hasMore loading onLoadMore={() => {}} />
       <LoadMore
         hasMore

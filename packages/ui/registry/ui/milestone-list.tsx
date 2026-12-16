@@ -1,10 +1,11 @@
-// @vegastack milestone-list@0.166.1 sha256-71gEANwsYxtpt1EzXitdW0QN2xyQRVJZRS4uf2PlrSA=
+// @vegastack milestone-list@0.166.1 sha256-mLhRuvecaf2CeEKWggB5+lGwUh+9xNZkjh67CBpELYc=
 
 "use client";
 
 import * as React from "react";
 import { Plus, TriangleAlert } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -432,11 +433,10 @@ export function MilestoneList({
         footer={
           onAdd ? (
             <Button
+              {...addRowButtonProps}
               data-slot="milestone-list-add"
-              variant="ghost"
-              size="sm"
               onClick={onAdd}
-              className="-ms-2 self-start text-muted-foreground"
+              className={addRowHangClasses}
             >
               <Plus aria-hidden />
               {labels.add}

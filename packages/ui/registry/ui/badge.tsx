@@ -1,4 +1,4 @@
-// @vegastack badge@0.166.1 sha256-peI7OSpF5AjQl1lS3zVbTEfPAMA8lqAbSvGMHCw7HRw=
+// @vegastack badge@0.166.1 sha256-H318IxMcPZDfgZaZp+bBk8n/xf4LbupnC+DRHgzgB7c=
 
 "use client";
 
@@ -8,12 +8,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-chip border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3! [a,button]:relative [a,button]:cursor-pointer [a,button]:overflow-visible [a,button]:after:absolute [a,button]:after:-inset-y-1 [a,button]:after:inset-x-0 [a,button]:after:content-['']",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-chip border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors duration-instant ease-standard has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:border-destructive glyph-lead [&>svg]:pointer-events-none [a,button]:relative [a,button]:cursor-pointer [a,button]:overflow-visible [a,button]:after:absolute [a,button]:after:-inset-y-1 [a,button]:after:inset-x-0 [a,button]:after:content-['']",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground [a]:hover:bg-primary-hover [a,button]:focus-visible:bg-primary-focus [a,button]:focus-visible:bg-none",
+          "rounded-capsule bg-primary text-primary-foreground [a]:hover:bg-primary-hover [a,button]:focus-visible:bg-primary-focus [a,button]:focus-visible:bg-none",
         secondary: "bg-secondary text-secondary-foreground [a]:state-layer",
         destructive:
           "bg-destructive/10 text-destructive-text dark:bg-destructive/20 [a]:hover:bg-destructive/20",

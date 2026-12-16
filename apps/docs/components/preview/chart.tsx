@@ -111,6 +111,9 @@ export function chartComponent(): ReactNode {
     <Wrapper className="flex-col items-stretch">
       <ChartContainer config={seriesConfig} className="min-h-[200px] w-full">
         <BarChart accessibilityLayer data={monthlyData}>
+          {/* A hidden category axis names each bar, so the tooltip's header is the month and
+              not the series again (C22). */}
+          <XAxis dataKey="month" hide />
           <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
           <ChartTooltip defaultIndex={2} content={<ChartTooltipContent />} />
         </BarChart>
@@ -487,7 +490,8 @@ export function chartTones(): ReactNode {
               fill={`var(--color-${key})`}
             />
           ))}
-          <ChartLegend content={<ChartLegendContent />} />
+          {/* In the series' own order, as the tooltip lists them; Recharts sorts by name. */}
+          <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
         </BarChart>
       </ChartContainer>
     </Wrapper>

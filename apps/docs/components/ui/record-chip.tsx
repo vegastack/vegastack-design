@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.166.1 sha256-ZKggz0eU+1Oa+tW1QtOL7s5JjsrOnfV0vpPiK8Ew2os=
+// @vegastack record-chip@0.166.1 sha256-X9a1vu4LDTF2m8taQgQx6tCQRqV/+UNHlWNEjdICbDg=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -33,10 +33,10 @@ export interface RecordChipProps extends Omit<
   "children" | "value"
 > {
   /**
-   * `default` — the bordered pill, for a record's links ("Linked to").
-   * Empty (no `value`) is the same in both variants: a dashed border, the muted placeholder
-   * and a muted icon — the one "unset" look for every property pill, and `data-empty` is set.
-   * `ghost` — a property value that reads as plain body text: no border, no leading icon (a
+   * `default` — the bordered chip, for a record's links ("Linked to"); empty, a dashed border,
+   * the muted placeholder and a muted icon. `data-empty` is set when empty, in both variants.
+   * `ghost` — a property value that reads as plain body text (empty: the muted placeholder alone,
+   * the one ghost "Add …" affordance a `PropertyValue` uses): no border, no leading icon (a
    * status or priority icon stays), the standard tint on hover and keyboard focus, and a ▾ that
    * fades in then. Its padding hangs outside `PropertyValue`, so its text lines up with plain
    * values.
@@ -62,7 +62,7 @@ export interface RecordChipProps extends Omit<
   value?: React.ReactNode;
   /**
    * Shown when there is no `value`, e.g. "Add customer". `null` shows the icon alone (no text, no
-   * ▾) — an unset pill in a dense row; name the button with `aria-label`.
+   * ▾) — an unset chip in a dense row; name the button with `aria-label`.
    * @default "Select"
    */
   placeholder?: React.ReactNode;
@@ -126,11 +126,11 @@ const defaultRenderLink: NonNullable<RecordChipProps["renderLink"]> = (
 export type SplitChipProps = React.ComponentProps<"span">;
 
 /**
- * `SplitChip` — the pill shell behind RecordChip: a bordered `rounded-chip` container with one
+ * `SplitChip` — the chip shell behind RecordChip: a bordered `rounded-chip` (6px) container with one
  * shared `p-0.5` inset and a surface-aware fill (none in light, the outline Button's translucent
  * `input/30` in dark), so it sits one step above a page, card, dialog, sheet or popover alike, so every segment inside it (a `SplitChipButton` main action, a
  * `SplitChipSeparator`, an icon link or button with `splitChipIconActionClassName`) shows its hover and open background with the
- * same gap from the border on every side. Use it for any "main action + icon action in one pill".
+ * same gap from the border on every side. Use it for any "main action + icon action in one chip".
  *
  * @example
  * <SplitChip>
@@ -155,19 +155,19 @@ export function SplitChip({ className, ...props }: SplitChipProps) {
 }
 
 /**
- * Classes of a SplitChip's main (text) segment: 24px tall, a pill (`rounded-chip`), muted when
- * open. It drops the Button's transparent 1px border, so its hover and open background fills the
- * whole 24px box and sits the same 2px from the pill's border as the icon segment's circle does — at both ends,
+ * Classes of a SplitChip's main (text) segment: 24px tall, concentric inside the chip (6 − 3 = 3,
+ * erring round to `rounded-mark`), muted when open. It drops the Button's transparent 1px border, so its hover and open background fills the
+ * whole 24px box and sits the same 2px from the chip's border as the icon segment does — at both ends,
  * top and bottom, and on either side of the separator. Before a separator its end padding drops to
  * 5px, so the chevron sits as far from the divider as the icon segment's glyph does on the other
- * side (2px margin + 5px of the 24px circle's inset). It never nudges on press.
+ * side (2px margin + 5px of the 24px segment's inset). It never nudges on press.
  */
 const splitChipButtonClassName =
-  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-chip px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 active:not-aria-[haspopup]:translate-y-0 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
+  "h-6 min-w-0 shrink border-0 justify-start gap-1.5 rounded-mark px-2 text-xs text-inherit aria-expanded:bg-state-selected [&_svg:not([class*='size-'])]:size-3.5 active:not-aria-[haspopup]:translate-y-0 [&:has(+[data-slot=split-chip-separator])]:pe-1.25";
 
-/** Classes of a SplitChip's icon segment: a 24px circle (the 24px hit area). */
+/** Classes of a SplitChip's icon segment: a 24px square, concentric with the chip (the 24px hit area). */
 export const splitChipIconActionClassName =
-  "inline-flex size-6 shrink-0 items-center justify-center rounded-capsule text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-3.5";
+  "inline-flex size-6 shrink-0 items-center justify-center rounded-mark text-muted-foreground transition-colors state-layer hover:text-foreground [&_svg]:size-3.5";
 
 /**
  * A SplitChip's main segment — a ghost `Button` sized to the shared inset.
@@ -209,8 +209,20 @@ export function SplitChipSeparator({
   );
 }
 
+/** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
+const GLYPH_SOLID: React.CSSProperties = {
+  width: "var(--inline-glyph-solid)",
+  height: "var(--inline-glyph-solid)",
+};
+
 /**
- * `RecordChip` — a pill that shows which record something belongs to and picks another: an icon,
+ * Ghost rows start at the top (the value wraps), so the glyph box is centred on the first line
+ * itself.
+ */
+const GHOST_GLYPH = "mt-[calc((1lh-var(--inline-glyph-box))/2)]";
+
+/**
+ * `RecordChip` — a chip that shows which record something belongs to and picks another: an icon,
  * the record's name and a ▾, plus a ↗ link to the record. Every other prop — and the ref — goes to
  * the picker button, so it drops into a trigger's `render`:
  * `<PopoverTrigger render={<RecordChip … />} />`.
@@ -258,19 +270,27 @@ export function RecordChip({
         }
       : undefined;
   const ghost = variant === "ghost";
+  // The one glyph box (`glyph-box`): a face is a solid mark at 87.5%, an icon fills it, so a
+  // person's face is never larger than a record's icon beside it.
   const lead = person ? (
-    <PersonAvatar
-      person={person}
-      size="default"
-      data-slot="record-chip-avatar"
-      className="size-5"
-    />
+    <span
+      data-slot="record-chip-glyph"
+      className={cn("glyph-box", ghost && GHOST_GLYPH)}
+    >
+      <PersonAvatar
+        person={person}
+        size="xs"
+        data-slot="record-chip-avatar"
+        style={GLYPH_SOLID}
+      />
+    </span>
   ) : icon ? (
     <span
       aria-hidden
       data-slot="record-chip-icon"
       className={cn(
-        "inline-flex",
+        "glyph-box",
+        ghost && GHOST_GLYPH,
         ghost
           ? // Ghost keeps only a semantic icon — a status circle or a priority flag, in its own
             // colour; any other record-type icon is dropped.
@@ -315,15 +335,16 @@ export function RecordChip({
         className={
           ghost
             ? cn(
-                // 24px tall and 6px of padding — a compact pill tint just around the text (the
-                // chip's own pill, with a value or without): `PropertyValue` hangs it outside the
-                // row, so the text starts where plain values do and the row keeps its height. The ▾
-                // is always laid out (only its opacity changes), so nothing moves on hover or open.
-                "h-6 gap-2 px-1.5 text-sm font-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-                // Empty reads as the one empty pill every chip shares: a dashed pill border
-                // around the muted placeholder, inside the same 24px box; 5px of padding
-                // plus the 1px border keeps the text where plain values start.
-                !hasValue && "border border-dashed border-border px-1.25",
+                // 24px tall and 6px of padding — the one ghost inline-edit tint every property value
+                // shares (`rounded-segment`, the 24px compact tier), with a value or without:
+                // `PropertyValue` hangs it outside the row, so the text starts where plain values
+                // do and the row keeps its height. The ▾ is always laid out (only its opacity
+                // changes), so nothing moves on hover or open. Empty is the muted placeholder in
+                // the same box — no border, no pill (polish Sales feedback, 2026-12-15).
+                // Like every other property value it wraps rather than truncate in a narrow
+                // column ("Manoj / Kumar", not "Manoj …"): the box grows from 24px, the face and
+                // the ▾ stay on the first line.
+                "h-auto min-h-6 items-start gap-2 rounded-segment px-1.5 py-0.5 text-start text-sm font-normal whitespace-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mt-0.75",
               )
             : undefined
         }
@@ -347,7 +368,8 @@ export function RecordChip({
             ) : (
               <span
                 className={cn(
-                  "min-w-0 truncate",
+                  "min-w-0",
+                  ghost ? "wrap-break-word" : "truncate",
                   restricted && "text-muted-foreground",
                 )}
               >
@@ -398,7 +420,7 @@ export type RecordChipMenuProps = React.ComponentProps<
 };
 
 /**
- * `RecordChipMenu` — the popover a RecordChip (or any pill) opens: start-aligned, no inner padding,
+ * `RecordChipMenu` — the popover a RecordChip (or any chip) opens: start-aligned, no inner padding,
  * so a `Command` list or a `Calendar` sits flush. A calendar inside it is transparent: `calendar`
  * clears its own `bg-background` only inside `popover-content`, and this popup renames that slot,
  * so without it the calendar's square, opaque box painted over the popup's rounded border at the

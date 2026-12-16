@@ -74,7 +74,8 @@ rg -n 'style=\{\{' --glob '!components/ui/**'
 - **wrong shape for what it is** (BRD-12: the shape says what the thing is) — mixed shapes in one
   row (a rectangle `+ Filter` or button beside pill chips, a capsule button beside a rectangular
   field); a pill (`rounded-full`, `rounded-capsule`, `shape="pill"`) on an in-page action or input
-  that is not in a row of pills; a rectangle on a chip, badge, reaction or quick-filter toggle; an
+  that is not in a row of pills; a rectangle on a count, reaction, filter chip or quick-filter toggle, or a pill on a tag, badge or
+  value chip in a form, panel or row (those are `rounded-chip`, 6px, BRD-12 amended 2026-12-15); an
   ad-hoc `rounded-*` that reshapes a VegaStack control in app code (use its `shape` prop or
   `capsule-scope`); a table row whose hover or selected fill is an inset rounded shape (table rows
   are a square band, `row-fill`); a square hover fill on a list row without dividers (`rounded-item`,

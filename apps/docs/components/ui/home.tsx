@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-GO1aA96XtOISxoNpOtuGUZk6h3LlWPRLMoFVSjAgSf8=
+// @vegastack home@0.166.1 sha256-riaUEv7NhMNABEVhAV2pegu1Izmouhu/Bhk7tlNzDAs=
 
 "use client";
 
@@ -133,7 +133,7 @@ function HomeMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-max max-w-80 min-w-56">
+      <DropdownMenuContent align="end" className="w-max max-w-80">
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -326,14 +326,15 @@ export interface HomeOpeningProps extends React.ComponentProps<"div"> {
   status?: React.ReactNode;
   /** No opening (AI off, or not written yet): `children` is the greeting, in sans. @default false */
   plain?: boolean;
-  /** Three skeleton lines at the serif's line height. @default false */
+  /** Three skeleton lines at the opening's line height. @default false */
   loading?: boolean;
 }
 
 /**
- * HomeOpening — the opening at the top of Home: the date, then two or three sentences in Geist
- * Serif (`text-opening`, 34/40; 30/36 under 640px), then who wrote it and when. `plain` draws the
- * greeting in sans instead and drops `by`. It has no Reply link.
+ * HomeOpening — the opening at the top of Home: the date, then two or three sentences the Assistant
+ * wrote, in Geist Sans at the airy body size (16/24; R3, Regent operator 15-12-2026: AI text reads as
+ * ordinary text, never serif), then who wrote it and when. `plain` draws the app's greeting as the
+ * page's sans heading instead and drops `by`. It has no Reply link.
  *
  * @example
  * <HomeOpening date="Saturday 12 December" by={<>Scout · 7:02</>}>
@@ -363,11 +364,11 @@ export function HomeOpening({
         <div
           aria-hidden
           data-slot="home-opening-skeleton"
-          className="flex max-w-[60ch] flex-col gap-3"
+          className="flex max-w-[65ch] flex-col"
         >
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="my-1 h-4 w-full" />
+          <Skeleton className="my-1 h-4 w-full" />
+          <Skeleton className="my-1 h-4 w-2/3" />
         </div>
       ) : plain ? (
         <h1
@@ -379,7 +380,7 @@ export function HomeOpening({
       ) : (
         <p
           data-slot="home-opening-text"
-          className="max-w-[60ch] text-opening text-foreground max-sm:text-3xl max-sm:leading-9"
+          className="max-w-[65ch] text-base text-pretty text-foreground"
         >
           {children}
         </p>
@@ -522,7 +523,8 @@ export function WorkList({
         <ul
           role="list"
           data-slot="work-list-items"
-          className="divide-y divide-border rounded-card border border-border bg-card"
+          data-surface=""
+          className="rounded-card bg-card p-1"
         >
           {children}
         </ul>
@@ -684,6 +686,59 @@ export function WorkCard({
   const sub = [label, meta, line].filter(Boolean).join(" · ");
   const groups = groupFacts(facts);
   const menu = onDiscuss || onNotUseful || onHideKind;
+  // Snooze and ⋯ sit beside the open title; a narrow card wraps them to their own row under it so
+  // the title keeps the row's width instead of wrapping word by word.
+  const actions =
+    snooze || menu ? (
+      <>
+        {snooze ? (
+          <SnoozeMenu
+            choices={snooze.choices}
+            maxUntil={snooze.maxUntil}
+            onSnooze={snooze.onSnooze}
+          >
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Snooze"
+              disabled={pending}
+            >
+              <Clock />
+            </Button>
+          </SnoozeMenu>
+        ) : null}
+        {menu ? (
+          <HomeMenu loading={pending}>
+            {onDiscuss ? (
+              <DropdownMenuItem onClick={onDiscuss}>
+                <MessageSquare />
+                Discuss with your Assistant
+              </DropdownMenuItem>
+            ) : null}
+            {onDiscuss && (onNotUseful || onHideKind) ? (
+              <DropdownMenuSeparator />
+            ) : null}
+            {onNotUseful ? (
+              <DropdownMenuItem onClick={onNotUseful}>
+                <ThumbsDown />
+                Not useful
+              </DropdownMenuItem>
+            ) : null}
+            {onHideKind ? (
+              <DropdownMenuItem onClick={onHideKind}>
+                <EyeOff className="self-start" />
+                <span className="flex flex-col">
+                  <span>Don’t show this kind</span>
+                  <span className="text-xs text-muted-foreground">
+                    {label} cards
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            ) : null}
+          </HomeMenu>
+        ) : null}
+      </>
+    ) : null;
   return (
     <li
       id={id}
@@ -703,12 +758,13 @@ export function WorkCard({
       <Collapsible
         open={open}
         onOpenChange={(next) => onOpenChange(next)}
-        className="min-h-0 overflow-hidden"
+        // The head's hover fill is a row in the list's inset card, so it takes the row corner.
+        className="min-h-0 overflow-hidden rounded-item"
       >
         <div
           data-slot="work-card-head"
           className={cn(
-            "group/work-card relative flex min-h-15 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
+            "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
             open && "items-start pt-4",
           )}
         >
@@ -773,54 +829,12 @@ export function WorkCard({
               {meta}
             </span>
           ) : null}
-          {open && (snooze || menu) ? (
-            <div className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5">
-              {snooze ? (
-                <SnoozeMenu
-                  choices={snooze.choices}
-                  maxUntil={snooze.maxUntil}
-                  onSnooze={snooze.onSnooze}
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Snooze"
-                    disabled={pending}
-                  >
-                    <Clock />
-                  </Button>
-                </SnoozeMenu>
-              ) : null}
-              {menu ? (
-                <HomeMenu loading={pending}>
-                  {onDiscuss ? (
-                    <DropdownMenuItem onClick={onDiscuss}>
-                      <MessageSquare />
-                      Discuss with your Assistant
-                    </DropdownMenuItem>
-                  ) : null}
-                  {onDiscuss && (onNotUseful || onHideKind) ? (
-                    <DropdownMenuSeparator />
-                  ) : null}
-                  {onNotUseful ? (
-                    <DropdownMenuItem onClick={onNotUseful}>
-                      <ThumbsDown />
-                      Not useful
-                    </DropdownMenuItem>
-                  ) : null}
-                  {onHideKind ? (
-                    <DropdownMenuItem onClick={onHideKind}>
-                      <EyeOff className="self-start" />
-                      <span className="flex flex-col">
-                        <span>Don’t show this kind</span>
-                        <span className="text-xs text-muted-foreground">
-                          {label} cards
-                        </span>
-                      </span>
-                    </DropdownMenuItem>
-                  ) : null}
-                </HomeMenu>
-              ) : null}
+          {open && actions ? (
+            <div
+              data-slot="work-card-actions"
+              className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5 @max-[32.5rem]/work-card:order-last @max-[32.5rem]/work-card:my-0 @max-[32.5rem]/work-card:-ms-2 @max-[32.5rem]/work-card:basis-full @max-[32.5rem]/work-card:ps-9"
+            >
+              {actions}
             </div>
           ) : null}
           <ChevronDown
@@ -969,13 +983,13 @@ export interface CheckInCardProps extends React.ComponentProps<"div"> {
   pending?: boolean;
   /** Offline: the row cannot start one. @default false */
   disabled?: boolean;
-  /** A skeleton on the gradient. @default false */
+  /** A skeleton in the card. @default false */
   loading?: boolean;
 }
 
 /**
- * CheckInCard — the one highlighted card on Home, the only way into the day's check-in: the
- * gradient (`bg-check-in`, worn by nothing else), "Check-in" with the streak at the end, what it is
+ * CheckInCard — the only way into the day's check-in on Home: a tile on the normal surface tone
+ * with ink text (R14: no gradient, no presence violet), "Check-in" with the streak at the end, what it is
  * for (or a moment's question with its context), and the Speak or type row: a field-like capsule
  * that opens it to type and a round mic that opens it speaking.
  *
@@ -1004,12 +1018,12 @@ export function CheckInCard({
       data-moment={moment ? "" : undefined}
       aria-busy={pending || loading || undefined}
       className={cn(
-        "flex flex-col gap-3 rounded-card border border-check-in-border bg-check-in p-4 text-check-in-foreground",
+        "flex flex-col gap-3 rounded-card bg-state-tile p-4 text-foreground",
         className,
       )}
       {...props}
     >
-      <div className="flex min-h-7 items-center gap-1.5 text-xs font-medium text-check-in-muted-foreground">
+      <div className="flex min-h-7 items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <TimeIcon aria-hidden className="size-3.5" />
         <span>Check-in</span>
         {streak != null || moment ? (
@@ -1020,7 +1034,7 @@ export function CheckInCard({
             {moment ? (
               <HomeMenu
                 label="Check-in actions"
-                className="-me-1.5 text-check-in-muted-foreground"
+                className="-me-1.5 text-muted-foreground"
               >
                 <DropdownMenuItem onClick={moment.onDismiss}>
                   Dismiss
@@ -1032,8 +1046,8 @@ export function CheckInCard({
       </div>
       {loading ? (
         <div aria-hidden className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-3/4 bg-check-in-border" />
-          <Skeleton className="h-10 w-full rounded-capsule bg-check-in-border" />
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-10 w-full rounded-capsule" />
         </div>
       ) : (
         <>
@@ -1041,7 +1055,7 @@ export function CheckInCard({
             <div className="flex flex-col gap-1">
               <p className="text-base font-medium">{moment.question}</p>
               {moment.context ? (
-                <div className="text-sm text-check-in-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {moment.context}
                 </div>
               ) : null}
@@ -1058,7 +1072,7 @@ export function CheckInCard({
               data-slot="check-in-card-type"
               disabled={disabled || pending}
               onClick={onType}
-              className="h-10 min-w-0 flex-1 justify-start rounded-capsule border-check-in-border bg-card px-4 font-normal text-muted-foreground hover:bg-card dark:bg-card"
+              className="h-10 min-w-0 flex-1 justify-start rounded-capsule bg-card px-4 font-normal text-muted-foreground hover:bg-card dark:bg-card"
             >
               <span className="truncate">Speak or type</span>
             </Button>
@@ -1075,7 +1089,7 @@ export function CheckInCard({
             </Button>
           </div>
           {lastCheckIn ? (
-            <p className="text-xs text-check-in-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Last check-in {lastCheckIn}
             </p>
           ) : null}
@@ -1091,11 +1105,11 @@ export function CheckInCard({
 interface LiveListProps {
   /** One line for the narrow form ("2 meetings · 1 due"). */
   summary: string;
-  /** The last refresh failed: "Couldn't refresh" with Retry at the heading's end. @default false */
+  /** The last refresh failed: "Couldn't refresh" with Try again at the heading's end. @default false */
   stale?: boolean;
   /** The first read failed and there is nothing to show: `ListError` under the heading. @default false */
   failed?: boolean;
-  /** Retry, for `stale` and `failed`. @default undefined */
+  /** Try again, for `stale` and `failed`. @default undefined */
   onRetry?: () => void;
   /** Two skeleton lines. @default false */
   loading?: boolean;
@@ -1156,7 +1170,7 @@ function LiveList({
           >
             Couldn’t refresh
             <Button variant="link" size="xs" onClick={onRetry} className="px-1">
-              Retry
+              Try again
             </Button>
           </span>
         ) : note ? (
@@ -1203,7 +1217,7 @@ function LiveList({
           </div>
         ) : failed ? (
           <ListError
-            title={`Couldn’t load ${name}.`}
+            things={name}
             onRetry={onRetry ?? (() => {})}
             className="py-6"
           />
@@ -1499,7 +1513,7 @@ export interface ForYouTodayCardProps extends Omit<
   source?: HomeSource;
   /** Less like this, in the card's menu. @default undefined */
   onLessLikeThis?: () => void;
-  /** A thought's quote, in the serif. @default undefined */
+  /** A thought's quote, set a step above the body (18/28). @default undefined */
   quote?: string;
   /** Who said it; a fact has none. @default undefined */
   author?: string;
@@ -1513,7 +1527,7 @@ export interface ForYouTodayCardProps extends Omit<
 
 /**
  * ForYouTodayCard — one For you today card on the tile fill: the kind's tile and fixed label, the
- * title and text, an action and the source. A thought sets its quote in the serif (`text-quote`)
+ * title and text, an action and the source. A thought sets its quote a step above the body (18/28)
  * with who said it and where, its source a `LinkChip`. Its menu (on hover and focus; always on a
  * touch screen) holds Less like this; it has no close button.
  *
@@ -1592,7 +1606,7 @@ export function ForYouTodayCard({
           {thought && quote ? (
             <blockquote
               data-slot="for-you-today-quote"
-              className="text-quote text-foreground"
+              className="text-lg text-pretty text-foreground"
             >
               {quote}
             </blockquote>

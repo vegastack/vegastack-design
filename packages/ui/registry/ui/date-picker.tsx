@@ -1,4 +1,4 @@
-// @vegastack date-picker@0.166.1 sha256-pQY/JW7USuoqbemMiCMIhFdfRSoCNkDfn5dRqM0OZGw=
+// @vegastack date-picker@0.166.1 sha256-9WANmaNO6pQ7nUEvMl6E6iBKAj7yBz3/y9jHCBdjYRE=
 
 "use client";
 
@@ -35,7 +35,11 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
-import { useDateFormat, useTimeZone } from "@/components/ui/relative-time";
+import {
+  useDateFormat,
+  useDateTimeNow,
+  useTimeZone,
+} from "@/components/ui/relative-time";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 /* ------------------------------------------------------------------------------------------------
@@ -478,10 +482,14 @@ export interface DatePickerProps {
   size?: "sm" | "default";
   /**
    * `ghost` is the inline trigger: content width, no border at rest, the border on hover, on
-   * focus and while the calendar is open — the same tier as `Select variant="ghost"`.
+   * focus and while the calendar is open — the same tier as `Select variant="ghost"`. `chip` is a
+   * record property's compact chip (a panel row, a list cell, a peek): 28px, content width, a hover
+   * fill and no border, the date in the `RelativeTime` ladder's words — "Today", "Tomorrow",
+   * "Yesterday", "15 Dec", "15 Dec 2025" — and "No date" while empty (`placeholder`). With
+   * `clearable` its × keeps its place whether a date is set or not, so nothing moves.
    * @default 'outline'
    */
-  variant?: "outline" | "ghost";
+  variant?: "outline" | "ghost" | "chip";
   /**
    * The trigger sits flat in a surface that is already its box (a grid cell's editor): no border,
    * fill or shadow, and no open tint while the calendar is open. Keyboard focus keeps the global
@@ -513,9 +521,48 @@ export interface DatePickerProps {
   ref?: React.Ref<HTMLButtonElement>;
 }
 
-/** The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. */
+/**
+ * `formatChipDate` — a date in the `RelativeTime` ladder's day words: "Today", "Tomorrow",
+ * "Yesterday" around `today`, else "15 Dec" this year and "15 Dec 2025" in another. Without
+ * `today` (the server's render, before the clock is known) it is the absolute form with its year,
+ * so nothing mismatches on hydration.
+ *
+ * @example formatChipDate(new Date(2026, 11, 16), new Date(2026, 11, 15)); // "Tomorrow"
+ */
+export function formatChipDate(
+  date: Date,
+  today?: Date,
+  locale: string = DEFAULT_LOCALE,
+): string {
+  const month = new Intl.DateTimeFormat(locale, { month: "short" }).format(
+    date,
+  );
+  if (!today) return `${date.getDate()} ${month} ${date.getFullYear()}`;
+  const day = (d: Date) =>
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  const diff = day(date) - day(today);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return "Yesterday";
+  return date.getFullYear() === today.getFullYear()
+    ? `${date.getDate()} ${month}`
+    : `${date.getDate()} ${month} ${date.getFullYear()}`;
+}
+
+/**
+ * The `chip` trigger: a 28px property chip, content width, the hover fill and no border, the
+ * calendar icon muted; tinted while open.
+ */
+const CHIP_TRIGGER =
+  "h-7 w-fit gap-1.5 rounded-control border-transparent bg-transparent px-2 text-sm shadow-none hover:border-transparent aria-expanded:bg-state-selected dark:border-transparent dark:bg-transparent [&_svg:not([class*='size-'])]:size-3.5";
+
+/**
+ * The inline (`ghost`) trigger chrome shared with `Select variant="ghost"`. Its `dark:` border
+ * pair outranks the outline Button's own `dark:border-input`, which drew the border at rest in
+ * dark only.
+ */
 const GHOST_TRIGGER =
-  "border-transparent bg-transparent shadow-none hover:border-input dark:bg-transparent";
+  "border-transparent bg-transparent shadow-none hover:border-input dark:border-transparent dark:bg-transparent dark:hover:border-input";
 
 /**
  * The `flat` trigger: no border, fill or shadow in any state, and no open layer — for a surface
@@ -584,7 +631,14 @@ export function DatePicker({
   const [trigger, setTrigger] = React.useState<HTMLButtonElement | null>(null);
   const triggerRef = React.useMemo(() => mergeRefs(setTrigger, ref), [ref]);
   const showClear = clearable && value !== undefined;
+  const chip = variant === "chip";
   const ghost = variant === "ghost";
+  const now = useDateTimeNow();
+  const zone = useTimeZone();
+  const chipToday = React.useMemo(
+    () => (chip && now !== undefined ? zonedToday(now, zone) : undefined),
+    [chip, now, zone],
+  );
   const {
     defaultMonth,
     autoFocus = true,
@@ -629,6 +683,13 @@ export function DatePicker({
                   // control takes its width from its parent. A fixed-width trigger overflowed a 320px
                   // content area and was the only fixed-width control in the system (audit B8-03).
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // A field at rest looks like every other field (FOC-17): `border` in both
+                  // themes and no light fill; the outline Button's `bg-background` and dark
+                  // `border-input` would set it apart.
+                  !ghost &&
+                    !chip &&
+                    !flat &&
+                    "bg-transparent dark:border-border",
                   // The `sm` tier keeps 14px text, like `Select size="sm"`.
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
@@ -637,8 +698,9 @@ export function DatePicker({
                   // width instead, and the trigger fills it, so the clear control always sits in
                   // the trigger's own trailing reserve.
                   ghost && !clearable && "w-fit",
+                  chip && CHIP_TRIGGER,
                   // The clear control's reserve, so the label does not move when a date is set.
-                  clearable && "pe-9",
+                  clearable && (chip ? "pe-7" : "pe-9"),
                   className,
                 )}
               >
@@ -650,8 +712,12 @@ export function DatePicker({
                 <span className="min-w-0 truncate">
                   {value
                     ? (renderValue?.(value) ??
-                      formatDate(value, formatOptions, locale, dateFormat))
-                    : placeholder}
+                      (chip
+                        ? formatChipDate(value, chipToday, locale)
+                        : formatDate(value, formatOptions, locale, dateFormat)))
+                    : chip && placeholder === "Pick a date"
+                      ? "No date"
+                      : placeholder}
                 </span>
               </Button>
             }
@@ -728,7 +794,12 @@ export function DatePicker({
   return (
     <div
       data-slot="date-picker"
-      className={cn("relative min-w-0", ghost ? "w-fit" : "w-full")}
+      // The inline tiers are content-width and never give their value up to a row's title,
+      // like the unclearable inline trigger (a Button, `shrink-0`).
+      className={cn(
+        "relative min-w-0",
+        ghost || chip ? "w-fit shrink-0" : "w-full",
+      )}
     >
       {picker}
       {showClear ? (
@@ -740,7 +811,10 @@ export function DatePicker({
           data-slot="date-picker-clear"
           // Centred with auto margins, not `-translate-y-1/2`: Button's press nudge sets `translate-y`
           // and would replace the centring transform, dropping the × by half its height.
-          className="absolute inset-y-0 end-1.5 my-auto rounded-segment active:not-aria-[haspopup]:translate-y-0"
+          className={cn(
+            "absolute inset-y-0 my-auto rounded-segment active:not-aria-[haspopup]:translate-y-0",
+            chip ? "end-1 size-5" : "end-1.5",
+          )}
           onClick={() => {
             trigger?.focus();
             onValueChange?.(undefined);
@@ -1099,6 +1173,8 @@ export function DateTimePicker({
                 aria-label={ariaLabel}
                 className={cn(
                   "w-full justify-start gap-2 font-normal data-[empty]:text-muted-foreground",
+                  // At rest like every other field (FOC-17), as the date-only trigger above.
+                  !ghost && !flat && "bg-transparent dark:border-border",
                   size === "sm" && "text-sm",
                   ghost && GHOST_TRIGGER,
                   flat && FLAT_TRIGGER,
@@ -1121,7 +1197,12 @@ export function DateTimePicker({
         data-slot="date-time-picker-content"
         side={side}
         align={align}
-        className={cn(POPUP_CLASSES, "flex-row max-sm:flex-col")}
+        // A phone stacks the time list under the calendar: the popup is capped at the room the
+        // positioner reports, and the list (not the popup) gives up height and scrolls inside.
+        className={cn(
+          POPUP_CLASSES,
+          "flex-row max-sm:max-h-(--available-height) max-sm:flex-col",
+        )}
       >
         <CalendarBody>
           {/* The time column comes with the calendar: rendered before it, it took the popup's
@@ -1145,7 +1226,7 @@ export function DateTimePicker({
               />
               <div
                 data-slot="date-time-picker-time"
-                className="flex w-36 shrink-0 flex-col border-s border-border max-sm:w-auto max-sm:border-s-0 max-sm:border-t"
+                className="flex w-36 shrink-0 flex-col border-s border-border max-sm:min-h-0 max-sm:w-auto max-sm:shrink max-sm:border-s-0 max-sm:border-t"
               >
                 <div className="p-2 pb-1">
                   <Input
@@ -1179,7 +1260,9 @@ export function DateTimePicker({
                 <div
                   ref={scrollToCurrent}
                   data-slot="date-time-picker-times"
-                  className="relative h-64 overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-40"
+                  // A list it runs past fades at that edge (LAY-28), so a row half under the time box never
+                  // reads as stray marks.
+                  className="relative h-64 scroll-fade-y overflow-y-auto overscroll-contain p-1 pt-0 max-sm:h-auto max-sm:max-h-40 max-sm:min-h-20"
                 >
                   <ToggleGroup
                     aria-label={labels.times}
@@ -1228,7 +1311,7 @@ export function DateTimePicker({
   return (
     <div
       data-slot="date-time-picker"
-      className={cn("relative min-w-0", ghost ? "w-fit" : "w-full")}
+      className={cn("relative min-w-0", ghost ? "w-fit shrink-0" : "w-full")}
     >
       {picker}
       {valid ? (

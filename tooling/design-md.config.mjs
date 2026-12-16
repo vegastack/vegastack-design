@@ -66,7 +66,7 @@ export const designMdConfig = {
     input: {
       background: "transparent",
       foreground: "{foreground}",
-      border: "{input}",
+      border: "{border}",
       hoverBorder: "{input-hover}",
       focusBorder: "{input-focus}",
       readOnly: "{readonly}, transparent border",

@@ -1,5 +1,5 @@
 # component: scroll-area
-# decisions: A11Y-22, A11Y-6, DOC-1, DOC-2, FOC-1, FOC-6
+# decisions: A11Y-22, A11Y-6, API-50, DOC-1, DOC-2, FOC-1, FOC-6, MOT-16
 # hunks:
 #   FOC-1, FOC-6: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50
 #     focus-visible:outline-1` goes from the viewport. The viewport IS a tab stop (see A11Y-6),
@@ -14,15 +14,25 @@
 #     the non-focusable root, so a keyboard user landed on an unnamed scroller.
 #   A11Y-22: `viewportRef` is forwarded to `ScrollAreaPrimitive.Viewport`, so a consumer can
 #     scroll it programmatically (`viewportRef.current.scrollTop = …`).
+#   API-50: ScrollArea is the one scroll region for web and desktop (polish L17): `fade`
+#     (scroll shadows read from Base UI's `--scroll-area-overflow-*` distances, through the
+#     `scroll-area-fade-*` utilities; on by default as `both`, so any edge with content past it
+#     fades and none other — `none` opts out), `scrollbars` (which overlay bars to draw — a sideways strip
+#     takes `horizontal`), `overscroll` (`contain` by default, so a panel, sheet or menu that
+#     reaches its end never scrolls the page behind) and `snap` (proximity snapping on an axis),
+#     reflected as `data-fade` / `data-snap` on the root. The thumb takes the hover strength while
+#     it is dragged or scrolling.
+#   MOT-16: the overlay bar fades in on `duration-quick` / `ease-enter` while hovered or
+#     scrolling and out on `duration-quick-exit` / `ease-exit` — the exit faster than the entry.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/scroll-area.tsx b/scroll-area.tsx
-index 7cf529c..7091821 100644
+index 7cf529c..82a1fec 100644
 --- a/scroll-area.tsx
 +++ b/scroll-area.tsx
-@@ -1,14 +1,35 @@
+@@ -1,30 +1,102 @@
 -"use client"
 +"use client";
  
@@ -43,11 +53,15 @@ index 7cf529c..7091821 100644
 +  viewportClassName,
 +  viewportRender,
 +  viewportProps,
++  fade = "both",
++  scrollbars = "vertical",
++  overscroll = "contain",
++  snap,
    ...props
 -}: ScrollAreaPrimitive.Root.Props) {
 +}: ScrollAreaPrimitive.Root.Props & {
 +  viewportRef?: React.Ref<HTMLDivElement>;
-+  /** Classes for the scrolling element (padding, `flex-col`, overscroll). */
++  /** Classes for the scrolling element (padding, `flex-col`). */
 +  viewportClassName?: string;
 +  /**
 +   * The element the viewport renders as — a `<nav>` for a navigation column — so the scroller is
@@ -58,12 +72,39 @@ index 7cf529c..7091821 100644
 +  viewportProps?: React.HTMLAttributes<HTMLElement> & {
 +    [key: `data-${string}`]: string | undefined;
 +  };
++  /**
++   * Scroll shadows (L17): the content fades out at an edge only while there is more past it, so
++   * a header above the list needs no border and a cut row always reads as "more". `both` fades
++   * whichever edges have content past them, on either axis; `y` or `x` limits it to one axis;
++   * `none` turns it off for a scroller that draws its own edge. Reads Base UI's
++   * `--scroll-area-overflow-*` distances, so it works in every browser.
++   * @default "both"
++   */
++  fade?: "none" | "x" | "y" | "both";
++  /**
++   * Which overlay bars to draw. A sideways strip takes `horizontal`.
++   * @default "vertical"
++   */
++  scrollbars?: "vertical" | "horizontal" | "both";
++  /**
++   * `contain` stops a scroll that reaches the end from scrolling the page behind (panels,
++   * sheets, menus); `auto` lets it chain.
++   * @default "contain"
++   */
++  overscroll?: "contain" | "auto";
++  /**
++   * Snap the viewport on an axis (proximity, so free scrolling still works); give the items
++   * `snap-start`. @default undefined
++   */
++  snap?: "x" | "y";
 +}) {
 +  const named = ariaLabel !== undefined || ariaLabelledBy !== undefined;
    return (
      <ScrollAreaPrimitive.Root
        data-slot="scroll-area"
-@@ -16,15 +37,26 @@ function ScrollArea({
++      data-fade={fade === "none" ? undefined : fade}
++      data-snap={snap}
+       className={cn("relative", className)}
        {...props}
      >
        <ScrollAreaPrimitive.Viewport
@@ -74,6 +115,12 @@ index 7cf529c..7091821 100644
 +        className={cn(
 +          // `relative`: the scroller is the containing block of what it scrolls (BRD-SCR).
 +          "relative size-full rounded-[inherit] transition-[color,box-shadow]",
++          overscroll === "contain" && "overscroll-contain",
++          fade === "y" && "scroll-area-fade-y",
++          fade === "x" && "scroll-area-fade-x",
++          fade === "both" && "scroll-area-fade-xy",
++          snap === "x" && "snap-x snap-proximity",
++          snap === "y" && "snap-y snap-proximity",
 +          viewportClassName,
 +        )}
 +        aria-label={ariaLabel}
@@ -84,7 +131,11 @@ index 7cf529c..7091821 100644
        >
          {children}
        </ScrollAreaPrimitive.Viewport>
-       <ScrollBar />
+-      <ScrollBar />
++      {scrollbars !== "horizontal" ? <ScrollBar /> : null}
++      {scrollbars !== "vertical" ? (
++        <ScrollBar orientation="horizontal" />
++      ) : null}
        <ScrollAreaPrimitive.Corner />
      </ScrollAreaPrimitive.Root>
 -  )
@@ -92,7 +143,7 @@ index 7cf529c..7091821 100644
  }
  
  function ScrollBar({
-@@ -38,17 +70,20 @@ function ScrollBar({
+@@ -38,17 +110,21 @@ function ScrollBar({
        data-orientation={orientation}
        orientation={orientation}
        className={cn(
@@ -100,8 +151,9 @@ index 7cf529c..7091821 100644
 -        className
 +        // BRD-SCR: an overlay bar — it takes no room, shows while the pointer is over the area or it
 +        // scrolls, and its thumb is the global scrollbar's colour (`--scrollbar-thumb`), so an
-+        // overlay scroller and a native one look the same.
-+        "flex touch-none p-0.5 opacity-0 transition-opacity duration-quick select-none data-hovering:opacity-100 data-scrolling:opacity-100 data-horizontal:h-2 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2",
++        // overlay scroller and a native one look the same. It fades in on `quick` and out on
++        // `quick-exit` (MOT-16).
++        "flex touch-none p-0.5 opacity-0 transition-opacity duration-quick-exit ease-exit select-none data-hovering:opacity-100 data-hovering:duration-quick data-hovering:ease-enter data-scrolling:opacity-100 data-scrolling:duration-quick data-scrolling:ease-enter data-horizontal:h-2 data-horizontal:flex-col data-vertical:h-full data-vertical:w-2",
 +        className,
        )}
        {...props}
@@ -109,7 +161,7 @@ index 7cf529c..7091821 100644
        <ScrollAreaPrimitive.Thumb
          data-slot="scroll-area-thumb"
 -        className="relative flex-1 rounded-full bg-border"
-+        className="relative flex-1 rounded-full bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover)"
++        className="relative flex-1 rounded-full bg-(--scrollbar-thumb) hover:bg-(--scrollbar-thumb-hover) data-scrolling:bg-(--scrollbar-thumb-hover)"
        />
      </ScrollAreaPrimitive.Scrollbar>
 -  )

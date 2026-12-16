@@ -298,11 +298,12 @@ export const multiline = \`flex items-center
   p-0! gap-2\`;
 `,
   );
-  // …and the fail-closed count on a listed file: `/ui/badge.tsx` is allowed exactly ONE (upstream's
-  // `[&>svg]:size-3!`), so a second one must fail even though the file is on the list.
+  // …and the fail-closed count on a listed file: `/ui/menubar.tsx` is allowed exactly ONE
+  // (upstream's destructive-icon `text-destructive!`), so a second one must fail even though the
+  // file is on the list. (It was `/ui/badge.tsx` until ICO-10 removed badge's last `!` and its row.)
   writeFileSync(
-    join(importantDir, "badge.tsx"),
-    `export const badge = "inline-flex [&>svg]:size-3! h-5!";
+    join(importantDir, "menubar.tsx"),
+    `export const item = "*:[svg]:text-destructive! h-5!";
 `,
   );
   const important = run(importantDir);
@@ -312,7 +313,7 @@ export const multiline = \`flex items-center
   if (
     important.status === 0 ||
     importantLines !== 5 ||
-    !/badge\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
+    !/menubar\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
       important.output,
     )
   ) {
@@ -973,6 +974,148 @@ export function Good({ done }: { done: boolean }) {
     );
   }
 
+  // Polish guards (Phase A step 3): warned, not failed, until Phase B sets DESIGN_LINT_POLISH=fail.
+  // Each guard is observed reporting its specimen, the canonical homes and the motion tokens pass,
+  // and the switch turns every warning into a violation.
+  const polishDir = groupDir("polish");
+  mkdirSync(polishDir, { recursive: true });
+  writeFileSync(
+    join(polishDir, "polish-forks.tsx"),
+    `export function Forks() {
+  return (
+    <div className="transition-all duration-150 ease-out">
+      <span className="ease-[cubic-bezier(0.2,0,0,1)]" style={{ transitionTimingFunction: "cubic-bezier(0.2, 0, 0, 1)" }} />
+      <AvatarGroup />
+      <AlertDialog />
+      <Dialog>
+        <PeoplePicker />
+        <PermissionMenu />
+      </Dialog>
+    </div>
+  );
+}
+`,
+  );
+  writeFileSync(
+    join(polishDir, "avatar.tsx"),
+    `export function Avatars() {
+  return <AvatarGroup className="transition-[opacity] duration-quick ease-standard delay-0 duration-0" />;
+}
+`,
+  );
+  writeFileSync(
+    join(polishDir, "alert-dialog.tsx"),
+    `export function Confirm() {
+  return <AlertDialog className="duration-state-exit ease-exit" />;
+}
+`,
+  );
+  const polishLines = [
+    ["polish-raw-motion", '"transition-all"'],
+    ["polish-raw-motion", '"duration-150"'],
+    ["polish-raw-motion", '"ease-out"'],
+    ["polish-raw-motion", '"ease-[cubic-bezier(0.2,0,0,1)]"'],
+    ["polish-raw-motion", "a literal cubic-bezier("],
+    ["polish-avatar-group", "polish-forks.tsx"],
+    ["polish-confirm-fork", "polish-forks.tsx"],
+    ["polish-share-fork", "polish-forks.tsx"],
+  ];
+  const polishWarn = run(polishDir);
+  const polishFound = polishWarn.output
+    .split("\n")
+    .filter((l) => l.includes("[polish-"));
+  const polishMissing = polishLines.filter(
+    ([id, needle]) =>
+      !polishFound.some((l) => l.includes(`[${id}]`) && l.includes(needle)),
+  );
+  if (
+    polishWarn.status !== 0 ||
+    polishMissing.length > 0 ||
+    polishFound.length !== polishLines.length ||
+    polishFound.some(
+      (l) => !l.startsWith("⚠ ") || !l.includes("polish-forks.tsx"),
+    )
+  ) {
+    fail(
+      `design-lint polish guards: expected exactly ${polishLines.length} warnings on polish-forks.tsx, exit 0, and none on the canonical homes or the motion tokens (missing: ${polishMissing.map(([id, n]) => `${id} ${n}`).join("; ") || "none"})`,
+      polishWarn.output,
+    );
+  }
+  const polishFail = spawnSync(
+    process.execPath,
+    ["tooling/design-lint.mjs", polishDir],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { ...process.env, DESIGN_LINT_POLISH: "fail" },
+    },
+  );
+  if (
+    polishFail.status !== 1 ||
+    !polishFail.stderr.includes(`${polishLines.length} violation(s)`)
+  ) {
+    fail(
+      "design-lint polish guards: DESIGN_LINT_POLISH=fail must turn every polish warning into a violation",
+      `${polishFail.stdout}\n${polishFail.stderr}`,
+    );
+  }
+
+  // BRD-14 (amended 2026-12-15): a borderless resting surface declares `data-surface`, and nesting
+  // shifts one step (`nested` on `bg-raised`) and stops two deep. A bordered card, a tile or mark
+  // in the card tone, a sticky cover with no surface corner, a tone overlaid by a later fill and a
+  // surface inside a structural panel all pass.
+  const surfaceDir = groupDir("surface-levels");
+  mkdirSync(surfaceDir, { recursive: true });
+  writeFileSync(
+    join(surfaceDir, "surface-levels.tsx"),
+    `export function Surfaces() {
+  return (
+    <div>
+      <div className="rounded-card bg-card p-3" />
+      <div data-surface="" className="rounded-card bg-card p-3">
+        <div data-surface="" className="rounded-block bg-card p-3" />
+        <div data-surface="nested" className="rounded-block bg-card p-3" />
+        <div data-surface="nested" className="rounded-block bg-raised p-3">
+          <div data-surface="" className="rounded-block bg-card p-3" />
+        </div>
+      </div>
+      <div className="rounded-card border border-border bg-card p-3" />
+      <span className="rounded-tile bg-card" />
+      <div className="sticky top-0 bg-card" />
+      <div className={cn("rounded-card bg-card", "bg-state-tile")} />
+      <aside data-surface="docked" className="bg-card">
+        <div data-surface="" className="rounded-card bg-card p-3" />
+      </aside>
+    </div>
+  );
+}
+`,
+  );
+  const surfaceRun = run(surfaceDir);
+  const surfaceFound = surfaceRun.output
+    .split("\n")
+    .filter((l) => /\[surface-(?:edge|depth)\]/.test(l));
+  const surfaceExpected = [
+    ["surface-edge", "surface-levels.tsx:4 "],
+    ["surface-depth", "surface-levels.tsx:6 "],
+    ["surface-depth", "surface-levels.tsx:7 "],
+    ["surface-depth", "surface-levels.tsx:9 "],
+  ];
+  const surfaceMissing = surfaceExpected.filter(
+    ([id, at]) =>
+      !surfaceFound.some((l) => l.includes(`[${id}]`) && l.includes(at)),
+  );
+  if (
+    surfaceRun.status !== 1 ||
+    surfaceMissing.length > 0 ||
+    surfaceFound.length !== surfaceExpected.length
+  ) {
+    fail(
+      `design-lint surface levels: expected exactly ${surfaceExpected.length} findings (missing: ${surfaceMissing.map(([id, at]) => `${id} ${at}`).join("; ") || "none"})`,
+      surfaceRun.output,
+    );
+  }
+
   console.log(
     `✓ design-lint structural specimens: ${requiredIds.length} structural + ${vocabularyIds.length} ` +
       `token-vocabulary rules fail closed, all 5 focus-ring-glow forms and all 5 loader-circle ` +
@@ -988,7 +1131,11 @@ export function Good({ done }: { done: boolean }) {
       `colour module alone may carry hex and \`!important\`; and in agent UI a green check (7 spellings, ` +
       `shadowing resolved lexically), a status fill (5, variants included) and hand-set motion (4) are ` +
       `rejected while the primary check, a comparison operand, a keyed map entry, the chat card surface ` +
-      `and the chat motion set pass (COL-25, MOT-14)`,
+      `and the chat motion set pass (COL-25, MOT-14); the polish guards warn on raw motion (5 forms), ` +
+      `AvatarGroup, a hand-made confirm and a share fork outside their canonical homes, and fail under ` +
+      `DESIGN_LINT_POLISH=fail; a borderless resting surface without \`data-surface\` and three ` +
+      `nesting faults (same level, a nested surface in its parent's tone, a third level) are rejected ` +
+      `while five look-alikes pass (BRD-14)`,
   );
 } finally {
   rmSync(scratch, { recursive: true, force: true });

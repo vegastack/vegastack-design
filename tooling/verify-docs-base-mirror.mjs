@@ -43,6 +43,12 @@ const MIRRORED_SELECTORS = [
   // offset ring. The two rules only work as a pair, so the docs copy must carry BOTH — mirroring
   // the paint without the stand-down would double-ring every addon field on the docs site.
   "@media (forced-colors: active)>[data-field-group] input:focus,[data-field-group] textarea:focus",
+  // BRD-14 (amended 2026-12-15): the resting surface's edge, and its forced-colours replacement.
+  '[data-surface=""],[data-surface="nested"]',
+  "@media (forced-colors: active)>[data-surface]",
+  // Phase 8 (2026-12-15): a native search field's clear is a muted ×, not the browser's accent.
+  'input[type="search"]::-webkit-search-cancel-button',
+  'input[type="search"]::-webkit-search-cancel-button:hover',
   "@media (prefers-reduced-motion: reduce)>*,::before,::after",
   // The `*` reset above does NOT reach the ::view-transition-* pseudo-element tree — it lives on
   // the root's snapshot layer, outside normal element matching — so a route-change cross-fade is

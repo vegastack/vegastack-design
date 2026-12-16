@@ -1,4 +1,4 @@
-// @vegastack contact-values@0.173.3 sha256-gC9O8+p9qGQvyxvi1aLWsb/2cf4h1x46vBm4sihAEoY=
+// @vegastack contact-values@0.173.3 sha256-hVq7KNW+3yQwGnbZ0Yc3L2dNjVJcoVPpOdnlV0ZBHu8=
 
 import {
   AsYouType,
@@ -125,6 +125,51 @@ export function formatPhone(
         : parsed.formatNational()
       : parsed.formatInternational();
   return opts.ext ? `${base} ext. ${opts.ext}` : base;
+}
+
+/**
+ * A believable mobile number per country, for a phone field's placeholder. Our own examples (the
+ * min metadata carries no example numbers); a country not listed gets no placeholder.
+ */
+const PHONE_EXAMPLES: Partial<Record<CountryCode, string>> = {
+  IN: "9876543210",
+  US: "2015550123",
+  CA: "5065550123",
+  GB: "7400123456",
+  IE: "850123456",
+  AU: "412345678",
+  NZ: "211234567",
+  SG: "81234567",
+  AE: "501234567",
+  SA: "512345678",
+  DE: "15123456789",
+  FR: "612345678",
+  ES: "612345678",
+  IT: "3123456789",
+  NL: "612345678",
+  JP: "9012345678",
+  ZA: "711234567",
+};
+
+/**
+ * The example number for a country as it is typed after its dial code ("98765 43210" for IN), for
+ * the placeholder of a field that shows the code beside it. `undefined` for a country with no
+ * example.
+ */
+export function phoneExample(
+  country: CountryCode | undefined,
+): string | undefined {
+  const digits = country ? PHONE_EXAMPLES[country] : undefined;
+  if (!country || !digits) return undefined;
+  try {
+    const parsed = parsePhoneNumberWithError(digits, country);
+    return parsed
+      .formatInternational()
+      .replace(`+${parsed.countryCallingCode}`, "")
+      .trim();
+  } catch {
+    return undefined;
+  }
 }
 
 /**

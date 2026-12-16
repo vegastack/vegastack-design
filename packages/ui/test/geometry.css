@@ -1,30 +1,9 @@
-/* Compiled-CSS entry for the geometry behaviour contracts (geometry.browser.test.tsx).
+/* Compiled-CSS entry for the browser tests that read real layout (a kept invariant test that
+   measures a box, a hit target or a scroll position). Tailwind v4 (via @tailwindcss/vite) compiles
+   the REAL @vegastack token theme so components render with real spacing and sizing.
 
-   Same mechanism as `contrast.css`: Tailwind v4 (via @tailwindcss/vite) compiles the REAL
-   @vegastack token theme so the fixtures render with real spacing, sizing and hit-area
-   utilities. The geometry assertions (320px reflow, RTL containment, effective 24px pointer
-   target) are meaningless without them — an uncompiled fixture has no `min-w-0`, no `truncate`,
-   and no `-inset-*` pseudo-element hit area to measure.
-
-   The `@source` globs must cover BOTH halves of what gets mounted: the canonical component
-   sources (the class literals inside each component's CVA) and the docs preview fixtures (the
-   composition classes the examples add, including `Wrapper`'s layout utilities). A missing glob
-   here does not error — it silently drops utilities and turns a real contract into a no-op.
-
-   TWO GLOBS WERE REMOVED ON 2026-09-09 BECAUSE THEY WERE THAT NO-OP IN REVERSE — declared, and
-   measured by nothing. An adversarial review deleted both and this lane stayed 590/590 green:
-
-     `../../design/src/index.ts`, commented as "the "hover:bg-accent" / the family's own hover wash recipe
-       literals". Those recipes change a BACKGROUND COLOUR; this lane measures reflow, containment
-       and pointer targets, so no assertion here could ever have seen them. (Batch 1 of the shadcn
-       reset then deleted the recipes themselves; a painted colour is measured over `contrast.css`
-       — `contrast.browser.test.tsx` and `button-states.browser.test.tsx`.)
-
-     `../../../apps/docs/components/preview-controls.tsx`. Docs chrome, not a fixture. This lane
-       mounts the preview barrel's exports and nothing else — see "FIXTURE-LOCAL CONTROLS" in
-       geometry.browser.test.tsx — so that file is never on the page.
-
-   The preview glob below IS load-bearing: deleting it turns 13 fixtures red. */
+   The `@source` globs must cover what gets mounted: a missing glob does not error — it silently
+   drops utilities and turns an assertion into a no-op. */
 @import "tailwindcss";
 @import "@vegastack/design-tokens/theme.css";
 @import "@vegastack/design-tokens/base.css";
@@ -45,15 +24,10 @@
 
 @source '../registry/ui/**/*.tsx';
 @source '../registry/blocks/**/*.tsx';
-@source '../../../apps/docs/components/preview/**/*.tsx';
 /* The shared prose recipe (`proseClassName`), worn by MarkdownView and TextEdit. Load-bearing
    since 2026-09-26: `text-edit.test.tsx`'s no-horizontal-overflow case measures its
    `wrap-anywhere`, which compiles to nothing without this glob. */
 @source '../../design/src/prose.ts';
-/* The lane's own compiled-CSS sentinel (`w-6 h-6 min-w-0 truncate`, asserted in `beforeAll`)
-   lives in the test file, so it needs a glob of its own — the sentinel exists to prove this
-   stylesheet reached the page at all, and it can only do that if its utilities compile. */
-@source './geometry.browser.test.tsx';
 
 /* ── a hovering pointer, on every host ──────────────────────────────────────────────────────────
    Tailwind's `hover:` (and `group-hover:`, built on it) is `@media (hover: hover) { &:hover }`.

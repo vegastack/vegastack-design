@@ -10,6 +10,13 @@ good, bad or done (COL-27).
 
 <ComponentPreview name="accentRoles" file="components/preview/accent.tsx" />
 
+Agent presence (COL-32, amended by R14, 15-12-2026) does **not** follow the accent: it is one muted,
+fixed blue-violet in every accent and both themes (B, periwinkle: oklch 0.56 0.095 276 in light, 0.68 0.09 276 in dark).
+It appears only as small signals — the 6px working dot (`bg-presence`), a face's presence ring or
+pulse, the composer's faint focus glow (`glow-presence`) and the agent alert's icon — never as a
+fill, a button, a heading or text. Agent words ("Scout is reading…") stay ink or muted, with the
+bolt beside them. At most one presence mark per row, and none when nothing is working.
+
 ## One attribute
 
 `data-accent="violet"` on `<html>` recolours the page; on any other element it recolours that element.

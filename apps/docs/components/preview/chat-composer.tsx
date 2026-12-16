@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Asterisk,
   AtSign,
   Clock,
   FolderOpen,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/chat-composer` (dogfoods the registry) → auto-scanned.
+import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import {
   ChatComposer,
@@ -102,7 +102,7 @@ function Column({
   width?: string;
 }): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-center">
       <div className={`w-full ${width}`}>{children}</div>
     </Wrapper>
   );
@@ -230,7 +230,7 @@ function Agent({ name = "William" }: { name?: string }): ReactNode {
     <ChatMenu
       trigger={
         <ChatComposerAgent
-          media={<Asterisk className="text-primary-text" />}
+          media={<AgentFace name={name} size={20} label="" />}
           description="Chief of staff"
         >
           {name}
@@ -399,14 +399,22 @@ export function chatComposerQuickAsk(): ReactNode {
   );
 }
 
+// What a person would see in each state, never the prop value (C18).
+const STATE_PLACEHOLDER = {
+  idle: "Ask anything…",
+  sending: "Sending…",
+  running: "Type to steer, or wait…",
+  stopping: "Ask a follow-up…",
+} as const;
+
 export function chatComposerStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch justify-start gap-4">
+    <Wrapper className="flex-col items-center justify-start gap-4">
       {(["idle", "sending", "running", "stopping"] as const).map((state) => (
         <div key={state} className="w-full max-w-xl">
           <Composer
             agent={false}
-            placeholder={`state="${state}"`}
+            placeholder={STATE_PLACEHOLDER[state]}
             defaultValue={state === "idle" ? "Plan my day" : undefined}
             state={state}
             notice={
@@ -570,6 +578,18 @@ export function chatComposerDisabled(): ReactNode {
   );
 }
 
+/** Main chat's own placeholder: long, and specific to where the person is. */
+export function chatComposerLongPlaceholder(): ReactNode {
+  return (
+    <Column>
+      <Composer
+        rest={false}
+        placeholder="Message Pune flagship showroom fit-out… type @ to give an agent work"
+      />
+    </Column>
+  );
+}
+
 const LONG =
   "Here is the full brief for the site visit on Thursday.\n\n" +
   Array.from(
@@ -588,7 +608,7 @@ export function chatComposerLongText(): ReactNode {
 
 export function chatComposerNarrow(): ReactNode {
   return (
-    <Wrapper className="items-stretch justify-start">
+    <Wrapper className="items-stretch justify-center">
       <div className="w-full max-w-80">
         <Composer
           defaultValue="Summarise yesterday's site reports"
@@ -612,10 +632,13 @@ export function chatComposerRtl(): ReactNode {
   );
 }
 
-/** At rest: one line until focused — empty, holding a draft, and while the agent works. */
+/**
+ * At rest: one line (placeholder · Send) until focused — empty, and while the agent works (Stop).
+ * Focus reveals + · agent · model; a draft keeps the card open.
+ */
 export function chatComposerRest(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch justify-start gap-4">
+    <Wrapper className="flex-col items-center justify-start gap-4">
       <div className="w-full max-w-xl">
         <Composer
           rest
@@ -624,6 +647,7 @@ export function chatComposerRest(): ReactNode {
         />
       </div>
       <div className="w-full max-w-xl">
+        {/* A draft: never at rest, so the words and the pickers stay in view. */}
         <Composer
           rest
           placeholder="Ask a follow-up…"
@@ -656,7 +680,9 @@ export function chatComposerRest(): ReactNode {
 export function chatComposerAgentName(): ReactNode {
   return (
     <Column width="max-w-sm">
+      {/* Open, to show the agent chip (it rests to one line until focused). */}
       <Composer
+        rest={false}
         agentName="Regional distributor pricing reconciliation agent"
         placeholder="Ask anything…"
       />
@@ -726,21 +752,21 @@ export function chatComposerDictation(): ReactNode {
             variant="outline"
             onClick={() => box.current?.setInterim(DICTATED)}
           >
-            setInterim
+            Hear a phrase
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => box.current?.commitInterim(DICTATED)}
           >
-            commitInterim
+            Finish dictation
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => box.current?.clearInterim()}
           >
-            clearInterim
+            Discard dictation
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" aria-live="polite">
@@ -759,36 +785,102 @@ export function chatComposerDictation(): ReactNode {
 /** The small mic in each state: idle, connecting, listening at a steady level, stopping, turned off. */
 export function chatComposerMicStates(): ReactNode {
   const states: {
+    caption: string;
     state: ComposerMicProps["state"];
     level?: number;
     disabled?: boolean;
   }[] = [
-    { state: "idle" },
-    { state: "connecting" },
-    { state: "listening", level: 0.7 },
-    { state: "listening", level: 0 },
-    { state: "stopping" },
-    { state: "idle", disabled: true },
+    { caption: "Ready", state: "idle" },
+    { caption: "Connecting", state: "connecting" },
+    { caption: "Listening, someone speaking", state: "listening", level: 0.7 },
+    { caption: "Listening, silence", state: "listening", level: 0 },
+    { caption: "Stopping", state: "stopping" },
+    { caption: "Turned off", state: "idle", disabled: true },
   ];
   return (
     <Column>
-      <div className="flex flex-col gap-3">
-        {states.map(({ state, level, disabled }, index) => (
-          <Composer
-            key={index}
-            placeholder="Ask William anything…"
-            agent={false}
-            mic={
-              <ComposerMic
-                state={state}
-                level={level}
-                disabled={disabled}
-                onToggle={() => {}}
-              />
-            }
-          />
+      <div className="flex flex-col gap-4">
+        {states.map(({ caption, state, level, disabled }, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <p className="text-xs text-muted-foreground">{caption}</p>
+            {/* Awake, so the idle, connecting and turned-off mics show too (at rest only a
+                listening one stays in reach). */}
+            <Composer
+              rest={false}
+              placeholder="Ask William anything…"
+              agent={false}
+              mic={
+                <ComposerMic
+                  state={state}
+                  level={level}
+                  disabled={disabled}
+                  onToggle={() => {}}
+                />
+              }
+            />
+          </div>
         ))}
       </div>
     </Column>
+  );
+}
+
+/** The one composer in its three places: a thread, the point of the screen, a record's comments. */
+export function chatComposerVariants(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <div className="flex w-full max-w-180 flex-col gap-6">
+        <Composer
+          variant="hero"
+          placeholder="Ask William anything…"
+          agent={false}
+        />
+        <Composer variant="chat" placeholder="Ask a follow-up…" />
+        <ChatComposer variant="comment" onSubmit={() => {}}>
+          <ChatComposerInput placeholder="Add a comment…" mentions={mentions} />
+          <ChatComposerActions>
+            <ChatComposerActionsStart>
+              <ChatComposerAddButton onClick={() => {}} />
+            </ChatComposerActionsStart>
+            <ChatComposerActionsEnd>
+              <ChatComposerSubmit />
+            </ChatComposerActionsEnd>
+          </ChatComposerActions>
+        </ChatComposer>
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Send: the message lifts out of the composer into the thread on `motion-send`. */
+export function chatComposerSendMotion(): ReactNode {
+  function Demo(): ReactNode {
+    const [sent, setSent] = useState<{ id: number; text: string }[]>([]);
+    return (
+      <div className="flex w-full max-w-180 flex-col gap-3">
+        <ol className="flex min-h-24 flex-col items-end justify-end gap-2">
+          {sent.map((message) => (
+            <li
+              key={message.id}
+              className="max-w-[80%] rounded-bubble bg-muted px-3 py-2 text-sm motion-send"
+            >
+              {message.text}
+            </li>
+          ))}
+        </ol>
+        <Composer
+          agent={false}
+          placeholder="Type and press Enter"
+          onSent={({ text }) =>
+            setSent((list) => [...list.slice(-2), { id: Date.now(), text }])
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
+    </Wrapper>
   );
 }

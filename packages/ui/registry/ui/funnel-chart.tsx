@@ -1,4 +1,4 @@
-// @vegastack funnel-chart@0.166.1 sha256-1KXehZiOP3k0vZ9GnnBOrd2pf5ITF/S84tiUvNLGsfI=
+// @vegastack funnel-chart@0.166.1 sha256-Qzk3xhk2PwKtjLJCeN6N/2UhU1grElSnuQ91LJkhCWo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -19,6 +19,13 @@ export interface FunnelStep {
   label: string;
   /** How many reached this step (a whole number from the server). */
   value: number;
+  /**
+   * The step's colour, as a CSS colour: a pipeline stage passes `stageColor(stage, { stages }).color`
+   * (R17), so a deal funnel shows each stage in its one colour. Without it, every step is
+   * `chart-1`, each later one a little lighter.
+   * @default undefined
+   */
+  color?: string;
 }
 
 /** Props for `FunnelChart`. */
@@ -82,14 +89,22 @@ export function FunnelChart({
                 ) : null}
               </span>
             </span>
-            {/* Each later step a little lighter, so the drop reads as one flow. */}
+            {/* A stage's own colour; else each later step a little lighter, so the drop reads as one flow. */}
             <span aria-hidden className="flex h-5 rounded-e-mark bg-muted">
               <span
-                className="block h-full rounded-e-mark bg-chart-1"
-                style={{
-                  width: `${width * 100}%`,
-                  opacity: Math.max(0.35, 1 - i * 0.18),
-                }}
+                data-slot="funnel-bar"
+                className={cn(
+                  "block h-full rounded-e-mark",
+                  !step.color && "bg-chart-1",
+                )}
+                style={
+                  step.color
+                    ? { width: `${width * 100}%`, backgroundColor: step.color }
+                    : {
+                        width: `${width * 100}%`,
+                        opacity: Math.max(0.35, 1 - i * 0.18),
+                      }
+                }
               />
             </span>
           </li>

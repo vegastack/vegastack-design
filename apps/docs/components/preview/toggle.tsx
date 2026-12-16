@@ -158,7 +158,9 @@ function BarToggles(): ReactNode {
         pressed={starred}
         onPressedChange={setStarred}
       >
+        {/* `data-icon-tone` keeps the star's own amber: a pressed toggle otherwise inks its icon. */}
         <StarIcon
+          data-icon-tone={starred ? "" : undefined}
           className={starred ? "fill-warning text-warning" : undefined}
         />
       </Toggle>

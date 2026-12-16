@@ -1,11 +1,11 @@
 ---
 title: List Error
-description: The one failed-load state for a list — what did not load, an optional line, and Retry.
+description: The one failed-load state — Couldn’t load {things} and Try again, inline, in a section or for a whole page.
 audience: public
 registry: list-error
 status: stable
 since: 0.159.0
-a11y: role alert; Retry is a button that shows its progress
+a11y: role alert; Try again is a button that shows its progress
 preview: listError
 ---
 
@@ -18,28 +18,27 @@ preview: listError
 ```tsx
 import { ListError } from "@/components/ui/list-error";
 
-<ListError
-  title="Couldn’t load the Inbox."
-  onRetry={refetch}
-  retrying={isFetching}
-/>;
+<ListError things="the Inbox" onRetry={refetch} retrying={isFetching} />;
 ```
 
-`ListError` stands where a list's rows would be when its first page failed: the alert icon in a
-40px tile, one sentence saying what did not load, an optional `description`, and one outline Retry.
-While `retrying`, Retry shows a spinner in place. A later page that fails is `LoadMore`'s, which
-reads Retry too, so both errors of a list read the same.
+`ListError` is the one failed-load state (API-50). It says "Couldn’t load \{things\}" — `things` is
+what the reader calls it ("tasks", "the Inbox", "this project") — and offers one **Try again**
+(never "Retry"). While `retrying`, Try again shows a spinner in place. `title` replaces the
+sentence only when it must say more; `description` adds one line. A later page that fails is
+`LoadMore`'s.
 
 <ComponentPreview name="listError" file="components/preview/list-error.tsx" />
 
 ## Examples
 
-### Description
+### Sizes
 
-One more line under the title, when there is something to add.
+`size` follows where the failure stands: `inline` — one line inside a card, a panel section or a
+menu (icon, title, a ghost Try again); `section` (default) — where a list's rows or a section's
+body would be; `page` — the whole view failed.
 
 <ComponentPreview
-  name="listErrorDescription"
+  name="listErrorSizes"
   file="components/preview/list-error.tsx"
 />
 
@@ -60,22 +59,22 @@ One more line under the title, when there is something to add.
 ## Accessibility
 
 - The state is a `role="alert"`, so its title is announced when it replaces the list.
-- Retry is a button in the tab order; while `retrying` it is busy and keeps its place.
+- Try again is a button in the tab order; while `retrying` it is busy and keeps its place.
 
-| Key                                 | Action |
-| ----------------------------------- | ------ |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Retry  |
+| Key                                 | Action    |
+| ----------------------------------- | --------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Try again |
 
 <StatesTested name="list-error" />
 
 ## Do / Don't
 
 <DoDont
-  do="Say in one sentence what did not load: Couldn’t load the Inbox."
+  do="Name what did not load, as the reader calls it: Couldn’t load the Inbox."
   dont="Show a raw error, a status code or an apology in place of the sentence."
 />
 
 <DoDont
   do="Use ListError for every list's failed first page."
-  dont="Build a list's own error state with a Try again button or an empty state's words."
+  dont="Build your own error state, or label the button Retry."
 />

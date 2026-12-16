@@ -80,7 +80,7 @@ function PropsRows({ entries }: { entries: ApiEntry[] }) {
       <tbody>
         {entries.map((entry) => (
           <tr key={entry.name} data-deprecated={entry.deprecated || undefined}>
-            <td>
+            <td data-label="Prop">
               <code>{entry.name}</code>
               {entry.required ? (
                 <span className="ms-1 text-destructive-text" title="Required">
@@ -88,19 +88,19 @@ function PropsRows({ entries }: { entries: ApiEntry[] }) {
                 </span>
               ) : null}
             </td>
-            <td>
+            <td data-label="Type">
               <code className="whitespace-pre-wrap break-words">
                 {entry.type}
               </code>
             </td>
-            <td>
+            <td data-label="Default">
               {entry.defaultValue ? (
                 <code>{entry.defaultValue}</code>
               ) : (
                 <span className="text-muted-foreground">—</span>
               )}
             </td>
-            <td>
+            <td data-label="Description">
               {entry.deprecated ? (
                 <span className="me-1 text-warning-text">Deprecated.</span>
               ) : null}
@@ -125,10 +125,10 @@ export function DataAttributesRows({ data }: { data: ContractDataAttributes }) {
       <tbody>
         {data.attributes.map((attribute) => (
           <tr key={attribute.name}>
-            <td>
+            <td data-label="Attribute">
               <code>{attribute.name}</code>
             </td>
-            <td>
+            <td data-label="Values">
               {attribute.values.length > 0 ? (
                 <code>{attribute.values.map((v) => `"${v}"`).join(" | ")}</code>
               ) : (
@@ -141,10 +141,10 @@ export function DataAttributesRows({ data }: { data: ContractDataAttributes }) {
         ))}
         {data.cssVariables.map((variable) => (
           <tr key={variable}>
-            <td>
+            <td data-label="Attribute">
               <code>{variable}</code>
             </td>
-            <td>
+            <td data-label="Values">
               <span className="text-muted-foreground">CSS custom property</span>
             </td>
           </tr>

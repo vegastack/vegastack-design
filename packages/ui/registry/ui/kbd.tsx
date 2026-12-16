@@ -1,4 +1,4 @@
-// @vegastack kbd@0.166.1 sha256-9i7i1s5k7asTC/6T5+6148bin7AMsqFgFOFcNcmvT+M=
+// @vegastack kbd@0.166.1 sha256-lbzltSC5NUSNJHLSjddMxtAzm00dPxKFqHRDG6DxDCU=
 
 import { cn } from "@vegastack/design";
 
@@ -7,7 +7,7 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-state-tile px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
         className,
       )}
       {...props}
