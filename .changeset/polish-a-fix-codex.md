@@ -11,5 +11,7 @@
   the parent's shortcuts no longer fire over the inner dialog.
 - **RecordFiles**: two sections removing the same file keep separate pending removals, so undoing
   one never drops the other's commit when the page is hidden.
+- **FileViewer**: a PDF's page scroller is a named tab stop once the document loads, so a keyboard
+  can scroll pages that hold nothing focusable.
 - **Design tokens**: `type.dart`, `surfaces.dart` and `motion.dart` are exported subpaths, as
   `charts.dart` is.
