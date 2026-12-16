@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-UJbDos716qEODVAfoj9X1VZgFhS68CsskxWhmVQUCXE="
+        "integrity": "sha256-hEMcEg1z35Gcn4FZ383lrsSpLNVyj+ACpRqbF8f49VU="
       }
     },
     {
@@ -19084,7 +19084,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.173.0",
-        "integrity": "sha256-Vs14BRwqV7cWZcKXWSApvx/QjFzoYJsP9up9FaOZ0Zs="
+        "integrity": "sha256-QiWsSuCoFUeq7O3YF3YfdrvUsytT/vEjE0FCMnHUjWo="
       }
     },
     {
@@ -19728,7 +19728,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.1.0",
-        "integrity": "sha256-dWubk2v1I53qjKoF/JfWYHK0lO/rRPiqH9u+nFqm5IM="
+        "integrity": "sha256-Dw94WzprdoVG9z0nus2p5tM+BrsDyPGrrM7UQMcnios="
       }
     },
     {
