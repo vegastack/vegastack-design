@@ -1,61 +1,66 @@
-// @vegastack connection-icon@0.174.0 sha256-uB/9+hBS0xMv5VU0WIAsMBmOpHGzoG4vJ/uaSnF9gTs=
-
-"use client";
+// @vegastack connection-icon@0.174.0 sha256-it5Rurj8AbFGQ4JAACmwQS7/RuqOSI43wD6feiIvBYE=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { BrandLogo } from "@/components/ui/brand-logo";
+import {
+  BrandLogo,
+  brandIconUrl,
+  type Brand,
+} from "@/components/ui/brand-logo";
+import { BrandFavicon } from "@/components/ui/brand-logo-client";
 import { normalizeSite } from "@/lib/site";
 
 /* ------------------------------------------------------------------------------------------------
- * ConnectionIcon — a connected app's logo (Gmail, Slack, GitHub, a custom MCP server). The logo is
- * the app's site icon, fetched through the host app (`/api/favicon` by default, so the browser
- * never calls the outside site): a built-in connection's from its service's site, a custom one's
- * from its own site. Without one, or when it fails to load: MCP's mark for a custom MCP server,
- * otherwise a plug. The tile is light in dark mode so a dark mark stays readable.
+ * ConnectionIcon — a connected app's logo (Gmail, Slack, GitHub, Microsoft 365, a custom MCP
+ * server), the way integrations pages show one (ICO-11). A built-in connection is its provider's
+ * `BrandLogo`: the official mark where the provider's kit allows it, else the provider's own site
+ * icon through the host app's favicon route. A custom connection (`outside:…`) shows its own site's
+ * icon; without one, or when it fails to load, MCP's for a custom MCP server, otherwise a plug.
  * ----------------------------------------------------------------------------------------------*/
 
-/** The built-in connections' sites, whose own icons are their logos (Gmail's, Drive's, …). */
-const BUILTIN_SITES: Readonly<Record<string, string>> = {
-  gmail: "mail.google.com",
-  google_drive: "drive.google.com",
-  google_calendar: "calendar.google.com",
-  google_contacts: "contacts.google.com",
-  slack: "slack.com",
-  github: "github.com",
+/** The built-in connections and the brand each is drawn as. */
+const BUILTIN_BRANDS: Readonly<Record<string, Brand>> = {
+  gmail: "gmail",
+  google_calendar: "google-calendar",
+  google_contacts: "google-contacts",
+  google_docs: "google-docs",
+  google_drive: "google-drive",
+  google_sheets: "google-sheets",
+  google_slides: "google-slides",
+  slack: "slack",
+  github: "github",
+  microsoft: "microsoft",
+  outlook_mail: "outlook",
+  outlook_calendar: "outlook",
 };
-
-/** The host app's favicon route for a site: `/api/favicon?site=<host>`. */
-function faviconRoute(host: string): string {
-  return `/api/favicon?site=${encodeURIComponent(host)}`;
-}
 
 /** Props accepted by `ConnectionIcon`. */
 export interface ConnectionIconProps {
   /**
-   * The connection's key: a built-in's (`gmail`, `google_drive`, `google_calendar`,
-   * `google_contacts`, `slack`, `github`) picks its service's logo; a custom connection's starts
-   * with `outside:`.
+   * The connection's key: a built-in's (`gmail`, `google_calendar`, `google_contacts`,
+   * `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `slack`, `github`,
+   * `microsoft`, `outlook_mail`, `outlook_calendar`) picks its provider's logo; a custom
+   * connection's starts with `outside:`.
    */
   connectionKey: string;
   /** A custom connection's site ("linear.app"); a built-in's comes from its key. @default undefined */
   site?: string | null;
   /**
-   * A custom connection reached as an MCP server: without a logo it shows MCP's mark. Pass `false`
-   * for a custom connection that is not one, so it falls back to a plug.
+   * A custom connection reached as an MCP server: without a logo it shows MCP's. Pass `false` for a
+   * custom connection that is not one, so it falls back to a plug.
    * @default undefined
    */
   mcp?: boolean;
   /** `sm` is a 16px tile for pickers and rows; `default` is 20px for a list's name cell. @default "sm" */
   size?: "sm" | "default";
   /**
-   * Where a site's icon is served from. The web app's own route by default; the desktop app and the
-   * docs site point elsewhere.
-   * @default (host) => `/api/favicon?site=${encodeURIComponent(host)}`
+   * Where a site's icon is served from, given the site and the product's page. The web app's own
+   * route by default; the desktop app and the docs site point elsewhere.
+   * @default (site) => `/api/favicon?site=${encodeURIComponent(site)}`
    */
-  iconUrl?: (host: string) => string;
+  iconUrl?: (site: string, page: string) => string;
   /** Dims the logo for a connection that is off or unavailable. @default false */
   disabled?: boolean;
   /** Extra classes on the tile. @default undefined */
@@ -75,73 +80,57 @@ export function ConnectionIcon({
   site,
   mcp,
   size = "sm",
-  iconUrl = faviconRoute,
+  iconUrl = brandIconUrl,
   disabled = false,
   className,
 }: ConnectionIconProps) {
-  const host =
-    BUILTIN_SITES[connectionKey] ?? (site ? normalizeSite(site) : null);
-  const src = host ? iconUrl(host) : null;
-  const [failed, setFailed] = React.useState<string | null>(null);
   const small = size === "sm";
+  const shared = {
+    "data-disabled": disabled ? "" : undefined,
+    className: cn("data-disabled:opacity-50", className),
+  };
 
-  if (!src || failed === src) {
-    const custom = connectionKey.startsWith("outside:");
-    if (custom && mcp !== false) {
-      return (
-        <BrandLogo
-          brand="mcp"
-          size={size}
-          data-disabled={disabled ? "" : undefined}
-          className={cn("data-disabled:opacity-50", className)}
-        />
-      );
-    }
+  const brand = BUILTIN_BRANDS[connectionKey];
+  if (brand) {
     return (
+      <BrandLogo brand={brand} size={size} iconUrl={iconUrl} {...shared} />
+    );
+  }
+
+  const custom = connectionKey.startsWith("outside:");
+  const fallback =
+    custom && mcp !== false ? (
+      <BrandLogo brand="mcp" size={size} iconUrl={iconUrl} {...shared} />
+    ) : (
       <span
         aria-hidden="true"
         data-slot="connection-icon"
         data-size={size}
         data-fallback=""
-        data-disabled={disabled ? "" : undefined}
+        {...shared}
         className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground data-disabled:opacity-50",
+          "inline-flex shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground",
           small ? "size-4" : "size-5",
-          className,
+          shared.className,
         )}
       >
         <Plug strokeWidth={1.5} className={small ? "size-3" : "size-3.5"} />
       </span>
     );
-  }
 
+  const host = site ? normalizeSite(site) : null;
+  if (!host) return fallback;
   return (
-    <span
+    <BrandFavicon
+      key={host}
+      src={iconUrl(host, `https://${host}/`)}
+      fallback={fallback}
       aria-hidden="true"
       data-slot="connection-icon"
       data-size={size}
-      data-disabled={disabled ? "" : undefined}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-tile dark:bg-foreground data-disabled:opacity-50",
-        small ? "size-4" : "size-5",
-        className,
-      )}
-    >
-      <img
-        src={src}
-        alt=""
-        width={small ? 14 : 18}
-        height={small ? 14 : 18}
-        decoding="async"
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        className={cn("object-contain", small ? "size-3.5" : "size-4.5")}
-        // An image that failed before hydration never fires `error` for React: check on mount.
-        ref={(node) => {
-          if (node?.complete && node.naturalWidth === 0) setFailed(src);
-        }}
-        onError={() => setFailed(src)}
-      />
-    </span>
+      {...shared}
+      className={cn(small ? "size-4" : "size-5", shared.className)}
+      imageClassName={small ? "size-3.5" : "size-4.5"}
+    />
   );
 }

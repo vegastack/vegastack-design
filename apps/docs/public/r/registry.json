@@ -752,7 +752,7 @@
       "name": "brand-logo",
       "type": "registry:ui",
       "title": "Brand Logo",
-      "description": "A provider, tool or channel's mark in a small monochrome tile — Simple Icons (CC0) glyphs in the theme's ink, or the brand's first letter where no CC0 mark exists. Server-safe.",
+      "description": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, light and dark, where the kit allows it; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
       "categories": [
         "display"
       ],
@@ -766,20 +766,25 @@
           "path": "packages/ui/registry/ui/brand-logo.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-logo.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-logo-client.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-logo-client.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Naming a model provider, coding tool or channel by its mark in a list, a picker or a settings row (Anthropic, OpenAI, Slack, MCP) — beside its name, or labelled when it stands alone.",
-        "whenNotToUse": "A brand in its own colours or a wordmark (BrandIcon with a thesvg module); a person or workspace (Avatar); a functional icon (lucide).",
+        "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
+        "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.174.0",
-        "integrity": "sha256-MY6OowmgKSVJ56tJhU1MTFWLzNLRFGVfphskgUWvujE="
+        "integrity": "sha256-f0zaJ0y9MPCXt4WDsSWjTqzdb+76/ymHTd51+ulE70c="
       }
     },
     {
       "name": "connection-icon",
       "type": "registry:ui",
       "title": "Connection Icon",
-      "description": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a small tile that is light in dark mode: the app's site icon through the host's favicon route, MCP's mark or a plug when there is none.",
+      "description": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server): a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
       "categories": [
         "display"
       ],
@@ -800,9 +805,9 @@
       ],
       "meta": {
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
-        "whenNotToUse": "A model provider or tool brand drawn as a monochrome mark (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
+        "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.174.0",
-        "integrity": "sha256-uB/9+hBS0xMv5VU0WIAsMBmOpHGzoG4vJ/uaSnF9gTs="
+        "integrity": "sha256-it5Rurj8AbFGQ4JAACmwQS7/RuqOSI43wD6feiIvBYE="
       }
     },
     {
