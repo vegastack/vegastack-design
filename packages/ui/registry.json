@@ -2590,7 +2590,10 @@
       "description": "The bridge between a ProseMirror document and comment-anchor offsets — anchorText (blocks joined by a newline, a mention as @label, other leaves as ￼), textIndex, and the exact two-way offsetsToRange / rangeToOffsets map.",
       "categories": ["data"],
       "dependencies": ["@tiptap/pm@^3"],
-      "registryDependencies": ["@vegastack/text-edit-grammar"],
+      "registryDependencies": [
+        "@vegastack/text-anchor",
+        "@vegastack/text-edit-grammar"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/lib/text-anchor-doc.ts",

@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.174.0 sha256-qPAiV+rwbicF46snLMrP6MPPDk4V+1eiYh8HEGchcZU=
+// @vegastack email-kit@0.174.0 sha256-61R+y9qO1+c0t2ry1je81bbpmVUUGHoqm7ONlAXwLvY=
 
 import {
   cloneElement,
@@ -103,7 +103,7 @@ function inlineToken(token: Token, ctx: Ctx): ReactNode {
       const link = token as Tokens.Link;
       // A mention reads as its name: a person as `@name`, anything else as its label. One the
       // reader may not open reads as its kind, never its stored name: the grammar's
-      // `redactMention` rule, restated here because the kit imports nothing outside itself.
+      // `mentionToken` rule, restated here because the kit imports nothing outside itself.
       if (link.href.startsWith("mention://"))
         return (
           <strong style={{ fontWeight: 600 }}>

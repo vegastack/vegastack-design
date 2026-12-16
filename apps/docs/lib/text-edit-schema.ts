@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.142.0 sha256-vqtqZB2ranK0SdZmFTZS9yYnYARVvLLjCF/xk8JITDY=
+// @vegastack text-edit-schema@0.142.0 sha256-eNl5z/IQ3BlJKqi5qfplu0LhWhVZyPv4tcLnuPAQPAM=
 
 import {
   Extension,
@@ -68,8 +68,9 @@ import {
   mentionMarkdown,
   parseCodeFenceInfo,
   parseImageAlt,
+  mapMentionLinks,
+  mentionToken,
   parseMentionLink,
-  redactMention,
 } from "@/lib/text-edit-grammar";
 import { embedProviderOf, type EmbedNodeProvider } from "@/lib/embed-providers";
 
@@ -1067,7 +1068,14 @@ function mentionNode(view: (() => NodeViewRenderer) | undefined) {
         },
         label: {
           default: "",
-          parseHTML: (element) => element.getAttribute("data-label"),
+          // Read through the parse boundary: a restricted mention's node holds "Restricted
+          // <noun>", never its stored label.
+          parseHTML: (element) =>
+            mentionToken(
+              element.getAttribute("data-kind") ?? "user",
+              element.getAttribute("data-id") ?? "",
+              element.getAttribute("data-label") ?? "",
+            ).label,
           renderHTML: (attrs) => ({ "data-label": attrs.label }),
         },
       };
@@ -1075,8 +1083,10 @@ function mentionNode(view: (() => NodeViewRenderer) | undefined) {
     parseHTML() {
       return [{ tag: "span[data-type=mention]" }];
     },
-    // Serialization keeps the stored label: it is the document's own content, which this reader's
-    // client already holds (the server never sends a restricted label or real id). Renderers redact.
+    // Serialization writes the node as it is: a restricted mention's label was already redacted
+    // when the document was read (`mentionToken`), and its opaque `restricted:` id round-trips, so
+    // a save by a reader without access keeps the mention for readers with it. The clipboard adds
+    // the provider's restriction on top (`TextEdit`'s `clipboardSerializer`).
     renderHTML({ node, HTMLAttributes }) {
       return [
         "span",
@@ -1084,13 +1094,20 @@ function mentionNode(view: (() => NodeViewRenderer) | undefined) {
         `@${node.attrs.label}`,
       ];
     },
-    renderText: ({ node }) => `@${node.attrs.label}`,
+    renderText: ({ node }) =>
+      `@${mentionToken(String(node.attrs.kind ?? ""), String(node.attrs.id ?? ""), String(node.attrs.label ?? "")).label}`,
     // The anchor text (`anchorText`) and a heading's outline text read a mention as `@label`.
     extendNodeSchema(extension) {
       return extension.name === "mention"
         ? {
             leafText: (node: { attrs: Record<string, unknown> }) =>
-              `@${String(node.attrs.label ?? "")}`,
+              `@${
+                mentionToken(
+                  String(node.attrs.kind ?? ""),
+                  String(node.attrs.id ?? ""),
+                  String(node.attrs.label ?? ""),
+                ).label
+              }`,
           }
         : {};
     },
@@ -1715,7 +1732,9 @@ function taskQueryNode(
         },
         snapshot: {
           default: "",
-          parseHTML: (element) => element.getAttribute("data-snapshot") ?? "",
+          // Through the tokenizer (`mapMentionLinks`): a restricted row keeps its token only.
+          parseHTML: (element) =>
+            mapMentionLinks(element.getAttribute("data-snapshot") ?? ""),
           renderHTML: (attrs) => ({
             "data-snapshot": String(attrs.snapshot ?? ""),
           }),
@@ -2599,11 +2618,11 @@ export function toAllowedBlocks(
       if (node.type === "mention" && !allows("mention")) {
         note("mention");
         // As the reader may see it: a restricted target's stored name never becomes text.
-        const { label } = redactMention({
-          kind: String(node.attrs?.kind ?? ""),
-          id: String(node.attrs?.id ?? ""),
-          label: String(node.attrs?.label ?? ""),
-        });
+        const { label } = mentionToken(
+          String(node.attrs?.kind ?? ""),
+          String(node.attrs?.id ?? ""),
+          String(node.attrs?.label ?? ""),
+        );
         if (label) out.push(text(`@${label}`, keptMarks(node.marks)));
         continue;
       }

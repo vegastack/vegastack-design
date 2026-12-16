@@ -190,81 +190,6 @@ test("mentions render as chips: a page links through mentionHref, a person and a
   expect(screen.container.textContent).not.toContain("mention://");
 });
 
-test("a restricted target is never named, by its id or by the provider: no text, attribute, anchor or open action", async () => {
-  const onTaskOpen = vi.fn();
-  const screen = await render(
-    <InlineChipProvider
-      value={{
-        href: (kind, id) => `/${kind}s/${id}`,
-        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
-      }}
-    >
-      <MarkdownView
-        // Selections can be commented on, so chips carry their anchor text.
-        onCreateAnnotation={() => undefined}
-        onTaskOpen={onTaskOpen}
-      >
-        {
-          "See [@Private page](mention://page/restricted:p9).\n\n- [ ] [@Board plan](mention://task/t9)\n- [ ] [@Secret task](mention://task/restricted:t8)"
-        }
-      </MarkdownView>
-    </InlineChipProvider>,
-  );
-  const html = screen.container.innerHTML;
-  expect(html).not.toMatch(/Private page|Board plan|Secret task|tasks\/t9/);
-  expect(
-    screen.container.querySelector('[data-slot="task-inline"]'),
-  ).toBeNull();
-  expect(
-    screen.container.querySelectorAll(
-      '[data-slot="inline-chip"][data-restricted]',
-    ),
-  ).toHaveLength(3);
-});
-
-test("a provider-restricted heading mention names nothing in the heading's id, outline or copy link; a live-block row read as text never shows a restricted label or id", async () => {
-  const onOutlineChange = vi.fn();
-  const screen = await render(
-    <InlineChipProvider
-      value={{
-        href: (kind, id) => `/${kind}s/${id}`,
-        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
-      }}
-    >
-      <MarkdownView
-        headingLinkHref={(anchor) => `#${anchor.slug}`}
-        onOutlineChange={onOutlineChange}
-      >
-        {
-          '## Plan [@Board plan](mention://task/t9)\n\n:::tasks{id="a"}\n- [ ] [@Secret](mention://task/restricted:t8) extra\n:::'
-        }
-      </MarkdownView>
-    </InlineChipProvider>,
-  );
-  await vi.waitFor(() => expect(onOutlineChange).toHaveBeenCalled());
-  // Each surface on its own (soft, so every one reports): the heading's id, the copy link's
-  // accessible name, the outline, the live-block row; then the whole DOM.
-  expect.soft(screen.container.querySelector("h2")!.id).not.toMatch(/board/);
-  expect
-    .soft(
-      screen.container
-        .querySelector('[data-slot="markdown-heading-link"] button')
-        ?.getAttribute("aria-label"),
-    )
-    .toBe("Copy link to “Plan @Restricted item”");
-  expect
-    .soft(JSON.stringify(onOutlineChange.mock.lastCall))
-    .not.toMatch(/Board|board/);
-  const row = screen.container.querySelector(
-    '[data-slot="markdown-live-block-row"]',
-  )!;
-  expect.soft(row.innerHTML).not.toMatch(/Secret|restricted:t8/);
-  expect.soft(row.textContent).toContain("Restricted item extra");
-  expect
-    .soft(screen.container.innerHTML)
-    .not.toMatch(/Board plan|board-plan|Secret|restricted:t8|tasks\/t9/);
-});
-
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
   const asked: string[] = [];
   const screen = await render(
@@ -326,6 +251,7 @@ test("a mention label keeps escaped brackets, and mentionMarkdown writes what pa
     kind: "page",
     id: "p2",
     label: "Plan [draft] \\ v2",
+    restricted: false,
   });
   const screen = await render(<MarkdownView>{`See ${md}`}</MarkdownView>);
   expect(

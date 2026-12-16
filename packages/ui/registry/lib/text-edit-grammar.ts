@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.175.0 sha256-AvWw/GC+4Gl7ImuS8FAa1J1mYP+/hRVMMGtv+dBTCE8=
+// @vegastack text-edit-grammar@0.175.0 sha256-CvtubL+N5B/HpkESSk3GVdwcMEDgA+18Rrc/AcmbhJQ=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -142,30 +142,63 @@ export function mentionStateLabel(
 }
 
 /**
- * A mention as the reader may see it — the one redaction every renderer and text extractor runs
- * before it draws or returns a label. A restricted target (`isMentionRestricted`: its id's prefix,
- * or `restricted` from the caller) keeps its kind and id for the renderer's own state checks, and
- * its label becomes `mentionStateLabel`'s words: the stored name never reaches text, an attribute,
- * a tooltip or an anchor.
+ * A label the reader may see: a mention's words after the restriction rule has run. Only the
+ * boundary functions make one — `mentionToken` (and so `parseMentionLink`, `mentionParts`), and
+ * `trustedDisplayLabel` for words a host or the provider already decided this reader may see — so
+ * a stored label can't reach a part that draws one without a deliberate step.
+ */
+export type DisplayLabel = string & { readonly __display: true };
+
+/**
+ * Words the caller has already decided this reader may see — the provider's current name for a
+ * target it says is open, the "Restricted <noun>" state words — as a `DisplayLabel`. The one cast
+ * besides `mentionToken`; never pass a label read from stored text through it.
  *
  * @example
- * redactMention({ kind: "page", id: "restricted:p9", label: "Board plan" });
+ * trustedDisplayLabel(inlineChipStateLabel("task", "restricted", resolver));
+ */
+export function trustedDisplayLabel(words: string): DisplayLabel {
+  return words as DisplayLabel;
+}
+
+/**
+ * A mention as the design system reads it: its kind, its id and its display label. A restricted
+ * target (`isMentionRestricted`: the id's `restricted:` prefix, or `restricted` from the caller)
+ * keeps its opaque `restricted:` id and reads `mentionStateLabel`'s words ("Restricted item");
+ * its stored label is dropped here, so nothing downstream — a chip, a heading, an anchor, a copy —
+ * can reach it.
+ */
+export interface MentionToken {
+  kind: MentionKind;
+  id: string;
+  label: DisplayLabel;
+  restricted: boolean;
+}
+
+/**
+ * The parse boundary for a mention: every reader of a mention (`parseMentionLink`, `mentionParts`,
+ * the editor's mention node, `MarkdownView`'s HTML reader) builds its token here, so a restricted
+ * one never carries its stored label.
+ *
+ * @example
+ * mentionToken("page", "restricted:p9", "Board plan");
  * // { kind: "page", id: "restricted:p9", label: "Restricted item", restricted: true }
  */
-export function redactMention<
-  T extends { kind: string; id: string; label: string },
->(
-  mention: T,
-  restricted?: boolean | null,
-  noun?: string,
-): T & { restricted: boolean } {
-  return isMentionRestricted(mention.id, restricted)
-    ? {
-        ...mention,
-        label: mentionStateLabel(mention.kind, "restricted", noun),
-        restricted: true,
-      }
-    : { ...mention, restricted: false };
+export function mentionToken(
+  kind: MentionKind,
+  id: string,
+  stored: string,
+  options: { restricted?: boolean | null; noun?: string } = {},
+): MentionToken {
+  const restricted = isMentionRestricted(id, options.restricted);
+  return {
+    kind,
+    id,
+    label: trustedDisplayLabel(
+      restricted ? mentionStateLabel(kind, "restricted", options.noun) : stored,
+    ),
+    restricted,
+  };
 }
 
 /**
@@ -217,23 +250,31 @@ export function escapeMentionLabel(label: string): string {
 
 /**
  * Read a mention link — `[@<label>](mention://<kind>/<id>)` — at the start of `source`, the shape
- * `TextEdit` writes for an `@` mention. `null` when `source` does not start with one.
+ * `TextEdit` writes for an `@` mention, as its token (`mentionToken`: a restricted one reads
+ * "Restricted item", never its stored label). `null` when `source` does not start with one.
  *
  * @example
  * parseMentionLink("[@Asha Rao](mention://user/u1) said…");
- * // { raw: "[@Asha Rao](mention://user/u1)", kind: "user", id: "u1", label: "Asha Rao" }
+ * // { raw: "[@Asha Rao](mention://user/u1)", kind: "user", id: "u1", label: "Asha Rao", restricted: false }
  */
 export function parseMentionLink(
   source: string,
-): { raw: string; kind: MentionKind; id: string; label: string } | null {
+): (MentionToken & { raw: string }) | null {
   const match = MENTION_LINK.exec(source);
   if (!match) return null;
   return {
     raw: match[0],
-    kind: match[2] as MentionKind,
-    id: match[3]!,
-    label: match[1]!.replace(/\\([^\n])/g, "$1"),
+    ...mentionToken(
+      match[2] as MentionKind,
+      match[3]!,
+      unescapeLabel(match[1]!),
+    ),
   };
+}
+
+/** A mention link's label as written, its `\` escapes undone. */
+function unescapeLabel(label: string): string {
+  return label.replace(/\\([^\n])/g, "$1");
 }
 
 /**
@@ -689,8 +730,8 @@ export const highlightTokenizer = {
 
 /* --- headings, images, code fences --------------------------------------------------------------*/
 
-/** A heading's inline content, in order: its words, and each mention in it (`headingPartsText`). */
-export type HeadingPart = string | { kind: string; id: string; label: string };
+/** A heading's inline content, in order: its words, and each mention in it as its token. */
+export type HeadingPart = string | MentionToken;
 
 /**
  * What a heading's id is read from: its words only. A mention adds nothing, so the id is the same
@@ -706,25 +747,20 @@ export function headingSlugText(parts: readonly HeadingPart[]): string {
 }
 
 /**
- * A heading's text as the reader may see it — its outline entry and its copy-link label: each
- * mention reads as `@label`, redacted (`redactMention`) when its id says restricted or `restricted`
- * answers so for it (the provider's state), with the kind's noun from `noun`.
+ * Words and mention tokens as text the reader may see — a heading's outline entry and copy-link
+ * label, a comment highlight's quote: each mention reads as `@` and its display label, the token's
+ * own (already redacted at parse) or `display`'s (`mentionDisplay`, with the provider's state).
  *
  * @example
- * headingPartsText(["Plan ", { kind: "page", id: "restricted:p9", label: "Board" }]);
+ * headingPartsText(["Plan ", mentionToken("page", "restricted:p9", "Board")]);
  * // "Plan @Restricted item"
  */
 export function headingPartsText(
   parts: readonly HeadingPart[],
-  restricted?: (kind: string, id: string) => boolean,
-  noun?: (kind: string) => string | undefined,
+  display: (token: MentionToken) => DisplayLabel = (token) => token.label,
 ): string {
   return parts
-    .map((part) =>
-      typeof part === "string"
-        ? part
-        : `@${redactMention(part, restricted?.(part.kind, part.id), noun?.(part.kind)).label}`,
-    )
+    .map((part) => (typeof part === "string" ? part : `@${display(part)}`))
     .join("");
 }
 
@@ -999,7 +1035,7 @@ function typedLine(markdown: string): string {
  * (a leading `&#32;` / `&#9;`, a backslash before a heading, quote, list, rule, setext, HTML or
  * live-block marker, `1\.` for a numbered line), a hard break's marker at the line's end goes, a
  * highlight reads as its text, and each mention link reads as its label — a restricted one as its
- * kind ("Restricted item", `redactMention`), never its stored label.
+ * kind ("Restricted item", `mentionToken`), never its stored label.
  *
  * @example
  * typedFirstLine("\\# 1 [@Asha Rao](mention://user/u1)\nmore"); // "# 1 Asha Rao"
@@ -1031,14 +1067,39 @@ export function mentionLabels(text: string): string {
     .join("");
 }
 
-/** A run of text, or a mention in it (`mentionParts`), redacted (`redactMention`). */
-export type MentionPart =
-  | string
-  | { kind: MentionKind; id: string; label: string; restricted: boolean };
+/** A run of text, or a mention in it as its token (`mentionParts`). */
+export type MentionPart = string | MentionToken;
+
+/**
+ * A text with each mention link rewritten through the tokenizer (`mentionToken`): a restricted
+ * one's stored label becomes its kind's words, its `restricted:` id kept. `map` may replace a
+ * token first (the clipboard's provider restriction). A live block's snapshot passes through it
+ * wherever it is read, so its rows never carry a restricted label onward.
+ *
+ * @example
+ * mapMentionLinks("- [ ] [@Secret](mention://task/restricted:t8)");
+ * // "- [ ] [@Restricted item](mention://task/restricted:t8)"
+ */
+export function mapMentionLinks(
+  text: string,
+  map: (token: MentionToken) => MentionToken = (token) => token,
+): string {
+  if (!text.includes("mention://")) return text;
+  return text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw, ...rest) => {
+    const offset = rest[rest.length - 2] as number;
+    let slashes = 0;
+    while (text[offset - 1 - slashes] === "\\") slashes++;
+    if (slashes % 2 === 1) return raw;
+    const mention = parseMentionLink(raw);
+    if (!mention) return raw;
+    const shown = map(mention);
+    return mentionMarkdown(shown.kind, shown.id, shown.label);
+  });
+}
 
 /**
  * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
- * an empty label reads "Untitled"). Each mention is redacted (`redactMention`): a restricted one
+ * an empty label reads "Untitled"). Each mention is its token (`mentionToken`): a restricted one
  * reads "Restricted item", never its stored label. Text inside a code span and a link whose `[` is
  * escaped (literal text the reader typed) stay text.
  */
@@ -1066,11 +1127,11 @@ export function mentionParts(text: string): MentionPart[] {
       if (slashes % 2 === 1) continue;
       push(part.slice(from, offset));
       push(
-        redactMention({
-          kind: match[2] as MentionKind,
-          id: match[3]!,
-          label: match[1]!.replace(/\\([^\n])/g, "$1") || "Untitled",
-        }),
+        mentionToken(
+          match[2] as MentionKind,
+          match[3]!,
+          unescapeLabel(match[1]!) || "Untitled",
+        ),
       );
       from = offset + match[0].length;
     }
@@ -1225,7 +1286,9 @@ export function readLiveBlock(
         kind: open[1]!,
         id,
         query,
-        snapshot: rows.join("\n"),
+        // Its mention links through the tokenizer: a restricted one keeps its token, never its
+        // stored label.
+        snapshot: mapMentionLinks(rows.join("\n")),
       };
     }
     if (!LIVE_BLOCK_ROW.test(line) || newline === -1) return null;
@@ -1273,9 +1336,9 @@ export interface LiveBlockRow {
   checked: boolean | null;
   /** The record's id when the row is a mention of the block's row kind (`restricted:…` included), else `null`. */
   id: string | null;
-  /** The mention's label (`redactMention`'s words for a restricted one), or the row's text when it is not one. */
+  /** The mention's display label ("Restricted item" for a restricted one), or the row's text when it is not one. */
   label: string;
-  /** The status label after ` — `; `""` when the row has none. */
+  /** The status label after ` — `, its mentions read as labels (redacted); `""` when the row has none. */
   status: string;
   /**
    * A row that is not one mention, when its text has mentions in it: its runs and mentions
@@ -1283,6 +1346,8 @@ export interface LiveBlockRow {
    * @default undefined
    */
   parts?: MentionPart[];
+  /** The status's runs and mentions when it has a mention in it (redacted, as `parts`). @default undefined */
+  statusParts?: MentionPart[];
 }
 
 /**
@@ -1310,33 +1375,44 @@ export function parseLiveBlockRows(
     const status = /^ — (.*)$/.exec(after);
     // A mention alone, or with ` — <status>`; anything else after it is not a row's shape, so the
     // whole line reads as text rather than losing its tail.
-    if (mention?.kind === rowKind && (status || !after.trim()))
+    if (mention?.kind === rowKind && (status || !after.trim())) {
+      // A row the reader may not open reads as its kind, never its stored title.
+      const shown = readAsText(status ? status[1]!.trim() : "");
       rows.push({
         checked,
         id: mention.id,
-        // A row the reader may not open reads as its kind, never its stored title.
-        label: redactMention(mention).label,
-        status: status ? status[1]!.trim() : "",
+        label: mention.label,
+        status: shown.text,
+        ...(shown.parts ? { statusParts: shown.parts } : {}),
       });
-    else {
-      // Read as text: each mention by its label — a restricted one as its kind, never its stored
-      // title or id (`mentionParts` redacts).
-      const text = rest.trim();
-      const parts = text.includes("mention://") ? mentionParts(text) : null;
+    } else {
+      const shown = readAsText(rest.trim());
       rows.push({
         checked,
         id: null,
-        label: parts
-          ? parts
-              .map((part) => (typeof part === "string" ? part : part.label))
-              .join("")
-          : text,
+        label: shown.text,
         status: "",
-        ...(parts?.some((part) => typeof part !== "string") ? { parts } : {}),
+        ...(shown.parts ? { parts: shown.parts } : {}),
       });
     }
   }
   return rows;
+}
+
+/**
+ * A live-block row's text as the reader may see it: each mention by its label — a restricted one
+ * as its kind, never its stored title or id (`mentionParts` redacts) — and its parts when it has
+ * any mention, so a renderer can apply the provider's restriction too.
+ */
+function readAsText(text: string): { text: string; parts?: MentionPart[] } {
+  if (!text.includes("mention://")) return { text };
+  const parts = mentionParts(text);
+  return {
+    text: parts
+      .map((part) => (typeof part === "string" ? part : part.label))
+      .join(""),
+    ...(parts.some((part) => typeof part !== "string") ? { parts } : {}),
+  };
 }
 
 /* --- bounded lexing: what both readers hand marked ---------------------------------------------*/

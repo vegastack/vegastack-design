@@ -1,1 +1,1 @@
-[@Hidden](mention://page/restricted:p9)
+[@Restricted item](mention://page/restricted:p9)

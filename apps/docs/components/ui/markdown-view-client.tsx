@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.175.0 sha256-jWcnfcBxoT7sl2Y0ByZRAt1dyq+IOH0J4lptJMGARXw=
+// @vegastack markdown-view@0.175.0 sha256-Q78U8sEnv07yhVgmIrkfLBkwG4kuQtR1JJK1BPXxvZg=
 
 "use client";
 
@@ -23,11 +23,16 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   InlineChip,
   inlineChipHeadingText,
-  inlineChipRestricted,
+  mentionDisplay,
   useInlineChipResolver,
   type InlineChipLinkPreview,
 } from "@/components/ui/inline-chip";
-import type { HeadingPart } from "@/lib/text-edit-grammar";
+import {
+  mentionToken,
+  type DisplayLabel,
+  type HeadingPart,
+  type MentionToken,
+} from "@/lib/text-edit-grammar";
 import {
   appOrigins,
   inAppPath,
@@ -233,7 +238,7 @@ function findRanges(root: HTMLElement, query: string): Range[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
       node.parentElement?.closest(
-        "[data-slot=markdown-find-bar], [data-slot=text-edit-annotation-count], [data-slot=markdown-heading-link], .sr-only",
+        "[data-slot=markdown-find-bar], [data-slot=text-edit-annotation-count], [data-slot=markdown-heading-link], [data-slot=markdown-annotation-name], .sr-only",
       )
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
@@ -691,7 +696,7 @@ const DOM_TEXT_BLOCKS = new Set([
 ]);
 /** What the view renders that its text does not hold: controls, pills, icons, SR-only hints. */
 const NOT_TEXT =
-  "[data-slot=markdown-link-domain],[data-slot=text-edit-annotation-count],[data-slot=markdown-heading-link],[data-slot=markdown-figure-caption],[data-slot=checkbox],[data-slot=markdown-find-bar],button,input,svg,.sr-only";
+  "[data-slot=markdown-link-domain],[data-slot=text-edit-annotation-count],[data-slot=markdown-heading-link],[data-slot=markdown-annotation-name],[data-slot=markdown-figure-caption],[data-slot=checkbox],[data-slot=markdown-find-bar],button,input,svg,.sr-only";
 
 /** One run of the view's anchor text and the DOM it came from. */
 interface AnchorSegment {
@@ -1573,6 +1578,44 @@ export function MarkdownHeadingLink({
   );
 }
 
+/** Props accepted by `MarkdownAnnotationName`. */
+export interface MarkdownAnnotationNameProps {
+  /** The element id the highlight's `aria-labelledby` names. */
+  id: string;
+  /** The host's name for the highlight, each mention's place marked `\uE000<n>\uE001`. */
+  template: string;
+  /** The quote's mentions, in order, as their tokens. */
+  mentions: readonly MentionToken[];
+}
+
+/**
+ * `MarkdownAnnotationName` — a comment highlight's accessible name when its quote holds a mention:
+ * a hidden element the highlight's `aria-labelledby` names, each mention read through
+ * `mentionDisplay` (the provider's restriction applied), so a restricted one reads as its kind.
+ *
+ * @example
+ * <MarkdownAnnotationName id="v1-annotation-0" template={"Comment on “See \uE0000\uE001”"} mentions={[token]} />
+ */
+export function MarkdownAnnotationName({
+  id,
+  template,
+  mentions,
+}: MarkdownAnnotationNameProps) {
+  const resolver = useInlineChipResolver();
+  const name = template
+    .replace(/\uE000(\d+)\uE001/g, (_, at: string) => {
+      const mention = mentions[Number(at)];
+      return mention ? `@${mentionDisplay(mention, resolver).label}` : "";
+    })
+    // A mark the host's words cut in half reads as nothing.
+    .replace(/[\uE000\uE001]\d*/g, "");
+  return (
+    <span id={id} hidden data-slot="markdown-annotation-name">
+      {name}
+    </span>
+  );
+}
+
 /** Props accepted by `MarkdownSectionMarker`. */
 export interface MarkdownSectionMarkerProps {
   /** The mark's key, passed back to `onMark`. */
@@ -1646,8 +1689,8 @@ export function MarkdownSectionMarker({
 export interface MarkdownTaskInlineProps {
   /** The task's id. */
   id: string;
-  /** The task's title, as the mention carries it. */
-  label: string;
+  /** The task's title, as the mention's token carries it (`mentionToken`). */
+  label: DisplayLabel;
   /** Its state from the view's `mentionStatus`; null asks the `InlineChipProvider`'s `state`. */
   state: MarkdownMentionStatus | null;
   /** The line's box — the task's one done state, which the title follows. */
@@ -1682,8 +1725,10 @@ export function MarkdownTaskInline({
   "data-anchor-text": anchorText,
 }: MarkdownTaskInlineProps) {
   const resolver = useInlineChipResolver();
-  // A task the reader may not open is its restricted chip: no title, no open action, no link.
-  if (inlineChipRestricted("task", id, resolver))
+  // Read through `mentionDisplay`: a task the reader may not open is its restricted chip — no
+  // title, no open action, no link.
+  const display = mentionDisplay(mentionToken("task", id, label), resolver);
+  if (display.restricted)
     return <InlineChip kind="task" targetId={id} label="" restricted />;
   const shown =
     state ??
@@ -1692,7 +1737,7 @@ export function MarkdownTaskInline({
   return (
     <TaskInline
       checkbox={false}
-      title={label || "…"}
+      title={display.label || "…"}
       done={done}
       struck={shown?.struck === true}
       status={shown?.status}

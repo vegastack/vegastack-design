@@ -30128,6 +30128,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "mentionDisplay",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionDisplay",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30204,7 +30222,7 @@
       "invariants": [
         "onOpen takes a plain click and Enter but never a modifier click; keys reach the caller's onKeyDown",
         "An unlinked chip with onOpen activates from the keyboard",
-        "A restricted or deleted chip never renders a link, its stored name or a caller attribute that could name it; any source saying restricted wins (prop, id prefix, provider state) and restricted={false} never lifts it",
+        "A restricted or deleted chip never renders a link, its stored name, a status or a caller attribute that could name it; any source saying restricted wins (prop, id prefix, provider state) and restricted={false} never lifts it; mentionDisplay gives a restricted target no label, href, status or id",
         "Typing anywhere closes a chip's hover card so it never covers input"
       ],
       "testFiles": ["packages/ui/registry/ui/inline-chip.test.tsx"],
@@ -32769,6 +32787,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "MarkdownAnnotationName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/markdown-citation.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MarkdownAnnotationNameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/markdown-citation.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -32935,6 +32971,15 @@
             {
               "name": "data-slot",
               "values": ["markdown-heading-link"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MarkdownAnnotationName": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["markdown-annotation-name"]
             }
           ],
           "cssVariables": []
@@ -56869,7 +56914,7 @@
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
         "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
-        "A restricted mention (id prefix or the provider's state) never names its target in text, an attribute, a heading id, the outline, a copy-link label or an open action"
+        "A restricted mention (id prefix or the provider's state) is never named or linked on any surface — chips, heading ids, outline, live rows and status, comment names and anchors, the clipboard — and its opaque token round-trips on save"
       ],
       "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
       "coverage": {
@@ -80500,6 +80545,24 @@
             "status": "not-applicable",
             "rationale": "A pure function; it renders nothing and takes no ref."
           }
+        },
+        {
+          "name": "displayAnchor",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-anchor-doc.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionNodeToken",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-anchor-doc.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -80526,7 +80589,10 @@
           "role": "ProseMirror document model (types only)"
         }
       ],
-      "registryDependencies": ["@vegastack/text-edit-grammar"],
+      "registryDependencies": [
+        "@vegastack/text-edit-grammar",
+        "@vegastack/text-anchor"
+      ],
       "docsSlug": "/docs/guides/components",
       "states": {
         "behavior": {
@@ -81175,15 +81241,6 @@
           }
         },
         {
-          "name": "redactMention",
-          "kind": "function",
-          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "HeadingPart",
           "kind": "type",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
@@ -81221,6 +81278,51 @@
         },
         {
           "name": "withoutIdentifying",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DisplayLabel",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionToken",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MentionToken",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "trustedDisplayLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mapMentionLinks",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {
@@ -81280,7 +81382,8 @@
         "Image proxy, untrusted mode, link domains and mailto reveal guard against spoofed destinations",
         "Mentions, escaped citations, checklists, code blocks and TextEdit HTML round-trip without loss",
         "Annotations, find and comment anchors cover exactly the right ranges and stay keyboard-operable",
-        "A kind is looked up as an own property only: a kind named like an object built-in is an unknown kind"
+        "A kind is looked up as an own property only: a kind named like an object built-in is an unknown kind",
+        "The mention tokenizer drops a restricted mention's stored label at parse: every reader gets its kind's words and its opaque restricted: token"
       ],
       "testFiles": [
         "packages/ui/registry/lib/text-edit-grammar.test.ts",

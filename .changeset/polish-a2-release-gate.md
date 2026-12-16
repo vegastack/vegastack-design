@@ -18,9 +18,26 @@
 - **Text extractors**: a restricted mention reads "Restricted item" (`typedFirstLine`,
   `mentionLabels`, a live block's row), never its stored label; `FieldCell`'s long text outside a
   grid uses the host's noun and the provider's restriction too. New exports: `isMentionRestricted`,
-  `redactMention`, `mentionStateLabel`, `mentionKindNoun`, `kindEntry`, `withoutIdentifying`,
-  `headingSlugText`, `headingPartsText`, `HeadingPart` (`text-edit-grammar`) and
-  `inlineChipRestricted`, `inlineChipHeadingText` (`inline-chip`).
+  `mentionToken`, `MentionToken`, `DisplayLabel`, `trustedDisplayLabel`, `mapMentionLinks`,
+  `mentionStateLabel`, `mentionKindNoun`, `kindEntry`, `withoutIdentifying`, `headingSlugText`,
+  `headingPartsText`, `HeadingPart` (`text-edit-grammar`), `displayAnchor`, `mentionNodeToken`
+  (`text-anchor-doc`), `inlineChipRestricted`, `inlineChipHeadingText`, `mentionDisplay`
+  (`inline-chip`) and `MarkdownAnnotationName` (`markdown-view`).
+- **One boundary for restricted mentions**: the mention tokenizer (`mentionToken`, and through it
+  `parseMentionLink`, `mentionParts`, `mapMentionLinks`, the editor's mention node and its HTML
+  reader, `MarkdownView`'s Markdown and HTML readers, live-block snapshots) drops a restricted
+  mention's stored label at parse: it reads "Restricted `<noun>`" and keeps its opaque `restricted:`
+  id, so nothing downstream can reach the label. Its label is a branded `DisplayLabel`; the one
+  other way to make one is `trustedDisplayLabel`. `mentionDisplay(token, resolver)` (in
+  `inline-chip`) is the one display path when a provider is present: a target it restricts gives
+  "Restricted `<noun>`" and no href, status or id. Comment highlights in `MarkdownView` are named
+  from the document's own words (never the host's stored quote), their mentions through
+  `mentionDisplay` (`MarkdownAnnotationName`); `TextEdit` hands out comment anchors
+  (`displayAnchor`) and copies text and HTML with each mention as this reader may see it; a
+  live-block row's status reads its mentions through the tokenizer. A save by a reader without
+  access writes the opaque token back unchanged. `redactMention` is replaced by `mentionToken`.
+- **InlineChip**: a restricted or deleted chip shows no status tag, its own or the provider's.
+- **BrandLogo**: a comment records that the px minimums assume the 16px root.
 - **Every render surface**: a heading's id is read from its words alone (`headingSlugText`), so it
   is the same for every reader and never carries a mention's name — a `MarkdownView` renders ids on
   the server, where the provider can't be asked, and `TextEdit`'s ids match it. The outline text

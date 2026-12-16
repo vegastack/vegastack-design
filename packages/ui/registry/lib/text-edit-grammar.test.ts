@@ -29,7 +29,8 @@ import {
   mentionKindNoun,
   mentionLabels,
   mentionStateLabel,
-  redactMention,
+  mentionToken,
+  mentionParts,
   typedFirstLine,
   typedFirstLineParts,
 } from "./text-edit-grammar";
@@ -43,6 +44,7 @@ test("mentionMarkdown writes what parseMentionLink reads, escapes and all", () =
       kind,
       id: "x1",
       label: "Plan [draft] \\ v2 next",
+      restricted: false,
     });
   }
   expect(parseMentionLink("see [@a](mention://user/1)")).toBeNull();
@@ -56,6 +58,7 @@ test("any well-formed kind is a mention; an uppercase, empty or one-letter kind 
     kind: "subfamily",
     id: "sf1",
     label: "Linear 2",
+    restricted: false,
   });
   expect(mentionMarkdown("subfamily", "sf1", "Linear 2")).toBe(md);
   expect(isMentionKind("subfamily")).toBe(true);
@@ -400,23 +403,35 @@ test("typedFirstLine: a long text's first line as typed — the line-start escap
   expect(typedFirstLine("only line \\")).toBe("only line \\");
 });
 
-test("a restricted mention never reads as its stored label in any text extractor", () => {
-  const line = "See [@Board plan](mention://page/restricted:p9) now";
-  expect(typedFirstLine(line)).toBe("See Restricted item now");
-  expect(mentionLabels(line)).toBe("See Restricted item now");
-  expect(JSON.stringify(typedFirstLineParts(line))).not.toContain("Board");
+test("the mention tokenizer: a restricted mention yields its kind's words and its opaque token, never its stored label", () => {
+  const link = "[@Board plan](mention://page/restricted:p9)";
+  const line = `See ${link} now`;
+  // Every reader of a mention link goes through it: the link parser, the part splitter, the text
+  // extractors and a live block's rows.
+  const read = [
+    parseMentionLink(link),
+    mentionParts(line),
+    typedFirstLine(line),
+    mentionLabels(line),
+    typedFirstLineParts(line),
+    parseLiveBlockRows(`- [ ] ${link} — ${link}\n- [ ] ${link} extra`, "page"),
+    mentionToken("page", "restricted:p9", "Board plan"),
+    mentionToken("task", "t1", "Hidden", { restricted: true, noun: "Task" }),
+  ];
+  // `raw` is the source span a Markdown tokenizer consumes, not a value anything draws.
   expect(
-    redactMention(
-      { kind: "task", id: "restricted:t1", label: "Hidden" },
-      false,
-      "Task",
+    JSON.stringify(read, (key, value: unknown) =>
+      key === "raw" ? undefined : value,
     ),
-  ).toEqual({
-    kind: "task",
-    id: "restricted:t1",
-    label: "Restricted task",
+  ).not.toMatch(/Board plan|Hidden/);
+  expect(parseMentionLink(link)).toEqual({
+    raw: link,
+    kind: "page",
+    id: "restricted:p9",
+    label: "Restricted item",
     restricted: true,
   });
+  expect(read[7]).toMatchObject({ label: "Restricted task", restricted: true });
 });
 
 test("mentionLabels: every mention link reads as its label; other text is untouched", () => {

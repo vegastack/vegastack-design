@@ -6,6 +6,7 @@ import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { InlineChipProvider } from "./inline-chip";
+import { MarkdownView } from "./markdown-view";
 import icon from "../../../../apps/docs/public/preview/avatar-1.svg?no-inline";
 import {
   linkedTaskId,
@@ -698,7 +699,7 @@ const moreMarkdownFixtures: [string, string][] = [
   ],
   [
     "a restricted mention",
-    "Linked [@Private page](mention://page/restricted:p9) here",
+    "Linked [@Restricted item](mention://page/restricted:p9) here",
   ],
   ["a note callout", "> [!NOTE]\n> Check the load first."],
   ["a tip callout", "> [!TIP]\n> Use a 25 A breaker"],
@@ -6804,108 +6805,152 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
 
 // ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
 
-test("a restricted target is never named in the editor, by its id or by the provider: no text, title, heading id or open action", async () => {
-  const onTaskOpen = vi.fn();
-  const screen = await render(
-    <InlineChipProvider
-      value={{
-        href: (kind, id) => `/${kind}s/${id}`,
-        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
-      }}
-    >
-      <TextEdit
-        format="markdown"
-        aria-label="Notes"
-        onTaskOpen={onTaskOpen}
-        defaultValue={
-          "## Plan [@Private page](mention://page/restricted:p9)\n\nSee [@Private page](mention://page/restricted:p9).\n\n- [ ] [@Board plan](mention://task/t9)"
-        }
-      />
-    </InlineChipProvider>,
-  );
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
-  );
-  await vi.waitFor(() =>
-    expect(
-      screen.container.querySelectorAll(
-        '[data-slot="inline-chip"][data-restricted]',
-      ),
-    ).toHaveLength(3),
-  );
-  expect(screen.container.innerHTML).not.toMatch(
-    /Private page|private-page|Board plan|tasks\/t9/,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="task-inline"]'),
-  ).toBeNull();
-});
+// ---- Restricted mentions: one sweep over every surface that draws or hands out a mention -------
 
-test("a provider-restricted target is never named by a heading's id, outline or copy link, and its task line offers no open action", async () => {
-  const onTaskOpen = vi.fn();
-  const onOutlineChange = vi.fn();
-  const screen = await render(
-    <InlineChipProvider
-      value={{
-        href: (kind, id) => `/${kind}s/${id}`,
-        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
-      }}
-    >
+const SWEEP = [
+  "## Plan [@Secret plan](mention://task/restricted:t8) and [@Board plan](mention://task/t9)",
+  "",
+  "See [@Secret plan](mention://task/restricted:t8) and [@Board plan](mention://task/t9) here.",
+  "",
+  "- [ ] [@Board plan](mention://task/t9)",
+  "- [ ] plain",
+  "",
+  ':::tasks{id="a"}',
+  "- [ ] [@Public](mention://task/t1) — [@Secret plan](mention://task/restricted:t8)",
+  "- [ ] [@Board plan](mention://task/t9) extra",
+  ":::",
+].join("\n");
+// The stored labels, their slugs, and the real ids: `t9` (restricted by the provider) and `t8` (sent
+// as the opaque `restricted:t8` token, which may appear only as that token).
+const LEAK =
+  /Secret plan|Board plan|secret-plan|board-plan|\bt9\b|(?<!restricted:)\bt8\b/;
+
+test("a restricted mention — by its id or by the provider — is never named or linked on any surface: chips, headings, outline, live rows and status, comment names and anchors, the clipboard", async () => {
+  const resolver = {
+    href: (kind: string, id: string) => `/${kind}s/${id}`,
+    state: (_kind: string, id: string) =>
+      id === "t9"
+        ? { restricted: true, label: "Board plan", status: "Canceled" }
+        : null,
+  };
+  const emitted: unknown[] = [];
+  const record = (value: unknown) => emitted.push(value);
+  // A comment over the paragraph's mentions, stored by a reader who could see them.
+  const annotations = [
+    {
+      id: "c1",
+      anchor: {
+        start: -1,
+        end: -1,
+        quote: "@Board plan here.",
+        prefix: "@Secret plan and ",
+        suffix: "",
+      },
+    },
+  ];
+  // The read view.
+  const read = await render(
+    <InlineChipProvider value={resolver}>
+      <MarkdownView
+        headingLinkHref={(anchor) => `#${anchor.slug}`}
+        onOutlineChange={record}
+        onTaskOpen={() => undefined}
+        annotations={annotations}
+        onAnnotationClick={() => undefined}
+      >
+        {SWEEP}
+      </MarkdownView>
+    </InlineChipProvider>,
+  );
+  // The editor.
+  const handleRef = React.createRef<TextEditHandle>();
+  const onValueChange = vi.fn();
+  const editor = await render(
+    <InlineChipProvider value={resolver}>
       <TextEdit
         format="markdown"
         aria-label="Notes"
-        onTaskOpen={onTaskOpen}
-        onOutlineChange={onOutlineChange}
+        handleRef={handleRef}
+        defaultValue={SWEEP}
         headingLinkHref={(anchor) => `#${anchor.slug}`}
-        defaultValue={
-          "## Plan [@Board plan](mention://task/t9)\n\n- [ ] [@Board plan](mention://task/t9)\n- [ ] plain"
-        }
+        onOutlineChange={record}
+        onTaskOpen={record}
+        onValueChange={onValueChange}
+        annotations={[
+          {
+            id: "c2",
+            anchor: anchorFromRange(
+              "See @Restricted item and @Board plan here.",
+              0,
+              20,
+            ),
+          },
+        ]}
+        onAnnotationsLayout={record}
       />
     </InlineChipProvider>,
   );
-  await vi.waitFor(() =>
-    expect(screen.container.querySelector(".ProseMirror h2")).not.toBeNull(),
+  const box = await vi.waitFor(() => {
+    const found = editor.container.querySelector<HTMLElement>(".ProseMirror");
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await vi.waitFor(() => expect(emitted.length).toBeGreaterThan(2));
+  // A highlight over a mention is named through the provider: it reads as the mention's kind.
+  const name = read.container.querySelector(
+    '[data-slot="markdown-annotation-name"]',
   );
-  // Each surface on its own (soft, so every one reports): the heading's id, the outline, the copy
-  // link's accessible name and the Alt+Enter open action; then the whole DOM.
-  expect
-    .soft(screen.container.querySelector(".ProseMirror h2")!.id)
-    .not.toMatch(/board/);
-  await vi.waitFor(() => expect(onOutlineChange).toHaveBeenCalled());
-  expect
-    .soft(JSON.stringify(onOutlineChange.mock.lastCall))
-    .not.toMatch(/Board|board/);
-  // The copy link's accessible name.
-  await userEvent.hover(
-    screen.container.querySelector<HTMLElement>(".ProseMirror p")!,
-  );
-  await userEvent.hover(
-    screen.container.querySelector<HTMLElement>(".ProseMirror h2")!,
-  );
+  expect.soft(name?.textContent).toBe("Comment on “@Restricted item here.”");
+  // The copy link's name, shown on hover.
+  await userEvent.hover(box.querySelector("p")!);
+  await userEvent.hover(box.querySelector("h2")!);
   await vi.waitFor(() =>
     expect(
       document.querySelector('[data-slot="text-edit-heading-link"]'),
     ).not.toBeNull(),
   );
-  expect
-    .soft(
-      document
-        .querySelector('[data-slot="text-edit-heading-link"]')!
-        .getAttribute("aria-label"),
-    )
-    .not.toMatch(/Board/);
-  // Alt+Enter on the restricted line opens nothing.
-  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  // Alt+Enter on the restricted task line opens nothing.
   const items = box.querySelectorAll("li[data-type=taskItem]");
   await userEvent.click(items[1]!.querySelector("p")!);
-  await vi.waitFor(() => expect(document.activeElement).toBe(box));
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  await userEvent.keyboard("{ArrowUp}{End}");
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  expect.soft(onTaskOpen).not.toHaveBeenCalled();
-  expect.soft(screen.container.innerHTML).not.toMatch(/Board plan|board-plan/);
+  await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
+  // A selection's comment anchor, and the clipboard's text and HTML.
+  await userEvent.click(box.querySelector("p")!);
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  record(handleRef.current!.getAnchorForSelection());
+  const clipboard = new DataTransfer();
+  box.dispatchEvent(
+    new ClipboardEvent("copy", {
+      clipboardData: clipboard,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  const text = clipboard.getData("text/plain");
+  const html = clipboard.getData("text/html");
+  expect.soft(text).toContain("@Restricted");
+  expect.soft(html).toContain("restricted:t8");
+  record({ text, html });
+
+  const surfaces = {
+    read: read.container.innerHTML,
+    editor: editor.container.innerHTML,
+    layer: document.body.innerHTML,
+    emitted: JSON.stringify(emitted),
+  };
+  for (const [surface, value] of Object.entries(surfaces))
+    expect.soft(value, surface).not.toMatch(LEAK);
+  // The status a provider-restricted target carries never shows.
+  expect.soft(surfaces.read).not.toContain("Canceled");
+  expect.soft(surfaces.editor).not.toContain("Canceled");
+  // Saving: the opaque token round-trips, so the mention stays for readers who may open it.
+  await userEvent.click(box.querySelector("p")!);
+  await userEvent.keyboard("{End} ok");
+  await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+  const saved = String(onValueChange.mock.lastCall![0]);
+  expect
+    .soft(saved)
+    .toContain("[@Restricted item](mention://task/restricted:t8)");
+  expect.soft(saved).not.toContain("Secret plan");
 });
 
 test("onTaskOpen: a linked line is one round box and a TaskInline — title opens the task, avatar, due, ↗", async () => {

@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.175.0 sha256-BKlf3+Z/oNdXfev29+U60mSlU1GkmdtYyce3WW6pbIY=
+// @vegastack text-edit@0.175.0 sha256-Qawz/+YtGKdvSrcfW3Pn6XMPGHi6o0dVoKuZiB4/D2U=
 
 "use client";
 
@@ -24,6 +24,8 @@ import {
   ReactNodeViewRenderer,
   ReactWidgetRenderer,
   ResizableNodeView,
+  getTextBetween,
+  getTextSerializersFromSchema,
   mergeAttributes,
   posToDOMRect,
   textblockTypeInputRule,
@@ -58,7 +60,12 @@ import {
   yUndoPluginKey,
 } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
-import { Fragment, Slice, type Node as PMNode } from "@tiptap/pm/model";
+import {
+  DOMSerializer,
+  Fragment,
+  Slice,
+  type Node as PMNode,
+} from "@tiptap/pm/model";
 import {
   NodeSelection,
   Plugin,
@@ -238,6 +245,7 @@ import {
   InlineChip,
   inlineChipHeadingText,
   inlineChipRestricted,
+  mentionDisplay,
   useInlineChipResolver,
   type InlineChipLinkPreview,
   type InlineChipResolver,
@@ -280,6 +288,10 @@ import {
   headingSlugText,
   isRecordMentionKind,
   kindEntry,
+  mapMentionLinks,
+  mentionToken,
+  RESTRICTED_MENTION_PREFIX,
+  type MentionToken,
   type CalloutTone,
   type HeadingPart,
   type LiveBlockKind,
@@ -315,6 +327,8 @@ import {
 } from "@/lib/text-anchor";
 import {
   anchorText,
+  displayAnchor,
+  mentionNodeToken,
   offsetsToRange,
   rangeToOffsets,
 } from "@/lib/text-anchor-doc";
@@ -2120,6 +2134,106 @@ function fileChips(runtime: EditorRuntime) {
   });
 }
 
+/* --- the clipboard: mentions as the reader may see them ----------------------------------------*/
+
+/**
+ * A fragment with each mention this reader may not open (`mentionDisplay`) replaced by its display
+ * form: "Restricted <noun>", and its opaque `restricted:` id — the token's own, or the bare prefix
+ * for one only the provider restricts, so a real id never leaves.
+ */
+function displayFragment(
+  fragment: Fragment,
+  resolver: InlineChipResolver | null,
+): Fragment {
+  // A token as it may leave: "Restricted <noun>" and an opaque id when the reader may not open it.
+  const shown = (token: MentionToken): MentionToken => {
+    const display = mentionDisplay(token, resolver);
+    return display.restricted
+      ? {
+          ...token,
+          label: display.label,
+          id: token.restricted ? token.id : RESTRICTED_MENTION_PREFIX,
+          restricted: true,
+        }
+      : token;
+  };
+  const out: PMNode[] = [];
+  fragment.forEach((node) => {
+    if (node.type.name === "mention") {
+      const mention = shown(mentionNodeToken(node));
+      out.push(
+        mention.restricted
+          ? node.type.create(
+              { ...node.attrs, label: mention.label, id: mention.id },
+              null,
+              node.marks,
+            )
+          : node,
+      );
+    } else if (typeof node.attrs.snapshot === "string" && node.attrs.snapshot)
+      // A live block's stored rows: their mention links the same way.
+      out.push(
+        node.type.create(
+          {
+            ...node.attrs,
+            snapshot: mapMentionLinks(node.attrs.snapshot, shown),
+          },
+          node.content,
+          node.marks,
+        ),
+      );
+    else if (node.isLeaf || node.content.size === 0) out.push(node);
+    else out.push(node.copy(displayFragment(node.content, resolver)));
+  });
+  return Fragment.from(out);
+}
+
+/** Copied HTML: the schema's own serializer over `displayFragment`. */
+function clipboardHtml(resolver: () => InlineChipResolver | null) {
+  return {
+    serializeFragment: (
+      fragment: Fragment,
+      options?: { document?: Document },
+      target?: HTMLElement | DocumentFragment,
+    ) => {
+      const schema = fragment.firstChild?.type.schema;
+      if (!schema)
+        return (
+          target ?? (options?.document ?? document).createDocumentFragment()
+        );
+      return DOMSerializer.fromSchema(schema).serializeFragment(
+        displayFragment(fragment, resolver()),
+        options,
+        target,
+      );
+    },
+  } as unknown as DOMSerializer;
+}
+
+/** Copied text: Tiptap's own text serializer, with each mention read through `mentionDisplay`. */
+function clipboardText(
+  state: EditorState,
+  resolver: InlineChipResolver | null,
+): string {
+  const { doc, selection, schema } = state;
+  const textSerializers = getTextSerializersFromSchema(schema);
+  return [...selection.ranges]
+    .sort((a, b) => a.$from.pos - b.$from.pos)
+    .map(({ $from, $to }) => {
+      // The range's content as it may leave (`displayFragment`), read by Tiptap's own serializer.
+      const shown = doc.type.create(
+        null,
+        displayFragment(doc.slice($from.pos, $to.pos).content, resolver),
+      );
+      return getTextBetween(
+        shown,
+        { from: 0, to: shown.content.size },
+        { textSerializers },
+      );
+    })
+    .join("\n\n");
+}
+
 /* --- heading ids and the outline ----------------------------------------------------------------*/
 
 interface HeadingEntry {
@@ -2138,12 +2252,7 @@ function headingPartsOf(node: PMNode): HeadingPart[] {
   const parts: HeadingPart[] = [];
   node.descendants((child) => {
     if (child.isText) parts.push(child.text ?? "");
-    else if (child.type.name === "mention")
-      parts.push({
-        kind: String(child.attrs.kind ?? ""),
-        id: String(child.attrs.id ?? ""),
-        label: String(child.attrs.label ?? ""),
-      });
+    else if (child.type.name === "mention") parts.push(mentionNodeToken(child));
   });
   return parts;
 }
@@ -4325,14 +4434,15 @@ function mentionView(runtime: EditorRuntime) {
       ? (runtime.mentionLabel.current?.(kind, id) ?? "")
       : "";
     const resolver = useInlineChipResolver();
-    // The one access check: a target the reader may not open shows no stored name, title or open
-    // action (the chip draws "Restricted <noun>").
-    const restricted = inlineChipRestricted(kind, id, resolver);
+    // The one display path (`mentionDisplay` over the node's token): a target the reader may not
+    // open shows no stored name, title or open action (the chip draws "Restricted <noun>").
+    const display = mentionDisplay(mentionToken(kind, id, stored), resolver);
+    const restricted = display.restricted;
     const label = restricted
       ? ""
       : (runtime.collaborative && isRecordMentionKind(kind)
           ? own
-          : stored || own) || "…";
+          : display.label || own) || "…";
     const hrefFor = runtime.mentionHref.current;
     const closed = runtime.mentionStatus.current?.(kind, id);
     const open = runtime.taskOpen.current;
@@ -14325,6 +14435,12 @@ export function TextEditEditor({
   const [editorProps] = React.useState<EditorProps>(() => ({
     attributes: () => attributesRef.current,
     ...stableHandlers,
+    // The clipboard is the one place a document's words leave for somewhere else: each mention
+    // goes out as this reader may see it (`mentionDisplay`, the provider's restriction applied).
+    // Saving and moving text in the document never pass through here.
+    clipboardTextSerializer: (_slice, view) =>
+      clipboardText(view.state, chipResolverRef.current),
+    clipboardSerializer: clipboardHtml(() => chipResolverRef.current),
   }));
 
   const [ruleNames] = React.useState(() =>
@@ -14835,10 +14951,11 @@ export function TextEditEditor({
           top = null;
         }
         const offsets = rangeToOffsets(doc, range.from, range.to);
-        const anchor: TextEditAnchor = anchorFromRange(
-          anchorText(doc),
-          offsets.start,
-          offsets.end,
+        // Handed to the host, which stores and shows it: its words as this reader may see them.
+        const anchor: TextEditAnchor = displayAnchor(
+          doc,
+          anchorFromRange(anchorText(doc), offsets.start, offsets.end),
+          (token) => mentionDisplay(token, chipResolverRef.current).label,
         );
         // A shared highlight's relative positions travel with it: persisting the moved anchor
         // must not drop them (they are what keep it exact through collaborators' edits).
@@ -14884,7 +15001,13 @@ export function TextEditEditor({
     const { doc } = ed.state;
     const offsets = rangeToOffsets(doc, from, to);
     if (offsets.start === offsets.end) return null;
-    const anchor = anchorFromRange(anchorText(doc), offsets.start, offsets.end);
+    // Handed to the host, which stores and shows it: its words as this reader may see them — a
+    // mention the provider says is restricted reads as its kind, never its stored name.
+    const anchor = displayAnchor(
+      doc,
+      anchorFromRange(anchorText(doc), offsets.start, offsets.end),
+      (token) => mentionDisplay(token, chipResolverRef.current).label,
+    );
     // A shared document's highlight also carries its Yjs relative positions.
     const y = yAnchorOf(ed.state, from, to);
     return y ? { ...anchor, y } : anchor;

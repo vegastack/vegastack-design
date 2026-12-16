@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.175.0 sha256-7EKX1rguGHo+W+l4/uv93MMGBlcno7ELmr6IENZjr/c=
+// @vegastack inline-chip@0.175.0 sha256-0kz0oeraTjm1/twrX46kvJB9fFeLwbtm1fmifOej/pw=
 
 "use client";
 
@@ -19,8 +19,11 @@ import {
   kindEntry,
   mentionKindNoun,
   mentionStateLabel,
+  trustedDisplayLabel,
   withoutIdentifying,
+  type DisplayLabel,
   type HeadingPart,
+  type MentionToken,
 } from "@/lib/text-edit-grammar";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -301,13 +304,58 @@ export function inlineChipStateLabel(
   return mentionStateLabel(kind, state, kindEntry(resolver?.kinds, kind)?.noun);
 }
 
+/** What a mention shows this reader (`mentionDisplay`). */
+export interface MentionDisplay {
+  /** Its label: the token's, the provider's current name, or "Restricted <noun>". */
+  label: DisplayLabel;
+  /** The reader may not open it: no href, status or id below. */
+  restricted: boolean;
+  /** The target's id, for a target the reader may open. @default undefined */
+  id?: string;
+  /** Where it links (the provider's `href`), for a target the reader may open. @default undefined */
+  href?: string | null;
+  /** The provider's status tag ("Canceled"), for a target the reader may open. @default undefined */
+  status?: string;
+}
+
 /**
- * A heading's text as this reader may see it — an outline entry, a copy-link label: each mention
- * reads as `@label`, and one the reader may not open (`inlineChipRestricted`, the provider's state
- * included) as `@Restricted <noun>`.
+ * What a mention shows this reader: the one display path every part reads a mention through when a
+ * provider is present (an editor chip, an outline entry, a copy-link label, a comment anchor, the
+ * clipboard). A target the reader may not open (`inlineChipRestricted`: the token's restricted
+ * id, or the provider's state) gives "Restricted <noun>" and nothing else — no href, status or id.
  *
  * @example
- * inlineChipHeadingText(["Plan ", { kind: "page", id: "p9", label: "Board" }], resolver);
+ * mentionDisplay(mentionToken("task", "t9", "Board plan"), resolver);
+ * // { label: "Restricted task", restricted: true } when the provider says t9 is restricted
+ */
+export function mentionDisplay(
+  token: MentionToken,
+  resolver: InlineChipResolver | null,
+): MentionDisplay {
+  if (token.restricted || inlineChipRestricted(token.kind, token.id, resolver))
+    return {
+      label: trustedDisplayLabel(
+        inlineChipStateLabel(token.kind, "restricted", resolver),
+      ),
+      restricted: true,
+    };
+  const state = resolver?.state?.(token.kind, token.id);
+  return {
+    // The provider's current name is what this reader may see; else the token's.
+    label: state?.label ? trustedDisplayLabel(state.label) : token.label,
+    restricted: false,
+    id: token.id,
+    href: resolver?.href?.(token.kind, token.id) ?? null,
+    ...(state?.status ? { status: state.status } : {}),
+  };
+}
+
+/**
+ * Words and mentions as this reader may see them — an outline entry, a copy-link label, a comment
+ * highlight's name: each mention reads as `@` and its `mentionDisplay` label.
+ *
+ * @example
+ * inlineChipHeadingText(["Plan ", mentionToken("page", "p9", "Board")], resolver);
  */
 export function inlineChipHeadingText(
   parts: readonly HeadingPart[],
@@ -315,8 +363,7 @@ export function inlineChipHeadingText(
 ): string {
   return headingPartsText(
     parts,
-    (kind, id) => inlineChipRestricted(kind, id, resolver),
-    (kind) => kindEntry(resolver?.kinds, kind)?.noun,
+    (token) => mentionDisplay(token, resolver).label,
   );
 }
 
@@ -851,7 +898,7 @@ export function InlineChip({
       ) : (
         words
       )}
-      {status ? (
+      {status && !blocked ? (
         // A closed target's status ("Canceled"): the person surfaces' badge, at the chip's
         // baseline and no taller.
         <Badge

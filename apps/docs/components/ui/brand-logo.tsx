@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.174.0 sha256-CCcy/goxXkoB0RxD+LPE8xiqIDAK8QhVhsK9aJjfb68=
+// @vegastack brand-logo@0.174.0 sha256-Scl1/CosWsGfylCEqM4NDRxYGLgGA6R21b86ABbye18=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -350,6 +350,8 @@ export function BrandLogo({
   className,
   ...props
 }: BrandLogoProps): React.ReactElement {
+  // The tiles are sized in rem; this px check (a kit's minimum, Slack's 16px) assumes the 16px
+  // root every VegaStack app uses. No runtime measuring: the root is fixed by the design system.
   const drawn = OWN_CLEAR_SPACE.has(brand) ? TILE_PX[size] : MARK_PX[size];
   const official =
     drawn >= (MARK_MIN_PX[brand] ?? 0) ? MARKS[brand] : undefined;
