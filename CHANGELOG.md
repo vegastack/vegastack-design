@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.175.3] — December 16, 2026
+
+<!-- assembled from 1 changeset: a17bb1b61dfc -->
+
+### 🔧 Changed components
+
+- **`comments` no longer depends on `chat-composer`.** The composer card's surface (`composerSurfaceVariants`) is its own registry lib, `composer-surface` (`@/lib/composer-surface`), so `shadcn add comments` brings the surface, not the whole ChatComposer. `chat-composer` no longer re-exports it: import it from `@/lib/composer-surface`.
+  [`cdc0b5a`](https://github.com/VegaStack/vegastack-design/commit/cdc0b5a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.2 → 0.175.3.
+
 ## [0.175.2] — December 16, 2026
 
 <!-- assembled from 1 changeset: 792f9882c282 -->

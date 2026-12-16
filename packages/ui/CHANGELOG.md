@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.175.3
+
+### Patch Changes
+
+- [#1203](https://github.com/vegastack/vegastack-design/pull/1203) [`cdc0b5a`](https://github.com/vegastack/vegastack-design/commit/cdc0b5a812505acd2872e888f171e09f2fb5bf8c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **`comments` no longer depends on `chat-composer`.** The composer card's surface (`composerSurfaceVariants`) is its own registry lib, `composer-surface` (`@/lib/composer-surface`), so `shadcn add comments` brings the surface, not the whole ChatComposer. `chat-composer` no longer re-exports it: import it from `@/lib/composer-surface`.
+
 ## 0.175.2
 
 ### Patch Changes

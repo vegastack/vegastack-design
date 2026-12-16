@@ -481,8 +481,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.175.1",
-        "integrity": "sha256-Rg2MnZ70tCe0MHD+mm6+1OyFPPgWY197rY32aNILtiQ="
+        "version": "0.175.3",
+        "integrity": "sha256-M0XAOHqEPd+q5sVZmxd643oGuiZu+bPLGmYGup9JNiE="
       }
     },
     {
@@ -3456,8 +3456,8 @@
       "meta": {
         "whenToUse": "A composer of your own that must look like ChatComposer's card (its surface, edge and focus states).",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
-        "version": "0.175.1",
-        "integrity": "sha256-uL3F76eNh1yiQ3aGWxaAgKXZDCWSc48PKf+5QZETuO0="
+        "version": "0.175.3",
+        "integrity": "sha256-clp1Ddi/2+NCDpK65pHuvqtiIJ2u4/YM/bkZBi3yIbo="
       }
     },
     {
@@ -22506,8 +22506,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.175.1",
-        "integrity": "sha256-6vGCt74GcoUHSp+ofbLl0NRYsiBPYyHq6jEvftEX5vk="
+        "version": "0.175.3",
+        "integrity": "sha256-IaC1fbYb7foa6k6XHLRKCJN3Cki32vH7pnk8DY7hxrw="
       }
     },
     {

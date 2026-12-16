@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.175.3] — December 16, 2026
+
+### 🔧 Changed components
+
+- **`comments` no longer depends on `chat-composer`.** The composer card's surface (`composerSurfaceVariants`) is its own registry lib, `composer-surface` (`@/lib/composer-surface`), so `shadcn add comments` brings the surface, not the whole ChatComposer. `chat-composer` no longer re-exports it: import it from `@/lib/composer-surface`.
+  [`cdc0b5a`](https://github.com/VegaStack/vegastack-design/commit/cdc0b5a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.2 → 0.175.3.
+
 ## [0.175.2] — December 16, 2026
 
 ### 🔧 Changed components
