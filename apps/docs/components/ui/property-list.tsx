@@ -1,4 +1,4 @@
-// @vegastack property-list@0.174.0 sha256-0ZvT1vaHl61wkByyWM6fdpL3NoDvGc+f0K9R6Wi1DPE=
+// @vegastack property-list@0.174.0 sha256-q14x1jKfQoyQ11M9sr74l/HWCuaFmTMiyNpdIIcZPcg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -87,7 +87,8 @@ export function PropertyList({
         columns === 1 &&
           variant !== "stacked" &&
           "grid grid-cols-[minmax(calc(var(--spacing)*20),max-content)_minmax(0,1fr)] gap-x-3",
-        variant === "panel" && "gap-y-0",
+        // Panel: a 16px gutter between key and value, so a muted key never runs into a muted "Add …".
+        variant === "panel" && "gap-x-4 gap-y-0",
         className,
       )}
       {...props}
@@ -129,7 +130,7 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         // Panel: a row at least 30px tall; the key and the value's first line share one 20px line
         // box 5px down, so a value that wraps (or a key on two lines) keeps its first line beside
         // the other's (the record side panel, R3).
-        "group-data-[variant=panel]/property-list:min-h-7.5 group-data-[variant=panel]/property-list:py-1.25 group-data-[variant=panel]/property-list:gap-x-3",
+        "group-data-[variant=panel]/property-list:min-h-7.5 group-data-[variant=panel]/property-list:py-1.25 group-data-[variant=panel]/property-list:gap-x-4",
         // `columns={2}`: a row spans both tracks of the list's grid below @xl, one track above.
         "group-data-[columns=2]/property-list:col-span-2 @xl/property-list:group-data-[columns=2]/property-list:col-span-1",
         // Top-aligned, never centred: the label sits on the value's FIRST line, so a value that wraps
