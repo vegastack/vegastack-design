@@ -132,6 +132,8 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      // composer-chip's preview shows the pasted look in a ChatComposer's attachments row (main chat).
+      "composer-chip",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
       "draft-block",

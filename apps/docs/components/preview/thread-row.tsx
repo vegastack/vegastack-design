@@ -121,3 +121,201 @@ export function threadRowStates(): ReactNode {
     </Wrapper>
   );
 }
+
+const assistantAgent = { name: "Assistant" };
+const salesAgent = { name: "Sales" };
+
+/** A conversation's threads in the 320px Threads panel: the mark, two summary lines, and the state line when the state needs one. */
+export function threadRowConversation(): ReactNode {
+  return (
+    <Wrapper className="items-stretch p-2">
+      <div className="flex w-full max-w-80 flex-col">
+        <ThreadRow
+          data-demo="needs-you"
+          title="Compare Marina Bay driver quotes"
+          summary="Novo and Brightline both fit; price table done, lead times checked"
+          time="12m"
+          href="#"
+          summaryLines={2}
+          state={{
+            kind: "needs-you",
+            words: "Novo or Brightline for the lobby?",
+            choices: [
+              { id: "novo", label: "Novo", onSelect: noop },
+              { id: "bl", label: "Brightline", onSelect: noop },
+            ],
+          }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="approval"
+          title="Send reminders to late suppliers"
+          summary="4 late POs found; a reminder drafted for each supplier"
+          time="1h"
+          href="#"
+          summaryLines={2}
+          state={{
+            kind: "needs-you",
+            words: "Approve sending 4 emails",
+            approval: {
+              details:
+                "Novo Drivers, Brightline, Lumex and Orion LED, from priya@regentlighting.in",
+              onApprove: noop,
+              onDeny: noop,
+            },
+          }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="failed"
+          title="Import last year's fixtures sheet"
+          summary="Import Fixtures 2025.xlsx into Products"
+          time="Tue"
+          href="#"
+          summaryLines={2}
+          state={{
+            kind: "failed",
+            words: "Didn't finish · the sheet has two header rows",
+          }}
+          onRetry={noop}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="working"
+          title="Lobby BOQ, rev D"
+          summary="Rev D layout read; 12 of 46 lines changed so far"
+          time="3m"
+          href="#"
+          summaryLines={2}
+          agent={assistantAgent}
+          state={{
+            kind: "working",
+            thinking: true,
+            words: "Piecing it together",
+          }}
+          onStop={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="working-other"
+          title="Draft Sobha clubhouse follow-up"
+          summary="Sales · Follow-up on the revised ₹48.6 L quote to Ananya Das"
+          time="9m"
+          href="#"
+          summaryLines={2}
+          agent={salesAgent}
+          state={{ kind: "working", words: "Reading the last 6 emails" }}
+          onStop={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="waiting-on"
+          title="Book the Taj Goa site visit"
+          summary="Two slots held for Thursday; the venue needs a name"
+          time="8m"
+          href="#"
+          summaryLines={2}
+          agent={assistantAgent}
+          state={{ kind: "waiting-on", words: "Waiting on Arjun Mehta" }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="ready"
+          title="Lobby BOQ, rev C"
+          summary="46 lines at ₹38.2 L before GST; two fittings swapped for in-stock"
+          time="8:51"
+          href="#"
+          summaryLines={2}
+          state={{ kind: "ready" }}
+          status={{ kind: "unread" }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="idle"
+          title="Summarise Tuesday's site walk"
+          summary="Three snags logged; two need a supplier call, tasks made for Arjun"
+          time="Tue"
+          href="#"
+          summaryLines={2}
+          state={{ kind: "idle" }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="stopped"
+          title="Find hotel references for façade contractors"
+          summary="3 of 5 Mumbai façade firms with hotel work found"
+          time="Mon"
+          href="#"
+          summaryLines={2}
+          state={{ kind: "stopped", words: "Stopped by you · 2:14 PM" }}
+          onContinue={noop}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="resolved"
+          title="Summarise the Taj Goa kickoff"
+          summary="11 action items from the kickoff, 6 assigned"
+          time="9 Dec"
+          href="#"
+          summaryLines={2}
+          state={{ kind: "resolved", words: "Resolved automatically" }}
+          onReopen={noop}
+          actions={ACTIONS}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** All threads, full width: one summary line, long titles and a long question. */
+export function threadRowConversationLong(): ReactNode {
+  return (
+    <Wrapper className="items-stretch p-2">
+      <div className="flex w-full max-w-160 flex-col">
+        <ThreadRow
+          data-demo="long-needs-you"
+          title="Choose the façade fixture for the Sobha City clubhouse entrance canopy and the drop-off"
+          summary="Four IP66 fixtures shortlisted from three suppliers; prices and lead times compared against the 20 Jan site date"
+          time="2d"
+          href="#"
+          state={{
+            kind: "needs-you",
+            words:
+              "Which fixture for the canopy? All four meet IP66; they differ by lead time and price per unit.",
+            choices: [
+              { id: "a", label: "Novo Linear 1200", onSelect: noop },
+              { id: "b", label: "Brightline Slim", onSelect: noop },
+              { id: "c", label: "Lumex Arc", onSelect: noop },
+              { id: "d", label: "Orion LED Wallwash 900", onSelect: noop },
+            ],
+          }}
+          onResolve={noop}
+          startedBy={arjun}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          data-demo="long-working"
+          title="Compare every Marina Bay Tower driver quote against the revised rev D lighting layout"
+          summary="Three quotes read; Orion is cheapest but misses the 20 Jan date"
+          time="1h 12m"
+          href="#"
+          agent={assistantAgent}
+          state={{
+            kind: "working",
+            words: "Building the price table from the three supplier PDFs",
+            meta: "step 3 of 4",
+          }}
+          onStop={noop}
+          actions={ACTIONS}
+        />
+      </div>
+    </Wrapper>
+  );
+}

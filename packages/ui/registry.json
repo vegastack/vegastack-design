@@ -18318,7 +18318,9 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/agent-face",
+        "@vegastack/link-provider"
       ],
       "files": [
         {
@@ -18363,7 +18365,9 @@
         "@vegastack/skeleton",
         "@vegastack/date-time",
         "@vegastack/agent-activity",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/thread-block",
+        "@vegastack/tooltip"
       ],
       "files": [
         {

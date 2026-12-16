@@ -321,10 +321,10 @@ starts with `icon-` is a component and never an icon.
 - **`svg-block`** — An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.
 - **`task-list`** — An agent's live checklist for a longer job: the live item and up to eleven to do in view, finished items (and groups, members nested) folded into one N done row and the rest into +N more, each fold opening in place, a waiting badge, Subagent progress, and a sticky progress bar.
 - **`text-spinner`** — The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.
-- **`thread-block`** — The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow) and a fold of work (ChatGroup).
+- **`thread-block`** — The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow), a fold of work (ChatGroup), and a conversation thread's line (ThreadLine, ThreadStateLine, ThreadMark) with its fixed words in labels (ThreadLabels).
 - **`thread-message`** — A person's message in a thread on its side, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.
 - **`thread-request-card`** — An agent's permission request in a thread: Allow once, Always allow and Block in two widths, Decline with a note, and its settled line.
-- **`thread-row`** — One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order.
+- **`thread-row`** — One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order; with a conversation state, the thread's mark, a third state line, Stop/Resolve/Reopen on hover and labels for every fixed word.
 - **`tool-call-chip`** — An agent-activity chip — tool action label + muted result meta, optionally rendered as a button.
 - **`tool-permission-list`** — What an agent may do with one source's tools: Always allow, Needs approval or Blocked for All tools, per class and per tool, followed answers muted, Use the default, locks, an admin's lock toggle, an Applies to switch and the rules at this layer.
 

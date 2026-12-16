@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.176.0 sha256-7tKWGfjUDlpkVPehRXEepIn+0esmovO4XjCDgw7GNFo=
+// @vegastack thread-block@0.176.0 sha256-pdpdb+7fknlbwtCXn3la4r0KgSy3EUQPfcJIaXp8fEo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -238,6 +238,21 @@ export {
   ChatRow,
   ChatGroup,
   formatChatDuration,
+  ThreadLine,
+  ThreadMark,
+  ThreadStateLine,
+  threadStateWords,
+  threadLabels,
+  THREAD_LABELS,
+  type ThreadLabels,
+  type ThreadLabelOverrides,
   type ChatRowProps,
   type ChatGroupProps,
+  type ThreadLineProps,
+  type ThreadMarkProps,
+  type ThreadStateLineProps,
+  type ThreadState,
+  type ThreadChoice,
+  type ThreadApproval,
+  type ThreadAgent,
 } from "@/components/ui/thread-block-rows";

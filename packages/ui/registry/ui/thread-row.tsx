@@ -1,10 +1,17 @@
-// @vegastack thread-row@0.176.0 sha256-rsMjvf7Au2QsMG7KRq649vzt1Otcs6rwPfAVs+gH4Jo=
+// @vegastack thread-row@0.176.0 sha256-6/sUsDABoW0d0zzzKxom1ZmD2QQaVps7CRtSffU6LO0=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
+import {
+  Check,
+  MessagesSquare,
+  MoreHorizontal,
+  Repeat,
+  RotateCcw,
+  Square,
+} from "lucide-react";
 
 import { AgentActivity } from "@/components/ui/agent-activity";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
@@ -35,6 +42,19 @@ import {
 } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  ThreadMark,
+  ThreadStateLine,
+  threadLabels,
+  type ThreadAgent,
+  type ThreadLabelOverrides,
+  type ThreadState,
+} from "@/components/ui/thread-block-rows";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   dayDelta,
   formatDate,
   formatDateTime,
@@ -47,6 +67,11 @@ import {
  * came from. Line 1 is the title and the time; line 2 the summary, the mark, what it produced, the
  * people and who shared or started it. An automation's thread is one row whose second line reads
  * "Last run … · Next …". Its actions (Pin, Rename, Share, Mark read or unread, Delete) open from ⋯.
+ *
+ * A conversation thread passes `state` (the same `ThreadState` as `ThreadLine`): the thread's mark
+ * leads the title, the summary may take two lines, and a third line — the state line — says what
+ * the state needs (the working line, the question with its choices, the failure with Retry, who
+ * stopped it with Continue, how it was resolved). Stop, Resolve and Reopen show on hover.
  * ----------------------------------------------------------------------------------------------*/
 
 /** The one status a row shows, at the far right; the first in this order wins: needs-you, working, waiting, unread. */
@@ -167,6 +192,64 @@ export interface ThreadRowProps extends Omit<
   fresh?: boolean;
   /** The ⋯ menu's actions; empty draws no menu. @default undefined */
   actions?: readonly ThreadRowAction[];
+  /**
+   * A conversation thread's state (`ThreadLine`'s): its mark leads the title and its state line is
+   * the row's third line. It carries Needs you and Working itself, so a `status` of those kinds is
+   * not drawn again at the right (say it once, C22). @default undefined
+   */
+  state?: ThreadState;
+  /** The agent working it: its face is the working mark. @default undefined */
+  agent?: ThreadAgent;
+  /** How many lines the summary may take: 2 in the Threads panel and the phone's drawer. @default 1 */
+  summaryLines?: 1 | 2;
+  /** Stop, while it works: on hover, beside ⋯. @default undefined */
+  onStop?: () => void;
+  /** Resolve, on a thread that isn't working or resolved: on hover, beside ⋯. @default undefined */
+  onResolve?: () => void;
+  /** Reopen, on a resolved thread: on hover, beside ⋯. @default undefined */
+  onReopen?: () => void;
+  /** Retry, on a failed thread's state line. @default undefined */
+  onRetry?: () => void;
+  /** Continue, on a stopped thread's state line. @default undefined */
+  onContinue?: () => void;
+  /** An answer, a stop or a retry is on its way: the state line's buttons hold. @default false */
+  pending?: boolean;
+  /** The state line's and hover actions' fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
+  labels?: ThreadLabelOverrides;
+}
+
+/** One hover action beside ⋯: an icon button named by its tooltip. */
+function HoverAction({
+  label,
+  icon,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={label}
+            data-slot="thread-row-hover-action"
+            disabled={disabled}
+            onClick={onClick}
+            className="relative z-10"
+          />
+        }
+      >
+        {icon}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 const STATUS_RANK: ThreadRowStatus["kind"][] = [
@@ -402,14 +485,32 @@ function ThreadRow({
   selected = false,
   fresh = false,
   actions,
+  state,
+  agent,
+  summaryLines = 1,
+  onStop,
+  onResolve,
+  onReopen,
+  onRetry,
+  onContinue,
+  pending = false,
+  labels: labelsProp,
   className,
   ...props
 }: ThreadRowProps) {
+  const labels = threadLabels(labelsProp);
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
   const options: DateTimeOptions = { timeZone, dateFormat, now };
-  const shown = topStatus(status);
+  // A state carries Needs you and Working itself; the right column keeps only the rest.
+  const shown = topStatus(
+    state
+      ? statusList(status).filter(
+          (s) => s.kind !== "needs-you" && s.kind !== "working",
+        )
+      : status,
+  );
   // Unread even when a higher status is the one shown (Needs you over the dot).
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
@@ -421,6 +522,42 @@ function ThreadRow({
     ? ACTION_ORDER.flatMap((id) => actions.filter((a) => a.id === id))
     : [];
   const faces = people?.length ? people : null;
+  const hoverActions: React.ReactNode[] = [];
+  if (state?.kind === "working" && onStop)
+    hoverActions.push(
+      <HoverAction
+        key="stop"
+        label={labels.stop}
+        icon={<Square aria-hidden="true" strokeWidth={1.5} />}
+        onClick={onStop}
+        disabled={pending}
+      />,
+    );
+  if (
+    state &&
+    state.kind !== "working" &&
+    state.kind !== "resolved" &&
+    onResolve
+  )
+    hoverActions.push(
+      <HoverAction
+        key="resolve"
+        label={labels.resolve}
+        icon={<Check aria-hidden="true" strokeWidth={1.5} />}
+        onClick={onResolve}
+        disabled={pending}
+      />,
+    );
+  if (state?.kind === "resolved" && onReopen)
+    hoverActions.push(
+      <HoverAction
+        key="reopen"
+        label={labels.reopen}
+        icon={<RotateCcw aria-hidden="true" strokeWidth={1.5} />}
+        onClick={onReopen}
+        disabled={pending}
+      />,
+    );
 
   return (
     <div
@@ -428,6 +565,7 @@ function ThreadRow({
       data-selected={selected ? "" : undefined}
       data-pinned={pinned ? "" : undefined}
       data-status={shown?.kind}
+      data-state={state?.kind}
       data-origin={origin?.kind}
       className={cn(
         "group/thread-row relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer",
@@ -436,6 +574,12 @@ function ThreadRow({
       )}
       {...props}
     >
+      {state ? (
+        // The thread's mark leads the title, in the title line's glyph box (C1, C31).
+        <span className="flex h-5 shrink-0 items-center text-sm">
+          <ThreadMark state={state} agent={agent} />
+        </span>
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-baseline gap-2">
           {automation ? (
@@ -462,6 +606,9 @@ function ThreadRow({
             className="-my-0.5 min-w-0 flex-1 truncate py-0.5 text-sm font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:content-[''] max-sm:line-clamp-2 max-sm:whitespace-normal"
           >
             {name}
+            {state ? (
+              <span className="sr-only">, {labels.spoken[state.kind]}</span>
+            ) : null}
             {shown?.kind === "unread" ? (
               <span className="sr-only">, unread</span>
             ) : null}
@@ -469,7 +616,12 @@ function ThreadRow({
         </div>
         {/* One text line high, like the status beside it: a taller faces stack hangs over the
             line instead of pushing the summary below the status's baseline. */}
-        <div className="flex h-5 min-w-0 items-center gap-2 text-sm text-muted-foreground">
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-2 text-sm text-muted-foreground",
+            summaryLines === 2 && second && !parts ? "min-h-5" : "h-5",
+          )}
+        >
           {parts ? (
             // An automation's parts drop whole from the end when the row is narrow (a wrapped part
             // falls onto a clipped second line), never cut mid-time; only a first part that is
@@ -497,7 +649,10 @@ function ThreadRow({
             <span
               data-slot="thread-row-summary"
               title={second}
-              className="min-w-0 flex-1 truncate"
+              className={cn(
+                "min-w-0 flex-1",
+                summaryLines === 2 && !automation ? "line-clamp-2" : "truncate",
+              )}
             >
               {second}
             </span>
@@ -548,6 +703,18 @@ function ThreadRow({
             </NoNameCards>
           ) : null}
         </div>
+        {state ? (
+          // The third line, only when the state needs one; `relative` lifts its buttons over the
+          // row's stretched link.
+          <ThreadStateLine
+            state={state}
+            onRetry={onRetry}
+            onContinue={onContinue}
+            pending={pending}
+            labels={labels}
+            className="relative mt-1"
+          />
+        ) : null}
       </div>
       {/* One meta column at the row's end: the time over the status, both on the right edge, so
           every row's meta lines up (it used to sit after a summary of any length). Each line is
@@ -565,6 +732,17 @@ function ThreadRow({
           </div>
         ) : null}
       </div>
+      {state ? (
+        // Stop, Resolve or Reopen: on hover or focus, on the title's line. Every state row keeps
+        // the slot, so the time column lines up whether or not a row has one (C29). A phone has
+        // no hover: its rows swipe (L14), so the slot isn't drawn there (C7).
+        <div
+          data-slot="thread-row-hover-actions"
+          className="flex min-w-6 shrink-0 items-center self-start opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 max-sm:hidden"
+        >
+          {hoverActions}
+        </div>
+      ) : null}
       {/* The ⋯ is its own column after the meta, so the time and the status share one edge. */}
       {ordered.length ? (
         <DropdownMenu>
@@ -575,7 +753,11 @@ function ThreadRow({
                 size="icon-xs"
                 aria-label={`Actions for ${name}`}
                 data-slot="thread-row-menu"
-                className="relative z-10 self-center opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+                className={cn(
+                  "relative z-10 opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100",
+                  // A two-line row centres ⋯; a row with a state line keeps it on the title's line.
+                  state ? "self-start" : "self-center",
+                )}
               />
             }
           >

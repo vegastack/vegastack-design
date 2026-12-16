@@ -6,6 +6,16 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/composer-chip` (dogfoods the registry) → auto-scanned.
 import { ComposerChip } from "@/components/ui/composer-chip";
 import {
+  ChatComposer,
+  ChatComposerActions,
+  ChatComposerActionsEnd,
+  ChatComposerActionsStart,
+  ChatComposerAddButton,
+  ChatComposerAttachments,
+  ChatComposerInput,
+  ChatComposerSubmit,
+} from "@/components/ui/chat-composer";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -89,6 +99,70 @@ export function composerChipStates(): ReactNode {
       >
         Sonnet 5.5
       </ComposerChip>
+    </Wrapper>
+  );
+}
+
+/** A long paste kept as an attachment: "Pasted · 289 lines", or characters for one long line. A click previews it; × takes it off. */
+export function composerChipPasted(): ReactNode {
+  function Demo(): ReactNode {
+    const [chips, setChips] = useState([
+      { id: "a", pasted: { lines: 289 } },
+      { id: "b", pasted: { characters: 6166 } },
+    ] as { id: string; pasted: { lines: number } | { characters: number } }[]);
+    return (
+      <div className="flex w-full max-w-2xl flex-col gap-6">
+        <ChatComposer onSubmit={() => {}} onStop={() => {}}>
+          <ChatComposerAttachments>
+            {chips.map((chip) => (
+              <ComposerChip
+                key={chip.id}
+                pasted={chip.pasted}
+                onClick={() => {}}
+                aria-haspopup="dialog"
+                onRemove={() =>
+                  setChips((all) => all.filter((c) => c.id !== chip.id))
+                }
+              />
+            ))}
+          </ChatComposerAttachments>
+          <ChatComposerInput placeholder="Ask the Assistant…" />
+          <ChatComposerActions>
+            <ChatComposerActionsStart>
+              <ChatComposerAddButton onClick={() => {}} />
+            </ChatComposerActionsStart>
+            <ChatComposerActionsEnd>
+              <ChatComposerSubmit />
+            </ChatComposerActionsEnd>
+          </ChatComposerActions>
+        </ChatComposer>
+        <div
+          data-demo="pasted-chips"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <ComposerChip
+            pasted={{ lines: 1 }}
+            onClick={() => {}}
+            onRemove={() => {}}
+          />
+          <ComposerChip
+            pasted={{ lines: 289 }}
+            onClick={() => {}}
+            onRemove={() => {}}
+          />
+          <ComposerChip
+            pasted={{ characters: 6166 }}
+            onClick={() => {}}
+            onRemove={() => {}}
+          />
+          <ComposerChip pasted={{ lines: 12_480 }} onClick={() => {}} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="flex-col items-stretch p-4 sm:p-6">
+      <Demo />
     </Wrapper>
   );
 }

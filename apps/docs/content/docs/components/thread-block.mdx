@@ -54,6 +54,61 @@ optional icon before the verb); `ChatGroup` folds a run of them behind one summa
   file="components/preview/thread-block.tsx"
 />
 
+### Thread lines
+
+`ThreadLine` is `ChatRow`'s thread variant: a thread the agent started from a conversation, on the
+surface tone under the reply. The mark sits in the glyph column, then the title and its time, then
+**one** line — the state line while it works, waits, failed or was stopped, else the summary and
+what it produced. `ThreadStateLine` and `ThreadMark` are the same pieces `ThreadRow` draws, read
+from one `ThreadState`, so a thread says its state one way on every surface.
+
+- **Working:** the agent's face breathing with its one periwinkle corner dot, the only moving mark;
+  the working line in Geist Pixel with the live sweep (`shimmer-live`). The words are the server's:
+  "Starting" for the first minute, then the tool's action, the checklist item, or the turn's one
+  thinking verb ("Weighing it up · 12s"). Stop sits beside the time.
+- **Needs you:** a still ✋ in ink and "Needs you" in weight, never amber. A question shows up to
+  four fixed choices. An approval puts a quiet Show details text toggle on the text column, above
+  its pair; it opens what will happen in place. The pair is Deny, then Approve: the action ends
+  the group. "Open thread" is the way to anything a line can't answer.
+- **Waiting on someone else:** the face, still, and "Waiting on Arjun Mehta" — no question text.
+- **Failed:** a muted ✗-circle, the reason, Retry. **Stopped:** a muted stop square, who stopped it,
+  Continue. **Ready and idle:** ✓ and the summary (ready keeps the title in weight).
+  **Resolved:** a muted ✓, how it was resolved, Reopen.
+
+At phone width the time (with "Needs you", Stop or Reopen) drops under the title, so a long title
+and another agent's name never squeeze each other.
+
+Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Retry,
+Continue, Reopen, Resolve, the Working, Thinking and Resolved fallbacks and each state's spoken
+name — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
+`ThreadStateLine` and `ThreadRow`. Pass only what you change.
+
+<ComponentPreview
+  name="threadLine"
+  file="components/preview/thread-block.tsx"
+/>
+
+#### Every state
+
+<ComponentPreview
+  name="threadLineStates"
+  file="components/preview/thread-block.tsx"
+/>
+
+#### Long titles
+
+<ComponentPreview
+  name="threadLineLong"
+  file="components/preview/thread-block.tsx"
+/>
+
+#### Right to left
+
+<ComponentPreview
+  name="threadLineRtl"
+  file="components/preview/thread-block.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -66,10 +121,28 @@ optional icon before the verb); `ChatGroup` folds a run of them behind one summa
   name="ChatRowProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block-rows.tsx"
+  name="ThreadLineProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block-rows.tsx"
+  name="ThreadStateLineProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-block-rows.tsx"
+  name="ThreadLabels"
+/>
+
 ## Accessibility
 
 - An open block is a `section` (a `div` inside a list), headed by its title.
 - The settled ✓ or ✗ is decorative; the settled words carry the outcome.
+- A thread line's mark is decorative: "Needs you", the state line's words and the time say the
+  state. Show details names what it controls (`aria-expanded`), and every choice is a button with
+  its own words.
 
 <StatesTested name="thread-block" />
 

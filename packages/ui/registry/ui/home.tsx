@@ -1,4 +1,4 @@
-// @vegastack home@0.176.0 sha256-9fFlmjs6kVP92YCrOWvERaBR3QpUoAqbNfHV8hP2R28=
+// @vegastack home@0.176.0 sha256-B1agl6o0A9SEKHr2Y4Kker6RwTHRjV3iiQ9eHjBK0pQ=
 
 "use client";
 
@@ -367,15 +367,7 @@ export function HomeOpening({
     >
       <p className="text-sm text-muted-foreground">{date}</p>
       {loading ? (
-        <div
-          aria-hidden
-          data-slot="home-opening-skeleton"
-          className="flex max-w-[65ch] flex-col"
-        >
-          <Skeleton className="my-1 h-4 w-full" />
-          <Skeleton className="my-1 h-4 w-full" />
-          <Skeleton className="my-1 h-4 w-2/3" />
-        </div>
+        <OpeningSkeleton data-slot="home-opening-skeleton" />
       ) : plain ? (
         <h1
           data-slot="home-opening-text"
@@ -408,6 +400,219 @@ export function HomeOpening({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** The opening's loading lines: three at the body's line height, the last short. */
+function OpeningSkeleton(props: React.ComponentProps<"div">) {
+  return (
+    <div aria-hidden className="flex max-w-[65ch] flex-col" {...props}>
+      <Skeleton className="my-1 h-4 w-full" />
+      <Skeleton className="my-1 h-4 w-full" />
+      <Skeleton className="my-1 h-4 w-2/3" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------- conversation opening */
+
+/**
+ * One of a new conversation's starters: a one-tap first ask. Its `title` and `description` are
+ * plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions,
+ * rule (f)).
+ */
+export interface ConversationStarter {
+  /** A stable id. */
+  id: string;
+  /** What it asks for, short: "Plan my week". */
+  title: string;
+  /** One line of what it uses or gives back: "From your calendar, tasks and open quotes". @default undefined */
+  description?: string;
+  /** Its icon, in the card's tile. @default undefined */
+  icon?: React.ReactNode;
+  /** Runs it (fills or sends the first ask). @default undefined */
+  onSelect?: () => void;
+  /** Where it goes, when it is a link (a connection's setup). Ignored with `onSelect`. @default undefined */
+  href?: string;
+}
+
+/** Props for {@link ConversationOpening}. */
+export interface ConversationOpeningProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /** The divider's words: "Today at 9:41 AM". */
+  date: React.ReactNode;
+  /**
+   * The one line the app writes when something new is created ("Hi Priya, let me show you
+   * around."): the only serif on the screen (R3 narrowed, operator 16-12-2026). Plain text the
+   * host prepares, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   */
+  title: React.ReactNode;
+  /**
+   * The paragraph under it, in sans: what this conversation is for. Plain text the host prepares,
+   * not Markdown (rule (f)). @default undefined
+   */
+  children?: React.ReactNode;
+  /** Up to three starters, on the surface tone; more are dropped. @default undefined */
+  starters?: readonly ConversationStarter[];
+  /**
+   * After the starters: the agent's first turn while it is written (a typing placeholder, an
+   * `AgentActivity` line), shown once. @default undefined
+   */
+  typing?: React.ReactNode;
+  /** The title and body as loading lines. @default false */
+  loading?: boolean;
+}
+
+/** A conversation opens with at most this many starters. */
+const MAX_STARTERS = 3;
+
+/**
+ * ConversationOpening — the top of a conversation that has just been created: HomeOpening's
+ * skeleton (a dated opening, then the words) as a divider with the date, ONE line in Geist Serif
+ * written by the app, a sans paragraph, up to three starters and a slot for the agent's first turn
+ * arriving. The starters sit borderless on the surface tone and widen a little on hover, on the
+ * inline axis only: never taller, never moving their neighbours (operator, UI-character idea 1).
+ *
+ * @example
+ * <ConversationOpening date="Today at 9:41 AM" title="Hi Priya, let me show you around."
+ *   starters={[{ id: "week", title: "Plan my week", description: "From your calendar, tasks and open quotes", icon: <Calendar />, onSelect: plan }]}>
+ *   This is your conversation with me. Ask anything here.
+ * </ConversationOpening>
+ */
+export function ConversationOpening({
+  date,
+  title,
+  children,
+  starters,
+  typing,
+  loading = false,
+  className,
+  ...props
+}: ConversationOpeningProps) {
+  const shown = starters?.slice(0, MAX_STARTERS) ?? [];
+  return (
+    <section
+      data-slot="conversation-opening"
+      aria-busy={loading || undefined}
+      className={cn("flex min-w-0 flex-col gap-6", className)}
+      {...props}
+    >
+      <div
+        role="separator"
+        data-slot="conversation-opening-date"
+        className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+      >
+        <span className="shrink-0">{date}</span>
+      </div>
+      <div className="flex flex-col gap-3">
+        {loading ? (
+          <>
+            <Skeleton className="h-8 w-2/3" />
+            <OpeningSkeleton data-slot="conversation-opening-skeleton" />
+          </>
+        ) : (
+          <>
+            <h2
+              data-slot="conversation-opening-title"
+              // TYP-22's one serif role (32/40), the same line a Library title reads in.
+              className="text-reading-title text-balance text-foreground"
+            >
+              {title}
+            </h2>
+            {children != null ? (
+              <p
+                data-slot="conversation-opening-text"
+                className="max-w-[65ch] text-base text-pretty text-muted-foreground"
+              >
+                {children}
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+      {shown.length && !loading ? (
+        <ul
+          data-slot="conversation-opening-starters"
+          className="grid gap-3 sm:grid-cols-3"
+        >
+          {shown.map((starter) => (
+            <li key={starter.id} className="flex min-w-0">
+              <StarterCard starter={starter} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {typing != null ? (
+        <div data-slot="conversation-opening-typing" className="min-w-0">
+          {typing}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+// The card's tone lives on `::before`, so hover can widen it 4px each side on the inline axis
+// while the card's own box, and every neighbour, stays put; still under reduced motion. The tone
+// carries BRD-14's surface edge with it (the step alone is too small on the page).
+const STARTER = [
+  "group/starter relative isolate flex w-full min-w-0 flex-col items-start gap-3 p-3 text-start no-underline outline-none",
+  "before:absolute before:inset-0 before:-z-10 before:rounded-card before:bg-surface before:outline before:outline-1 before:-outline-offset-1 before:outline-surface-edge before:transition-[inset,box-shadow] before:duration-quick before:ease-enter",
+  "hover:before:-inset-x-1 hover:before:shadow-sm hover:before:layer-hover focus-visible:before:-inset-x-1 focus-visible:before:shadow-sm focus-visible:before:layer-focus",
+  "motion-reduce:before:transition-none motion-reduce:hover:before:inset-x-0 motion-reduce:focus-visible:before:inset-x-0",
+].join(" ");
+
+function StarterCard({ starter }: { starter: ConversationStarter }) {
+  const content = (
+    <>
+      {starter.icon != null ? (
+        <span
+          aria-hidden
+          data-slot="conversation-starter-icon"
+          className="flex size-7 items-center justify-center rounded-icon bg-raised text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+        >
+          {starter.icon}
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm font-medium text-foreground">
+          {starter.title}
+        </span>
+        {starter.description ? (
+          <span className="line-clamp-2 text-sm text-muted-foreground">
+            {starter.description}
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
+  // Neither a callback nor a link: the card reads as content, never as a button that does nothing.
+  if (!starter.onSelect && !starter.href)
+    return (
+      <div data-slot="conversation-starter" className={STARTER}>
+        {content}
+      </div>
+    );
+  if (!starter.onSelect && starter.href)
+    return (
+      <AppLink
+        href={starter.href}
+        data-slot="conversation-starter"
+        className={STARTER}
+      >
+        {content}
+      </AppLink>
+    );
+  return (
+    <button
+      type="button"
+      data-slot="conversation-starter"
+      onClick={starter.onSelect}
+      className={cn(STARTER, "cursor-pointer")}
+    >
+      {content}
+    </button>
   );
 }
 
