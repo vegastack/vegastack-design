@@ -111,7 +111,8 @@ unbroken record name never overflows the header. Pass
 
 In a narrow header — a phone, a split view — `compact` shortens the trail to `‹` and the parent's
 name: one link back to the nearest earlier step with an `href`, a 36px target (44px and more on
-touch). The name always shows: past the trail's room it is cut short, never to nothing.
+touch). On a record's tab (a step marked `tab`, such as a lead's Activity) the way back goes past
+the record to the step before it, so every tab reads "‹ Leads" as the record's Overview does. The name always shows: past the trail's room it is cut short, never to nothing.
 `compact="auto"` switches by the trail's container: compact under 40rem, the full trail above.
 The link renders `linkRender`; `renderStep`, `renderCurrent` and drop targets belong to the full
 trail.

@@ -42,6 +42,7 @@
     "./charts.dart": "./dist/charts.dart",
     "./type.dart": "./dist/type.dart",
     "./surfaces.dart": "./dist/surfaces.dart",
+    "./stages.dart": "./dist/stages.dart",
     "./motion.dart": "./dist/motion.dart",
     "./package.json": "./package.json"
   },
