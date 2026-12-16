@@ -6975,7 +6975,8 @@ test("a restricted mention — by its id or by the provider — is never named o
     .soft(saved)
     .toContain("[@Restricted item](mention://task/restricted:t8)");
   expect.soft(saved).not.toContain("Secret plan");
-});
+  // One sweep over many surfaces in a row: more than the default per-test budget.
+}, 30_000);
 
 test("onTaskOpen: a linked line is one round box and a TaskInline — title opens the task, avatar, due, ↗", async () => {
   const sheet = document.createElement("style");
