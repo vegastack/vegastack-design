@@ -1,4 +1,4 @@
-// @vegastack tool-permission-list@0.174.0 sha256-LKRfsrlYHJl34yGslyki9WEMAvJAD7ffkchBLlZSv54=
+// @vegastack tool-permission-list@0.175.0 sha256-l8mBSPKlT+CI2bFdFMuH6gJSz3ZPupMLtLr2qnYnpFQ=
 
 "use client";
 
