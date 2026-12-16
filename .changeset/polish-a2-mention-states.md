@@ -24,5 +24,5 @@
   `appOrigins(links)` returns them all, and `inAppPath` takes one origin or a list.
 - **FieldCell**: a restricted, unavailable, deleted or trashed link target draws as its chip's
   state instead of a bare "Restricted", "Unavailable" or "Deleted"; a long text's mentions in a
-  grid cell are one chip each, clipped at the cell's edge with the whole line on hover.
+  grid cell are one chip each, clipped at whole chips (a chip that doesn't fit is left out, never cut) with the whole line on hover and focus.
 - **Comments**: an outside address in a comment shows as its site's link chip, as in chat.

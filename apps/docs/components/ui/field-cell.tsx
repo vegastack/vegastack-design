@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.169.0 sha256-lHJRIJacf06Dv9xtKsrxSwmLzhzibnoIJgPOSjY9aVA=
+// @vegastack field-cell@0.169.0 sha256-fXFPBADiz254adSYSyeiC0rq5eaAzVLYexatrp1for4=
 
 "use client";
 
@@ -849,6 +849,130 @@ function LinkNameDisclosure({
   );
 }
 
+/**
+ * A long text's first line in a grid cell, each mention its chip, clipped at whole-chip
+ * boundaries: a run of text ends in an ellipsis where it meets the edge, a chip that doesn't fully
+ * fit is left out with everything after it, so no part of a chip or its glyph ever shows. When
+ * anything is left out, the whole line shows on hover and on keyboard focus.
+ */
+function MentionLine({
+  parts,
+  tabIndex,
+}: {
+  parts: ReturnType<typeof typedFirstLineParts>;
+  tabIndex: number | undefined;
+}) {
+  const ref = React.useRef<HTMLSpanElement | null>(null);
+  const [cut, setCut] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const line = ref.current;
+    if (!line) return;
+    const fit = () => {
+      const items = [...line.children] as HTMLElement[];
+      const more = items.pop()!;
+      for (const item of items) {
+        item.hidden = false;
+        item.removeAttribute("data-cut");
+      }
+      more.hidden = true;
+      const edge = line.getBoundingClientRect().right;
+      // Room for the ellipsis after a left-out chip.
+      const room = 16;
+      let at = -1;
+      for (let index = 0; index < items.length; index++) {
+        const right = items[index]!.getBoundingClientRect().right;
+        if (right > edge + 0.5) {
+          at = index;
+          break;
+        }
+      }
+      if (at === -1) {
+        setCut(false);
+        return;
+      }
+      for (let index = at + 1; index < items.length; index++)
+        items[index]!.hidden = true;
+      const item = items[at]!;
+      if (item.dataset.part === "text") {
+        // Text shrinks to the edge and ends in its own ellipsis.
+        item.setAttribute("data-cut", "");
+      } else {
+        // A chip that doesn't fit goes, with an ellipsis in its place; so does the one before it
+        // when the ellipsis itself would not fit.
+        item.hidden = true;
+        more.hidden = false;
+        const previous = items[at - 1];
+        if (
+          previous &&
+          previous.dataset.part === "chip" &&
+          previous.getBoundingClientRect().right + room > edge
+        )
+          previous.hidden = true;
+      }
+      setCut(true);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [parts]);
+  const content = parts.map((part, index) =>
+    typeof part === "string" ? (
+      <span
+        key={index}
+        data-part="text"
+        className="shrink-0 whitespace-pre data-cut:min-w-0 data-cut:shrink data-cut:truncate"
+      >
+        {part}
+      </span>
+    ) : (
+      <span key={index} data-part="chip" className="shrink-0">
+        <InlineChip kind={part.kind} targetId={part.id} label={part.label} />
+      </span>
+    ),
+  );
+  const line = (
+    <span
+      ref={ref}
+      data-slot="field-cell-mentions"
+      className="flex min-w-0 items-baseline overflow-clip whitespace-nowrap"
+    >
+      {content}
+      <span aria-hidden data-part="more" className="shrink-0" hidden>
+        …
+      </span>
+    </span>
+  );
+  return (
+    <Tooltip disabled={!cut}>
+      <TooltipTrigger
+        render={
+          <span
+            tabIndex={cut ? (tabIndex ?? 0) : undefined}
+            className="flex min-w-0"
+          />
+        }
+      >
+        {line}
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs break-words">
+        {parts.map((part, index) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <InlineChip
+              key={index}
+              kind={part.kind}
+              targetId={part.id}
+              label={part.label}
+            />
+          ),
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /** A small adornment on a displayed value: who filled it, where it came from. */
 export interface FieldCellMark {
   /** What it draws (an avatar, an icon), in a 12px box. */
@@ -1019,22 +1143,7 @@ export function FieldCellDisplay({
       if (type === "long_text" && cell) {
         const parts = typedFirstLineParts(value);
         if (parts.some((part) => typeof part !== "string"))
-          return root(
-            <TruncatedText data-slot="field-cell-mentions">
-              {parts.map((part, index) =>
-                typeof part === "string" ? (
-                  part
-                ) : (
-                  <InlineChip
-                    key={index}
-                    kind={part.kind}
-                    targetId={part.id}
-                    label={part.label}
-                  />
-                ),
-              )}
-            </TruncatedText>,
-          );
+          return root(<MentionLine parts={parts} tabIndex={tabIndex} />);
       }
       const firstLine =
         type === "long_text" ? typedFirstLine(value) : value.split("\n")[0]!;

@@ -289,7 +289,7 @@ column's end), with no box at rest and a quiet wash on hover; a click, <kbd>Ente
 typed character opens the grid cell's own editor (`FieldCellEditor`) in place. A checkbox toggles
 where it is. A value that is itself a link — a URL, email, phone or record chips — stays followable, so an
 **Edit** pencil beside it (on hover and focus, always on touch) opens the editor. Files show and
-never edit here. Long text shows its first line as typed (Markdown escapes undone, mentions by name; in a grid cell each mention is its `InlineChip`, the line clips at the cell's edge and the whole line shows on hover) and edits in place, growing with its text, with the `@` menu when
+never edit here. Long text shows its first line as typed (Markdown escapes undone, mentions by name; in a grid cell each mention is its `InlineChip`, the line clips at whole chips (one that doesn't fit is left out, never cut) and the whole line shows on hover) and edits in place, growing with its text, with the `@` menu when
 `config.mentions` is given. With `focusMode="managed"`, nothing in the row is a tab stop and the host
 opens the editor through `editing` / `onEditingChange`. Read-only types (calculated, auto number, created and updated at and by), `readOnly`
 and `disabled` show the value with no hover. An open editor fills the value's width and keeps the row's height. `onSave` returns a promise: the value shows at once, a

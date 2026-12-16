@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.166.1 sha256-y1UaCQ+AMZ6EoOJVlQuhALnpj2Y0JKbO3vgIvncHiSc=
+// @vegastack inline-chip@0.166.1 sha256-Z86zscCAbSFmScN2/qq0KI8Lt1cICOFBTbFzJHUkxuc=
 
 "use client";
 
@@ -358,7 +358,7 @@ export interface InlineChipProps extends Omit<
   React.ComponentPropsWithRef<"span">,
   "children" | "onClick"
 > {
-  /** What the chip points at; picks the icon (and, for a person, the blue ground). */
+  /** What the chip points at; picks the glyph (a person's avatar, a kind's icon). */
   kind: InlineChipKind;
   /** The name shown. */
   label: string;
@@ -504,8 +504,9 @@ function safeUrl(value: string): string {
 }
 
 /**
- * `InlineChip` — a person, an agent, a file or any record the host names, referenced inline. It sits on the text's baseline at the text's size: a person on blue, every
- * record on the one neutral ground with its kind's icon. A person chip previews the person
+ * `InlineChip` — a person, an agent, a file or any record the host names, referenced inline. It sits on the text's baseline at the text's size, every
+ * kind on the one neutral ground with its glyph; only the reader themselves (`self`) is on the
+ * soft tag blue. A person chip previews the person
  * (avatar, name, email) on hover or focus; any other chip previews what `preview` returns
  * and opens on click (`onOpen`, else its `href`), with ⌘/Ctrl-click opening a link in a new tab.
  *

@@ -459,3 +459,28 @@ export function inlineChipReferences(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * You among others: the reader's own mention (`self`) on the soft tag blue, every other person and
+ * an agent on the one neutral chip.
+ */
+export function inlineChipYou(): ReactNode {
+  return (
+    <Wrapper className="block text-sm leading-7">
+      <InlineChipProvider
+        value={{
+          ...ANATOMY,
+          state: (kind, id) =>
+            kind === "user" && id === "u1" ? { self: true } : null,
+        }}
+      >
+        <p data-chip-context="inline">
+          <InlineChip kind="user" targetId="u2" label="Ben Okafor" /> asked{" "}
+          <InlineChip kind="user" targetId="u1" label="Asha Rao" /> and{" "}
+          <InlineChip kind="agent" targetId="a1" label="Scout" /> to review the
+          lux survey.
+        </p>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
