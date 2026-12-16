@@ -430,8 +430,8 @@
       "meta": {
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
-        "version": "0.174.0",
-        "integrity": "sha256-4gOoTOg9YonxP/O45SiQWsPH5m6kqYSnAekzUd0Pl5U="
+        "version": "0.174.1",
+        "integrity": "sha256-vNeYJPltxC+7mH/NRbckweRshmJ+zCxBGvau/z9tN1o="
       }
     },
     {
@@ -18404,8 +18404,8 @@
       "meta": {
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
-        "version": "0.174.0",
-        "integrity": "sha256-LLvXGdNqxRYVF+kaf4D6i2e0zrGtf7mrJ/15/Fft0yY="
+        "version": "0.174.1",
+        "integrity": "sha256-DmkU/DMuHE39eA8oY5GxFeXMl695qjyzBcHgq+2JhRo="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
