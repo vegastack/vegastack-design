@@ -1,4 +1,4 @@
-// @vegastack attachment@0.176.0 sha256-Fp18AEW7fsmBwTF8h/5mTKGJ20yUJSSUr7Xq9c1gNQI=
+// @vegastack attachment@0.176.0 sha256-PHoZz6OoktRIWOTkL65bYlatBGErJOWlpGtLRMBU5B0=
 
 "use client";
 
@@ -10,7 +10,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import type { FileViewerItem } from "@/components/ui/file-viewer";
+import type {
+  FileViewerItem,
+  FileViewerProps,
+} from "@/components/ui/file-viewer";
 import { RECORD_CARD_SURFACE_CLASS } from "@/components/ui/media-card";
 import { ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -45,6 +48,7 @@ const AttachmentPreviewContext = React.createContext<{
   enabled: boolean;
   register: (key: string, entry: PreviewEntry) => () => void;
   open: (key: string) => void;
+  loadPreview?: FileViewerProps["loadPreview"];
 } | null>(null);
 
 /** Document order, so the viewer pages through the tiles the way they read. */
@@ -62,6 +66,11 @@ function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
  * several groups (a record's file sections) or a `SortableList` of tiles in one to page across
  * them. `disabled` turns the tiles back into plain cards.
  *
+ * Any other part joins the same viewer through `useAttachmentPreviewItem` — `FilePreview` and
+ * `MediaGroup` do, and a `VideoPlayer` or `AudioPlayer` the host wraps — so one scope around a
+ * chat is one viewer for every file in it (API-60). A file whose part leaves the page (the reader
+ * lost access, it was deleted) leaves the open viewer too.
+ *
  * @example
  * <AttachmentPreview>
  *   <AttachmentGroup layout="tiles">{drawings.map(tile)}</AttachmentGroup>
@@ -71,6 +80,7 @@ function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
 function AttachmentPreview({
   children,
   disabled = false,
+  loadPreview,
 }: {
   children?: React.ReactNode;
   /**
@@ -78,6 +88,12 @@ function AttachmentPreview({
    * @default false
    */
   disabled?: boolean;
+  /**
+   * The viewer's `loadPreview` — and the one `FilePreview` cards inside read their spreadsheet and
+   * document previews through — for a host that parses Office files its own way (in a worker).
+   * @default the built-in capped readers
+   */
+  loadPreview?: FileViewerProps["loadPreview"];
 }) {
   const entries = React.useRef(new Map<string, PreviewEntry>());
   const [viewer, setViewer] = React.useState<{
@@ -91,6 +107,11 @@ function AttachmentPreview({
         entries.current.set(key, entry);
         return () => {
           entries.current.delete(key);
+          // Its part left the page (access went away, it was deleted): it leaves the viewer too.
+          const live = new Set(
+            [...entries.current.values()].map((e) => e().file.id),
+          );
+          setViewer((current) => keepLive(current, live));
         };
       },
       open: (key: string) => {
@@ -101,8 +122,9 @@ function AttachmentPreview({
         if (index === -1) return;
         setViewer({ items: tiles.map((tile) => tile.file), index });
       },
+      loadPreview,
     }),
-    [disabled],
+    [disabled, loadPreview],
   );
   return (
     <AttachmentPreviewContext.Provider value={value}>
@@ -111,6 +133,7 @@ function AttachmentPreview({
         // Stays mounted once used, so closing plays the viewer's own exit.
         <React.Suspense fallback={null}>
           <LazyFileViewer
+            loadPreview={loadPreview}
             items={viewer.items}
             index={viewer.index}
             onIndexChange={(index) =>
@@ -125,6 +148,69 @@ function AttachmentPreview({
       ) : null}
     </AttachmentPreviewContext.Provider>
   );
+}
+
+/**
+ * The open viewer's files after the page changed under it: a file whose part left leaves the
+ * viewer, and the viewer closes when the file on screen is one of them.
+ */
+function keepLive<T extends { id: string }>(
+  viewer: { items: T[]; index: number | null } | null,
+  live: ReadonlySet<string>,
+): { items: T[]; index: number | null } | null {
+  if (!viewer) return viewer;
+  const items = viewer.items.filter((item) => live.has(item.id));
+  if (items.length === viewer.items.length) return viewer;
+  const shown = viewer.index === null ? null : viewer.items[viewer.index];
+  return {
+    items,
+    index: shown && live.has(shown.id) ? items.indexOf(shown) : null,
+  };
+}
+
+/**
+ * `useAttachmentPreviewItem` — joins one file to the nearest `AttachmentPreview`, so a part that
+ * is not an `Attachment` tile (a `FilePreview` card, a `MediaGroup` picture, a `VideoPlayer` or
+ * `AudioPlayer` the host wraps) pages through the same viewer. Put `ref` on the part's root (it
+ * sets the reading order) and call `open()` to open the viewer at it. `scoped` is `false` when
+ * no scope encloses it: wrap the part in an `AttachmentPreview` of its own, or open it your way.
+ * `loadPreview` is the scope's, for a part that reads Office previews.
+ *
+ * @example
+ * const { ref, open } = useAttachmentPreviewItem(file);
+ * <div ref={ref}><VideoPlayer src={file.src} /><Button onClick={open}>Open</Button></div>
+ */
+function useAttachmentPreviewItem<E extends HTMLElement = HTMLElement>(
+  file: FileViewerItem | null | undefined,
+): {
+  ref: React.RefObject<E | null>;
+  open: () => void;
+  scoped: boolean;
+  loadPreview: FileViewerProps["loadPreview"];
+} {
+  const scope = React.useContext(AttachmentPreviewContext);
+  const node = React.useRef<E | null>(null);
+  const key = React.useId();
+  const fileRef = React.useRef(file);
+  React.useEffect(() => {
+    fileRef.current = file;
+  });
+  const register = scope?.enabled ? scope.register : undefined;
+  const has = file != null;
+  React.useEffect(() => {
+    if (!register || !has) return;
+    return register(key, () => ({
+      file: fileRef.current!,
+      node: node.current,
+    }));
+  }, [key, register, has]);
+  const open = React.useCallback(() => scope?.open(key), [scope, key]);
+  return {
+    ref: node,
+    open,
+    scoped: Boolean(scope?.enabled),
+    loadPreview: scope?.loadPreview,
+  };
 }
 
 const attachmentVariants = cva(
@@ -607,6 +693,7 @@ export {
   Attachment,
   AttachmentGroup,
   AttachmentPreview,
+  useAttachmentPreviewItem,
   AttachmentMedia,
   AttachmentContent,
   AttachmentTitle,

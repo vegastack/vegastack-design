@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 172,
+    "total": 173,
     "fromExtras": 40
   },
   "items": {
@@ -1611,6 +1611,12 @@
       "family": "chat",
       "source": "Polish program Phase A, 07-component-map.md › Record card (L7) — operator 15-12-2026, \"go ahead, plan it and go dark\"",
       "rationale": "Upstream has no chat record card. A tonal card (BRD-14) whose title link covers it, over our status-picker's StatusChip (API-50); no patch."
+    },
+    "media-group": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program A.3 part C (chat artifacts C) — chat-artifacts 01-decisions Round 3 A4, 16-12-2026: \"1 full · 2–4 grid · 5+ carousel (Recommended)\"; build approval O2, \"Approve, go dark (Recommended)\"",
+      "rationale": "Upstream has no media group. It lays a step's pictures out by count over upstream's own carousel (embla) for five or more, and its tiles join attachment's preview scope (API-58, API-60); no patch."
     },
     "list-page-header": {
       "disposition": "keep",

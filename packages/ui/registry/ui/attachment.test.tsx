@@ -19,6 +19,7 @@ import {
   AttachmentPreview,
   AttachmentProgress,
   AttachmentTitle,
+  useAttachmentPreviewItem,
 } from "./attachment";
 import type { FileViewerItem } from "./file-viewer";
 
@@ -190,4 +191,38 @@ test("API-28: a list row click opens the viewer over the group", async () => {
       () => document.querySelector('[data-slot="file-viewer"]')?.textContent,
     )
     .toContain("2 of 2");
+});
+
+/* ── API-60: one viewer for every part, and a file that leaves the page leaves the viewer ──── */
+
+function JoinedPart({ name }: { name: string }) {
+  const { ref, open } = useAttachmentPreviewItem<HTMLButtonElement>(
+    fileOf(name),
+  );
+  return (
+    <button ref={ref} type="button" onClick={open}>
+      Show {name}
+    </button>
+  );
+}
+
+test("API-60: a part joined by the hook pages with the tiles, and a file whose part leaves the page leaves the open viewer", async () => {
+  function Chat({ shared }: { shared: boolean }) {
+    return (
+      <AttachmentPreview>
+        <FileTile name="one.zip" />
+        {shared ? <JoinedPart name="secret.zip" /> : null}
+        <JoinedPart name="three.zip" />
+      </AttachmentPreview>
+    );
+  }
+  const screen = await render(<Chat shared />);
+  await screen.getByRole("button", { name: "Show three.zip" }).click();
+  const viewer = () =>
+    document.querySelector('[data-slot="file-viewer"]')?.textContent ?? "";
+  await expect.poll(viewer).toContain("3 of 3");
+  // Access to secret.zip went away while the viewer is open: it leaves the viewer.
+  await screen.rerender(<Chat shared={false} />);
+  await expect.poll(viewer).toContain("2 of 2");
+  expect(viewer()).not.toContain("secret.zip");
 });
