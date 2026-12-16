@@ -22130,7 +22130,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.176.0",
-        "integrity": "sha256-HgT94MZT1E8/ryVFGa8EszUIp/9ZxIyLvIJ2IWI78Jc="
+        "integrity": "sha256-pdpdb+7fknlbwtCXn3la4r0KgSy3EUQPfcJIaXp8fEo="
       }
     },
     {
