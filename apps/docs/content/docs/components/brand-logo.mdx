@@ -80,7 +80,11 @@ A site icon that is missing or fails to load gives way to the brand's first lett
 ### Sizes
 
 `default` is a 20px tile (`size-5`) beside body text; `sm` is a 16px tile (`size-4`) for a dense row
-or a small control. Never draw a mark smaller than `sm`.
+or a small control; `xs` is a 12px badge (`size-3`) beside small text, such as a thread's origin.
+Pick the size, never shrink the tile with a class. Where a kit states a minimum size for its mark
+and the mark would draw below it, the provider's site icon names the brand instead (ICO-11, the
+operator: "Site icon below minimum"): Slack's 16px minimum keeps its mark at `default` only, and
+shows Slack's site icon at `sm` and `xs`.
 
 <ComponentPreview
   name="brandLogoSizes"

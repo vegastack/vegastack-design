@@ -777,7 +777,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.174.0",
-        "integrity": "sha256-UZdFtv9DCiPezxkszznEML7eQ3arTn7knGJotTy38S8="
+        "integrity": "sha256-CCcy/goxXkoB0RxD+LPE8xiqIDAK8QhVhsK9aJjfb68="
       }
     },
     {
@@ -807,7 +807,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.174.0",
-        "integrity": "sha256-it5Rurj8AbFGQ4JAACmwQS7/RuqOSI43wD6feiIvBYE="
+        "integrity": "sha256-K3/kUZ7GxkBhIFI+9ZiziZZcVNMdbxmogdZJZwhsrfA="
       }
     },
     {
@@ -22185,7 +22185,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.174.0",
-        "integrity": "sha256-wvBHYKiS7kC5t3SmkjUGbEa9i/AtPMMS0AR+6k9+vCc="
+        "integrity": "sha256-IuXdvSZxYuWzOEHhV8IbEy/7G126Z6HS7NIN295vsJY="
       }
     },
     {
