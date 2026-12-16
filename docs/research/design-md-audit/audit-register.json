@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a4c6c96716fc60437e728b9acdccd49f15707ec1781f442c409e707072a37ab5",
+  "contractSha256": "0c96ffbf7cbca637d446f9ac54094474aa92c64d7232e11396d12c6aa033587c",
   "expectedCounts": {
-    "totalRegistryItems": 906,
+    "totalRegistryItems": 907,
     "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 39,
+    "libs": 40,
     "chartBlocks": 68
   },
   "records": [
@@ -442,8 +442,7 @@
       "wave": "AI/chat",
       "family": "chat",
       "sourceFiles": [
-        "packages/ui/registry/ui/chat-composer.tsx",
-        "packages/ui/registry/ui/composer-surface.ts"
+        "packages/ui/registry/ui/chat-composer.tsx"
       ],
       "docsSlug": "/docs/components/chat-composer",
       "contractStatus": "reconciled"
@@ -9866,6 +9865,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/page-layout.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "composer-surface",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/composer-surface.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

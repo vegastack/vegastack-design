@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a4c6c96716fc60437e728b9acdccd49f15707ec1781f442c409e707072a37ab5",
+  "contractSha256": "0c96ffbf7cbca637d446f9ac54094474aa92c64d7232e11396d12c6aa033587c",
   "inventory": {
-    "expected": 906,
-    "actual": 906,
-    "unique": 906
+    "expected": 907,
+    "actual": 907,
+    "unique": 907
   },
   "classes": {
     "components": 301,
@@ -13,7 +13,7 @@
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 39
+    "libs": 40
   },
   "waves": {
     "Core controls": {

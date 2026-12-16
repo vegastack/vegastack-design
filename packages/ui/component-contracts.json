@@ -12,12 +12,12 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 906,
+    "totalRegistryItems": 907,
     "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 39,
+    "libs": 40,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
@@ -8459,10 +8459,7 @@
       "since": "0.43.0",
       "family": "chat",
       "wave": "AI/chat",
-      "sourceFiles": [
-        "packages/ui/registry/ui/chat-composer.tsx",
-        "packages/ui/registry/ui/composer-surface.ts"
-      ],
+      "sourceFiles": ["packages/ui/registry/ui/chat-composer.tsx"],
       "publicSymbols": [
         {
           "name": "ChatComposer",
@@ -8752,15 +8749,6 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
-        },
-        {
-          "name": "composerSurfaceVariants",
-          "kind": "variant-builder",
-          "source": "packages/ui/registry/ui/composer-surface.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
@@ -8867,7 +8855,8 @@
         "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/composer-surface"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -15527,9 +15516,9 @@
         "@vegastack/use-media-query",
         "@vegastack/agent-face",
         "@vegastack/badge",
-        "@vegastack/chat-composer",
         "@vegastack/input",
-        "@vegastack/status-glyph"
+        "@vegastack/status-glyph",
+        "@vegastack/composer-surface"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.42.0",
@@ -78256,6 +78245,78 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Plain functions over a route map: no DOM and no state."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — ShellPage renders the page container."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM — the widths are ShellPage's classes."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "composer-surface",
+      "registryType": "registry:lib",
+      "title": "Composer Surface",
+      "summary": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/composer-surface.ts"],
+      "publicSymbols": [
+        {
+          "name": "composerSurfaceVariants",
+          "kind": "variant-builder",
+          "source": "packages/ui/registry/lib/composer-surface.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A class-name builder; it renders nothing and takes no ref."
           }
         }
       ],

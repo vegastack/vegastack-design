@@ -1,10 +1,10 @@
-// @vegastack chat-composer@0.175.1 sha256-H+EpGjhmSYpen752xWpI7Icuh4KncqurVpc7BRfdxyA=
+// @vegastack composer-surface@0.175.1 sha256-uL3F76eNh1yiQ3aGWxaAgKXZDCWSc48PKf+5QZETuO0=
 
 import { cva } from "class-variance-authority";
 
 /* ---
 The composer card's surface, on its own so a part that only borrows the look (`CommentComposer`)
-does not ship `ChatComposer`. `chat-composer.tsx` re-exports it.
+does not ship `ChatComposer`. Its own registry lib, so `comments` depends on it and not on `chat-composer`.
 --- */
 
 /**
