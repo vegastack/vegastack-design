@@ -649,13 +649,13 @@ const REFERENCED: CommentData[] = [
   {
     id: "ref-1",
     author: PRIYA,
-    body: "Same as #889 — we agreed it in R-12. The fix is tracked in [/tasks/T-42](/tasks/T-42).",
+    body: "Same as #57 — we agreed it in R-12. The fix is tracked in [/tasks/T-42](/tasks/T-42).",
     createdAt: NOW - 2 * 3_600_000,
   },
   {
     id: "ref-2",
     author: ARJUN,
-    body: "The photometry is in https://www.ies.org/standards/lm-79 and `#889` is the old key.",
+    body: "The photometry is in https://www.ies.org/standards/lm-79 and `#57` is the old key.",
     createdAt: NOW - 3_600_000,
   },
 ];
@@ -668,7 +668,7 @@ const REFERENCES: InlineChipResolver = {
   },
   href: (kind, id) => `#${kind}-${id}`,
   ref: (text) =>
-    text === "#889"
+    text === "#57"
       ? { kind: "task", id: "T-889", label: "Measure lobby ceiling" }
       : text === "R-12"
         ? { kind: "meeting", id: "m12", label: "Site walk with Acme" }
@@ -680,7 +680,7 @@ const REFERENCES: InlineChipResolver = {
 };
 
 /**
- * A comment's plain references (`#889`, `R-12`) and app links draw as their records' chips when
+ * A comment's plain references (`#57`, `R-12`) and app links draw as their records' chips when
  * the provider names them; an outside address is its site's link chip. Code stays as written.
  */
 export function commentsReferences(): ReactNode {

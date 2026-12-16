@@ -424,7 +424,7 @@ export function inlineChipRecordStates(): ReactNode {
 }
 
 /**
- * Plain references (`#889`, `R-12`) and app links in rendered Markdown, drawn as their records'
+ * Plain references (`#57`, `R-12`) and app links in rendered Markdown, drawn as their records'
  * chips by the provider's `ref` and `appLink`. Code and link words stay as written, and a
  * reference or link the app doesn't know stays text or a link.
  */
@@ -435,7 +435,7 @@ export function inlineChipReferences(): ReactNode {
         value={{
           ...resolver,
           ref: (text) =>
-            text === "#889"
+            text === "#57"
               ? { kind: "task", id: "T-889", label: "Measure lobby ceiling" }
               : text === "R-12"
                 ? { kind: "meeting", id: "m12", label: "Site walk with Acme" }
@@ -452,7 +452,7 @@ export function inlineChipReferences(): ReactNode {
       >
         <MarkdownView
           content={
-            "Same issue as #889, raised in R-12. Next up: [/tasks/T-42](/tasks/T-42).\n\nLeft as written: `#889` in code, [#889](https://example.org/889) in a link's words, and #9999, which the app doesn't know."
+            "Same issue as #57, raised in R-12. Next up: [/tasks/T-42](/tasks/T-42).\n\nLeft as written: `#57` in code, [#57](https://example.org/57) in a link's words, and #12, which the app doesn't know."
           }
         />
       </InlineChipProvider>
