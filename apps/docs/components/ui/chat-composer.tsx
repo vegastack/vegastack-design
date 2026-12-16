@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-zSwQVpHwPPVBVpP3YfeGcJ/HoKa68hZ9tDY+rbSaxhU=
+// @vegastack chat-composer@0.166.1 sha256-FnRbfwzKlEIeT5AkUs4HC7odzZ8jZeY+9n7z89lQUis=
 
 "use client";
 
@@ -1415,6 +1415,10 @@ export function ChatComposerInput({
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
             "px-3.5 pt-2.5 pb-0.5 text-sm",
+            // The placeholder is one line, cut with an ellipsis: drawn as a zero-height float, a
+            // wrapped one spilled past the box into the + / @ row on a phone. The float keeps the
+            // caret at the line's start; only its width clips, never its height.
+            "[&_p.is-editor-empty:first-child]:before:w-full [&_p.is-editor-empty:first-child]:before:overflow-x-clip [&_p.is-editor-empty:first-child]:before:text-ellipsis [&_p.is-editor-empty:first-child]:before:whitespace-nowrap",
             // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
             // matches the 32px controls, so the placeholder sits on their centre line.
             "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
@@ -1821,9 +1825,13 @@ function ActionButton({
             onClick={onClick}
             className={cn(
               "relative shrink-0 overflow-hidden",
-              // An empty box's Send is a quiet outline, not a faded primary.
+              // An empty box's Send is a quiet filled button, not a faded primary: the `muted` fill
+              // inside the `control-boundary` edge (3:1 on every surface, FOC-17) reads as a button
+              // on the card in both themes, and the ↑ is `muted-foreground` on `muted` at full
+              // strength (a gated AA pair, well past the 3:1 a non-text part needs). Button's own
+              // disabled fade is turned off here.
               !primary &&
-                "border-chat-hairline text-muted-foreground data-disabled:opacity-100",
+                "border-control-boundary bg-muted text-muted-foreground data-disabled:not-data-loading:opacity-100 dark:border-control-boundary dark:bg-muted",
             )}
           />
         }
