@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.176.0 sha256-fwwqYPEezL96fcm9eVi7aqmLsyJ+YYljUu6UNUK5JnQ=
+// @vegastack confirm-dialog@0.176.0 sha256-esFv6xHYpg94SURWrUi9tCR/psISqS3gss7zIneeCTk=
 
 "use client";
 
@@ -164,15 +164,14 @@ export function ConfirmDialog({
     setPending(false);
   }
   const opening = React.useRef(0);
-  // Before paint, whenever `open` changes or the dialog leaves the screen (unmount, a Suspense
-  // hide): the running confirm's opening is over, so its result touches nothing. Shown again with
-  // nothing running, it isn't busy.
+  // A new opening (or a close) ends the last one before paint: a confirm still running from it
+  // then leaves this one alone (its success doesn't close it, its failure doesn't show here).
+  const openSeen = React.useRef(open);
   React.useLayoutEffect(() => {
-    if (!running.current) setPending(false);
-    return () => {
-      opening.current += 1;
-      running.current = false;
-    };
+    if (openSeen.current === open) return;
+    openSeen.current = open;
+    opening.current += 1;
+    running.current = false;
   }, [open]);
   const popupRef = useModalInert<HTMLDivElement>();
 

@@ -27562,7 +27562,7 @@
         "whenToUse": "Any action that needs a yes first: delete, remove, leave, discard, revoke.",
         "whenNotToUse": "An undoable action (do it and offer Undo), a form in a dialog (ResponsiveDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-fwwqYPEezL96fcm9eVi7aqmLsyJ+YYljUu6UNUK5JnQ="
+        "integrity": "sha256-esFv6xHYpg94SURWrUi9tCR/psISqS3gss7zIneeCTk="
       }
     },
     {
