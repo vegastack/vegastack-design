@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.175.1 sha256-H+EpGjhmSYpen752xWpI7Icuh4KncqurVpc7BRfdxyA=
+// @vegastack chat-composer@0.175.1 sha256-tJbIA398H5JklzJ/pKkVdjtLV1WilbGn+6syJWCKcUU=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
-import { composerSurfaceVariants } from "@/components/ui/composer-surface";
+import { composerSurfaceVariants } from "@/lib/composer-surface";
 
 import { Button } from "@/components/ui/button";
 import { ChatMenu } from "@/components/ui/chat-menu";
@@ -277,8 +277,6 @@ export interface ChatComposerSent {
    */
   rect: DOMRect;
 }
-
-export { composerSurfaceVariants };
 
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */
 export interface ChatComposerProps extends Omit<
