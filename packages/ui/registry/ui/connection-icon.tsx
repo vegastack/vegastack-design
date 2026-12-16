@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.174.0 sha256-it5Rurj8AbFGQ4JAACmwQS7/RuqOSI43wD6feiIvBYE=
+// @vegastack connection-icon@0.174.0 sha256-K3/kUZ7GxkBhIFI+9ZiziZZcVNMdbxmogdZJZwhsrfA=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -7,7 +7,10 @@ import { cn } from "@vegastack/design";
 import {
   BrandLogo,
   brandIconUrl,
+  SITE_ICON,
+  TILE_CLASS,
   type Brand,
+  type BrandLogoSize,
 } from "@/components/ui/brand-logo";
 import { BrandFavicon } from "@/components/ui/brand-logo-client";
 import { normalizeSite } from "@/lib/site";
@@ -53,8 +56,13 @@ export interface ConnectionIconProps {
    * @default undefined
    */
   mcp?: boolean;
-  /** `sm` is a 16px tile for pickers and rows; `default` is 20px for a list's name cell. @default "sm" */
-  size?: "sm" | "default";
+  /**
+   * `sm` is a 16px tile for pickers and rows; `default` is 20px for a list's name cell; `xs` is a
+   * 12px badge beside small text (a thread's origin). A mark below its kit's minimum shows the
+   * provider's site icon instead (see `BrandLogo`).
+   * @default "sm"
+   */
+  size?: BrandLogoSize;
   /**
    * Where a site's icon is served from, given the site and the product's page. The web app's own
    * route by default; the desktop app and the docs site point elsewhere.
@@ -84,7 +92,6 @@ export function ConnectionIcon({
   disabled = false,
   className,
 }: ConnectionIconProps) {
-  const small = size === "sm";
   const shared = {
     "data-disabled": disabled ? "" : undefined,
     className: cn("data-disabled:opacity-50", className),
@@ -110,11 +117,16 @@ export function ConnectionIcon({
         {...shared}
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground",
-          small ? "size-4" : "size-5",
+          TILE_CLASS[size],
           shared.className,
         )}
       >
-        <Plug strokeWidth={1.5} className={small ? "size-3" : "size-3.5"} />
+        <Plug
+          strokeWidth={1.5}
+          className={
+            size === "xs" ? "size-2.5" : size === "sm" ? "size-3" : "size-3.5"
+          }
+        />
       </span>
     );
 
@@ -129,8 +141,8 @@ export function ConnectionIcon({
       data-slot="connection-icon"
       data-size={size}
       {...shared}
-      className={cn(small ? "size-4" : "size-5", shared.className)}
-      imageClassName={small ? "size-3.5" : "size-4.5"}
+      className={cn(TILE_CLASS[size], shared.className)}
+      imageClassName={SITE_ICON[size]}
     />
   );
 }

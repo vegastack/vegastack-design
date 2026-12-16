@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.174.0 sha256-wvBHYKiS7kC5t3SmkjUGbEa9i/AtPMMS0AR+6k9+vCc=
+// @vegastack thread-row@0.174.0 sha256-IuXdvSZxYuWzOEHhV8IbEy/7G126Z6HS7NIN295vsJY=
 
 "use client";
 
@@ -339,7 +339,7 @@ function OriginBadge({
   const content =
     origin.kind === "slack" ? (
       <>
-        <ConnectionIcon connectionKey="slack" className="size-3" />
+        <ConnectionIcon connectionKey="slack" size="xs" />
         Slack
       </>
     ) : origin.kind === "check_in" ? (

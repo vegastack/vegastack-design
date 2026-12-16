@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.174.0 sha256-UZdFtv9DCiPezxkszznEML7eQ3arTn7knGJotTy38S8=
+// @vegastack brand-logo@0.174.0 sha256-CCcy/goxXkoB0RxD+LPE8xiqIDAK8QhVhsK9aJjfb68=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -203,6 +203,47 @@ const MARKS: Partial<Record<Brand, BrandIconModule>> = {
   ),
 };
 
+/** The tile sizes `BrandLogo` and `ConnectionIcon` draw. */
+export type BrandLogoSize = "xs" | "sm" | "default";
+
+/** Each size's tile, the mark inside it (inset for clear space) and the site icon inside it. */
+const TILE: Readonly<Record<BrandLogoSize, string>> = {
+  xs: "size-3",
+  sm: "size-4",
+  default: "size-5",
+};
+const MARK: Readonly<Record<BrandLogoSize, string>> = {
+  xs: "size-2.5",
+  sm: "size-3.5",
+  default: "size-4.5",
+};
+/** The mark's drawn size in px at each tile size: inset, or the full tile for `OWN_CLEAR_SPACE`. */
+const MARK_PX: Readonly<Record<BrandLogoSize, number>> = {
+  xs: 10,
+  sm: 14,
+  default: 18,
+};
+const TILE_PX: Readonly<Record<BrandLogoSize, number>> = {
+  xs: 12,
+  sm: 16,
+  default: 20,
+};
+/** The site icon's image inside its tile (`xs` fills it: a favicon has no clear space to keep). */
+export const SITE_ICON: Readonly<Record<BrandLogoSize, string>> = {
+  xs: "size-3",
+  sm: "size-3.5",
+  default: "size-4.5",
+};
+export const TILE_CLASS = TILE;
+
+/**
+ * A kit's stated minimum size for its mark, in px. Below it the provider's site icon names the
+ * brand instead (operator, 16-12-2026: "Site icon below minimum (Recommended)"). Slack: "16px
+ * minimum" for the logo in its button (api.slack.com, Sign in with Slack). Kits that state none
+ * keep their mark at every size.
+ */
+const MARK_MIN_PX: Partial<Readonly<Record<Brand, number>>> = { slack: 16 };
+
 /** Marks whose kit file carries its own clear space: drawn to the tile's edge, never cropped. */
 const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github", "openai"]);
 
@@ -270,10 +311,12 @@ export interface BrandLogoProps extends Omit<
   /** Which brand to draw. */
   brand: Brand;
   /**
-   * The tile's size: `default` is 20px (`size-5`), `sm` is 16px (`size-4`) for a dense row.
+   * The tile's size: `default` is 20px (`size-5`), `sm` is 16px (`size-4`) for a dense row, `xs`
+   * is 12px (`size-3`) for a badge beside small text. Where the official mark would draw below its
+   * kit's minimum at this size (`MARK_MIN_PX`), the provider's site icon shows instead.
    * @default "default"
    */
-  size?: "sm" | "default";
+  size?: BrandLogoSize;
   /**
    * The accessible name — usually the brand's name ("Anthropic"). Omit it when the brand is
    * already named in text beside the tile: the tile is then decorative (`aria-hidden`).
@@ -307,8 +350,9 @@ export function BrandLogo({
   className,
   ...props
 }: BrandLogoProps): React.ReactElement {
-  const official = MARKS[brand];
-  const small = size === "sm";
+  const drawn = OWN_CLEAR_SPACE.has(brand) ? TILE_PX[size] : MARK_PX[size];
+  const official =
+    drawn >= (MARK_MIN_PX[brand] ?? 0) ? MARKS[brand] : undefined;
   const named = {
     role: label ? "img" : undefined,
     "aria-label": label || undefined,
@@ -325,7 +369,7 @@ export function BrandLogo({
         {...named}
         className={cn(
           "inline-flex shrink-0 items-center justify-center",
-          small ? "size-4" : "size-5",
+          TILE[size],
           className,
         )}
         {...props}
@@ -334,20 +378,14 @@ export function BrandLogo({
           icon={official}
           variant="auto"
           aria-label=""
-          className={
-            OWN_CLEAR_SPACE.has(brand)
-              ? "size-full"
-              : small
-                ? "size-3.5"
-                : "size-4.5"
-          }
+          className={OWN_CLEAR_SPACE.has(brand) ? "size-full" : MARK[size]}
         />
       </span>
     );
   }
 
   const { site, page = `https://${site}/` } = SITES[brand];
-  const tile = cn(small ? "size-4" : "size-5", className);
+  const tile = cn(TILE[size], className);
   const letter = (
     <span
       data-slot="brand-logo"
@@ -363,7 +401,11 @@ export function BrandLogo({
     >
       <span
         aria-hidden
-        className="text-xs leading-none font-semibold select-none"
+        className={cn(
+          "leading-none font-semibold select-none",
+          // In the 12px badge, three quarters of the small text beside it; 12px otherwise.
+          size === "xs" ? "text-[75%]" : "text-xs",
+        )}
       >
         {BRAND_NAME[brand].charAt(0)}
       </span>
@@ -379,7 +421,7 @@ export function BrandLogo({
       data-size={size}
       {...named}
       className={tile}
-      imageClassName={small ? "size-3.5" : "size-4.5"}
+      imageClassName={SITE_ICON[size]}
       {...props}
     />
   );
