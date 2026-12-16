@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 911,
-    "components": 305,
+    "totalRegistryItems": 913,
+    "components": 307,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 83,
+    "Data display": 85,
     "Content/marketing": 14,
     "Shared internals": 7,
     "AI/chat": 67,
@@ -195,7 +195,6 @@
       "load-more",
       "media-card",
       "meta-line",
-      "section-header",
       "entry-list",
       "value-change",
       "members-stack",
@@ -222,6 +221,7 @@
       "version-list",
       "view-tabs",
       "icon-glyph",
+      "identity-mark",
       "mermaid-block",
       "qr-code",
       "brand-logo",
@@ -259,6 +259,8 @@
       "record-files",
       "empty-hero",
       "vegastack-mark",
+      "overview-grid",
+      "section-header",
       "record-overview"
     ],
     "Content/marketing": [
@@ -310,7 +312,6 @@
       "composer-chip",
       "plan-card",
       "context-ring",
-      "agent-activity",
       "text-spinner",
       "agent-face",
       "status-glyph",
@@ -353,7 +354,8 @@
       "side-chat",
       "message-media",
       "record-card",
-      "record-brief"
+      "record-brief",
+      "agent-activity"
     ],
     "Hooks": [
       "use-announcer",
@@ -38432,7 +38434,8 @@
       ],
       "invariants": [
         "Arrow keys move between visible rows, skipping folded and disabled ones; Right enters, Left folds",
-        "Home and End jump to the first and last row; a click folds a link-less parent"
+        "Home and End jump to the first and last row; a click folds a link-less parent",
+        "A visible list holds its order while hovered, new rows join at the end, and the new order lands when the pointer leaves"
       ],
       "testFiles": ["packages/ui/registry/ui/nav-tree.test.tsx"],
       "coverage": {
@@ -38498,6 +38501,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "NavTreeFoldStore",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/nav-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "navTreeStorage",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/nav-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
         }
       ],
       "dataAttributes": {
@@ -38517,6 +38538,10 @@
         "NavTreeSection": {
           "attributes": [
             {
+              "name": "data-held",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["nav-tree-section"]
             }
@@ -38531,6 +38556,10 @@
             },
             {
               "name": "data-parent",
+              "values": [""]
+            },
+            {
+              "name": "data-pinned",
               "values": [""]
             },
             {
@@ -41144,6 +41173,25 @@
             "status": "not-applicable",
             "rationale": "No stable public ref target is forwarded by PersonBadge in packages/ui/registry/ui/searchable-select.tsx; incidental internal nodes are not part of its API."
           }
+        },
+        {
+          "name": "IdentityTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/person-avatar.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "Props forward the ref to the Avatar root."
+          }
         }
       ],
       "variants": {
@@ -41248,6 +41296,15 @@
                 "person-avatar-acting-for",
                 "person-avatar-indicator"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "IdentityTile": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -50031,19 +50088,19 @@
         {
           "name": "MiniStages",
           "kind": "component",
-          "source": "packages/ui/registry/ui/mini-stages.tsx",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
           "ref": {
-            "status": "forwarded",
-            "rationale": "MiniStages forwards its ref to its root element."
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         },
         {
           "name": "MiniStagesProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/mini-stages.tsx",
+          "source": "packages/ui/registry/ui/preview-card.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -50079,7 +50136,7 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["md", "lg"]
+            "values": ["sm", "md", "lg"]
           },
           {
             "name": "columns",
@@ -50169,6 +50226,7 @@
                 "preview-card-action",
                 "preview-card-body",
                 "preview-card-description",
+                "preview-card-heading",
                 "preview-card-inline",
                 "preview-card-meta",
                 "preview-card-preview"
@@ -51197,10 +51255,12 @@
         "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/collapsible",
+        "@vegastack/confirm-dialog",
         "@vegastack/copy-button",
         "@vegastack/disclosure-trigger",
         "@vegastack/field",
         "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
         "@vegastack/input-group",
         "@vegastack/member-list",
         "@vegastack/people-picker",
@@ -51213,8 +51273,7 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip",
-        "@vegastack/confirm-dialog"
+        "@vegastack/tooltip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.41.0",
@@ -53879,7 +53938,8 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/command",
-        "@vegastack/icon-glyph",
+        "@vegastack/icon-data",
+        "@vegastack/identity-mark",
         "@vegastack/popover"
       ],
       "npmDependencies": [
@@ -67951,6 +68011,510 @@
             {
               "name": "data-variant",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "identity-mark",
+      "registryType": "registry:ui",
+      "title": "Identity Mark",
+      "summary": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
+      "status": "stable",
+      "since": "0.174.0",
+      "family": "data-display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/identity-mark.tsx"],
+      "publicSymbols": [
+        {
+          "name": "IdentityMarkKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMarkValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "emojiToIcon",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IDENTITY_DEFAULT_ICON",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "markFromLegacyEmoji",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "identityMarkOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Data, type or internal presentation export."
+          }
+        },
+        {
+          "name": "IdentityMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/identity-mark.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "span",
+            "rationale": "Props forward the ref to IdentityTile's Avatar root."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "A static mark; personal access swaps the icon."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "Decorative, or role img with aria-label."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "Hue tile or muted tile."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["grid-wrapping"],
+        "rationale": "Source-signaled responsive, overflow, truncation, positioning, mobile, or grid risks."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/identity-mark",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/icon-components",
+        "@vegastack/icon-data",
+        "@vegastack/person-avatar"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "identity-mark",
+      "dataAttributes": {
+        "IdentityMark": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["identity-mark"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.174.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "overview-grid",
+      "title": "Overview Grid",
+      "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/overview-grid.tsx",
+        "packages/ui/registry/ui/join-row.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "JoinRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "JoinRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "JoinRowSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OVERVIEW_WORDS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewGrid",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewGridProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OverviewKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardCover",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardPerson",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "LivingCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/overview-grid.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["space", "project", "agent"]
+          },
+          {
+            "name": "layout",
+            "values": ["cards", "rows"]
+          }
+        ],
+        "rationale": "One composition per kind of place; your items as cards, the rest as rows."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "Cards follow PreviewCardGrid (1 to 3 columns by its own width); rows are 40px."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "no-access",
+            "many",
+            "joined",
+            "join-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "one-link",
+            "action-outside-link",
+            "named-join",
+            "busy-while-loading"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx + packages/ui/registry/ui/join-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "rest",
+            "hover-tone",
+            "focus-tint",
+            "live",
+            "light",
+            "dark"
+          ],
+          "evidence": "packages/ui/registry/ui/overview-grid.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The card grid follows its own width; a Join row drops its line under 28rem; names truncate."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Hover is a tone step; the empty state arrives once on motion-enter-up, which reduced motion collapses."
+        }
+      },
+      "docsSlug": "/docs/components/overview-grid",
+      "previewModule": "overview-grid",
+      "registryDependencies": [
+        "@vegastack/agent-activity",
+        "@vegastack/agent-face",
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/empty-hero",
+        "@vegastack/icon-data",
+        "@vegastack/icon-glyph",
+        "@vegastack/identity-mark",
+        "@vegastack/image",
+        "@vegastack/person-avatar",
+        "@vegastack/preview-card",
+        "@vegastack/relative-time",
+        "@vegastack/section-header",
+        "@vegastack/skeleton",
+        "@vegastack/status-icon",
+        "@vegastack/toast"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.41.0",
+        "@vegastack/design-tokens@^0.41.0"
+      ],
+      "dataAttributes": {
+        "LivingCard": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-living",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "living-card-foot",
+                "living-card-needs",
+                "living-card-needs-count",
+                "living-card-next",
+                "living-card-quiet",
+                "living-card-title",
+                "living-card-working"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "LivingCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["living-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "OverviewGrid": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "overview-grid",
+                "overview-grid-cards",
+                "overview-grid-empty",
+                "overview-grid-no-access",
+                "overview-grid-rows"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "JoinRowSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["join-row-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "JoinRow": {
+          "attributes": [
+            {
+              "name": "data-joined",
+              "values": [""]
+            },
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "join-row",
+                "join-row-description",
+                "join-row-join",
+                "join-row-joined"
+              ]
             }
           ],
           "cssVariables": []

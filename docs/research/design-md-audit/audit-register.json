@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "9a71ae9efb0b99dec100ee3d1941bdbf39a6778f28c92fd6d96f34453e3f5ad0",
+  "contractSha256": "296fcd7a08d4bdedc86b2c0ff6e567beace3b4bad16aa854d650e90f95eb8853",
   "expectedCounts": {
-    "totalRegistryItems": 911,
-    "components": 305,
+    "totalRegistryItems": 913,
+    "components": 307,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -3403,6 +3403,29 @@
         "packages/ui/registry/ui/vegastack-mark.tsx"
       ],
       "docsSlug": "/docs/components/vegastack-mark",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "identity-mark",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data-display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/identity-mark.tsx"
+      ],
+      "docsSlug": "/docs/components/identity-mark",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "overview-grid",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/overview-grid.tsx",
+        "packages/ui/registry/ui/join-row.tsx"
+      ],
+      "docsSlug": "/docs/components/overview-grid",
       "contractStatus": "reconciled"
     },
     {

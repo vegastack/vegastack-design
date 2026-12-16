@@ -1705,6 +1705,23 @@
       "family": "chat",
       "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
       "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
+    },
+    "identity-mark": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Polish design language L33 (operator, 15-12-2026: \"Map to icons\")",
+      "rationale": "Upstream ships no identity mark. An icon from the identity catalogue on person-avatar's IdentityTile (upstream avatar in a tag hue), with the emoji-to-icon map for stored emoji; no patch."
+    },
+    "overview-grid": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program Phase A.2, amendment 4 (L32, L35, L36) — operator 15-12-2026 on Spaces: \"very boring … very old school\"",
+      "rationale": "Upstream ships no overview of places. Composes PreviewCard and the mini previews into living cards, plus a compact Join row whose optimistic join uses UndoToast; no patch."
+    },
+    "join-row": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) — operator 15-12-2026"
     }
   }
 }

@@ -191,6 +191,7 @@
     "stat",
     "kpi-card",
     "preview-card",
+    "overview-grid",
     "record-brief",
     "record-overview",
     "heatmap",
@@ -308,6 +309,7 @@
     "transcript",
     "questionnaire",
     "icon-picker",
-    "icon-glyph"
+    "icon-glyph",
+    "identity-mark"
   ]
 }
