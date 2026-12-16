@@ -181,6 +181,11 @@ function localTokens(source) {
   // the arbitrary-property utility form: `[--x:value]`
   for (const match of source.matchAll(/\[(--[a-z0-9-]+):/g))
     local.add(match[1]);
+  // a runtime assignment with a literal name: `el.style.setProperty("--x", value)`
+  for (const match of source.matchAll(
+    /\.setProperty\(\s*['"`](--[a-z0-9-]+)['"`]/g,
+  ))
+    local.add(match[1]);
   return local;
 }
 
@@ -339,6 +344,14 @@ if (process.argv.includes("--self-test")) {
       );
       process.exit(1);
     }
+    const assigned = `el.style.setProperty(\n  "--label-surface",\n  bg,\n);\nexport const ok = "fill:var(--label-surface)";`;
+    if (fileProblems("specimen.tsx", assigned, contract).length !== 0) {
+      console.error(
+        "✗ verify-token-references --self-test: a custom property the file assigns with a " +
+          "literal `style.setProperty` was rejected",
+      );
+      process.exit(1);
+    }
     const runtime = `export const ok = "max-h-(--available-height)";`;
     if (fileProblems("specimen.tsx", runtime, contract).length !== 0) {
       console.error(
@@ -380,7 +393,7 @@ if (process.argv.includes("--self-test")) {
     }
     console.log(
       "✓ verify-token-references --self-test: two undefined tokens rejected; a file-local " +
-        "custom property, a Base UI runtime variable and a block sibling's declaration accepted, " +
+        "custom property (style object or literal setProperty), a Base UI runtime variable and a block sibling's declaration accepted, " +
         "and an undeclared variable inside a block still rejected",
     );
   } finally {
