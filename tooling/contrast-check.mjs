@@ -155,8 +155,13 @@ const CHART_TOKENS = [
   "chart-muted",
   "chart-unknown",
 ];
+// A pipeline stage's own ordered hues (`stageColor`'s palette, R17; coordinator 16-12-2026: stage
+// colours clearly distinct, decoupled from the chart series). A stage's track, dot and glyph draw
+// in them, so each takes the same non-text floor on the same surfaces; their pairwise distinctness
+// is `stage-color.test.ts`.
+const STAGE_TOKENS = Array.from({ length: 6 }, (_, i) => `stage-${i + 1}`);
 // `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
-// step, and a stage's colour there is a chart or tag hue (`stageColor`).
+// step, and a stage's colour there is a stage, chart or tag hue (`stageColor`).
 const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];
 const TAG_HUES = [
   "blue",
@@ -849,8 +854,8 @@ export function checkTheme(css) {
       }
     }
 
-    // 5. Categorical chart hues.
-    for (const token of CHART_TOKENS) {
+    // 5. Categorical chart hues and the stage hues.
+    for (const token of [...CHART_TOKENS, ...STAGE_TOKENS]) {
       const hue = need(theme, vars, token, "a categorical chart hue");
       if (!hue) continue;
       for (const name of CATEGORICAL_SURFACES) {
@@ -1429,5 +1434,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, ${STAGE_TOKENS.length} stage hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

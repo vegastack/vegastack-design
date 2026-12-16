@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 70200
-      sha256: "7eede196ad9fea6392d60e7b2a0138f423403e2c7b6d842211a95949789a1027"
+      bytes: 73872
+      sha256: "008409ac1bf2e7345db94eaf7e5a59486402ac8029228a3994ff8d68b88b261b"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 35388
-      sha256: "13fecf7d1562363989c5e03e0453cd9b0767967d8192aebf4442cce8492d16c5"
+      bytes: 36116
+      sha256: "9e61d55f2d599b9d7688aebb9d4b3844a3b2a3badd62a3426e354cd4a43869cf"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -766,6 +766,30 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.205 0 0)"
+    stage-1:
+      type: "color"
+      value: "oklch(0.546 0.245 262.88)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-2:
+      type: "color"
+      value: "oklch(0.65 0.16 55)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-3:
+      type: "color"
+      value: "oklch(0.581 0.118 184.7)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-4:
+      type: "color"
+      value: "oklch(0.55 0.22 303)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-5:
+      type: "color"
+      value: "oklch(0.62 0.125 100)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-6:
+      type: "color"
+      value: "oklch(0.56 0.21 347)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, violet, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won), red (destructive) or neutral (lost). Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
     state-focus:
       type: "color"
       value: "oklch(0.55 0.19 256 / 0.13)"
@@ -1617,6 +1641,24 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.922 0 0)"
+    stage-1:
+      type: "color"
+      value: "oklch(0.623 0.214 259.81)"
+    stage-2:
+      type: "color"
+      value: "oklch(0.75 0.16 55)"
+    stage-3:
+      type: "color"
+      value: "oklch(0.74 0.13 185)"
+    stage-4:
+      type: "color"
+      value: "oklch(0.68 0.2 303)"
+    stage-5:
+      type: "color"
+      value: "oklch(0.88 0.17 100)"
+    stage-6:
+      type: "color"
+      value: "oklch(0.7 0.2 347)"
     state-focus:
       type: "color"
       value: "oklch(0.72 0.15 256 / 0.18)"
