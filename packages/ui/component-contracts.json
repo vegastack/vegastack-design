@@ -49846,7 +49846,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

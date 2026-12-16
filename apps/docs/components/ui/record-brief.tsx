@@ -1,10 +1,11 @@
-// @vegastack record-brief@0.174.0 sha256-fCpw/JJwvDJLaSPjdcaa4TKd60CHZRFf3SdH1YaALU8=
+// @vegastack record-brief@0.174.0 sha256-ltLvFgOwnitf9NIRsHdaBDeS+YdZjTRFgUnrF7fOwNA=
 
 "use client";
 
 import * as React from "react";
 import { RefreshCw, X } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { MENTION_LINK_SOURCE } from "@/lib/text-edit-grammar";
 
 import { Button } from "@/components/ui/button";
 import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
@@ -172,9 +173,23 @@ export interface RecordBriefProps extends Omit<
  * the link closes and can be read as this reader may see it.
  */
 function withoutOpenMention(text: string): string {
-  const start = text.lastIndexOf("[@");
-  if (start < 0 || /\]\([^)\s]*\)/.test(text.slice(start))) return text;
-  return text.slice(0, start).trimEnd();
+  if (!text.includes("[@")) return text;
+  // Mask every complete mention link (the grammar's own pattern, escapes included), then look for
+  // an unescaped `[@` left over: that is a link still arriving, and the text stops before it.
+  const masked = text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw) =>
+    " ".repeat(raw.length),
+  );
+  for (
+    let at = masked.lastIndexOf("[@");
+    at >= 0;
+    at = masked.lastIndexOf("[@", at - 1)
+  ) {
+    let slashes = 0;
+    while (masked[at - 1 - slashes] === "\\") slashes++;
+    if (slashes % 2 === 0) return text.slice(0, at).trimEnd();
+    if (at === 0) break;
+  }
+  return text;
 }
 
 /** The text as words that fade in as they arrive; the ones already shown keep their node. */

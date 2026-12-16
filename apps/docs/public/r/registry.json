@@ -19582,7 +19582,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -19595,7 +19596,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.174.0",
-        "integrity": "sha256-fCpw/JJwvDJLaSPjdcaa4TKd60CHZRFf3SdH1YaALU8="
+        "integrity": "sha256-ltLvFgOwnitf9NIRsHdaBDeS+YdZjTRFgUnrF7fOwNA="
       }
     },
     {
@@ -21887,7 +21888,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.174.0",
-        "integrity": "sha256-nFp1H1pmde751GitneZW8g+ZQSV9ON+Vsjx37Z+wYMw="
+        "integrity": "sha256-5/tfvpq4ABKQuq+/0Xpg4Lzzv3oX6mUGJcHGDz5c2cc="
       }
     },
     {

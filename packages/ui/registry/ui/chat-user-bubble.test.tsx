@@ -179,6 +179,17 @@ test("every part that shows a person's or an agent's Markdown as plain text show
             state: "output-available",
             input: { channel: "sales", message: { text, notes: [text] } },
           },
+          {
+            // The same object twice side by side is no cycle: each copy shows redacted.
+            type: "dynamic-tool",
+            toolName: "slack_send",
+            toolCallId: "c2",
+            state: "output-available",
+            input: (() => {
+              const note = { text };
+              return [note, note];
+            })(),
+          },
         ]}
       />
       <ul>
@@ -196,6 +207,11 @@ test("every part that shows a person's or an agent's Markdown as plain text show
       />
       <RecordBrief state="ready" text={text} />
       <RecordBrief state="generating" text={`${text} [@Board pl`} />
+      <RecordBrief
+        state="generating"
+        // A link still arriving whose label holds an escaped `\[@`: nothing of it shows yet.
+        text={"Then [@Secret plan \\[@pl"}
+      />
       <ChatRequestCard
         data={{
           interactionId: "i1",

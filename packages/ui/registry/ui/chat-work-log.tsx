@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-nFp1H1pmde751GitneZW8g+ZQSV9ON+Vsjx37Z+wYMw=
+// @vegastack chat-work-log@0.174.0 sha256-5/tfvpq4ABKQuq+/0Xpg4Lzzv3oX6mUGJcHGDz5c2cc=
 
 "use client";
 
@@ -691,20 +691,26 @@ function shownInput(
 ): unknown {
   if (typeof value === "string") return markdownAsShown(value, resolver);
   if (value == null || typeof value !== "object") return value;
-  // A cycle stays one for `JSON.stringify` to refuse, as before.
+  // A cycle stays one for `JSON.stringify` to refuse, as before. `seen` holds only the objects
+  // being walked now (the ancestors): the same object reached twice side by side is no cycle, and
+  // each copy is shown redacted.
   if (seen.has(value)) return value;
-  seen.add(value);
-  if (Array.isArray(value))
-    return value.map((item) => shownInput(item, resolver, seen));
   // A value with its own JSON form (a Date) serializes as itself.
   if (typeof (value as { toJSON?: unknown }).toJSON === "function")
     return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [
-      key,
-      shownInput(item, resolver, seen),
-    ]),
-  );
+  seen.add(value);
+  try {
+    if (Array.isArray(value))
+      return value.map((item) => shownInput(item, resolver, seen));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        shownInput(item, resolver, seen),
+      ]),
+    );
+  } finally {
+    seen.delete(value);
+  }
 }
 
 function inputText(

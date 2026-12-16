@@ -16061,7 +16061,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
