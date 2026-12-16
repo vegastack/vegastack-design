@@ -1,4 +1,4 @@
-// @vegastack thumbnail@0.176.0 sha256-qdSeATkTW4jHtc87SanheBb43XlQ5bhFnLlGOD+Bl1U=
+// @vegastack thumbnail@0.176.0 sha256-djjgH7RAsfC4TRHumwbaTGpkR6vtfTd31KRDNLIdFC4=
 
 "use client";
 
@@ -151,7 +151,8 @@ export function Thumbnail({
         size === "sm"
           ? "size-8 rounded-tile [&_svg:not([class*='size-'])]:size-4"
           : size === "video"
-            ? "aspect-video w-full rounded-block [&_svg:not([class*='size-'])]:size-6"
+            ? // Block-level: an inline box would sit on the text baseline and leave a gap under it.
+              "flex aspect-video w-full rounded-block [&_svg:not([class*='size-'])]:size-6"
             : "size-12 rounded-tile [&_svg:not([class*='size-'])]:size-6",
         className,
       )}

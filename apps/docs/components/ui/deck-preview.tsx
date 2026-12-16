@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.176.0 sha256-kfbkC3e4pu1mEUr+9HlcPcuCpgV7E4sypHtl2ony0LI=
+// @vegastack deck-preview@0.176.0 sha256-cxX4XL0XdjBIbG3qpnLJKr+U7oR3rQBfYzFIE3GEOQY=
 
 "use client";
 
@@ -154,7 +154,7 @@ export function DeckSlideFace({
           <ul
             className={cn(
               // A thumbnail too small to read its lines shows only the title.
-              "hidden flex-col gap-0.5 @xs/slide:flex @md/slide:gap-1.5",
+              "hidden flex-col gap-0.5 @2xs/slide:flex @md/slide:gap-1.5",
               LINE,
               !whole && "min-h-0 overflow-hidden",
             )}

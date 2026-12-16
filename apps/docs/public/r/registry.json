@@ -2299,7 +2299,7 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.176.0",
-        "integrity": "sha256-qdSeATkTW4jHtc87SanheBb43XlQ5bhFnLlGOD+Bl1U="
+        "integrity": "sha256-djjgH7RAsfC4TRHumwbaTGpkR6vtfTd31KRDNLIdFC4="
       }
     },
     {
@@ -17245,7 +17245,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.176.0",
-        "integrity": "sha256-kfbkC3e4pu1mEUr+9HlcPcuCpgV7E4sypHtl2ony0LI="
+        "integrity": "sha256-cxX4XL0XdjBIbG3qpnLJKr+U7oR3rQBfYzFIE3GEOQY="
       }
     },
     {
