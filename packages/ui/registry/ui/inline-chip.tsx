@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.176.0 sha256-8BlHmTmRtA/NiZnxXmZ+feKaOhYcDS+f4n7zKKcBDsE=
+// @vegastack inline-chip@0.176.0 sha256-SRJaJM/W0FnePglEJTTKXDBK52AnliXQnJGCe3X9UmY=
 
 "use client";
 
@@ -391,26 +391,36 @@ export function mentionDisplay(
 }
 
 /**
- * A token as it may leave this reader — a copy, an export: one the reader may not open
- * (`mentionDisplay`) reads "Restricted <noun>" and carries only an opaque id (its own `restricted:`
- * token, or the bare prefix for one only the provider restricts), never a real id.
+ * A token as it may leave this reader — a copy, an export. A mention the reader can't open, or
+ * whose record is gone or no longer applies, carries only an opaque id (its own `restricted:`
+ * token, or the bare prefix), never a real one: restricted reads "Restricted <noun>"
+ * (`mentionDisplay`), deleted "Deleted <noun>", and a former one keeps the words the reader
+ * already sees. A shared document's copy can't hand a real id onward for any of them.
  *
  * @example
- * mentionAsShown(mentionToken("task", "t9", "Board plan"), resolver); // id "restricted:" when restricted
+ * mentionAsShown(mentionToken("task", "t9", "Board plan"), resolver); // id "restricted:" when blocked
  */
 export function mentionAsShown(
   token: MentionToken,
   resolver: InlineChipResolver | null,
 ): MentionToken {
   const display = mentionDisplay(token, resolver);
-  return display.restricted
-    ? {
-        ...token,
-        label: display.label,
-        id: token.restricted ? token.id : RESTRICTED_MENTION_PREFIX,
-        restricted: true,
-      }
-    : token;
+  const opaque = token.restricted ? token.id : RESTRICTED_MENTION_PREFIX;
+  if (display.restricted)
+    return { ...token, label: display.label, id: opaque, restricted: true };
+  const state = resolver?.state?.(token.kind, token.id);
+  if (state?.deleted)
+    return {
+      ...token,
+      label: trustedDisplayLabel(
+        inlineChipStateLabel(token.kind, "deleted", resolver),
+      ),
+      id: opaque,
+      restricted: true,
+    };
+  if (state?.former)
+    return { ...token, label: display.label, id: opaque, restricted: true };
+  return token;
 }
 
 /**
