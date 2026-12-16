@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 171,
+    "total": 170,
     "fromExtras": 40
   },
   "items": {
@@ -528,11 +528,6 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of shortcuts (its display half: key parsing, ShortcutKeys, useShortcutList, toShortcutGroups) apart so menus, Command and ShortcutOverlay don't ship the registry. Polish Phase B bundle trim after the 0.42 pull."
-    },
-    "composer-surface": {
-      "disposition": "keep",
-      "family": "internal",
-      "source": "internal part of chat-composer (composerSurfaceVariants) apart so CommentComposer doesn't ship ChatComposer. Polish Phase B bundle trim after the 0.42 pull."
     },
     "sortable-list": {
       "disposition": "keep",

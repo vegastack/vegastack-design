@@ -455,7 +455,7 @@
         "@vegastack/attachment",
         "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/chat-composer",
+        "@vegastack/composer-surface",
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/field",
@@ -485,8 +485,8 @@
       "meta": {
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
-        "version": "0.175.1",
-        "integrity": "sha256-gLO7L/nMKe+ZDVJYN4NbvYUCXOSrMdkNNXqq382uPbM="
+        "version": "0.175.3",
+        "integrity": "sha256-wdit/F+O/tA6/cZNIoqknQHSzkQZj42s3KQgAY+aH8I="
       }
     },
     {
@@ -1322,8 +1322,8 @@
       "meta": {
         "whenToUse": "A file browser's trail: drop rows onto a parent folder's crumb, or jump to a sibling folder from a segment's menu.",
         "whenNotToUse": "A plain location trail (Breadcrumb alone), or primary navigation.",
-        "version": "0.174.0",
-        "integrity": "sha256-R1oEo2XdO40bMs6hr0vBUwQTl4Oz5f65Aavv5gT86oc="
+        "version": "0.175.2",
+        "integrity": "sha256-14H9je7AAMNJluu13GFSBzkU2dPk4oG6/QM1mjzKtL4="
       }
     },
     {
@@ -3447,6 +3447,30 @@
         "whenNotToUse": "A page outside the Shell (sign-in, a marketing page) — it owns its own layout.",
         "version": "0.174.0",
         "integrity": "sha256-G2gCKgEpT40FZUfMOKglbrS5yPhLFBnrczoBukQ5kAA="
+      }
+    },
+    {
+      "name": "composer-surface",
+      "type": "registry:lib",
+      "title": "Composer Surface",
+      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/composer-surface.ts",
+          "type": "registry:lib",
+          "target": "@lib/composer-surface.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A composer of your own that must look like ChatComposer's card (its surface, edge and focus states).",
+        "whenNotToUse": "Any other card or input — use Card or InputGroup.",
+        "version": "0.175.3",
+        "integrity": "sha256-clp1Ddi/2+NCDpK65pHuvqtiIJ2u4/YM/bkZBi3yIbo="
       }
     },
     {
@@ -18424,7 +18448,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.174.1",
-        "integrity": "sha256-DmkU/DMuHE39eA8oY5GxFeXMl695qjyzBcHgq+2JhRo="
+        "integrity": "sha256-0jyCBYKVHU8bw7VxV7+/rR2JsaOYoTs8dFhQWNYorfw="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -18960,7 +18984,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.174.0",
-        "integrity": "sha256-ZXKJwdy3yPyZN7Xs4Mt8il8H7IPxEWdZGUPBCkjX1rY="
+        "integrity": "sha256-rjppf9U1ls+QLiIGQR8sjbcB09K8egRmRIToHONmlOE="
       }
     },
     {
@@ -19645,8 +19669,8 @@
       "meta": {
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
-        "version": "0.175.0",
-        "integrity": "sha256-nqyo9dX1kfWGXfhOsdbcQKJv/jBz5NyrTcTCJn0l3u4="
+        "version": "0.175.2",
+        "integrity": "sha256-GD8AY79jJ71X1NGBnL7t/c9EJBEQjdm4JM7wL64+VPI="
       }
     },
     {
@@ -22519,6 +22543,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/composer-surface",
         "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
@@ -22532,18 +22557,13 @@
           "path": "packages/ui/registry/ui/chat-composer.tsx",
           "type": "registry:ui",
           "target": "@ui/chat-composer.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/composer-surface.ts",
-          "type": "registry:ui",
-          "target": "@ui/composer-surface.ts"
         }
       ],
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.175.1",
-        "integrity": "sha256-K7wPw+GYo+CpPOquvbd0nQzCoxB2t3BQ2WyomVFLmyw="
+        "version": "0.175.3",
+        "integrity": "sha256-gAOF83DTe4ez9JCuMSCwqclD0+wqJ0uxVTx/WT/s3PA="
       }
     },
     {
@@ -27200,8 +27220,8 @@
       "meta": {
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
-        "version": "0.174.0",
-        "integrity": "sha256-lwbDHXGgCbRQXp3PB9oJ9kpO9nEEUSCeDGZgl+IqZyg="
+        "version": "0.175.2",
+        "integrity": "sha256-3D7gV8c1N38QetdGBwSGmius83n/GXhMIjIiP6h5GtA="
       }
     },
     {

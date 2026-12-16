@@ -1,4 +1,4 @@
-// @vegastack comments@0.175.1 sha256-gLO7L/nMKe+ZDVJYN4NbvYUCXOSrMdkNNXqq382uPbM=
+// @vegastack comments@0.175.3 sha256-wdit/F+O/tA6/cZNIoqknQHSzkQZj42s3KQgAY+aH8I=
 
 "use client";
 
@@ -24,7 +24,7 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { composerSurfaceVariants } from "@/components/ui/composer-surface";
+import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { Input } from "@/components/ui/input";
 import {
   markdownAsShown,

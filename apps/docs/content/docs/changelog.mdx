@@ -10,6 +10,38 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.175.3] — December 16, 2026
+
+### 🔧 Changed components
+
+- **`comments` no longer depends on `chat-composer`.** The composer card's surface (`composerSurfaceVariants`) is its own registry lib, `composer-surface` (`@/lib/composer-surface`), so `shadcn add comments` brings the surface, not the whole ChatComposer. `chat-composer` no longer re-exports it: import it from `@/lib/composer-surface`.
+  [`cdc0b5a`](https://github.com/VegaStack/vegastack-design/commit/cdc0b5a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.2 → 0.175.3.
+
+## [0.175.2] — December 16, 2026
+
+### 🔧 Changed components
+
+- Sales screen-check fixes (polish Phase B, 16-12-2026).
+
+  - [Contact Value](/docs/components/contact-value): an email breaks after `@` and before each `.`, and
+    mid-word only where a single part still can't fit, wherever it is shown.
+  - [Record Overview](/docs/components/record-overview)'s People Strip: a person with no role is one centred line — name,
+    last touch and strength — never an empty role row.
+  - [Breadcrumb](/docs/components/breadcrumb-cascade): a step marked `tab` is a tab of the step before
+    it, so the compact trail's way back goes past that record ("‹ Leads" on a lead's Activity).
+  - Tokens: `dist/stages.dart` (`DesignStages`), the pipeline stage hues and Won's green for the
+    Flutter app.
+    [`bb04dd6`](https://github.com/VegaStack/vegastack-design/commit/bb04dd6)
+
+### 📦 npm
+
+- **`@vegastack/design-tokens`** → **`0.42.2`** (was `0.42.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.175.1 → 0.175.2.
+
 ## [0.175.1] — December 16, 2026
 
 ### 🔧 Changed components
