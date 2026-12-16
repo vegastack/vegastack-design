@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.174.0 sha256-WiQUx0SkNHHDV8gpkVSJeLD6c40kFm1FDMi3Dyd/fy0=
+// @vegastack record-aside@0.174.0 sha256-rjppf9U1ls+QLiIGQR8sjbcB09K8egRmRIToHONmlOE=
 
 "use client";
 
@@ -392,8 +392,8 @@ export interface PropertyPersonProps
 /**
  * `PropertyPerson` — a person value: a 20px avatar and the name (the ghost RecordChip's person,
  * read-only). Like every property value it wraps rather than truncates: the box is bounded by its
- * column, a long name breaks onto further lines beside the avatar, and the avatar and badge stay on
- * the first line.
+ * column, a long name breaks onto further lines beside the avatar (which stays on the first line),
+ * and a badge follows the last word, moving to the next line when it doesn't fit.
  *
  * @example <PropertyPerson name="Asha Rao" />
  */

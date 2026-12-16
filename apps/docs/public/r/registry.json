@@ -18914,7 +18914,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.174.0",
-        "integrity": "sha256-WiQUx0SkNHHDV8gpkVSJeLD6c40kFm1FDMi3Dyd/fy0="
+        "integrity": "sha256-rjppf9U1ls+QLiIGQR8sjbcB09K8egRmRIToHONmlOE="
       }
     },
     {
