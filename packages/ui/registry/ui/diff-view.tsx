@@ -1,4 +1,4 @@
-// @vegastack diff-view@0.174.0 sha256-XP+Fj5DCtgk4YKZvaSDsCXleo/gS+oRqZpZxNP6y48o=
+// @vegastack diff-view@0.174.0 sha256-Mj+qQOSX1bLiJO4++ViMBsSTHThkdWJKjlvax+NZduw=
 
 "use client";
 
@@ -6,6 +6,10 @@ import * as React from "react";
 import type { Change } from "diff";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Props for `DiffView`. */
@@ -129,12 +133,24 @@ const ROOT =
 const DiffBody = React.lazy(() =>
   import("diff").then((lib) => ({
     default: function DiffBody({
-      before,
-      after,
+      before: rawBefore,
+      after: rawAfter,
       maxChars = 1_000_000,
       wordDiffLimit = 200_000,
       className,
     }: DiffViewProps) {
+      // Both sides read their mentions as shown (a restricted one as its kind) before the diff,
+      // so neither a changed nor an unchanged line carries a restricted label or id
+      // (Text Edit › Restricted mentions).
+      const chipResolver = useInlineChipResolver();
+      const before = React.useMemo(
+        () => markdownAsShown(rawBefore, chipResolver),
+        [rawBefore, chipResolver],
+      );
+      const after = React.useMemo(
+        () => markdownAsShown(rawAfter, chipResolver),
+        [rawAfter, chipResolver],
+      );
       const size = before.length + after.length;
       const tooLarge = size > maxChars;
       const words = size <= wordDiffLimit;

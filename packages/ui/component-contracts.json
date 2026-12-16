@@ -11110,7 +11110,9 @@
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -20062,7 +20064,11 @@
         }
       ],
       "docsSlug": "/docs/components/diff-view",
-      "registryDependencies": ["@vegastack/button", "@vegastack/skeleton"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/skeleton",
+        "@vegastack/inline-chip"
+      ],
       "npmDependencies": [
         "diff@^8.0.4",
         "@vegastack/design@^0.42.0",

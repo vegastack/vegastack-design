@@ -638,7 +638,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -651,7 +652,7 @@
         "whenToUse": "Comparing two versions of a page's Markdown in a version history.",
         "whenNotToUse": "Code review with side-by-side hunks, or live change tracking while editing.",
         "version": "0.174.0",
-        "integrity": "sha256-XP+Fj5DCtgk4YKZvaSDsCXleo/gS+oRqZpZxNP6y48o="
+        "integrity": "sha256-Mj+qQOSX1bLiJO4++ViMBsSTHThkdWJKjlvax+NZduw="
       }
     },
     {
@@ -22197,7 +22198,9 @@
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -22210,7 +22213,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
         "version": "0.174.0",
-        "integrity": "sha256-rp79GyPavHxmKoG64CI1wZnMovi8fSe+boYetzDnBmM="
+        "integrity": "sha256-IEDLirAvhUs/f9JHparHBfU0ck+upoMlyyJKWroeKD8="
       }
     },
     {

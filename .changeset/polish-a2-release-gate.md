@@ -74,3 +74,5 @@
   site icon, like the other brands whose terms don't clearly permit the mark.
 - [Chat Composer](/docs/components/chat-composer): a queued steer shows its mentions as shown — a restricted one
   as its kind — in its text and its Take back name.
+- [Draft Block](/docs/components/draft-block) and [Diff View](/docs/components/diff-view): a read-only body or
+  message, and both sides of a diff, show their mentions as shown — a restricted one as its kind.

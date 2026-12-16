@@ -3,6 +3,8 @@ import { userEvent } from "vitest/browser";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { UserBubble } from "./chat-user-bubble";
 import { InlineChipProvider } from "./inline-chip";
+import { DraftBlock } from "./draft-block";
+import { DiffView } from "./diff-view";
 import {
   QuotedReplyChip,
   ThreadMessage,
@@ -102,4 +104,32 @@ test("a restricted mention leaves a message's Copy and a quote's text only as it
   expect.soft(quote.textContent).toContain("Restricted item");
   for (const value of [copied, quote.outerHTML])
     expect.soft(value).not.toMatch(/Secret plan|Board plan|\bt9\b/);
+});
+
+test("a read-only draft and a version diff show a restricted mention only as its kind", async () => {
+  const text =
+    "Ask [@Secret plan](mention://task/restricted:t8) about [@Board plan](mention://task/t9)";
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <DraftBlock
+        kind="slack"
+        value={{ to: "sales", text }}
+        onChange={() => {}}
+        state="read-only"
+      />
+      <DiffView before={text} after={`${text}\nThen send it.`} />
+    </InlineChipProvider>,
+  );
+  await expect.element(screen.getByText("Then send it.")).toBeInTheDocument();
+  const fields = screen.container.querySelector(
+    '[data-slot="draft-block-fields"]',
+  )!;
+  expect.soft(fields.textContent).toContain("Restricted item");
+  expect
+    .soft(screen.container.innerHTML)
+    .not.toMatch(/Secret plan|Board plan|\bt9\b/);
 });

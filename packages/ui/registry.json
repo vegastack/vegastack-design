@@ -576,7 +576,11 @@
         "@vegastack/design@^0.42.0",
         "@vegastack/design-tokens@^0.42.0"
       ],
-      "registryDependencies": ["@vegastack/button", "@vegastack/skeleton"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/skeleton",
+        "@vegastack/inline-chip"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/diff-view.tsx",
@@ -18393,7 +18397,9 @@
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {

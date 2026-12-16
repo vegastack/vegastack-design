@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.174.0 sha256-rp79GyPavHxmKoG64CI1wZnMovi8fSe+boYetzDnBmM=
+// @vegastack draft-block@0.174.0 sha256-IEDLirAvhUs/f9JHparHBfU0ck+upoMlyyJKWroeKD8=
 
 "use client";
 
@@ -37,6 +37,11 @@ import {
 import { TextEdit } from "@/components/ui/text-edit";
 import { Textarea } from "@/components/ui/textarea";
 import { ThreadBlock } from "@/components/ui/thread-block";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
+import { mentionLabels } from "@/lib/text-edit-grammar";
 import { formatDateRange, formatDateTime } from "@/lib/date-time";
 
 /* ------------------------------------------------------------------------------------------------
@@ -320,6 +325,11 @@ function DraftBlock(props: DraftBlockProps) {
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
   const id = React.useId();
+  // The read-only body and message are the person's Markdown: shown with their mentions as the
+  // reader may see them (a restricted one as its kind), never stored labels or ids.
+  const chipResolver = useInlineChipResolver();
+  const shownText = (text: string) =>
+    mentionLabels(markdownAsShown(text, chipResolver));
   const icon = (
     <ConnectionIcon connectionKey={connectionKey ?? KIND_APP[kind]} />
   );
@@ -466,7 +476,7 @@ function DraftBlock(props: DraftBlockProps) {
                 }
               />
               <ReadRow label="Subject" value={props.value.subject} />
-              <ReadRow label="Body" value={props.value.body} />
+              <ReadRow label="Body" value={shownText(props.value.body)} />
             </>
           ) : props.kind === "slack" ? (
             <>
@@ -477,7 +487,7 @@ function DraftBlock(props: DraftBlockProps) {
                     ?.label ?? props.value.to
                 }
               />
-              <ReadRow label="Message" value={props.value.text} />
+              <ReadRow label="Message" value={shownText(props.value.text)} />
             </>
           ) : (
             <>
