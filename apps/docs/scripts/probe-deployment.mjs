@@ -614,47 +614,78 @@ assert.equal(
   "stepper item does not match signed-manifest input",
 );
 
-const signatureResponse = await requestUntil(
-  "/r/integrity-manifest.sigstore",
-  {
-    headers: serviceHeaders,
-  },
-  {
-    accept: (candidate) => candidate.status === 200,
-  },
-);
-assert.equal(
-  signatureResponse.status,
-  200,
-  "signature bundle: service token was rejected",
-);
-const signatureText = await signatureResponse.text();
-assert.ok(signatureText.length > 0, "signature bundle is empty");
-JSON.parse(signatureText);
+// The signature can lag the manifest at the edge for a few seconds after a deploy: the manifest
+// above is already this commit's (checked), but a cached previous signature fails `cosign` with
+// "invalid signature". Fetch and verify again with the same backoff until it verifies or attempts
+// run out; a signature that never matches still fails.
+const verifyLiveSignature = (signatureDir) => {
+  return (signatureText) => {
+    const manifestPath = join(signatureDir, "integrity-manifest.json");
+    const bundlePath = join(signatureDir, "integrity-manifest.sigstore");
+    writeFileSync(manifestPath, manifestText, { mode: 0o600 });
+    writeFileSync(bundlePath, signatureText, { mode: 0o600 });
+    execFileSync(
+      "cosign",
+      [
+        "verify-blob",
+        "--bundle",
+        bundlePath,
+        "--certificate-identity",
+        `https://github.com/${signerRepository}/.github/workflows/deploy.yml@${signerRef}`,
+        "--certificate-oidc-issuer",
+        "https://token.actions.githubusercontent.com",
+        "--certificate-github-workflow-repository",
+        signerRepository,
+        "--certificate-github-workflow-ref",
+        signerRef,
+        manifestPath,
+      ],
+      { stdio: "inherit" },
+    );
+    return signatureDir;
+  };
+};
 const signatureDir = mkdtempSync(join(tmpdir(), "vegastack-live-signature-"));
 try {
-  const manifestPath = join(signatureDir, "integrity-manifest.json");
-  const bundlePath = join(signatureDir, "integrity-manifest.sigstore");
-  writeFileSync(manifestPath, manifestText, { mode: 0o600 });
-  writeFileSync(bundlePath, signatureText, { mode: 0o600 });
-  execFileSync(
-    "cosign",
-    [
-      "verify-blob",
-      "--bundle",
-      bundlePath,
-      "--certificate-identity",
-      `https://github.com/${signerRepository}/.github/workflows/deploy.yml@${signerRef}`,
-      "--certificate-oidc-issuer",
-      "https://token.actions.githubusercontent.com",
-      "--certificate-github-workflow-repository",
-      signerRepository,
-      "--certificate-github-workflow-ref",
-      signerRef,
-      manifestPath,
-    ],
-    { stdio: "inherit" },
-  );
+  const verify = verifyLiveSignature(signatureDir);
+  let verifiedDir;
+  let lastError;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const signatureResponse = await requestUntil(
+      "/r/integrity-manifest.sigstore",
+      {
+        headers: serviceHeaders,
+      },
+      {
+        accept: (candidate) => candidate.status === 200,
+      },
+    );
+    assert.equal(
+      signatureResponse.status,
+      200,
+      "signature bundle: service token was rejected",
+    );
+    const signatureText = await signatureResponse.text();
+    assert.ok(signatureText.length > 0, "signature bundle is empty");
+    JSON.parse(signatureText);
+    try {
+      verifiedDir = verify(signatureText);
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === MAX_ATTEMPTS) break;
+      console.log(
+        `… signature did not verify yet (attempt ${attempt}); waiting for the edge`,
+      );
+      await sleep(Math.min(1_000 * 2 ** (attempt - 1), 15_000));
+    }
+  }
+  if (!verifiedDir) {
+    throw new Error(
+      "the live signature never verified against this deployment's manifest",
+      { cause: lastError },
+    );
+  }
 } finally {
   rmSync(signatureDir, { recursive: true, force: true });
 }
