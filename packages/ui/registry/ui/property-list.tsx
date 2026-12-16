@@ -1,4 +1,4 @@
-// @vegastack property-list@0.174.0 sha256-LLvXGdNqxRYVF+kaf4D6i2e0zrGtf7mrJ/15/Fft0yY=
+// @vegastack property-list@0.174.0 sha256-Onxn5afBJU2dcStNDQweAwjaOFYTMlKrhgRr7sW/IJ0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -115,11 +115,10 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         // track that never negotiated with them.
         "group-data-[shared=false]/property-list:@xs/property-list:grid-cols-[minmax(calc(var(--spacing)*20),max-content)_minmax(0,1fr)] group-data-[shared=false]/property-list:@xs/property-list:gap-y-2",
         // Inline and panel in one column: the row is a subgrid of the list's two tracks (the list's
-        // shared key column), so every value starts at the same x.
+        // shared key column), so every value starts at the same x. The key stays beside its value at
+        // every width, never over it: the record side panel's list is 287px wide (Regent operator,
+        // 16-12-2026: "dont … show values below labels").
         "group-data-[shared=true]/property-list:col-span-2 group-data-[shared=true]/property-list:grid-cols-subgrid",
-        // Below @2xs (288px) the shared key column would leave a value too little room, breaking an
-        // email or a code mid-token: the row stacks like the stacked variant, label over value.
-        "group-data-[shared=true]/property-list:@max-2xs/property-list:grid-cols-1 group-data-[shared=true]/property-list:@max-2xs/property-list:gap-y-0.5 group-data-[shared=true]/property-list:@max-2xs/property-list:not-first:mt-2",
         // Inline in two columns: a fixed 112px key column inside each column.
         "group-data-[variant=inline]/property-list:group-data-[columns=2]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)] group-data-[variant=inline]/property-list:gap-x-3",
         // Panel: a row at least 30px tall; the key and the value's first line share one 20px line
