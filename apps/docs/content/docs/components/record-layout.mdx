@@ -174,9 +174,8 @@ Every record type opens with its panel open (`RECORD_PANEL_DEFAULT_OPEN`), and t
 choice is the app's to keep: give the provider `storageKey={recordPanelStorageKey(type)}` and it
 hands the key back to `onOpenChange` and `onSectionOpenChange`, so one persist callback serves every
 type. The design system stores nothing. The panel's first section is always `RecordPanelDetails`
-("Details"). It sits on the surface step with one hairline on its inner side, facing the work, and
-none at the top bar or the frame's edge (BRD-14 amended, R1, R2): light's surface step alone melts
-into the page, and a tone large enough to read alone fails AA. Its sections part by space.
+("Details"). It sits on the page's own ground with one hairline on its inner side, facing the
+work, and none at the top bar or the frame's edge (COL-26, R1, R2). Its sections part by hairlines.
 
 ### Sections and rows
 
@@ -190,10 +189,12 @@ view (a menu's "Versions"); it is null outside a provider, as in a peek. Fix the
 
 Two row shapes, the same everywhere:
 
-- **Key and value** — `PropertyList variant="panel"`: a 92px muted key, the value at the same
-  size, rows at least 30px tall; a plain value truncates, an editable one is a quiet picker or a
-  ghost Record Chip in place (a space is a `SpaceChip variant="ghost"`). An editable value with
-  nothing in it is one dashed capsule around its prompt, whichever control holds it.
+- **Key and value** — `PropertyList variant="panel"`: a muted key on the left at the value's
+  size, the value beside it 16px on, rows at least 30px tall. The keys share one column, as wide as the
+  longest key from 80px to 128px, so every value starts at the same x; a long key wraps to a
+  second line and a long value wraps beside its key, never under it. An editable value is a quiet
+  picker or a ghost Record Chip in place (a space is a `SpaceChip variant="ghost"`); an editable
+  value with nothing in it is one muted "Add …" prompt, whichever control holds it.
 - **A list of records** — `RecordPanelList` of `RecordPanelItem`s (files, contacts, related
   records, transcript lines): an optional icon, the text truncating, a muted trailing detail
   (a size, a relation, a role, a time). A row that opens something takes `render` (a link or a
@@ -202,9 +203,9 @@ Two row shapes, the same everywhere:
   and always shows on touch: no row reserves an empty column for a hidden button.
   `RecordPanelEmpty` is a section's one-line empty state.
 
-Docked, the panel sits on the surface step (`bg-surface`), set off from the work by its start-edge
-hairline, which meets the top bar's hairline without a second border. Floating, it is `bg-raised`
-with the same hairline and `shadow-lg`, so it reads as a layer over the work it covers.
+Docked, the panel sits on the page's own ground (`bg-background`), set off from the work by its
+start-edge hairline, which meets the top bar's hairline without a second border. Floating, it keeps
+that ground and hairline and takes `shadow-xl`, so it reads as a layer over the work it covers.
 
 ## Anatomy
 

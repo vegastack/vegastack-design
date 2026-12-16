@@ -2203,7 +2203,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
   `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
-  `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
+  `canvas` (the page), `surface` (a resting card, panel, list container or section box;
   `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
   resting surface has **no border**: it is `bg-card` one step off its parent and sets
   `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
@@ -2213,6 +2213,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+  The record side panel is not a surface step (COL-26, reaffirmed 16-12-2026): it keeps the page's
+  ground, a hairline on its inner side and hairlines between its sections.
 - **Tone, edge or border, chosen** (BRD-14 amended by the operator's R1, 2026-12-15: "borders are
   not banned, they are chosen … never none where the surfaces would melt") — each surface separates
   by whichever works best on its ground: **tone** where the step is ΔL ≥ 0.03 and the surface is a

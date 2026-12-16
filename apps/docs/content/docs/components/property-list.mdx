@@ -127,7 +127,8 @@ three lines — are in [Record Aside](/docs/components/record-aside).
 ([Record Layout](/docs/components/record-layout)): the key at the value's size in the muted ink,
 no icon, rows at least 30px tall. `inline` and `panel` share **one key column down the whole
 list** (a CSS subgrid): as wide as the longest key, from 80px to 128px, so every value starts at
-the same x; a key longer than that wraps to a second line before it truncates. **Values never
+the same x; a key longer than that wraps to a second line before it truncates. The key stays beside its value at
+every width, never over it. **Values never
 truncate**: words wrap, and an id or a code breaks anywhere (`kind="code"`). An identifier people
 paste elsewhere — an email, a phone number, a record code — takes `copyValue`, a quiet copy button
 that shows on the row's hover or focus. Every editable value is **one ghost affordance**: a ghost
