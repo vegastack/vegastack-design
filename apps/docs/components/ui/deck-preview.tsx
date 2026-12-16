@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.176.0 sha256-Ap630Z1lix3MCjUmqiamRVStGP1YvTLGPXaCjtLbvRM=
+// @vegastack deck-preview@0.176.0 sha256-EPUf0fTPNxNGhCoRumz2RlnSuBYPNoS+GFnzhnjOrTg=
 
 "use client";
 
@@ -77,6 +77,17 @@ const LINE =
   "text-xs/snug @md/slide:text-sm @2xl/slide:text-base @5xl/slide:text-2xl";
 const PAD = "p-2 @xs/slide:p-3 @md/slide:p-6 @2xl/slide:p-10 @5xl/slide:p-16";
 
+/** Keys a scrolling slide keeps for itself while it has focus. */
+const VERTICAL_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  " ",
+]);
+
 /**
  * `DeckSlideFace` — one slide in its 16:9 box, in the page's ink at the box's scale. A picture the
  * host rendered fills it; otherwise the cover centres its title with the first line under it, and
@@ -109,7 +120,7 @@ export function DeckSlideFace({
         <img
           src={slide.image.src}
           srcSet={slide.image.srcSet}
-          alt={slide.image.alt ?? title}
+          alt={slide.image.alt ? shown(slide.image.alt) : title}
           loading="lazy"
           decoding="async"
           className="size-full object-contain"
@@ -121,6 +132,9 @@ export function DeckSlideFace({
             PAD,
             whole && "relative overflow-y-auto",
           )}
+          data-slide-scroll={whole ? "" : undefined}
+          // A cover with more than fits scrolls, by keyboard too.
+          tabIndex={whole ? 0 : undefined}
         >
           <p className={cn(COVER_TITLE, !whole && "line-clamp-2")}>
             {title || "Untitled deck"}
@@ -145,6 +159,7 @@ export function DeckSlideFace({
             PAD,
             whole && "relative overflow-y-auto",
           )}
+          data-slide-scroll={whole ? "" : undefined}
           // A slide with more than fits scrolls, by keyboard too: nothing on it is ever cut.
           tabIndex={whole ? 0 : undefined}
         >
@@ -153,8 +168,10 @@ export function DeckSlideFace({
           </p>
           <ul
             className={cn(
-              // A thumbnail too small to read its lines shows only the title.
-              "hidden flex-col gap-0.5 @3xs/slide:flex @md/slide:gap-1.5",
+              // A thumbnail too small to read its lines shows only the title; a whole slide
+              // always shows them.
+              "flex-col gap-0.5 @md/slide:gap-1.5",
+              whole ? "flex" : "hidden @3xs/slide:flex",
               LINE,
               !whole && "min-h-0 overflow-hidden",
             )}
@@ -273,7 +290,8 @@ export function DeckPresenter({
     void element?.requestFullscreen?.().catch(() => undefined);
     return () => {
       document.removeEventListener("fullscreenchange", left);
-      if (document.fullscreenElement)
+      // Only a full screen the presenter itself holds is left; another part's stays.
+      if (element && document.fullscreenElement === element)
         void document.exitFullscreen().catch(() => undefined);
     };
   }, [open]);
@@ -294,6 +312,14 @@ export function DeckPresenter({
             if (
               (event.key === " " || event.key === "Enter") &&
               target.closest("button, a[href]")
+            )
+              return;
+            // A focused slide with more than fits keeps the vertical keys to scroll itself.
+            const scroller = target.closest<HTMLElement>("[data-slide-scroll]");
+            if (
+              scroller &&
+              scroller.scrollHeight > scroller.clientHeight &&
+              VERTICAL_KEYS.has(event.key)
             )
               return;
             const next = presentStep(event.key, shownIndex, count);

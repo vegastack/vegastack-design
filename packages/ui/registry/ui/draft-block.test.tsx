@@ -85,6 +85,40 @@ test("a double press on Send sends once; the next answer frees it", async () => 
   expect(onSend).toHaveBeenCalledTimes(2);
 });
 
+test("a send that returned a promise holds until that promise settles, whatever the host re-renders", async () => {
+  let settle = () => {};
+  const onSend = vi.fn(
+    () => new Promise<void>((resolve) => (settle = () => resolve())),
+  );
+  const props = {
+    kind: "slack" as const,
+    value,
+    onChange: noop,
+    onSend,
+    onSaveDraft: noop,
+    onDiscard: noop,
+  };
+  const screen = await render(
+    <DraftBlock {...props} error={<span>Slack didn't answer.</span>} />,
+  );
+  const send = () =>
+    screen.container.querySelector<HTMLButtonElement>('[data-action="send"]')!;
+  send().click();
+  // An unrelated re-render (a new, equal error node; a new answer) frees nothing while it's on its way.
+  await screen.rerender(
+    <DraftBlock {...props} error={<span>Slack didn't answer.</span>} />,
+  );
+  await screen.rerender(<DraftBlock {...props} />);
+  send().click();
+  expect(onSend).toHaveBeenCalledTimes(1);
+  settle();
+  await expect
+    .poll(() => screen.container.querySelector('[aria-busy="true"]'))
+    .toBeNull();
+  send().click();
+  expect(onSend).toHaveBeenCalledTimes(2);
+});
+
 test("a reader the host doesn't let edit gets the words as text, with no editor and no Edit", async () => {
   const onChange = vi.fn();
   const screen = await render(

@@ -2,7 +2,7 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { DeckPresenter, type DeckSlide } from "./deck-preview";
+import { DeckPresenter, DeckSlideFace, type DeckSlide } from "./deck-preview";
 
 const SLIDES: DeckSlide[] = [
   { title: "Cover", lines: ["Subtitle"] },
@@ -65,4 +65,22 @@ test("Present: the keys move through the deck, Esc ends it and focus returns", a
     .poll(() => document.querySelector('[data-slot="deck-presenter"]'))
     .toBeNull();
   expect(document.activeElement).toBe(opener.element());
+});
+
+test("a slide picture's alternative text shows a restricted mention only as its kind", async () => {
+  const screen = await render(
+    <DeckSlideFace
+      slide={{
+        title: "Plan",
+        image: {
+          src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+          alt: "Chart for [@Secret plan](mention://task/restricted:t8)",
+        },
+      }}
+    />,
+  );
+  const html = screen.container.innerHTML;
+  expect(html).not.toContain("Secret plan");
+  expect(html).not.toContain("t8");
+  expect(screen.container.querySelector("img")?.alt).toContain("Restricted");
 });

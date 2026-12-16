@@ -1,4 +1,4 @@
-// @vegastack attachment@0.176.0 sha256-WHMZw5x4raICAgBhS1r9C11oKYWj8NzaHjRwGxnZWno=
+// @vegastack attachment@0.176.0 sha256-Xa26txn1TY6p5w/8fOAG75LReZ9nbRzWACxwNoPYsl4=
 
 "use client";
 
@@ -38,7 +38,15 @@ const AttachmentTileContext = React.createContext<{
   orientation: "horizontal" | "vertical";
 }>({ orientation: "horizontal" });
 
-type PreviewEntry = () => { file: FileViewerItem; node: HTMLElement | null };
+/**
+ * One registered part: the file id it committed with (what liveness is judged by), its latest
+ * file, and its node (for reading order).
+ */
+type PreviewEntry = {
+  id: string;
+  file: () => FileViewerItem;
+  node: () => HTMLElement | null;
+};
 
 /** The nearest preview scope: the tiles that register with it page through one viewer. */
 // `AttachmentGroup layout="cards"` tells its tiles to wear the record-card surface.
@@ -54,8 +62,14 @@ const AttachmentPreviewContext = React.createContext<{
 /** What `AttachmentPreview` passes through to its viewer: everything but the files and paging. */
 type AttachmentPreviewViewerOptions = Omit<
   FileViewerProps,
-  "items" | "index" | "onIndexChange" | "onOpenChange" | "loadPreview"
->;
+  "items" | "index" | "onIndexChange" | "onOpenChange" | "loadPreview" | "mode"
+> & {
+  /**
+   * `overlay` or `side`: a scope's viewer closes when its file leaves, which `page` never does.
+   * @default "overlay"
+   */
+  mode?: "overlay" | "side";
+};
 
 /** Document order, so the viewer pages through the tiles the way they read. */
 function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
@@ -105,7 +119,7 @@ function AttachmentPreview({
   loadPreview?: FileViewerProps["loadPreview"];
   /**
    * The scope's `FileViewer` options beyond the files it pages through: the rail (`files` for
-   * "In this chat"), `railSide`, `phoneLayout` and `detents`, `mode`, header slots, `className`
+   * "In this chat"), `railSide`, `phoneLayout` and `detents`, `mode` (`overlay` or `side`), header slots, `className`
    * and `ref`.
    * @default undefined
    */
@@ -116,31 +130,34 @@ function AttachmentPreview({
     items: FileViewerItem[];
     index: number | null;
   } | null>(null);
+  // Registrations changed: reconciled after the commit, once every part's cleanup and setup in it
+  // has run, so a part re-registering (a new file, a new scope value) never drops out in between.
+  const [registrations, setRegistrations] = React.useState(0);
+  React.useEffect(() => {
+    // A part left the page or now shows another file (access went away, it was deleted): its
+    // old file leaves the viewer too.
+    const live = new Set([...entries.current.values()].map((e) => e.id));
+    setViewer((current) => keepLive(current, live));
+  }, [registrations]);
+  const register = React.useCallback((key: string, entry: PreviewEntry) => {
+    entries.current.set(key, entry);
+    setRegistrations((n) => n + 1);
+    return () => {
+      entries.current.delete(key);
+      setRegistrations((n) => n + 1);
+    };
+  }, []);
+  const open = React.useCallback((key: string) => {
+    const tiles = [...entries.current.entries()]
+      .map(([k, entry]) => ({ key: k, file: entry.file(), node: entry.node() }))
+      .sort((a, b) => byDocumentOrder(a.node, b.node));
+    const index = tiles.findIndex((tile) => tile.key === key);
+    if (index === -1) return;
+    setViewer({ items: tiles.map((tile) => tile.file), index });
+  }, []);
   const value = React.useMemo(
-    () => ({
-      enabled: !disabled,
-      register: (key: string, entry: PreviewEntry) => {
-        entries.current.set(key, entry);
-        return () => {
-          entries.current.delete(key);
-          // Its part left the page (access went away, it was deleted): it leaves the viewer too.
-          const live = new Set(
-            [...entries.current.values()].map((e) => e().file.id),
-          );
-          setViewer((current) => keepLive(current, live));
-        };
-      },
-      open: (key: string) => {
-        const tiles = [...entries.current.entries()]
-          .map(([k, entry]) => ({ key: k, ...entry() }))
-          .sort((a, b) => byDocumentOrder(a.node, b.node));
-        const index = tiles.findIndex((tile) => tile.key === key);
-        if (index === -1) return;
-        setViewer({ items: tiles.map((tile) => tile.file), index });
-      },
-      loadPreview,
-    }),
-    [disabled, loadPreview],
+    () => ({ enabled: !disabled, register, open, loadPreview }),
+    [disabled, register, open, loadPreview],
   );
   return (
     <AttachmentPreviewContext.Provider value={value}>
@@ -186,6 +203,34 @@ function keepLive<T extends { id: string }>(
 }
 
 /**
+ * Registers one part's file with the scope while it has one. The registration is keyed on the
+ * file's id: a part that now shows another file leaves with the old one and joins with the new.
+ * The entry reads the last committed file, never a render-time value, so a cleanup never sees a
+ * file that is already gone.
+ */
+function usePreviewRegistration(
+  register: ((key: string, entry: PreviewEntry) => () => void) | undefined,
+  key: string,
+  file: FileViewerItem | undefined,
+  node: React.RefObject<HTMLElement | null>,
+) {
+  const fileRef = React.useRef(file);
+  React.useLayoutEffect(() => {
+    if (file) fileRef.current = file;
+  });
+  const id = file?.id;
+  React.useLayoutEffect(() => {
+    if (!register || id === undefined) return;
+    const committed = fileRef.current!;
+    return register(key, {
+      id,
+      file: () => (fileRef.current?.id === id ? fileRef.current : committed),
+      node: () => node.current,
+    });
+  }, [register, key, id, node]);
+}
+
+/**
  * `useAttachmentPreviewItem` — joins one file to the nearest `AttachmentPreview`, so a part that
  * is not an `Attachment` tile (a `FilePreview` card, a `MediaGroup` picture, a `VideoPlayer` or
  * `AudioPlayer` the host wraps) pages through the same viewer. Put `ref` on the part's root (it
@@ -208,20 +253,14 @@ function useAttachmentPreviewItem<E extends HTMLElement = HTMLElement>(
   const scope = React.useContext(AttachmentPreviewContext);
   const node = React.useRef<E | null>(null);
   const key = React.useId();
-  const fileRef = React.useRef(file);
-  React.useEffect(() => {
-    fileRef.current = file;
-  });
-  const register = scope?.enabled ? scope.register : undefined;
-  const has = file != null;
-  React.useEffect(() => {
-    if (!register || !has) return;
-    return register(key, () => ({
-      file: fileRef.current!,
-      node: node.current,
-    }));
-  }, [key, register, has]);
-  const open = React.useCallback(() => scope?.open(key), [scope, key]);
+  usePreviewRegistration(
+    scope?.enabled ? scope.register : undefined,
+    key,
+    file ?? undefined,
+    node,
+  );
+  const scopeOpen = scope?.open;
+  const open = React.useCallback(() => scopeOpen?.(key), [scopeOpen, key]);
   return {
     ref: node,
     open,
@@ -318,19 +357,14 @@ function AttachmentTile({
   const node = React.useRef<HTMLDivElement | null>(null);
   const setRef = React.useMemo(() => mergeRefs(node, ref), [ref]);
   const key = React.useId();
-  const fileRef = React.useRef(file);
-  fileRef.current = file;
   const opens =
     file !== undefined && preview && (onOpen !== undefined || scope?.enabled);
-  const register = scope?.register;
-  const registered = file !== undefined && preview && scope?.enabled;
-  React.useEffect(() => {
-    if (!registered || !register) return;
-    return register(key, () => ({
-      file: fileRef.current!,
-      node: node.current,
-    }));
-  }, [key, register, registered]);
+  usePreviewRegistration(
+    preview && scope?.enabled ? scope.register : undefined,
+    key,
+    file,
+    node,
+  );
   const tileContext = React.useMemo(
     () => ({ orientation: orientation ?? "horizontal" }),
     [orientation],

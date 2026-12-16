@@ -227,6 +227,42 @@ test("API-60: a part joined by the hook pages with the tiles, and a file whose p
   expect(viewer()).not.toContain("secret.zip");
 });
 
+test("API-60: a part that now shows another file leaves the open viewer with the old one, and parts losing their files together never throw", async () => {
+  function Chat({ swapped, dropped }: { swapped: boolean; dropped: boolean }) {
+    return (
+      <AttachmentPreview
+        viewer={{ rail: { files: true }, railOpen: true }}
+        // A new loader every render must not reset the scope.
+        loadPreview={async () => null}
+      >
+        <FileTile
+          name="one.zip"
+          file={dropped ? undefined : fileOf("one.zip")}
+        />
+        <FileTile
+          name="two.zip"
+          file={dropped ? undefined : fileOf("two.zip")}
+        />
+        <JoinedPart name={swapped ? "public.zip" : "secret.zip"} />
+        <JoinedPart name="last.zip" />
+      </AttachmentPreview>
+    );
+  }
+  const screen = await render(<Chat swapped={false} dropped={false} />);
+  await screen.getByRole("button", { name: "Show last.zip" }).click();
+  const list = () =>
+    document.querySelector('[data-slot="file-viewer-files"]')?.textContent ??
+    "";
+  await expect.poll(list).toContain("secret.zip");
+  await screen.rerender(<Chat swapped dropped={false} />);
+  await expect.poll(list).not.toContain("secret.zip");
+  expect(list()).toContain("last.zip");
+  await screen.rerender(<Chat swapped dropped />);
+  await expect.poll(list).not.toContain("one.zip");
+  expect(list()).not.toContain("two.zip");
+  expect(list()).toContain("last.zip");
+});
+
 test("API-60 + OVL-34: the scope's \"In this chat\" rail lists the scope's files, and a file whose part leaves the page leaves the list", async () => {
   function Chat({ shared }: { shared: boolean }) {
     return (

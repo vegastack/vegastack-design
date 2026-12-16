@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.176.0 sha256-oKx8eqhydE4eTSJwKro6aN1gJgeoE/nSUDQblJTKCvI=
+// @vegastack draft-block@0.176.0 sha256-+P8k2V/KEVEN94ZReHRinqPI5S5n5nJnrAEXzrVdMrM=
 
 "use client";
 
@@ -716,18 +716,26 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
   const resolver = useInlineChipResolver();
 
   // Sending once: a press holds its button until the host answers — a new `state`, `pending` or
-  // `error`, or the returned promise settling — so a double press never sends twice.
+  // `error`, or the returned promise settling — so a double press never sends twice. A press that
+  // returned a promise holds until that promise settles, whatever else the host re-renders, and
+  // only its own settling releases it. `error` counts by its text or presence, never by element
+  // identity, so a host re-creating the same error node doesn't release a press.
+  const errorKey =
+    typeof error === "string" || typeof error === "number"
+      ? String(error)
+      : Boolean(error);
   const [pressed, setPressed] = React.useState<
     "send" | "draft" | "discard" | null
   >(null);
-  const [answer, setAnswer] = React.useState({ state, pending, error });
+  const inFlight = React.useRef<symbol | null>(null);
+  const [answer, setAnswer] = React.useState({ state, pending, errorKey });
   if (
     answer.state !== state ||
     answer.pending !== pending ||
-    answer.error !== error
+    answer.errorKey !== errorKey
   ) {
-    setAnswer({ state, pending, error });
-    setPressed(null);
+    setAnswer({ state, pending, errorKey });
+    if (inFlight.current === null) setPressed(null);
   }
   // The answer a press was made under: a second press under the same answer is the same press.
   const pressedUnder = React.useRef<typeof answer | null>(null);
@@ -737,17 +745,25 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       action: () => void | Promise<unknown>,
     ) =>
     () => {
-      if (pressedUnder.current === answer) return;
+      if (inFlight.current !== null || pressedUnder.current === answer) return;
       pressedUnder.current = answer;
       setPressed(which);
       const result = action();
-      if (result && typeof (result as Promise<unknown>).finally === "function")
+      if (
+        result &&
+        typeof (result as Promise<unknown>).finally === "function"
+      ) {
+        const token = Symbol(which);
+        inFlight.current = token;
         void (result as Promise<unknown>)
           .catch(() => undefined)
           .finally(() => {
+            if (inFlight.current !== token) return;
+            inFlight.current = null;
             pressedUnder.current = null;
             setPressed(null);
           });
+      }
     };
 
   const icon = (

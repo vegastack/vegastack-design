@@ -69115,6 +69115,10 @@
               "values": [""]
             },
             {
+              "name": "data-slide-scroll",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["deck-slide"]
             }

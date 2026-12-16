@@ -1005,7 +1005,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.176.0",
-        "integrity": "sha256-WHMZw5x4raICAgBhS1r9C11oKYWj8NzaHjRwGxnZWno="
+        "integrity": "sha256-Xa26txn1TY6p5w/8fOAG75LReZ9nbRzWACxwNoPYsl4="
       }
     },
     {
@@ -17208,7 +17208,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-XdAhEIdpshWuH79M2/Mbtf5FIQaZcnizJGc+WKW0VQM="
+        "integrity": "sha256-tQrkmunjRWzXiy3L6aF3yyJCrxDVfwIgZv0IflCYxMU="
       }
     },
     {
@@ -17245,7 +17245,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.176.0",
-        "integrity": "sha256-Ap630Z1lix3MCjUmqiamRVStGP1YvTLGPXaCjtLbvRM="
+        "integrity": "sha256-EPUf0fTPNxNGhCoRumz2RlnSuBYPNoS+GFnzhnjOrTg="
       }
     },
     {
@@ -22381,7 +22381,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
         "version": "0.176.0",
-        "integrity": "sha256-oKx8eqhydE4eTSJwKro6aN1gJgeoE/nSUDQblJTKCvI="
+        "integrity": "sha256-+P8k2V/KEVEN94ZReHRinqPI5S5n5nJnrAEXzrVdMrM="
       }
     },
     {

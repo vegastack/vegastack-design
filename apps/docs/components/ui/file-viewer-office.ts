@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-XdAhEIdpshWuH79M2/Mbtf5FIQaZcnizJGc+WKW0VQM=
+// @vegastack file-viewer@0.176.0 sha256-tQrkmunjRWzXiy3L6aF3yyJCrxDVfwIgZv0IflCYxMU=
 
 /* ---
 The Excel and Word readers behind `file-viewer` and `file-preview`. Both import this file
@@ -10,7 +10,7 @@ Every read stays inside `OFFICE_CAPS` before an engine sees a byte: the download
 the moment it passes 20 MB, and the zip's central directory is checked — entry count, each entry's
 and the total unpacked size — without unpacking anything, so a zip bomb never inflates. A workbook
 parses only its first rows (`sheetRows`) and its first 30 columns. Anything over a cap, damaged or
-not a zip throws, and the caller shows its file card instead.
+not a zip (a legacy `.xls` excepted) throws, and the caller shows its file card instead.
 --- */
 
 /** The hard limits on reading an Office file (the web app's chat-artifacts C caps, moved here). */
@@ -161,16 +161,25 @@ export async function readCapped(
   return out;
 }
 
+/** An OLE compound file's signature: a legacy `.xls` (or `.doc`). */
+function isOleCompound(bytes: Uint8Array) {
+  const magic = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+  return magic.every((byte, index) => bytes[index] === byte);
+}
+
 /**
  * Fetch an Office file inside the caps: refused before the request when its known size is over the
  * download cap, stopped mid-stream past it, and refused unless its zip directory is within the
- * entry and unpacked-size caps.
+ * entry and unpacked-size caps. A legacy `.xls` (an OLE compound file, not a zip) passes only where
+ * `legacyWorkbook` allows it: it never inflates, so the download cap and `sheetRows` bound it.
  */
 async function fetchOffice(
   url: string,
   size: number | null | undefined,
   signal: AbortSignal,
+  legacyWorkbook = false,
 ): Promise<Uint8Array> {
+  signal.throwIfAborted();
   if ((size ?? 0) > OFFICE_CAPS.downloadBytes)
     throw new OfficeRefused("Too large to preview");
   const controller = new AbortController();
@@ -180,6 +189,7 @@ async function fetchOffice(
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const bytes = await readCapped(response, OFFICE_CAPS.downloadBytes, stop);
+    if (legacyWorkbook && isOleCompound(bytes)) return bytes;
     const zip = zipWithinCaps(bytes);
     if (!zip.ok) throw new OfficeRefused(zip.reason);
     return bytes;
@@ -201,8 +211,9 @@ export async function readWorkbook(
   signal: AbortSignal,
   maxRows: number,
 ): Promise<OfficeSheet[]> {
-  const bytes = await fetchOffice(url, size, signal);
+  const bytes = await fetchOffice(url, size, signal, true);
   const XLSX = await import("xlsx");
+  signal.throwIfAborted();
   const book = XLSX.read(bytes, {
     type: "array",
     cellDates: true,
@@ -244,6 +255,7 @@ export async function readWordDocument(
 ): Promise<string> {
   const bytes = await fetchOffice(url, size, signal);
   const mammoth = await import("mammoth");
+  signal.throwIfAborted();
   const { value } = await mammoth.convertToHtml({
     arrayBuffer: bytes.buffer.slice(
       bytes.byteOffset,
