@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-BCTww636So0JB+JgS5LDYrzesz1PFT7Q2crra2vH8fo=
+// @vegastack file-viewer@0.176.0 sha256-zPptw0dsEBoULyDNY2wfdwCfA9oz6IsxuEozL8TmAGg=
 
 "use client";
 
@@ -2403,7 +2403,7 @@ export function FileViewer({
             // At a lower detent the drawer's bottom is off screen: the stage keeps its file in the
             // part that shows (Base UI's offset is the height hidden below the screen's edge).
             drawer &&
-              "pb-[max(env(safe-area-inset-bottom),var(--drawer-snap-point-offset,0px))] transition-[padding] duration-layout ease-enter",
+              "pb-[max(env(safe-area-inset-bottom),var(--viewer-hidden,0px))] transition-[padding] duration-layout ease-enter",
             // A PDF's white pages need a ground to sit on in the page's own theme.
             side && baseKind === "pdf" && "bg-muted",
           )}
@@ -2592,7 +2592,11 @@ export function FileViewer({
           data-mode="drawer"
           data-kind={kind}
           onKeyDown={onKeyDown}
-          className={cn("dark bg-background text-foreground", className)}
+          // Base UI's snap offset doesn't inherit: the popup hands it on to the stage.
+          className={cn(
+            "dark bg-background text-foreground [--viewer-hidden:var(--drawer-snap-point-offset,0px)]",
+            className,
+          )}
         >
           {framed}
         </DrawerContent>
