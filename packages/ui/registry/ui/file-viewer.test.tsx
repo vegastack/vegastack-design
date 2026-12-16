@@ -309,7 +309,19 @@ test("a Word document loads mammoth only when it opens and shows its sanitised H
           contentType:
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           size: 1024,
-          src: served("PK", "application/octet-stream"),
+          // An empty zip (its end record alone): it passes the Office caps' directory check, and
+          // the mocked mammoth reads it.
+          src: URL.createObjectURL(
+            new Blob([
+              new Uint8Array([
+                0x50,
+                0x4b,
+                0x05,
+                0x06,
+                ...new Array(18).fill(0),
+              ]),
+            ]),
+          ),
           downloadHref: "/d/docx",
         },
       ]}
