@@ -20,7 +20,11 @@ const settle = () =>
   Promise.all(
     document
       .getAnimations()
-      .filter((a) => a.playState === "running")
+      // Scroll-driven edge fades (scroll-fade-y) run on a ScrollTimeline and never finish.
+      .filter(
+        (a) =>
+          a.playState === "running" && a.timeline instanceof DocumentTimeline,
+      )
       .map((a) => a.finished.catch(() => undefined)),
   );
 

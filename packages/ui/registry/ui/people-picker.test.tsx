@@ -80,7 +80,13 @@ const hasText = (locator: { element: () => Element }, text: string) =>
 const settle = () =>
   vi.waitFor(() =>
     expect(
-      document.getAnimations().filter((a) => a.playState === "running"),
+      document
+        .getAnimations()
+        // Scroll-driven edge fades (scroll-fade-y) run on a ScrollTimeline and never finish.
+        .filter(
+          (a) =>
+            a.playState === "running" && a.timeline instanceof DocumentTimeline,
+        ),
     ).toHaveLength(0),
   );
 
