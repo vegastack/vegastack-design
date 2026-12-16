@@ -8459,7 +8459,10 @@
       "since": "0.43.0",
       "family": "chat",
       "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/chat-composer.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/chat-composer.tsx",
+        "packages/ui/registry/ui/composer-surface.ts"
+      ],
       "publicSymbols": [
         {
           "name": "ChatComposer",
@@ -8753,7 +8756,7 @@
         {
           "name": "composerSurfaceVariants",
           "kind": "variant-builder",
-          "source": "packages/ui/registry/ui/chat-composer.tsx",
+          "source": "packages/ui/registry/ui/composer-surface.ts",
           "ref": {
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
@@ -52093,7 +52096,10 @@
       "since": "0.174.0",
       "family": "overlay",
       "wave": "Overlays",
-      "sourceFiles": ["packages/ui/registry/ui/shortcuts.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/shortcut-keys.tsx",
+        "packages/ui/registry/ui/shortcuts.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "CANONICAL_SHORTCUTS",
@@ -52107,7 +52113,7 @@
         {
           "name": "RegisteredShortcut",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -52116,7 +52122,7 @@
         {
           "name": "RegisteredShortcutGroup",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -52125,7 +52131,7 @@
         {
           "name": "ShortcutKeys",
           "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "forwarded",
             "rationale": "Props, ref included, spread onto the KbdGroup root."
@@ -52134,7 +52140,7 @@
         {
           "name": "ShortcutKeysProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -52188,7 +52194,7 @@
         {
           "name": "shortcutTokens",
           "kind": "function",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
@@ -52197,7 +52203,7 @@
         {
           "name": "toShortcutGroups",
           "kind": "function",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
@@ -52215,10 +52221,64 @@
         {
           "name": "useShortcutList",
           "kind": "hook",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "Chord",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "keysOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "parseBinding",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "provideDefaultShortcutSource",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutSourceContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

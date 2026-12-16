@@ -1,4 +1,4 @@
-// @vegastack command@0.174.0 sha256-rc4onr1fTIfq4g0AR0Qf2SPUyU75btFZ3D4avQ0CT14=
+// @vegastack command@0.174.0 sha256-sRwNIwi8NOy7zP7UgZgjDHU79KpQIYpQxdDE9q06D7Q=
 
 "use client";
 
@@ -20,7 +20,7 @@ import {
   ShortcutKeys,
   useShortcutList,
   type RegisteredShortcut,
-} from "@/components/ui/shortcuts";
+} from "@/components/ui/shortcut-keys";
 import { usePlatform } from "@/components/ui/use-platform";
 
 import {

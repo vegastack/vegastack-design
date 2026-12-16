@@ -1,17 +1,30 @@
-// @vegastack shortcuts@0.174.0 sha256-9aky59XITrOG6Hg9qusJW+Y4EKM11QTaHslztmiYAdQ=
+// @vegastack shortcuts@0.174.0 sha256-DNoSf/pIg/lXuF+8KEokn+CfzHV+AnX0EZE9cQdEuBo=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import {
   detectPlatformOs,
-  formatShortcutKey,
   isEditableTarget,
-  usePlatform,
-  type PlatformOS,
 } from "@/components/ui/use-platform";
+import {
+  keysOf,
+  parseBinding,
+  provideDefaultShortcutSource,
+  ShortcutSourceContext,
+  type Chord,
+  type RegisteredShortcut,
+} from "@/components/ui/shortcut-keys";
+
+export {
+  ShortcutKeys,
+  shortcutTokens,
+  toShortcutGroups,
+  useShortcutList,
+  type RegisteredShortcut,
+  type RegisteredShortcutGroup,
+  type ShortcutKeysProps,
+} from "@/components/ui/shortcut-keys";
 
 /* ---
 `Shortcuts` is the one keyboard-shortcut registry (polish L14/L16). A binding is declared once —
@@ -85,84 +98,11 @@ export interface ShortcutOptions {
   hidden?: boolean;
 }
 
-/** A binding as listed by {@link useShortcutList}. */
-export interface RegisteredShortcut {
-  /** Stable id (React key). */
-  id: string;
-  /** Every alternative, as declared. */
-  keys: readonly string[];
-  /** What it does. */
-  label: string;
-  /** The section it is listed under. */
-  group: string;
-  /** Whether it can fire right now (its layer is on top, or it is global). */
-  active: boolean;
-}
-
-interface Chord {
-  meta: boolean;
-  ctrl: boolean;
-  mod: boolean;
-  shift: boolean;
-  alt: boolean;
-  key: string;
-}
-
 interface Registration {
   id: string;
   layer: string;
   options: React.RefObject<ShortcutOptions>;
   bindings: Chord[][];
-}
-
-const KEY_ALIASES: Record<string, string> = {
-  esc: "escape",
-  return: "enter",
-  space: " ",
-  up: "arrowup",
-  down: "arrowdown",
-  left: "arrowleft",
-  right: "arrowright",
-  cmd: "mod",
-  command: "mod",
-  option: "alt",
-  control: "ctrl",
-  plus: "+",
-};
-
-function parseChord(chord: string): Chord {
-  // `mod++` is mod and the plus key: split keeps a trailing empty token for it.
-  const parts = chord.toLowerCase().split("+");
-  const tokens = parts.map((part, i) =>
-    part === "" && i === parts.length - 1 ? "+" : part,
-  );
-  const out: Chord = {
-    meta: false,
-    ctrl: false,
-    mod: false,
-    shift: false,
-    alt: false,
-    key: "",
-  };
-  for (const raw of tokens.filter(Boolean)) {
-    const token = KEY_ALIASES[raw] ?? raw;
-    if (token === "mod") out.mod = true;
-    else if (token === "meta") out.meta = true;
-    else if (token === "ctrl") out.ctrl = true;
-    else if (token === "shift") out.shift = true;
-    else if (token === "alt") out.alt = true;
-    else out.key = token;
-  }
-  return out;
-}
-
-/** Parse one binding (`"g d"` is a two-chord sequence). */
-function parseBinding(binding: string): Chord[] {
-  return binding.trim().split(/\s+/).filter(Boolean).map(parseChord);
-}
-
-function keysOf(keys: string | readonly string[]): readonly string[] {
-  return typeof keys === "string" ? [keys] : keys;
 }
 
 function matches(chord: Chord, event: KeyboardEvent, mac: boolean): boolean {
@@ -373,8 +313,16 @@ class ShortcutStore {
 
 /** The store bindings register with when no `ShortcutProvider` is mounted. */
 const defaultStore = new ShortcutStore();
+provideDefaultShortcutSource(defaultStore);
 
-const StoreContext = React.createContext<ShortcutStore>(defaultStore);
+// The provider's registry travels on the light half's context, so `useShortcutList` (which lives
+// there) finds it; this half reads it back as the full store.
+function useStore(): ShortcutStore {
+  return (
+    (React.useContext(ShortcutSourceContext) as ShortcutStore | null) ??
+    defaultStore
+  );
+}
 const LayerContext = React.createContext<string>(ROOT);
 
 /** Props accepted by `ShortcutProvider`. */
@@ -400,9 +348,9 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
   const [store] = React.useState(() => new ShortcutStore());
   React.useEffect(() => store.attach(), [store]);
   return (
-    <StoreContext.Provider value={store}>
+    <ShortcutSourceContext.Provider value={store}>
       <LayerContext.Provider value={ROOT}>{children}</LayerContext.Provider>
-    </StoreContext.Provider>
+    </ShortcutSourceContext.Provider>
   );
 }
 
@@ -433,7 +381,7 @@ export interface ShortcutLayerProps {
  * </SheetContent>
  */
 export function ShortcutLayer({ active = true, children }: ShortcutLayerProps) {
-  const store = React.useContext(StoreContext);
+  const store = useStore();
   const parent = React.useContext(LayerContext);
   const id = React.useId();
   React.useEffect(
@@ -453,7 +401,7 @@ export function ShortcutLayer({ active = true, children }: ShortcutLayerProps) {
  * useShortcut({ keys: "j", label: "Next task", group: "Tasks", handler: next, when: () => rows.length > 0 });
  */
 export function useShortcut(options: ShortcutOptions): void {
-  const store = React.useContext(StoreContext);
+  const store = useStore();
   const layer = React.useContext(LayerContext);
   const id = React.useId();
   const ref = React.useRef(options);
@@ -483,127 +431,4 @@ export function useShortcut(options: ShortcutOptions): void {
     options.global,
     options.hidden,
   ]);
-}
-
-/**
- * `useShortcutList` — every listed binding, live: feed the `?` overlay or a ⌘K "Shortcuts"
- * section. `toShortcutGroups` sections it the way `ShortcutOverlay` takes it.
- *
- * @example
- * const shortcuts = useShortcutList();
- * <CommandGroup heading="Shortcuts">
- *   {shortcuts.map((s) => (
- *     <CommandItem key={s.id}>{s.label}<ShortcutKeys keys={s.keys} className="ms-auto" /></CommandItem>
- *   ))}
- * </CommandGroup>
- */
-export function useShortcutList(): readonly RegisteredShortcut[] {
-  const store = React.useContext(StoreContext);
-  return React.useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    () => EMPTY,
-  );
-}
-
-const EMPTY: readonly RegisteredShortcut[] = [];
-
-/** A section of `toShortcutGroups`'s output — the shape `ShortcutOverlay`'s `groups` takes. */
-export interface RegisteredShortcutGroup {
-  id: string;
-  label: string;
-  /** `true` when the group's bindings belong to the top layer (listed first). */
-  active?: boolean;
-  items: { keys: readonly string[]; label: string; when?: boolean }[];
-}
-
-/**
- * Section a binding list by `group`, in first-appearance order, each item's keys as display
- * tokens (`["⌘", "K"]`) for `os`.
- *
- * @example
- * <ShortcutOverlay groups={toShortcutGroups(useShortcutList(), os)} />
- */
-export function toShortcutGroups(
-  shortcuts: readonly RegisteredShortcut[],
-  os: PlatformOS,
-): RegisteredShortcutGroup[] {
-  const groups: RegisteredShortcutGroup[] = [];
-  for (const shortcut of shortcuts) {
-    let group = groups.find((g) => g.label === shortcut.group);
-    if (!group) {
-      group = { id: shortcut.group, label: shortcut.group, items: [] };
-      groups.push(group);
-    }
-    group.items.push({
-      keys: shortcutTokens(shortcut.keys[0] ?? "", os),
-      label: shortcut.label,
-    });
-  }
-  return groups;
-}
-
-const DISPLAY: Record<string, string> = {
-  escape: "Esc",
-  arrowup: "↑",
-  arrowdown: "↓",
-  arrowleft: "←",
-  arrowright: "→",
-  " ": "Space",
-  tab: "Tab",
-  delete: "Del",
-};
-
-/**
- * One binding as display tokens for `os`: `"mod+shift+k"` → `["⌘", "⇧", "K"]` on a Mac,
- * `["Ctrl", "Shift", "K"]` elsewhere; a sequence (`"g d"`) → `["G", "D"]`.
- *
- * @example
- * shortcutTokens("mod+enter", "mac"); // ["⌘", "⏎"]
- */
-export function shortcutTokens(binding: string, os: PlatformOS): string[] {
-  const out: string[] = [];
-  for (const chord of parseBinding(binding)) {
-    if (chord.ctrl) out.push(formatShortcutKey("ctrl", os));
-    if (chord.alt) out.push(formatShortcutKey("alt", os));
-    if (chord.shift) out.push(formatShortcutKey("shift", os));
-    if (chord.mod || chord.meta) out.push(formatShortcutKey("mod", os));
-    const named = DISPLAY[chord.key];
-    if (named) out.push(named);
-    else if (chord.key === "enter" || chord.key === "backspace")
-      out.push(formatShortcutKey(chord.key, os));
-    else out.push(chord.key.length === 1 ? chord.key.toUpperCase() : chord.key);
-  }
-  return out;
-}
-
-/** Props accepted by `ShortcutKeys`. */
-export interface ShortcutKeysProps extends React.ComponentProps<
-  typeof KbdGroup
-> {
-  /** The binding to show (`"mod+k"`), or a list of alternatives — the first is shown. */
-  keys: string | readonly string[];
-}
-
-/**
- * `ShortcutKeys` — a binding drawn as `Kbd` chips in the reader's platform glyphs: the one hint
- * for tooltips (pass the same string to `TooltipContent shortcut`), menu rows and ⌘K.
- *
- * @example
- * <DropdownMenuItem>New task<ShortcutKeys keys="mod+n" className="ms-auto" /></DropdownMenuItem>
- */
-export function ShortcutKeys({ keys, className, ...props }: ShortcutKeysProps) {
-  const { os } = usePlatform();
-  const tokens = shortcutTokens(keysOf(keys)[0] ?? "", os);
-  return (
-    <KbdGroup
-      data-slot="shortcut-keys"
-      className={cn("shrink-0", className)}
-      {...props}
-    >
-      {tokens.map((token, index) => (
-        <Kbd key={`${index}-${token}`}>{token}</Kbd>
-      ))}
-    </KbdGroup>
-  );
 }

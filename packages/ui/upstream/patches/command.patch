@@ -92,7 +92,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..c865bde 100644
+index 5cb64c9..c83987e 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -125,7 +125,7 @@ index 5cb64c9..c865bde 100644
 +  ShortcutKeys,
 +  useShortcutList,
 +  type RegisteredShortcut,
-+} from "@/components/ui/shortcuts";
++} from "@/components/ui/shortcut-keys";
 +import { usePlatform } from "@/components/ui/use-platform";
 +
 +import {

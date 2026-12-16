@@ -16184,6 +16184,11 @@
           "path": "packages/ui/registry/ui/shortcuts.tsx",
           "type": "registry:ui",
           "target": "@ui/shortcuts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-keys.tsx"
         }
       ],
       "meta": {
@@ -18641,6 +18646,11 @@
           "path": "packages/ui/registry/ui/chat-composer.tsx",
           "type": "registry:ui",
           "target": "@ui/chat-composer.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/composer-surface.ts",
+          "type": "registry:ui",
+          "target": "@ui/composer-surface.ts"
         }
       ],
       "meta": {
