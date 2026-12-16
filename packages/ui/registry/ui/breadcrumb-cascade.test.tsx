@@ -257,7 +257,7 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and sho
         compact
         backLabel={(parent) => `Up to ${parent}`}
         steps={[
-          { label: "Customers", href: "#customers" },
+          { label: "Companies", href: "#companies" },
           { label: "Acme Lighting Private Limited" },
           { label: "Site visit" },
         ]}
@@ -265,14 +265,14 @@ test("BreadcrumbTrail compact goes back to the nearest step with a link, and sho
     </div>
   );
   const screen = await render(trail(240));
-  const back = screen.getByRole("link", { name: "Up to Customers" });
-  await expect.element(back).toHaveAttribute("href", "#customers");
-  await expect.element(back).toHaveTextContent("Customers");
-  // Too tight for the whole name: ‹ alone, still named, never "Custo…".
+  const back = screen.getByRole("link", { name: "Up to Companies" });
+  await expect.element(back).toHaveAttribute("href", "#companies");
+  await expect.element(back).toHaveTextContent("Companies");
+  // Too tight for the whole name: ‹ alone, still named, never "Compa…".
   await screen.rerender(trail(60));
   await expect.element(back).toHaveAttribute("data-bare", "");
   await expect
     .element(back.element().querySelector("span[aria-hidden]") as HTMLElement)
     .not.toBeVisible();
-  await expect.element(back).toHaveAccessibleName("Up to Customers");
+  await expect.element(back).toHaveAccessibleName("Up to Companies");
 });

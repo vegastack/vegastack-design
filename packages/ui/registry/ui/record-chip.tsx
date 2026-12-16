@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.174.0 sha256-Kuy6W95lWQZwn8e6SMrFmaeo5OMSr1ENxWV1OqyHCLA=
+// @vegastack record-chip@0.174.0 sha256-nKlDJqF6vNHVrlnHnrXdcn19JoUjvn/Nx3JBN6kfiLI=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -51,7 +51,7 @@ export interface RecordChipProps extends Omit<
    */
   person?: RecordChipPerson | null;
   /**
-   * The record type's icon (a building for a customer, a folder for a project).
+   * The record type's icon (a building for a company, a folder for a project).
    * @default undefined
    */
   icon?: React.ReactNode;
@@ -61,7 +61,7 @@ export interface RecordChipProps extends Omit<
    */
   value?: React.ReactNode;
   /**
-   * Shown when there is no `value`, e.g. "Add customer". `null` shows the icon alone (no text, no
+   * Shown when there is no `value`, e.g. "Add company". `null` shows the icon alone (no text, no
    * ▾) — an unset chip in a dense row; name the button with `aria-label`.
    * @default "Select"
    */
@@ -136,7 +136,7 @@ export type SplitChipProps = React.ComponentProps<"span">;
  * <SplitChip>
  *   <SplitChipButton>Acme <ChevronDown /></SplitChipButton>
  *   <SplitChipSeparator />
- *   <a href="/customers/acme" aria-label="Open Acme" className={splitChipIconActionClassName}>
+ *   <a href="/companies/acme" aria-label="Open Acme" className={splitChipIconActionClassName}>
  *     <ArrowUpRight />
  *   </a>
  * </SplitChip>
@@ -233,7 +233,7 @@ const GHOST_GLYPH = "mt-[calc((1lh-var(--inline-glyph-box))/2)]";
  * @example
  * <PopoverTrigger
  *   render={
- *     <RecordChip icon={<Building2 />} value="Acme" placeholder="Add customer" href="/customers/acme" linkLabel="Open Acme" />
+ *     <RecordChip icon={<Building2 />} value="Acme" placeholder="Add company" href="/companies/acme" linkLabel="Open Acme" />
  *   }
  * />
  * <PopoverTrigger render={<RecordChip variant="ghost" person={{ name: "Asha Rao" }} placeholder="Unassigned" />} />

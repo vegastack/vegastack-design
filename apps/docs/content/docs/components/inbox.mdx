@@ -40,14 +40,13 @@ import {
 `InboxRow` takes the fields of the server's Inbox item under the same names (`label`, `kindLine`,
 `title`, `why`, `dueAt`, `overdue`, `unread`, `via`, `agent`, `avatar`, `returns`, `result`,
 `settledBy`) and defines none of its own. The Updates tab is one `InboxUpdateGroup` per record;
-opening it lists the record's lines with `InboxUpdateLine`. The older `InboxItem`, a grouped row
-with inline actions, is documented below until the web Inbox moves to `InboxRow`.
+opening it lists the record's lines with `InboxUpdateLine`.
 
 ### When to use
 
-- **Use it** for the notifications panel: one row per record with its latest events (someone
-  assigned, mentioned or asked you; an agent needs you; a meeting processed, an export finished),
-  plus requests you answer inline, which the user reads, acts on, triages and marks read.
+- **Use it** for the notifications panel: what someone or an agent asked of you (For you), one row
+  per record you follow with its newest change (Updates), and what was settled (Done), which the
+  user reads, opens, triages and marks read.
 - `Inbox` fills its container. Dock it in a `Sheet`, a `Popover` or a panel beside the sidebar; on a
   phone give that container the whole screen. With `onOpen`, rows open in the host's peek beside it
   and the Inbox stays open.
@@ -65,8 +64,8 @@ with inline actions, is documented below until the web Inbox moves to `InboxRow`
 
 <Anatomy name="inbox" />
 
-- `Inbox` — the frame: title, header actions (`InboxMarkAllRead`, `InboxMenuAction`, any
-  `InboxHeaderAction`), the ✕ when `onClose` is set, the `filters` row, a scrolling body and a `footer`
+- `Inbox` — the frame: title, header actions (`InboxHeaderAction` — Mark all read is one —
+  and `InboxMenuAction`), the ✕ when `onClose` is set, the `filters` row, a scrolling body and a `footer`
   — or, with `onLoadMore`, the infinite-scroll end. `activeId` / `onActiveChange` / `onOpen` drive
   triage.
 - `InboxFilters` — tabs (For you · Updates · Done unless you pass `tabs`, each with an optional
@@ -84,15 +83,8 @@ with inline actions, is documented below until the web Inbox moves to `InboxRow`
   Undo.
 - `InboxUpdateLine` — one line of an opened group (`data-slot="inbox-update-line"`, `data-undoing`):
   a 24px face or avatar, the line, the muted `why` and time, and an outline Undo.
-- `InboxItem` — the older grouped row. Title 14px regular — foreground when unread, muted once read — with the actor and
-  record (`InboxEmphasis`) in medium; a 6px dot just before the time marks unread, a 2px start
-  bar the active row. An optional `badge` glyph on the avatar's corner names the kind of event. Under
-  the title, `meta` (12px muted — a grouped row's latest event), then a line with the stacked `actors`
-  and the `count` ("9 updates", a disclosure for the `events` behind it), then the inline `actions`,
-  or the `answeredLabel` once a request is answered. 16px sides and 12px vertical padding; a 1px divider between rows only, and a
-  tint, reaching both edges. The ⋯ menu sizes to its content (224–320px).
-- `InboxEmpty`, `InboxSkeleton`, `InboxError` — the empty, first-load and failed-load states. A
-  new list's failed-load state is [`ListError`](/docs/components/list-error), with Retry.
+- `InboxEmpty`, `InboxSkeleton` — the empty and first-load states. The failed-load state is
+  [`ListError`](/docs/components/list-error), with Retry.
 
 ## Examples
 
@@ -156,51 +148,19 @@ what did not load, and Retry.
 
 <ComponentPreview name="inboxError" file="components/preview/inbox.tsx" />
 
-### Grouped rows, requests and triage
+### Triage
 
-One row per record: give it the record's `icon`, its latest event as `meta`, everyone involved as
-`actors` (three avatars, then "+n") and how many events it stands for as `count`. Pass the `events`
-themselves and the count becomes a disclosure that lists them under the row. A request carries
-`status`: `pending` shows its inline Allow / Decline (`actions`), `answered` replaces them with the
-`answeredLabel` line. Row actions are never primary: the first (the main one) is secondary, the
-rest outline — primary is for the page's top-bar button and a dialog's confirm ("Granted by Sanjay · 5d"). The ⋯ `menu` holds the host's items — Done,
-Mark unread, Unwatch, Mute this type. Give each row a `value`, then J / K (or ↓ / ↑) walk the rows:
-the active row gets a start bar, focus follows and `onActiveChange` reports it; Enter or a click calls
-`onOpen` without navigating, so the host's peek opens beside the Inbox.
+The whole panel: Mark all read and the ⋯ menu in the header, the tabs, and rows grouped by day.
+Give each row a `value`, then J / K (or ↓ / ↑) walk the rows: the active row gets a start bar, focus
+follows and `onActiveChange` reports it; Enter or a click calls `onOpen` without navigating, so the
+host's peek opens beside the Inbox.
 
 <ComponentPreview name="inbox" file="components/preview/inbox.tsx" />
-
-A `meta` that only repeats the title is dropped, so the row reads as one line: a one-line row is
-52px, its text and time centred on the avatar. With a pointer the read toggle and ⋯ menu take the
-time's place on hover rather than adding height. On a touch screen a long press on a row opens its
-⋯ menu. When that menu carries Mark read / Mark unread too, pass `readInMenu`: the touch row then
-shows no buttons, only the unread dot and the time, so the title gets the width. Without it the
-read toggle stays in view.
 
 On an Inbox page (`layout="page"`) the page's gutter is the rows' inset: the list reaches 8px into
 it and each row pads 8px, so the avatars and the day labels keep the page's edge and the hover fill
 is still an inset `rounded-item` shape. Pass `layout="page"` to an `InboxSkeleton` drawn outside the
 Inbox (a route's loading state) so its rows line up the same way.
-
-### Grouped events
-
-`count` defaults to the number of `events`; `countLabel` words it ("9 updates" by default). Without
-`events` the count is plain text, for a row that only says how many repeats it folds ("Raj assigned
-you 3 tasks").
-
-Expanded, the events run across the row's full width under it: a thread rail drops from under the
-row avatar's centre and each event curves into its own 16px avatar with a 10px radius, in line with
-the title and top-aligned to the event's first line; the rail runs on past middle events and stops at
-the last one's curve. An event's text wraps as one sentence. An event without an actor gets a dot.
-
-An event about a record of its own (one of a batch's records: "Neha completed 4 tasks") takes
-`href`, and `onOpen` to open it in place: its line becomes a link above the row, so it opens that
-record, never the row. A modified click still opens `href` in a new tab. `defaultExpanded` starts
-the list open.
-
-<ComponentPreview name="inboxBatch" file="components/preview/inbox.tsx" />
-
-<ComponentPreview name="inboxGrouped" file="components/preview/inbox.tsx" />
 
 ### Infinite scroll
 
@@ -250,7 +210,7 @@ dropdown only when they do not fit the row.
 A component that draws its own row inside an Inbox (`ForYouCard`) takes the row's behaviour from
 `useInboxRow` rather than restating it: spread its `rowProps` on the row's `li` for J / K, the active
 row, a click or Enter that opens it and a touch's long press; put the title in `InboxRowTitle` (the
-row's button when the Inbox opens rows) and the ⋯ in `InboxRowMenu`. `InboxItem` is built on the
+row's button when the Inbox opens rows) and the ⋯ in `InboxRowMenu`. `InboxRow` is built on the
 same three.
 
 ## API Reference
@@ -289,13 +249,6 @@ same three.
   name="InboxGroupProps"
 />
 
-### InboxItem
-
-<ApiTable
-  path="../../packages/ui/registry/ui/inbox.tsx"
-  name="InboxItemProps"
-/>
-
 ### InboxRowMenu
 
 <ApiTable
@@ -310,13 +263,6 @@ same three.
   name="InboxEmptyProps"
 />
 
-### InboxError
-
-<ApiTable
-  path="../../packages/ui/registry/ui/inbox.tsx"
-  name="InboxErrorProps"
-/>
-
 ### InboxSkeleton
 
 <ApiTable
@@ -326,36 +272,27 @@ same three.
 
 ## Accessibility
 
-| Key          | Action                                                                            |
-| ------------ | --------------------------------------------------------------------------------- |
-| J / ↓        | The next row: focus moves to it, it becomes active and `onActiveChange` fires     |
-| K / ↑        | The previous row (K with none active starts from the last)                        |
-| Enter        | Opens the focused row (`onOpen`, or its link when there is no `onOpen`)           |
-| Tab          | Each row's link, its count disclosure, its chips and its hover controls, in order |
-| ← / → (tabs) | Move between the filter tabs                                                      |
+| Key          | Action                                                                        |
+| ------------ | ----------------------------------------------------------------------------- |
+| J / ↓        | The next row: focus moves to it, it becomes active and `onActiveChange` fires |
+| K / ↑        | The previous row (K with none active starts from the last)                    |
+| Enter        | Opens the focused row (`onOpen`, or its link when there is no `onOpen`)       |
+| Tab          | Each row's open control, then its menu and a snoozed row's Unsnooze, in order |
+| ← / → (tabs) | Move between the filter tabs                                                  |
 
 - An `InboxRow` is one open control named by `kindLine` and then the title ("Unread: Approve ·
   Scout, Discount of 14%…"); the tile, the dot and the logo are decorative. Its menu is in the tab
   order and shows on focus; a snoozed row's Unsnooze is a button of its own. An `InboxUpdateGroup`
   is named by the record and its newest line; Undo on a group or a line is a button that shows its
   progress while `undoing`.
-- Each group is a list named by its label; the whole row is one link (`href`, or your router link
-  through `linkRender`), and the chips, the count disclosure and the hover controls sit above it.
-- A row without `href` but with `onOpen` gets its title as a button (Enter or Space opens it). The
-  active row's link or button (or the row itself, when it has neither) carries `aria-current="true"`.
-  J / K also work inside a `Sheet` holding the Inbox. J / K are
-  ignored while typing in a field or inside a menu; ↓ / ↑ walk only from inside the list.
-- The count is a button with `aria-expanded` and `aria-controls` naming the events list; the stacked
-  avatars are decorative, and an sr-only line reads everyone's names.
-- An event with `href` is a link of its own in the tab order (above the row's link), named by its
-  line.
-- The hover controls are always in the tab order and show on `focus-within`; on a touch screen a row
-  with `readInMenu` shows its ⋯ for a keyboard's focus (`:focus-visible`) and while its menu is
-  open, and a long press opens that menu. A keyboard's or screen reader's activation of a menu item
-  is never mistaken for the long press's trailing click.
-- An unread row carries a dot before its time and an sr-only "Unread:" before its title; the dot and the `badge` are decorative (`aria-hidden`), so the title must say what happened.
-- The header icon buttons are named by their tooltips; the tabs are a named tab list and Unread a
-  pressed-state toggle.
+- Each group is a list named by its label. The active row's open control carries
+  `aria-current="true"`. J / K also work inside a `Sheet` holding the Inbox. J / K are ignored while
+  typing in a field or inside a menu; ↓ / ↑ walk only from inside the list.
+- The row menu is always in the tab order and shows on `focus-within`; on a touch screen it shows
+  for a keyboard's focus (`:focus-visible`) and while it is open, and a long press opens it. A
+  keyboard's or screen reader's activation of a menu item is never mistaken for the long press's
+  trailing click.
+- The header icon buttons are named by their tooltips; the tabs are a named tab list.
 
 <StatesTested name="inbox" />
 
@@ -367,11 +304,11 @@ same three.
 />
 
 <DoDont
-  do="Group one record's events into one row — its latest event as meta, the actors stacked, the count expanding to the events."
+  do="Group one record's updates into one InboxUpdateGroup — its newest line, then how many more."
   dont="Show one row per event, so one busy record fills the panel with near-identical rows."
 />
 
 <DoDont
   do="Open rows in a peek beside the Inbox with onOpen, so J / K triage keeps going."
-  dont="Put more than three action chips on a row, or leave an answered request's Allow / Decline in place — set status to answered."
+  dont="Put answer buttons on a row — the opened item answers."
 />

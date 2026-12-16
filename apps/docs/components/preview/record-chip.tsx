@@ -43,11 +43,11 @@ const STATUS_ICON = {
   paused: { group: "planned", semanticKey: "paused" },
 } as const;
 
-const CUSTOMERS = ["Acme Corp", "Globex", "Initech"];
+const COMPANIES = ["Acme Corp", "Globex", "Initech"];
 const PROJECTS = ["Q4 rollout", "Website refresh"];
 
 function RecordChipDemo(): ReactNode {
-  const [customer, setCustomer] = useState<string | undefined>("Acme Corp");
+  const [company, setCompany] = useState<string | undefined>("Acme Corp");
   const [project, setProject] = useState<string | undefined>();
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -56,22 +56,22 @@ function RecordChipDemo(): ReactNode {
           render={
             <RecordChip
               icon={<Building2 />}
-              value={customer}
-              placeholder="Add customer"
-              href={customer ? "#customer" : undefined}
-              linkLabel={`Open ${customer ?? "customer"}`}
+              value={company}
+              placeholder="Add company"
+              href={company ? "#company" : undefined}
+              linkLabel={`Open ${company ?? "company"}`}
             />
           }
         />
         <DropdownMenuContent>
-          {CUSTOMERS.map((name) => (
-            <DropdownMenuItem key={name} onClick={() => setCustomer(name)}>
+          {COMPANIES.map((name) => (
+            <DropdownMenuItem key={name} onClick={() => setCompany(name)}>
               {name}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      {customer ? (
+      {company ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -234,7 +234,7 @@ export function recordChipStates(): ReactNode {
   return (
     <Wrapper className="flex-col items-start">
       <div className="flex flex-wrap items-center gap-2">
-        <RecordChip placeholder="Add customer" icon={<Building2 />} />
+        <RecordChip placeholder="Add company" icon={<Building2 />} />
         <RecordChip
           placeholder={null}
           icon={<Folder />}
@@ -243,7 +243,7 @@ export function recordChipStates(): ReactNode {
         <RecordChip
           icon={<Building2 />}
           value="Acme Corp"
-          href="#customer"
+          href="#company"
           linkLabel="Open Acme Corp"
         />
         <RecordChip

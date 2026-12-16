@@ -17,7 +17,7 @@ export function scopeTabs(): ReactNode {
         items={[
           { value: "mine", label: "My tasks", count: 12 },
           { value: "created", label: "Created by me", count: 4 },
-          { value: "team", label: "Team" },
+          { value: "reports", label: "My reports" },
           { value: "overdue", label: "Overdue", count: 2 },
         ]}
       />
@@ -109,7 +109,7 @@ export function scopeTabsFolded(): ReactNode {
           items={[
             { value: "mine", label: "My tasks", count: 12 },
             { value: "created", label: "Created by me" },
-            { value: "team", label: "Team" },
+            { value: "reports", label: "My reports" },
             { value: "overdue", label: "Overdue", count: 2 },
           ]}
         />

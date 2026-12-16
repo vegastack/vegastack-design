@@ -1,4 +1,4 @@
-// @vegastack list-page-01@0.174.0 sha256-2i2d2deMjOX5ySNA73GtyfswH8eLkdN5GmulCkh5BiM=
+// @vegastack list-page-01@0.174.0 sha256-4KnQTKgIy7WtCbv2KLeN4IQ9vMSAXB1UmzaJ2bUHAj8=
 
 "use client";
 
@@ -28,17 +28,17 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
   CURRENT_USER,
-  CUSTOMERS,
+  COMPANIES,
   PAGE_SIZE,
-  type Customer,
-} from "./sample-customers";
+  type Company,
+} from "./sample-companies";
 
 type View = "list" | "grid";
-type Scope = "mine" | "team";
-type Status = Customer["status"];
+type Scope = "mine" | "reports";
+type Status = Company["status"];
 
 const STATUSES: Status[] = ["Active", "Prospect", "Paused"];
-type Industry = Customer["industry"];
+type Industry = Company["industry"];
 const INDUSTRIES: Industry[] = ["Hospitality", "Retail", "Offices"];
 const INDUSTRY_SECTIONS: DataListSection[] = INDUSTRIES.map((industry) => ({
   id: industry,
@@ -50,20 +50,20 @@ const STATUS_BADGE: Record<Status, BadgeVariant> = {
   Paused: "outline",
 };
 
-/** Props for {@link CustomerList}. */
-export interface CustomerListProps {
+/** Props for {@link CompanyList}. */
+export interface CompanyListProps {
   /**
-   * Every customer the list can show. Replace with your paged API.
-   * @default the sample customers
+   * Every company the list can show. Replace with your paged API.
+   * @default the sample companies
    */
-  customers?: Customer[];
+  companies?: Company[];
   /**
    * The first load is in flight.
    * @default false
    */
   loading?: boolean;
   /**
-   * The first load failed: why, shown under "Couldn’t load customers" with "Try again".
+   * The first load failed: why, shown under "Couldn’t load companies" with "Try again".
    * @default undefined
    */
   error?: React.ReactNode;
@@ -78,21 +78,21 @@ export interface CustomerListProps {
    */
   defaultView?: View;
   /**
-   * A read-only list: no "New customer" in the empty state.
+   * A read-only list: no "New company" in the empty state.
    * @default false
    */
   readOnly?: boolean;
   /**
-   * The page header's actions, e.g. the "New customer" link.
+   * The page header's actions, e.g. the "New company" link.
    * @default undefined
    */
   actions?: React.ReactNode;
 }
 
-const customerHref = (customer: Customer) => `/customers/${customer.id}`;
+const companyHref = (company: Company) => `/companies/${company.id}`;
 
 /**
- * The customer list page: a `PageHeader` (title, create action, the Mine | Team scope tabs under
+ * The company list page: a `PageHeader` (title, create action, the Mine | My reports scope tabs under
  * the title) over one `DataList` whose `ListToolbar` holds the search, the Filter tool and the
  * Layout button (it shows, and switches to, the other view), and a `FilterRow` with the Status and
  * Industry facets under it.
@@ -101,19 +101,19 @@ const customerHref = (customer: Customer) => `/customers/${customer.id}`;
  * failed load (with "Try again").
  *
  * @example
- * <CustomerList customers={customers} loading={isPending} error={error?.message} onRetry={refetch} />
+ * <CompanyList companies={companies} loading={isPending} error={error?.message} onRetry={refetch} />
  */
-export function CustomerList({
-  customers = CUSTOMERS,
+export function CompanyList({
+  companies = COMPANIES,
   loading = false,
   error,
   onRetry,
   defaultView = "list",
   readOnly = false,
   actions,
-}: CustomerListProps) {
+}: CompanyListProps) {
   const [view, setView] = React.useState<View>(defaultView);
-  const [scope, setScope] = React.useState<Scope>("team");
+  const [scope, setScope] = React.useState<Scope>("reports");
   // The field follows every keystroke; the list follows the settled (debounced) query.
   const [query, setQuery] = React.useState("");
   const [committedQuery, setCommittedQuery] = React.useState("");
@@ -125,8 +125,8 @@ export function CustomerList({
   const [loadingMore, setLoadingMore] = React.useState(false);
   const toolbarRef = React.useRef<HTMLDivElement>(null);
 
-  const inScope = customers.filter(
-    (c) => scope === "team" || c.owner === CURRENT_USER,
+  const inScope = companies.filter(
+    (c) => scope === "reports" || c.owner === CURRENT_USER,
   );
   const needle = committedQuery.trim().toLowerCase();
   const matching = inScope.filter(
@@ -159,10 +159,10 @@ export function CustomerList({
     }, 500);
   }
 
-  const columns: DataListColumn<Customer>[] = [
+  const columns: DataListColumn<Company>[] = [
     {
       key: "name",
-      header: "Customer",
+      header: "Company",
       mobile: "visible",
       render: (c) => (
         <span className="flex min-w-0 flex-col">
@@ -207,7 +207,7 @@ export function CustomerList({
           <EmptyMedia variant="icon">
             <TriangleAlert aria-hidden className="text-destructive-text" />
           </EmptyMedia>
-          <EmptyTitle render={<h2 />}>Couldn’t load customers</EmptyTitle>
+          <EmptyTitle render={<h2 />}>Couldn’t load companies</EmptyTitle>
           <EmptyDescription>{error}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -226,17 +226,17 @@ export function CustomerList({
           </EmptyMedia>
           <EmptyTitle render={<h2 />}>
             {scope === "mine"
-              ? "You have no customers yet"
-              : "No customers yet"}
+              ? "You have no companies yet"
+              : "No companies yet"}
           </EmptyTitle>
           <EmptyDescription>
-            Customers you add show up here, with their projects and status.
+            Companies you add show up here, with their projects and status.
           </EmptyDescription>
         </EmptyHeader>
         {readOnly ? null : (
           <EmptyContent>
-            <a href="/customers/new" className={buttonVariants()}>
-              New customer
+            <a href="/companies/new" className={buttonVariants()}>
+              New company
             </a>
           </EmptyContent>
         )}
@@ -247,7 +247,7 @@ export function CustomerList({
   const toolbar = (
     <ListToolbar
       ref={toolbarRef}
-      aria-label="Customer filters"
+      aria-label="Company filters"
       search={{
         value: query,
         onValueChange: setQuery,
@@ -255,8 +255,8 @@ export function CustomerList({
           setCommittedQuery(value);
           setPages(1);
         },
-        placeholder: "Search customers…",
-        "aria-label": "Search customers",
+        placeholder: "Search companies…",
+        "aria-label": "Search companies",
       }}
       filter={{ storageKey: "list-page-01:filters-open" }}
       filterRow={
@@ -309,7 +309,7 @@ export function CustomerList({
   return (
     <>
       <PageHeader
-        title="Customers"
+        title="Companies"
         description="Everyone you sell to, with their projects and status."
         actions={actions}
         tabs={
@@ -322,22 +322,22 @@ export function CustomerList({
           >
             <TabsList aria-label="Owner">
               <TabsTrigger value="mine">Mine</TabsTrigger>
-              <TabsTrigger value="team">Team</TabsTrigger>
+              <TabsTrigger value="reports">My reports</TabsTrigger>
             </TabsList>
           </Tabs>
         }
       />
-      <DataList<Customer>
-        aria-label="Customers"
+      <DataList<Company>
+        aria-label="Companies"
         toolbar={toolbar}
         view={view}
         columns={columns}
         data={error != null ? [] : shown}
         getRowId={(c) => c.id}
         getRowLabel={(c) => c.name}
-        getRowHref={customerHref}
+        getRowHref={companyHref}
         rowActions={(c) => [
-          { label: "Edit", render: <a href={`${customerHref(c)}/edit`} /> },
+          { label: "Edit", render: <a href={`${companyHref(c)}/edit`} /> },
           { type: "separator" },
           { label: "Archive", destructive: true, onSelect: () => {} },
         ]}

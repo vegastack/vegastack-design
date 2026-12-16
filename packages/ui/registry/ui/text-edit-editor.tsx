@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-h1j4hlTATrOvlFxLsiqrOKJMqoP1WKDoQAJjikG8LAk=
+// @vegastack text-edit@0.174.0 sha256-CMDvgA/vN9o5n/wixqLH4vNK96PPfJh50uz/JnBxzyM=
 
 "use client";
 
@@ -12253,7 +12253,7 @@ export interface TextEditEditorProps extends Omit<
    */
   onLeaveView?: (doc: string) => void;
   /**
-   * Filled with the editor's imperative handle; the shell's `handleRef` delegates to it.
+   * Filled with the editor's imperative handle; the shell's `handleRef` passes to it.
    * @default undefined
    */
   editorHandle?: React.RefObject<TextEditHandle | null>;
@@ -14832,7 +14832,7 @@ export function TextEditEditor({
     return y ? { ...anchor, y } : anchor;
   }, []);
 
-  // The imperative handle the shell's `handleRef` delegates to.
+  // The imperative handle the shell's `handleRef` passes to.
   const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(pulseTimerRef.current), []);
   React.useImperativeHandle(

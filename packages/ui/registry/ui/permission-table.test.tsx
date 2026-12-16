@@ -25,7 +25,7 @@ const leaf = (
   label,
   value: "view",
   inherited: true,
-  inheritedFrom: "the team",
+  inheritedFrom: "the group",
   ...overrides,
 });
 
@@ -40,7 +40,7 @@ const ROWS: PermissionTableRow<Level>[] = [
     inherited: false,
     children: [
       leaf("doc:roadmap", "Roadmap", {
-        defaultFrom: "the team",
+        defaultFrom: "the group",
         rules: [
           {
             key: "r1",
@@ -58,7 +58,7 @@ const ROWS: PermissionTableRow<Level>[] = [
       leaf("doc:brief", "Brief", {
         lockable: true,
         allowedValues: ["view", "none"],
-        warning: { value: "edit", text: "Anyone on the team can change it." },
+        warning: { value: "edit", text: "Anyone in the group can change it." },
       }),
     ],
   },
@@ -116,7 +116,7 @@ test("the lock toggle and rule handlers reach the caller; Use the default shows 
   expect(onChange).toHaveBeenCalledWith("doc:brief", { locked: true });
   await page.getByRole("button", { name: "Roadmap: Can view" }).click();
   const reset = page.getByRole("menuitem", { name: /^Use the default/ });
-  await expect.element(reset).toHaveAccessibleDescription("Follows the team.");
+  await expect.element(reset).toHaveAccessibleDescription("Follows the group.");
   await reset.click();
   expect(onUseDefault).toHaveBeenCalledWith("doc:roadmap");
   await page.getByRole("button", { name: "Brief: Can view" }).click();
@@ -208,7 +208,7 @@ test("groups nest at any depth, and a search keeps a matching group's targets or
       searchable
       rows={[
         {
-          ...leaf("folder:a", "Team"),
+          ...leaf("folder:a", "Group"),
           children: [
             {
               ...leaf("folder:b", "Plans"),
@@ -244,10 +244,10 @@ test("groups nest at any depth, and a search keeps a matching group's targets or
       document.getElementById(toggle.getAttribute("aria-controls")!),
     ).not.toBeNull();
   }
-  await page.getByRole("button", { name: "Hide Team" }).click();
+  await page.getByRole("button", { name: "Hide Group" }).click();
   expect(
     page
-      .getByRole("button", { name: "Show Team" })
+      .getByRole("button", { name: "Show Group" })
       .element()
       .hasAttribute("aria-controls"),
   ).toBe(false);

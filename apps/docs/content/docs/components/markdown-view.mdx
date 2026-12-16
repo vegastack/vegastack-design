@@ -138,7 +138,7 @@ exact styles `TextEdit` edits it in, scrolling in its own box when wider than th
 
 ### Code blocks
 
-Inline code renders as a muted `font-mono` chip; fenced code blocks delegate to
+Inline code renders as a muted `font-mono` chip; fenced code blocks pass to
 [`CodeBlock`](/docs/components/code-block) — a `<figure>` with a language caption and a copy
 action — rather than a bare `<pre>`. The language comes from the fence's `language-*` class and the
 copy source from the code text, so a transcript, a docs page and a hand-composed example all share

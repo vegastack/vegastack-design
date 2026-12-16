@@ -428,10 +428,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
+        "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.174.1",
-        "integrity": "sha256-eKHwhSPGH+mwgGVWih7Ub6Om+ui2IZNil4EYF++SCLg="
+        "integrity": "sha256-vNeYJPltxC+7mH/NRbckweRshmJ+zCxBGvau/z9tN1o="
       }
     },
     {
@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.174.0",
-        "integrity": "sha256-dZ/8WcuhCX/oeWq7f592VZIwzWTMtjZ7xnBeOQS9L6Y="
+        "integrity": "sha256-cnBp+HSfDKXIqD+SbAc6sjlPuw5h+GIQLWPG7Bm7WMw="
       }
     },
     {
@@ -517,7 +517,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.174.0",
-        "integrity": "sha256-1+Yow+O5v15P3GDKhuGNAa3xUcoSN7v/NjjG4MMf9+8="
+        "integrity": "sha256-pfG81bZXj6yRQfxpCE5p5miXdAHFnks9s7ovvsyVkho="
       }
     },
     {
@@ -1243,7 +1243,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.174.0",
-        "integrity": "sha256-wOiUEHJcuopb9TIwLbgmWQf2g8ii9dQAno4CTVUNjNA="
+        "integrity": "sha256-7ozRGL6tksS8nfyqap/IFEnhqiWQucOQM+eOCY16Gdo="
       }
     },
     {
@@ -1673,7 +1673,7 @@
         "whenToUse": "Fenced/source code that deserves a labelled, copyable panel.",
         "whenNotToUse": "Inline code (a mono chip) or terminal output theatre (Terminal).",
         "version": "0.174.0",
-        "integrity": "sha256-kZcDpjZ8+IuupK/V86ALY+MGvNUl2TrLO/pCj/IAcgg="
+        "integrity": "sha256-Oewc5+T/P+zG7hvEHb5J8x957JSnd5YbsJ1D6VsZeOo="
       }
     },
     {
@@ -2137,7 +2137,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.174.0",
-        "integrity": "sha256-ydJ24KPN5pJ2XRIBGdgDC4Rc44ogGneg0YQadRjq+8M="
+        "integrity": "sha256-+06SgjfuLDs+LKNUA8e7DHX1ySw/nE/fKW+J8LVkB3k="
       }
     },
     {
@@ -2940,7 +2940,7 @@
         "version": "0.133.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-/fAsYSOFLdSHTT62O0ejbROzjrQomEH6jGbSKgiKUIE="
+        "integrity": "sha256-UICPAE0RsO47t0hnVELdxGDzSmglNBYDonNUzrdMwrk="
       }
     },
     {
@@ -17434,7 +17434,7 @@
       "name": "inline-chip",
       "type": "registry:ui",
       "title": "Inline Chip",
-      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
+      "description": "The one inline reference in running text — a person, page, file, task, meeting, company, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
       "categories": [
         "data-display"
       ],
@@ -17462,7 +17462,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.174.0",
-        "integrity": "sha256-QbshngvjccjTcFYFHxV3W17s7S3RO0L0PRUM3NnrTWk="
+        "integrity": "sha256-IRh+KsroPOgMpWSW89Ap6JkESULu2CxOF32vaRfNfIg="
       }
     },
     {
@@ -17519,7 +17519,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.174.0",
-        "integrity": "sha256-SsM8ZQMKo2o4BdaqRJzPaswWUB/CIxj/YAKS8G9gUuM="
+        "integrity": "sha256-i+13gBxIU5Sa9QAKJVzosHWqUAVsuOFRDgazFPxm42s="
       }
     },
     {
@@ -17915,10 +17915,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
+        "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.174.0",
-        "integrity": "sha256-Kuy6W95lWQZwn8e6SMrFmaeo5OMSr1ENxWV1OqyHCLA="
+        "integrity": "sha256-nKlDJqF6vNHVrlnHnrXdcn19JoUjvn/Nx3JBN6kfiLI="
       }
     },
     {
@@ -18139,7 +18139,7 @@
       "name": "inbox",
       "type": "registry:ui",
       "title": "Inbox",
-      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, the older grouped InboxItem, J / K triage driving a peek, and empty and loading states.",
+      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
       "categories": [
         "notifications"
       ],
@@ -18171,7 +18171,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.174.0",
-        "integrity": "sha256-LsYwCZud/tUE1x1UUyxHz1Ex8TL/7AWPIbByP5rwqwM="
+        "integrity": "sha256-CypaSLvlj16BTlChC3QKeG8VEuqPo0UliUb/3b+X0Go="
       }
     },
     {
@@ -18261,7 +18261,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.174.0",
-        "integrity": "sha256-ZXUqfasuYxTqvuD93+ygyCRgHUvlPnj9ebmymuHTvO4="
+        "integrity": "sha256-PhxR6pUHX0xHE4NemxcUZlrkLqdwk0QOzJUAGEaZUEA="
       }
     },
     {
@@ -18443,7 +18443,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.174.0",
-        "integrity": "sha256-fIn63ZkX1Q50pWF+bqs+wVg6HfjNNIk9sR2Kw6Fm1bk="
+        "integrity": "sha256-pb+y610S1RXLDYceXaq7xyRVhRXXkWkx+VlTPz6Vmm8="
       }
     },
     {
@@ -18468,6 +18468,7 @@
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
+        "@vegastack/streak-count",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],
@@ -18487,7 +18488,7 @@
         "whenToUse": "The card behind a person or an agent, and their names: PersonName names a person and AgentName an agent, each opening its card (PersonCard, AgentCard); PersonHoverCard opens one from an avatar (a comment's author, an activity's actor). Stacks of people are MembersStack.",
         "whenNotToUse": "A picker of people (SearchableSelect), a full member list (DataList), plain text such as a notice or an email (plainName, plainAgentName), or an agent's working panel on a record (AgentPanel).",
         "version": "0.174.0",
-        "integrity": "sha256-qK/Wy+ETyMs9UvXF5Q/cD/7o2bYrfJ2J8mjChbaqYl0="
+        "integrity": "sha256-zCMrmGmTCPjPhODsMENutZtwINyfOOrlpLQ7y+BZrsU="
       }
     },
     {
@@ -18556,7 +18557,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.174.0",
-        "integrity": "sha256-52k4NYj5ily7Vintpq02ooR2iPfdGGDxnbrbnPaBjpk="
+        "integrity": "sha256-VIgioQ8e6LCJKIqdo9qYoAqdZ98Ld3sDtdcXWhngntA="
       }
     },
     {
@@ -18876,7 +18877,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space (IconGlyph), or a non-person avatar composition (Avatar).",
         "version": "0.174.0",
-        "integrity": "sha256-jh8ewq0QizBm4EO+YY5psa2M+6WmEwUZyAXXC9WiUKI="
+        "integrity": "sha256-Ih12MRAc6a8dhsap2oKZ64GNIkzd8k9FxJfUGsbgbqI="
       }
     },
     {
@@ -18942,10 +18943,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
+        "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.174.0",
-        "integrity": "sha256-kvn4sm9lAHhQPAumQPcDsM+HR2zVEiC893pAGWtytRw="
+        "integrity": "sha256-X6d9N1xRCcjRM+vyZgCw8/BD28s3tulQoz36q1cadto="
       }
     },
     {
@@ -19281,7 +19282,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.174.0",
-        "integrity": "sha256-2mc79rT5X8iqX0Qi1EkrdF2LUafx8rUTje2OAF1ctiU="
+        "integrity": "sha256-h0ilgYAj9qJHp2a+Z4Tu7zle/QkUNB1iwkd7KMxyHQc="
       }
     },
     {
@@ -19595,7 +19596,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.174.0",
-        "integrity": "sha256-vvmOLgYIrHpVaIzXWLpSKEhp/XVuvrwdhBm5vmRV6rk="
+        "integrity": "sha256-SeQ5yEWFaiwkZIVFKsSfMRrX+y6XidK5wR/qTwfWdDQ="
       }
     },
     {
@@ -19700,7 +19701,7 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.174.0",
-        "integrity": "sha256-NU5i+4g0RFe9KGWZSPsH2R1f0u97cmwVIKEROgXJN4o="
+        "integrity": "sha256-7RsInMQH4P81M5FYSWbIY45z/kPF1NvhfJYTvc8FLn4="
       }
     },
     {
@@ -19876,7 +19877,7 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.174.0",
-        "integrity": "sha256-j46RAw/dMOk+budG1OGYjOpbzXRy7XHo7pXGV4ASehU="
+        "integrity": "sha256-G550bItBhKuWvOrKjHod1BFKmz2daxtnlmK0vCSmWME="
       },
       "registryDependencies": [
         "@vegastack/skeleton",
@@ -20764,7 +20765,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.174.0",
-        "integrity": "sha256-h1j4hlTATrOvlFxLsiqrOKJMqoP1WKDoQAJjikG8LAk="
+        "integrity": "sha256-CMDvgA/vN9o5n/wixqLH4vNK96PPfJh50uz/JnBxzyM="
       }
     },
     {
@@ -20978,7 +20979,7 @@
         "whenToUse": "Listing agents people can use: the agents directory, a templates list.",
         "whenNotToUse": "A person or space directory (the app's DirectoryCard), or an agent's own page header (RecordHeader).",
         "version": "0.174.0",
-        "integrity": "sha256-QNtbrOKPecWtRGWVZATw4MCQ3JbaEWkcNxU8QhYTNQs="
+        "integrity": "sha256-1YiG/jhp/NqdbwXU44IJL/i25u2wPxqcHql5X0ZRiPA="
       }
     },
     {
@@ -21066,7 +21067,6 @@
         "@vegastack/design-tokens@^0.42.0"
       ],
       "registryDependencies": [
-        "@vegastack/ask-card",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
@@ -21087,14 +21087,14 @@
         "whenToUse": "Setting an agent's or the workspace's answers for a connected source's tools.",
         "whenNotToUse": "Sharing a record with people (ShareDialog), or a person's access level on one row (PermissionMenu).",
         "version": "0.174.0",
-        "integrity": "sha256-MawexDbdyRrOaxeXm+PonFHDIF4Qt8hL2ZXr3aHI22o="
+        "integrity": "sha256-LKRfsrlYHJl34yGslyki9WEMAvJAD7ffkchBLlZSv54="
       }
     },
     {
       "name": "for-you-card",
       "type": "registry:ui",
       "title": "For You Card",
-      "description": "One thing waiting on a person in For you: the verb, who asks, the deciding facts, what happens if nobody answers, the source's body and options (the preferred one secondary, never filled), its outcome once settled. In an Inbox it is a row like InboxItem.",
+      "description": "One thing waiting on a person in For you: the verb, who asks, the deciding facts, what happens if nobody answers, the source's body and options (the preferred one secondary, never filled), its outcome once settled. In an Inbox it is a row like InboxRow.",
       "categories": [
         "chat"
       ],
@@ -21122,9 +21122,9 @@
       ],
       "meta": {
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
-        "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
+        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a chat (AskCard).",
         "version": "0.174.0",
-        "integrity": "sha256-bc4H5/o23fMTK4Yw3k+CDNYuXO/ADKO9JSWQwLXHsSU="
+        "integrity": "sha256-1ab5AUKuUE/qxe9CJHd0GHbMmSg5uJ2qRIQeSHrn62c="
       }
     },
     {
@@ -21188,7 +21188,7 @@
         "whenToUse": "A run's own page: what an agent did, step by step, with what it cost.",
         "whenNotToUse": "A chat turn's work (WorkLog), or a list of runs (DataList).",
         "version": "0.174.0",
-        "integrity": "sha256-W8FJDRaxA3QQ2dxZeOrXAX9030w7W/dERQ11CRSkU/E="
+        "integrity": "sha256-4wdoi0gyhgbFIDc1SvIQ714hEkc4U9GFBJf8JYIjOsw="
       }
     },
     {
@@ -21223,69 +21223,6 @@
         "whenNotToUse": "A one-off scheduled run (a task with a due date), or a trigger's settings (SettingsRow).",
         "version": "0.174.0",
         "integrity": "sha256-HIMHUj//A7A3uNYSkdgboLrzUdt1lxYSiWoocIEO9UM="
-      }
-    },
-    {
-      "name": "delegate-row",
-      "type": "registry:ui",
-      "title": "Delegate Row",
-      "description": "One person covering for another, in MemberList's row anatomy: avatar and name over what and when, a note, the state and a ⋯ with Edit and End.",
-      "categories": [
-        "chat"
-      ],
-      "dependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/delegate-row.tsx",
-          "type": "registry:ui",
-          "target": "@ui/delegate-row.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A list of who covers for a person: delegates in Settings, on a profile.",
-        "whenNotToUse": "Members of a place (MemberList), or handing a record to an agent (DelegatePopover).",
-        "version": "0.174.0",
-        "integrity": "sha256-boD97b6jlHzfkbTwu9Mmsd0zhhyQIcEwAWNhkGuRw84="
-      }
-    },
-    {
-      "name": "coverage-banner",
-      "type": "registry:ui",
-      "title": "Coverage Banner",
-      "description": "Someone covering for someone: a quiet strip on a page with the delegate and one action, or one muted line under a name.",
-      "categories": [
-        "chat"
-      ],
-      "dependencies": [
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/alert",
-        "@vegastack/button",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/coverage-banner.tsx",
-          "type": "registry:ui",
-          "target": "@ui/coverage-banner.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Saying that a delegate covers a step: on an approval page, under a name in a picker.",
-        "whenNotToUse": "A list of delegates (DelegateRow), or a general notice (Alert).",
-        "version": "0.174.0",
-        "integrity": "sha256-SkVV62b9S99iwabc0FtgsAlMowQ9YH4VFU3lZvpzmlA="
       }
     },
     {
@@ -21346,10 +21283,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
+        "whenToUse": "A list of dated work laid out against the calendar: a space's projects, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.174.0",
-        "integrity": "sha256-BODV9BIs7cnWb3svrivofWSv1Oidw5XQ0eARQ0WOaeY="
+        "integrity": "sha256-3EH3uHQgdASw1WMfMJhZiVzYN5mzlu/VyMbQm2DHXTk="
       }
     },
     {
@@ -21374,10 +21311,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The health of an initiative or project in a row, a side panel's details or a timeline's leading slot.",
+        "whenToUse": "The health of a project in a row, a side panel's details or a timeline's leading slot.",
         "whenNotToUse": "A task's workflow status (StatusIcon), a run step's state (StatusGlyph), or a request's lifecycle (RequestStatusChip).",
         "version": "0.174.0",
-        "integrity": "sha256-0torFk9eJzSlvXb0PAbj9G12QB6vu8JoPjIyaw0/U3Y="
+        "integrity": "sha256-0iFMVtpwNGwrn3nieMdyj93BZm6hEDWD7mbxefW9PX4="
       }
     },
     {
@@ -21411,10 +21348,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The big steps of an initiative or project, in order, with their dates and progress.",
+        "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.174.0",
-        "integrity": "sha256-nc/kOGqeSuZdhlyIsn71uVAwKAeCEW1EduEWzj7/zyQ="
+        "integrity": "sha256-pvrKcLf5xlNZM8njF/uGOm3cFPegVVh+irniMy2BYxA="
       }
     },
     {
@@ -21958,7 +21895,7 @@
         "whenToUse": "Notes an agent saved to memory during a chat turn.",
         "whenNotToUse": "A memory page or a single note card outside a chat.",
         "version": "0.174.0",
-        "integrity": "sha256-rS1iyTRl3ns4xn8Jv3WVZ1VQmY0nZrtp6BpO9BWz9aM="
+        "integrity": "sha256-b9AhU5XApHVdNWgTWauX2f80NsNKxgQIOT38LsoTJXA="
       }
     },
     {
@@ -22142,9 +22079,9 @@
       ],
       "meta": {
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
-        "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
+        "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.174.0",
-        "integrity": "sha256-Oetxz1OXKeoog1hq8/cuqlHJUiOalP5GTIN/P88nR1Y="
+        "integrity": "sha256-YZxImJxTNtY+y1htZVxMEFkgPrPGAxBx0m2GNhF3rxE="
       }
     },
     {
@@ -22642,7 +22579,7 @@
       "name": "message-parts",
       "type": "registry:ui",
       "title": "Message Parts",
-      "description": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, a hand-off divider, sources, the disclaimer, actions and a version switch.",
+      "description": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions and a version switch.",
       "categories": [
         "chat"
       ],
@@ -22675,7 +22612,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.174.0",
-        "integrity": "sha256-b6deuTqbvF1zNu5QfDycb2q5GbJjeWwiGqQn36uAtH8="
+        "integrity": "sha256-GY55P3fP6E1uinBePJHgeSOBG0VYIpI5+KyrjfUn7Gk="
       }
     },
     {
@@ -22790,7 +22727,7 @@
         "whenToUse": "Server-side search over a list that pages by cursor: a remote SearchableSelect, a searched facet, a picker dialog, a searched DataList — debounce, races, paging and retry in one hook.",
         "whenNotToUse": "Filtering items already in memory (pass them to the component and let it filter); a one-shot fetch with no query (use your data library directly).",
         "version": "0.174.0",
-        "integrity": "sha256-z1Fj6XJ51BIbTtnCNJIap6F4eVxg8I0Nox9JwMvRu6I="
+        "integrity": "sha256-/qUyB43Px+8hK48CaFhVWcZnt/koy6UmP4lsiFYU+uU="
       }
     },
     {
@@ -23128,7 +23065,7 @@
         "whenToUse": "Starting an app on the shell: copy it once, then move Shell into the root layout, feed its rail and column from your routes, and open records in a Peek.",
         "whenNotToUse": "You only need the shell's parts — install the shell component and compose it yourself.",
         "version": "0.174.0",
-        "integrity": "sha256-YQyJhrXF/UICDbCiOaYNgOoTOCE6z7VM70fJ8c+Pe4g="
+        "integrity": "sha256-6XFFEt0hROzfyuWZ6As8NuBz6ouYp3dR1cmb+yPn4hk="
       }
     },
     {
@@ -23218,7 +23155,7 @@
         "whenToUse": "A task or issue page — title, properties, description and comments in one column; compose the same components in your app.",
         "whenNotToUse": "A meeting or media record with tabs — use RecordLayout with Tabs.",
         "version": "0.174.0",
-        "integrity": "sha256-tLkLpDwc8HfLuoUMBPhFmRRwNlLIA6H+k7dP8ph19vk="
+        "integrity": "sha256-orzdKEroB6rW9Oel+qcBWeVmayZv9cERPsMGriZ+cTc="
       }
     },
     {
@@ -23305,7 +23242,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.174.0",
-        "integrity": "sha256-xhr3p00xTRzkym6w30E6W/sWM7cn2qX9i77hkA2sL4E="
+        "integrity": "sha256-q7II25wptwCk6ysPDuQJWpko+aQOlSaeP7aCJ1avVB4="
       }
     },
     {
@@ -23356,7 +23293,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.174.0",
-        "integrity": "sha256-poxfeGKVgM3vwKsRbaNyketFLSF3DT8P7GUg3MI8OeY="
+        "integrity": "sha256-AA3pEHzPYxVmlo3zeZgorDygBhegPiU2kwxVDOxh8Rs="
       }
     },
     {
@@ -23429,7 +23366,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its general access and turn a public link on or off.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.174.0",
-        "integrity": "sha256-Fu6wOOFJkMFSmHXgCHm73iYOlxGKecVtBa5epodTrNs="
+        "integrity": "sha256-tAD6k2N1OE1vqVLgqyN2LdoHUE8XRHiDz2iqDekQ31s="
       }
     },
     {
@@ -25674,7 +25611,7 @@
         "whenToUse": "Starting a preferences, profile or workspace-settings route — copy it once and wire each row to your own state.",
         "whenNotToUse": "One setting inside another page — compose settings-row directly.",
         "version": "0.174.0",
-        "integrity": "sha256-IXcR40t/fiBqejBQ8eJSxXNPsrBpdwRyyHsMs7t3WbQ="
+        "integrity": "sha256-hUH8+qyGeT87mlhWI0KyAOCLndzSHMQ0KFiOnum2sPw="
       }
     },
     {
@@ -25708,7 +25645,7 @@
         "whenToUse": "The settings landing page that links to each settings area — copy it once and point each tile at your routes.",
         "whenNotToUse": "Editing settings in place — use settings-01, or compose settings-row directly.",
         "version": "0.174.0",
-        "integrity": "sha256-R/E70T6t9CaNwOWTtQTFvjduqLAOm0iisgG+IFEphHQ="
+        "integrity": "sha256-uj+IkWQgtgwYdjhUpaQEAsm2kQEse+nQOR2TbtkjWKo="
       }
     },
     {
@@ -25872,7 +25809,7 @@
         "whenToUse": "A detail page that reviews a record against a long companion pane, such as a meeting with its transcript — copy it once and wire your record.",
         "whenNotToUse": "A plain detail page with one column — compose ShellPage and PageHeader directly.",
         "version": "0.174.0",
-        "integrity": "sha256-063P8/CNyVFmyLb3ld/rJHKGfAQM79e8rz8mpl6HLMY="
+        "integrity": "sha256-4pFDG9Q6xJcY6N1ByyjF7z4yCWBLnRwsvh6GpGnDQVI="
       }
     },
     {
@@ -25902,14 +25839,14 @@
       ],
       "files": [
         {
-          "path": "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
+          "path": "packages/ui/registry/blocks/list-page-01/components/company-list.tsx",
           "type": "registry:component",
-          "target": "app/list-page-01/components/customer-list.tsx"
+          "target": "app/list-page-01/components/company-list.tsx"
         },
         {
-          "path": "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
+          "path": "packages/ui/registry/blocks/list-page-01/components/sample-companies.ts",
           "type": "registry:component",
-          "target": "app/list-page-01/components/sample-customers.ts"
+          "target": "app/list-page-01/components/sample-companies.ts"
         },
         {
           "path": "packages/ui/registry/blocks/list-page-01/page.tsx",
@@ -25918,10 +25855,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page that lists one kind of record — customers, products, projects — copy it once and wire the filters, paging and routes to your API.",
+        "whenToUse": "A page that lists one kind of record — companies, products, projects — copy it once and wire the filters, paging and routes to your API.",
         "whenNotToUse": "A small list inside another page — compose DataList or an ItemGroup directly.",
         "version": "0.174.0",
-        "integrity": "sha256-2i2d2deMjOX5ySNA73GtyfswH8eLkdN5GmulCkh5BiM="
+        "integrity": "sha256-4KnQTKgIy7WtCbv2KLeN4IQ9vMSAXB1UmzaJ2bUHAj8="
       }
     },
     {
@@ -25976,14 +25913,14 @@
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
         "version": "0.174.0",
-        "integrity": "sha256-OonQfV35ODeShVSmVtdiDedhpEtQmidOeP0aIXq+BFE="
+        "integrity": "sha256-UXVtM5IwslI9nUpFaKXpkKiKdfQnscXGtEhaz5/5aZQ="
       }
     },
     {
       "name": "notifications-01",
       "type": "registry:block",
       "title": "Notifications 01",
-      "description": "An Inbox sheet on the Inbox component — rail and phone-bar Inbox items with the unread count, Mark all read and ⋯, For you | Updates | Archived tabs, day groups of linked rows with avatars, unread tint and action chips, and infinite scroll.",
+      "description": "An Inbox sheet on the Inbox component — rail and phone-bar Inbox items with the unread count, Mark all read and ⋯, For you | Updates | Done tabs, day groups of calm rows and per-record updates, and infinite scroll.",
       "categories": [
         "notifications",
         "navigation"
@@ -25996,6 +25933,7 @@
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/inbox",
+        "@vegastack/list-error",
         "@vegastack/page-header",
         "@vegastack/rail",
         "@vegastack/sheet",
@@ -26024,7 +25962,7 @@
         "whenToUse": "Your app's notification inbox, opened from the shell — copy it once and wire the rows, Mark all read and paging to your API.",
         "whenNotToUse": "A single transient message — use a toast; an activity history on a record — use ActivityFeed.",
         "version": "0.174.0",
-        "integrity": "sha256-OPAMf+foQmO6SshMoQtbsM/SbhYBq71JNcWVP1gdFq8="
+        "integrity": "sha256-IGNEW46IzW4kwMMEqlvoGgWcUkOkewJsiH5OPFLTSvo="
       }
     },
     {
@@ -26073,7 +26011,7 @@
         "whenToUse": "App-wide search behind ⌘K and the sidebar's Search row — copy it once and pass your search call.",
         "whenNotToUse": "Filtering one list in place — use ListToolbar's search.",
         "version": "0.174.0",
-        "integrity": "sha256-5e4dKNbaVCVvBkqlIpu6WX0T5qW31VcHS0g/RyhMTTI="
+        "integrity": "sha256-16MWbrqrdiQdGmQcaPvDi/Ug1I5O40yM1Q+LmY4TC94="
       }
     },
     {
@@ -26367,7 +26305,6 @@
         "@vegastack/input-group",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
-        "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
         "@vegastack/text-spinner",
@@ -26384,10 +26321,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
+        "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.174.0",
-        "integrity": "sha256-DB/eb6nBrz4jlIxmVu3flRJrl/SoVYs2kfgUKeuMFQc="
+        "integrity": "sha256-z5JqFz8uIf6WqGkQKP4NsCyaTLyN/c3l46gK1hWcwVU="
       }
     },
     {
@@ -26420,9 +26357,9 @@
       ],
       "meta": {
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
-        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "whenNotToUse": "Members of a place (MemberList), or an agent's full card on a record (AgentPanel).",
         "version": "0.174.0",
-        "integrity": "sha256-AIaKATMujXdkA0Kb3sm3+t7VTYyPT2qZv1Xr+WzqVOY="
+        "integrity": "sha256-6YVSKvw5eFyVti4aJcuq8TBiuOrDCd1pB+AarxMZtOU="
       }
     },
     {
@@ -26456,47 +26393,6 @@
         "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.174.0",
         "integrity": "sha256-0rl3wAy4bgF2WhLIDVqSygjSQL8dIrUKalT2pKwAP4E="
-      }
-    },
-    {
-      "name": "delegate-popover",
-      "type": "registry:ui",
-      "title": "Delegate Popover",
-      "description": "Delegate a record or rows to an agent: search agents (disabled with a reason), instructions, When finished, Connect an agent; bulk, empty and loading states.",
-      "categories": [
-        "chat"
-      ],
-      "dependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/button",
-        "@vegastack/empty",
-        "@vegastack/label",
-        "@vegastack/link-provider",
-        "@vegastack/people-picker",
-        "@vegastack/popover",
-        "@vegastack/select",
-        "@vegastack/separator",
-        "@vegastack/skeleton",
-        "@vegastack/spinner",
-        "@vegastack/textarea"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/delegate-popover.tsx",
-          "type": "registry:ui",
-          "target": "@ui/delegate-popover.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Delegating a task or table rows to an agent from the Delegate property, a peek pill, the D key or a bulk bar.",
-        "whenNotToUse": "Assigning a person (PeoplePicker), or showing an agent already on the work (AgentPanel).",
-        "version": "0.174.0",
-        "integrity": "sha256-M5fmny3GE/yiNrAOt5YlWA5lY7ow1OBTRJwDhKTRZSU="
       }
     },
     {
@@ -26763,7 +26659,7 @@
         "whenToUse": "Once, at the app root, with the router's push and the app's origin; AppLink or useOpenLink for a link or Open button of your own.",
         "whenNotToUse": "A link that must always open a new tab inside an unanswered dialog (RecordList's ↗), or a download.",
         "version": "0.61.0",
-        "integrity": "sha256-eId3dqxt0tj2NPLljx3CWkDPvapIOAPesO8VzgrudWU="
+        "integrity": "sha256-kKw3JPsN+VARr5oza5vxJyKQjyYCaamdXtRCbCHSKJc="
       }
     },
     {
@@ -27539,7 +27435,7 @@
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
         "version": "0.174.0",
-        "integrity": "sha256-ET9GtII9+P9lHmyrfE0/Q2Pr+rLD81XB+BY14vN99mk="
+        "integrity": "sha256-V/5m7dFTC0OQ22KirxutVmbEeMjqPDZZwqOxUn/zPho="
       }
     },
     {

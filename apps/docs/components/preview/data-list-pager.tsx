@@ -10,22 +10,22 @@ import { DataListPager } from "@/components/ui/data-list-pager";
 interface Invoice {
   id: string;
   ref: string;
-  customer: string;
+  company: string;
   amount: number;
 }
 
-const CUSTOMERS = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark"];
+const COMPANIES = ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark"];
 
 const invoices: Invoice[] = Array.from({ length: 40 }, (_, index) => ({
   id: String(index + 1),
   ref: `INV-${String(1001 + index)}`,
-  customer: CUSTOMERS[index % CUSTOMERS.length]!,
+  company: COMPANIES[index % COMPANIES.length]!,
   amount: 120 + ((index * 379) % 2400),
 }));
 
 const columns: DataListColumn<Invoice>[] = [
   { key: "ref", header: "Invoice", mono: true },
-  { key: "customer", header: "Customer" },
+  { key: "company", header: "Company" },
   {
     key: "amount",
     header: "Amount",

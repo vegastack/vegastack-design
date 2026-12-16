@@ -346,16 +346,16 @@ test("a restricted, unavailable or deleted link shows only that word — never t
         {
           id: "c1",
           label: "Confidential acquisition",
-          kind: "customer",
+          kind: "company",
           state: "restricted",
         },
         {
           id: "c2",
           label: "Secret module record",
-          kind: "customer",
+          kind: "company",
           state: "unavailable",
         },
-        { id: "c3", label: "Removed deal", kind: "customer", state: "deleted" },
+        { id: "c3", label: "Removed deal", kind: "company", state: "deleted" },
       ]}
     />,
   );
@@ -565,10 +565,10 @@ test("an empty date-time editor focuses its day picker; a link list names what +
         .map((name) => ({
           id: name,
           label: `Record ${name}`,
-          kind: "customer",
+          kind: "company",
         }))
         .concat([
-          { id: "x", label: "Secret", kind: "customer", state: "restricted" },
+          { id: "x", label: "Secret", kind: "company", state: "restricted" },
         ] as never)}
     />,
   );
@@ -586,11 +586,11 @@ test("an empty date-time editor focuses its day picker; a link list names what +
     <FieldCellDisplay
       type="link"
       value={[
-        { id: "l", label: "Linked", kind: "customer", href: "/c/l" },
+        { id: "l", label: "Linked", kind: "company", href: "/c/l" },
         {
           id: "j",
           label: "Unsafe",
-          kind: "customer",
+          kind: "company",
           href: "javascript:void(0)",
         },
       ]}
@@ -615,7 +615,7 @@ test("an empty date-time editor focuses its day picker; a link list names what +
   const stable = (
     <FieldCellDisplay
       type="link"
-      value={[{ id: "p", label: "Provided", kind: "customer" }]}
+      value={[{ id: "p", label: "Provided", kind: "company" }]}
     />
   );
   const wrapper = () =>
@@ -641,12 +641,12 @@ test("a link editor never names an unreachable target; a numeric editor focuses 
   const screen = await render(
     <FieldInput
       type="link"
-      aria-label="Customer"
+      aria-label="Company"
       value={[
         {
           id: "c1",
           label: "Confidential acquisition",
-          kind: "customer",
+          kind: "company",
           state: "restricted",
         },
       ]}
@@ -1120,11 +1120,11 @@ test("in a grid: Tab leaves from a cell holding link chips, and the chips are re
   const targets = [
     {
       id: "c1",
-      kind: "customer",
+      kind: "company",
       label: "Greenfield Campus Authority",
       href: "/c/1",
     },
-    { id: "c2", kind: "customer", label: "Lumen Build", href: "/c/2" },
+    { id: "c2", kind: "company", label: "Lumen Build", href: "/c/2" },
   ];
   const rows = [
     { id: "r1", links: targets },
@@ -1137,7 +1137,7 @@ test("in a grid: Tab leaves from a cell holding link chips, and the chips are re
         columns={[
           {
             key: "links",
-            header: "Customer",
+            header: "Company",
             minWidth: 10,
             render: (row) => <FieldCellDisplay type="link" value={row.links} />,
           },
@@ -1183,8 +1183,8 @@ test("in a grid: Tab leaves from a cell holding link chips, and the chips are re
 
 test("in a grid: Alt+Enter reaches an editable cell's link chips, and Enter on one follows it", async () => {
   const targets = [
-    { id: "c1", kind: "customer", label: "Greenfield", href: "/c/1" },
-    { id: "c2", kind: "customer", label: "Lumen", href: "/c/2" },
+    { id: "c1", kind: "company", label: "Greenfield", href: "/c/1" },
+    { id: "c2", kind: "company", label: "Lumen", href: "/c/2" },
   ];
   const followed: string[] = [];
   const follow = (event: MouseEvent) => {
@@ -1202,13 +1202,13 @@ test("in a grid: Alt+Enter reaches an editable cell's link chips, and Enter on o
           { key: "name", header: "Name", minWidth: 10 },
           {
             key: "links",
-            header: "Customer",
+            header: "Company",
             minWidth: 10,
             render: (row) => <FieldCellDisplay type="link" value={row.links} />,
             editable: {
               type: "custom",
               render: ({ cancel }) => (
-                <input aria-label="Customer editor" onBlur={cancel} />
+                <input aria-label="Company editor" onBlur={cancel} />
               ),
             },
           },
@@ -1233,7 +1233,7 @@ test("in a grid: Alt+Enter reaches an editable cell's link chips, and Enter on o
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(followed).toEqual(["/c/2"]));
     expect(
-      document.querySelector('input[aria-label="Customer editor"]'),
+      document.querySelector('input[aria-label="Company editor"]'),
     ).toBeNull();
     await userEvent.keyboard("{Escape}");
     expect(document.activeElement).toBe(cell);

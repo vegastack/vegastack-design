@@ -1,30 +1,30 @@
-// @vegastack list-page-01@0.174.0 sha256-2i2d2deMjOX5ySNA73GtyfswH8eLkdN5GmulCkh5BiM=
+// @vegastack list-page-01@0.174.0 sha256-4KnQTKgIy7WtCbv2KLeN4IQ9vMSAXB1UmzaJ2bUHAj8=
 
 import { Plus } from "lucide-react";
 
-import { CustomerList } from "./components/customer-list";
+import { CompanyList } from "./components/company-list";
 import { ShellPage } from "@/components/ui/shell";
 import { buttonVariants } from "@/components/ui/button";
 
 /**
- * `list-page-01` — the list page reference: `CustomerList` — a `PageHeader` h1 with its create link,
- * the Mine | Team tabs under the title — over a list whose toolbar holds the search, the Filters toggle and the Grid | List switch, and that filters, pages and switches between a table and a grid of the same records.
+ * `list-page-01` — the list page reference: `CompanyList` — a `PageHeader` h1 with its create link,
+ * the Mine | My reports tabs under the title — over a list whose toolbar holds the search, the Filters toggle and the Grid | List switch, and that filters, pages and switches between a table and a grid of the same records.
  *
- * Server-safe: the interactive half is the client leaf it imports. Replace the sample customers
+ * Server-safe: the interactive half is the client leaf it imports. Replace the sample companies
  * with your API, and each href with your routes.
  *
  * @example
- * // app/customers/page.tsx, straight after `shadcn add @vegastack/list-page-01`
+ * // app/companies/page.tsx, straight after `shadcn add @vegastack/list-page-01`
  * export { default } from "./page";
  */
 export default function Page() {
   return (
     <ShellPage>
-      <CustomerList
+      <CompanyList
         actions={
-          <a href="/customers/new" className={buttonVariants()}>
+          <a href="/companies/new" className={buttonVariants()}>
             <Plus />
-            New customer
+            New company
           </a>
         }
       />

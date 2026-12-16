@@ -90,7 +90,7 @@ test("deselectable={false} keeps the pressed item pressed", async () => {
       onValueChange={onValueChange}
     >
       <ToggleGroupItem value="mine">Mine</ToggleGroupItem>
-      <ToggleGroupItem value="team">Team</ToggleGroupItem>
+      <ToggleGroupItem value="group">Group</ToggleGroupItem>
     </ToggleGroup>,
   );
   await userEvent.click(screen.getByRole("button", { name: "Mine" }));
@@ -136,18 +136,18 @@ test("API-23: a controlled deselectable={false} group never reports an empty val
         }}
       >
         <ToggleGroupItem value="mine">Mine</ToggleGroupItem>
-        <ToggleGroupItem value="team">Team</ToggleGroupItem>
+        <ToggleGroupItem value="group">Group</ToggleGroupItem>
       </Group>
     );
   }
   const screen = await render(<Controlled />);
   await userEvent.click(screen.getByRole("button", { name: "Mine" }));
-  await userEvent.click(screen.getByRole("button", { name: "Team" }));
-  await userEvent.click(screen.getByRole("button", { name: "Team" }));
+  await userEvent.click(screen.getByRole("button", { name: "Group" }));
+  await userEvent.click(screen.getByRole("button", { name: "Group" }));
   await expect
-    .element(screen.getByRole("button", { name: "Team" }))
+    .element(screen.getByRole("button", { name: "Group" }))
     .toHaveAttribute("aria-pressed", "true");
-  expect(seen).toEqual([["team"]]);
+  expect(seen).toEqual([["group"]]);
 });
 
 test("API-23: deselectable defaults to true — upstream's single mode can still empty", async () => {

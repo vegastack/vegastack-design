@@ -1,4 +1,4 @@
-// @vegastack stat@0.174.0 sha256-j46RAw/dMOk+budG1OGYjOpbzXRy7XHo7pXGV4ASehU=
+// @vegastack stat@0.174.0 sha256-G550bItBhKuWvOrKjHod1BFKmz2daxtnlmK0vCSmWME=
 
 "use client";
 
@@ -163,7 +163,7 @@ export function StatValue({ className, ...props }: StatValueProps) {
 export type StatEmptyProps = React.ComponentPropsWithRef<"div">;
 
 /**
- * `StatEmpty` — the honest empty value ("No connection", "No team"): a muted,
+ * `StatEmpty` — the honest empty value ("No connection", "No group"): a muted,
  * contrast-safe phrase instead of a dash or a zero that would read as data.
  * @example <StatEmpty>No connection</StatEmpty>
  */

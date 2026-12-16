@@ -1,4 +1,4 @@
-// @vegastack library-01@0.174.0 sha256-OonQfV35ODeShVSmVtdiDedhpEtQmidOeP0aIXq+BFE=
+// @vegastack library-01@0.174.0 sha256-UXVtM5IwslI9nUpFaKXpkKiKdfQnscXGtEhaz5/5aZQ=
 
 /** One item in the library: a folder, a page or a file, with its place in the tree. */
 export interface LibraryItem {
@@ -62,7 +62,7 @@ export const LIBRARY: LibraryItem[] = [
   },
   {
     id: "handbook",
-    name: "Team handbook",
+    name: "Staff handbook",
     kind: "page",
     icon: "📘",
     parent: null,

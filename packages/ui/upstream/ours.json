@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 172,
+    "total": 169,
     "fromExtras": 40
   },
   "items": {
@@ -120,12 +120,6 @@
       "family": "actions",
       "source": "extras.md"
     },
-    "coverage-banner": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack AI teammates P2.5 — operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no coverage notice. Upstream alert (banner) or a muted truncated line (inline) with the delegate's avatar and caller words; no patch."
-    },
     "data-grid": {
       "disposition": "keep",
       "family": "data",
@@ -158,12 +152,6 @@
       "disposition": "keep",
       "family": "form",
       "source": "part of date-picker (the range picker in its own file of the same item, 2026-11-21) so a page without one never ships its code; not listed in extras.md"
-    },
-    "delegate-row": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack AI teammates P2.5 — operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no delegation row. MemberList's 36px row anatomy for one delegate with what, when, a note, the state and an Edit/End menu; composes button, dropdown-menu and tooltip; no patch."
     },
     "diff-view": {
       "disposition": "keep",
@@ -269,7 +257,7 @@
       "disposition": "keep",
       "family": "feedback",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no failed-load state. InboxError made general for every list: an alert with what did not load and one upstream outline button reading Retry that shows its progress in place; no patch."
+      "rationale": "Upstream ships no failed-load state. One for every list: an alert with what did not load and one upstream outline button reading Retry that shows its progress in place; no patch."
     },
     "home": {
       "disposition": "keep",
@@ -948,12 +936,6 @@
       "family": "chat",
       "source": "Regent product-cohesion W1-DS3 agent slice (plan 41-agent-card-mockups.md, decisions D2/D10/D16; findings UXT-01/02/04/05/07/10/11/12/50, UXP-46) — MK blanket approval 27-10-2026 (D19), Regent product-cohesion W1-DS3",
       "rationale": "Upstream ships no agent collaborator surface. A fixed composition of record-aside, collapsible, dropdown-menu, hover-card, input-group, person-avatar, record-chip, relative-time and use-announcer: the Agent card and peek section with every delegation state, the Delegate slot and pill, the state badge and avatar ring, and the agent hover card; it carries no patch."
-    },
-    "delegate-popover": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "Regent product-cohesion W1-DS3 agent slice (plan 41-agent-card-mockups.md, decisions D2/D10/D16; findings UXT-01/02/04/05/07/10/11/12/50, UXP-46) — MK blanket approval 27-10-2026 (D19), Regent product-cohesion W1-DS3",
-      "rationale": "Upstream ships no delegate picker. A fixed composition of popover, people-picker's PeoplePickerContent, textarea, select, empty and button: the one Delegate popover for tasks and rows; it carries no patch."
     },
     "help-menu": {
       "disposition": "keep",

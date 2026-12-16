@@ -682,8 +682,8 @@ const R4_VOCABULARY: FilterField<unknown>[] = [
     operators: [{ value: "is", label: "is" }],
   },
   {
-    key: "customer",
-    label: "Customer",
+    key: "company",
+    label: "Company",
     type: "link",
     search: async (query) => ({
       items: [
@@ -790,7 +790,7 @@ test("CheckboxValueEditor stores a boolean; LinkValueEditor searches and stores 
         op: "and",
         children: [
           { type: "condition", field: "done", operator: "is" },
-          { type: "condition", field: "customer", operator: "is" },
+          { type: "condition", field: "company", operator: "is" },
         ],
       }}
       onChange={onChange}
@@ -801,7 +801,7 @@ test("CheckboxValueEditor stores a boolean; LinkValueEditor searches and stores 
   await screen.getByRole("option", { name: "Unchecked" }).click();
   expect(onChange.mock.lastCall![0].children[0].value).toBe(false);
   void triggers;
-  await screen.getByRole("combobox", { name: /Customer/ }).click();
+  await screen.getByRole("combobox", { name: /Company/ }).click();
   await userEvent.keyboard("glo");
   await screen.getByRole("option", { name: /Globex/ }).click();
   expect(onChange.mock.lastCall![0].children[1].value).toEqual({

@@ -4,9 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/agent-panel` (dogfoods the registry) → auto-scanned.
 import {
-  AgentChip,
   AgentPanel,
-  AgentSlot,
   AgentStateBadge,
   AgentStateRing,
   type AgentPanelEvent,
@@ -14,12 +12,6 @@ import {
   type AgentState,
 } from "@/components/ui/agent-panel";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import {
-  PropertyLabel,
-  PropertyList,
-  PropertyRow,
-  PropertyValue,
-} from "@/components/ui/property-list";
 
 const NOW = Date.parse("2026-10-14T10:46:00Z");
 const MINUTE = 60_000;
@@ -74,7 +66,6 @@ export function agentPanel(): ReactNode {
   // The task page's rail card while the agent works: Stop, steer, reply, undo a run. The page has
   // its own Activity feed, so the card drops Latest and keeps one compact Runs line.
   const [state, setState] = useState<AgentState>("working");
-  const [removed, setRemoved] = useState(false);
   const [instructions, setInstructions] = useState(
     "Draft the proposal from M-15.",
   );
@@ -82,47 +73,37 @@ export function agentPanel(): ReactNode {
   return (
     <Wrapper className="items-start">
       <Rail>
-        {removed ? (
-          <AgentSlot
-            onClick={() => {
-              setRemoved(false);
-              setState("working");
-            }}
-          />
-        ) : (
-          <AgentPanel
-            agent={claude}
-            state={state}
-            now={NOW}
-            startedAt={NOW - 4 * MINUTE}
-            progress="Reading the 3 linked pages…"
-            stoppedBy="Priya"
-            finishedAt={NOW}
-            changeCount={3}
-            instructions={instructions}
-            onInstructionsChange={setInstructions}
-            latest={events}
-            showLatest={false}
-            onReply={(text) =>
-              setEvents((list) => [
-                {
-                  id: String(list.length + 1),
-                  kind: "message",
-                  text: `You: ${text}`,
-                  at: NOW,
-                },
-                ...list,
-              ])
-            }
-            runs={runs}
-            runsLayout="line"
-            onOpenAgent={noop}
-            onChangeAgent={noop}
-            onStop={() => setState("needs-you")}
-            onRemove={() => setRemoved(true)}
-            onDelegateAgain={() => setState("working")}
-          />
-        )}
+        <AgentPanel
+          agent={claude}
+          state={state}
+          now={NOW}
+          startedAt={NOW - 4 * MINUTE}
+          progress="Reading the 3 linked pages…"
+          stoppedBy="Priya"
+          finishedAt={NOW}
+          changeCount={3}
+          instructions={instructions}
+          onInstructionsChange={setInstructions}
+          latest={events}
+          showLatest={false}
+          onReply={(text) =>
+            setEvents((list) => [
+              {
+                id: String(list.length + 1),
+                kind: "message",
+                text: `You: ${text}`,
+                at: NOW,
+              },
+              ...list,
+            ])
+          }
+          runs={runs}
+          runsLayout="line"
+          onOpenAgent={noop}
+          onChangeAgent={noop}
+          onStop={() => setState("needs-you")}
+          onRemove={noop}
+        />
       </Rail>
     </Wrapper>
   );
@@ -216,7 +197,6 @@ export function agentPanelStates(): ReactNode {
         stoppedBy="Priya"
         finishedAt={NOW - 24 * 60 * MINUTE}
         changeCount={12}
-        onDelegateAgain={noop}
         runs={[
           {
             id: "r1",
@@ -332,52 +312,11 @@ export function agentPanelSection(): ReactNode {
   );
 }
 
-export function agentPanelSlot(): ReactNode {
-  // The Delegate property (one line), its empty ghost and its reason; the peek/phone pill; the
-  // state marks and rings for lists and boards.
+export function agentPanelMarks(): ReactNode {
+  // The state marks and rings for lists and boards.
   return (
-    <Wrapper className="grid items-start gap-6 md:grid-cols-2">
-      <PropertyList className="w-full max-w-80">
-        <PropertyRow>
-          <PropertyLabel>Assignee</PropertyLabel>
-          <PropertyValue>{priya.name}</PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel>Delegate</PropertyLabel>
-          <PropertyValue>
-            <AgentSlot agent={claude} state="working" />
-          </PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel>Delegate</PropertyLabel>
-          <PropertyValue>
-            <AgentSlot />
-          </PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel>Delegate</PropertyLabel>
-          <PropertyValue>
-            <AgentSlot disabledReason="Only Priya can delegate — assign it to yourself first" />
-          </PropertyValue>
-        </PropertyRow>
-        <PropertyRow>
-          <PropertyLabel>Delegate</PropertyLabel>
-          <PropertyValue>
-            <AgentSlot
-              agent={{ name: "Claude Code with a long agent name" }}
-              state="needs-you"
-            />
-          </PropertyValue>
-        </PropertyRow>
-      </PropertyList>
+    <Wrapper className="items-start">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <AgentChip agent={claude} state="queued" />
-          <AgentChip agent={claude} state="working" />
-          <AgentChip agent={claude} state="needs-you" />
-          <AgentChip agent={claude} state="done" />
-          <AgentChip />
-        </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {(["queued", "working", "needs-you", "done"] as const).map(
             (state) => (

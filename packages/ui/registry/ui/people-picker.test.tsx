@@ -94,15 +94,15 @@ beforeAll(async () => {
   await page.viewport(900, 800);
 });
 
-test("single: lists active people and teams with avatars, (you) first, and picks one", async () => {
+test("single: lists active people and groups with avatars, (you) first, and picks one", async () => {
   const onChange = vi.fn();
   const screen = await render(<Single onChange={onChange} />);
   await screen.getByRole("button", { name: "Owner" }).click();
-  const team = screen.getByRole("option", { name: /Sales/ });
-  await expect.element(team).toBeVisible();
-  await hasText(team, "Group · 8 people");
+  const group = screen.getByRole("option", { name: /Sales/ });
+  await expect.element(group).toBeVisible();
+  await hasText(group, "Group · 8 people");
   expect(
-    team.element().querySelector('[data-slot="avatar"][data-kind="team"]'),
+    group.element().querySelector('[data-slot="avatar"][data-kind="team"]'),
   ).not.toBeNull();
   // The viewer leads, marked "(you)"; someone not yet joined or who left is not offered.
   const rows = Array.from(
@@ -198,7 +198,7 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
       id: "a2",
       name: "Nightly digest",
       kind: "agent",
-      disabledReason: "Read only — can't be delegated",
+      disabledReason: "Read only — can't be added",
     },
   ];
   const screen = await render(
@@ -206,7 +206,7 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
       <DropdownMenuTrigger render={<Button>Actions</Button>} />
       <DropdownMenuContent>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Delegate</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>Add contributor</DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="min-w-72">
             <PeoplePickerMenu
               options={agents}
@@ -220,7 +220,7 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
     </DropdownMenu>,
   );
   await screen.getByRole("button", { name: "Actions" }).click();
-  await screen.getByRole("menuitem", { name: "Delegate" }).click();
+  await screen.getByRole("menuitem", { name: "Add contributor" }).click();
   await expect.element(screen.getByText("Your agents")).toBeVisible();
   const claude = screen.getByRole("menuitem", {
     name: /Claude Code ?, agent/,
@@ -232,7 +232,7 @@ test("menu: agents under a heading; a disabled agent shows why and can't be pick
   const digest = screen.getByRole("menuitem", { name: /Nightly digest/ });
   await expect.element(digest).toHaveAttribute("aria-disabled", "true");
   await expect
-    .element(screen.getByText("Read only — can't be delegated"))
+    .element(screen.getByText("Read only — can't be added"))
     .toBeVisible();
   await claude.click();
   expect(onSelect).toHaveBeenCalledWith(agents[0]);

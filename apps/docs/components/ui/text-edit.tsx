@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-h1j4hlTATrOvlFxLsiqrOKJMqoP1WKDoQAJjikG8LAk=
+// @vegastack text-edit@0.174.0 sha256-CMDvgA/vN9o5n/wixqLH4vNK96PPfJh50uz/JnBxzyM=
 
 "use client";
 
@@ -2395,7 +2395,7 @@ export function TextEdit(props: TextEditProps) {
     setLoaded(true);
   }, []);
 
-  // The public handle delegates to the editor once it is in; before that, the read view answers.
+  // The public handle passes to the editor once it is in; before that, the read view answers.
   const editorHandle = React.useRef<TextEditHandle | null>(null);
   // Files handed to `uploadFiles` before the editor was in: uploaded once it is.
   const pendingFilesRef = React.useRef<File[]>([]);
@@ -2551,7 +2551,7 @@ export function TextEdit(props: TextEditProps) {
     intentRef.current = null;
     if (!editor || editor.isDestroyed) return;
     // What was asked of the handle before the editor was in, whatever the intent.
-    const handOff = () => {
+    const release = () => {
       if (pendingFilesRef.current.length > 0) {
         editorHandle.current?.uploadFiles(pendingFilesRef.current);
         pendingFilesRef.current = [];
@@ -2576,7 +2576,7 @@ export function TextEdit(props: TextEditProps) {
         else editorHandle.current?.clearInterim();
       }
     };
-    if (!intent) return handOff();
+    if (!intent) return release();
     // Focus synchronously (Tiptap's `focus` command waits a frame), so no keystroke lands on
     // `<body>` between the swap and the caret.
     editor.view.focus();
@@ -2587,14 +2587,14 @@ export function TextEdit(props: TextEditProps) {
           ?.closest<HTMLElement>("[data-slot=checkbox]");
         if (box) {
           box.click();
-          return handOff();
+          return release();
         }
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
       editor.commands.focus(pos?.pos ?? "end");
     } else editor.commands.focus(intent);
     for (const input of inputRef.current.splice(0)) replayInput(editor, input);
-    handOff();
+    release();
   }, [ready, handOver]);
 
   const handleGutter = useHandleGutter(

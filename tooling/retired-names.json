@@ -1,0 +1,228 @@
+[
+  {
+    "name": "AgentChip",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": "ContributorRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "AgentSlot",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": "ContributorRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "CoverageBanner",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "DelegatePopover",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "DelegateRow",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": null,
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "Handed off",
+    "kind": "word",
+    "package": "DS-8",
+    "replacedBy": "Asked",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "InboxError",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": "ListError",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "InboxItem",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": "InboxRow",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "InboxMarkAllRead",
+    "kind": "export",
+    "package": "DS-9",
+    "replacedBy": "InboxHeaderAction",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "customer",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "company",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "customers",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "companies",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "delegate-popover",
+    "kind": "file",
+    "package": "DS-9",
+    "replacedBy": null,
+    "match": "path",
+    "allow": []
+  },
+  {
+    "name": "delegated",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "contributor-added",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "initiative",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "project",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "initiatives",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "projects",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "team",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "group",
+    "match": "word",
+    "allow": [
+      {
+        "path": "apps/docs/content/docs/components/chat-card.mdx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
+        "path": "apps/docs/content/docs/components/members-stack.mdx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "apps/docs/content/docs/components/people-picker.mdx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "apps/docs/content/docs/components/person-hover-card.mdx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/blocks/share-01/components/share-demo.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/lib/icon-data.ts",
+        "why": "an icon's search keywords: the words people type to find it, not a product name"
+      },
+      {
+        "path": "packages/ui/registry/ui/ask-card.test.tsx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
+        "path": "packages/ui/registry/ui/chat-card.tsx",
+        "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
+        "path": "packages/ui/registry/ui/member-list.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/members-stack.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/people-picker.test.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/people-picker.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/person-avatar.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/person-hover-card.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      },
+      {
+        "path": "packages/ui/registry/ui/share-dialog.tsx",
+        "why": "PersonKind \"team\" stays: the web still passes kind: \"team\" for a group (share-audience.tsx, principal-search.ts, agent-share-panel.tsx, project-share-dialog.tsx); renamed with the web"
+      }
+    ]
+  },
+  {
+    "name": "teams",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "groups",
+    "match": "word",
+    "allow": [
+      {
+        "path": "packages/ui/registry/lib/icon-data.ts",
+        "why": "an icon's search keywords: the words people type to find it, not a product name"
+      }
+    ]
+  },
+  {
+    "name": "undelegated",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "contributor-removed",
+    "match": "word",
+    "allow": []
+  },
+  {
+    "name": "vegastack__hand_off",
+    "kind": "tool",
+    "package": "DS-8",
+    "replacedBy": "vegastack__ask_agent",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "working hours",
+    "kind": "word",
+    "package": "DS-9",
+    "replacedBy": "quiet hours",
+    "match": "word",
+    "allow": []
+  }
+]

@@ -1,8 +1,8 @@
 /**
  * `notifications-01.test.tsx` — the block's browser contract: the rail and phone-bar items carry the
- * unread count in their names; the sheet's rows are links; "Mark all read" is announced once (and
- * there is no Unread toggle); the For you and Updates tabs split the rows; focus returns to the trigger on close; the error and loading
- * states render; axe-clean. Compiled contrast is in `test/contrast.browser.test.tsx`.
+ * unread count in their names; the sheet's rows open by their kind line and title; "Mark all read"
+ * is announced once (and there is no Unread toggle); the For you and Updates tabs split the rows;
+ * focus returns to the trigger on close. Compiled contrast is in `test/contrast.browser.test.tsx`.
  */
 
 import { render } from "vitest-browser-react";
@@ -11,20 +11,20 @@ import { expect, test } from "vitest";
 
 import Notifications01 from "./page";
 
-test("the triggers carry the count, rows are links, and mark-all announces once", async () => {
+test("the triggers carry the count, rows open, and mark-all announces once", async () => {
   const screen = await render(<Notifications01 />);
   // The rail item and the phone bar's item both open the Inbox; the rail's comes first.
-  const row = screen.getByRole("button", { name: "Inbox, 3" }).first();
+  const row = screen.getByRole("button", { name: "Inbox, 4" }).first();
   const rowElement = row.element();
   await row.click();
   const sheet = screen.getByRole("dialog", { name: "Inbox" });
   await expect
     .element(
-      sheet.getByRole("link", {
-        name: /Raj Patel assigned you Confirm the support hiring budget/,
+      sheet.getByRole("button", {
+        name: "Unread: Approve · Raj, Confirm the support hiring budget",
       }),
     )
-    .toHaveAttribute("href", "/tasks/t41");
+    .toBeInTheDocument();
 
   // Unstyled, the sheet's backdrop has no layout and covers its content for a pointer; a DOM
   // click is what a real press dispatches.
@@ -41,19 +41,23 @@ test("the triggers carry the count, rows are links, and mark-all announces once"
     document.querySelector('[data-slot="inbox-filters"] button[aria-pressed]'),
   ).toBeNull();
   await expect
-    .element(sheet.getByRole("link", { name: /Raj Patel assigned you/ }))
+    .element(
+      sheet.getByRole("button", { name: /Confirm the support hiring budget/ }),
+    )
     .toBeInTheDocument();
   await expect
-    .element(sheet.getByRole("link", { name: /Weekly sync with Skyline/ }))
+    .element(sheet.getByText("Weekly sync with Skyline"))
     .not.toBeInTheDocument();
   (
     sheet.getByRole("tab", { name: "Updates" }).element() as HTMLElement
   ).click();
   await expect
-    .element(sheet.getByRole("link", { name: /Weekly sync with Skyline/ }))
+    .element(sheet.getByText("Weekly sync with Skyline"))
     .toBeInTheDocument();
   await expect
-    .element(sheet.getByRole("link", { name: /Raj Patel assigned you/ }))
+    .element(
+      sheet.getByRole("button", { name: /Confirm the support hiring budget/ }),
+    )
     .not.toBeInTheDocument();
 
   await userEvent.keyboard("{Escape}");

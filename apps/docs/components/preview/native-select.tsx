@@ -76,9 +76,7 @@ export function nativeSelectGroups(): ReactNode {
           </NativeSelectOption>
         </NativeSelectOptGroup>
         <NativeSelectOptGroup label="Operations">
-          <NativeSelectOption value="support">
-            Customer Support
-          </NativeSelectOption>
+          <NativeSelectOption value="support">Support</NativeSelectOption>
           <NativeSelectOption value="product-manager">
             Product Manager
           </NativeSelectOption>

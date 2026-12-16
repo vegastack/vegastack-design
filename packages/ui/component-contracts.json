@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 909,
-    "components": 304,
+    "totalRegistryItems": 906,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
@@ -28,7 +28,7 @@
     "Data display": 83,
     "Content/marketing": 14,
     "Shared internals": 7,
-    "AI/chat": 66,
+    "AI/chat": 63,
     "Hooks": 16,
     "Block": 15,
     "Animated icons": 467
@@ -298,7 +298,6 @@
       "agent-edit-banner",
       "agent-panel",
       "contributor-row",
-      "delegate-popover",
       "cited-list",
       "message-parts",
       "chat-composer",
@@ -338,8 +337,6 @@
       "digest-group",
       "for-you-card",
       "request-status-chip",
-      "coverage-banner",
-      "delegate-row",
       "routine-row",
       "run-timeline",
       "thread-block",
@@ -2255,26 +2252,6 @@
           }
         },
         {
-          "name": "AgentSlot",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "button",
-            "rationale": "Props, including ref, spread onto the ghost Button (or the muted span when it can't delegate)."
-          }
-        },
-        {
-          "name": "AgentChip",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "button",
-            "rationale": "Props, including ref, spread onto the SplitChipButton."
-          }
-        },
-        {
           "name": "AgentStateBadge",
           "kind": "component",
           "source": "packages/ui/registry/ui/agent-panel.tsx",
@@ -2332,24 +2309,6 @@
         },
         {
           "name": "AgentStateRingProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentSlotProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/agent-panel.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "AgentChipProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/agent-panel.tsx",
           "ref": {
@@ -2515,7 +2474,6 @@
         "@vegastack/input-group",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
-        "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
         "@vegastack/textarea",
@@ -2568,44 +2526,6 @@
             {
               "name": "data-slot",
               "values": ["agent-state-ring", "agent-state-ring-glyph"]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentSlot": {
-          "attributes": [
-            {
-              "name": "data-disabled",
-              "values": [""]
-            },
-            {
-              "name": "data-empty",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["agent-slot"]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "AgentChip": {
-          "attributes": [
-            {
-              "name": "data-empty",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["agent-chip"]
             },
             {
               "name": "data-state",
@@ -16803,128 +16723,6 @@
       }
     },
     {
-      "name": "coverage-banner",
-      "registryType": "registry:ui",
-      "title": "Coverage Banner",
-      "summary": "Someone covering for someone: a quiet strip on a page with the delegate and one action, or one muted line under a name.",
-      "status": "stable",
-      "since": "0.123.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/coverage-banner.tsx"],
-      "publicSymbols": [
-        {
-          "name": "CoverageBanner",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/coverage-banner.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "CoverageBannerProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/coverage-banner.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "variant",
-            "values": ["banner", "inline"]
-          },
-          {
-            "name": "tone",
-            "values": ["info", "warning"]
-          }
-        ],
-        "rationale": "A strip on a page or a line under a name; warning for an urgent step."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Fills its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["banner", "inline", "warning", "action", "long-text"],
-          "evidence": "packages/ui/registry/ui/coverage-banner.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["status-strip", "decorative-avatar"],
-          "evidence": "packages/ui/registry/ui/coverage-banner.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["banner", "inline"],
-          "evidence": "packages/ui/registry/ui/coverage-banner.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "Banner text wraps; inline text truncates with its full words on hover."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/coverage-banner",
-      "registryDependencies": [
-        "@vegastack/alert",
-        "@vegastack/button",
-        "@vegastack/truncated-text"
-      ],
-      "npmDependencies": [
-        "@vegastack/design-tokens@^0.42.0",
-        "@vegastack/design@^0.42.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "coverage-banner",
-      "dataAttributes": {
-        "CoverageBanner": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["coverage-banner"]
-            },
-            {
-              "name": "data-tone",
-              "values": []
-            },
-            {
-              "name": "data-variant",
-              "values": ["banner", "inline"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
       "name": "cursor-pager",
       "registryType": "registry:ui",
       "title": "Cursor Pager",
@@ -19586,341 +19384,6 @@
             {
               "name": "data-slot",
               "values": ["range-picker", "range-picker-zone"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "delegate-popover",
-      "registryType": "registry:ui",
-      "title": "Delegate Popover",
-      "summary": "Delegate a record or rows to an agent: search agents (disabled with a reason), instructions, When finished, Connect an agent; bulk, empty and loading states.",
-      "status": "stable",
-      "since": "0.25.89",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/delegate-popover.tsx"],
-      "publicSymbols": [
-        {
-          "name": "DelegatePopover",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A Popover root whose trigger is the child element (which keeps its own ref); it takes no ref."
-          }
-        },
-        {
-          "name": "DelegatePopoverAgent",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegatePopoverOption",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegatePopoverValue",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegatePopoverLabels",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegatePopoverProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegatePopoverPickedContext",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-popover.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One look; the bulk title, the When finished row and the empty state follow the props passed."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Popover size md (320px)."
-      },
-      "states": {
-        "behavior": {
-          "status": "covered",
-          "values": [
-            "pick",
-            "disabled-reason",
-            "search",
-            "keyboard",
-            "instructions",
-            "when-finished",
-            "bulk",
-            "empty",
-            "loading",
-            "pending",
-            "connect",
-            "labels"
-          ],
-          "evidence": "packages/ui/registry/ui/delegate-popover.tsx + packages/ui/registry/ui/delegate-popover.test.tsx"
-        },
-        "accessibility": {
-          "status": "covered",
-          "values": [
-            "labelled-fields",
-            "listbox-keyboard",
-            "disabled-option-reason",
-            "busy-submit"
-          ],
-          "evidence": "packages/ui/registry/ui/delegate-popover.test.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["default", "bulk", "empty", "loading"],
-          "evidence": "packages/ui/registry/ui/delegate-popover.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": ["responsive-or-container-layout"],
-        "rationale": "A 320px popover clamped to the window less 2rem; the agent list scrolls past 12rem."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion; the popover's transition is Popover's."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/delegate-popover",
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/button",
-        "@vegastack/empty",
-        "@vegastack/label",
-        "@vegastack/link-provider",
-        "@vegastack/people-picker",
-        "@vegastack/popover",
-        "@vegastack/select",
-        "@vegastack/separator",
-        "@vegastack/skeleton",
-        "@vegastack/spinner",
-        "@vegastack/textarea"
-      ],
-      "npmDependencies": [
-        "@vegastack/design-tokens@^0.42.0",
-        "@vegastack/design@^0.42.0",
-        "lucide-react@^1.47.0"
-      ],
-      "invariants": [
-        "A delegation in flight is never sent twice; a pending one stays open and busy, a failure keeps the choice",
-        "Search filters and arrows plus Enter pick; Cmd/Ctrl+Enter delegates",
-        "An agent that cannot take it is never auto-picked and is un-picked when it loses access",
-        "A failed read shows the error with Try again, never the connect state"
-      ],
-      "testFiles": ["packages/ui/registry/ui/delegate-popover.test.tsx"],
-      "coverage": {
-        "source": "required",
-        "test": "invariants",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "delegate-popover",
-      "dataAttributes": {
-        "DelegatePopover": {
-          "attributes": [
-            {
-              "name": "data-icon",
-              "values": ["inline-end", "inline-start"]
-            },
-            {
-              "name": "data-loading",
-              "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "delegate-popover",
-                "delegate-popover-before-instructions",
-                "delegate-popover-connect",
-                "delegate-popover-empty",
-                "delegate-popover-error",
-                "delegate-popover-finish",
-                "delegate-popover-footer",
-                "delegate-popover-form",
-                "delegate-popover-loading",
-                "delegate-popover-picked",
-                "delegate-popover-retry",
-                "delegate-popover-submit"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
-    },
-    {
-      "name": "delegate-row",
-      "registryType": "registry:ui",
-      "title": "Delegate Row",
-      "summary": "One person covering for another, in MemberList's row anatomy: avatar and name over what and when, a note, the state and a ⋯ with Edit and End.",
-      "status": "stable",
-      "since": "0.123.0",
-      "family": "chat",
-      "wave": "AI/chat",
-      "sourceFiles": ["packages/ui/registry/ui/delegate-row.tsx"],
-      "publicSymbols": [
-        {
-          "name": "DelegateRow",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/delegate-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegateRowProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/delegate-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "DelegateState",
-          "kind": "type",
-          "source": "packages/ui/registry/ui/delegate-row.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        }
-      ],
-      "variants": {
-        "status": "observed",
-        "dimensions": [
-          {
-            "name": "state",
-            "values": ["active", "ended", "upcoming"]
-          }
-        ],
-        "rationale": "Upcoming and ended mute; ended has no actions."
-      },
-      "sizes": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "Fills its container."
-      },
-      "states": {
-        "behavior": {
-          "status": "observed",
-          "values": ["active", "upcoming", "ended", "read-only", "long-note"],
-          "evidence": "packages/ui/registry/ui/delegate-row.tsx"
-        },
-        "accessibility": {
-          "status": "observed",
-          "values": ["named-menu", "focusable-note"],
-          "evidence": "packages/ui/registry/ui/delegate-row.tsx"
-        },
-        "visual": {
-          "status": "observed",
-          "values": ["row", "muted"],
-          "evidence": "packages/ui/registry/ui/delegate-row.tsx"
-        }
-      },
-      "responsive": {
-        "status": "modeled",
-        "risks": [
-          "responsive-or-container-layout",
-          "text-truncation-and-flex-shrink"
-        ],
-        "rationale": "Name and area truncate; the note clamps to two lines."
-      },
-      "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
-        "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion."
-        }
-      },
-      "engines": [],
-      "docsSlug": "/docs/components/delegate-row",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/truncated-text"
-      ],
-      "npmDependencies": [
-        "@vegastack/design-tokens@^0.42.0",
-        "@vegastack/design@^0.42.0",
-        "lucide-react@^1.47.0"
-      ],
-      "coverage": {
-        "source": "required",
-        "test": "none",
-        "docs": "required",
-        "navigation": "required",
-        "preview": "required",
-        "vrt": "required"
-      },
-      "previewModule": "delegate-row",
-      "dataAttributes": {
-        "DelegateRow": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "delegate-row",
-                "delegate-row-area",
-                "delegate-row-avatar",
-                "delegate-row-more",
-                "delegate-row-more-spacer",
-                "delegate-row-note",
-                "delegate-row-state"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -30126,7 +29589,7 @@
       "name": "inbox",
       "registryType": "registry:ui",
       "title": "Inbox",
-      "summary": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, the older grouped InboxItem, J / K triage driving a peek, and empty and loading states.",
+      "summary": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
       "status": "stable",
       "since": "0.23.4",
       "family": "media",
@@ -30185,15 +29648,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "InboxMenuAction does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
-          "name": "InboxMarkAllRead",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxMarkAllRead does not forward a stable public ref; its root node is incidental."
           }
         },
         {
@@ -30266,60 +29720,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "InboxGroup does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
-          "name": "InboxEmphasis",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxEmphasis does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
-          "name": "InboxItemAction",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxActor",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxItemEvent",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxItemProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxItem",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxItem does not forward a stable public ref; its root node is incidental."
           }
         },
         {
@@ -30440,24 +29840,6 @@
           }
         },
         {
-          "name": "InboxErrorProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "InboxError",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/inbox.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "InboxError does not forward a stable public ref; its root node is incidental."
-          }
-        },
-        {
           "name": "InboxSkeletonProps",
           "kind": "interface",
           "source": "packages/ui/registry/ui/inbox.tsx",
@@ -30570,7 +29952,7 @@
             "empty",
             "error"
           ],
-          "evidence": "InboxItem unread, grouped (actors, count, events disclosure) and status branches; InboxRow unread, done (result, settledBy) and snoozed (returns, Unsnooze); InboxUpdateGroup and InboxUpdateLine with Undo and undoing; Inbox activeId; InboxSkeleton, InboxEmpty and InboxError states (ListError for new lists)."
+          "evidence": "InboxRow unread, done (result, settledBy) and snoozed (returns, Unsnooze); InboxUpdateGroup and InboxUpdateLine with Undo and undoing; Inbox activeId; InboxSkeleton and InboxEmpty states (ListError for a failed load)."
         },
         "accessibility": {
           "status": "observed",
@@ -30683,41 +30065,6 @@
             {
               "name": "data-slot",
               "values": ["inbox-item-link"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "InboxItem": {
-          "attributes": [
-            {
-              "name": "data-icon",
-              "values": ["inline-start"]
-            },
-            {
-              "name": "data-single-line",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "inbox-item-actors",
-                "inbox-item-answered",
-                "inbox-item-badge",
-                "inbox-item-byline",
-                "inbox-item-count",
-                "inbox-item-event",
-                "inbox-item-events",
-                "inbox-item-rail",
-                "inbox-item-unread"
-              ]
-            },
-            {
-              "name": "data-status",
-              "values": []
-            },
-            {
-              "name": "data-unread",
-              "values": []
             }
           ],
           "cssVariables": []
@@ -31050,7 +30397,7 @@
               "file",
               "task",
               "meeting",
-              "customer",
+              "company",
               "project",
               "product"
             ]
@@ -36181,7 +35528,7 @@
       "name": "message-parts",
       "registryType": "registry:ui",
       "title": "Message Parts",
-      "summary": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, a hand-off divider, sources, the disclaimer, actions, a version switch and a fold.",
+      "summary": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions, a version switch and a fold.",
       "status": "stable",
       "since": "0.41.0",
       "family": "chat",
@@ -36599,7 +35946,7 @@
             "status-error",
             "notice",
             "change",
-            "handoff",
+            "ask",
             "actions-hover",
             "actions-always",
             "version-ends",
@@ -41605,7 +40952,8 @@
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
         "@vegastack/toast",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/streak-count"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.8.0",
@@ -59237,6 +58585,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ToolClass",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/tool-permission-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -59308,7 +58665,6 @@
       "engines": [],
       "docsSlug": "/docs/components/tool-permission-list",
       "registryDependencies": [
-        "@vegastack/ask-card",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
@@ -72849,9 +72205,9 @@
       "family": "starter-block",
       "wave": "Block",
       "sourceFiles": [
-        "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
-        "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
-        "packages/ui/registry/blocks/list-page-01/page.tsx"
+        "packages/ui/registry/blocks/list-page-01/page.tsx",
+        "packages/ui/registry/blocks/list-page-01/components/company-list.tsx",
+        "packages/ui/registry/blocks/list-page-01/components/sample-companies.ts"
       ],
       "publicSymbols": [
         {
@@ -72861,42 +72217,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Sample data the block renders; it exposes no rendered DOM instance or ref contract."
-          }
-        },
-        {
-          "name": "CUSTOMERS",
-          "kind": "component-constant",
-          "source": "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Sample data the block renders; it exposes no rendered DOM instance or ref contract."
-          }
-        },
-        {
-          "name": "Customer",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "CustomerList",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "A block part is a composition, not an API: CustomerList forwards no ref of its own, and its internals are not part of any published surface."
-          }
-        },
-        {
-          "name": "CustomerListProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -72915,6 +72235,42 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A block part is a composition, not an API: Page forwards no ref of its own, and its internals are not part of any published surface."
+          }
+        },
+        {
+          "name": "COMPANIES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/blocks/list-page-01/page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Company",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/list-page-01/page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CompanyList",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/list-page-01/page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CompanyListProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/list-page-01/page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -73361,6 +72717,24 @@
             "status": "not-applicable",
             "rationale": "Sample data the block renders; it exposes no rendered DOM instance or ref contract."
           }
+        },
+        {
+          "name": "InboxUpdate",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/notifications-01/components/inbox-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UPDATES",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/blocks/notifications-01/components/inbox-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -73423,7 +72797,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/shell",
-        "@vegastack/rail"
+        "@vegastack/rail",
+        "@vegastack/list-error"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

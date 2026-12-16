@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.174.0 sha256-NU5i+4g0RFe9KGWZSPsH2R1f0u97cmwVIKEROgXJN4o=
+// @vegastack shortcut-overlay@0.174.0 sha256-7RsInMQH4P81M5FYSWbIY45z/kPF1NvhfJYTvc8FLn4=
 
 "use client";
 
@@ -66,7 +66,7 @@ export interface ShortcutDefinition {
 export interface ShortcutGroupItem {
   /** Keys as rendered, mac-first (`["⌘", "K"]`), as on `ShortcutDefinition`. */
   keys: readonly string[];
-  /** What the shortcut does — verb + noun ("Delegate task"). */
+  /** What the shortcut does — verb + noun ("Add contributor"). */
   label: string;
   /**
    * Exclude this shortcut when `false`. Omitted includes it.
@@ -218,7 +218,7 @@ function sectionsByCategory(
  * // Page-scoped: this page first, then everywhere-keys; other pages behind "All shortcuts".
  * <ShortcutOverlay
  *   groups={[
- *     { id: "task", label: "Task page", active: true, items: [{ keys: ["D"], label: "Delegate" }] },
+ *     { id: "task", label: "Task page", active: true, items: [{ keys: ["D"], label: "Add" }] },
  *     { id: "general", label: "General", items: [{ keys: ["⌘", "K"], label: "Open search" }] },
  *     { id: "meeting", label: "Meeting recording", active: false, items: [{ keys: ["Space"], label: "Play or pause" }] },
  *   ]}

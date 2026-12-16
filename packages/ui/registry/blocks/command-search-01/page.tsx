@@ -1,4 +1,4 @@
-// @vegastack command-search-01@0.174.0 sha256-5e4dKNbaVCVvBkqlIpu6WX0T5qW31VcHS0g/RyhMTTI=
+// @vegastack command-search-01@0.174.0 sha256-16MWbrqrdiQdGmQcaPvDi/Ug1I5O40yM1Q+LmY4TC94=
 
 "use client";
 
@@ -46,7 +46,7 @@ export default function Page() {
     <ShellPage size="prose">
       <PageHeader
         title="Search"
-        description="Find meetings, tasks, products, customers and pages."
+        description="Find meetings, tasks, products, companies and pages."
       />
       <Button
         variant="outline"

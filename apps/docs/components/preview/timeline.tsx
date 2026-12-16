@@ -199,7 +199,7 @@ function many(from: number, count: number): TimelineRow[] {
     const end = `2027-${String(((month + 3) % 12) + 1).padStart(2, "0")}-15`;
     return {
       id: `p${n}`,
-      label: `Initiative ${n + 1}`,
+      label: `Project ${n + 1}`,
       sublabel: `INI-${n + 10}`,
       start,
       end,
@@ -225,7 +225,7 @@ export function timelineEmpty(): ReactNode {
         rows={[]}
         emptyState={
           <p className="py-6 text-center text-sm text-muted-foreground">
-            No initiatives in this space yet
+            No projects in this space yet
           </p>
         }
       />

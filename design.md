@@ -23,7 +23,7 @@ generated:
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
       bytes: 74688
-      sha256: "ebabf6daff4fd31ceefa2dcc9677f6a04d0aeaa94cdf1563c01bde4e59c8eb7d"
+      sha256: "c41252d82dd487b1e2c19eae63e6d55401835ea071789369714a796e494f9d04"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 36267
@@ -200,7 +200,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -232,7 +232,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.577 0.245 27.325)"
@@ -1106,7 +1106,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -1138,7 +1138,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.704 0.191 22.216)"
@@ -2252,7 +2252,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   handy facts up front with only rare fields under "More details" (R5); the app frame is fixed, the
   panel flush to the top bar (R2).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
-  what something is before any label: a circle is a person, a rounded square a team or workspace,
+  what something is before any label: a circle is a person, a rounded square a group or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
   three, in six size steps (`2xs` 16px to `xl` 64px) whose initials, icons (about 60% of the
   shape) and faces scale with the step, so an avatar is never resized with a `className`. An
@@ -2520,15 +2520,14 @@ its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
-`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and teams read as
+`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and groups read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
 one person is a `ForYouCard`, laid out for the 26rem Inbox panel first: it names the kind of ask,
 says what happens if nobody answers, and draws the source's options by the server's kinds, the
 preferred one secondary. A card whose source the person can no longer see shows one line and
 nothing of the source. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
-`DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
+log does (`RunTimeline`), with one live bolt for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a
@@ -2600,7 +2599,7 @@ the pill is kept for counts, what floats or stands alone, and the filter row.
 
 | Shape                  | For                                    | Examples                                                                                                                                                     |
 | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Customer"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                     |
+| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                      |
 | pill (`capsule`)       | counts and standalone tokens           | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
 | pill (`capsule-scope`) | the app frame and anything floating    | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
 | `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |

@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.174.0 sha256-063P8/CNyVFmyLb3ld/rJHKGfAQM79e8rz8mpl6HLMY=
+// @vegastack review-split-01@0.174.0 sha256-4pFDG9Q6xJcY6N1ByyjF7z4yCWBLnRwsvh6GpGnDQVI=
 
 /**
  * Sample data for `review-split-01`: one meeting's summary, action items and transcript. Replace it
@@ -25,7 +25,7 @@ export const SPEAKERS: Record<string, string> = {
 /** The meeting's summary, one paragraph per point. */
 export const SUMMARY: string[] = [
   "Marketing came in under plan because two events moved online, and online registrations were up by about a third.",
-  "The team agreed to keep one event online next quarter, once the regional teams have weighed in.",
+  "Everyone agreed to keep one event online next quarter, once the regional offices have weighed in.",
   "Support has two open roles; the first interviews are next week, and the event savings cover both offers.",
 ];
 
@@ -33,7 +33,7 @@ export const SUMMARY: string[] = [
 export const ACTION_ITEMS: ActionItem[] = [
   {
     id: "a1",
-    text: "Send the regional teams the event numbers",
+    text: "Send the regional offices the event numbers",
     owner: "Raj Patel",
     done: false,
   },
@@ -66,9 +66,12 @@ const LINES: Array<[string, string]> = [
   ["mei", "Did the online events reach the same number of people?"],
   ["raj", "More, actually. Registrations were up by about a third."],
   ["ana", "Then we should keep one of them online next quarter as well."],
-  ["mei", "Agreed. I’d like the regional teams to weigh in before we decide."],
+  [
+    "mei",
+    "Agreed. I’d like the regional offices to weigh in before we decide.",
+  ],
   ["raj", "I can send them the numbers today and collect answers by Friday."],
-  ["ana", "Good. Next item: the hiring plan for the support team."],
+  ["ana", "Good. Next item: the hiring plan for the support desk."],
   ["mei", "We have two open roles, and the first interviews are next week."],
   ["ana", "Let’s make sure the budget covers both before we make offers."],
   ["raj", "It does, with the savings from events. I’ll confirm with finance."],

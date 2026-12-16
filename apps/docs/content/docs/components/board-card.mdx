@@ -26,7 +26,7 @@ import { BoardCard } from "@/components/ui/board-card";
     <BoardCard
       surface={false}
       title={task.title}
-      context={`${task.project} · ${task.customer}`}
+      context={`${task.project} · ${task.company}`}
       done={task.done}
       onDoneChange={(done) => api.setDone(task.id, done)}
       due={task.dueAt}
@@ -41,7 +41,7 @@ import { BoardCard } from "@/components/ui/board-card";
 
 `BoardCard` is the content of one card on a [`Board`](/docs/components/board) lane: a round
 completion tick (or your status circle, through `status`) inline before a title of up to two lines
-(the title wraps under itself), one muted context line ("project · customer"), and a bottom row with the assignee's avatar first, then the due chip, then the
+(the title wraps under itself), one muted context line ("project · company"), and a bottom row with the assignee's avatar first, then the due chip, then the
 priority chip. Only the title row carries the tick: the eyebrow, the tick or status icon itself,
 the context and the bottom row start at the card's own edge, with no leading gutter. Each band keeps
 its height whether or not its neighbours exist (the eyebrow and title line 20px, the chips and

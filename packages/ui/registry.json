@@ -388,7 +388,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A record page (a task, a meeting, a page, a customer): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
+        "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.174.1"
       }
@@ -14140,7 +14140,7 @@
       "name": "inline-chip",
       "type": "registry:ui",
       "title": "Inline Chip",
-      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
+      "description": "The one inline reference in running text — a person, page, file, task, meeting, company, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
       "categories": ["data-display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -14574,7 +14574,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
+        "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.174.0"
       }
@@ -14772,7 +14772,7 @@
       "name": "inbox",
       "type": "registry:ui",
       "title": "Inbox",
-      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, the older grouped InboxItem, J / K triage driving a peek, and empty and loading states.",
+      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
       "categories": ["notifications"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15061,6 +15061,7 @@
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
+        "@vegastack/streak-count",
         "@vegastack/toast",
         "@vegastack/truncated-text"
       ],
@@ -15483,7 +15484,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, customer, project.",
+        "whenToUse": "The top of every record page and every record peek: task, meeting, row, page, company, project.",
         "whenNotToUse": "A list page header with tabs and a primary action (PageHeader), or a section title inside a record (SectionHeading).",
         "version": "0.174.0"
       }
@@ -17374,7 +17375,6 @@
         "@vegastack/design-tokens@^0.42.0"
       ],
       "registryDependencies": [
-        "@vegastack/ask-card",
         "@vegastack/button",
         "@vegastack/dropdown-menu",
         "@vegastack/permission-menu",
@@ -17401,7 +17401,7 @@
       "name": "for-you-card",
       "type": "registry:ui",
       "title": "For You Card",
-      "description": "One thing waiting on a person in For you: the verb, who asks, the deciding facts, what happens if nobody answers, the source's body and options (the preferred one secondary, never filled), its outcome once settled. In an Inbox it is a row like InboxItem.",
+      "description": "One thing waiting on a person in For you: the verb, who asks, the deciding facts, what happens if nobody answers, the source's body and options (the preferred one secondary, never filled), its outcome once settled. In an Inbox it is a row like InboxRow.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17427,7 +17427,7 @@
       ],
       "meta": {
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
-        "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
+        "whenNotToUse": "A notification that only informs (InboxRow), or an ask inside a chat (AskCard).",
         "version": "0.174.0"
       }
     },
@@ -17518,63 +17518,6 @@
       }
     },
     {
-      "name": "delegate-row",
-      "type": "registry:ui",
-      "title": "Delegate Row",
-      "description": "One person covering for another, in MemberList's row anatomy: avatar and name over what and when, a note, the state and a ⋯ with Edit and End.",
-      "categories": ["chat"],
-      "dependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/dropdown-menu",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/delegate-row.tsx",
-          "type": "registry:ui",
-          "target": "@ui/delegate-row.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "A list of who covers for a person: delegates in Settings, on a profile.",
-        "whenNotToUse": "Members of a place (MemberList), or handing a record to an agent (DelegatePopover).",
-        "version": "0.174.0"
-      }
-    },
-    {
-      "name": "coverage-banner",
-      "type": "registry:ui",
-      "title": "Coverage Banner",
-      "description": "Someone covering for someone: a quiet strip on a page with the delegate and one action, or one muted line under a name.",
-      "categories": ["chat"],
-      "dependencies": [
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/alert",
-        "@vegastack/button",
-        "@vegastack/truncated-text"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/coverage-banner.tsx",
-          "type": "registry:ui",
-          "target": "@ui/coverage-banner.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Saying that a delegate covers a step: on an approval page, under a name in a picker.",
-        "whenNotToUse": "A list of delegates (DelegateRow), or a general notice (Alert).",
-        "version": "0.174.0"
-      }
-    },
-    {
       "name": "request-status-chip",
       "type": "registry:ui",
       "title": "Request Status Chip",
@@ -17625,7 +17568,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
+        "whenToUse": "A list of dated work laid out against the calendar: a space's projects, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.174.0"
       }
@@ -17650,7 +17593,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The health of an initiative or project in a row, a side panel's details or a timeline's leading slot.",
+        "whenToUse": "The health of a project in a row, a side panel's details or a timeline's leading slot.",
         "whenNotToUse": "A task's workflow status (StatusIcon), a run step's state (StatusGlyph), or a request's lifecycle (RequestStatusChip).",
         "version": "0.174.0"
       }
@@ -17684,7 +17627,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The big steps of an initiative or project, in order, with their dates and progress.",
+        "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.174.0"
       }
@@ -18339,7 +18282,7 @@
       ],
       "meta": {
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
-        "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
+        "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.174.0"
       }
     },
@@ -18796,7 +18739,7 @@
       "name": "message-parts",
       "type": "registry:ui",
       "title": "Message Parts",
-      "description": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, a hand-off divider, sources, the disclaimer, actions and a version switch.",
+      "description": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions and a version switch.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -21413,14 +21356,14 @@
       ],
       "files": [
         {
-          "path": "packages/ui/registry/blocks/list-page-01/components/customer-list.tsx",
+          "path": "packages/ui/registry/blocks/list-page-01/components/company-list.tsx",
           "type": "registry:component",
-          "target": "app/list-page-01/components/customer-list.tsx"
+          "target": "app/list-page-01/components/company-list.tsx"
         },
         {
-          "path": "packages/ui/registry/blocks/list-page-01/components/sample-customers.ts",
+          "path": "packages/ui/registry/blocks/list-page-01/components/sample-companies.ts",
           "type": "registry:component",
-          "target": "app/list-page-01/components/sample-customers.ts"
+          "target": "app/list-page-01/components/sample-companies.ts"
         },
         {
           "path": "packages/ui/registry/blocks/list-page-01/page.tsx",
@@ -21429,7 +21372,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page that lists one kind of record — customers, products, projects — copy it once and wire the filters, paging and routes to your API.",
+        "whenToUse": "A page that lists one kind of record — companies, products, projects — copy it once and wire the filters, paging and routes to your API.",
         "whenNotToUse": "A small list inside another page — compose DataList or an ItemGroup directly.",
         "version": "0.174.0"
       }
@@ -21489,7 +21432,7 @@
       "name": "notifications-01",
       "type": "registry:block",
       "title": "Notifications 01",
-      "description": "An Inbox sheet on the Inbox component — rail and phone-bar Inbox items with the unread count, Mark all read and ⋯, For you | Updates | Archived tabs, day groups of linked rows with avatars, unread tint and action chips, and infinite scroll.",
+      "description": "An Inbox sheet on the Inbox component — rail and phone-bar Inbox items with the unread count, Mark all read and ⋯, For you | Updates | Done tabs, day groups of calm rows and per-record updates, and infinite scroll.",
       "categories": ["notifications", "navigation"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -21499,6 +21442,7 @@
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/inbox",
+        "@vegastack/list-error",
         "@vegastack/page-header",
         "@vegastack/rail",
         "@vegastack/sheet",
@@ -21832,7 +21776,6 @@
         "@vegastack/input-group",
         "@vegastack/person-avatar",
         "@vegastack/record-aside",
-        "@vegastack/record-chip",
         "@vegastack/relative-time",
         "@vegastack/spinner",
         "@vegastack/text-spinner",
@@ -21849,8 +21792,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
+        "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.174.0"
       }
     },
@@ -21882,7 +21825,7 @@
       ],
       "meta": {
         "whenToUse": "A task's Contributors field: one row per person or agent, and the summary line of its agents under the description.",
-        "whenNotToUse": "Members of a place (MemberList), a person covering for another (DelegateRow), or an agent's full card on a record (AgentPanel).",
+        "whenNotToUse": "Members of a place (MemberList), or an agent's full card on a record (AgentPanel).",
         "version": "0.174.0"
       }
     },
@@ -21913,44 +21856,6 @@
       "meta": {
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
         "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (ForYouCard), or a survey the host defines itself (Questionnaire).",
-        "version": "0.174.0"
-      }
-    },
-    {
-      "name": "delegate-popover",
-      "type": "registry:ui",
-      "title": "Delegate Popover",
-      "description": "Delegate a record or rows to an agent: search agents (disabled with a reason), instructions, When finished, Connect an agent; bulk, empty and loading states.",
-      "categories": ["chat"],
-      "dependencies": [
-        "lucide-react@^1.47.0",
-        "@vegastack/design@^0.42.0",
-        "@vegastack/design-tokens@^0.42.0"
-      ],
-      "registryDependencies": [
-        "@vegastack/agent-face",
-        "@vegastack/button",
-        "@vegastack/empty",
-        "@vegastack/label",
-        "@vegastack/link-provider",
-        "@vegastack/people-picker",
-        "@vegastack/popover",
-        "@vegastack/select",
-        "@vegastack/separator",
-        "@vegastack/skeleton",
-        "@vegastack/spinner",
-        "@vegastack/textarea"
-      ],
-      "files": [
-        {
-          "path": "packages/ui/registry/ui/delegate-popover.tsx",
-          "type": "registry:ui",
-          "target": "@ui/delegate-popover.tsx"
-        }
-      ],
-      "meta": {
-        "whenToUse": "Delegating a task or table rows to an agent from the Delegate property, a peek pill, the D key or a bulk bar.",
-        "whenNotToUse": "Assigning a person (PeoplePicker), or showing an agent already on the work (AgentPanel).",
         "version": "0.174.0"
       }
     },

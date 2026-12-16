@@ -92,7 +92,7 @@ const THREAD_SCOPE: CommentThreadData = {
   root: {
     id: "c1",
     author: PRIYA,
-    body: "Customer wants the **revised scope** before we start. Can we split the migration into two phases?",
+    body: "The client wants the **revised scope** before we start. Can we split the migration into two phases?",
     createdAt: NOW - DAY - 3 * HOUR,
   },
   replies: [
@@ -757,15 +757,15 @@ export function activityFeedRuns(): ReactNode {
 
 /** An agent's event and comment, an inactive person's event, and a system event (no actor). */
 /**
- * A task handed to an agent: the member delegates, the agent's run reports in its status tones,
+ * A task with an agent added: the member adds it as a contributor, the agent's run reports in its status tones,
  * and its server-written steps follow — every line names the agent and whom it works for.
  */
 export function activityFeedAgent(): ReactNode {
   const run: [ActivityKind, ReactNode, number][] = [
     [
-      "delegated",
+      "contributor-added",
       <>
-        delegated this to <ActivityValue>Claude Code (via Priya)</ActivityValue>
+        added <ActivityValue>Claude Code (via Priya)</ActivityValue>
       </>,
       40,
     ],
@@ -777,7 +777,7 @@ export function activityFeedAgent(): ReactNode {
     ["agent-done", "finished", 12],
     ["agent-failed", "stopped: hit a problem", 6],
     [
-      "undelegated",
+      "contributor-removed",
       <>
         removed <ActivityValue>Claude Code (via Priya)</ActivityValue>
       </>,
@@ -791,7 +791,9 @@ export function activityFeedAgent(): ReactNode {
           <ActivityFeedItem key={i}>
             <ActivityEvent
               actor={
-                kind === "delegated" || kind === "undelegated" ? PRIYA : AGENT
+                kind === "contributor-added" || kind === "contributor-removed"
+                  ? PRIYA
+                  : AGENT
               }
               icon={<ActivityKindIcon kind={kind} />}
               date={NOW - minutes * MIN}

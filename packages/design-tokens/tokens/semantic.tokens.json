@@ -1316,7 +1316,7 @@
       "value": 0.375,
       "unit": "rem"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCustomer\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCompany\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
   },
   "corner-inline": {
     "$type": "dimension",
@@ -1380,7 +1380,7 @@
       "value": 25,
       "unit": "%"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, team and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, group and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
   },
   "shell-rail-width": {
     "$type": "dimension",

@@ -1,6 +1,6 @@
 ---
 title: share-01
-description: A Share dialog with Share and Publish tabs — invite people and teams, see who has access and why, and publish to the web only with an explicit switch.
+description: A Share dialog with Share and Publish tabs — invite people and groups, see who has access and why, and publish to the web only with an explicit switch.
 audience: public
 registry: share-01
 preview: share01Demo
@@ -115,8 +115,8 @@ level.
 - **Invite row**: `PeoplePicker` with the host's `search`, `PermissionMenu variant="outline"` for
   the batch, and Invite (`loading` while `onInvite` runs).
 - **Invite mode**: `Checkbox` "Notify people", `Textarea`, footer Cancel.
-- **People with access**: `Item` rows — `PersonAvatar` (people and teams), the name with "(you)", a
-  muted reason ("Creator", "Assignee", "Manager of Priya", "via Sales team"), and
+- **People with access**: `Item` rows — `PersonAvatar` (people and groups), the name with "(you)", a
+  muted reason ("Creator", "Assignee", "Manager of Priya", "via Sales group"), and
   `PermissionMenu variant="chip"`. A built-in (`readOnly`) row is `locked`, with `lockedReason`
   (default "Set by role: ‹reason›") in its tooltip; `onRemove` adds Remove access. `loading` shows
   skeleton rows.

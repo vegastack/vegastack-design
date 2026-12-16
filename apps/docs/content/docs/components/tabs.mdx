@@ -64,7 +64,7 @@ sliding thumb riding on it.
 
 ### Views and scope
 
-Views of one list — _My tasks | Team tasks_ — are **Tabs**: the default (segmented) variant, not
+Views of one list — _My tasks | My reports_ — are **Tabs**: the default (segmented) variant, not
 `line`, at the compact `size="sm"` (h-7), with optional leading icons. This is what a
 `ListToolbar`'s `tabs` slot takes. A **layout** switch (List | Board) is not a view of different
 rows, so it is the `ListToolbar`'s Layout tool.
@@ -76,9 +76,9 @@ rows, so it is the `ListToolbar`'s Layout tool.
       <User />
       My tasks
     </TabsTrigger>
-    <TabsTrigger value="team">
+    <TabsTrigger value="reports">
       <Users />
-      Team tasks
+      My reports
     </TabsTrigger>
   </TabsList>
 </Tabs>
@@ -360,7 +360,7 @@ still fill or line on the `data-active` trigger.
 ## Do / Don't
 
 <DoDont
-  do="Use Tabs for two to about seven peer views of the same subject (including scope/views like My tasks | Team tasks), and give each trigger a short noun label."
+  do="Use Tabs for two to about seven peer views of the same subject (including scope/views like My tasks | My reports), and give each trigger a short noun label."
   dont="Use Tabs for a List/Board layout switch (that is ListToolbar's Layout tool), or as a wizard or for a sequence that must be completed in order, and do not put a form's submit inside one tab and its errors in another."
 />
 

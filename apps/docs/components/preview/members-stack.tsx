@@ -38,7 +38,7 @@ export function membersStack(): ReactNode {
   );
 }
 
-/** Every combination, top to bottom: only you, one other, three, many, 140, a space, a team. */
+/** Every combination, top to bottom: only you, one other, three, many, 140, a space, a group. */
 export function membersStackCases(): ReactNode {
   const rows: { label: string; node: ReactNode }[] = [
     {
@@ -74,7 +74,7 @@ export function membersStackCases(): ReactNode {
       ),
     },
     {
-      label: "A team",
+      label: "A group",
       node: (
         <MembersStack
           audience="team"

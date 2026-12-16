@@ -142,7 +142,7 @@ const CARDS: CardData[] = [
     title: "Samples from Rao Lighting",
     meta: "Since Tue",
     line: "Asked twice, no reply yet.",
-    source: { label: "Rao Lighting", href: "/customers/7" },
+    source: { label: "Rao Lighting", href: "/companies/7" },
   },
 ];
 
