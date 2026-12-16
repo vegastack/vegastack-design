@@ -1,4 +1,4 @@
-// @vegastack inbox@0.177.1 sha256-s5A3ukU64XBsBLOCc7QeQNxHnz9PTAqhSdUf6pnrn4c=
+// @vegastack inbox@0.177.1 sha256-gppb6oLYWrVpKUAfRutWZtFExU0pCmN2XHL6PrgBWew=
 
 "use client";
 
@@ -1194,6 +1194,21 @@ function InboxRowOpen({
  */
 const subscribeNothing = () => () => {};
 
+/** True after hydration: the spoken date and the reference to it exist from then on. */
+function useHydrated(): boolean {
+  return React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+}
+
+/** The row's time can be spoken: hydrated and a valid instant. */
+function useSpokenTime(at: Date | string | number | null | undefined): boolean {
+  const hydrated = useHydrated();
+  return hydrated && at != null && !Number.isNaN(new Date(at).getTime());
+}
+
 function RowTime({
   at,
   id,
@@ -1208,13 +1223,8 @@ function RowTime({
   const dateFormat = useDateFormat();
   // Written after hydration only: it is never seen, and the browser's words can then never
   // differ from the server's (a zone-less timestamp, no provider).
-  const hydrated = React.useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const spoken = useSpokenTime(at);
   const date = new Date(at);
-  const spoken = hydrated && !Number.isNaN(date.getTime());
   return (
     <>
       <RelativeTime
@@ -1272,6 +1282,7 @@ export function InboxRow({
   const done = result != null;
   const open = rowOpener(row, onOpen);
   const timeId = React.useId();
+  const timeSpoken = useSpokenTime(at);
   const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}`;
   const second = done
     ? [result, settledBy ? `Settled by ${settledBy}` : null]
@@ -1305,7 +1316,7 @@ export function InboxRow({
         <InboxRowOpen
           row={row}
           name={name}
-          describedBy={!returns && !dueAt && at != null ? timeId : undefined}
+          describedBy={!returns && !dueAt && timeSpoken ? timeId : undefined}
           onOpen={open}
         />
       ) : null}
@@ -1453,6 +1464,7 @@ export function InboxUpdateGroup({
   const row = useInboxRow({ value, menu: false, onKeyDown });
   const open = rowOpener(row, onOpen);
   const timeId = React.useId();
+  const timeSpoken = useSpokenTime(latest.at);
   const name = `${unread ? "Unread: " : ""}${recordName}, ${latest.line}`;
   return (
     <li
@@ -1475,7 +1487,7 @@ export function InboxUpdateGroup({
         <InboxRowOpen
           row={row}
           name={name}
-          describedBy={timeId}
+          describedBy={timeSpoken ? timeId : undefined}
           onOpen={open}
         />
       ) : null}
