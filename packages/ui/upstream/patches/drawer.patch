@@ -5,7 +5,8 @@
 #     the coordinator 16-12-2026): a `left`/`right` drawer is the side drawer. `Drawer` puts `panel`
 #     and `phone` on upstream's own `DrawerContext`; below 640px (`useIsMobile`) a side drawer opens
 #     as `down` with the swipe handle, the form locked while open (it tracks `onOpenChange`, so an
-#     uncontrolled drawer stays uncontrolled). The inset popup takes the overlay `shadow-lg` and
+#     uncontrolled drawer stays uncontrolled) — locked on the first render that has read the real
+#     viewport, so one open from a server render never keeps the hydration render's desktop guess. The inset popup takes the overlay `shadow-lg` and
 #     `border-popover-border` edge, and a side drawer's inset is `--spacing(3)`. `DrawerContent`
 #     takes `size` (`sm` 24rem, `md` 32rem, `lg` 40rem as `--drawer-size`, capped at the window
 #     less the inset; upstream's 75% / 24rem go), `showCloseButton` (a ghost × at the content's
@@ -57,10 +58,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..fde79ea 100644
+index 42d7186..259281b 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,98 @@
+@@ -1,42 +1,115 @@
 -"use client"
 +"use client";
  
@@ -96,6 +97,9 @@ index 42d7186..fde79ea 100644
 +
 +/** OVL-33: below this viewport width (Tailwind's `sm`), a side drawer is a bottom drawer. */
 +const PANEL_PHONE_BREAKPOINT = 640;
++
++/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
++const subscribeNothing = () => () => {};
  
 -const DrawerContext = React.createContext<DrawerContextProps | null>(null)
 +const DrawerContext = React.createContext<DrawerContextProps | null>(null);
@@ -147,22 +151,36 @@ index 42d7186..fde79ea 100644
 +  showSwipeHandle?: boolean;
  }) {
 -  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
+-  const contextValue = React.useMemo(
+-    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
+-    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
 +  const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
 +  const panel = swipeDirection === "left" || swipeDirection === "right";
 +  // OVL-33: a side drawer's phone form is a bottom drawer. The form is LOCKED while open, as
 +  // ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
 +  const viewportPhone = useIsMobile(PANEL_PHONE_BREAKPOINT);
++  // The server render and the hydration render only assume the viewport (desktop): a drawer open
++  // from the first paint locks its form on the first render that has read the real one.
++  const measured = React.useSyncExternalStore(
++    subscribeNothing,
++    () => true,
++    () => false,
++  );
 +  const [openState, setOpenState] = React.useState(defaultOpen);
 +  const open = props.open ?? openState;
-+  const [lockedPhone, setLockedPhone] = React.useState(viewportPhone);
-+  if (!open && lockedPhone !== viewportPhone) setLockedPhone(viewportPhone);
-+  const phone = panel && (open ? lockedPhone : viewportPhone);
++  const [locked, setLocked] = React.useState({
++    phone: viewportPhone,
++    measured,
++  });
++  if (
++    (!open || !locked.measured) &&
++    (locked.phone !== viewportPhone || locked.measured !== measured)
+   )
++    setLocked({ phone: viewportPhone, measured });
++  const phone = panel && (open ? locked.phone : viewportPhone);
 +  const direction = phone ? "down" : swipeDirection;
 +  const handle = showSwipeHandle || phone;
-   const contextValue = React.useMemo(
--    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
--    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
--  )
++  const contextValue = React.useMemo(
 +    () => ({
 +      flush,
 +      hasSnapPoints,
@@ -177,7 +195,7 @@ index 42d7186..fde79ea 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +100,34 @@ function Drawer({
+@@ -44,23 +117,34 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -218,7 +236,7 @@ index 42d7186..fde79ea 100644
  }
  
  function DrawerOverlay({
-@@ -71,12 +138,12 @@ function DrawerOverlay({
+@@ -71,12 +155,12 @@ function DrawerOverlay({
      <DrawerPrimitive.Backdrop
        data-slot="drawer-overlay"
        className={cn(
@@ -234,7 +252,7 @@ index 42d7186..fde79ea 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,22 +155,71 @@ function DrawerSwipeHandle({
+@@ -88,22 +172,71 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -312,7 +330,7 @@ index 42d7186..fde79ea 100644
  
    return (
      <DrawerPortal data-slot="drawer-portal">
-@@ -113,29 +229,46 @@ function DrawerContent({
+@@ -113,29 +246,46 @@ function DrawerContent({
        <DrawerPrimitive.Viewport
          data-slot="drawer-viewport"
          data-modal={modal}
@@ -364,7 +382,7 @@ index 42d7186..fde79ea 100644
              // Direction: down.
              "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
              // Direction: up.
-@@ -144,46 +277,99 @@ function DrawerContent({
+@@ -144,46 +294,99 @@ function DrawerContent({
              "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc(-100%-var(--drawer-inset,0px)-2px),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
              // Direction: right.
              "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
@@ -420,9 +438,10 @@ index 42d7186..fde79ea 100644
 +          ? "pb-3 text-start"
 +          : "group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start",
 +        className,
-+      )}
-+      {...props}
-+    />
+       )}
+       {...props}
+     />
+-  )
 +  );
 +}
 +
@@ -441,10 +460,9 @@ index 42d7186..fde79ea 100644
 +      className={cn(
 +        "relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-1 scroll-fade-y",
 +        className,
-       )}
-       {...props}
-     />
--  )
++      )}
++      {...props}
++    />
 +  );
  }
  
@@ -472,7 +490,7 @@ index 42d7186..fde79ea 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +378,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +395,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -486,7 +504,7 @@ index 42d7186..fde79ea 100644
  }
  
  function DrawerDescription({
-@@ -209,7 +395,7 @@ function DrawerDescription({
+@@ -209,7 +412,7 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -495,7 +513,7 @@ index 42d7186..fde79ea 100644
  }
  
  export {
-@@ -221,7 +407,8 @@ export {
+@@ -221,7 +424,8 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

@@ -15,7 +15,6 @@ const OFFICIAL: { brand: Brand; name: string }[] = [
   { brand: "slack", name: "Slack" },
   { brand: "microsoft", name: "Microsoft 365" },
   { brand: "openai", name: "OpenAI" },
-  { brand: "cursor", name: "Cursor" },
   { brand: "openrouter", name: "OpenRouter" },
 ];
 
@@ -37,6 +36,7 @@ const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "chatgpt", name: "ChatGPT" },
   { brand: "codex", name: "Codex" },
   { brand: "copilot", name: "GitHub Copilot" },
+  { brand: "cursor", name: "Cursor" },
   { brand: "mcp", name: "MCP" },
 ];
 

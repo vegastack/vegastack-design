@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.142.0 sha256-APcuqrYUSRD4o8afNNvLrvbVsDYKNTG6RZvo+LqEd9A=
+// @vegastack text-edit-schema@0.142.0 sha256-bNIAXNwMevu57HALAKzAVPLTslmWhJEQvARwgdjqNcY=
 
 import {
   Extension,
@@ -69,6 +69,7 @@ import {
   parseCodeFenceInfo,
   parseImageAlt,
   parseMentionLink,
+  redactMention,
 } from "@/lib/text-edit-grammar";
 import { embedProviderOf, type EmbedNodeProvider } from "@/lib/embed-providers";
 
@@ -2595,7 +2596,12 @@ export function toAllowedBlocks(
     for (const node of content ?? []) {
       if (node.type === "mention" && !allows("mention")) {
         note("mention");
-        const label = String(node.attrs?.label ?? "");
+        // As the reader may see it: a restricted target's stored name never becomes text.
+        const { label } = redactMention({
+          kind: String(node.attrs?.kind ?? ""),
+          id: String(node.attrs?.id ?? ""),
+          label: String(node.attrs?.label ?? ""),
+        });
         if (label) out.push(text(`@${label}`, keptMarks(node.marks)));
         continue;
       }

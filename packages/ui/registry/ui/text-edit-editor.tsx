@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-s5vxgKUJ5k1DOWFG2OK2UxlFr3jLEI1SxNzLV1KENuw=
+// @vegastack text-edit@0.174.0 sha256-ZWL63oIWskg0bv0THtyIje/SQCqTNY3T1jODP0I+soU=
 
 "use client";
 
@@ -236,6 +236,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   InlineChip,
+  inlineChipRestricted,
   useInlineChipResolver,
   type InlineChipLinkPreview,
   type InlineChipResolver,
@@ -276,7 +277,6 @@ import {
   DEFAULT_LIVE_BLOCK_KINDS,
   headingIds,
   isRecordMentionKind,
-  RESTRICTED_MENTION_PREFIX,
   type CalloutTone,
   type LiveBlockKind,
   type MentionKind,
@@ -311,6 +311,7 @@ import {
 } from "@/lib/text-anchor";
 import {
   anchorText,
+  leafText,
   offsetsToRange,
   rangeToOffsets,
 } from "@/lib/text-anchor-doc";
@@ -2134,8 +2135,9 @@ function headingsOf(doc: PMNode): HeadingEntry[] {
       pos,
       size: node.nodeSize,
       level: Number(node.attrs.level) || 1,
+      // A mention reads as the anchor text reads it: a restricted one as its kind, never its name.
       text: node.textBetween(0, node.content.size, "", (leaf) =>
-        leaf.type.name === "mention" ? `@${leaf.attrs.label}` : "",
+        leaf.type.name === "mention" ? leafText(leaf) : "",
       ),
     });
     return false;
@@ -4291,16 +4293,19 @@ function mentionView(runtime: EditorRuntime) {
     const own = isRecordMentionKind(kind)
       ? (runtime.mentionLabel.current?.(kind, id) ?? "")
       : "";
-    const label =
-      (runtime.collaborative && isRecordMentionKind(kind)
-        ? own
-        : stored || own) || "…";
+    const resolver = useInlineChipResolver();
+    // The one access check: a target the reader may not open shows no stored name, title or open
+    // action (the chip draws "Restricted <noun>").
+    const restricted = inlineChipRestricted(kind, id, resolver);
+    const label = restricted
+      ? ""
+      : (runtime.collaborative && isRecordMentionKind(kind)
+          ? own
+          : stored || own) || "…";
     const hrefFor = runtime.mentionHref.current;
     const closed = runtime.mentionStatus.current?.(kind, id);
-    const resolver = useInlineChipResolver();
     const open = runtime.taskOpen.current;
-    const asTask =
-      !!open && kind === "task" && !id.startsWith(RESTRICTED_MENTION_PREFIX);
+    const asTask = !!open && kind === "task" && !restricted;
     // The line's box as it is now: a tick changes the task item, never this chip's node, so the
     // chip follows the document rather than its own redraws.
     const lineState = React.useSyncExternalStore(
@@ -4371,7 +4376,12 @@ function mentionView(runtime: EditorRuntime) {
           image={
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
-          title={kind === "user" ? undefined : `${label} — ⌘-click to open`}
+          restricted={restricted}
+          title={
+            kind === "user" || restricted
+              ? undefined
+              : `${label} — ⌘-click to open`
+          }
         />
       </NodeViewWrapper>
     );

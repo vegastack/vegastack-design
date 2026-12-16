@@ -1,4 +1,4 @@
-// @vegastack site@0.159.0 sha256-4+I31YcW7y4/5yDqa8G50LrqbCJBZLjDvOKc3/i+jKE=
+// @vegastack site@0.159.0 sha256-/yLq0TCDqclCs6DHQjHDgFKQS0YyD6QVaIc4CnOzF0k=
 
 /**
  * site — a site is a bare host name, never an address, so nothing else can be asked for through
@@ -23,8 +23,10 @@ export function normalizeSite(raw: string): string | null {
   if (!typed || /[/:@?#*\s\\]/u.test(typed)) return null;
   const host = URL.parse(`https://${typed}/`)?.hostname.toLowerCase();
   if (!host || host.length > 255 || host.startsWith("[")) return null;
-  if (/^\d+(\.\d+){3}$/u.test(host) || !HOST.test(host)) return null;
-  return host.replace(/^www\./u, "");
+  // Checked once `www.` is gone: `www.localhost` is a single label, `www.1.2.3.4` an address.
+  const site = host.replace(/^www\./u, "");
+  if (/^\d+(\.\d+){3}$/u.test(site) || !HOST.test(site)) return null;
+  return site;
 }
 
 /**

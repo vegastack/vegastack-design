@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.133.0 sha256-QI2OoWzIOy3zRRqOGwZXfAspo4K4PF9lYKzlcjHC3HE=
+// @vegastack text-edit-grammar@0.133.0 sha256-Uny6dguIFWxtbCzA/L9pjtpa0JPTh75GBweQroLoZMs=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -63,6 +63,93 @@ export function isRecordMentionKind(kind: MentionKind): boolean {
 
 /** A target the reader may not open: the link carries the real id after this prefix. */
 export const RESTRICTED_MENTION_PREFIX = "restricted:";
+
+/**
+ * Whether the reader may not open a mention's or link's target: the one access rule every renderer
+ * asks (`InlineChip` through `inlineChipRestricted`, `MarkdownView`, `TextEdit`, `FieldCell`,
+ * `typedFirstLine`, `mentionParts`, `parseLiveBlockRows`). Restriction wins: any source that says
+ * so is enough — the id's `restricted:` prefix, or any flag the caller holds (a `restricted` prop,
+ * a link target's state, the provider's answer). A `false` from one source never lifts another's.
+ *
+ * @example
+ * isMentionRestricted("restricted:p9");        // true
+ * isMentionRestricted("restricted:p9", false); // true — an explicit false never lifts it
+ * isMentionRestricted("p9", undefined, true);  // true
+ */
+export function isMentionRestricted(
+  id: string,
+  ...says: Array<boolean | null | undefined>
+): boolean {
+  return (
+    id.startsWith(RESTRICTED_MENTION_PREFIX) || says.some((say) => say === true)
+  );
+}
+
+/** The built-in kinds' nouns; a host names its own kinds' (`InlineChipResolver.kinds`). */
+const MENTION_KIND_NOUN: Readonly<Record<string, string>> = {
+  user: "Person",
+  agent: "Agent",
+  file: "File",
+};
+
+/**
+ * A kind's noun: the host's when given, else the built-in one ("Person", "Agent", "File"), else
+ * "Item".
+ *
+ * @example
+ * mentionKindNoun("user"); // "Person"
+ */
+export function mentionKindNoun(kind: string, noun?: string): string {
+  return noun ?? MENTION_KIND_NOUN[kind] ?? "Item";
+}
+
+/**
+ * The words a target the reader can't open, or one that is gone, reads as: "Restricted task",
+ * "Deleted page". The noun is the host's when given, else the built-in one, else "Item"; it is
+ * lower case inside the sentence unless it is an acronym ("CRM").
+ *
+ * @example
+ * mentionStateLabel("page", "restricted");          // "Restricted item"
+ * mentionStateLabel("task", "deleted", "Task");     // "Deleted task"
+ */
+export function mentionStateLabel(
+  kind: string,
+  state: "restricted" | "deleted",
+  noun?: string,
+): string {
+  const name = mentionKindNoun(kind, noun);
+  const word = /^[A-Z]{2}/.test(name)
+    ? name
+    : name.charAt(0).toLowerCase() + name.slice(1);
+  return `${state === "restricted" ? "Restricted" : "Deleted"} ${word}`;
+}
+
+/**
+ * A mention as the reader may see it — the one redaction every renderer and text extractor runs
+ * before it draws or returns a label. A restricted target (`isMentionRestricted`: its id's prefix,
+ * or `restricted` from the caller) keeps its kind and id for the renderer's own state checks, and
+ * its label becomes `mentionStateLabel`'s words: the stored name never reaches text, an attribute,
+ * a tooltip or an anchor.
+ *
+ * @example
+ * redactMention({ kind: "page", id: "restricted:p9", label: "Board plan" });
+ * // { kind: "page", id: "restricted:p9", label: "Restricted item", restricted: true }
+ */
+export function redactMention<
+  T extends { kind: string; id: string; label: string },
+>(
+  mention: T,
+  restricted?: boolean | null,
+  noun?: string,
+): T & { restricted: boolean } {
+  return isMentionRestricted(mention.id, restricted)
+    ? {
+        ...mention,
+        label: mentionStateLabel(mention.kind, "restricted", noun),
+        restricted: true,
+      }
+    : { ...mention, restricted: false };
+}
 
 /**
  * `[@<label>](mention://<kind>/<id>)`, unanchored — the source of `MENTION_LINK`. Groups: 1 the
@@ -834,7 +921,8 @@ function typedLine(markdown: string): string {
  * one escape `TextEdit` writes to keep a paragraph line from reading as block Markdown is undone
  * (a leading `&#32;` / `&#9;`, a backslash before a heading, quote, list, rule, setext, HTML or
  * live-block marker, `1\.` for a numbered line), a hard break's marker at the line's end goes, a
- * highlight reads as its text, and each mention link reads as its label.
+ * highlight reads as its text, and each mention link reads as its label — a restricted one as its
+ * kind ("Restricted item", `redactMention`), never its stored label.
  *
  * @example
  * typedFirstLine("\\# 1 [@Asha Rao](mention://user/u1)\nmore"); // "# 1 Asha Rao"
@@ -856,7 +944,7 @@ export function typedFirstLineParts(markdown: string): MentionPart[] {
 
 /**
  * A text's mention links as their labels (`[@Asha Rao](mention://user/u1)` → `Asha Rao`; an empty
- * label reads "Untitled"). Text inside a code span and a link whose `[` is escaped (literal text
+ * label reads "Untitled"; a restricted one "Restricted item"). Text inside a code span and a link whose `[` is escaped (literal text
  * the reader typed) stay as they are.
  */
 export function mentionLabels(text: string): string {
@@ -866,14 +954,16 @@ export function mentionLabels(text: string): string {
     .join("");
 }
 
-/** A run of text, or a mention in it (`mentionParts`). */
+/** A run of text, or a mention in it (`mentionParts`), redacted (`redactMention`). */
 export type MentionPart =
-  string | { kind: MentionKind; id: string; label: string };
+  | string
+  | { kind: MentionKind; id: string; label: string; restricted: boolean };
 
 /**
  * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
- * an empty label reads "Untitled"). Text inside a code span and a link whose `[` is escaped
- * (literal text the reader typed) stay text.
+ * an empty label reads "Untitled"). Each mention is redacted (`redactMention`): a restricted one
+ * reads "Restricted item", never its stored label. Text inside a code span and a link whose `[` is
+ * escaped (literal text the reader typed) stay text.
  */
 export function mentionParts(text: string): MentionPart[] {
   if (!text.includes("mention://")) return text ? [text] : [];
@@ -898,11 +988,13 @@ export function mentionParts(text: string): MentionPart[] {
       while (part[offset - 1 - slashes] === "\\") slashes++;
       if (slashes % 2 === 1) continue;
       push(part.slice(from, offset));
-      push({
-        kind: match[2] as MentionKind,
-        id: match[3]!,
-        label: match[1]!.replace(/\\([^\n])/g, "$1") || "Untitled",
-      });
+      push(
+        redactMention({
+          kind: match[2] as MentionKind,
+          id: match[3]!,
+          label: match[1]!.replace(/\\([^\n])/g, "$1") || "Untitled",
+        }),
+      );
       from = offset + match[0].length;
     }
     push(part.slice(from));
@@ -1104,7 +1196,7 @@ export interface LiveBlockRow {
   checked: boolean | null;
   /** The record's id when the row is a mention of the block's row kind (`restricted:…` included), else `null`. */
   id: string | null;
-  /** The mention's label, or the row's text when it is not one. */
+  /** The mention's label (`redactMention`'s words for a restricted one), or the row's text when it is not one. */
   label: string;
   /** The status label after ` — `; `""` when the row has none. */
   status: string;
@@ -1139,7 +1231,8 @@ export function parseLiveBlockRows(
       rows.push({
         checked,
         id: mention.id,
-        label: mention.label,
+        // A row the reader may not open reads as its kind, never its stored title.
+        label: redactMention(mention).label,
         status: status ? status[1]!.trim() : "",
       });
     else rows.push({ checked, id: null, label: rest.trim(), status: "" });

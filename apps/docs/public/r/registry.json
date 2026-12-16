@@ -777,7 +777,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.174.0",
-        "integrity": "sha256-f0zaJ0y9MPCXt4WDsSWjTqzdb+76/ymHTd51+ulE70c="
+        "integrity": "sha256-UZdFtv9DCiPezxkszznEML7eQ3arTn7knGJotTy38S8="
       }
     },
     {
@@ -2912,7 +2912,9 @@
       "dependencies": [
         "@tiptap/pm@^3"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/text-edit-grammar"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/lib/text-anchor-doc.ts",
@@ -2924,7 +2926,7 @@
         "whenToUse": "Mapping comment anchors onto a TextEdit (Tiptap/ProseMirror) document and back.",
         "whenNotToUse": "Server code with no ProseMirror document — use text-anchor on the flat text.",
         "version": "0.26.4",
-        "integrity": "sha256-T7ZprQOJGe5wUx+1xKBdBWgAU81hZxSQXRqwppT8u90="
+        "integrity": "sha256-4B/0w4+58xy2i99hRuyKW7Vpf0qvz1wWr/JXb82gcQ4="
       }
     },
     {
@@ -2948,7 +2950,7 @@
         "version": "0.133.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-QI2OoWzIOy3zRRqOGwZXfAspo4K4PF9lYKzlcjHC3HE="
+        "integrity": "sha256-Uny6dguIFWxtbCzA/L9pjtpa0JPTh75GBweQroLoZMs="
       }
     },
     {
@@ -3233,7 +3235,7 @@
         "version": "0.142.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-APcuqrYUSRD4o8afNNvLrvbVsDYKNTG6RZvo+LqEd9A="
+        "integrity": "sha256-bNIAXNwMevu57HALAKzAVPLTslmWhJEQvARwgdjqNcY="
       }
     },
     {
@@ -3317,7 +3319,7 @@
         "whenToUse": "Turning a typed site or a web address into the host a favicon route accepts, on the client and on the server.",
         "whenNotToUse": "The words a person reads for a cited page (source-list's siteOf, which falls back to the address).",
         "version": "0.159.0",
-        "integrity": "sha256-4+I31YcW7y4/5yDqa8G50LrqbCJBZLjDvOKc3/i+jKE="
+        "integrity": "sha256-/yLq0TCDqclCs6DHQjHDgFKQS0YyD6QVaIc4CnOzF0k="
       }
     },
     {
@@ -3546,7 +3548,7 @@
         "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
         "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.166.1",
-        "integrity": "sha256-tyKpl0easkqSrKc7UcFi2apORAcLr8HvAwRdGa6uNh0="
+        "integrity": "sha256-9zYmzn5BcNS7Aimk7kBc4zI4qoTC8JGyEUgmMQo5HN0="
       }
     },
     {
@@ -3754,7 +3756,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.174.0",
-        "integrity": "sha256-2uwk9vQxvU2Y6uqiJXlqt9R0OwODFFU+13PyVo5hiD8="
+        "integrity": "sha256-uK5d/g1LSBkKlt/PqbGqQV/oNCmrlaTq7pPMs38+fV8="
       }
     },
     {
@@ -17461,7 +17463,8 @@
         "@vegastack/avatar",
         "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -17474,7 +17477,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.174.0",
-        "integrity": "sha256-D5snnl2wL6BZrrYLnNtEoZQbK3p+/GqwDm7JrPKCAJI="
+        "integrity": "sha256-Q2pRzDAd+i5tgFwh3/O9GJxpIbgfcS+fUp1r189bNTA="
       }
     },
     {
@@ -17531,7 +17534,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.174.0",
-        "integrity": "sha256-ETG+saUCmsWs5UCmVTXh2LQK4/Rp7NN1Kwqke2CRqGs="
+        "integrity": "sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw="
       }
     },
     {
@@ -20804,7 +20807,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.174.0",
-        "integrity": "sha256-s5vxgKUJ5k1DOWFG2OK2UxlFr3jLEI1SxNzLV1KENuw="
+        "integrity": "sha256-ZWL63oIWskg0bv0THtyIje/SQCqTNY3T1jODP0I+soU="
       }
     },
     {
@@ -25864,7 +25867,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.174.0",
-        "integrity": "sha256-BNeD1cnZ6Fy1NBuqpbsNJTBVm6BtVXjhxblGggtSewU="
+        "integrity": "sha256-qPAiV+rwbicF46snLMrP6MPPDk4V+1eiYh8HEGchcZU="
       }
     },
     {
@@ -27743,7 +27746,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.173.0",
-        "integrity": "sha256-ceLRhcELlMH/Ey2b/rgbA+yy5rcq/vxHUN4K0Z0ZWXY="
+        "integrity": "sha256-wJVn1WkCoDrk/q68RRSaMLgwgt0ea62GXjjlf1SBXCY="
       }
     },
     {

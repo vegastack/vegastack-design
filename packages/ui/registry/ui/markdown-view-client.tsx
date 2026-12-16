@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.174.0 sha256-ETG+saUCmsWs5UCmVTXh2LQK4/Rp7NN1Kwqke2CRqGs=
+// @vegastack markdown-view@0.174.0 sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw=
 
 "use client";
 
@@ -22,6 +22,7 @@ import { toast } from "@/components/ui/toast";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   InlineChip,
+  inlineChipRestricted,
   useInlineChipResolver,
   type InlineChipLinkPreview,
 } from "@/components/ui/inline-chip";
@@ -1635,7 +1636,8 @@ export interface MarkdownTaskInlineProps {
 /**
  * `MarkdownTaskInline` — a linked checklist line's task in a read view (`onTaskOpen`): the
  * `TaskInline` title, avatar, due chip and ↗, its state from `mentionStatus` or the
- * `InlineChipProvider`. The line's own box is the task's.
+ * `InlineChipProvider`. The line's own box is the task's. A task the reader may not open
+ * (`inlineChipRestricted`) is its restricted chip instead: no title, link or open action.
  *
  * @example
  * <MarkdownTaskInline id="t1" label="Order glass" done={false} state={null} onOpen={() => peek("t1")} />
@@ -1650,6 +1652,9 @@ export function MarkdownTaskInline({
   "data-anchor-text": anchorText,
 }: MarkdownTaskInlineProps) {
   const resolver = useInlineChipResolver();
+  // A task the reader may not open is its restricted chip: no title, no open action, no link.
+  if (inlineChipRestricted("task", id, resolver))
+    return <InlineChip kind="task" targetId={id} label="" restricted />;
   const shown =
     state ??
     (resolver?.state?.("task", id) as MarkdownMentionStatus | null) ??

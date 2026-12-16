@@ -366,6 +366,45 @@ test("a restricted, unavailable or deleted link shows only that word — never t
   expect(screen.container.textContent).toContain("Restricted");
 });
 
+test("a target the provider restricts, or a restricted mention, is never named — whatever the cell's own state says", async () => {
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        state: (_kind, id) =>
+          id === "c9" || id === "p8" ? { restricted: true } : null,
+      }}
+    >
+      {/* A link target whose state is omitted: the provider's restriction still wins. */}
+      <FieldCellDisplay
+        type="link"
+        value={[
+          {
+            id: "c9",
+            label: "Confidential acquisition",
+            kind: "customer",
+            href: "/customers/c9",
+          },
+        ]}
+      />
+      {/* A long text's first line outside a grid: mentions read as words, never stored labels. */}
+      <FieldCellDisplay
+        type="long_text"
+        value="See [@Board plan](mention://page/restricted:p9) and [@Secret memo](mention://page/p8)"
+      />
+      <FieldCellDisplay
+        type="long_text"
+        variant="cell"
+        value="See [@Board plan](mention://page/restricted:p9) and [@Secret memo](mention://page/p8)"
+      />
+    </InlineChipProvider>,
+  );
+  const html = screen.container.innerHTML;
+  expect(html).not.toMatch(/Confidential|Board plan|Secret memo|customers\/c9/);
+  expect(screen.container.querySelector("a")).toBeNull();
+  expect(screen.container.textContent).toContain("Restricted");
+});
+
 /** Opens a date-time editor and returns its typed time field. */
 async function openTime(field: string) {
   const trigger = Array.from(

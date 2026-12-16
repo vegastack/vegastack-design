@@ -54,7 +54,7 @@ test("a restricted or deleted chip never links or names its target, by prop or b
         href: (kind, id) => `/${kind}s/${id}`,
         onOpen: () => undefined,
         state: (_kind, id) =>
-          id === "p2"
+          id === "p2" || id === "p5"
             ? { restricted: true, label: "Board plan" }
             : id === "p3"
               ? { deleted: true }
@@ -70,14 +70,38 @@ test("a restricted or deleted chip never links or names its target, by prop or b
       <InlineChip kind="page" targetId="p2" label="Board plan" />
       <InlineChip kind="page" targetId="p3" label="Old plan" href="#p3" />
       <InlineChip kind="page" targetId="p4" label="Q3" deleted href="#p4" />
+      {/* An explicit `restricted={false}` lifts neither the id's prefix nor the provider's answer,
+          and a blocked chip drops every attribute the caller put on it that could name it. */}
+      <InlineChip
+        kind="page"
+        targetId="restricted:p7"
+        label="Private"
+        restricted={false}
+        href="#p7"
+        title="Private"
+        aria-label="Private"
+        data-anchor-text="@Private"
+      />
+      <InlineChip
+        kind="page"
+        targetId="p5"
+        label="Board plan"
+        restricted={false}
+        href="#p5"
+        title="Board plan"
+        data-anchor-text="@Board plan"
+      />
     </InlineChipProvider>,
   );
   const chips = screen.container.querySelectorAll("[data-slot=inline-chip]");
-  expect(chips).toHaveLength(4);
+  expect(chips).toHaveLength(6);
   expect(screen.container.querySelector("a, [role=button]")).toBeNull();
-  expect(screen.container.textContent).not.toMatch(/Private|Board|Old|Q3/);
+  // Not in the text, and not in any attribute, tooltip or accessible name either.
+  expect(screen.container.innerHTML).not.toMatch(/Private|Board|Old|Q3/);
   expect(chips[1]).toHaveAttribute("data-restricted", "");
   expect(chips[2]).toHaveAttribute("data-deleted", "");
+  expect(chips[4]).toHaveAttribute("data-restricted", "");
+  expect(chips[5]).toHaveAttribute("data-restricted", "");
 });
 
 test("a key typed anywhere closes a chip's card, so it never covers what is being typed", async () => {

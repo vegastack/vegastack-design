@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.174.0 sha256-BNeD1cnZ6Fy1NBuqpbsNJTBVm6BtVXjhxblGggtSewU=
+// @vegastack email-kit@0.174.0 sha256-qPAiV+rwbicF46snLMrP6MPPDk4V+1eiYh8HEGchcZU=
 
 import {
   cloneElement,
@@ -23,6 +23,14 @@ import { emailColors, emailFontFamily, emailRadius } from "./email-tokens";
  * @example
  * <EmailMarkdown markdown={notes.summary} appUrl="https://app.example.com" />
  */
+
+/** The words for a `mention://<kind>/restricted:<id>` link ("Restricted item"), else null. */
+function restrictedMentionLabel(href: string): string | null {
+  const [kind = "", id = ""] = href.slice("mention://".length).split("/");
+  if (!id.startsWith("restricted:")) return null;
+  const noun = { user: "person", agent: "agent", file: "file" }[kind] ?? "item";
+  return `Restricted ${noun}`;
+}
 
 const c = emailColors.light;
 const font = emailFontFamily;
@@ -93,11 +101,13 @@ function inlineToken(token: Token, ctx: Ctx): ReactNode {
       return <br />;
     case "link": {
       const link = token as Tokens.Link;
-      // A mention reads as its name: a person as `@name`, anything else as its label.
+      // A mention reads as its name: a person as `@name`, anything else as its label. One the
+      // reader may not open reads as its kind, never its stored name: the grammar's
+      // `redactMention` rule, restated here because the kit imports nothing outside itself.
       if (link.href.startsWith("mention://"))
         return (
           <strong style={{ fontWeight: 600 }}>
-            {inline(link.tokens, ctx)}
+            {restrictedMentionLabel(link.href) ?? inline(link.tokens, ctx)}
           </strong>
         );
       const href = safeHref(decode(link.href), ctx.appUrl);

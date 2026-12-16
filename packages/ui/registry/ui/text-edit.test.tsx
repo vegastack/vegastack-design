@@ -6804,6 +6804,43 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
 
 // ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
 
+test("a restricted target is never named in the editor, by its id or by the provider: no text, title, heading id or open action", async () => {
+  const onTaskOpen = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Notes"
+        onTaskOpen={onTaskOpen}
+        defaultValue={
+          "## Plan [@Private page](mention://page/restricted:p9)\n\nSee [@Private page](mention://page/restricted:p9).\n\n- [ ] [@Board plan](mention://task/t9)"
+        }
+      />
+    </InlineChipProvider>,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+  );
+  await vi.waitFor(() =>
+    expect(
+      screen.container.querySelectorAll(
+        '[data-slot="inline-chip"][data-restricted]',
+      ),
+    ).toHaveLength(3),
+  );
+  expect(screen.container.innerHTML).not.toMatch(
+    /Private page|private-page|Board plan|tasks\/t9/,
+  );
+  expect(
+    screen.container.querySelector('[data-slot="task-inline"]'),
+  ).toBeNull();
+});
+
 test("onTaskOpen: a linked line is one round box and a TaskInline — title opens the task, avatar, due, ↗", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;

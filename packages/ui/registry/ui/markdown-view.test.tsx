@@ -190,6 +190,38 @@ test("mentions render as chips: a page links through mentionHref, a person and a
   expect(screen.container.textContent).not.toContain("mention://");
 });
 
+test("a restricted target is never named, by its id or by the provider: no text, attribute, anchor or open action", async () => {
+  const onTaskOpen = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <MarkdownView
+        // Selections can be commented on, so chips carry their anchor text.
+        onCreateAnnotation={() => undefined}
+        onTaskOpen={onTaskOpen}
+      >
+        {
+          "See [@Private page](mention://page/restricted:p9).\n\n- [ ] [@Board plan](mention://task/t9)\n- [ ] [@Secret task](mention://task/restricted:t8)"
+        }
+      </MarkdownView>
+    </InlineChipProvider>,
+  );
+  const html = screen.container.innerHTML;
+  expect(html).not.toMatch(/Private page|Board plan|Secret task|tasks\/t9/);
+  expect(
+    screen.container.querySelector('[data-slot="task-inline"]'),
+  ).toBeNull();
+  expect(
+    screen.container.querySelectorAll(
+      '[data-slot="inline-chip"][data-restricted]',
+    ),
+  ).toHaveLength(3);
+});
+
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
   const asked: string[] = [];
   const screen = await render(

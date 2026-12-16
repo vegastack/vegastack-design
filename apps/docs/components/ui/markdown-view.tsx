@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.174.0 sha256-ETG+saUCmsWs5UCmVTXh2LQK4/Rp7NN1Kwqke2CRqGs=
+// @vegastack markdown-view@0.174.0 sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -28,7 +28,8 @@ import { LinkChip } from "@/components/ui/link-chip";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
 import {
   BOOKMARK_TITLE,
-  RESTRICTED_MENTION_PREFIX,
+  isMentionRestricted,
+  redactMention,
   CALLOUT_MARKER,
   DEFAULT_LIVE_BLOCK_KINDS,
   MEDIA_BLOCK,
@@ -515,13 +516,10 @@ function inline(tokens: Token[] | undefined): DocNode[] {
           ? parseMentionLink(t.raw)
           : null;
         if (mention) {
-          out.push(
-            el("mention", {
-              kind: mention.kind,
-              id: mention.id,
-              label: mention.label,
-            }),
-          );
+          // Redacted as it is read: a restricted target's stored label never reaches the tree, so
+          // no chip, anchor text or attribute can carry it.
+          const { kind, id, label } = redactMention(mention);
+          out.push(el("mention", { kind, id, label }));
           break;
         }
         out.push(
@@ -1620,12 +1618,14 @@ function withSchemaNodes(nodes: DocNode[]): DocNode[] {
     const slot = node.attrs["data-slot"];
     if (node.tag === "span" && node.attrs["data-type"] === "mention") {
       const kind = node.attrs["data-kind"] ?? "";
-      if (isMentionKind(kind))
-        return el("mention", {
+      if (isMentionKind(kind)) {
+        const { id, label } = redactMention({
           kind,
           id: node.attrs["data-id"] ?? "",
           label: node.attrs["data-label"] ?? textOf(node).replace(/^@/, ""),
         });
+        return el("mention", { kind, id, label });
+      }
     }
     if (node.tag === "div" && node.attrs["data-type"] === "task-query")
       return el("tasks", {
@@ -2455,7 +2455,7 @@ function renderNode(
       if (
         ctx.leadingTask === node &&
         ctx.onTaskOpen &&
-        !(attrs.id ?? "").startsWith(RESTRICTED_MENTION_PREFIX)
+        !isMentionRestricted(attrs.id ?? "")
       ) {
         const open = ctx.onTaskOpen;
         const id = attrs.id ?? "";

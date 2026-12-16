@@ -33,6 +33,12 @@ export default [
     rules: { "react-hooks/rules-of-hooks": "off" },
   },
   {
+    // Providers' official marks, copied unaltered from their brand kits (ICO-11): a kit's colours
+    // are the mark, not a theme value. design-lint allows the same file's hex for the same reason.
+    files: ["components/ui/brand-logo.tsx"],
+    rules: { "no-restricted-syntax": "off" },
+  },
+  {
     // Ported registry components expose `interface XProps extends
     // React.ComponentProps<…> {}` as their public, named prop types — the
     // shadcn-idiomatic empty-extends form is intentional, not a mistake.

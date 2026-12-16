@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-ceLRhcELlMH/Ey2b/rgbA+yy5rcq/vxHUN4K0Z0ZWXY=
+// @vegastack overview-grid@0.173.0 sha256-wJVn1WkCoDrk/q68RRSaMLgwgt0ea62GXjjlf1SBXCY=
 
 "use client";
 
@@ -21,9 +21,10 @@ import { toast, UndoToast } from "@/components/ui/toast";
 /* ------------------------------------------------------------------------------------------------
  * JoinRow — a space, project or agent you're not in yet, as one compact row (L32): its mark, its
  * name (the row's one link), one muted line, and a ghost Join. Borderless; the row's tone lifts on
- * hover. Join applies at once (L36): the row reads "Joined", an Undo toast offers ten seconds
- * (`UNDO_MS`) to take it back, and `onJoin` runs behind it. A press while one is in flight does
- * nothing, and a failed join puts the row back and says so.
+ * hover. Join applies at once (L36): the row reads "Joined", `onJoin` runs behind it, and with
+ * `onUndo` an Undo toast offers ten seconds (`UNDO_MS`) to take it back — after the join has
+ * settled, so a leave never races the join it reverses. A press while one is in flight does nothing,
+ * and a failed join puts the row back and says so.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `JoinRow`. */
@@ -47,12 +48,21 @@ export interface JoinRowProps extends Omit<
   face?: AgentFaceSpec | null;
   /** One muted line after the name ("Launch plans and press · 12 people"); hidden on a narrow row. @default undefined */
   description?: React.ReactNode;
-  /** Already joined: the row reads "Joined" and offers no Join. @default false */
+  /**
+   * Already joined: the row reads "Joined" and offers no Join. It follows the prop: a new value
+   * replaces the row's own after a press.
+   * @default false
+   */
   joined?: boolean;
   /** Join it. Runs after the row already reads "Joined"; a rejection puts the row back. */
   onJoin: () => void | Promise<void>;
-  /** Undo was pressed in the toast: leave it again. @default undefined */
-  onUndo?: () => void;
+  /**
+   * Leave it again. With it, the toast after a join offers Undo, which calls it once the join has
+   * settled (never while `onJoin` is still running, and not at all when the join failed); without
+   * it, the toast only says it joined.
+   * @default undefined
+   */
+  onUndo?: () => void | Promise<void>;
   /** The button's word. @default "Join" ("Add" for an agent) */
   joinLabel?: string;
 }
@@ -89,36 +99,71 @@ export function JoinRow({
   ...props
 }: JoinRowProps) {
   const words = OVERVIEW_WORDS[kind];
-  const [joined, setJoined] = React.useState(joinedProp);
-  const busy = React.useRef(false);
+  // The row's own answer after a press, kept until the parent's `joined` changes: a new value from
+  // the parent always wins, so the row never shows a membership it was told is gone.
+  const [seen, setSeen] = React.useState(joinedProp);
+  const [own, show] = React.useState<boolean | null>(null);
+  if (seen !== joinedProp) {
+    setSeen(joinedProp);
+    show(null);
+  }
+  const joined = own ?? joinedProp;
+  // One step at a time: a join, then its undo, each settled before the next press counts.
+  const step = React.useRef<Promise<unknown> | null>(null);
+  const track = (work: Promise<unknown>) => {
+    step.current = work;
+    void work.finally(() => {
+      if (step.current === work) step.current = null;
+    });
+  };
 
-  const join = async () => {
-    // Once per press: a second press while the first is in flight does nothing.
-    if (busy.current || joined) return;
-    busy.current = true;
-    setJoined(true);
+  const join = () => {
+    // Once per press: a press while a join (or its undo) is in flight does nothing.
+    if (step.current || joined) return;
+    show(true);
+    const title = `${words.joined} ${name}`;
+    let joining: Promise<boolean> = Promise.resolve(false);
     const id = toast.add(
-      UndoToast({
-        title: `${words.joined} ${name}`,
-        onUndo: () => {
-          setJoined(false);
-          onUndo?.();
-        },
-      }),
+      onUndo
+        ? UndoToast({
+            title,
+            onUndo: () => {
+              show(false);
+              // The leave waits for the join it reverses; a failed join has nothing to undo.
+              track(
+                joining
+                  .then(async (done) => {
+                    if (done) await onUndo();
+                  })
+                  .catch(() => {
+                    show(true);
+                    toast.add({
+                      title: "Couldn't undo",
+                      description: "Nothing changed. Try again in a moment.",
+                      type: "error",
+                    });
+                  }),
+              );
+            },
+          })
+        : { title },
     );
-    try {
-      await onJoin();
-    } catch {
-      setJoined(false);
-      toast.close(id);
-      toast.add({
-        title: `Couldn't ${words.join.toLowerCase()} ${name}`,
-        description: "Nothing changed. Try again in a moment.",
-        type: "error",
-      });
-    } finally {
-      busy.current = false;
-    }
+    joining = (async () => {
+      try {
+        await onJoin();
+        return true;
+      } catch {
+        show(false);
+        toast.close(id);
+        toast.add({
+          title: `Couldn't ${words.join.toLowerCase()} ${name}`,
+          description: "Nothing changed. Try again in a moment.",
+          type: "error",
+        });
+        return false;
+      }
+    })();
+    track(joining);
   };
 
   let nameNode: React.ReactNode = (

@@ -26,7 +26,9 @@ import {
   DEFAULT_LIVE_BLOCK_KINDS,
   liveBlockNames,
   mentionLabels,
+  redactMention,
   typedFirstLine,
+  typedFirstLineParts,
 } from "./text-edit-grammar";
 
 test("mentionMarkdown writes what parseMentionLink reads, escapes and all", () => {
@@ -270,7 +272,13 @@ test("parseLiveBlockRows reads each row's box, record, label and status", () => 
     ),
   ).toEqual([
     { checked: false, id: "t1", label: "Order [glass]", status: "To do" },
-    { checked: true, id: "restricted:t2", label: "Hidden", status: "Done" },
+    // A row the reader may not open reads as its kind, never its stored title.
+    {
+      checked: true,
+      id: "restricted:t2",
+      label: "Restricted item",
+      status: "Done",
+    },
     { checked: true, id: "t3", label: "No status", status: "" },
     {
       checked: false,
@@ -361,6 +369,25 @@ test("typedFirstLine: a long text's first line as typed — the line-start escap
   expect(typedFirstLine("ends in \\\\\nnext")).toBe("ends in \\\\");
   // With no next line there is no break to drop.
   expect(typedFirstLine("only line \\")).toBe("only line \\");
+});
+
+test("a restricted mention never reads as its stored label in any text extractor", () => {
+  const line = "See [@Board plan](mention://page/restricted:p9) now";
+  expect(typedFirstLine(line)).toBe("See Restricted item now");
+  expect(mentionLabels(line)).toBe("See Restricted item now");
+  expect(JSON.stringify(typedFirstLineParts(line))).not.toContain("Board");
+  expect(
+    redactMention(
+      { kind: "task", id: "restricted:t1", label: "Hidden" },
+      false,
+      "Task",
+    ),
+  ).toEqual({
+    kind: "task",
+    id: "restricted:t1",
+    label: "Restricted task",
+    restricted: true,
+  });
 });
 
 test("mentionLabels: every mention link reads as its label; other text is untouched", () => {

@@ -37,12 +37,16 @@ It renders on the server; only the site icon's load check runs in the browser.
 
 <ComponentPreview name="brandLogo" file="components/preview/brand-logo.tsx" />
 
+## Anatomy
+
+<Anatomy name="brand-logo" />
+
 ## Examples
 
 ### Official marks
 
-GitHub, Slack, Microsoft (for a Microsoft account, such as the Microsoft 365 connection), OpenAI,
-Cursor and OpenRouter draw their kit's mark. GitHub's and OpenAI's files carry their own clear
+GitHub, Slack, Microsoft (for a Microsoft account, such as the Microsoft 365 connection), OpenAI
+and OpenRouter draw their kit's mark. GitHub's and OpenAI's files carry their own clear
 space and fill the tile; the others sit inside it with a pixel of clear space on every side.
 
 <ComponentPreview
@@ -54,7 +58,7 @@ space and fill the tile; the others sit inside it with a pixel of clear space on
 
 Google and its products (`gmail`, `google-calendar`, `google-contacts`, `google-docs`,
 `google-drive`, `google-sheets`, `google-slides`, `gemini`), `outlook`, `anthropic`, `claude`,
-`claude-code`, `chatgpt`, `codex`, `copilot` and `mcp` draw the provider's own site icon, on a tile
+`claude-code`, `chatgpt`, `codex`, `copilot`, `cursor` and `mcp` draw the provider's own site icon, on a tile
 that is light in dark mode so a dark icon stays readable. `iconUrl` is given the site and the
 product's page: a route that reads the page shows Sheets' own icon; one that reads only the site
 shows Google's.
@@ -83,7 +87,7 @@ or a small control. Never draw a mark smaller than `sm`.
   file="components/preview/brand-logo.tsx"
 />
 
-## Provenance
+### Provenance
 
 Each mark was fetched on 16 December 2026 from the provider's own site; its source and the clause
 that permits it sit beside it in `brand-logo.tsx`. The marks remain their owners' trademarks and
@@ -95,13 +99,13 @@ are shown only to name the provider.
 | Slack                                                                  | [slack.com/media-kit](https://slack.com/media-kit), the mark Slack serves there (`a.slack-edge.com/…/nav/logo.svg`)                                                          | [Slack brand guidelines](https://slack.com/terms-of-service/slack-brand): use "only in limited circumstances and as specified"; unmodified, no effects, adequate space | Official mark, full colour in both themes    |
 | Microsoft                                                              | [Microsoft Entra › Branding guidelines](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps), `ms-symbollockup_mssymbol_19.svg`             | "use the Microsoft logo to convey that Microsoft manages these accounts"; "DON'T alter the Microsoft logo." For a Microsoft account sign-in or connection only         | Official mark, full colour                   |
 | OpenAI                                                                 | [openai.com/brand](https://openai.com/brand/), `OAI_OpenAI-Blossom_{Black,White}.svg`                                                                                        | "The Blossom can be used on its own"; "only when it directly relates to OpenAI services"; clear space built in, never cropped                                          | Official mark, black on light, white on dark |
-| Cursor                                                                 | [cursor.com/brand](https://cursor.com/brand), `CUBE_2D_{LIGHT,DARK}.svg`                                                                                                     | Kit published "to represent Cursor consistently and accurately"; no further terms                                                                                      | Official mark, light and dark files          |
 | OpenRouter                                                             | [openrouter.ai/brand](https://openrouter.ai/brand), `glyph-ink.svg`, `glyph-cloud.svg`                                                                                       | "The mark alone — avatars, favicons, small sizes"; "don't stretch, recolor, or remix"                                                                                  | Official mark, ink on light, cloud on dark   |
 | Google, Gmail, Calendar, Contacts, Docs, Drive, Sheets, Slides, Gemini | [Sign in with Google branding](https://developers.google.com/identity/branding-guidelines), [Google trademark guidelines](https://about.google/brand-resource-center/rules/) | "Use of Google brands in ways not expressly covered by this document is not allowed without prior written consent from Google"                                         | Site icon                                    |
 | Outlook                                                                | [Microsoft Trademark and Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general)                                              | "our logos, app and product icons … can never be used without an express license"                                                                                      | Site icon                                    |
 | Anthropic, Claude, Claude Code                                         | [Anthropic Trademark Guidelines](https://www.anthropic.com/legal/trademark-guidelines)                                                                                       | "You may only use our trademarks as specifically permitted by us and only in materials we approve beforehand."                                                         | Site icon                                    |
 | ChatGPT, Codex                                                         | [openai.com/brand](https://openai.com/brand/)                                                                                                                                | The product logos are lockups of the Blossom and the product's name; "You need separate permission from OpenAI to use OpenAI or ChatGPT logos" (plugins)               | Site icon                                    |
 | GitHub Copilot                                                         | [brand.github.com › Copilot](https://brand.github.com/brand-identity/copilot)                                                                                                | "GitHub Copilot no longer has a standalone logo"; its logo is a lockup                                                                                                 | Site icon                                    |
+| Cursor                                                                 | [cursor.com/brand](https://cursor.com/brand)                                                                                                                                 | The kit is published "to represent Cursor consistently and accurately" and states no clause permitting an app's use                                                    | Site icon                                    |
 | MCP                                                                    | [LF Projects trademark policy](https://lfprojects.org/policies/trademark-policy/)                                                                                            | "Do not use logos or names of LF Projects in any commercial or marketing context other than as expressly permitted"                                                    | Site icon                                    |
 
 ## API Reference

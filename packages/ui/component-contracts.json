@@ -25216,7 +25216,7 @@
         "Editors commit on Enter/Tab, cancel on Escape, never commit during IME, and move as a spreadsheet does",
         "Invalid URLs, over-limit text and unreadable numbers never commit; currency and percent keep every digit",
         "Dates and date-times edit in the reader's zone, handle DST gaps and repeats, and a typed today is local",
-        "Restricted links never reveal names, unsafe file links are not buttons, stale saves never override newer ones"
+        "Restricted links and mentions never reveal names (state, id prefix or provider), unsafe file links are not buttons, stale saves never override newer ones"
       ],
       "testFiles": ["packages/ui/registry/ui/field-cell.test.tsx"],
       "coverage": {
@@ -30736,6 +30736,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "inlineChipRestricted",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30801,7 +30810,8 @@
         "@vegastack/hover-card",
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -30811,7 +30821,7 @@
       "invariants": [
         "onOpen takes a plain click and Enter but never a modifier click; keys reach the caller's onKeyDown",
         "An unlinked chip with onOpen activates from the keyboard",
-        "A restricted or deleted chip never renders a link or its stored name, whether marked by prop or by the provider's state",
+        "A restricted or deleted chip never renders a link, its stored name or a caller attribute that could name it; any source saying restricted wins (prop, id prefix, provider state) and restricted={false} never lifts it",
         "Typing anywhere closes a chip's hover card so it never covers input"
       ],
       "testFiles": ["packages/ui/registry/ui/inline-chip.test.tsx"],
@@ -33470,7 +33480,8 @@
         "Annotations, find and comment anchors cover exactly the right ranges and stay keyboard-operable",
         "Streaming completion closes open syntax and holds half-written links and citation markers",
         "Streaming keeps reference definitions across blocks; unresolved citation markers stay as text",
-        "A plain reference or app link becomes a chip only outside code spans and link words, and only when the provider names it"
+        "A plain reference or app link becomes a chip only outside code spans and link words, and only when the provider names it",
+        "A restricted mention or checklist task never renders its stored label, an attribute naming it or an open action, by id prefix or the provider's state"
       ],
       "testFiles": [
         "packages/ui/registry/ui/markdown-view.test.tsx",
@@ -81097,7 +81108,7 @@
           "role": "ProseMirror document model (types only)"
         }
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/text-edit-grammar"],
       "docsSlug": "/docs/guides/components",
       "states": {
         "behavior": {
@@ -81711,6 +81722,42 @@
         },
         {
           "name": "typedFirstLineParts",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isMentionRestricted",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionKindNoun",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionStateLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "redactMention",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {

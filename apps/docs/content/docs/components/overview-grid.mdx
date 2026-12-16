@@ -156,9 +156,12 @@ only the first page).
 
 ### Join with Undo
 
-Join applies at once: the row reads "Joined", an Undo toast offers ten seconds (`UNDO_MS`) to take
-it back, and `onJoin` runs behind it. A second press while it is in flight does nothing; if
-`onJoin` rejects, the row goes back and an error toast says nothing changed. Undo calls `onUndo`.
+Join applies at once: the row reads "Joined" and `onJoin` runs behind it. With `onUndo`, the toast
+offers Undo for ten seconds (`UNDO_MS`); Undo puts the row back at once and calls `onUndo` only after
+the join has settled, so a leave never races the join it reverses (and a failed join has nothing to
+undo). Without `onUndo` the toast only says it joined. A press while a join or its undo is in flight
+does nothing; if `onJoin` rejects, the row goes back and an error toast says nothing changed. The
+row follows `joined`: a new value from the parent replaces its own.
 
 ## API Reference
 

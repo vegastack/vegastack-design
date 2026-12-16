@@ -1,6 +1,7 @@
-// @vegastack text-anchor-doc@0.26.4 sha256-T7ZprQOJGe5wUx+1xKBdBWgAU81hZxSQXRqwppT8u90=
+// @vegastack text-anchor-doc@0.26.4 sha256-4B/0w4+58xy2i99hRuyKW7Vpf0qvz1wWr/JXb82gcQ4=
 
 import type { Node } from "@tiptap/pm/model";
+import { redactMention } from "@/lib/text-edit-grammar";
 
 /**
  * text-anchor-doc — the bridge between a ProseMirror document and the flat text comment anchors
@@ -16,10 +17,19 @@ import type { Node } from "@tiptap/pm/model";
 /** The object replacement character: the text an image, a file chip or any other leaf reads as. */
 export const LEAF_TEXT = "￼";
 
-/** How a leaf node reads in the anchor text: a mention as `@label`, anything else as `"￼"`. */
+/**
+ * How a leaf node reads in the anchor text: a mention as `@label` (a restricted one as its kind,
+ * `redactMention`, as `MarkdownView` reads it), anything else as `"￼"`.
+ */
 export function leafText(node: Node): string {
   return node.type.name === "mention"
-    ? `@${String(node.attrs.label ?? "")}`
+    ? `@${
+        redactMention({
+          kind: String(node.attrs.kind ?? ""),
+          id: String(node.attrs.id ?? ""),
+          label: String(node.attrs.label ?? ""),
+        }).label
+      }`
     : LEAF_TEXT;
 }
 

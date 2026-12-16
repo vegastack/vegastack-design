@@ -1181,8 +1181,9 @@ const EMAIL_TOKENS_FILE =
 // `brand-logo.tsx` holds providers' official marks copied unaltered from their own brand kits
 // (ICO-11, operator 16-12-2026): a kit's colours are the mark, not a theme value, and recolouring
 // them breaks the kit's terms. Its hex lives only in those copied mark files, each beside its source.
+// Matched from any root the lint runs in (`packages/ui` lints `registry/…`, the docs `components/…`).
 const BRAND_MARKS_FILE =
-  /(?:^|\/)(?:packages\/ui\/registry|apps\/docs\/components)\/ui\/brand-logo\.tsx$/;
+  /(?:^|\/)(?:registry|apps\/docs\/components|components)\/ui\/brand-logo\.tsx$/;
 const HEX_COLOR_FILE_ALLOWLIST = new RegExp(
   `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}|${BRAND_MARKS_FILE.source}`,
 );

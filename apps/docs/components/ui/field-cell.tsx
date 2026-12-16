@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.174.0 sha256-2uwk9vQxvU2Y6uqiJXlqt9R0OwODFFU+13PyVo5hiD8=
+// @vegastack field-cell@0.174.0 sha256-uK5d/g1LSBkKlt/PqbGqQV/oNCmrlaTq7pPMs38+fV8=
 
 "use client";
 
@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/editable-cell";
 import {
   InlineChip,
+  inlineChipRestricted,
   inlineChipStateLabel,
   useInlineChipResolver,
   type InlineChipResolver,
@@ -105,7 +106,7 @@ import {
 } from "@/lib/date-time";
 import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
-import { typedFirstLine, typedFirstLineParts } from "@/lib/text-edit-grammar";
+import { typedFirstLineParts } from "@/lib/text-edit-grammar";
 
 /* ---
 `field-cell` is one display and one editor per field type, so a table cell, a row panel and a
@@ -694,11 +695,45 @@ function linkLabel(
   resolver: InlineChipResolver | null,
 ): string {
   const state = target.state ?? "ok";
-  return state === "restricted" || state === "unavailable"
+  return linkRestricted(target, resolver)
     ? inlineChipStateLabel(target.kind, "restricted", resolver)
     : state === "deleted"
       ? inlineChipStateLabel(target.kind, "deleted", resolver)
       : target.label;
+}
+
+/**
+ * Whether the reader may not open a link target (`inlineChipRestricted`): its state says
+ * `restricted` or `unavailable` (a module that is off is not theirs to open either), its id is a
+ * `restricted:` one, or the provider says so. Any of them is enough; an omitted state lifts none.
+ */
+function linkRestricted(
+  target: FieldLinkTarget,
+  resolver: InlineChipResolver | null,
+): boolean {
+  const state = target.state ?? "ok";
+  return inlineChipRestricted(
+    target.kind,
+    target.id,
+    resolver,
+    state === "restricted" || state === "unavailable",
+  );
+}
+
+/** A long text's first line as plain words: each mention its label, or its state's for one the reader may not open. */
+function firstLineText(
+  markdown: string,
+  resolver: InlineChipResolver | null,
+): string {
+  return typedFirstLineParts(markdown)
+    .map((part) =>
+      typeof part === "string"
+        ? part
+        : inlineChipRestricted(part.kind, part.id, resolver, part.restricted)
+          ? inlineChipStateLabel(part.kind, "restricted", resolver)
+          : part.label,
+    )
+    .join("");
 }
 
 function Overflow({
@@ -875,13 +910,20 @@ function MentionLine({
         item.removeAttribute("data-cut");
       }
       more.hidden = true;
-      const edge = line.getBoundingClientRect().right;
+      // The line's inline end: its right edge, or its left in a right-to-left line.
+      const rtl = getComputedStyle(line).direction === "rtl";
+      const box = line.getBoundingClientRect();
+      const edge = rtl ? box.left : box.right;
+      // How far past the inline end a box reaches (`room` more counted), negative while it fits.
+      const past = (item: HTMLElement, room = 0) => {
+        const rect = item.getBoundingClientRect();
+        return (rtl ? edge - rect.left : rect.right - edge) + room;
+      };
       // Room for the ellipsis after a left-out chip.
       const room = 16;
       let at = -1;
       for (let index = 0; index < items.length; index++) {
-        const right = items[index]!.getBoundingClientRect().right;
-        if (right > edge + 0.5) {
+        if (past(items[index]!) > 0.5) {
           at = index;
           break;
         }
@@ -905,7 +947,7 @@ function MentionLine({
         if (
           previous &&
           previous.dataset.part === "chip" &&
-          previous.getBoundingClientRect().right + room > edge
+          past(previous, room) > 0
         )
           previous.hidden = true;
       }
@@ -1146,7 +1188,9 @@ export function FieldCellDisplay({
           return root(<MentionLine parts={parts} tabIndex={tabIndex} />);
       }
       const firstLine =
-        type === "long_text" ? typedFirstLine(value) : value.split("\n")[0]!;
+        type === "long_text"
+          ? firstLineText(value, resolver)
+          : value.split("\n")[0]!;
       return root(<TruncatedText>{firstLine}</TruncatedText>);
     }
     case "number":
@@ -1303,10 +1347,9 @@ export function FieldCellDisplay({
             // A target the reader can't reach carries no name: not as text, a title or a label.
             // The chip draws its state (a lock, "Deleted task", "In Trash") and never links it.
             const state = target.state ?? "ok";
-            const reachable = state === "ok";
-            // A module that is off is not the reader's to open either: it draws as restricted.
-            const restricted =
-              state === "restricted" || state === "unavailable";
+            // Restriction wins: the target's state, a `restricted:` id or the provider's answer.
+            const restricted = linkRestricted(target, resolver);
+            const reachable = state === "ok" && !restricted;
             const chip = (
               <InlineChip
                 kind={target.kind}

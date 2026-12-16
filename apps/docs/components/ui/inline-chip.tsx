@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.174.0 sha256-D5snnl2wL6BZrrYLnNtEoZQbK3p+/GqwDm7JrPKCAJI=
+// @vegastack inline-chip@0.174.0 sha256-Q2pRzDAd+i5tgFwh3/O9GJxpIbgfcS+fUp1r189bNTA=
 
 "use client";
 
@@ -13,6 +13,11 @@ import {
 import { Bot, CircleCheck, Link2, Lock, Trash2, UserRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { FileTypeIcon } from "@/lib/file-kind";
+import {
+  isMentionRestricted,
+  mentionKindNoun,
+  mentionStateLabel,
+} from "@/lib/text-edit-grammar";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -247,26 +252,34 @@ export function useInlineChipResolver(): InlineChipResolver | null {
   return React.useContext(InlineChipContext);
 }
 
-/** The built-in kinds' glyphs and nouns; a `file` chip's glyph is its file type's icon. */
-const BUILT_IN_KIND: Record<
-  string,
-  { icon?: React.ReactElement; noun: string }
-> = {
-  user: { icon: <UserRound />, noun: "Person" },
-  agent: { icon: <Bot />, noun: "Agent" },
-  file: { noun: "File" },
+/** The built-in kinds' glyphs (their nouns are `mentionStateLabel`'s); a `file` chip's is its type's icon. */
+const BUILT_IN_KIND: Record<string, { icon?: React.ReactElement }> = {
+  user: { icon: <UserRound /> },
+  agent: { icon: <Bot /> },
+  file: {},
 };
 
-/** A kind's noun: the host's, else the built-in one, else "Item". */
-function kindNoun(kind: InlineChipKind, resolver: InlineChipResolver | null) {
-  return resolver?.kinds?.[kind]?.noun ?? BUILT_IN_KIND[kind]?.noun ?? "Item";
-}
-
-/** The noun inside a sentence ("Restricted task"): lower case, unless it is an acronym ("CRM"). */
-function nounInText(noun: string) {
-  return /^[A-Z]{2}/.test(noun)
-    ? noun
-    : noun.charAt(0).toLowerCase() + noun.slice(1);
+/**
+ * Whether the reader may not open a target: `isMentionRestricted` (the id's `restricted:` prefix or
+ * any flag the caller holds) plus the provider's `state`. The one check every surface that draws a
+ * chip, a mention or a link target asks before it shows a name, a link or an open action; any
+ * source saying restricted is enough, and a `false` never lifts another's. A target already known
+ * to be restricted is never looked up.
+ *
+ * @example
+ * inlineChipRestricted("task", id, resolver);                    // prefix or provider
+ * inlineChipRestricted(target.kind, target.id, resolver, state === "restricted");
+ */
+export function inlineChipRestricted(
+  kind: InlineChipKind,
+  targetId: string,
+  resolver: InlineChipResolver | null,
+  ...says: Array<boolean | null | undefined>
+): boolean {
+  return (
+    isMentionRestricted(targetId, ...says) ||
+    resolver?.state?.(kind, targetId)?.restricted === true
+  );
 }
 
 /**
@@ -281,7 +294,7 @@ export function inlineChipStateLabel(
   state: "restricted" | "deleted",
   resolver: InlineChipResolver | null,
 ): string {
-  return `${state === "restricted" ? "Restricted" : "Deleted"} ${nounInText(kindNoun(kind, resolver))}`;
+  return mentionStateLabel(kind, state, resolver?.kinds?.[kind]?.noun);
 }
 
 /**
@@ -413,8 +426,9 @@ export interface InlineChipProps extends Omit<
    */
   preview?: React.ReactNode;
   /**
-   * A muted chip that never links or opens: a target the reader may not see.
-   * @default targetId starts with "restricted:"
+   * A muted chip that never links or opens: a target the reader may not see. It only adds
+   * restriction: `false` never lifts a `restricted:` id or the provider's `restricted` state.
+   * @default targetId starts with "restricted:", or the provider's state says restricted
    */
   restricted?: boolean;
   /**
@@ -504,6 +518,21 @@ function safeUrl(value: string): string {
 }
 
 /**
+ * The caller's props a blocked chip drops: a `title`, every `aria-*` and every `data-*` (a comment
+ * anchor's `data-anchor-text` included) can carry the name the chip is hiding.
+ */
+function withoutIdentifying<P extends object>(props: P): Partial<P> {
+  return Object.fromEntries(
+    Object.entries(props).filter(
+      ([name]) =>
+        name !== "title" &&
+        !name.startsWith("aria-") &&
+        !name.startsWith("data-"),
+    ),
+  ) as Partial<P>;
+}
+
+/**
  * `InlineChip` — a person, an agent, a file or any record the host names, referenced inline. It sits on the text's baseline at the text's size, every
  * kind on the one neutral ground with its glyph; only the reader themselves (`self`) is on the
  * soft tag blue. A person chip previews the person
@@ -549,15 +578,15 @@ export function InlineChip({
     struckProp !== undefined ||
     doneProp !== undefined ||
     statusProp !== undefined;
-  // A target marked restricted here is never looked up: its state could carry its name.
-  const restrictedHere =
-    restrictedProp ?? (targetId.startsWith("restricted:") ? true : undefined);
+  // Restriction wins (`isMentionRestricted`): any source saying so is enough. A target known to be
+  // restricted here is never looked up: its state could carry its name.
+  const restrictedHere = isMentionRestricted(targetId, restrictedProp);
   const given = restrictedHere ? null : resolver?.state?.(kind, targetId);
   const struck = (own ? struckProp : given?.struck) === true;
   const done = (own ? doneProp : given?.done) === true;
   const status = own ? statusProp : (given?.status ?? undefined);
   // Every other state: the chip's own prop where it passes one, else the provider's answer.
-  const restricted = restrictedHere ?? given?.restricted === true;
+  const restricted = restrictedHere || given?.restricted === true;
   const deleted = !restricted && (deletedProp ?? given?.deleted) === true;
   const trashed =
     !restricted && !deleted && (trashedProp ?? given?.trashed) === true;
@@ -570,7 +599,8 @@ export function InlineChip({
       ? (onRestoreProp ?? given?.onRestore)
       : undefined;
   // The access boundary: a target the reader may not open, or one that is gone, shows only its
-  // kind — never its name, link, card, preview or photo.
+  // kind — never its name, link, card, preview or photo, nor any attribute the caller put on it
+  // (`identifying`).
   const blocked = restricted || deleted;
   // Nothing to open: blocked, in the Trash, or not resolved yet.
   const inert = blocked || trashed || loading;
@@ -781,7 +811,7 @@ export function InlineChip({
       muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
       className,
     ),
-    ...props,
+    ...(blocked ? withoutIdentifying(props) : props),
   };
   // The chip never wraps, so the lead and the label always share a line. A struck label's line
   // never crosses the lead: text decoration skips an inline-grid.
@@ -953,7 +983,7 @@ export function InlineChip({
       className="flex min-w-0 flex-col gap-1"
     >
       <span className="text-xs text-muted-foreground">
-        {kindNoun(kind, resolver)}
+        {mentionKindNoun(kind, resolver?.kinds?.[kind]?.noun)}
       </span>
       {typeof preview === "string" ? (
         <span className="text-sm font-medium wrap-anywhere">{preview}</span>

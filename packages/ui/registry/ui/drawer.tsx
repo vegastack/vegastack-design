@@ -1,4 +1,4 @@
-// @vegastack drawer@0.166.1 sha256-tyKpl0easkqSrKc7UcFi2apORAcLr8HvAwRdGa6uNh0=
+// @vegastack drawer@0.166.1 sha256-9zYmzn5BcNS7Aimk7kBc4zI4qoTC8JGyEUgmMQo5HN0=
 
 "use client";
 
@@ -26,6 +26,9 @@ type DrawerContextProps = {
 
 /** OVL-33: below this viewport width (Tailwind's `sm`), a side drawer is a bottom drawer. */
 const PANEL_PHONE_BREAKPOINT = 640;
+
+/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
+const subscribeNothing = () => () => {};
 
 const DrawerContext = React.createContext<DrawerContextProps | null>(null);
 
@@ -76,11 +79,25 @@ function Drawer({
   // OVL-33: a side drawer's phone form is a bottom drawer. The form is LOCKED while open, as
   // ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
   const viewportPhone = useIsMobile(PANEL_PHONE_BREAKPOINT);
+  // The server render and the hydration render only assume the viewport (desktop): a drawer open
+  // from the first paint locks its form on the first render that has read the real one.
+  const measured = React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = props.open ?? openState;
-  const [lockedPhone, setLockedPhone] = React.useState(viewportPhone);
-  if (!open && lockedPhone !== viewportPhone) setLockedPhone(viewportPhone);
-  const phone = panel && (open ? lockedPhone : viewportPhone);
+  const [locked, setLocked] = React.useState({
+    phone: viewportPhone,
+    measured,
+  });
+  if (
+    (!open || !locked.measured) &&
+    (locked.phone !== viewportPhone || locked.measured !== measured)
+  )
+    setLocked({ phone: viewportPhone, measured });
+  const phone = panel && (open ? locked.phone : viewportPhone);
   const direction = phone ? "down" : swipeDirection;
   const handle = showSwipeHandle || phone;
   const contextValue = React.useMemo(
