@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-sIaS8yYrbEFKVI7Qlh+GFbbsXvVVL8sNjTqJel3RhMk=
+// @vegastack file-viewer@0.176.0 sha256-4d0hr9pUk5dcxeZs2NjMGqcap3mIhDALTJpgR67Toj8=
 
 "use client";
 
@@ -1191,6 +1191,25 @@ function SheetStage({
   );
 }
 
+/**
+ * A cell that is an amount as a sheet shows one: an optional sign, currency mark and accounting
+ * parentheses (balanced), digits plain or grouped in threes or the Indian lakh pattern, decimals,
+ * then an optional percent ("1,840", "-3.5", "₹2,350", "1,00,000", "(1,234.50)", "12%", ".5").
+ * Phone numbers and ids stay text: a leading zero or "+", or ten digits or more ungrouped.
+ */
+const AMOUNT =
+  /^[-]?[₹$€£¥]?\s?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)?(?:\.\d+)?%?$/;
+function isAmount(raw: string): boolean {
+  const paren = raw.startsWith("(") && raw.endsWith(")");
+  const cell = paren ? raw.slice(1, -1).trim() : raw;
+  if (!/\d/.test(cell) || /[()]/.test(cell) || cell.startsWith("+"))
+    return false;
+  const digits = cell.replace(/^[-]?[₹$€£¥]?\s?/, "");
+  if (/^0\d/.test(digits)) return false;
+  if (/^\d{10,}$/.test(digits)) return false;
+  return AMOUNT.test(cell);
+}
+
 /** Rows of a table preview: the first is the header; at most `TABLE_ROWS` data rows show. */
 function TableStage({
   item,
@@ -1215,6 +1234,14 @@ function TableStage({
   );
   const cells = (row: readonly string[]) =>
     Array.from({ length: columns }, (_, index) => row[index] ?? "");
+  // A column whose filled cells are all numbers reads right-aligned in tabular figures, its header
+  // over its values (micro-craft 5).
+  const numeric = Array.from({ length: columns }, (_, index) => {
+    const filled = rows
+      .map((row) => (row[index] ?? "").trim())
+      .filter((cell) => cell !== "");
+    return filled.length > 0 && filled.every(isAmount);
+  });
   const more =
     preview.truncated ||
     body.length > rows.length ||
@@ -1262,7 +1289,10 @@ function TableStage({
                 <TableHead
                   key={index}
                   scope="col"
-                  className="max-w-96 truncate"
+                  className={cn(
+                    "max-w-96 truncate",
+                    numeric[index] && "text-right",
+                  )}
                 >
                   {cell}
                 </TableHead>
@@ -1275,7 +1305,10 @@ function TableStage({
                 {cells(row).map((cell, index) => (
                   <TableCell
                     key={index}
-                    className="max-w-96 align-top whitespace-pre-wrap wrap-anywhere"
+                    className={cn(
+                      "max-w-96 align-top whitespace-pre-wrap wrap-anywhere",
+                      numeric[index] && "text-right tabular-nums",
+                    )}
                   >
                     {cell}
                   </TableCell>

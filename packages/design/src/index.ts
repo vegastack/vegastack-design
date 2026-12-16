@@ -52,7 +52,8 @@ const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
-      text: ["page-title"],
+      // Type roles beyond the T1 ramp (TYP-22): font sizes, so `text-foreground` never drops them.
+      text: ["page-title", "reading-title"],
     },
     classGroups: {
       "scroll-fade": SCROLL_FADES,

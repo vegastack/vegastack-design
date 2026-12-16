@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.176.0 sha256-onApvaH8OdQPoMhVArgvGGNE/0NeWqsCwQaAa7xY9V0=
+// @vegastack document-layout@0.176.0 sha256-yWGGc9mGKao9uMpxq/LyadjiAxxqXqA92nLzmOEYUHk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -291,8 +291,8 @@ export interface DocumentLayoutIconProps extends React.ComponentPropsWithRef<"di
 }
 
 /**
- * `DocumentLayoutIcon` — the page's icon above its title, in a 32px row: an emoji at the title's
- * own size (30px), or the control that changes it. A `Button` inside fits the row: an icon button
+ * `DocumentLayoutIcon` — the page's icon above its title, in a 32px row: an emoji at 30px, or
+ * the control that changes it. A `Button` inside fits the row: an icon button
  * hugs the emoji, a small text button ("Add icon") sits in it, flush with the title's text.
  *
  * @example
@@ -329,9 +329,9 @@ export interface DocumentLayoutTitleProps extends React.ComponentPropsWithRef<"h
 }
 
 /**
- * `DocumentLayoutTitle` — the page's title, the document type scale's top step: 30/36 semibold
- * in the heading face, one step above the text's `#` (24/32). Long words break rather than
- * overflow. Put the title's own editor (`EditableCell variant="heading"`) inside it to rename in
+ * `DocumentLayoutTitle` — the page's title in the reading role (TYP-22): Geist Serif 32/40
+ * (`text-reading-title`), above the text's `#` (24/32 in the heading face). Long words break rather
+ * than overflow. Put the title's own editor (`EditableCell variant="heading"`) inside it to rename in
  * place.
  *
  * @example
@@ -347,7 +347,7 @@ export function DocumentLayoutTitle({
       data-slot="document-layout-title"
       data-editable={editable ? "" : undefined}
       className={cn(
-        "w-full min-w-0 font-heading text-3xl/9 font-semibold wrap-break-word text-foreground data-editable:cursor-text",
+        "w-full min-w-0 text-reading-title wrap-break-word text-foreground data-editable:cursor-text",
         className,
       )}
       {...props}
@@ -620,8 +620,8 @@ export function DocumentLayoutSkeleton({
               <Skeleton className="size-7.5" />
             </DocumentLayoutIcon>
           ) : null}
-          {/* The title's 36px line, its bar inside it, as `DocumentLayoutTitle` sets it. */}
-          <div className="flex h-9 w-full items-center">
+          {/* The title's 40px line, its bar inside it, as `DocumentLayoutTitle` sets it. */}
+          <div className="flex h-10 w-full items-center">
             <Skeleton className="h-7 w-3/5" />
           </div>
         </DocumentLayoutTitleGroup>
