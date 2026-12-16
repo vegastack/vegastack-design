@@ -1,6 +1,6 @@
 ---
 title: Connection Icon
-description: A connected app's logo on a small tile that stays light in dark mode, so every mark is readable.
+description: A connected app's logo by its connection key — the provider's official mark or its own site icon, a custom app's site icon, or a plug.
 audience: public
 registry: connection-icon
 status: stable
@@ -25,11 +25,15 @@ import { ConnectionIcon } from "@/components/ui/connection-icon";
 ```
 
 `ConnectionIcon` names a connected app by its logo — in a connections list, a tool step, a
-permission line or an automation row. The logo is the app's own site icon, fetched through the host
-app's favicon route (`/api/favicon?site=` by default), so the browser never calls the outside site.
-A built-in connection (`gmail`, `google_drive`, `google_calendar`, `google_contacts`, `slack`,
-`github`) uses its service's site; a custom one (`outside:…`) uses its own `site`, checked by
-`normalizeSite` first.
+permission line or an automation row — the way integrations pages do (ICO-11). A built-in
+connection (`gmail`, `google_calendar`, `google_contacts`, `google_docs`, `google_drive`,
+`google_sheets`, `google_slides`, `slack`, `github`, `microsoft`, `outlook_mail`,
+`outlook_calendar`) is its provider's [`BrandLogo`](/docs/components/brand-logo): the official mark
+where the provider's kit allows it (GitHub, Slack, Microsoft), otherwise the provider's own site
+icon. A custom one (`outside:…`) shows its own `site`'s icon, checked by `normalizeSite` first. Site
+icons come through the host app's favicon route (`/api/favicon?site=` by default), so the browser
+never calls the outside site. It renders on the server; only the site icon's load check runs in the
+browser.
 
 <ComponentPreview
   name="connectionIcon"
@@ -40,9 +44,10 @@ A built-in connection (`gmail`, `google_drive`, `google_calendar`, `google_conta
 
 ### States
 
-The tile is light in dark mode so a dark mark stays readable. With no site, or when the icon fails
-to load, a custom MCP server shows MCP's mark and anything else a plug. `disabled` dims the tile for
-a connection that is off.
+An official mark swaps to its kit's dark file in dark mode; a site icon sits on a tile that is light
+in dark mode, so a dark icon stays readable. With no site, or when its icon fails to load, a custom
+MCP server shows MCP's logo and anything else a plug. `disabled` dims the tile for a connection that
+is off.
 
 <ComponentPreview
   name="connectionIconStates"
@@ -66,7 +71,8 @@ a connection that is off.
 />
 
 `iconUrl` lets a host without the web app's route (the desktop app, this docs site) serve icons
-from elsewhere.
+from elsewhere. It is given the site and the product's page, so a route that reads the page can show
+a Google product's own icon rather than Google's.
 
 ## Accessibility
 
@@ -79,5 +85,5 @@ from elsewhere.
 
 <DoDont
   do="Put the logo beside the app's name, at the size of the row."
-  dont="Use it for a model provider or tool brand; that is BrandLogo."
+  dont="Use it for a model provider or tool named by brand; that is BrandLogo."
 />

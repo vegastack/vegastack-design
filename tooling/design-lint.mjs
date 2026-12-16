@@ -1178,8 +1178,13 @@ function renderOmitLines(file, src) {
 // Every other file in the kit — and everywhere else — stays under both rules.
 const EMAIL_TOKENS_FILE =
   /(?:^|\/)registry\/blocks\/email-kit\/email-tokens\.ts$/;
+// `brand-logo.tsx` holds providers' official marks copied unaltered from their own brand kits
+// (ICO-11, operator 16-12-2026): a kit's colours are the mark, not a theme value, and recolouring
+// them breaks the kit's terms. Its hex lives only in those copied mark files, each beside its source.
+const BRAND_MARKS_FILE =
+  /(?:^|\/)(?:packages\/ui\/registry|apps\/docs\/components)\/ui\/brand-logo\.tsx$/;
 const HEX_COLOR_FILE_ALLOWLIST = new RegExp(
-  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}`,
+  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}|${BRAND_MARKS_FILE.source}`,
 );
 /**
  * A hex inside an ATTRIBUTE-SELECTOR VALUE is a colour being TARGETED, not one being authored.

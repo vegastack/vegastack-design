@@ -6397,12 +6397,15 @@
       "name": "brand-logo",
       "registryType": "registry:ui",
       "title": "Brand Logo",
-      "summary": "A provider, tool or channel's mark in a small monochrome tile (muted fill, foreground ink): a Simple Icons (CC0) path through BrandIcon's mono variant, or the brand's first letter where no CC0 mark exists; decorative beside its name or an image named by label. Server-safe.",
+      "summary": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, the kit's light or dark file by theme, where the kit permits it; else the provider's site icon through the host's favicon route; else its first letter on the muted tile; decorative beside its name or an image named by label. Server-safe; the site icon's load check is a client leaf.",
       "status": "stable",
       "since": "0.60.3",
       "family": "display",
       "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/brand-logo.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/brand-logo.tsx",
+        "packages/ui/registry/ui/brand-logo-client.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "BrandLogo",
@@ -6431,12 +6434,39 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "BrandFavicon",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandFaviconProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "brandIconUrl",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One look: the theme's ink on the muted tile for every brand; never brand colours."
+        "rationale": "One rule: the official mark where the provider's kit allows it, else its site icon, else its first letter; never recoloured."
       },
       "sizes": {
         "status": "covered",
@@ -6451,7 +6481,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["glyph", "letter"],
+          "values": ["official", "site-icon", "letter"],
           "evidence": "packages/ui/registry/ui/brand-logo.tsx"
         },
         "accessibility": {
@@ -6503,7 +6533,7 @@
             },
             {
               "name": "data-mark",
-              "values": ["glyph", "letter"]
+              "values": ["letter", "official"]
             },
             {
               "name": "data-size",
@@ -6512,6 +6542,15 @@
             {
               "name": "data-slot",
               "values": ["brand-logo"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "BrandFavicon": {
+          "attributes": [
+            {
+              "name": "data-mark",
+              "values": ["site-icon"]
             }
           ],
           "cssVariables": []
@@ -61132,7 +61171,7 @@
       "name": "connection-icon",
       "registryType": "registry:ui",
       "title": "Connection Icon",
-      "summary": "A connected app's logo (Gmail, Slack, GitHub, a custom MCP server) on a 16px or 20px tile that is light in dark mode: the app's site icon through the host's favicon route (iconUrl), MCP's mark (BrandLogo) for a custom MCP server or a plug when there is none or it fails; decorative.",
+      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server) on a 16px or 20px tile: a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon through the host's favicon route (iconUrl), MCP's logo or a plug when there is none or it fails; decorative. Server-safe.",
       "status": "stable",
       "since": "0.159.0",
       "family": "display",
@@ -61177,7 +61216,8 @@
         "behavior": {
           "status": "covered",
           "values": [
-            "image",
+            "official",
+            "site-icon",
             "mcp-fallback",
             "plug-fallback",
             "failed",
@@ -61192,7 +61232,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "sm", "dark-light-tile"],
+          "values": ["default", "sm", "dark-light-tile", "dark-artwork"],
           "evidence": "packages/ui/registry/ui/connection-icon.tsx"
         }
       },
@@ -61229,10 +61269,6 @@
       "dataAttributes": {
         "ConnectionIcon": {
           "attributes": [
-            {
-              "name": "data-disabled",
-              "values": [""]
-            },
             {
               "name": "data-fallback",
               "values": [""]

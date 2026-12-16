@@ -1,21 +1,27 @@
-// @vegastack brand-logo@0.174.0 sha256-MY6OowmgKSVJ56tJhU1MTFWLzNLRFGVfphskgUWvujE=
+// @vegastack brand-logo@0.174.0 sha256-f0zaJ0y9MPCXt4WDsSWjTqzdb+76/ymHTd51+ulE70c=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { BrandIcon, type BrandIconModule } from "@vegastack/design/icons";
 
+import { BrandFavicon } from "@/components/ui/brand-logo-client";
+
 /* ------------------------------------------------------------------------------------------------
- * BrandLogo — a provider, tool or channel named by its mark: a small monochrome tile (the `muted`
- * fill, the `foreground` ink) holding one glyph, so a row of mixed brands reads as one set and
- * follows the theme. Never the brand's own colours: a logo in a settings list is an identifier,
- * not a promotion.
+ * BrandLogo — a provider, a tool or a connected app named by its own logo, the way integrations
+ * pages do it (ICO-11): the provider's official mark, unaltered and in its own colours, where its
+ * brand kit lets an app show it; otherwise the provider's own site icon, fetched through the host
+ * app's favicon route; otherwise the brand's first letter on a muted tile.
  *
- * The marks are Simple Icons path data (https://simpleicons.org, CC0 1.0), one 24×24 path each,
- * drawn through `BrandIcon`'s `mono` variant so they fill with `currentColor`. Simple Icons
- * records no licence of its own for any mark used here, so the project's CC0 dedication covers the
- * path data; the marks themselves remain their owners' trademarks and are used only to name them.
- * A brand Simple Icons does not carry — or carries under a licence other than CC0 — renders its
- * first letter in the same tile instead (the note under `MARKS` says which and why).
+ * Every official mark below is the provider's own file, from its own brand kit, with its source and
+ * the clause that permits the use beside it. The path data is copied unchanged; only a wrapper that
+ * clips nothing the viewBox does not (GitHub's and Slack's `<clipPath>`) and the files' fixed
+ * `width`/`height` are dropped, so CSS sizes the mark. A kit's light-surface and dark-surface files
+ * swap with the theme (`BrandIcon variant="auto"`). The marks remain their owners' trademarks and
+ * are shown only to name the provider; nothing here implies a relationship with any of them.
+ *
+ * A brand whose terms need consent we don't have (Google and its products, Microsoft's product
+ * icons, Anthropic, OpenAI's product logos, the MCP logo) is drawn from its own site icon instead:
+ * the provider's file, served by the provider. `brand-logo.mdx` › Provenance has the table.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Every brand `BrandLogo` can draw. */
@@ -32,7 +38,16 @@ export type Brand =
   | "copilot"
   | "gemini"
   | "slack"
+  | "github"
+  | "microsoft"
+  | "outlook"
   | "gmail"
+  | "google-calendar"
+  | "google-contacts"
+  | "google-docs"
+  | "google-drive"
+  | "google-sheets"
+  | "google-slides"
   | "mcp";
 
 /** The brand's own name, as it is written. */
@@ -46,88 +61,217 @@ const BRAND_NAME: Record<Brand, string> = {
   chatgpt: "ChatGPT",
   codex: "Codex",
   cursor: "Cursor",
-  copilot: "Copilot",
+  copilot: "GitHub Copilot",
   gemini: "Gemini",
   slack: "Slack",
+  github: "GitHub",
+  microsoft: "Microsoft",
+  outlook: "Outlook",
   gmail: "Gmail",
+  "google-calendar": "Google Calendar",
+  "google-contacts": "Google Contacts",
+  "google-docs": "Google Docs",
+  "google-drive": "Google Drive",
+  "google-sheets": "Google Sheets",
+  "google-slides": "Google Slides",
   mcp: "MCP",
 };
 
-/**
- * One Simple Icons glyph (24×24 viewBox) as a `BrandIcon` module. `mono` fills with
- * `currentColor`; no brand colour is carried.
- */
-function mark(slug: string, title: string, d: string): BrandIconModule {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-  return { slug, title, hex: "", svg, variants: { mono: svg } };
+/** An official mark: its file's viewBox and body, for light surfaces and, where the kit has one, dark. */
+function mark(
+  slug: string,
+  title: string,
+  viewBox: string,
+  light: string,
+  dark: string = light,
+): BrandIconModule {
+  const svg = (body: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`;
+  const onLight = svg(light);
+  return {
+    slug,
+    title,
+    hex: "",
+    svg: onLight,
+    variants: { default: onLight, light: onLight, dark: svg(dark) },
+  };
 }
 
+/** One path in one fill: the shape every single-colour kit file is. */
+const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+
+const GITHUB_INVERTOCAT =
+  "M56.7937 84.9688C44.4187 83.4688 35.7 74.5625 35.7 63.0313C35.7 58.3438 37.3875 53.2813 40.2 49.9063C38.9812 46.8125 39.1687 40.25 40.575 37.5313C44.325 37.0625 49.3875 39.0313 52.3875 41.75C55.95 40.625 59.7 40.0625 64.2937 40.0625C68.8875 40.0625 72.6375 40.625 76.0125 41.6563C78.9187 39.0313 84.075 37.0625 87.825 37.5313C89.1375 40.0625 89.325 46.625 88.1062 49.8125C91.1062 53.375 92.7 58.1563 92.7 63.0313C92.7 74.5625 83.9812 83.2813 71.4187 84.875C74.6062 86.9375 76.7625 91.4375 76.7625 96.5938L76.7625 106.344C76.7625 109.156 79.1062 110.75 81.9187 109.625C98.8875 103.156 112.2 86.1875 112.2 65.1875C112.2 38.6563 90.6375 17 64.1062 17C37.575 17 16.2 38.6562 16.2 65.1875C16.2 86 29.4187 103.25 47.2312 109.719C49.7625 110.656 52.2 108.969 52.2 106.438L52.2 98.9375C50.8875 99.5 49.2 99.875 47.7 99.875C41.5125 99.875 37.8562 96.5 35.2312 90.2188C34.2 87.6875 33.075 86.1875 30.9187 85.9063C29.7937 85.8125 29.4187 85.3438 29.4187 84.7813C29.4187 83.6563 31.2937 82.8125 33.1687 82.8125C35.8875 82.8125 38.2312 84.5 40.6687 87.9688C42.5437 90.6875 44.5125 91.9063 46.8562 91.9063C49.2 91.9063 50.7 91.0625 52.8562 88.9063C54.45 87.3125 55.6687 85.9063 56.7937 84.9688Z";
+const OPENAI_BLOSSOM =
+  "M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z";
+const CURSOR_CUBE =
+  "M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.11v247.99c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.75-3.32,9.3-9.46,9.3-16.11v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.16c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z";
+const OPENROUTER_MARK =
+  "M795.893 0C915.776 0 1012.95 97.9963 1012.95 218.88C1012.95 339.764 915.776 437.76 795.893 437.76L1011.2 654.869C1038.55 682.447 1019.18 729.6 980.504 729.6H361.77C161.97 729.6 0 566.273 0 364.8C0 163.327 161.97 0 361.77 0L795.893 0ZM361.77 145.92C241.89 145.92 144.708 243.916 144.708 364.8C144.708 485.684 241.89 583.68 361.77 583.68C481.649 583.68 578.831 485.684 578.831 364.8C578.831 243.916 481.649 145.92 361.77 145.92Z";
+
 /**
- * The marks Simple Icons carries under its CC0 dedication. Brands missing here draw
- * their first letter.
+ * The official marks. Each entry names its kit file, where it was fetched (16-12-2026) and the
+ * clause that lets an app show it to name the provider.
  */
 const MARKS: Partial<Record<Brand, BrandIconModule>> = {
-  // simple-icons@16.37.0 · anthropic
-  anthropic: mark(
-    "anthropic",
-    "Anthropic",
-    "M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z",
+  // GitHub — https://brand.github.com/foundations/logo (GitHub_Logos.zip:
+  // GitHub_Invertocat_Black_Clearspace.svg / _White_Clearspace.svg; the clear space is in the file).
+  // "Show integration: Use a permitted GitHub logo to inform others that your project integrates
+  // with GitHub." Black or white only ("should only appear in white, black, …"), never recoloured.
+  github: mark(
+    "github",
+    "GitHub",
+    "0 0 128 128",
+    path(GITHUB_INVERTOCAT, "black"),
+    path(GITHUB_INVERTOCAT, "white"),
   ),
-  // simple-icons@16.37.0 · google
-  google: mark(
-    "google",
-    "Google",
-    "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z",
+  // Slack — the mark Slack serves on its own media kit page (https://slack.com/media-kit →
+  // a.slack-edge.com/…/marketing/img/nav/logo.svg), one full-colour file for both themes.
+  // https://slack.com/terms-of-service/slack-brand: "Slack permits its customers, third-party
+  // developers, partners and the media ("you") to use its name, trademarks, logos … only in limited
+  // circumstances and as specified in these guidelines"; Sign in with Slack: "The Slack logo should
+  // always be present" (docs.slack.dev/authentication/sign-in-with-slack).
+  slack: mark(
+    "slack",
+    "Slack",
+    "0 0 54 54",
+    [
+      path(
+        "M11.379 33.9993C11.379 37.1358 8.84512 39.6507 5.7276 39.6507C2.61008 39.6507 0.0572205 37.1168 0.0572205 33.9993C0.0572205 30.8817 2.5911 28.3479 5.70862 28.3479H11.36V33.9993H11.379Z",
+        "#E3066A",
+      ),
+      path(
+        "M14.1962 33.9997C14.1962 30.8632 16.7301 28.3483 19.8476 28.3483C22.9651 28.3483 25.499 30.8822 25.499 33.9997V48.1353C25.499 51.2718 22.9651 53.7867 19.8476 53.7867C16.7301 53.7867 14.1962 51.2718 14.1962 48.1353V33.9997Z",
+        "#E3066A",
+      ),
+      path(
+        "M19.8662 11.2673C16.7296 11.2673 14.2148 8.73347 14.2148 5.61594C14.2148 2.49842 16.7486 -0.0354538 19.8662 -0.0354538C22.9837 -0.0354538 25.5175 2.49842 25.5175 5.61594V11.2673H19.8662Z",
+        "#00B3FF",
+      ),
+      path(
+        "M19.8682 14.1334C23.0047 14.1334 25.5196 16.6673 25.5196 19.7848C25.5196 22.9023 22.9857 25.4362 19.8682 25.4362H5.67566C2.53916 25.4362 0.0242615 22.9023 0.0242615 19.7848C0.0242615 16.6673 2.55814 14.1334 5.67566 14.1334H19.8682Z",
+        "#00B3FF",
+      ),
+      path(
+        "M42.5323 19.7853C42.5323 16.6488 45.0662 14.1339 48.1837 14.1339C51.3012 14.1339 53.8351 16.6678 53.8351 19.7853C53.8351 22.9028 51.3012 25.4367 48.1837 25.4367H42.5323V19.7853Z",
+        "#41B658",
+      ),
+      path(
+        "M39.7126 19.7934C39.7126 22.9299 37.1787 25.4448 34.0612 25.4448C30.9436 25.4448 28.4098 22.911 28.4098 19.7934V5.61986C28.4098 2.48336 30.9436 -0.0315399 34.0612 -0.0315399C37.1787 -0.0315399 39.7126 2.48336 39.7126 5.61986V19.7934Z",
+        "#41B658",
+      ),
+      path(
+        "M34.0376 42.482C37.1741 42.482 39.689 45.0158 39.689 48.1334C39.689 51.2509 37.1552 53.7848 34.0376 53.7848C30.9201 53.7848 28.3862 51.2509 28.3862 48.1334V42.482H34.0376Z",
+        "#FCC003",
+      ),
+      path(
+        "M34.0381 39.6507C30.9016 39.6507 28.3867 37.1168 28.3867 33.9993C28.3867 30.8818 30.9206 28.3479 34.0381 28.3479H48.2306C51.3671 28.3479 53.882 30.8818 53.882 33.9993C53.882 37.1168 51.3482 39.6507 48.2306 39.6507H34.0381Z",
+        "#FCC003",
+      ),
+    ].join(""),
   ),
-  // simple-icons@16.37.0 · openrouter
-  openrouter: mark(
-    "openrouter",
-    "OpenRouter",
-    "M16.778 1.844v1.919q-.569-.026-1.138-.032-.708-.008-1.415.037c-1.93.126-4.023.728-6.149 2.237-2.911 2.066-2.731 1.95-4.14 2.75-.396.223-1.342.574-2.185.798-.841.225-1.753.333-1.751.333v4.229s.768.108 1.61.333c.842.224 1.789.575 2.185.799 1.41.798 1.228.683 4.14 2.75 2.126 1.509 4.22 2.11 6.148 2.236.88.058 1.716.041 2.555.005v1.918l7.222-4.168-7.222-4.17v2.176c-.86.038-1.611.065-2.278.021-1.364-.09-2.417-.357-3.979-1.465-2.244-1.593-2.866-2.027-3.68-2.508.889-.518 1.449-.906 3.822-2.59 1.56-1.109 2.614-1.377 3.978-1.466.667-.044 1.418-.017 2.278.02v2.176L24 6.014Z",
+  // OpenAI — the Blossom, https://openai.com/brand/ (OpenAI-logos.zip: OAI_OpenAI-Blossom_Black.svg
+  // / _White.svg). "The Blossom can be used on its own in contexts that call for a standalone
+  // symbol"; "Do use the logo only when it directly relates to OpenAI services"; "The required clear
+  // space is built into every logo file. Do not remove or crop it." Black or white, as supplied.
+  openai: mark(
+    "openai",
+    "OpenAI",
+    "0 0 716 716",
+    path(OPENAI_BLOSSOM, "black"),
+    path(OPENAI_BLOSSOM, "white"),
   ),
-  // simple-icons@16.37.0 · claude
-  claude: mark(
-    "claude",
-    "Claude",
-    "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z",
-  ),
-  // simple-icons@16.37.0 · claudecode
-  "claude-code": mark(
-    "claudecode",
-    "Claude Code",
-    "M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z",
-  ),
-  // simple-icons@16.37.0 · cursor
+  // Cursor — the 2D cube, https://cursor.com/brand (cursor-brand-assets.zip: Cube/SVG/CUBE_2D_LIGHT.svg
+  // for light backgrounds, CUBE_2D_DARK.svg for dark). The kit is published "to represent Cursor
+  // consistently and accurately"; it states no further terms.
   cursor: mark(
     "cursor",
     "Cursor",
-    "M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23",
+    "0 0 466.73 532.09",
+    path(CURSOR_CUBE, "#26251e"),
+    path(CURSOR_CUBE, "#edecec"),
   ),
-  // simple-icons@16.37.0 · googlegemini
-  gemini: mark(
-    "googlegemini",
-    "Gemini",
-    "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81",
+  // OpenRouter — the glyph, https://openrouter.ai/brand (transparent/glyph/svg/glyph-ink.svg for light
+  // backgrounds, glyph-cloud.svg for dark): "Every configuration of the OpenRouter mark, ready to
+  // use … The mark alone — avatars, favicons, small sizes. … Please don't stretch, recolor, or remix
+  // the marks."
+  openrouter: mark(
+    "openrouter",
+    "OpenRouter",
+    "0 0 1024 730",
+    path(OPENROUTER_MARK, "#03080A"),
+    path(OPENROUTER_MARK, "#FCFCFE"),
   ),
-  // simple-icons@16.37.0 · gmail
-  gmail: mark(
-    "gmail",
-    "Gmail",
-    "M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z",
-  ),
-  // simple-icons@16.37.0 · modelcontextprotocol
-  mcp: mark(
-    "modelcontextprotocol",
-    "MCP",
-    "M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245",
+  // Microsoft — the logo for Microsoft sign-in, https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps
+  // (ms-symbollockup_mssymbol_19.svg): "use the Microsoft logo to convey that Microsoft manages these
+  // accounts"; "DON'T alter the Microsoft logo." Only for a Microsoft account sign-in or connection
+  // (Microsoft 365); Microsoft's product icons (Outlook) need a licence and use the site icon.
+  microsoft: mark(
+    "microsoft",
+    "Microsoft",
+    "0 0 21 21",
+    '<rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/>',
   ),
 };
 
-/*
- * Brands drawn as their first letter (no entry in MARKS), checked against simple-icons@16.37.0:
- * - `openai`, `chatgpt`, `codex`, `slack`: Simple Icons does not carry them.
- * - `copilot`: Simple Icons' `githubcopilot` is licensed MIT, not CC0, so it is not copied here.
+/** Marks whose kit file carries its own clear space: drawn to the tile's edge, never cropped. */
+const OWN_CLEAR_SPACE: ReadonlySet<Brand> = new Set(["github", "openai"]);
+
+/**
+ * The site whose icon names a brand with no mark above, and the page that shows the product's own
+ * icon where the site's is the company's (Google's products all share google.com's "G" by site).
  */
+const SITES: Readonly<Record<Brand, { site: string; page?: string }>> = {
+  anthropic: { site: "anthropic.com" },
+  openai: { site: "openai.com" },
+  google: { site: "google.com" },
+  openrouter: { site: "openrouter.ai" },
+  claude: { site: "claude.ai" },
+  "claude-code": {
+    site: "claude.com",
+    page: "https://claude.com/product/claude-code",
+  },
+  chatgpt: { site: "chatgpt.com" },
+  codex: { site: "chatgpt.com", page: "https://chatgpt.com/codex" },
+  cursor: { site: "cursor.com" },
+  copilot: { site: "github.com", page: "https://github.com/features/copilot" },
+  gemini: { site: "gemini.google.com" },
+  slack: { site: "slack.com" },
+  github: { site: "github.com" },
+  microsoft: { site: "microsoft.com" },
+  outlook: {
+    site: "outlook.office.com",
+    page: "https://outlook.office.com/mail/",
+  },
+  gmail: { site: "mail.google.com", page: "https://mail.google.com/mail/" },
+  "google-calendar": {
+    site: "calendar.google.com",
+    page: "https://calendar.google.com/calendar/",
+  },
+  "google-contacts": { site: "contacts.google.com" },
+  "google-docs": {
+    site: "docs.google.com",
+    page: "https://docs.google.com/document/",
+  },
+  "google-drive": {
+    site: "drive.google.com",
+    page: "https://drive.google.com/drive/",
+  },
+  "google-sheets": {
+    site: "sheets.google.com",
+    page: "https://docs.google.com/spreadsheets/",
+  },
+  "google-slides": {
+    site: "slides.google.com",
+    page: "https://docs.google.com/presentation/",
+  },
+  mcp: { site: "modelcontextprotocol.io" },
+};
+
+/** The host app's favicon route for a site: `/api/favicon?site=<host>`. */
+export function brandIconUrl(site: string): string {
+  return `/api/favicon?site=${encodeURIComponent(site)}`;
+}
 
 /** Props accepted by `BrandLogo`. */
 export interface BrandLogoProps extends Omit<
@@ -147,56 +291,107 @@ export interface BrandLogoProps extends Omit<
    * @default undefined
    */
   label?: string;
+  /**
+   * Where a brand without an official mark gets its site icon: given the site (`claude.ai`) and
+   * the product's page, returns the image URL. The web app's own route by default; the desktop app
+   * and the docs site point elsewhere.
+   * @default (site) => `/api/favicon?site=${encodeURIComponent(site)}`
+   */
+  iconUrl?: (site: string, page: string) => string;
 }
 
 /**
- * `BrandLogo` — a brand's mark in a small monochrome tile, for naming a provider, a tool or a
- * channel in a list or a picker. Server-safe.
+ * `BrandLogo` — a brand's own logo in a small tile, for naming a provider, a tool or a connected
+ * app in a list, a picker or a settings row: its official mark where its kit allows, else its site
+ * icon, else its first letter. Server-safe; only the site icon's load check runs on the client.
  *
  * @example
- * <BrandLogo brand="anthropic" />                      // decorative, beside "Anthropic"
- * <BrandLogo brand="slack" size="sm" label="Slack" />  // stands alone, so it is named
+ * <BrandLogo brand="github" />                          // decorative, beside "GitHub"
+ * <BrandLogo brand="slack" size="sm" label="Slack" />   // stands alone, so it is named
+ * <BrandLogo brand="gmail" iconUrl={(site) => `/icons/${site}`} />
  */
 export function BrandLogo({
   brand,
   size = "default",
   label,
+  iconUrl = brandIconUrl,
   className,
   ...props
 }: BrandLogoProps): React.ReactElement {
-  const glyph = MARKS[brand];
-  return (
+  const official = MARKS[brand];
+  const small = size === "sm";
+  const named = {
+    role: label ? "img" : undefined,
+    "aria-label": label || undefined,
+    "aria-hidden": label ? undefined : true,
+  } as const;
+
+  if (official) {
+    return (
+      <span
+        data-slot="brand-logo"
+        data-brand={brand}
+        data-size={size}
+        data-mark="official"
+        {...named}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center",
+          small ? "size-4" : "size-5",
+          className,
+        )}
+        {...props}
+      >
+        <BrandIcon
+          icon={official}
+          variant="auto"
+          aria-label=""
+          className={
+            OWN_CLEAR_SPACE.has(brand)
+              ? "size-full"
+              : small
+                ? "size-3.5"
+                : "size-4.5"
+          }
+        />
+      </span>
+    );
+  }
+
+  const { site, page = `https://${site}/` } = SITES[brand];
+  const tile = cn(small ? "size-4" : "size-5", className);
+  const letter = (
     <span
       data-slot="brand-logo"
       data-brand={brand}
       data-size={size}
-      data-mark={glyph ? "glyph" : "letter"}
-      role={label ? "img" : undefined}
-      aria-label={label || undefined}
-      aria-hidden={label ? undefined : true}
+      data-mark="letter"
+      {...named}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-tile bg-muted text-foreground",
-        size === "sm" ? "size-4" : "size-5",
-        className,
+        tile,
       )}
       {...props}
     >
-      {glyph ? (
-        <BrandIcon
-          icon={glyph}
-          variant="mono"
-          aria-label=""
-          size="xs"
-          className={size === "sm" ? "size-3" : undefined}
-        />
-      ) : (
-        <span
-          aria-hidden
-          className="text-xs leading-none font-semibold select-none"
-        >
-          {BRAND_NAME[brand].charAt(0)}
-        </span>
-      )}
+      <span
+        aria-hidden
+        className="text-xs leading-none font-semibold select-none"
+      >
+        {BRAND_NAME[brand].charAt(0)}
+      </span>
     </span>
+  );
+  return (
+    <BrandFavicon
+      key={brand}
+      src={iconUrl(site, page)}
+      fallback={letter}
+      data-slot="brand-logo"
+      data-brand={brand}
+      data-size={size}
+      {...named}
+      className={tile}
+      imageClassName={small ? "size-3.5" : "size-4.5"}
+      {...props}
+    />
   );
 }

@@ -826,8 +826,8 @@
     "brand-logo": {
       "disposition": "keep",
       "family": "display",
-      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026",
-      "rationale": "Upstream ships no brand mark. Ours: a monochrome muted tile holding a Simple Icons (CC0) path drawn through BrandIcon's mono variant, or the brand's first letter where Simple Icons has no CC0 mark; no patch."
+      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026; ICO-11 (operator, 16-12-2026, MK item 27)",
+      "rationale": "Upstream ships no brand mark. Ours (ICO-11): the provider's official mark from its own brand kit, unaltered, through BrandIcon's auto variant (the kit's light and dark files), where the kit permits the use; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
     },
     "kpi-card": {
       "disposition": "keep",
@@ -1293,6 +1293,11 @@
       "source": "Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"",
       "rationale": "Upstream has no module rail. Icon-over-label items with a compact count badge (the one TYP-18 exception) or a dot, and a bottom group, server-rendered on upstream's Base UI button; no patch."
     },
+    "brand-logo-client": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of brand-logo (BrandFavicon, the site icon's load check, shared with connection-icon) apart so BrandLogo and ConnectionIcon stay server-safe. ICO-11 — operator, 16-12-2026 (via coordinator), MK item 27: \"Fetch the official logos, favicon and other methods, other SaaS apps also use right for integrations or connections kind of pages.\""
+    },
     "rail-client": {
       "disposition": "keep",
       "family": "internal",
@@ -1339,8 +1344,8 @@
     "connection-icon": {
       "disposition": "keep",
       "family": "display",
-      "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md §4) — operator batch approval 12-12-2026 \"Approve, go dark to end\"",
-      "rationale": "Upstream ships no app logo. Ours: the host app's favicon route behind a site check (lib/site), on a tile light in dark mode, with BrandLogo's MCP mark or a lucide plug as the fallback; no patch."
+      "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md §4) — operator batch approval 12-12-2026 \"Approve, go dark to end\"; ICO-11 (operator, 16-12-2026, MK item 27)",
+      "rationale": "Upstream ships no app logo. Ours (ICO-11): a built-in connection is its provider's BrandLogo (official mark, else site icon); a custom one is its own site's icon through the host app's favicon route behind a site check (lib/site), with BrandLogo's MCP logo or a lucide plug as the fallback; no patch."
     },
     "link-chip": {
       "disposition": "keep",

@@ -23,12 +23,15 @@ test("a custom connection's site is checked before it reaches the route; iconUrl
   expect(tileOf(screen.container).getBoundingClientRect().width).toBe(20);
 });
 
-test("a custom MCP server with no usable site shows MCP's mark; a non-MCP one a plug", async () => {
+test("a custom MCP server with no usable site shows MCP's logo, never the site; a non-MCP one a plug", async () => {
   const mcp = await render(
     <ConnectionIcon connectionKey="outside:x" site="not a site/path" />,
   );
-  expect(tileOf(mcp.container).dataset.slot).toBe("brand-logo");
-  expect(mcp.container.querySelector("img")).toBeNull();
+  const logo = tileOf(mcp.container);
+  expect(logo.dataset.slot).toBe("brand-logo");
+  expect(logo.dataset.brand).toBe("mcp");
+  for (const img of mcp.container.querySelectorAll("img"))
+    expect(img.getAttribute("src")).not.toContain("not");
   const plug = await render(
     <ConnectionIcon connectionKey="outside:y" mcp={false} />,
   );
