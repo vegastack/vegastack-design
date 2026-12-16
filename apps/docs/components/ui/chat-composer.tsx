@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-FnRbfwzKlEIeT5AkUs4HC7odzZ8jZeY+9n7z89lQUis=
+// @vegastack chat-composer@0.166.1 sha256-pviDRJZIUK+NTyg0bnYJK6VETW5KeIKwKdBoeNdR5gU=
 
 "use client";
 
@@ -1415,13 +1415,17 @@ export function ChatComposerInput({
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
             "px-3.5 pt-2.5 pb-0.5 text-sm",
-            // The placeholder is one line, cut with an ellipsis: drawn as a zero-height float, a
-            // wrapped one spilled past the box into the + / @ row on a phone. The float keeps the
-            // caret at the line's start; only its width clips, never its height.
-            "[&_p.is-editor-empty:first-child]:before:w-full [&_p.is-editor-empty:first-child]:before:overflow-x-clip [&_p.is-editor-empty:first-child]:before:text-ellipsis [&_p.is-editor-empty:first-child]:before:whitespace-nowrap",
+            // The placeholder wraps to at most two lines, then ends with an ellipsis, laid over the
+            // empty first line (not a zero-height float, which spilled a wrapped placeholder past
+            // the box into the + / @ row on a phone), so the caret stays at the line's start. The
+            // box keeps two lines of height while it is empty, whatever `minRows`, so the
+            // placeholder always sits inside the text's own padding box; typed text uses the same
+            // box. At rest the card is one line and the placeholder truncates (below).
+            "[&_p.is-editor-empty:first-child]:relative [&_p.is-editor-empty:first-child]:before:absolute [&_p.is-editor-empty:first-child]:before:inset-x-0 [&_p.is-editor-empty:first-child]:before:top-0 [&_p.is-editor-empty:first-child]:before:float-none [&_p.is-editor-empty:first-child]:before:h-auto [&_p.is-editor-empty:first-child]:before:line-clamp-2",
+            "not-group-data-rest/composer:[&_[role=textbox]:has(>p.is-editor-empty:only-child)]:min-h-[2lh]",
             // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
             // matches the 32px controls, so the placeholder sits on their centre line.
-            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
+            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:static group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:inline group-data-rest/composer:[&_[role=textbox]>p:first-child]:static group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
             // Turned off, its words say why ("William is paused"): the box's muted wash carries the
             // state, and the words stay in the muted ink at full strength, never faded (C24).
             composer.disabled && "opacity-100",
