@@ -1,4 +1,4 @@
-// @vegastack stage-color@0.173.2 sha256-6ZPAUwFMKLvW4gHBhfo37Tuvuix8AjG1w2EYS3U1aD8=
+// @vegastack stage-color@0.173.2 sha256-WPUoyXlxpYfep1WiKlIlWhHm/qU/cZlO3O54nTbFFN0=
 
 import type { ChipHue } from "@/components/ui/chip";
 
@@ -9,12 +9,14 @@ import type { ChipHue } from "@/components/ui/chip";
  * list cells, the stage picker, the deal header and Analytics series. Never neutral for a stage.
  *
  * The rule, in order:
- * 1. A won stage is the `check` ink (COL-25): near-black in light, near-white in dark.
+ * 1. A won stage is the success green `stage-won` (coordinator 16-12-2026: Won takes the success
+ *    green; COL-27's ink stays for check marks, so a check mark is still `check`).
  * 2. A lost stage is muted (`muted-foreground`).
  * 3. A stage with a configured colour (a tag hue, gray included per COL-29) is that hue.
  * 4. Otherwise the stage's own ordered hues by its position in its pipeline (`STAGE_PALETTE`:
- *    blue, orange, teal, violet, gold, pink): six families, none green, red or neutral, so no two
- *    open stages look alike (coordinator 16-12-2026). Its own list, not the chart series.
+ *    blue, orange, teal, purple, gold, pink): six families, none green, red, neutral or the
+ *    presence blue-violet, so no two open stages look alike (coordinator 16-12-2026). Its own
+ *    list, not the chart series.
  *
  * The colour lives on the track, the dot or the glyph; the stage's NAME stays in the ink.
  * Deterministic: the same stage in the same pipeline is always the same colour.
@@ -44,7 +46,7 @@ export type StageInput =
 export type StagePaletteHue =
   "stage-1" | "stage-2" | "stage-3" | "stage-4" | "stage-5" | "stage-6";
 
-/** Every colour a stage can take: a tag hue, a stage hue, or the won and lost inks. */
+/** Every colour a stage can take: a tag hue, a stage hue, won's green or lost's muted ink. */
 export type StageHue = ChipHue | StagePaletteHue | "won" | "lost";
 
 /** A stage's resolved colour. */
@@ -60,9 +62,10 @@ export interface StageColor {
 }
 
 /**
- * The stage hues in pipeline order: blue, orange, teal, violet, gold, pink. Neighbours sit at least
- * 84° apart in OKLCH hue (113° before the list wraps), every pair at least 40° and ΔE_OK 0.118
- * apart in both themes, and none is green (won), red (destructive) or neutral (lost). A test
+ * The stage hues in pipeline order: blue, orange, teal, purple, gold, pink. Neighbours sit at least
+ * 84° apart in OKLCH hue (113° before the list wraps), every pair at least 33° and ΔE_OK 0.115
+ * apart in both themes, purple at least 35° from the presence blue-violet, and none is green (won),
+ * red (destructive) or neutral (lost). A test
  * measures all of it on the built tokens.
  */
 export const STAGE_PALETTE = [
@@ -94,7 +97,7 @@ export const STAGE_FILL: Record<StageHue, string> = {
   "stage-4": "bg-stage-4",
   "stage-5": "bg-stage-5",
   "stage-6": "bg-stage-6",
-  won: "bg-check",
+  won: "bg-stage-won",
   lost: "bg-muted-foreground",
 };
 
@@ -118,7 +121,7 @@ export const STAGE_INK: Record<StageHue, string> = {
   "stage-4": "text-stage-4",
   "stage-5": "text-stage-5",
   "stage-6": "text-stage-6",
-  won: "text-check",
+  won: "text-stage-won",
   lost: "text-muted-foreground",
 };
 
@@ -134,7 +137,7 @@ const STAGE_VAR: Record<StageHue, string> = {
   "stage-4": "var(--stage-4)",
   "stage-5": "var(--stage-5)",
   "stage-6": "var(--stage-6)",
-  won: "var(--check)",
+  won: "var(--stage-won)",
   lost: "var(--muted-foreground)",
 };
 
@@ -164,14 +167,14 @@ function positionOf(stage: StageInput, stages: readonly StageInput[]) {
 }
 
 /**
- * A stage's one colour: won is `check`, lost is muted, a configured hue is itself, and anything
- * else takes the stage hues by the stage's place in `stages` (or `index`).
+ * A stage's one colour: won is `stage-won` green, lost is muted, a configured hue is itself, and
+ * anything else takes the stage hues by the stage's place in `stages` (or `index`).
  *
  * @example
  * const pipeline = [{ name: "Lead" }, { name: "Quote", hue: "purple" }, { name: "Won", outcome: "won" }];
  * stageColor(pipeline[0], { stages: pipeline }).hue; // "stage-1"
  * stageColor(pipeline[1], { stages: pipeline }).fill; // "bg-tag-purple"
- * stageColor(pipeline[2], { stages: pipeline }).color; // "var(--check)"
+ * stageColor(pipeline[2], { stages: pipeline }).color; // "var(--stage-won)"
  */
 export function stageColor(
   stage: StageInput,

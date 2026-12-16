@@ -37,13 +37,14 @@ headers, list cells, the stage picker (`StatusPicker`, through `StatusIcon`'s `h
 and Analytics series (`FunnelChart` steps, chart configs). `stageColor(stage, { stages, index })` in
 `@/lib/stage-color` is the one source:
 
-1. A won stage (`outcome: "won"`) is the `check` ink (COL-25).
+1. A won stage (`outcome: "won"`) is the success green `stage-won` (coordinator 16-12-2026: Won
+   takes the success green; COL-27's ink stays for check marks).
 2. A lost stage (`outcome: "lost"`) is muted.
 3. A stage with a configured colour is that tag hue (COL-29, COL-30).
 4. Otherwise the stage hues by the stage's place in the pipeline: `stage-1` to `stage-6`, blue,
-   orange, teal, violet, gold and pink. They are their own list, not the chart series: six families
-   with none green (won), red (destructive) or neutral (lost), neighbours at least 113° of OKLCH hue
-   apart and every pair at least 40°, so no two open stages look alike. A seventh stage starts the
+   orange, teal, purple, gold and pink. They are their own list, not the chart series: six families
+   with none green (won), red (destructive), neutral (lost) or the presence blue-violet, neighbours
+   at least 113° of OKLCH hue apart and every pair at least 33°, so no two open stages look alike. A seventh stage starts the
    list again.
 
 It returns the `hue` (for `StageDot` and `StatusIcon`), a `fill` class (a track segment), an `ink`

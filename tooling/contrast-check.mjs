@@ -159,7 +159,12 @@ const CHART_TOKENS = [
 // colours clearly distinct, decoupled from the chart series). A stage's track, dot and glyph draw
 // in them, so each takes the same non-text floor on the same surfaces; their pairwise distinctness
 // is `stage-color.test.ts`.
-const STAGE_TOKENS = Array.from({ length: 6 }, (_, i) => `stage-${i + 1}`);
+const STAGE_TOKENS = [
+  ...Array.from({ length: 6 }, (_, i) => `stage-${i + 1}`),
+  // A won stage's green (coordinator 16-12-2026: Won takes the success green; COL-27's ink stays
+  // for check marks).
+  "stage-won",
+];
 // `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
 // step, and a stage's colour there is a stage, chart or tag hue (`stageColor`).
 const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];

@@ -16,8 +16,8 @@ R16, R17; operator 15-12-2026).
   `PeopleStripPerson.strength` and `Connection.strength` now take a `StrengthBand`
   (`"Strong"`, `"none"` …), drawn as `StrengthBars`; a standalone meter is
   `<StrengthBars level={strengthLevelFromBand(band)} band={band} />`.
-- **stage-color** (new lib): `stageColor(stage, { stages, index })` — won is the `check` ink
-  (COL-25), lost muted, a configured tag hue itself, anything else the stage hues
+- **stage-color** (new lib): `stageColor(stage, { stages, index })` — won is the `stage-won`
+  green, lost muted, a configured tag hue itself, anything else the stage hues
   `stage-1` … `stage-6` by the stage's place (see the stage-hues entry); it returns the `hue`, a `fill` class, a
   glyph `ink` class and a CSS `color`. A bare name resolves as the pipeline stores it.
 - **MiniStages**: `stages` take `StageInput`s (name, `hue`, `outcome`, or a name); passed segments in

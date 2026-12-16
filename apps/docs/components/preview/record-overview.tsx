@@ -283,7 +283,7 @@ function CompanyBrief() {
   );
 }
 
-/** The deal pipeline: each stage in its one colour (R17) — Quote configured pink, Won the check ink. */
+/** The deal pipeline: each stage in its one colour (R17) — Quote configured pink, Won green. */
 const STAGES = [
   { name: "Lead" },
   { name: "Qualified" },

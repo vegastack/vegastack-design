@@ -42,7 +42,7 @@ const STATUSES: StatusOption[] = [
   },
 ];
 
-/** A deal pipeline: Proposal configured pink, the open stages by place, Won check, Lost muted. */
+/** A deal pipeline: Proposal configured pink, the open stages by place, Won green, Lost muted. */
 const PIPELINE = [
   { id: "lead", name: "Lead" },
   { id: "qualified", name: "Qualified" },
