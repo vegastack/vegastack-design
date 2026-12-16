@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.174.0 sha256-Q2pRzDAd+i5tgFwh3/O9GJxpIbgfcS+fUp1r189bNTA=
+// @vegastack inline-chip@0.174.0 sha256-D8zRLfWb5leK6pEfDSl1GH4nrBAuD42PtF/LJCUH6WY=
 
 "use client";
 
@@ -14,9 +14,13 @@ import { Bot, CircleCheck, Link2, Lock, Trash2, UserRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { FileTypeIcon } from "@/lib/file-kind";
 import {
+  headingPartsText,
   isMentionRestricted,
+  kindEntry,
   mentionKindNoun,
   mentionStateLabel,
+  withoutIdentifying,
+  type HeadingPart,
 } from "@/lib/text-edit-grammar";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -294,7 +298,26 @@ export function inlineChipStateLabel(
   state: "restricted" | "deleted",
   resolver: InlineChipResolver | null,
 ): string {
-  return mentionStateLabel(kind, state, resolver?.kinds?.[kind]?.noun);
+  return mentionStateLabel(kind, state, kindEntry(resolver?.kinds, kind)?.noun);
+}
+
+/**
+ * A heading's text as this reader may see it — an outline entry, a copy-link label: each mention
+ * reads as `@label`, and one the reader may not open (`inlineChipRestricted`, the provider's state
+ * included) as `@Restricted <noun>`.
+ *
+ * @example
+ * inlineChipHeadingText(["Plan ", { kind: "page", id: "p9", label: "Board" }], resolver);
+ */
+export function inlineChipHeadingText(
+  parts: readonly HeadingPart[],
+  resolver: InlineChipResolver | null,
+): string {
+  return headingPartsText(
+    parts,
+    (kind, id) => inlineChipRestricted(kind, id, resolver),
+    (kind) => kindEntry(resolver?.kinds, kind)?.noun,
+  );
 }
 
 /**
@@ -518,21 +541,6 @@ function safeUrl(value: string): string {
 }
 
 /**
- * The caller's props a blocked chip drops: a `title`, every `aria-*` and every `data-*` (a comment
- * anchor's `data-anchor-text` included) can carry the name the chip is hiding.
- */
-function withoutIdentifying<P extends object>(props: P): Partial<P> {
-  return Object.fromEntries(
-    Object.entries(props).filter(
-      ([name]) =>
-        name !== "title" &&
-        !name.startsWith("aria-") &&
-        !name.startsWith("data-"),
-    ),
-  ) as Partial<P>;
-}
-
-/**
  * `InlineChip` — a person, an agent, a file or any record the host names, referenced inline. It sits on the text's baseline at the text's size, every
  * kind on the one neutral ground with its glyph; only the reader themselves (`self`) is on the
  * soft tag blue. A person chip previews the person
@@ -719,8 +727,8 @@ export function InlineChip({
     <Trash2 />
   ) : (
     ((!own && !deleted ? given?.icon : undefined) ??
-    resolver?.kinds?.[kind]?.icon ??
-    BUILT_IN_KIND[kind]?.icon ?? <Link2 />)
+    kindEntry(resolver?.kinds, kind)?.icon ??
+    kindEntry(BUILT_IN_KIND, kind)?.icon ?? <Link2 />)
   );
   // A person chip leads with their avatar — the photo, else their initials on their colour — as
   // a comment's avatar does; other chips with a photo show it too.
@@ -983,7 +991,7 @@ export function InlineChip({
       className="flex min-w-0 flex-col gap-1"
     >
       <span className="text-xs text-muted-foreground">
-        {mentionKindNoun(kind, resolver?.kinds?.[kind]?.noun)}
+        {mentionKindNoun(kind, kindEntry(resolver?.kinds, kind)?.noun)}
       </span>
       {typeof preview === "string" ? (
         <span className="text-sm font-medium wrap-anywhere">{preview}</span>

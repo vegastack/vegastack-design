@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-ZWL63oIWskg0bv0THtyIje/SQCqTNY3T1jODP0I+soU=
+// @vegastack text-edit@0.174.0 sha256-AEiSGJ2gILSjYv6SjOLy47ejIKH59AZGhqOS6dkhSwU=
 
 "use client";
 
@@ -236,6 +236,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   InlineChip,
+  inlineChipHeadingText,
   inlineChipRestricted,
   useInlineChipResolver,
   type InlineChipLinkPreview,
@@ -276,8 +277,11 @@ import {
   CALLOUT_TONES,
   DEFAULT_LIVE_BLOCK_KINDS,
   headingIds,
+  headingSlugText,
   isRecordMentionKind,
+  kindEntry,
   type CalloutTone,
+  type HeadingPart,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";
@@ -311,7 +315,6 @@ import {
 } from "@/lib/text-anchor";
 import {
   anchorText,
-  leafText,
   offsetsToRange,
   rangeToOffsets,
 } from "@/lib/text-anchor-doc";
@@ -1060,8 +1063,13 @@ function taskItemView(runtime: EditorRuntime) {
       runtime.labels.get,
       runtime.labels.get,
     );
+    // A task the reader may not open is a restricted chip, not a `TaskInline`: a plain box.
+    const resolver = useInlineChipResolver();
+    const linked = linkedTaskId(node);
     const task =
-      runtime.taskOpen.current !== undefined && linkedTaskId(node) !== null;
+      runtime.taskOpen.current !== undefined &&
+      linked !== null &&
+      !inlineChipRestricted("task", linked, resolver);
     return (
       <NodeViewWrapper className="contents">
         <Checkbox
@@ -2118,13 +2126,33 @@ interface HeadingEntry {
   pos: number;
   size: number;
   level: number;
-  text: string;
+  /** Its words and mentions: the outline text and copy-link label are read from them per reader. */
+  parts: HeadingPart[];
   id: string;
 }
 
 const OUTLINE_CACHE = new WeakMap<PMNode, HeadingEntry[]>();
 
-/** Every heading in the document, in order, with its outline text and stable id. */
+/** A heading's words and mentions, in order (other leaves add nothing). */
+function headingPartsOf(node: PMNode): HeadingPart[] {
+  const parts: HeadingPart[] = [];
+  node.descendants((child) => {
+    if (child.isText) parts.push(child.text ?? "");
+    else if (child.type.name === "mention")
+      parts.push({
+        kind: String(child.attrs.kind ?? ""),
+        id: String(child.attrs.id ?? ""),
+        label: String(child.attrs.label ?? ""),
+      });
+  });
+  return parts;
+}
+
+/**
+ * Every heading in the document, in order, with its parts and stable id. The id is read from its
+ * words alone (`headingSlugText`), so it never carries a mention's name; its text is read per
+ * reader, with the provider's restriction applied (`inlineChipHeadingText`).
+ */
 function headingsOf(doc: PMNode): HeadingEntry[] {
   const cached = OUTLINE_CACHE.get(doc);
   if (cached) return cached;
@@ -2135,14 +2163,11 @@ function headingsOf(doc: PMNode): HeadingEntry[] {
       pos,
       size: node.nodeSize,
       level: Number(node.attrs.level) || 1,
-      // A mention reads as the anchor text reads it: a restricted one as its kind, never its name.
-      text: node.textBetween(0, node.content.size, "", (leaf) =>
-        leaf.type.name === "mention" ? leafText(leaf) : "",
-      ),
+      parts: headingPartsOf(node),
     });
     return false;
   });
-  const ids = headingIds(found.map((entry) => entry.text));
+  const ids = headingIds(found.map((entry) => headingSlugText(entry.parts)));
   const entries = found.map((entry, index) => ({ ...entry, id: ids[index]! }));
   OUTLINE_CACHE.set(doc, entries);
   return entries;
@@ -3365,7 +3390,9 @@ const BUILT_IN_MENTION_ICON: Record<string, React.ReactElement> = {
 
 /** A kind's menu icon: the host's, else the built-in glyph, else a link glyph — 16px. */
 function mentionKindIcon(config: MentionKindConfig | undefined, kind: string) {
-  const icon = config?.icon ?? BUILT_IN_MENTION_ICON[kind] ?? <Link2 />;
+  const icon = config?.icon ?? kindEntry(BUILT_IN_MENTION_ICON, kind) ?? (
+    <Link2 />
+  );
   return React.isValidElement<{ className?: string }>(icon)
     ? React.cloneElement(icon, {
         className: cn("size-4", icon.props.className),
@@ -3597,6 +3624,8 @@ function mentionOptions(
   for (const option of results)
     if (option.kind === "user")
       names.set(option.label, (names.get(option.label) ?? 0) + 1);
+  // Suggestions are the host's search results, and the host searches only what this person can
+  // see: their labels are theirs to read, so no restriction applies here.
   return results.map((option) => {
     const config = byId.get(option.kind);
     const person =
@@ -4240,6 +4269,8 @@ interface EditorRuntime {
   mentionStatus: React.RefObject<TextEditProps["mentionStatus"]>;
   /** `onTaskOpen`: a linked checklist line draws as a `TaskInline`. */
   taskOpen: React.RefObject<TextEditProps["onTaskOpen"]>;
+  /** The nearest `InlineChipProvider`'s resolver: its restriction answers outside a node view. */
+  chipResolver: React.RefObject<InlineChipResolver | null>;
   labels: Versioned;
   /** A shared document: record mentions are inserted without their title. */
   collaborative: boolean;
@@ -4412,12 +4443,21 @@ function taskLineOf(
   }
 }
 
-/** The task a caret on a linked checklist line names, or null (`onTaskOpen`'s Alt+Enter). */
-function caretTask(state: EditorState): string | null {
+/**
+ * The task a caret on a linked checklist line names, or null (`onTaskOpen`'s Alt+Enter). A task
+ * the reader may not open (`inlineChipRestricted`: its id's prefix or the provider's state) names
+ * none: the line offers no open action, by key as by click.
+ */
+function caretTask(
+  state: EditorState,
+  resolver: InlineChipResolver | null,
+): string | null {
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) {
     const node = $from.node(depth);
-    if (node.type.name === "taskItem") return linkedTaskId(node);
+    if (node.type.name !== "taskItem") continue;
+    const task = linkedTaskId(node);
+    return task && !inlineChipRestricted("task", task, resolver) ? task : null;
   }
   return null;
 }
@@ -4453,7 +4493,7 @@ function mentionBehaviour(runtime: EditorRuntime) {
             annotationAt(ANNOTATION_KEY.getState(state), state.selection.from)
           )
             return false;
-          const task = caretTask(state);
+          const task = caretTask(state, runtime.chipResolver.current);
           if (!task) return false;
           open(task);
           return true;
@@ -9419,6 +9459,7 @@ function HeadingLink({
   href: (anchor: TextEditHeadingAnchor) => string | null;
 }) {
   const hover = useHover<number>((a, b) => a === b);
+  const resolver = useInlineChipResolver();
   const [caret, setCaret] = React.useState<number | null>(null);
   // While the page scrolls the link hides (a hover under a still pointer would otherwise ride
   // along with a heading the pointer has left); it comes back a beat after the scroll ends.
@@ -9533,7 +9574,7 @@ function HeadingLink({
         variant="ghost"
         size="icon-xs"
         data-slot="text-edit-heading-link"
-        aria-label={`Copy link to “${node.textContent}”`}
+        aria-label={`Copy link to “${inlineChipHeadingText(headingPartsOf(node), resolver)}”`}
         title="Copy link"
         onMouseEnter={hover.keep}
         onMouseLeave={hover.hideSoon}
@@ -13167,6 +13208,7 @@ export function TextEditEditor({
         mentionLabel: mentionLabelRef,
         mentionStatus: mentionStatusRef,
         taskOpen: taskOpenRef,
+        chipResolver: chipResolverRef,
         labels,
         collaborative: collab !== null,
         fileLinkPrefix: fileLinkPrefixRef,
@@ -14640,7 +14682,8 @@ export function TextEditEditor({
           return {
             id: entry.id,
             level: entry.level as 1 | 2 | 3 | 4,
-            text: entry.text,
+            // A mention the reader may not open reads as its kind (the provider's state too).
+            text: inlineChipHeadingText(entry.parts, chipResolverRef.current),
             ...(blockId ? { blockId } : {}),
           };
         });
@@ -14659,7 +14702,8 @@ export function TextEditEditor({
       clearTimeout(timer);
       editor.off("update", schedule);
     };
-  }, [editor, onOutlineChange]);
+    // A new provider answer (a target now restricted) reports the outline again.
+  }, [editor, onOutlineChange, chipResolver]);
 
   // Word and character counts: once after load, then when idle after a change (300ms) — never per
   // keystroke (counting walks the whole document).

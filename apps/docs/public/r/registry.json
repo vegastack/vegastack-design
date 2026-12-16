@@ -2950,7 +2950,7 @@
         "version": "0.133.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-Uny6dguIFWxtbCzA/L9pjtpa0JPTh75GBweQroLoZMs="
+        "integrity": "sha256-FRjG4kHfydkkBW7R4/aKPTGK2+LChUzbUEOnWVtdcus="
       }
     },
     {
@@ -3235,7 +3235,7 @@
         "version": "0.142.0",
         "whenToUse": "Building a TextEdit document anywhere — a collaboration server, an import, an API — with exactly the editor’s nodes and attributes.",
         "whenNotToUse": "Rendering a document to read — use MarkdownView.",
-        "integrity": "sha256-bNIAXNwMevu57HALAKzAVPLTslmWhJEQvARwgdjqNcY="
+        "integrity": "sha256-vqtqZB2ranK0SdZmFTZS9yYnYARVvLLjCF/xk8JITDY="
       }
     },
     {
@@ -17477,7 +17477,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.174.0",
-        "integrity": "sha256-Q2pRzDAd+i5tgFwh3/O9GJxpIbgfcS+fUp1r189bNTA="
+        "integrity": "sha256-D8zRLfWb5leK6pEfDSl1GH4nrBAuD42PtF/LJCUH6WY="
       }
     },
     {
@@ -17534,7 +17534,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.174.0",
-        "integrity": "sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw="
+        "integrity": "sha256-F4OwcTz50wME/qp4z0e9Z5KaNEuzgL0z7g5HDZAqkTQ="
       }
     },
     {
@@ -17920,7 +17920,8 @@
         "@vegastack/person-avatar",
         "@vegastack/popover",
         "@vegastack/link-provider",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -17933,7 +17934,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's customer or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.174.0",
-        "integrity": "sha256-Kuy6W95lWQZwn8e6SMrFmaeo5OMSr1ENxWV1OqyHCLA="
+        "integrity": "sha256-W0Ma0M8zPjDN5rIGSqoj6WUVeP18N6qDEWW+0NXS/6s="
       }
     },
     {
@@ -20807,7 +20808,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.174.0",
-        "integrity": "sha256-ZWL63oIWskg0bv0THtyIje/SQCqTNY3T1jODP0I+soU="
+        "integrity": "sha256-AEiSGJ2gILSjYv6SjOLy47ejIKH59AZGhqOS6dkhSwU="
       }
     },
     {
@@ -21702,7 +21703,7 @@
         "whenToUse": "A Doc, Meet, Drive file, Slack message, pull request or other thing of the person's that a connector tool returned or made, named in an answer.",
         "whenNotToUse": "A web page the answer cites (SourceList), a workspace record or person mentioned by id (InlineChip), or a file the agent made (FilePreview).",
         "version": "0.174.0",
-        "integrity": "sha256-eNnEeza+O6PDOZjAyrlmu394PIgM5AwhzBTS5xOw73E="
+        "integrity": "sha256-ER9z/BoK1f2JkZ+IHOCJ5AlrbMmZTE7/bBUGyn+2Qfw="
       }
     },
     {
@@ -27746,7 +27747,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.173.0",
-        "integrity": "sha256-wJVn1WkCoDrk/q68RRSaMLgwgt0ea62GXjjlf1SBXCY="
+        "integrity": "sha256-4zmCC3IgFafuKxLigjkRKD8AB9WkUeaZbiGw3JmqvQg="
       }
     },
     {

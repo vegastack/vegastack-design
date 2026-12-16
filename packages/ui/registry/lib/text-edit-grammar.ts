@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.133.0 sha256-Uny6dguIFWxtbCzA/L9pjtpa0JPTh75GBweQroLoZMs=
+// @vegastack text-edit-grammar@0.133.0 sha256-FRjG4kHfydkkBW7R4/aKPTGK2+LChUzbUEOnWVtdcus=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -85,6 +85,22 @@ export function isMentionRestricted(
   );
 }
 
+/**
+ * A kind's entry in a map keyed by kind — the host's `kinds`, a built-in table — read as an own
+ * property only, so a kind named like an object's built-in (`constructor`, `toString`) finds
+ * nothing rather than the inherited function. Every kind lookup goes through it.
+ *
+ * @example
+ * kindEntry(resolver?.kinds, "constructor"); // undefined
+ * kindEntry({ task: { noun: "Task" } }, "task"); // { noun: "Task" }
+ */
+export function kindEntry<T>(
+  map: Readonly<Record<string, T>> | null | undefined,
+  kind: string,
+): T | undefined {
+  return map && Object.hasOwn(map, kind) ? map[kind] : undefined;
+}
+
 /** The built-in kinds' nouns; a host names its own kinds' (`InlineChipResolver.kinds`). */
 const MENTION_KIND_NOUN: Readonly<Record<string, string>> = {
   user: "Person",
@@ -100,7 +116,7 @@ const MENTION_KIND_NOUN: Readonly<Record<string, string>> = {
  * mentionKindNoun("user"); // "Person"
  */
 export function mentionKindNoun(kind: string, noun?: string): string {
-  return noun ?? MENTION_KIND_NOUN[kind] ?? "Item";
+  return noun ?? kindEntry(MENTION_KIND_NOUN, kind) ?? "Item";
 }
 
 /**
@@ -118,7 +134,8 @@ export function mentionStateLabel(
   noun?: string,
 ): string {
   const name = mentionKindNoun(kind, noun);
-  const word = /^[A-Z]{2}/.test(name)
+  // A name with capitals past its first letter ("CRM", "GitHub issue", "Google Doc") keeps them.
+  const word = /^.\S*[A-Z]|\s[A-Z]/.test(name)
     ? name
     : name.charAt(0).toLowerCase() + name.slice(1);
   return `${state === "restricted" ? "Restricted" : "Deleted"} ${word}`;
@@ -149,6 +166,27 @@ export function redactMention<
         restricted: true,
       }
     : { ...mention, restricted: false };
+}
+
+/**
+ * A blocked target's caller props without the ones that can name it: `id`, `title`, every `aria-*`
+ * and every `data-*` (a comment anchor's `data-anchor-text` included). Every chip that hides a
+ * target (`InlineChip`, `RecordChip`) spreads the caller's props through it, so a name the caller
+ * put on the element never reaches the DOM.
+ *
+ * @example
+ * <span {...(restricted ? withoutIdentifying(props) : props)} />
+ */
+export function withoutIdentifying<P extends object>(props: P): Partial<P> {
+  return Object.fromEntries(
+    Object.entries(props).filter(
+      ([name]) =>
+        name !== "id" &&
+        name !== "title" &&
+        !name.startsWith("aria-") &&
+        !name.startsWith("data-"),
+    ),
+  ) as Partial<P>;
 }
 
 /**
@@ -650,6 +688,45 @@ export const highlightTokenizer = {
 };
 
 /* --- headings, images, code fences --------------------------------------------------------------*/
+
+/** A heading's inline content, in order: its words, and each mention in it (`headingPartsText`). */
+export type HeadingPart = string | { kind: string; id: string; label: string };
+
+/**
+ * What a heading's id is read from: its words only. A mention adds nothing, so the id is the same
+ * for every reader — whatever they may open — and never carries a name: a `MarkdownView` renders
+ * its ids on the server, where no `InlineChipProvider` can say a target is restricted, and
+ * `TextEdit`'s ids must match it.
+ *
+ * @example
+ * headingSlugText(["Plan for ", { kind: "user", id: "u1", label: "Asha" }]); // "Plan for "
+ */
+export function headingSlugText(parts: readonly HeadingPart[]): string {
+  return parts.filter((part) => typeof part === "string").join("");
+}
+
+/**
+ * A heading's text as the reader may see it — its outline entry and its copy-link label: each
+ * mention reads as `@label`, redacted (`redactMention`) when its id says restricted or `restricted`
+ * answers so for it (the provider's state), with the kind's noun from `noun`.
+ *
+ * @example
+ * headingPartsText(["Plan ", { kind: "page", id: "restricted:p9", label: "Board" }]);
+ * // "Plan @Restricted item"
+ */
+export function headingPartsText(
+  parts: readonly HeadingPart[],
+  restricted?: (kind: string, id: string) => boolean,
+  noun?: (kind: string) => string | undefined,
+): string {
+  return parts
+    .map((part) =>
+      typeof part === "string"
+        ? part
+        : `@${redactMention(part, restricted?.(part.kind, part.id), noun?.(part.kind)).label}`,
+    )
+    .join("");
+}
 
 /**
  * Stable ids for a document's headings, in order: the heading's words, lower-cased and joined with
@@ -1200,6 +1277,12 @@ export interface LiveBlockRow {
   label: string;
   /** The status label after ` — `; `""` when the row has none. */
   status: string;
+  /**
+   * A row that is not one mention, when its text has mentions in it: its runs and mentions
+   * (`mentionParts`, redacted), so a renderer can apply the provider's restriction too.
+   * @default undefined
+   */
+  parts?: MentionPart[];
 }
 
 /**
@@ -1235,7 +1318,23 @@ export function parseLiveBlockRows(
         label: redactMention(mention).label,
         status: status ? status[1]!.trim() : "",
       });
-    else rows.push({ checked, id: null, label: rest.trim(), status: "" });
+    else {
+      // Read as text: each mention by its label — a restricted one as its kind, never its stored
+      // title or id (`mentionParts` redacts).
+      const text = rest.trim();
+      const parts = text.includes("mention://") ? mentionParts(text) : null;
+      rows.push({
+        checked,
+        id: null,
+        label: parts
+          ? parts
+              .map((part) => (typeof part === "string" ? part : part.label))
+              .join("")
+          : text,
+        status: "",
+        ...(parts?.some((part) => typeof part !== "string") ? { parts } : {}),
+      });
+    }
   }
   return rows;
 }

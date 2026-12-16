@@ -30745,6 +30745,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "inlineChipHeadingText",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -33481,7 +33490,7 @@
         "Streaming completion closes open syntax and holds half-written links and citation markers",
         "Streaming keeps reference definitions across blocks; unresolved citation markers stay as text",
         "A plain reference or app link becomes a chip only outside code spans and link words, and only when the provider names it",
-        "A restricted mention or checklist task never renders its stored label, an attribute naming it or an open action, by id prefix or the provider's state"
+        "A restricted mention or checklist task never renders its stored label, an attribute naming it or an open action, by id prefix or the provider's state — in its chip, a heading's id, the outline, a copy-link label or a live-block row"
       ],
       "testFiles": [
         "packages/ui/registry/ui/markdown-view.test.tsx",
@@ -44878,16 +44887,21 @@
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/popover",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.42.0",
         "@vegastack/design-tokens@^0.42.0"
       ],
+      "invariants": [
+        "A restricted record never renders its name, link or a caller attribute that could name it (id, title, aria-*, data-*)"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-chip.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -47281,7 +47295,8 @@
       ],
       "invariants": [
         "A resource opens as a new-tab link with rel=noopener",
-        "An in-app link navigates in place without asking the host's onOpen"
+        "An in-app link navigates in place without asking the host's onOpen",
+        "A resource the reader may not open (id prefix or the provider's state) renders no title, URL, preview or name"
       ],
       "testFiles": ["packages/ui/registry/ui/resource-pill.test.tsx"],
       "coverage": {
@@ -57478,7 +57493,8 @@
         "Markdown and HTML round-trip unchanged; pastes, input rules and uploads store the right content and never lose text",
         "Commit/revert/autosave/unmount semantics: one commit per change, Escape never erases typed text, undo/redo restore",
         "Mentions stay atomic and debounce/cache once; links, embeds and pasted HTML are sanitised and allow-listed",
-        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits"
+        "Keyboard contracts: shortcuts, slash/mention menu navigation, Tab in tables, top-layer scoping; collaboration keeps edits",
+        "A restricted mention (id prefix or the provider's state) never names its target in text, an attribute, a heading id, the outline, a copy-link label or an open action"
       ],
       "testFiles": ["packages/ui/registry/ui/text-edit.test.tsx"],
       "coverage": {
@@ -81764,6 +81780,51 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "HeadingPart",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "headingPartsText",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "headingSlugText",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "kindEntry",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "withoutIdentifying",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -81816,7 +81877,8 @@
         "Raw HTML, scripts and javascript: links never execute; remote images and embeds load only if allowed",
         "Image proxy, untrusted mode, link domains and mailto reveal guard against spoofed destinations",
         "Mentions, escaped citations, checklists, code blocks and TextEdit HTML round-trip without loss",
-        "Annotations, find and comment anchors cover exactly the right ranges and stay keyboard-operable"
+        "Annotations, find and comment anchors cover exactly the right ranges and stay keyboard-operable",
+        "A kind is looked up as an own property only: a kind named like an object built-in is an unknown kind"
       ],
       "testFiles": [
         "packages/ui/registry/lib/text-edit-grammar.test.ts",

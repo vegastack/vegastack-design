@@ -228,7 +228,9 @@ The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still s
   heading or a sentence); any other raw HTML still renders as text.
 - **Heading ids** — `headingIds` gives every heading the id `TextEdit`'s `onOutlineChange`
   reports (its words, hyphenated; `-1`, `-2`… for a repeat), so an outline links into either.
-  `headingIds(texts)` (from `@/lib/text-edit-grammar`) builds the same ids on a server.
+  `headingIds(texts)` (from `@/lib/text-edit-grammar`) builds the same ids on a server. A mention
+  adds nothing to an id (`headingSlugText`), so an id never names a target the reader may not
+  open; the outline text and the `#` link's name read a restricted mention as its kind.
 
 <ComponentPreview
   name="markdownViewLibrary"

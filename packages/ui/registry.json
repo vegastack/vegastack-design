@@ -14577,7 +14577,8 @@
         "@vegastack/person-avatar",
         "@vegastack/popover",
         "@vegastack/link-provider",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {

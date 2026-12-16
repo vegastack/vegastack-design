@@ -6841,6 +6841,73 @@ test("a restricted target is never named in the editor, by its id or by the prov
   ).toBeNull();
 });
 
+test("a provider-restricted target is never named by a heading's id, outline or copy link, and its task line offers no open action", async () => {
+  const onTaskOpen = vi.fn();
+  const onOutlineChange = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <TextEdit
+        format="markdown"
+        aria-label="Notes"
+        onTaskOpen={onTaskOpen}
+        onOutlineChange={onOutlineChange}
+        headingLinkHref={(anchor) => `#${anchor.slug}`}
+        defaultValue={
+          "## Plan [@Board plan](mention://task/t9)\n\n- [ ] [@Board plan](mention://task/t9)\n- [ ] plain"
+        }
+      />
+    </InlineChipProvider>,
+  );
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector(".ProseMirror h2")).not.toBeNull(),
+  );
+  // Each surface on its own (soft, so every one reports): the heading's id, the outline, the copy
+  // link's accessible name and the Alt+Enter open action; then the whole DOM.
+  expect
+    .soft(screen.container.querySelector(".ProseMirror h2")!.id)
+    .not.toMatch(/board/);
+  await vi.waitFor(() => expect(onOutlineChange).toHaveBeenCalled());
+  expect
+    .soft(JSON.stringify(onOutlineChange.mock.lastCall))
+    .not.toMatch(/Board|board/);
+  // The copy link's accessible name.
+  await userEvent.hover(
+    screen.container.querySelector<HTMLElement>(".ProseMirror p")!,
+  );
+  await userEvent.hover(
+    screen.container.querySelector<HTMLElement>(".ProseMirror h2")!,
+  );
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="text-edit-heading-link"]'),
+    ).not.toBeNull(),
+  );
+  expect
+    .soft(
+      document
+        .querySelector('[data-slot="text-edit-heading-link"]')!
+        .getAttribute("aria-label"),
+    )
+    .not.toMatch(/Board/);
+  // Alt+Enter on the restricted line opens nothing.
+  const box = screen.getByRole("textbox", { name: "Notes" }).element();
+  const items = box.querySelectorAll("li[data-type=taskItem]");
+  await userEvent.click(items[1]!.querySelector("p")!);
+  await vi.waitFor(() => expect(document.activeElement).toBe(box));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await userEvent.keyboard("{ArrowUp}{End}");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect.soft(onTaskOpen).not.toHaveBeenCalled();
+  expect.soft(screen.container.innerHTML).not.toMatch(/Board plan|board-plan/);
+});
+
 test("onTaskOpen: a linked line is one round box and a TaskInline — title opens the task, avatar, due, ↗", async () => {
   const sheet = document.createElement("style");
   sheet.textContent = geometryCss;

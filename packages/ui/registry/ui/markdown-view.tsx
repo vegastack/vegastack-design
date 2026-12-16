@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.174.0 sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw=
+// @vegastack markdown-view@0.174.0 sha256-F4OwcTz50wME/qp4z0e9Z5KaNEuzgL0z7g5HDZAqkTQ=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -38,6 +38,8 @@ import {
   boundedTokenizers,
   DEFAULT_HIGHLIGHT_COLOR,
   headingIds,
+  headingPartsText,
+  headingSlugText,
   highlightTokenizer,
   isHighlightColor,
   lexFrame,
@@ -51,6 +53,7 @@ import {
   readLiveBlock,
   trackedLexing,
   type CalloutTone,
+  type HeadingPart,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";
@@ -457,6 +460,31 @@ export function MarkdownLiveBlock({
                   done={false}
                   struck={false}
                 />
+              ) : row.parts ? (
+                // A row read as text: each mention in it is its chip, which asks the provider too,
+                // so a restricted one shows its kind — never its title or id.
+                <span className="min-w-0">
+                  {row.parts.map((part, at) =>
+                    typeof part === "string" ? (
+                      part
+                    ) : (
+                      <InlineChip
+                        key={at}
+                        kind={part.kind}
+                        targetId={part.id}
+                        label={part.label}
+                        restricted={part.restricted}
+                        href={
+                          mentionHref && !part.restricted
+                            ? mentionHref(part.kind, part.id)
+                            : undefined
+                        }
+                        done={false}
+                        struck={false}
+                      />
+                    ),
+                  )}
+                </span>
               ) : (
                 <span className="min-w-0">{row.label}</span>
               )}
@@ -1699,11 +1727,21 @@ function textOf(node: DocNode): string {
   return typeof node === "string" ? node : node.children.map(textOf).join("");
 }
 
-/** A heading's words as the outline shows them: a mention reads as `@label`. */
-function headingText(node: DocNode): string {
-  if (typeof node === "string") return node;
-  if (node.tag === "mention") return `@${node.attrs.label ?? ""}`;
-  return node.children.map(headingText).join("");
+/**
+ * A heading's words and mentions, in order: its id is read from the words alone
+ * (`headingSlugText`), its outline text and copy-link label from both, redacted
+ * (`headingPartsText` here; the client leaves add the provider's restriction).
+ */
+function headingParts(node: DocNode, parts: HeadingPart[] = []): HeadingPart[] {
+  if (typeof node === "string") parts.push(node);
+  else if (node.tag === "mention")
+    parts.push({
+      kind: node.attrs.kind ?? "",
+      id: node.attrs.id ?? "",
+      label: node.attrs.label ?? "",
+    });
+  else for (const child of node.children) headingParts(child, parts);
+  return parts;
 }
 
 /**
@@ -2241,7 +2279,8 @@ function renderNode(
         <MarkdownHeadingLink
           key="heading-link"
           href={href}
-          heading={headingText(node)}
+          heading={headingPartsText(headingParts(node))}
+          parts={headingParts(node)}
         />
       ) : null,
     );
@@ -3550,9 +3589,11 @@ export function MarkdownView({
     node.attrs["data-toggle"] = String(index);
   });
   const outline: MarkdownOutlineItem[] = [];
+  const outlineParts: HeadingPart[][] = [];
   if (withHeadingIds || headingAnchors || headingLinkHref || onOutlineChange) {
-    const texts = headings.map(headingText);
-    headingIds(texts).forEach((id, index) => {
+    const parts = headings.map((heading) => headingParts(heading));
+    const texts = parts.map((words) => headingPartsText(words));
+    headingIds(parts.map(headingSlugText)).forEach((id, index) => {
       const node = headings[index]!;
       const anchor = headingAnchors?.[index];
       // The host's entry holds only while it is still this heading (same slug at the same place).
@@ -3560,7 +3601,7 @@ export function MarkdownView({
       if (anchor && anchor.slug === id && anchor.id)
         node.attrs["data-anchor-id"] = anchor.id;
       const level = Number(node.tag[1]);
-      if (level <= 4)
+      if (level <= 4) {
         outline.push({
           id,
           level: level as MarkdownOutlineItem["level"],
@@ -3569,6 +3610,8 @@ export function MarkdownView({
             ? { anchorId: node.attrs["data-anchor-id"] }
             : {}),
         });
+        outlineParts.push(parts[index]!);
+      }
     });
   }
 
@@ -3677,6 +3720,7 @@ export function MarkdownView({
       <MarkdownViewEffects
         viewId={viewId}
         outline={onOutlineChange ? outline : undefined}
+        outlineParts={onOutlineChange ? outlineParts : undefined}
         onOutlineChange={onOutlineChange}
         onAnnotationsLayout={onAnnotationsLayout}
         annotationIds={annotations?.map((annotation) => annotation.id)}

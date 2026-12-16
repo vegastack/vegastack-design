@@ -88,6 +88,7 @@ test("a restricted or deleted chip never links or names its target, by prop or b
         label="Board plan"
         restricted={false}
         href="#p5"
+        id="board-plan-chip"
         title="Board plan"
         data-anchor-text="@Board plan"
       />
@@ -97,7 +98,7 @@ test("a restricted or deleted chip never links or names its target, by prop or b
   expect(chips).toHaveLength(6);
   expect(screen.container.querySelector("a, [role=button]")).toBeNull();
   // Not in the text, and not in any attribute, tooltip or accessible name either.
-  expect(screen.container.innerHTML).not.toMatch(/Private|Board|Old|Q3/);
+  expect(screen.container.innerHTML).not.toMatch(/Private|Board|board|Old|Q3/);
   expect(chips[1]).toHaveAttribute("data-restricted", "");
   expect(chips[2]).toHaveAttribute("data-deleted", "");
   expect(chips[4]).toHaveAttribute("data-restricted", "");

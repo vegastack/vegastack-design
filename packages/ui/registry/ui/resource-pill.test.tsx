@@ -63,3 +63,32 @@ test("the host's onOpen is not asked: a resource is a link, an in-app one opens 
   expect(opened).toEqual([]);
   expect(navigated).toEqual(["/tasks/t1"]);
 });
+
+test("a resource the reader may not open is the restricted pill: no title, URL, preview or name", async () => {
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        state: (kind, id) =>
+          kind === "resource:doc" &&
+          id === "https://docs.google.com/document/d/9"
+            ? { restricted: true }
+            : null,
+      }}
+    >
+      <ResourcePill
+        data={{
+          kind: "doc",
+          url: "https://docs.google.com/document/d/9",
+          title: "Board pay review",
+          meta: "Edited today",
+        }}
+      />
+    </InlineChipProvider>,
+  );
+  const chip = screen.container.querySelector("[data-slot=inline-chip]")!;
+  expect(chip).toHaveAttribute("data-restricted", "");
+  expect(screen.container.querySelector("a")).toBeNull();
+  expect(screen.container.innerHTML).not.toMatch(
+    /Board pay review|docs\.google|Edited today/,
+  );
+});

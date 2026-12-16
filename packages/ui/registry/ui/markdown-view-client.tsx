@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.174.0 sha256-+uiL0QTOh5qCC2sebgwDumQFkYRgf3gyl3P47xSMBJw=
+// @vegastack markdown-view@0.174.0 sha256-F4OwcTz50wME/qp4z0e9Z5KaNEuzgL0z7g5HDZAqkTQ=
 
 "use client";
 
@@ -22,10 +22,12 @@ import { toast } from "@/components/ui/toast";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
   InlineChip,
+  inlineChipHeadingText,
   inlineChipRestricted,
   useInlineChipResolver,
   type InlineChipLinkPreview,
 } from "@/components/ui/inline-chip";
+import type { HeadingPart } from "@/lib/text-edit-grammar";
 import {
   appOrigins,
   inAppPath,
@@ -158,7 +160,7 @@ export interface MarkdownOutlineItem {
   id: string;
   /** `#` to `####`. */
   level: 1 | 2 | 3 | 4;
-  /** The heading's text; a mention reads as `@label`. */
+  /** The heading's text; a mention reads as `@label` (a restricted one as `@Restricted <noun>`). */
   text: string;
   /** The heading's block id (`headingAnchors`), when the host passed one. */
   anchorId?: string;
@@ -307,6 +309,12 @@ export interface MarkdownViewEffectsProps {
   viewId: string;
   /** The outline to report, computed by the view at render. @default undefined */
   outline?: readonly MarkdownOutlineItem[];
+  /**
+   * Each outline entry's words and mentions, in order: the reported text is read from them with
+   * the `InlineChipProvider`'s restriction applied (`inlineChipHeadingText`), which the server
+   * render could not ask. @default undefined
+   */
+  outlineParts?: readonly (readonly HeadingPart[])[];
   /** Receives `outline` after each render that changes it. @default undefined */
   onOutlineChange?: (headings: MarkdownOutlineItem[]) => void;
   /** Receives where each comment highlight sits, after render and on every resize. @default undefined */
@@ -371,7 +379,8 @@ const defaultFindLabels = {
  */
 export function MarkdownViewEffects({
   viewId,
-  outline,
+  outline: outlineAsRendered,
+  outlineParts,
   onOutlineChange,
   onAnnotationsLayout,
   annotationIds,
@@ -393,6 +402,18 @@ export function MarkdownViewEffects({
       `[data-view-id="${CSS.escape(viewId)}"]`,
     );
 
+  // A mention the reader may not open reads as its kind in the outline (the provider's state too).
+  const chipResolver = useInlineChipResolver();
+  const outline = outlineParts
+    ? outlineAsRendered?.map((item, index) =>
+        outlineParts[index]
+          ? {
+              ...item,
+              text: inlineChipHeadingText(outlineParts[index], chipResolver),
+            }
+          : item,
+      )
+    : outlineAsRendered;
   // The outline: reported when its content changes, never per render.
   const outlineKey = JSON.stringify(outline ?? []);
   // The latest props, read by effects that must not re-run when only a callback's identity moved.
@@ -1474,6 +1495,12 @@ export interface MarkdownHeadingLinkProps {
   href: string;
   /** The heading's text, for the button's accessible name. */
   heading: string;
+  /**
+   * The heading's words and mentions: when given, the accessible name is read from them with the
+   * `InlineChipProvider`'s restriction applied (`inlineChipHeadingText`), and wins over `heading`.
+   * @default undefined
+   */
+  parts?: readonly HeadingPart[];
 }
 
 /**
@@ -1509,7 +1536,10 @@ export const headingLinkClassName =
 export function MarkdownHeadingLink({
   href,
   heading,
+  parts,
 }: MarkdownHeadingLinkProps) {
+  const resolver = useInlineChipResolver();
+  const name = parts ? inlineChipHeadingText(parts, resolver) : heading;
   // The box is one heading line tall (it inherits the heading's line height), so the `#` sits on
   // the first line's middle whatever the heading's size.
   return (
@@ -1527,7 +1557,7 @@ export function MarkdownHeadingLink({
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label={`Copy link to “${heading}”`}
+        aria-label={`Copy link to “${name}”`}
         title="Copy link"
         onClick={() =>
           void copyWithToast(

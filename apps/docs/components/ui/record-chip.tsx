@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.174.0 sha256-Kuy6W95lWQZwn8e6SMrFmaeo5OMSr1ENxWV1OqyHCLA=
+// @vegastack record-chip@0.174.0 sha256-W0Ma0M8zPjDN5rIGSqoj6WUVeP18N6qDEWW+0NXS/6s=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { PopoverContent } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { withoutIdentifying } from "@/lib/text-edit-grammar";
 
 // Bundlers replace `process.env.NODE_ENV` at build time; declared here so consumers without
 // @types/node still type-check the dev-only warning below.
@@ -348,7 +349,9 @@ export function RecordChip({
               )
             : undefined
         }
-        {...props}
+        // A record the person can't see: none of the caller's attributes that could name it
+        // (`id`, `title`, `aria-*`, `data-*`) reach the button (`withoutIdentifying`).
+        {...(restricted ? withoutIdentifying(props) : props)}
         {...(restricted || loading
           ? {
               disabled: true,

@@ -1,4 +1,4 @@
-// @vegastack text-edit-schema@0.142.0 sha256-bNIAXNwMevu57HALAKzAVPLTslmWhJEQvARwgdjqNcY=
+// @vegastack text-edit-schema@0.142.0 sha256-vqtqZB2ranK0SdZmFTZS9yYnYARVvLLjCF/xk8JITDY=
 
 import {
   Extension,
@@ -1075,6 +1075,8 @@ function mentionNode(view: (() => NodeViewRenderer) | undefined) {
     parseHTML() {
       return [{ tag: "span[data-type=mention]" }];
     },
+    // Serialization keeps the stored label: it is the document's own content, which this reader's
+    // client already holds (the server never sends a restricted label or real id). Renderers redact.
     renderHTML({ node, HTMLAttributes }) {
       return [
         "span",

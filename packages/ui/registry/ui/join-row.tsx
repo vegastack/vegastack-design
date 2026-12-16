@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-wJVn1WkCoDrk/q68RRSaMLgwgt0ea62GXjjlf1SBXCY=
+// @vegastack overview-grid@0.173.0 sha256-4zmCC3IgFafuKxLigjkRKD8AB9WkUeaZbiGw3JmqvQg=
 
 "use client";
 
@@ -108,6 +108,15 @@ export function JoinRow({
     show(null);
   }
   const joined = own ?? joinedProp;
+  // Which `joined` from the parent a press started under: when a new one arrives while a join or
+  // its undo is in flight, that answer is authoritative, so a late failure never reverts past it.
+  const epoch = React.useRef(0);
+  React.useLayoutEffect(() => {
+    epoch.current++;
+  }, [joinedProp]);
+  const settle = (at: number, value: boolean) => {
+    if (epoch.current === at) show(value);
+  };
   // One step at a time: a join, then its undo, each settled before the next press counts.
   const step = React.useRef<Promise<unknown> | null>(null);
   const track = (work: Promise<unknown>) => {
@@ -120,6 +129,7 @@ export function JoinRow({
   const join = () => {
     // Once per press: a press while a join (or its undo) is in flight does nothing.
     if (step.current || joined) return;
+    const at = epoch.current;
     show(true);
     const title = `${words.joined} ${name}`;
     let joining: Promise<boolean> = Promise.resolve(false);
@@ -128,6 +138,7 @@ export function JoinRow({
         ? UndoToast({
             title,
             onUndo: () => {
+              const undoAt = epoch.current;
               show(false);
               // The leave waits for the join it reverses; a failed join has nothing to undo.
               track(
@@ -136,7 +147,7 @@ export function JoinRow({
                     if (done) await onUndo();
                   })
                   .catch(() => {
-                    show(true);
+                    settle(undoAt, true);
                     toast.add({
                       title: "Couldn't undo",
                       description: "Nothing changed. Try again in a moment.",
@@ -153,7 +164,7 @@ export function JoinRow({
         await onJoin();
         return true;
       } catch {
-        show(false);
+        settle(at, false);
         toast.close(id);
         toast.add({
           title: `Couldn't ${words.join.toLowerCase()} ${name}`,

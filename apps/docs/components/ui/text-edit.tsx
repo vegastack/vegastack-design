@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-ZWL63oIWskg0bv0THtyIje/SQCqTNY3T1jODP0I+soU=
+// @vegastack text-edit@0.174.0 sha256-AEiSGJ2gILSjYv6SjOLy47ejIKH59AZGhqOS6dkhSwU=
 
 "use client";
 
@@ -313,7 +313,7 @@ export interface TextEditOutlineItem {
   id: string;
   /** `#` to `####`. */
   level: 1 | 2 | 3 | 4;
-  /** The heading's text; a mention reads as `@label`. */
+  /** The heading's text; a mention reads as `@label` (a restricted one as `@Restricted <noun>`). */
   text: string;
   /**
    * The heading's block id (`blockId`), stable across renames — what a heading link carries after

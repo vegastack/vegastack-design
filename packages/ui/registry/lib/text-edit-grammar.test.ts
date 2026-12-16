@@ -13,6 +13,7 @@ import {
   imageMarkdown,
   isMentionKind,
   isRecordMentionKind,
+  kindEntry,
   liveBlockMarkdown,
   markdownDestination,
   mediaMarkdown,
@@ -25,7 +26,9 @@ import {
   readLiveBlock,
   DEFAULT_LIVE_BLOCK_KINDS,
   liveBlockNames,
+  mentionKindNoun,
   mentionLabels,
+  mentionStateLabel,
   redactMention,
   typedFirstLine,
   typedFirstLineParts,
@@ -283,8 +286,12 @@ test("parseLiveBlockRows reads each row's box, record, label and status", () => 
     {
       checked: false,
       id: null,
-      label: "[@A page](mention://page/p1) — Draft",
+      label: "A page — Draft",
       status: "",
+      parts: [
+        { kind: "page", id: "p1", label: "A page", restricted: false },
+        " — Draft",
+      ],
     },
   ]);
   expect(parseLiveBlockRows("", "task")).toEqual([]);
@@ -298,10 +305,32 @@ test("parseLiveBlockRows reads each row's box, record, label and status", () => 
     {
       checked: false,
       id: null,
-      label: "[@A](mention://task/t1) important details",
+      label: "A important details",
       status: "",
+      parts: [
+        { kind: "task", id: "t1", label: "A", restricted: false },
+        " important details",
+      ],
     },
   ]);
+  // A restricted mention in a row read as text gives away neither its stored title nor its id.
+  const [row] = parseLiveBlockRows(
+    "- [ ] [@Secret](mention://task/restricted:t9) extra",
+    "task",
+  );
+  expect(row!.label).toBe("Restricted item extra");
+  expect(row!.label).not.toMatch(/Secret|t9/);
+});
+
+test("a kind named like an object built-in is an unknown kind, never the inherited function", () => {
+  expect(kindEntry({ task: 1 }, "constructor")).toBeUndefined();
+  expect(mentionKindNoun("constructor")).toBe("Item");
+  expect(mentionStateLabel("constructor", "restricted")).toBe(
+    "Restricted item",
+  );
+  expect(mentionStateLabel("toString", "deleted", "Google Doc")).toBe(
+    "Deleted Google Doc",
+  );
 });
 
 test("a live block's rows may have no box: they read, round-trip and parse with `checked: null`", () => {

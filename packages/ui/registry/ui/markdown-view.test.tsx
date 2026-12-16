@@ -222,6 +222,49 @@ test("a restricted target is never named, by its id or by the provider: no text,
   ).toHaveLength(3);
 });
 
+test("a provider-restricted heading mention names nothing in the heading's id, outline or copy link; a live-block row read as text never shows a restricted label or id", async () => {
+  const onOutlineChange = vi.fn();
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        state: (_kind, id) => (id === "t9" ? { restricted: true } : null),
+      }}
+    >
+      <MarkdownView
+        headingLinkHref={(anchor) => `#${anchor.slug}`}
+        onOutlineChange={onOutlineChange}
+      >
+        {
+          '## Plan [@Board plan](mention://task/t9)\n\n:::tasks{id="a"}\n- [ ] [@Secret](mention://task/restricted:t8) extra\n:::'
+        }
+      </MarkdownView>
+    </InlineChipProvider>,
+  );
+  await vi.waitFor(() => expect(onOutlineChange).toHaveBeenCalled());
+  // Each surface on its own (soft, so every one reports): the heading's id, the copy link's
+  // accessible name, the outline, the live-block row; then the whole DOM.
+  expect.soft(screen.container.querySelector("h2")!.id).not.toMatch(/board/);
+  expect
+    .soft(
+      screen.container
+        .querySelector('[data-slot="markdown-heading-link"] button')
+        ?.getAttribute("aria-label"),
+    )
+    .toBe("Copy link to “Plan @Restricted item”");
+  expect
+    .soft(JSON.stringify(onOutlineChange.mock.lastCall))
+    .not.toMatch(/Board|board/);
+  const row = screen.container.querySelector(
+    '[data-slot="markdown-live-block-row"]',
+  )!;
+  expect.soft(row.innerHTML).not.toMatch(/Secret|restricted:t8/);
+  expect.soft(row.textContent).toContain("Restricted item extra");
+  expect
+    .soft(screen.container.innerHTML)
+    .not.toMatch(/Board plan|board-plan|Secret|restricted:t8|tasks\/t9/);
+});
+
 test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
   const asked: string[] = [];
   const screen = await render(

@@ -18,11 +18,28 @@
 - **Text extractors**: a restricted mention reads "Restricted item" (`typedFirstLine`,
   `mentionLabels`, a live block's row), never its stored label; `FieldCell`'s long text outside a
   grid uses the host's noun and the provider's restriction too. New exports: `isMentionRestricted`,
-  `redactMention`, `mentionStateLabel`, `mentionKindNoun` (`text-edit-grammar`) and
-  `inlineChipRestricted` (`inline-chip`).
+  `redactMention`, `mentionStateLabel`, `mentionKindNoun`, `kindEntry`, `withoutIdentifying`,
+  `headingSlugText`, `headingPartsText`, `HeadingPart` (`text-edit-grammar`) and
+  `inlineChipRestricted`, `inlineChipHeadingText` (`inline-chip`).
+- **Every render surface**: a heading's id is read from its words alone (`headingSlugText`), so it
+  is the same for every reader and never carries a mention's name — a `MarkdownView` renders ids on
+  the server, where the provider can't be asked, and `TextEdit`'s ids match it. The outline text
+  and the `#` copy-link label read a mention through `headingPartsText` / `inlineChipHeadingText`,
+  with the provider's restriction applied (`MarkdownViewEffects` `outlineParts`,
+  `MarkdownHeadingLink` `parts`). A restricted checklist task offers no open action by key either
+  (Alt+Enter) and keeps a plain box. A live-block row read as text shows each mention by its label
+  through its chip (`LiveBlockRow.parts`): a restricted one as its kind, never its title or id.
+- **RecordChip, ResourcePill**: a restricted `RecordChip` drops the caller's identifying attributes
+  (`withoutIdentifying`, now in `text-edit-grammar`, which also drops `id` and `title`; `InlineChip`
+  uses it too). `ResourcePill` honours a restriction (the id's prefix or the provider's state): the
+  restricted pill, with no title, URL, preview or accessible name.
+- **Kind lookups**: every lookup by kind reads own properties only (`kindEntry`), so a host kind
+  named `constructor` is an unknown kind rather than a crash. A noun with capitals past its first
+  letter keeps them in "Restricted Google Doc".
 - **JoinRow**: Undo is offered only with `onUndo`, and calls it once the join has settled (never
   while `onJoin` runs, not at all after a failed join); a press while a join or its undo is in flight
-  does nothing. The row follows `joined`: a new value from the parent replaces its own.
+  does nothing. The row follows `joined`: a new value from the parent replaces its own, and a join or undo that
+  fails after it no longer reverts past it.
 - **Drawer**: a side drawer open from a server render locks its form on the first render that has
   read the real viewport, so a phone no longer keeps the desktop form until it closes.
 - **FieldCell**: a long text's mention line measures clipping at its inline end, so a right-to-left
