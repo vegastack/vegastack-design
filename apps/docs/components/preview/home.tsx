@@ -400,7 +400,7 @@ export function homeOpening(): ReactNode {
   );
 }
 
-/** One card open, one closed with a line, one without; "3 more after these". */
+/** One card open, one closed with a line, one without; "3 more waiting". */
 export function homeWorkList(): ReactNode {
   return (
     <Wrapper className="block">

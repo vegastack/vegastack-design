@@ -1,6 +1,10 @@
 # component: questionnaire
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-13, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, TYP-18, FOC-14, COL-24, INT-4, FOC-15, BRD-12, COL-27, MOT-16, FOC-17
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-13, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, TYP-18, FOC-14, COL-24, INT-4, FOC-15, BRD-12, COL-27, MOT-16, FOC-17, FOC-18
 # hunks:
+#   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+#     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
+#     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
+#     it is the border alone.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): the text field and an
 #     unselected choice rest on the standard `border` (fill, content and label identify them); the
 #     choice's check mark keeps `control-boundary`, 3:1 on every neutral surface, as the sole cue.
@@ -67,7 +71,7 @@
 #   FOC-15: the choice card shows its radio's keyboard focus with the `layer-focus` tint
 #     (`--state-focus`), the same cue base.css paints.
 diff --git a/questionnaire.tsx b/questionnaire.tsx
-index 701ac1c..611b5a6 100644
+index 701ac1c..70cd625 100644
 --- a/questionnaire.tsx
 +++ b/questionnaire.tsx
 @@ -1,11 +1,11 @@
@@ -238,7 +242,7 @@ index 701ac1c..611b5a6 100644
 +          // An invalid answer keeps its destructive border in every state.
 +          // FRM-4: `disabled:pointer-events-none` is dropped, so a disabled answer field stays
 +          // hoverable and a Tooltip can explain it.
-+          "h-8 min-h-11 w-full min-w-0 rounded-control border border-border bg-transparent px-2.5 py-1 text-base transition-[color,background-color,border-color] duration-quick ease-standard outline-hidden focus:not-aria-invalid:border-input-focus disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive sm:min-h-0 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
++          "h-8 min-h-11 w-full min-w-0 rounded-control border border-border bg-transparent px-2.5 py-1 text-base transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-hidden focus:not-aria-invalid:border-input-focus focus:not-aria-invalid:field-shadow disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive sm:min-h-0 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50",
            "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",
 -          className
 +          className,

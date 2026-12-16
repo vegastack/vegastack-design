@@ -1,4 +1,4 @@
-// @vegastack message-scroller@0.174.0 sha256-QYG/sJQMn2RWWwulYbfNAyCtL7qACpqQZ97Hp8X8HQY=
+// @vegastack message-scroller@0.174.0 sha256-mc4MqLbDY5oQGuqzlS0CNH5OsWh7S3Xt7edTh8jINiE=
 
 "use client";
 
@@ -114,7 +114,7 @@ function MessageScrollerButton({
       direction={direction}
       behavior={prefersReducedMotion ? "auto" : behavior}
       className={cn(
-        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border-border bg-background text-foreground transition-[translate,scale,opacity] duration-state state-layer hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
+        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border border-popover-border bg-popover text-foreground shadow-md surface-popup transition-[translate,scale,opacity] duration-state state-layer hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
         className,
       )}
       render={render ?? <Button variant={variant} size={size} />}

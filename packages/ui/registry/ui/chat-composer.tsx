@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.175.3 sha256-IaC1fbYb7foa6k6XHLRKCJN3Cki32vH7pnk8DY7hxrw=
+// @vegastack chat-composer@0.175.3 sha256-gAOF83DTe4ez9JCuMSCwqclD0+wqJ0uxVTx/WT/s3PA=
 
 "use client";
 
@@ -30,7 +30,10 @@ import {
   type TextEditHandle,
   type TextEditProps,
 } from "@/components/ui/text-edit";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
+import { useShownText } from "@/components/ui/inline-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
   Tooltip,
   TooltipContent,
@@ -877,7 +880,8 @@ export interface ChatComposerNoticeProps extends Omit<
 const NOTICE_LEAD = {
   info: <Info aria-hidden className="text-muted-foreground" />,
   warning: <TriangleAlert aria-hidden className="text-warning-text" />,
-  progress: <TextSpinner variant="waiting" label="" />,
+  // R15: waiting on the connection is the agent's Pulse, the same mark the person reads as "waiting".
+  progress: <AgentActivityMark state="thinking" />,
 } as const;
 
 /**
@@ -916,7 +920,16 @@ export function ChatComposerNotice({
       <span className="inline-flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-3.5">
         {icon ?? NOTICE_LEAD[tone]}
       </span>
-      <span className="min-w-0 flex-1 leading-5">{children}</span>
+      <span
+        // MOT-19: a progress notice ("Reconnecting", "Sending") is live words: the sweep runs
+        // while it shows and the notice leaves when the state ends.
+        className={cn(
+          "min-w-0 flex-1 leading-5",
+          tone === "progress" && "shimmer-live",
+        )}
+      >
+        {children}
+      </span>
       {action || onDismiss ? (
         <span className="inline-flex shrink-0 items-center gap-1">
           {action}
@@ -1312,6 +1325,78 @@ export function ChatComposerAttachments({
  * Input
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * MOT-18 (Regent operator 2026-12-16, Round 4 via coordinator, idea 2): a prompt's placeholder
+ * types itself out once, the first time a surface is seen in this browser session, then is still.
+ * The surfaces already typed live in `sessionStorage` (memory when storage is unavailable), so a
+ * remount, a route back or a second composer on the surface never types it again: it never loops.
+ */
+const TYPED_SURFACES_KEY = "vegastack:typed-placeholders";
+const typedSurfaces = new Set<string>();
+
+/** Claim a surface's one typing: `true` only the first time it is seen this session. */
+function claimFirstView(surface: string): boolean {
+  if (typedSurfaces.has(surface)) return false;
+  typedSurfaces.add(surface);
+  try {
+    const raw = window.sessionStorage.getItem(TYPED_SURFACES_KEY);
+    const stored: unknown = raw ? JSON.parse(raw) : [];
+    const seen = new Set(Array.isArray(stored) ? stored : []);
+    if (seen.has(surface)) return false;
+    seen.add(surface);
+    window.sessionStorage.setItem(
+      TYPED_SURFACES_KEY,
+      JSON.stringify([...seen]),
+    );
+  } catch {
+    /* Storage is optional: memory alone keeps it to once per page load. */
+  }
+  return true;
+}
+
+/** A beat before the first letter, then an even, unhurried hand. */
+const TYPE_START_MS = 320;
+const TYPE_CHAR_MS = 30;
+
+/**
+ * The placeholder as it is shown: whole, or — on a surface's first view, with motion allowed — the
+ * part typed so far. It claims the surface before the first paint, so the placeholder never shows
+ * whole and then restarts; under reduced motion it is whole and still from the start (MOT-5).
+ */
+function useTypedOnce(
+  text: string | undefined,
+  surface: string | undefined,
+): string | undefined {
+  const reduced = usePrefersReducedMotion();
+  const [typed, setTyped] = React.useState<number | null>(null);
+  const textRef = React.useRef(text);
+  textRef.current = text;
+  // The first mount only: a placeholder that changes later (rest to open) is never typed again.
+  React.useLayoutEffect(() => {
+    if (surface && textRef.current && claimFirstView(surface)) setTyped(0);
+  }, [surface]);
+  const typing = typed !== null;
+  React.useEffect(() => {
+    if (!typing) return;
+    if (reduced) {
+      setTyped(null);
+      return;
+    }
+    let count = 0;
+    let timer = window.setTimeout(function step() {
+      count += 1;
+      if (count >= (textRef.current?.length ?? 0)) {
+        setTyped(null);
+        return;
+      }
+      setTyped(count);
+      timer = window.setTimeout(step, TYPE_CHAR_MS);
+    }, TYPE_START_MS);
+    return () => window.clearTimeout(timer);
+  }, [typing, reduced]);
+  return typing && text ? text.slice(0, typed ?? undefined) : text;
+}
+
 /** Markdown's escapable punctuation: `\\*` is a literal `*`. */
 const ESCAPED = /\\([!-/:-@[-`{-~])/gu;
 
@@ -1321,6 +1406,20 @@ export interface ChatComposerInputProps {
   placeholder?: string;
   /** Shown instead while the card rests: "Reply to William…". @default placeholder */
   restPlaceholder?: string;
+  /**
+   * Shown instead while the agent works (`state="running"`): an invitation to steer, "Steer
+   * William…". Words only, no colour. @default placeholder
+   */
+  workingPlaceholder?: string;
+  /**
+   * Type the placeholder out once, on this surface's first view: name the surface (`"home"`,
+   * `"new-notebook"`). The first time it mounts in a browser session the placeholder types itself
+   * out letter by letter, then stays still; it never types again on that surface and never loops.
+   * Under reduced motion it is whole from the start (MOT-18). For a prompt on a start page, not a
+   * thread's reply box.
+   * @default undefined
+   */
+  typePlaceholder?: string;
   /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
   minRows?: number;
   /** Lines it grows to before it scrolls inside. @default 8 */
@@ -1345,10 +1444,15 @@ export interface ChatComposerInputProps {
  *
  * @example
  * <ChatComposerInput placeholder="Ask William anything…" maxRows={10} mentions={mentions} />
+ *
+ * @example
+ * <ChatComposerInput placeholder="What are you working on?" typePlaceholder="home" />
  */
 export function ChatComposerInput({
   placeholder,
   restPlaceholder,
+  workingPlaceholder,
+  typePlaceholder,
   minRows: minRowsProp,
   maxRows = 8,
   mentions,
@@ -1359,6 +1463,14 @@ export function ChatComposerInput({
 }: ChatComposerInputProps) {
   const composer = useComposer("ChatComposerInput");
   const minRows = minRowsProp ?? (composer.variant === "hero" ? 3 : 2);
+  const shownPlaceholder = useTypedOnce(
+    composer.resting
+      ? (restPlaceholder ?? placeholder)
+      : composer.working
+        ? (workingPlaceholder ?? placeholder)
+        : placeholder,
+    typePlaceholder,
+  );
   return (
     <div
       data-slot="chat-composer-input"
@@ -1377,9 +1489,7 @@ export function ChatComposerInput({
           variant="document"
           framed
           defaultValue={composer.draft.value}
-          placeholder={
-            composer.resting ? (restPlaceholder ?? placeholder) : placeholder
-          }
+          placeholder={shownPlaceholder}
           aria-label={composer.labels?.message ?? "Message"}
           aria-describedby={composer.errorId}
           onValueChange={composer.onEditorChange}
@@ -1513,9 +1623,10 @@ export function ChatComposerActionsEnd({
       className={cn(
         "ms-auto flex min-w-0 items-center gap-1",
         // A card under 384px (a phone) keeps every control whole and apart: the context ring
-        // drops its percentage (the ring stays, its name carries the number) and the model its
-        // effort word, so the agent's name, the model and Send never run into each other.
-        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
+        // drops its percentage (the ring stays, its name carries the number) and the model menu
+        // its words, so the agent's face and name stay whole beside Send; the model is one tap
+        // away and the trigger's name still says it (operator 16-12-2026, MK26).
+        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
         // At rest: Send or Stop only.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
         className,
@@ -1923,6 +2034,9 @@ function SteerRow({
   labels?: ChatComposerLabels;
 }) {
   const queued = steer.state === "queued";
+  // A steer is the person's Markdown: its mentions read as shown (a restricted one as
+  // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted mentions).
+  const shown = useShownText()(steer.text);
   return (
     <li
       data-slot="chat-composer-steer"
@@ -1933,7 +2047,7 @@ function SteerRow({
         aria-hidden
         className="size-3.5 shrink-0 rtl:-scale-x-100"
       />
-      <span className="min-w-0 truncate text-foreground">“{steer.text}”</span>
+      <span className="min-w-0 truncate text-foreground">“{shown}”</span>
       <span aria-hidden className="shrink-0">
         ·
       </span>
@@ -1946,7 +2060,7 @@ function SteerRow({
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${steer.text}`}
+          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${shown}`}
           disabled={disabled}
           onClick={() => onCancel(steer.id)}
           className="ms-auto size-6 text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3.5"

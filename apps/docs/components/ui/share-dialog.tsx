@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.175.0 sha256-lY45U7RZxAC+FMjwdqruQGmxfR7DfCK0pDXE1MC6Mao=
+// @vegastack share-dialog@0.175.0 sha256-L88np1TcQOx9nVbCS+zm7oXUOTYO8CxAWsEDjgLDO0A=
 
 "use client";
 
@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/select";
 import type { Space, SpaceHint } from "@/components/ui/space-picker";
 import { IconGlyph } from "@/components/ui/icon-glyph";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -922,20 +923,13 @@ export function ShareDialog({
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          {/* The space's glyph on a tile the size of a member's avatar, so the row reads as one of
-              the list's faces rather than a bare letter. */}
-          <span
-            aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted"
-          >
-            <IconGlyph
-              fallback={
-                space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
-              }
-              hue={space.hue}
-              size="xs"
-            />
-          </span>
+          <IdentityMark
+            kind="space"
+            icon={space.icon}
+            hue={space.hue}
+            access={space.access}
+            size="sm"
+          />
           <div className="flex min-w-0 flex-1 flex-col items-start">
             {canManage ? (
               <Select

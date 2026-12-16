@@ -1,4 +1,4 @@
-// @vegastack shell@0.174.0 sha256-VAH+HD0mYMubmDtBVJa1cAxVzSWgRpy73882vmrOplQ=
+// @vegastack shell@0.174.0 sha256-yKQLeuJa8iIWmnNz8hApdUiru1BogkTp0UPgfe/Gu/4=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -530,7 +530,7 @@ export interface ShellColumnHeaderProps extends Omit<
  * two actions, 48px and level with the page's top bar. It stays put while the column scrolls.
  *
  * @example
- * <ShellColumnHeader title="Agents" actions={<Button size="icon-sm" variant="ghost" aria-label="New chat"><SquarePen /></Button>} />
+ * <ShellColumnHeader title="Agents" actions={<Button size="icon-sm" variant="ghost" aria-label="New conversation"><SquarePen /></Button>} />
  */
 export function ShellColumnHeader({
   title,
@@ -567,7 +567,7 @@ export interface ShellColumnSearchProps extends React.ComponentProps<
  * `ShellColumnSearch` — a filter field for the column's own list (chats, spaces, folders).
  *
  * @example
- * <ShellColumnSearch placeholder="Find a chat" value={q} onChange={(e) => setQ(e.target.value)} />
+ * <ShellColumnSearch placeholder="Find a conversation" value={q} onChange={(e) => setQ(e.target.value)} />
  */
 export function ShellColumnSearch({
   label,

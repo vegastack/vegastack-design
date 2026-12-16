@@ -1,4 +1,4 @@
-// @vegastack comments@0.175.3 sha256-M0XAOHqEPd+q5sVZmxd643oGuiZu+bPLGmYGup9JNiE=
+// @vegastack comments@0.175.3 sha256-wdit/F+O/tA6/cZNIoqknQHSzkQZj42s3KQgAY+aH8I=
 
 "use client";
 
@@ -26,6 +26,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { Input } from "@/components/ui/input";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
@@ -239,7 +243,11 @@ export interface CommentItemProps {
   onDelete?: MaybeAsync<[id: string]>;
   /** Copy a link to the comment; the menu shows Copy link when set. @default undefined */
   onCopyLink?: (id: string) => void;
-  /** Copy the comment's Markdown; the menu shows Copy text when set. @default undefined */
+  /**
+   * Copy the comment's Markdown; the menu shows Copy text when set. `body` is the Markdown as this
+   * reader may see it (`markdownAsShown`): a restricted mention reads "Restricted <noun>" with an
+   * opaque id, never its stored label or real id. @default undefined
+   */
   onCopyText?: (id: string, body: string) => void;
   /**
    * Start a reply (focus the thread's reply box); the menu shows Reply on a touch screen, where
@@ -517,6 +525,8 @@ export function CommentItem({
     !!onReply && !replyAction && coarse && !comment.deleted && !guest;
   const canCopy = !!onCopyLink && !comment.deleted;
   const canCopyText = !!onCopyText && !comment.deleted && !!comment.body.trim();
+  // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
+  const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
   const hasShare = canReply || canCopy || canCopyText;
   const hasMenu = (hasShare || canEditThis || canDeleteThis) && !editing;
@@ -759,7 +769,12 @@ export function CommentItem({
                     ) : null}
                     {canCopyText ? (
                       <DropdownMenuItem
-                        onClick={() => onCopyText?.(comment.id, comment.body)}
+                        onClick={() =>
+                          onCopyText?.(
+                            comment.id,
+                            markdownAsShown(comment.body, chipResolver),
+                          )
+                        }
                       >
                         <Copy aria-hidden />
                         Copy text
@@ -853,6 +868,8 @@ export function CommentItem({
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
                 fileContentType={fileContentType}
+                // A pasted address shows as its site's chip, as in chat and every other surface.
+                linkChips
                 // An agent's words may not match where its links go, and its Markdown must not
                 // fetch anything for the reader on its own.
                 {...(agentWritten
@@ -2092,7 +2109,10 @@ function RepliesToggle({
 export interface CommentThreadData {
   /** Stable id — the thread's root comment id, or the host's own. */
   id: string;
-  /** The words the thread is about (an inline comment's anchor quote). @default undefined */
+  /**
+   * The words the thread is about (an inline comment's anchor quote). Plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   quote?: string | null;
   /**
    * Set once the thread is resolved: who (their `badge`, such as "Inactive", follows the name) and
@@ -2174,7 +2194,7 @@ export interface CommentThreadProps {
   onReactionToggle?: CommentItemProps["onReactionToggle"];
   /** Copy a comment's link. @default undefined */
   onCopyLink?: CommentItemProps["onCopyLink"];
-  /** Copy a comment's Markdown. @default undefined */
+  /** Copy a comment's Markdown, as this reader may see it (`CommentItem`). @default undefined */
   onCopyText?: CommentItemProps["onCopyText"];
   /** Answer an agent's question with one of its choices (see `CommentItem`). @default undefined */
   onChoose?: CommentItemProps["onChoose"];
@@ -2926,7 +2946,7 @@ export interface CommentListProps {
   onDelete?: CommentItemProps["onDelete"];
   /** Copy a comment's link. @default undefined */
   onCopyLink?: CommentItemProps["onCopyLink"];
-  /** Copy a comment's Markdown. @default undefined */
+  /** Copy a comment's Markdown, as this reader may see it (`CommentItem`). @default undefined */
   onCopyText?: CommentItemProps["onCopyText"];
   /** Answer an agent's question with one of its choices (see `CommentItem`). @default undefined */
   onChoose?: CommentItemProps["onChoose"];

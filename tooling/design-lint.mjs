@@ -697,7 +697,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // cards and blocks, and the agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|ask-card|tool-permission-list|for-you-card|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|status-glyph|text-spinner|upload-panel|context-ring|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block)\.tsx$/;
+  /^(?:message-[\w-]+|ask-card|tool-permission-list|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|status-glyph|text-spinner|upload-panel|context-ring|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so
@@ -1180,8 +1180,14 @@ function renderOmitLines(file, src) {
 // Every other file in the kit — and everywhere else — stays under both rules.
 const EMAIL_TOKENS_FILE =
   /(?:^|\/)registry\/blocks\/email-kit\/email-tokens\.ts$/;
+// `brand-logo.tsx` holds providers' official marks copied unaltered from their own brand kits
+// (ICO-11, operator 16-12-2026): a kit's colours are the mark, not a theme value, and recolouring
+// them breaks the kit's terms. Its hex lives only in those copied mark files, each beside its source.
+// Matched from any root the lint runs in (`packages/ui` lints `registry/…`, the docs `components/…`).
+const BRAND_MARKS_FILE =
+  /(?:^|\/)(?:registry|apps\/docs\/components|components)\/ui\/brand-logo\.tsx$/;
 const HEX_COLOR_FILE_ALLOWLIST = new RegExp(
-  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}`,
+  `apps\\/docs\\/(?:lib\\/og\\.tsx|app\\/(?:layout\\.tsx|manifest\\.ts))$|${EMAIL_TOKENS_FILE.source}|${BRAND_MARKS_FILE.source}`,
 );
 /**
  * A hex inside an ATTRIBUTE-SELECTOR VALUE is a colour being TARGETED, not one being authored.
@@ -2000,6 +2006,46 @@ for (const root of tokenCssRoots) {
           ts.forEachChild(node, visitChecks);
         };
         visitChecks(sf);
+        // The custom-property path (L25, Regent coordinator 2026-12-15, after Alert's success variant
+        // fed a green check through `--alert-icon`): a part that colours the icons it is given
+        // through a custom property (`*:[svg]:text-(--alert-icon)`, or any `--…-icon`) must not
+        // assign a success or green colour to it (`[--alert-icon:var(--success-text)]`), because a
+        // consumer's check glyph lands in that slot. Read over every class literal in the file.
+        {
+          const literalsIn = [];
+          const collect = (node) => {
+            if (ts.isStringLiteralLike(node))
+              literalsIn.push({ text: node.text, node });
+            else if (ts.isTemplateExpression(node)) {
+              literalsIn.push({ text: node.head.text, node });
+              for (const span of node.templateSpans)
+                literalsIn.push({ text: span.literal.text, node });
+            }
+            ts.forEachChild(node, collect);
+          };
+          collect(sf);
+          const iconProps = new Set();
+          for (const { text } of literalsIn)
+            for (const token of text.split(/\s+/)) {
+              const consumed =
+                /svg[^\s]*:(?:text|fill|stroke)-\(--([\w-]+)\)$/.exec(token);
+              if (consumed) iconProps.add(consumed[1]);
+            }
+          const GREEN_VALUE =
+            /var\(--(?:success|green|emerald|tag-green)[\w-]*\)/;
+          for (const { text, node } of literalsIn)
+            for (const token of text.split(/\s+/)) {
+              const assigned = /\[--([\w-]+):([^\]]+)\]$/.exec(token);
+              if (!assigned) continue;
+              const [, name, value] = assigned;
+              if (!(iconProps.has(name) || /(?:^|-)icon$/.test(name))) continue;
+              if (!GREEN_VALUE.test(value)) continue;
+              console.log(
+                `${file}:${lineOf(node)} [no-success-check] a success/green colour assigned to the icon property --${name} (COL-25): a check glyph in that slot reads green; give the icon \`var(--check)\` and keep the tone on the fill and the actions`,
+              );
+              violations++;
+            }
+        }
         if (agentFile) {
           const visitLiterals = (node) => {
             const texts = ts.isStringLiteralLike(node)

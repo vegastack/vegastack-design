@@ -1,14 +1,16 @@
-// @vegastack preview-card@0.174.0 sha256-6VrFLWCTbIdUOZHwlH9HnDN8c46L82vjFoqcj5UigrU=
+// @vegastack preview-card@0.174.0 sha256-g4hvs/oJwnhuVT3mxGHiwRIjUKqyTCXfwCCJiPEqd2s=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { CheckIcon, CircleAlertIcon } from "lucide-react";
 
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import {
   AgentFace,
   type AgentFaceSpec,
   type FaceState,
 } from "@/components/ui/agent-face";
+import { mapMentionLinks, mentionLabels } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------
  * MiniThread — two or three chat turns drawn small for a PreviewCard (L12): a person's ask in a
@@ -21,16 +23,19 @@ export type MiniThreadTurn =
   | {
       /** A person's message, in a bubble on the right. */
       from: "person";
+      /** Their Markdown, shown as plain text (`MiniThreadProps.turns`). */
       text: string;
     }
   | {
       /** The agent's reply, beside its face. */
       from: "agent";
+      /** Its Markdown, shown as plain text (`MiniThreadProps.turns`). */
       text: string;
     }
   | {
       /** A tool step ("Searched Gmail · 12 threads"), in Geist Pixel. */
       from: "step";
+      /** The step's words, which may quote Markdown, shown as plain text. */
       text: string;
       /** `running` still working · `done` finished · `failed` stuck. @default "done" */
       state?: "running" | "done" | "failed";
@@ -41,7 +46,13 @@ export interface MiniThreadProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
-  /** The turns, oldest first; the last three show. */
+  /**
+   * The turns, oldest first; the last three show. Each turn's text is the person's or the agent's
+   * Markdown: shown as plain text with each mention as its label and a `restricted:` one as
+   * "Restricted <noun>". This part is server-safe (no hooks), so an `InlineChipProvider`'s
+   * restrictions don't reach it: a host passes turns already resolved for this reader (on web the
+   * server never sends a restricted record's label or real id).
+   */
   turns: readonly MiniThreadTurn[];
   /** The agent: its name picks its face when it has none. */
   agent: { name: string; face?: AgentFaceSpec | null };
@@ -74,7 +85,11 @@ export function MiniThread({
   ref,
   ...props
 }: MiniThreadProps) {
-  const shown = turns.slice(-3);
+  // Each turn as plain words: mentions as their labels, a `restricted:` one by its kind.
+  const shown = turns.slice(-3).map((turn) => ({
+    ...turn,
+    text: mentionLabels(mapMentionLinks(turn.text)),
+  }));
   const running = shown.some(
     (turn) => turn.from === "step" && turn.state === "running",
   );
@@ -124,10 +139,19 @@ export function MiniThread({
                 ) : stepState === "failed" ? (
                   <CircleAlertIcon className="size-3 text-destructive-text" />
                 ) : (
-                  <span className="size-1.5 rounded-full bg-primary-text" />
+                  // R15: a running step is the presence dot, Strike's beat (still under reduced motion).
+                  <AgentActivityMark state="working" size="dot" />
                 )}
               </span>
-              <span className="truncate">{turn.text}</span>
+              <span
+                // MOT-19: a running step's words carry the live sweep.
+                className={cn(
+                  "truncate",
+                  stepState === "running" && "shimmer-live",
+                )}
+              >
+                {turn.text}
+              </span>
             </div>
           );
         }

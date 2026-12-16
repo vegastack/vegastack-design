@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.174.0 sha256-bw7vFiLT83D/psRKXlNLCL900gPXblp0eWlxHU8lZEI=
+// @vegastack ask-card@0.166.1 sha256-Vvhmhek2u6GCUya8C/reJJidGLdyhGQKCb6Kd+uCe3s=
 
 "use client";
 
@@ -156,7 +156,7 @@ export interface AskCardProps extends Omit<
   };
   /**
    * `card` — its own surface, in a chat. `inline` — no surface and no agent line of its own, inside
-   * a host card such as `ForYouCard`, which already names the agent.
+   * a host card that already names the agent.
    * @default "card"
    */
   density?: "inline" | "card";
@@ -862,7 +862,7 @@ export function AskCard({
       )}
       {...props}
     >
-      {/* Inline, the host card (a ForYouCard) already names the agent: no second face and name;
+      {/* Inline, the host card already names the agent: no second face and name;
           Why? moves to the title's line. */}
       {density === "card" ? (
         <header

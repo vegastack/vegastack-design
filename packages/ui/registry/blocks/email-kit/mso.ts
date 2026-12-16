@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.174.0 sha256-BNeD1cnZ6Fy1NBuqpbsNJTBVm6BtVXjhxblGggtSewU=
+// @vegastack email-kit@0.174.0 sha256-61R+y9qO1+c0t2ry1je81bbpmVUUGHoqm7ONlAXwLvY=
 
 /**
  * Classic Outlook (the Word engine) ignores `max-width`, so a fluid 600px column fills its whole

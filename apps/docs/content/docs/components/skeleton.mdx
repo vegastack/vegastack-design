@@ -95,8 +95,9 @@ technology; name the loading region around it.
   skip it rather than announcing a wall of empty boxes.
 - Announce the loading state once, on the region that owns it — `aria-busy="true"` on the container,
   or a live region for a longer wait — rather than on each placeholder.
-- The pulse is `animate-pulse`, and the global reduced-motion reset in `base.css` stops it for
-  anyone who asks for less motion. The placeholder stays visible.
+- The sweep is `skeleton-sweep` (MOT-19): one barely-there band laid in viewport space, so every
+  skeleton on a page sweeps together. Under reduced motion or forced colours it is dropped and the
+  block is still; the placeholder stays visible.
 - The fill is `bg-state-tile`, translucent ink, so a placeholder stays one visible step off a page,
   a card or a dialog alike. It is a surface rather than text, so it carries no contrast obligation
   of its own.
@@ -114,8 +115,10 @@ technology; name the loading region around it.
 
 Upstream's file plus `packages/ui/upstream/patches/skeleton.patch`. Every hunk:
 
-- **DOC-2** — `cn` is imported from `@vegastack/design`. The element, the `data-slot` and
-  `animate-pulse` are upstream's.
+- **DOC-2** — `cn` is imported from `@vegastack/design`. The element and the `data-slot` are
+  upstream's.
+- **MOT-19** — upstream's `animate-pulse` becomes `skeleton-sweep`, a low-contrast band that crosses
+  every skeleton on the page at once (paint-only, still under reduced motion).
 - **COL-24** — the fill is `bg-state-tile`, not upstream's `bg-muted`: opaque `muted` melts into the
   `surface` a card is, while the translucent tile stays one step off any ground.
 - **BRD-12** — the default corner is `rounded-inline`: a skeleton copies the radius of what it stands in for, so pass the

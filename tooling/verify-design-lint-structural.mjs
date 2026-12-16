@@ -974,6 +974,44 @@ export function Good({ done }: { done: boolean }) {
     );
   }
 
+  // COL-25 through a custom property (L25, Regent coordinator 2026-12-15): a part that colours the
+  // icons it is given through `--…-icon` must not assign it a success or green colour, because a
+  // consumer's check lands in that slot. The old Alert path must fail; the check ink must pass.
+  const iconPropDir = groupDir("icon-prop");
+  mkdirSync(iconPropDir, { recursive: true });
+  writeFileSync(
+    join(iconPropDir, "notice.tsx"),
+    `export function Notice() {
+  return <div className="*:[svg]:text-(--notice-icon) [--notice-icon:var(--success-text)] dark:[--status-icon:var(--success)]" />;
+}
+`,
+  );
+  const iconPropBad = run(iconPropDir);
+  const iconPropCount = iconPropBad.output
+    .split("\n")
+    .filter((line) => line.includes("[no-success-check]")).length;
+  if (iconPropBad.status === 0 || iconPropCount !== 2) {
+    console.error(`  observed ${iconPropCount} of 2 [no-success-check]`);
+    fail(
+      "design-lint accepted a success colour assigned to an icon custom property (COL-25)",
+      iconPropBad.output,
+    );
+  }
+  writeFileSync(
+    join(iconPropDir, "notice.tsx"),
+    `export function Notice() {
+  return <div className="*:[svg]:text-(--notice-icon) [--notice-icon:var(--check)] [--notice-tint:var(--success)] text-(--notice-ink) [--notice-ink:var(--success-text)]" />;
+}
+`,
+  );
+  const iconPropGood = run(iconPropDir);
+  if (iconPropGood.status !== 0) {
+    fail(
+      "design-lint rejected the check ink on an icon custom property, or read a success tint or ink property that feeds no icon as one (COL-25)",
+      iconPropGood.output,
+    );
+  }
+
   // Polish guards (Phase A step 3): warned, not failed, until Phase B sets DESIGN_LINT_POLISH=fail.
   // Each guard is observed reporting its specimen, the canonical homes and the motion tokens pass,
   // and the switch turns every warning into a violation.

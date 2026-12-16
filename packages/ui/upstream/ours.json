@@ -219,12 +219,6 @@
       "source": "Regent library plan 04 (folders, files and pages) — approved by MK 2026-09-29",
       "rationale": "Upstream ships no tree. A navigation pattern (nav of nested lists, a link and a disclosure per row) over use-roving-focus, use-drag-reorder's useDragInto and the file-kind icons, with lazy children and a picker mode; no ARIA tree engine and no patch."
     },
-    "for-you-card": {
-      "disposition": "keep",
-      "family": "chat",
-      "source": "VegaStack AI teammates P2.5 — operator batch approval 19-11-2026 \"AI teammates Release 1\" (\"Approve, go dark\")",
-      "rationale": "Upstream ships no For you card. A card for one ask waiting on a person, laid out for the 26rem Inbox panel, drawing the source's options (never a filled primary) and bodies through agent-question-form; no patch."
-    },
     "health-indicator": {
       "disposition": "keep",
       "family": "data",
@@ -234,12 +228,6 @@
     "icon-glyph": {
       "disposition": "keep",
       "family": "display",
-      "source": "Operator-approved icon picker implementation plan, 6 October 2026",
-      "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
-    },
-    "icon-picker": {
-      "disposition": "keep",
-      "family": "overlay",
       "source": "Operator-approved icon picker implementation plan, 6 October 2026",
       "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
     },
@@ -275,7 +263,7 @@
       "disposition": "keep",
       "family": "display",
       "source": "Operator request 2026-10-01 (Regent: one inline chip for mentions and file links everywhere) — standing approval MK 2026-09-30",
-      "rationale": "Upstream ships no inline mention chip. An inline (not inline-flex) box on the text baseline, tinted by kind from the tag hues, composing our hover-card, person-avatar and file-kind; no patch."
+      "rationale": "Upstream ships no inline mention chip. An inline (not inline-flex) box on the text baseline, one neutral chip for every kind with the reader themselves on the tag blue and muted record states (chat artifacts via coordinator, 16-12-2026), composing our hover-card, person-avatar and file-kind; no patch."
     },
     "load-more": {
       "disposition": "keep",
@@ -841,8 +829,8 @@
     "brand-logo": {
       "disposition": "keep",
       "family": "display",
-      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026",
-      "rationale": "Upstream ships no brand mark. Ours: a monochrome muted tile holding a Simple Icons (CC0) path drawn through BrandIcon's mono variant, or the brand's first letter where Simple Icons has no CC0 mark; no patch."
+      "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026; ICO-11 (operator, 16-12-2026, MK item 27)",
+      "rationale": "Upstream ships no brand mark. Ours (ICO-11): the provider's official mark from its own brand kit, unaltered, through BrandIcon's auto variant (the kit's light and dark files), where the kit permits the use; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
     },
     "kpi-card": {
       "disposition": "keep",
@@ -1302,6 +1290,11 @@
       "source": "Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"",
       "rationale": "Upstream has no module rail. Icon-over-label items with a compact count badge (the one TYP-18 exception) or a dot, and a bottom group, server-rendered on upstream's Base UI button; no patch."
     },
+    "brand-logo-client": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of brand-logo (BrandFavicon, the site icon's load check, shared with connection-icon) apart so BrandLogo and ConnectionIcon stay server-safe. ICO-11 — operator, 16-12-2026 (via coordinator), MK item 27: \"Fetch the official logos, favicon and other methods, other SaaS apps also use right for integrations or connections kind of pages.\""
+    },
     "rail-client": {
       "disposition": "keep",
       "family": "internal",
@@ -1348,8 +1341,8 @@
     "connection-icon": {
       "disposition": "keep",
       "family": "display",
-      "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md §4) — operator batch approval 12-12-2026 \"Approve, go dark to end\"",
-      "rationale": "Upstream ships no app logo. Ours: the host app's favicon route behind a site check (lib/site), on a tile light in dark mode, with BrandLogo's MCP mark or a lucide plug as the fallback; no patch."
+      "source": "Regent catch-up plan DS-3 (brief:L1357, questions.md §4) — operator batch approval 12-12-2026 \"Approve, go dark to end\"; ICO-11 (operator, 16-12-2026, MK item 27)",
+      "rationale": "Upstream ships no app logo. Ours (ICO-11): a built-in connection is its provider's BrandLogo (official mark, else site icon); a custom one is its own site's icon through the host app's favicon route behind a site check (lib/site), with BrandLogo's MCP logo or a lucide plug as the fallback; no patch."
     },
     "link-chip": {
       "disposition": "keep",
@@ -1696,6 +1689,47 @@
       "family": "internal",
       "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\"",
       "rationale": "Upstream ships no stage track. A PreviewCard mini: one segment per stage filled to the current one in quiet ink, one accent at most (L12, L22); no patch."
+    },
+    "agent-activity": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
+      "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
+    },
+    "identity-mark": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Polish design language L33 (operator, 15-12-2026: \"Map to icons\")",
+      "rationale": "Upstream ships no identity mark. An icon from the identity catalogue on person-avatar's IdentityTile (upstream avatar in a tag hue), with the emoji-to-icon map for stored emoji; no patch."
+    },
+    "overview-grid": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program Phase A.2, amendment 4 (L32, L35, L36) — operator 15-12-2026 on Spaces: \"very boring … very old school\"",
+      "rationale": "Upstream ships no overview of places. Composes PreviewCard and the mini previews into living cards, plus a compact Join row whose optimistic join uses UndoToast; no patch."
+    },
+    "join-row": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) — operator 15-12-2026"
+    },
+    "identity-mark-picker": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Operator-approved icon picker implementation plan, 6 October 2026; identity marks, L33 (operator, 15-12-2026: \"Map to icons\")",
+      "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live IdentityMark preview; no emoji; no patch."
+    },
+    "template-card": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
+      "rationale": "Upstream ships no starter card. A borderless card with a toned scene stage and the width-only lift (MOT-20); no patch."
+    },
+    "hero-panel": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
+      "rationale": "Upstream ships no hero. A start page's headline, prompt slot and real artifacts rising from the edge; no patch."
     }
   }
 }

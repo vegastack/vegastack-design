@@ -1,6 +1,10 @@
 # component: message-scroller
-# decisions: A11Y-3, A11Y-4, DOC-1, DOC-2, FOC-9, MOT-5, COL-24, INT-4, MOT-16, LAY-28
+# decisions: A11Y-3, A11Y-4, DOC-1, DOC-2, FOC-9, MOT-5, COL-24, INT-4, MOT-16, LAY-28, BRD-1
 # hunks:
+#   BRD-1: the scroll button is a floating bar, so it wears the raised `surface-popup` fill
+#     (`bg-popover`) with its `border-popover-border` edge and the popover's `shadow-md`, and reads
+#     as a layer above the thread; the end button sits `bottom-2`, in the viewport's bottom fade
+#     (LAY-28) just above the composer, rather than `bottom-4` over the last line of text.
 #   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
 #     `scroll-fade-y`, so no call site adds it.
 #     The viewport's `scroll-fade-b` becomes `scroll-fade-y`, both ends.
@@ -43,7 +47,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/message-scroller.tsx b/message-scroller.tsx
-index 0e44435..eb733b0 100644
+index 0e44435..911edb0 100644
 --- a/message-scroller.tsx
 +++ b/message-scroller.tsx
 @@ -1,21 +1,22 @@
@@ -159,7 +163,7 @@ index 0e44435..eb733b0 100644
        className={cn(
 -        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)] data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)] data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
 -        className
-+        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border-border bg-background text-foreground transition-[translate,scale,opacity] duration-state state-layer hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
++        "absolute inset-s-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-capsule border border-popover-border bg-popover text-foreground shadow-md surface-popup transition-[translate,scale,opacity] duration-state state-layer hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-quick-exit data-[active=false]:ease-exit data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-enter data-[direction=end]:bottom-2 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
 +        className,
        )}
        render={render ?? <Button variant={variant} size={size} />}

@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.174.0 sha256-0rl3wAy4bgF2WhLIDVqSygjSQL8dIrUKalT2pKwAP4E=
+// @vegastack agent-question-form@0.166.1 sha256-1v+fT3dgmdZ0C2hDXyZLS9xXvt6qaSg3iVJSdey1KMY=
 
 "use client";
 
@@ -135,8 +135,8 @@ export interface AgentQuestionFormProps {
   /** The words, each with an English default. @default {} */
   labels?: Partial<AgentQuestionFormLabels>;
   /**
-   * The look of Send, Next and Submit. `secondary` inside a card that holds no filled primary,
-   * such as `ForYouCard`. @default "default"
+   * The look of Send, Next and Submit. `secondary` inside a card that holds no filled primary.
+   * @default "default"
    */
   actionVariant?: "default" | "secondary";
   /** Classes on the root. @default undefined */

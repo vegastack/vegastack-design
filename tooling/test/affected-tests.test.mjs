@@ -121,6 +121,8 @@ describe("affected component closure", () => {
     // activity-feed's preview composes CommentThread cards and the composer.
     expect(result.previewModules).toEqual([
       "activity-feed",
+      // agent-activity's preview composes a RecordBrief, which reads through a MarkdownView (polish A.2).
+      "agent-activity",
       "attachment",
       "bubble",
       // chart-card's preview shows a chart's provenance with SourceList.

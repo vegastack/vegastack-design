@@ -4,7 +4,7 @@ VegaStack's design system: shadcn `base-nova` (Base UI + Tailwind v4) with OKLCH
 
 - **[`docs/RUNBOOK.md`](docs/RUNBOOK.md)**: how to change, check, review, release, deploy, recover and pull into an app. The one procedure document.
 - **[`docs/decisions.md`](docs/decisions.md)**: locked decisions, sanctioned dependency exceptions, the build rules with their rationale. Read the sections an area covers before touching it.
-- **Skills:** maintainer skills in `skills/internal/{component,review,ship}`, public ones authored in `packages/design/skills/`; each linked into `.claude/skills/` and `.agents/skills/` (`tooling/skill-lint.mjs` checks). A new top-level skills directory needs a Claude Code restart.
+- **Skills:** maintainer skills in `skills/internal/`, public ones authored in `packages/design/skills/`; each linked into `.claude/skills/` and `.agents/skills/` (`tooling/skill-lint.mjs` checks). A new top-level skills directory needs a Claude Code restart.
 
 Versions: ask, don't recall: `npm view @vegastack/design version` (consumers) and `node -p "require('./packages/design/package.json').version"` (this tree).
 

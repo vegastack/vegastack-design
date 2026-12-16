@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.175.0 sha256-NUW99N7Gx30E84rljlk3wdxdAK2R6bSOrflxhX5rAHU=
+// @vegastack markdown-view@0.175.0 sha256-Q78U8sEnv07yhVgmIrkfLBkwG4kuQtR1JJK1BPXxvZg=
 
 "use client";
 
@@ -21,10 +21,20 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
+  InlineChip,
+  inlineChipHeadingText,
+  mentionDisplay,
   useInlineChipResolver,
   type InlineChipLinkPreview,
 } from "@/components/ui/inline-chip";
 import {
+  mentionToken,
+  type DisplayLabel,
+  type HeadingPart,
+  type MentionToken,
+} from "@/lib/text-edit-grammar";
+import {
+  appOrigins,
   inAppPath,
   isPlainClick,
   useLinkProvider,
@@ -155,7 +165,7 @@ export interface MarkdownOutlineItem {
   id: string;
   /** `#` to `####`. */
   level: 1 | 2 | 3 | 4;
-  /** The heading's text; a mention reads as `@label`. */
+  /** The heading's text; a mention reads as `@label` (a restricted one as `@Restricted <noun>`). */
   text: string;
   /** The heading's block id (`headingAnchors`), when the host passed one. */
   anchorId?: string;
@@ -228,7 +238,7 @@ function findRanges(root: HTMLElement, query: string): Range[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
       node.parentElement?.closest(
-        "[data-slot=markdown-find-bar], [data-slot=text-edit-annotation-count], [data-slot=markdown-heading-link], .sr-only",
+        "[data-slot=markdown-find-bar], [data-slot=text-edit-annotation-count], [data-slot=markdown-heading-link], [data-slot=markdown-annotation-name], .sr-only",
       )
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
@@ -304,6 +314,12 @@ export interface MarkdownViewEffectsProps {
   viewId: string;
   /** The outline to report, computed by the view at render. @default undefined */
   outline?: readonly MarkdownOutlineItem[];
+  /**
+   * Each outline entry's words and mentions, in order: the reported text is read from them with
+   * the `InlineChipProvider`'s restriction applied (`inlineChipHeadingText`), which the server
+   * render could not ask. @default undefined
+   */
+  outlineParts?: readonly (readonly HeadingPart[])[];
   /** Receives `outline` after each render that changes it. @default undefined */
   onOutlineChange?: (headings: MarkdownOutlineItem[]) => void;
   /** Receives where each comment highlight sits, after render and on every resize. @default undefined */
@@ -368,7 +384,8 @@ const defaultFindLabels = {
  */
 export function MarkdownViewEffects({
   viewId,
-  outline,
+  outline: outlineAsRendered,
+  outlineParts,
   onOutlineChange,
   onAnnotationsLayout,
   annotationIds,
@@ -390,6 +407,18 @@ export function MarkdownViewEffects({
       `[data-view-id="${CSS.escape(viewId)}"]`,
     );
 
+  // A mention the reader may not open reads as its kind in the outline (the provider's state too).
+  const chipResolver = useInlineChipResolver();
+  const outline = outlineParts
+    ? outlineAsRendered?.map((item, index) =>
+        outlineParts[index]
+          ? {
+              ...item,
+              text: inlineChipHeadingText(outlineParts[index], chipResolver),
+            }
+          : item,
+      )
+    : outlineAsRendered;
   // The outline: reported when its content changes, never per render.
   const outlineKey = JSON.stringify(outline ?? []);
   // The latest props, read by effects that must not re-run when only a callback's identity moved.
@@ -667,7 +696,7 @@ const DOM_TEXT_BLOCKS = new Set([
 ]);
 /** What the view renders that its text does not hold: controls, pills, icons, SR-only hints. */
 const NOT_TEXT =
-  "[data-slot=markdown-link-domain],[data-slot=text-edit-annotation-count],[data-slot=markdown-heading-link],[data-slot=markdown-figure-caption],[data-slot=checkbox],[data-slot=markdown-find-bar],button,input,svg,.sr-only";
+  "[data-slot=markdown-link-domain],[data-slot=text-edit-annotation-count],[data-slot=markdown-heading-link],[data-slot=markdown-annotation-name],[data-slot=markdown-figure-caption],[data-slot=checkbox],[data-slot=markdown-find-bar],button,input,svg,.sr-only";
 
 /** One run of the view's anchor text and the DOM it came from. */
 interface AnchorSegment {
@@ -1336,7 +1365,10 @@ export function MarkdownLink({
   children,
 }: MarkdownLinkProps) {
   const links = useLinkProvider();
-  const path = inAppPath(href, linkOrigin ?? links.origin);
+  const path = inAppPath(href, [
+    ...(linkOrigin ? [linkOrigin] : []),
+    ...appOrigins(links),
+  ]);
   const navigate =
     onNavigate ??
     (links.navigate ? (to: string) => links.navigate?.(to) : undefined);
@@ -1381,12 +1413,99 @@ export function MarkdownLink({
   );
 }
 
+/** Props accepted by `MarkdownRef`. */
+export interface MarkdownRefProps {
+  /** The reference as written (`#889`, `P-12`). */
+  text: string;
+  /** Mark the chip's anchor text (`data-anchor-text`): selections can be commented on. @default false */
+  anchor?: boolean;
+}
+
+/**
+ * `MarkdownRef` — a plain reference in rendered text (`#889`, `P-12`, `R-12`): the record's chip
+ * when the nearest `InlineChipProvider`'s `ref` names one, else the text as written. It reads the
+ * provider, so it redraws when the provider's answer changes.
+ *
+ * @example
+ * <MarkdownRef text="#889" />
+ */
+export function MarkdownRef({ text, anchor }: MarkdownRefProps) {
+  const target = useInlineChipResolver()?.ref?.(text);
+  if (!target) return text;
+  return (
+    <InlineChip
+      kind={target.kind}
+      targetId={target.id}
+      label={target.label}
+      // The key as written leads the name (`#889 Measure lobby ceiling`), unless the name has it.
+      recordKey={target.label.startsWith(text) ? undefined : text}
+      {...(anchor ? { "data-anchor-text": text } : {})}
+    />
+  );
+}
+
+/** Props accepted by `MarkdownAppLink`. */
+export interface MarkdownAppLinkProps {
+  /** The link's address, already made safe. */
+  href: string;
+  /** `MarkdownView`'s `linkOrigin`. @default undefined */
+  linkOrigin?: string;
+  /**
+   * The link's words as the anchor text reads them (`data-anchor-text`), when anchoring.
+   * @default undefined
+   */
+  anchorText?: string;
+  /** The link as it draws when the address is not a record's: a `MarkdownLink` or `LinkChip`. */
+  children: React.ReactNode;
+}
+
+/**
+ * `MarkdownAppLink` — an in-app link (a path, or a full address on `LinkProvider`'s origins) as the
+ * record's chip when the nearest `InlineChipProvider`'s `appLink` names one, linked to the same
+ * address; any other link, or one the provider doesn't name, draws as `children`.
+ *
+ * @example
+ * <MarkdownAppLink href="/tasks/t1"><MarkdownLink href="/tasks/t1" domain={null} external={false}>/tasks/t1</MarkdownLink></MarkdownAppLink>
+ */
+export function MarkdownAppLink({
+  href,
+  linkOrigin,
+  anchorText,
+  children,
+}: MarkdownAppLinkProps) {
+  const resolver = useInlineChipResolver();
+  const links = useLinkProvider();
+  const path = resolver?.appLink
+    ? inAppPath(href, [
+        ...(linkOrigin ? [linkOrigin] : []),
+        ...appOrigins(links),
+      ])
+    : null;
+  const target = path !== null ? resolver?.appLink?.(href) : null;
+  if (!target) return children;
+  return (
+    <InlineChip
+      kind={target.kind}
+      targetId={target.id}
+      label={target.label}
+      href={path}
+      {...(anchorText !== undefined ? { "data-anchor-text": anchorText } : {})}
+    />
+  );
+}
+
 /** Props accepted by `MarkdownHeadingLink`. */
 export interface MarkdownHeadingLinkProps {
   /** Where the heading's link goes — a path or an absolute URL; a path copies as an absolute URL. */
   href: string;
   /** The heading's text, for the button's accessible name. */
   heading: string;
+  /**
+   * The heading's words and mentions: when given, the accessible name is read from them with the
+   * `InlineChipProvider`'s restriction applied (`inlineChipHeadingText`), and wins over `heading`.
+   * @default undefined
+   */
+  parts?: readonly HeadingPart[];
 }
 
 /**
@@ -1422,7 +1541,10 @@ export const headingLinkClassName =
 export function MarkdownHeadingLink({
   href,
   heading,
+  parts,
 }: MarkdownHeadingLinkProps) {
+  const resolver = useInlineChipResolver();
+  const name = parts ? inlineChipHeadingText(parts, resolver) : heading;
   // The box is one heading line tall (it inherits the heading's line height), so the `#` sits on
   // the first line's middle whatever the heading's size.
   return (
@@ -1440,7 +1562,7 @@ export function MarkdownHeadingLink({
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label={`Copy link to “${heading}”`}
+        aria-label={`Copy link to “${name}”`}
         title="Copy link"
         onClick={() =>
           void copyWithToast(
@@ -1452,6 +1574,44 @@ export function MarkdownHeadingLink({
       >
         <Hash aria-hidden />
       </Button>
+    </span>
+  );
+}
+
+/** Props accepted by `MarkdownAnnotationName`. */
+export interface MarkdownAnnotationNameProps {
+  /** The element id the highlight's `aria-labelledby` names. */
+  id: string;
+  /** The host's name for the highlight, each mention's place marked `\uE000<n>\uE001`. */
+  template: string;
+  /** The quote's mentions, in order, as their tokens. */
+  mentions: readonly MentionToken[];
+}
+
+/**
+ * `MarkdownAnnotationName` — a comment highlight's accessible name when its quote holds a mention:
+ * a hidden element the highlight's `aria-labelledby` names, each mention read through
+ * `mentionDisplay` (the provider's restriction applied), so a restricted one reads as its kind.
+ *
+ * @example
+ * <MarkdownAnnotationName id="v1-annotation-0" template={"Comment on “See \uE0000\uE001”"} mentions={[token]} />
+ */
+export function MarkdownAnnotationName({
+  id,
+  template,
+  mentions,
+}: MarkdownAnnotationNameProps) {
+  const resolver = useInlineChipResolver();
+  const name = template
+    .replace(/\uE000(\d+)\uE001/g, (_, at: string) => {
+      const mention = mentions[Number(at)];
+      return mention ? `@${mentionDisplay(mention, resolver).label}` : "";
+    })
+    // A mark the host's words cut in half reads as nothing.
+    .replace(/[\uE000\uE001]\d*/g, "");
+  return (
+    <span id={id} hidden data-slot="markdown-annotation-name">
+      {name}
     </span>
   );
 }
@@ -1529,8 +1689,8 @@ export function MarkdownSectionMarker({
 export interface MarkdownTaskInlineProps {
   /** The task's id. */
   id: string;
-  /** The task's title, as the mention carries it. */
-  label: string;
+  /** The task's title, as the mention's token carries it (`mentionToken`). */
+  label: DisplayLabel;
   /** Its state from the view's `mentionStatus`; null asks the `InlineChipProvider`'s `state`. */
   state: MarkdownMentionStatus | null;
   /** The line's box — the task's one done state, which the title follows. */
@@ -1549,7 +1709,8 @@ export interface MarkdownTaskInlineProps {
 /**
  * `MarkdownTaskInline` — a linked checklist line's task in a read view (`onTaskOpen`): the
  * `TaskInline` title, avatar, due chip and ↗, its state from `mentionStatus` or the
- * `InlineChipProvider`. The line's own box is the task's.
+ * `InlineChipProvider`. The line's own box is the task's. A task the reader may not open
+ * (`inlineChipRestricted`) is its restricted chip instead: no title, link or open action.
  *
  * @example
  * <MarkdownTaskInline id="t1" label="Order glass" done={false} state={null} onOpen={() => peek("t1")} />
@@ -1564,6 +1725,11 @@ export function MarkdownTaskInline({
   "data-anchor-text": anchorText,
 }: MarkdownTaskInlineProps) {
   const resolver = useInlineChipResolver();
+  // Read through `mentionDisplay`: a task the reader may not open is its restricted chip — no
+  // title, no open action, no link.
+  const display = mentionDisplay(mentionToken("task", id, label), resolver);
+  if (display.restricted)
+    return <InlineChip kind="task" targetId={id} label="" restricted />;
   const shown =
     state ??
     (resolver?.state?.("task", id) as MarkdownMentionStatus | null) ??
@@ -1571,7 +1737,7 @@ export function MarkdownTaskInline({
   return (
     <TaskInline
       checkbox={false}
-      title={label || "…"}
+      title={display.label || "…"}
       done={done}
       struck={shown?.struck === true}
       status={shown?.status}

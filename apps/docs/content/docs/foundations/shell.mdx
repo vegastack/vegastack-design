@@ -54,6 +54,31 @@ split view and browser zoom all behave the same.
 - **Laptop and wide.** The column sits in the flow while the person keeps it open (⌘\).
   Resizing the column stops where the page would get narrower than 560px.
 
+## Stable navigation
+
+Nothing in the column moves under the person's eyes (L34). `NavTree` holds it; the app only gives
+each item a stable `key`.
+
+- **A list keeps its order while it is in use.** While the pointer is over a section, or focus is
+  inside it, and the list is on screen, its rows stay where they are. When the data reorders
+  (Recent after a visit, a space that just had activity), the new order lands once the pointer
+  leaves, focus leaves or the list scrolls out of view. A list off screen takes it at once.
+- **A new row never moves the one under the pointer.** While held, a newly visited item joins at
+  the end; it takes its real place with the rest of the new order.
+- **Pinned rows never move.** An item with `pinned` leads its list in the order given, whatever
+  the rest does.
+- **Fold state survives navigation.** Give the tree a `foldStore` (`navTreeStorage("vs:nav:spaces")`
+  keeps it in local storage, or pass the app's own read and write callbacks) and each parent a
+  `foldKey`. A parent that holds the current row opens, so the current place is never hidden in a
+  fold.
+- **The current row is always in view.** It scrolls to the column's nearest edge when it becomes
+  current, instantly, never smooth, and never when it is already showing. A row listed again
+  (Recent, Favourites, `quiet`) does not pull the column.
+- **Keyboard order is visual order.** The arrow keys walk the rows as drawn, held order included.
+
+The column is one scroller that stays mounted across pages, so its scroll position survives
+navigation on its own; never remount it per page.
+
 ## State before the first paint
 
 The shell lays itself out in CSS from data attributes, so the server's HTML is already right.

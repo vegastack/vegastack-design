@@ -85,7 +85,16 @@
     "package": "DS-9",
     "replacedBy": "companies",
     "match": "word",
-    "allow": []
+    "allow": [
+      {
+        "path": "packages/ui/registry/ui/brand-logo.tsx",
+        "why": "a verbatim quote of Slack's brand terms beside its mark (ICO-11 provenance); a third party's wording, not ours"
+      },
+      {
+        "path": "packages/ui/registry/ui/identity-mark.tsx",
+        "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
+      }
+    ]
   },
   {
     "name": "delegate-popover",
@@ -157,6 +166,10 @@
       {
         "path": "packages/ui/registry/ui/chat-card.tsx",
         "why": "kept as on main for main chat and chat artifacts; sample email copy, reworded when those plans next edit the part"
+      },
+      {
+        "path": "packages/ui/registry/ui/identity-mark.tsx",
+        "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
       },
       {
         "path": "packages/ui/registry/ui/member-list.tsx",

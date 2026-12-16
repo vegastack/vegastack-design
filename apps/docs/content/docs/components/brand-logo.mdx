@@ -1,6 +1,6 @@
 ---
 title: Brand Logo
-description: A provider, tool or channel's mark in a small monochrome tile — the theme's ink on the muted fill, in light and dark.
+description: A provider, tool or connected app named by its own logo — the official mark from its brand kit where the kit allows it, else its own site icon.
 audience: public
 registry: brand-logo
 status: stable
@@ -19,43 +19,98 @@ preview: brandLogo
 import { BrandLogo } from "@/components/ui/brand-logo";
 
 <span className="flex items-center gap-2">
-  <BrandLogo brand="anthropic" />
-  Anthropic
+  <BrandLogo brand="github" />
+  GitHub
 </span>;
 ```
 
-`BrandLogo` names a model provider, a coding tool or a channel by its mark — in a settings row, a
-picker or a list. Every brand sits in the same small tile, the `muted` fill with the `foreground`
-ink, so a row of mixed brands reads as one set and follows the theme; the brand's own colours are
-never used. It renders on the server.
+`BrandLogo` names a model provider, a coding tool or a connected app by its own logo — in a
+settings row, a picker, a connections list — the way integrations pages do it (ICO-11):
+
+1. **The official mark**, from the provider's own brand kit, unaltered and in its own colours, where
+   the kit lets an app show it. A kit's light-surface and dark-surface files swap with the theme.
+2. **The provider's own site icon**, through the host app's favicon route (`/api/favicon?site=` by
+   default, `iconUrl` elsewhere), where the provider's terms need consent for the mark itself.
+3. **The brand's first letter** on the muted tile, when the site icon is missing or fails to load.
+
+It renders on the server; only the site icon's load check runs in the browser.
 
 <ComponentPreview name="brandLogo" file="components/preview/brand-logo.tsx" />
 
+## Anatomy
+
+<Anatomy name="brand-logo" />
+
 ## Examples
 
-### Brands
+### Official marks
 
-Fourteen brands: `anthropic`, `openai`, `google`, `openrouter`, `claude`, `claude-code`,
-`chatgpt`, `codex`, `cursor`, `copilot`, `gemini`, `slack`, `gmail` and `mcp`. The marks are
-[Simple Icons](https://simpleicons.org) paths (simple-icons 16.37.0, CC0), filled with
-`currentColor`. A brand Simple Icons does not carry — `openai`, `chatgpt`, `codex` and `slack` — or
-carries under a licence other than CC0 — `copilot` (MIT) — shows its first letter in the same tile.
-The marks remain their owners' trademarks; they are here only to name them.
+GitHub, Slack, Microsoft (for a Microsoft account, such as the Microsoft 365 connection), OpenAI
+and OpenRouter draw their kit's mark. GitHub's and OpenAI's files carry their own clear
+space and fill the tile; the others sit inside it with a pixel of clear space on every side.
 
 <ComponentPreview
   name="brandLogoBrands"
   file="components/preview/brand-logo.tsx"
 />
 
+### Site icons
+
+Google and its products (`gmail`, `google-calendar`, `google-contacts`, `google-docs`,
+`google-drive`, `google-sheets`, `google-slides`, `gemini`), `outlook`, `anthropic`, `claude`,
+`claude-code`, `chatgpt`, `codex`, `copilot`, `cursor` and `mcp` draw the provider's own site icon, on a tile
+that is light in dark mode so a dark icon stays readable. `iconUrl` is given the site and the
+product's page: a route that reads the page shows Sheets' own icon; one that reads only the site
+shows Google's.
+
+<ComponentPreview
+  name="brandLogoSiteIcons"
+  file="components/preview/brand-logo.tsx"
+/>
+
+### Fallback
+
+A site icon that is missing or fails to load gives way to the brand's first letter.
+
+<ComponentPreview
+  name="brandLogoFallback"
+  file="components/preview/brand-logo.tsx"
+/>
+
 ### Sizes
 
 `default` is a 20px tile (`size-5`) beside body text; `sm` is a 16px tile (`size-4`) for a dense row
-or a small control.
+or a small control; `xs` is a 12px badge (`size-3`) beside small text, such as a thread's origin.
+Pick the size, never shrink the tile with a class. Where a kit states a minimum size for its mark
+and the mark would draw below it, the provider's site icon names the brand instead (ICO-11, the
+operator: "Site icon below minimum"): Slack's 16px minimum keeps its mark at `default` only, and
+shows Slack's site icon at `sm` and `xs`.
 
 <ComponentPreview
   name="brandLogoSizes"
   file="components/preview/brand-logo.tsx"
 />
+
+### Provenance
+
+Each mark was fetched on 16 December 2026 from the provider's own site; its source and the clause
+that permits it sit beside it in `brand-logo.tsx`. The marks remain their owners' trademarks and
+are shown only to name the provider.
+
+| Brand                                                                  | Source                                                                                                                                                                       | Terms                                                                                                                                                                  | Drawn as                                     |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| GitHub                                                                 | [brand.github.com › Logo](https://brand.github.com/foundations/logo), `GitHub_Invertocat_{Black,White}_Clearspace.svg`                                                       | "Use a permitted GitHub logo to inform others that your project integrates with GitHub." White or black, unmodified                                                    | Official mark, black on light, white on dark |
+| Slack                                                                  | [slack.com/media-kit](https://slack.com/media-kit), the mark Slack serves there (`a.slack-edge.com/…/nav/logo.svg`)                                                          | [Slack brand guidelines](https://slack.com/terms-of-service/slack-brand): use "only in limited circumstances and as specified"; unmodified, no effects, adequate space | Official mark, full colour in both themes    |
+| Microsoft                                                              | [Microsoft Entra › Branding guidelines](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps), `ms-symbollockup_mssymbol_19.svg`             | "use the Microsoft logo to convey that Microsoft manages these accounts"; "DON'T alter the Microsoft logo." For a Microsoft account sign-in or connection only         | Official mark, full colour                   |
+| OpenAI                                                                 | [openai.com/brand](https://openai.com/brand/), `OAI_OpenAI-Blossom_{Black,White}.svg`                                                                                        | "The Blossom can be used on its own"; "only when it directly relates to OpenAI services"; clear space built in, never cropped                                          | Official mark, black on light, white on dark |
+| OpenRouter                                                             | [openrouter.ai/brand](https://openrouter.ai/brand), `glyph-ink.svg`, `glyph-cloud.svg`                                                                                       | "The mark alone — avatars, favicons, small sizes"; "don't stretch, recolor, or remix"                                                                                  | Official mark, ink on light, cloud on dark   |
+| Google, Gmail, Calendar, Contacts, Docs, Drive, Sheets, Slides, Gemini | [Sign in with Google branding](https://developers.google.com/identity/branding-guidelines), [Google trademark guidelines](https://about.google/brand-resource-center/rules/) | "Use of Google brands in ways not expressly covered by this document is not allowed without prior written consent from Google"                                         | Site icon                                    |
+| Outlook                                                                | [Microsoft Trademark and Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general)                                              | "our logos, app and product icons … can never be used without an express license"                                                                                      | Site icon                                    |
+| Anthropic, Claude, Claude Code                                         | [Anthropic Trademark Guidelines](https://www.anthropic.com/legal/trademark-guidelines)                                                                                       | "You may only use our trademarks as specifically permitted by us and only in materials we approve beforehand."                                                         | Site icon                                    |
+| ChatGPT, Codex                                                         | [openai.com/brand](https://openai.com/brand/)                                                                                                                                | The product logos are lockups of the Blossom and the product's name; "You need separate permission from OpenAI to use OpenAI or ChatGPT logos" (plugins)               | Site icon                                    |
+| GitHub Copilot                                                         | [brand.github.com › Copilot](https://brand.github.com/brand-identity/copilot)                                                                                                | "GitHub Copilot no longer has a standalone logo"; its logo is a lockup                                                                                                 | Site icon                                    |
+| Cursor                                                                 | [cursor.com/brand](https://cursor.com/brand)                                                                                                                                 | The kit is published "to represent Cursor consistently and accurately" and states no clause permitting an app's use                                                    | Site icon                                    |
+| MCP                                                                    | [LF Projects trademark policy](https://lfprojects.org/policies/trademark-policy/)                                                                                            | "Do not use logos or names of LF Projects in any commercial or marketing context other than as expressly permitted"                                                    | Site icon                                    |
 
 ## API Reference
 
@@ -64,8 +119,8 @@ or a small control.
   name="BrandLogoProps"
 />
 
-`BrandLogo` also takes the `<span>` element's own props (`className`, `ref`, `title`, …); the root
-is the tile.
+`BrandLogo` also takes the `<span>` element's own props (`className`, `title`, …); the root is the
+tile.
 
 ## Accessibility
 
@@ -80,11 +135,11 @@ is the tile.
 ## Do / Don't
 
 <DoDont
-  do="Put the tile beside the brand's name, and leave it unlabelled there."
-  dont="Label a tile its neighbouring text already names, so a screen reader hears the brand twice."
+  do="Put the logo beside the brand's name, less prominent than your own product, and leave it unlabelled there."
+  dont="Recolour, crop, outline or animate a mark, or put it on a busy background."
 />
 
 <DoDont
-  do="Keep every brand in the same monochrome tile, so a list of providers reads as one set."
-  dont="Recolour a mark with the brand's own colours, or swap in a different logo source for one brand."
+  do="Use the provider's own sign-in button assets for a sign-in button (Sign in with Google, Sign in with Microsoft)."
+  dont="Build a sign-in button from a BrandLogo tile; Google allows its G only inside its button."
 />

@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.174.0 sha256-oOdr8WUN7ljJ9V5Fk5G7anUTCVZx6DTDdPsfgv0hc0M=
+// @vegastack confirm-row@0.174.0 sha256-ixAzjm4itoBGlgpLPkg2Ytd34TmaqRzg8UKPAvx2YAc=
 
 "use client";
 
@@ -191,7 +191,8 @@ export interface ConfirmRowProps {
     React.ReactNode | ((context: ConfirmRowMetaContext) => React.ReactNode);
   /**
    * Where it came from: " · {label}" after the title, and the quote under it. The host leaves the
-   * quote out for a reader who can't open the source. @default undefined
+   * quote out for a reader who can't open the source. The quote is plain text the host prepares
+   * for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)). @default undefined
    */
   source?: { label: React.ReactNode; quote?: string };
   /** Where it stands. @default "pending" */

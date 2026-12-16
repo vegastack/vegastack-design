@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-EMIznwT+4GJdBteSeEeFaz8EQ59kigCQDTRZ8Ko05gs=
+// @vegastack chat-work-log@0.174.0 sha256-Geh/VqRka67rf0yYkLApQqWbA05/Ed+pCufK9MjKDv0=
 
 "use client";
 
@@ -10,7 +10,14 @@ import { Button } from "@/components/ui/button";
 import { ChatRow } from "@/components/ui/thread-block-rows";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 
 /* ------------------------------------------------------------------------------------------------
  * The work of one agent turn, read as sentences (Claude Code's two weights).
@@ -250,8 +257,8 @@ export interface LiveLineProps {
   /** The current step, in words: "Searching the web", "Running 4 Subagents". */
   words: React.ReactNode;
   /**
-   * Who is working, for a screen reader only: the status says "William is working: Searching the
-   * web". @default undefined
+   * Who is working: the screen reader's status ("William is working: Searching the web") and the
+   * stuck line ("William is waiting on Xero"). @default undefined
    */
   agentName?: string;
   /** When the turn started (ISO); the timer counts from it. @default undefined */
@@ -262,6 +269,11 @@ export interface LiveLineProps {
   countedAt?: string;
   /** The turn waits on a person or a limit: the timer holds still. @default false */
   paused?: boolean;
+  /**
+   * How many steps have finished: "· 3 steps" before the timer, the number rising once each time a
+   * step lands (`motion-number`). @default undefined
+   */
+  steps?: number;
   /**
    * No work has started yet ("Thinking") or the turn is paused: the spinner pulses (`waiting`)
    * instead of striking. @default false
@@ -283,6 +295,17 @@ export interface LiveLineProps {
   onToggle?: () => void;
   /** Extra classes on the root. @default undefined */
   className?: string;
+}
+
+/** Counts the changes of `value` after the first render: 0 until it changes, so nothing animates on mount. */
+function useBump(value: string | number | null): number {
+  const [seen, setSeen] = React.useState(value);
+  const [bump, setBump] = React.useState(0);
+  if (seen !== value) {
+    setSeen(value);
+    setBump((b) => b + 1);
+  }
+  return bump;
 }
 
 const LINE =
@@ -323,6 +346,7 @@ function LiveLine({
   workedMs,
   countedAt,
   paused = false,
+  steps,
   waiting = false,
   waitingOn,
   lastEventAt,
@@ -342,14 +366,38 @@ function LiveLine({
   const isStuck =
     (stuck ?? (lastEventAt != null && quiet >= STUCK_AFTER_MS)) &&
     now >= quietUntil;
+  // A new step's words fade in once and a landed step's count rises once — never on mount.
+  const wordsBump = useBump(typeof words === "string" ? words : null);
+  const stepsBump = useBump(steps ?? null);
   const content = (
     <>
       <span
+        key={wordsBump}
         data-slot="live-line-words"
-        className="min-w-0 truncate font-pixel text-muted-foreground"
+        className={cn(
+          "min-w-0 truncate font-pixel text-muted-foreground",
+          wordsBump > 0 && "animate-in duration-quick ease-enter fade-in-0",
+        )}
       >
-        {words}
+        {/* MOT-19: the live words ("Thinking", the step's verb) carry the one sweep, on their own
+            span so a new step's fade-in never replaces it; a paused turn waits, so its words hold
+            still. */}
+        {paused ? words : <span className="shimmer-live">{words}</span>}
       </span>
+      {steps ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <span data-slot="live-line-steps" className="shrink-0 tabular-nums">
+            <span
+              key={stepsBump}
+              className={cn("inline-block", stepsBump > 0 && "motion-number")}
+            >
+              {steps}
+            </span>
+            {steps === 1 ? " step" : " steps"}
+          </span>
+        </>
+      ) : null}
       {startedAt || (workedMs != null && countedAt) ? (
         <>
           <span aria-hidden="true">·</span>
@@ -379,11 +427,7 @@ function LiveLine({
         data-slot="live-line-gutter"
         className="absolute -start-6 top-1.5 flex size-4 items-center justify-center"
       >
-        <TextSpinner
-          variant={waiting ? "waiting" : "working"}
-          label=""
-          className="text-presence"
-        />
+        <AgentActivityMark state={waiting ? "thinking" : "working"} />
       </span>
       {onToggle ? (
         <Button
@@ -413,7 +457,12 @@ function LiveLine({
           className="flex min-h-7 min-w-0 animate-in flex-wrap items-center gap-x-3 gap-y-1 pe-2 text-xs text-muted-foreground duration-quick fade-in-0"
         >
           <span className="min-w-0">
-            {waitingOn ? `Waiting on ${waitingOn}` : "No news for a while"}
+            {/* Human and specific: who waits on what ("Scout is waiting on Xero"). */}
+            {waitingOn
+              ? agentName
+                ? `${agentName} is waiting on ${waitingOn}`
+                : `Waiting on ${waitingOn}`
+              : "No news for a while"}
             {lastEventAt ? (
               <>
                 {" · last step "}
@@ -569,8 +618,13 @@ function WorkSummary({
   );
 }
 
-/** A thought or narration: 14px muted like every step, two lines until opened (when it runs longer than two). */
-function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
+/**
+ * A thought or narration: 14px muted like every step, two lines until opened (when it runs longer
+ * than two). The agent's Markdown, shown as plain text with its mentions as this reader may see
+ * them (`useShownText`), never a restricted one's stored label or id.
+ */
+function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
+  const text = useShownText()(markdown);
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
   // A callback ref: the measured span remounts when the note turns into a button and back.
@@ -625,12 +679,53 @@ const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
   "approval-responded": "Running",
 };
 
-function inputText(input: unknown): string | null {
+/**
+ * A call's input as this reader may see it: first its plain JSON form (one `JSON.parse(
+ * JSON.stringify(…))`, so every `toJSON`, getter, function and odd prototype is settled once and a
+ * cycle is refused), then every string and every key in that plain data through
+ * `markdownAsShown`, so a restricted mention reads "Restricted <noun>" with an opaque id. Display
+ * only: the host's operations keep `part.input` as it was.
+ */
+function shownInput(
+  value: unknown,
+  resolver: InlineChipResolver | null,
+): unknown {
+  if (typeof value === "string") return markdownAsShown(value, resolver);
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    for (let index = 0; index < value.length; index++)
+      out.push(shownInput(value[index], resolver));
+    return out;
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    // Own data properties only: a "__proto__" key from the JSON stays a key, never a prototype.
+    for (const key of Object.keys(value))
+      Object.defineProperty(out, markdownAsShown(key, resolver), {
+        value: shownInput((value as Record<string, unknown>)[key], resolver),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    return out;
+  }
+  return value;
+}
+
+function inputText(
+  input: unknown,
+  resolver: InlineChipResolver | null,
+): string | null {
   if (input == null) return null;
-  if (typeof input === "string") return input;
   try {
-    return JSON.stringify(input, null, 2);
+    if (typeof input === "string") return markdownAsShown(input, resolver);
+    // Plain data only from here on: what prints is what was checked.
+    const plain: unknown = JSON.parse(JSON.stringify(input) ?? "null");
+    const shown = shownInput(plain, resolver);
+    if (typeof shown === "string") return shown;
+    return JSON.stringify(shown, null, 2);
   } catch {
+    // A cycle (or a value JSON can't print) shows no input.
     return null;
   }
 }
@@ -705,6 +800,7 @@ function WorkToolRow({
 }) {
   const words = wordsOf(part);
   const name = humanize(toolNameOf(part));
+  const chipResolver = useInlineChipResolver();
   let verb = words.verb;
   let meta: React.ReactNode = words.meta;
   if (part.state === "output-error") {
@@ -716,7 +812,7 @@ function WorkToolRow({
   } else if (isToolRunning(part) || part.state === "approval-requested") {
     meta = STATE_WORDS[part.state] ?? "Running";
   }
-  const input = showInput ? inputText(part.input) : null;
+  const input = showInput ? inputText(part.input, chipResolver) : null;
   return (
     <div
       data-slot="work-row"

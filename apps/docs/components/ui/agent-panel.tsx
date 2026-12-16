@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.175.0 sha256-LDctxwtxKLXOX9Bl5E9orL+3zHaidC1XWEAC48JDDM4=
+// @vegastack agent-panel@0.175.0 sha256-pX2xjdYUVE/8krihI9TAAiZ+M5hl7xzAc41+KuvPmu0=
 
 "use client";
 
@@ -52,7 +52,7 @@ import {
   useDateTimeNow,
 } from "@/components/ui/relative-time";
 import { Spinner } from "@/components/ui/spinner";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { FieldCounter } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { TruncatedText } from "@/components/ui/truncated-text";
@@ -152,8 +152,8 @@ export interface AgentPanelAgent extends Pick<Person, "name" | "face"> {
 }
 
 /**
- * Each state's ink: queued muted, working the text colour (the bolt carries the motion), needs
- * you the ✋ in the body ink, done the check ink (COL-25: never green).
+ * Each state's ink: queued muted, working the text colour (its bolt is `AgentActivityMark`, in the
+ * presence colour), needs you the ✋ in the body ink, done the check ink (COL-25: never green).
  */
 const STATE_TEXT: Record<AgentState, string> = {
   queued: "text-muted-foreground",
@@ -183,12 +183,11 @@ function AgentStateIcon({
       return <Clock aria-hidden data-slot="agent-state-icon" className={cls} />;
     case "working":
       return (
-        <TextSpinner
-          variant="working"
-          label=""
-          aria-hidden
+        // R15: the working mark is `AgentActivity`'s, the bolt in the presence colour.
+        <AgentActivityMark
+          state="working"
           data-slot="agent-state-icon"
-          className={cn(STATE_TEXT.working, className)}
+          className={className}
         />
       );
     case "needs-you":
@@ -850,7 +849,8 @@ function stateSentence(p: ResolvedProps): {
         : { slot: "agent-panel-sentence", text: labels.waiting(agent.name) };
     case "working":
       return p.progress != null
-        ? { slot: "agent-panel-progress", text: <q>{p.progress}</q> }
+        ? // The live step is plain muted words, like every live line: never quoted.
+          { slot: "agent-panel-progress", text: p.progress }
         : null;
     case "done":
       return p.summary != null
@@ -1103,8 +1103,13 @@ function PanelIdentity({
 }) {
   const Name = heading ? "h2" : "span";
   const { agent, labels } = p;
-  // A provider that is the agent's own name ("Claude Code" by Claude Code) would repeat the title.
-  const provider = agent.provider !== agent.name ? agent.provider : null;
+  // Only what the title doesn't say: a provider named like the agent ("Claude Code" on Claude
+  // Code) is dropped, so the line reads "For Priya", never the name again.
+  const provider =
+    agent.provider &&
+    agent.provider.trim().toLowerCase() !== agent.name.trim().toLowerCase()
+      ? agent.provider
+      : null;
   const facts = [agent.for ? labels.forOwner(agent.for) : null, provider]
     .filter(Boolean)
     .join(" · ");
@@ -1524,7 +1529,7 @@ function RunFacts({
           (never the count); the time, with its dot, drops out whole before it is. */}
       <span className="flex max-w-full min-w-0 items-baseline gap-x-1">
         {lead ? (
-          <span className="shrink-0 font-medium whitespace-nowrap">
+          <span className="shrink-0 whitespace-nowrap">
             {lead}
             <span aria-hidden> ·</span>
           </span>
@@ -1547,8 +1552,8 @@ function RunFacts({
           </>
         ) : null}
       </span>
-      <span className="shrink-0 whitespace-nowrap">
-        <span aria-hidden>· </span>
+      <span className="inline-flex shrink-0 items-baseline gap-x-1 whitespace-nowrap">
+        <span aria-hidden>·</span>
         {children}
       </span>
     </span>
@@ -1628,6 +1633,7 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
   return (
     <div
       data-slot="agent-panel-runs-line"
+      // Meta (12px, muted): the change count is its one emphasis, in the body ink.
       className="flex min-w-0 items-center justify-between gap-x-2 text-xs"
     >
       <RunFacts
@@ -1640,7 +1646,8 @@ function RunsLine({ run, p }: { run: AgentPanelRun; p: ResolvedProps }) {
           now={p.nowMs}
           focusable={false}
           aria-live="off"
-          className="-my-1 tabular-nums"
+          // Not a tap target here (focusable off): no 24px floor, so "4m" sits right after its dot.
+          className="min-w-0 tabular-nums"
         />
       </RunFacts>
       <span className="-me-2 flex shrink-0 items-center">
@@ -1736,7 +1743,7 @@ function PanelMenu({ p }: { p: ResolvedProps }) {
   );
 }
 
-/** The one-line summary in the section's header: "◌ Working · 4 min · “Reading…”". */
+/** The one-line summary in the section's header: "◌ Working · 4 min · Reading…". */
 function SectionSummary({ p }: { p: ResolvedProps }) {
   const { state } = p;
   // Working says everything on the line; the other states keep their sentence in the body.
@@ -1767,7 +1774,12 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
       {detail ? (
         <span className="min-w-0 truncate whitespace-pre">
           <Dot />
-          {detail}
+          {/* MOT-19: the live step ("Reading…") carries the sweep while it works. */}
+          {state === "working" ? (
+            <span className="shimmer-live">{detail}</span>
+          ) : (
+            detail
+          )}
         </span>
       ) : null}
     </span>

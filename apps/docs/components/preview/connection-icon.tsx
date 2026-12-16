@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 
-/* The docs site has no favicon route of its own: its previews ask a public favicon service. */
-const iconUrl = (host: string) =>
-  `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+/* The docs site has no favicon route of its own: its previews ask Google's public favicon service
+ * for the product's page, so a Google product shows its own icon rather than the company's "G". */
+const iconUrl = (_site: string, page: string) =>
+  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
 
 const ROWS: {
   connectionKey: string;
@@ -14,11 +15,14 @@ const ROWS: {
   site?: string;
   mcp?: boolean;
 }[] = [
+  { connectionKey: "github", name: "GitHub" },
+  { connectionKey: "slack", name: "Slack" },
+  { connectionKey: "microsoft", name: "Microsoft 365" },
   { connectionKey: "gmail", name: "Gmail" },
   { connectionKey: "google_drive", name: "Google Drive" },
   { connectionKey: "google_calendar", name: "Google Calendar" },
-  { connectionKey: "slack", name: "Slack" },
-  { connectionKey: "github", name: "GitHub" },
+  { connectionKey: "google_sheets", name: "Google Sheets" },
+  { connectionKey: "outlook_mail", name: "Outlook" },
   { connectionKey: "outside:linear", name: "Linear", site: "linear.app" },
   { connectionKey: "outside:internal", name: "Internal tools (MCP)" },
   { connectionKey: "outside:webhook", name: "Webhook", mcp: false },
@@ -35,7 +39,7 @@ export function connectionIcon(): ReactNode {
   );
 }
 
-/** Built-in apps, a custom site, a custom MCP server without one, and a plug. */
+/** Official marks, site icons, a custom site, a custom MCP server without one, and a plug. */
 export function connectionIconStates(): ReactNode {
   return (
     <Wrapper>

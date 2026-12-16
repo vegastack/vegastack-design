@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.175.0 sha256-VhT0IdTgxjrR/UZ379ISJly+CJhJpGA4+ngRRIXgNwA=
+// @vegastack text-edit@0.175.0 sha256-kcBXYDLEWHfE1QQjHm/cRSqmWjAlpNONOxshlOyFkZ8=
 
 "use client";
 
@@ -313,7 +313,7 @@ export interface TextEditOutlineItem {
   id: string;
   /** `#` to `####`. */
   level: 1 | 2 | 3 | 4;
-  /** The heading's text; a mention reads as `@label`. */
+  /** The heading's text; a mention reads as `@label` (a restricted one as `@Restricted <noun>`). */
   text: string;
   /**
    * The heading's block id (`blockId`), stable across renames — what a heading link carries after
@@ -2732,7 +2732,7 @@ export function TextEdit(props: TextEditProps) {
         // `boxed`: text entry's border cue (FOC-3) — a subtle darker border that eases in while
         // the editor holds focus, never a fill; an invalid box keeps its destructive border.
         boxed &&
-          "rounded-card border border-border transition-[color,background-color,border-color] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
+          "rounded-card border border-border transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus has-[[contenteditable=true]:focus]:not-data-invalid:field-shadow data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
         boxed && !composer && "px-2.5 py-2",
         composer && COMPOSER_ROOT,
         composer &&

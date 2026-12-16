@@ -105,6 +105,32 @@ write that form. An image on a line of its own is a block — a `figure`, its ti
 laid out as `TextEdit` lays it out, so the read view and the editor match. To open images in the `FileViewer` on a click, wrap the
 view in `TextEdit`'s `ImageViewerScope`.
 
+### Restricted mentions
+
+A mention the reader may not open never shows its stored name or its real id. The rules:
+
+- A `restricted:` mention is redacted when it is read (`mentionToken`), on every render, copy and
+  export path: it reads "Restricted `<noun>`" and keeps only its opaque `restricted:` id.
+- A mention the `InlineChipProvider` restricts is redacted on every rendered or copied surface
+  through `mentionDisplay`: chips, outline text, copy-link and comment-highlight names, comment
+  anchors, the clipboard and Copy as Markdown.
+- Host callbacks (`mentionHref`, `mentionStatus`, `mentionImage`, the provider's lookups, task open
+  and toggle) and host-supplied live-block renderers are the host's own code: they receive the
+  document's ids as the host stored them, and the host applies its own access rules. On VegaStack
+  web the server never sends a restricted record's label or real id.
+- Value, commit and save callbacks return the document as stored. A reader without access saves
+  the opaque `restricted:` token back unchanged, so the mention stays for readers who may open it.
+- The email kit restates the first rule locally, because it imports nothing.
+- Plain-text props (titles, summaries, statuses, reasons, descriptions, labels, choices, steps) are
+  text the host prepares for this reader; parts don't parse Markdown in them. A host passing
+  Markdown-derived text resolves its mentions first (on VegaStack web the server never sends a
+  restricted record's label or real id). Props documented as Markdown (message text, bodies,
+  notes, reasoning, briefs, memory, quotes, previews of a person's or an agent's text, copy values)
+  go through `useShownText`, `MarkdownView` or `TextEdit`. `useShownText()` (from `inline-chip`)
+  returns the reader-safe plain text, for visible text and attributes; a copy value keeps its
+  Markdown through `markdownAsShown`. A server-safe part, which can't read the provider, applies
+  the first rule only (`mentionLabels(mapMentionLinks(text))`).
+
 ## Anatomy
 
 <Anatomy name="markdown-view" />
@@ -205,8 +231,8 @@ unsafe URLs are dropped, and the same link, image, code-block and task-list rule
 
 The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still server-safe:
 
-- **Mentions** — `[@Asha Rao](mention://user/u1)` renders as an `InlineChip`: a person on blue
-  with their avatar, any other kind on the neutral chip with its kind's icon, then the name;
+- **Mentions** — `[@Asha Rao](mention://user/u1)` renders as an `InlineChip`: a person with
+  their avatar, any other kind with its kind's icon, on the one neutral chip, then the name;
   `mentionImage(id)` gives a person chip their photo. `mentionHref(kind, id)` makes a chip a link (return
   `null` for none); a person is never a link, and an id starting with `restricted:` renders a
   muted chip that never links (the target is one the reader may not open).
@@ -214,6 +240,11 @@ The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still s
   target's label and tags its status, as in `TextEdit`. Any kind matching
   `[a-z][a-z0-9_]{1,31}` is a mention: a kind the app names in the `InlineChipProvider`'s `kinds`
   (`[@Glazing kit](mention://product/v1)`) shows its icon, any other a link glyph.
+- **References and app links** — a plain reference in the text (`#889`, `P-12`, `R-12`) and an
+  app link (a path, or a full address on one of `LinkProvider`'s `origins`) render as their
+  record's `InlineChip` when the `InlineChipProvider`'s `ref(text)` or `appLink(href)` names one;
+  otherwise they stay text and a link. A code span's or a link's own words are never asked
+  ([Inline Chip › References and app links](/docs/components/inline-chip#references-and-app-links)).
 - **File chips** — a link whose href starts with `fileLinkPrefix` (default `/api/files/`) renders
   as a chip with an icon for the file's type; `""` turns file chips off.
 - **Callouts** — GitHub's alert syntax, `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]`, renders as a
@@ -223,7 +254,9 @@ The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still s
   heading or a sentence); any other raw HTML still renders as text.
 - **Heading ids** — `headingIds` gives every heading the id `TextEdit`'s `onOutlineChange`
   reports (its words, hyphenated; `-1`, `-2`… for a repeat), so an outline links into either.
-  `headingIds(texts)` (from `@/lib/text-edit-grammar`) builds the same ids on a server.
+  `headingIds(texts)` (from `@/lib/text-edit-grammar`) builds the same ids on a server. A mention
+  adds nothing to an id (`headingSlugText`), so an id never names a target the reader may not
+  open; the outline text and the `#` link's name read a restricted mention as its kind.
 
 <ComponentPreview
   name="markdownViewLibrary"

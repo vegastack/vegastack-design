@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.174.0 sha256-Qi8vsw1MY069I9AxyUJp2sznozojJ4imJebT7Kp6j3A=
+// @vegastack thread-request-card@0.174.0 sha256-pM/H9Piii4mvRl1+n5hIDJ6U6UKP86E7K7TI7LCmWRA=
 
 "use client";
 
@@ -12,7 +12,7 @@ import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
 import { AppLink } from "@/components/ui/link-provider";
 import { RespondStep, type RequestAnswer } from "@/components/ui/respond";
 import { StatusGlyph } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { ThreadBlock } from "@/components/ui/thread-block";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
@@ -146,9 +146,10 @@ function RequestLine({
           {result === "running" ? (
             <>
               <span className="flex w-4 shrink-0 justify-center">
-                <TextSpinner label="" />
+                <AgentActivityMark state="working" />
               </span>
-              Running
+              {/* MOT-19: the live words carry the sweep until the run ends. */}
+              <span className="shimmer-live">Running</span>
             </>
           ) : result === "done" ? (
             <span>

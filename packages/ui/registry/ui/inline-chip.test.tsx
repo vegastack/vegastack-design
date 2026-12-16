@@ -1,7 +1,8 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { InlineChip } from "./inline-chip";
+import { InlineChip, InlineChipProvider, mentionDisplay } from "./inline-chip";
+import { mentionToken } from "../lib/text-edit-grammar";
 
 test("a linked chip is an anchor; onOpen takes a plain click and Enter, not a ⌘-click", async () => {
   const onOpen = vi.fn(() => undefined);
@@ -47,18 +48,63 @@ test("an unlinked chip with onOpen is a keyboard button", async () => {
   expect(onOpen).toHaveBeenCalledTimes(1);
 });
 
-test("a restricted chip is muted and never links", async () => {
+test("a restricted or deleted chip never links or names its target, by prop or by the provider's state", async () => {
   const screen = await render(
-    <InlineChip
-      kind="page"
-      targetId="restricted:p9"
-      label="Private"
-      href="#p9"
-    />,
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        onOpen: () => undefined,
+        state: (_kind, id) =>
+          id === "p2" || id === "p5"
+            ? { restricted: true, label: "Board plan" }
+            : id === "p3"
+              ? { deleted: true }
+              : null,
+      }}
+    >
+      <InlineChip
+        kind="page"
+        targetId="restricted:p9"
+        label="Private"
+        href="#p9"
+      />
+      <InlineChip kind="page" targetId="p2" label="Board plan" />
+      <InlineChip kind="page" targetId="p3" label="Old plan" href="#p3" />
+      <InlineChip kind="page" targetId="p4" label="Q3" deleted href="#p4" />
+      {/* An explicit `restricted={false}` lifts neither the id's prefix nor the provider's answer,
+          and a blocked chip drops every attribute the caller put on it that could name it. */}
+      <InlineChip
+        kind="page"
+        targetId="restricted:p7"
+        label="Private"
+        restricted={false}
+        href="#p7"
+        title="Private"
+        aria-label="Private"
+        data-anchor-text="@Private"
+      />
+      <InlineChip
+        kind="page"
+        targetId="p5"
+        label="Board plan"
+        restricted={false}
+        href="#p5"
+        status="Board review"
+        id="board-plan-chip"
+        title="Board plan"
+        data-anchor-text="@Board plan"
+      />
+    </InlineChipProvider>,
   );
-  const chip = screen.container.querySelector("[data-slot=inline-chip]");
-  expect(chip).toHaveAttribute("data-restricted", "");
-  expect(screen.container.querySelector("a")).toBeNull();
+  const chips = screen.container.querySelectorAll("[data-slot=inline-chip]");
+  expect(chips).toHaveLength(6);
+  expect(screen.container.querySelector("a, [role=button]")).toBeNull();
+  // Not in the text, and not in any attribute, tooltip or accessible name either.
+  expect(screen.container.innerHTML).not.toMatch(/Private|Board|board|Old|Q3/);
+  expect(chips[1]).toHaveAttribute("data-restricted", "");
+  expect(chips[2]).toHaveAttribute("data-deleted", "");
+  expect(chips[4]).toHaveAttribute("data-restricted", "");
+  expect(chips[5]).toHaveAttribute("data-restricted", "");
 });
 
 test("a key typed anywhere closes a chip's card, so it never covers what is being typed", async () => {
@@ -80,4 +126,31 @@ test("a key typed anywhere closes a chip's card, so it never covers what is bein
   screen.getByRole("textbox", { name: "Reply" }).element().focus();
   await userEvent.keyboard("h");
   await vi.waitFor(() => expect(card()).toBeNull());
+});
+
+test("mentionDisplay: a target the provider restricts gives its kind's words and nothing else — no label, href, status or id", () => {
+  const resolver = {
+    href: (kind: string, id: string) => `/${kind}s/${id}`,
+    state: (_kind: string, id: string) =>
+      id === "t9"
+        ? { restricted: true, label: "Board plan", status: "Canceled" }
+        : { label: "Open plan", status: "To do" },
+    kinds: { task: { noun: "Task" } },
+  };
+  const hidden = mentionDisplay(
+    mentionToken("task", "t9", "Board plan"),
+    resolver,
+  );
+  expect(hidden).toEqual({ label: "Restricted task", restricted: true });
+  // A prefixed id is restricted without asking the provider.
+  expect(
+    mentionDisplay(mentionToken("task", "restricted:t8", "Secret"), null),
+  ).toEqual({ label: "Restricted item", restricted: true });
+  expect(mentionDisplay(mentionToken("task", "t1", "Old"), resolver)).toEqual({
+    label: "Open plan",
+    restricted: false,
+    id: "t1",
+    href: "/tasks/t1",
+    status: "To do",
+  });
 });

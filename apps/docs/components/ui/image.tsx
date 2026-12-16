@@ -1,4 +1,4 @@
-// @vegastack image@0.174.0 sha256-dKz0qp2K96/nnvinzOeMOTIbTP2PZDYFOdb1nIRHEnM=
+// @vegastack image@0.174.0 sha256-TFGoEQzDmIS/ZdF+JmX9XQuNgleniv4OuSnH3jyg0pA=
 
 "use client";
 
@@ -65,7 +65,8 @@ export interface ImageProps
    * as the image decodes.
    * - `square`: 1:1.
    * - `video`: 16:9.
-   * - `auto`: intrinsic size (no enforced ratio, default).
+   * - `auto`: the image's own ratio. Pass its `width` and `height` and the frame reserves that
+   *   ratio before it loads (no layout shift); without them the box grows as it decodes.
    * @default 'auto'
    */
   aspectRatio?: "square" | "video" | "auto";
@@ -194,11 +195,21 @@ export function Image({
 
   const showFallback = status === "error";
 
+  // L36: an `auto` frame given the image's `width` and `height` reserves their ratio before a
+  // byte arrives, so the image never pushes the content under it down as it decodes.
+  const width = Number(props.width);
+  const height = Number(props.height);
+  const reserved =
+    aspectRatio === "auto" && width > 0 && height > 0
+      ? { aspectRatio: `${width} / ${height}` }
+      : undefined;
+
   return (
     <span
       data-slot="image"
       data-aspect-ratio={aspectRatio}
       data-state={status}
+      style={reserved}
       className={cn(imageVariants({ aspectRatio, rounded }), className)}
     >
       {/* The blurred preview sits UNDER the image (the image is `relative`, so it paints above
@@ -243,8 +254,8 @@ export function Image({
         />
       ) : null}
 
-      {/* Skeleton placeholder — pulses under the image until it has decoded.
-          It spells `Skeleton`'s recipe (`animate-pulse bg-state-tile`) rather than composing
+      {/* Skeleton placeholder — sweeps under the image until it has decoded (MOT-19).
+          It spells `Skeleton`'s recipe (`skeleton-sweep bg-state-tile`) rather than composing
           `Skeleton` itself, and the reason is the root element: `Image`'s frame is a `<span>`
           so a framed image stays phrasing content and is legal inside a paragraph or a label,
           while `skeleton.tsx` renders a hard-coded `<div>`. A `<div>` inside a `<span>` is
@@ -255,7 +266,7 @@ export function Image({
         <span
           aria-hidden="true"
           data-slot="image-skeleton"
-          className="absolute inset-0 animate-pulse bg-state-tile"
+          className="absolute inset-0 skeleton-sweep bg-state-tile"
         />
       ) : null}
 

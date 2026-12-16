@@ -1,4 +1,4 @@
-// @vegastack source-mark@0.174.0 sha256-76qX1cpg52pBGFiCJn9hqAjjv/Uy0QZIIu+rFgw/6Ho=
+// @vegastack source-mark@0.174.0 sha256-fZo0nTWM3MJO3Nmqc6nT4+fF0N4u4BLZRvejjiyUhsk=
 
 "use client";
 
@@ -55,7 +55,10 @@ export interface SourceEntry {
   icon?: string | null;
   /** When the value was seen there. */
   date: Date | string;
-  /** The words it was read from; left out for a reader who can't open the source. @default undefined */
+  /**
+   * The words it was read from; left out for a reader who can't open the source. Plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   quote?: string;
 }
 

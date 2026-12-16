@@ -95,6 +95,18 @@ until the image loads. `imageSrcSet` and `imageSizes` let the browser pick a sto
   file="components/preview/media-card.tsx"
 />
 
+### Type colour
+
+`hue` is the tag hue of the record's type (a file's `FILE_KIND_HUE`). Until `image` loads, and
+when there is none, the image area is a flat fill in that hue with `fallback` — the type's icon —
+in the hue's ink, so a grid that is still loading reads by type. `DataList`'s `thumbnail` takes the
+same `{ hue, icon }` per row.
+
+<ComponentPreview
+  name="mediaCardTypeColour"
+  file="components/preview/media-card.tsx"
+/>
+
 ### Without an image
 
 A card with neither `image` nor `fallback` has no image area, and `surface={false}` drops the

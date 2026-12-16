@@ -33,11 +33,11 @@ import { SideChat, SideChatLine } from "@/components/ui/side-chat";
 </div>;
 ```
 
-The side chat floats at the main chat's bottom right: "Side chat" and close, the messages and a
+The side thread floats at the main chat's bottom right: "Side thread" and close, the messages and a
 compact composer. Your messages sit on the right; the agent's are plain text, each with Add to main
 chat on hover, which reads Added once it is in the main chat. It does not stop the main chat: the work
-carries on under it. Closed, it leaves `SideChatLine` — "Side chat · 3 messages" — which reopens
-it. There are three ways in: `SideChatButton` beside the composer, Start side chat on the agent's
+carries on under it. Closed, it leaves `SideChatLine` — "Side thread · 3 messages" — which reopens
+it. There are three ways in: `SideChatButton` beside the composer, Start side thread on the agent's
 `AgentPromptLine`, and Reply on a question; with no `onStart` the prompt line is the sentence
 alone, for a reader who can't write in the main chat. It is at most the main chat's width less 2rem, so a narrow
 thread or a phone gets a panel that fits. On touch, Add to main chat is in each reply's ⋯ menu. An agent reply with no words (only a card or a file) has no Add to main chat: what it adds to the main chat is the reply's words.
@@ -90,19 +90,19 @@ scrolls inside it, never the panel.
 
 ## Accessibility
 
-- The panel is a non-modal `dialog` named "Side chat"; focus moves to its composer, and when it
+- The panel is a non-modal `dialog` named "Side thread"; focus moves to its composer, and when it
   closes focus goes back to what opened it (or to its closed line).
 - Its messages are a `log`; Add to main chat is a named button.
 
-| Key            | Action              |
-| -------------- | ------------------- |
-| <kbd>Esc</kbd> | Close the side chat |
+| Key            | Action                |
+| -------------- | --------------------- |
+| <kbd>Esc</kbd> | Close the side thread |
 
 <StatesTested name="side-chat" />
 
 ## Do / Don't
 
 <DoDont
-  do="Use the side chat for a quick question while the work runs."
+  do="Use the side thread for a quick question while the work runs."
   dont="Start a new thread to ask about this one."
 />

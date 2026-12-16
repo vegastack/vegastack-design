@@ -1,4 +1,4 @@
-// @vegastack chat-subagents@0.174.0 sha256-1uopp2QGLrSfo4NTUdQcuRszaxMs2onpslTR+aAJYJc=
+// @vegastack chat-subagents@0.174.0 sha256-6qhZosVVfVB4dD2wbo2ArxN69LJzg3OFCL8Pz9aXxmM=
 
 "use client";
 
@@ -259,7 +259,14 @@ function SubagentRow({
         className="h-auto min-h-8 min-w-0 flex-1 justify-start gap-2 rounded-item border-0 px-2 py-1 text-start font-normal whitespace-normal"
         data-slot="subagent-open"
       >
-        <span className="w-24 shrink-0 truncate text-muted-foreground max-sm:w-auto">
+        <span
+          // MOT-19: a running Subagent's verb carries the live sweep; it settles to muted ink when
+          // the Subagent stops working (waiting, done, stopped or failed).
+          className={cn(
+            "w-24 shrink-0 truncate text-muted-foreground max-sm:w-auto",
+            view.status === "running" && "shimmer-live",
+          )}
+        >
           {word}
         </span>{" "}
         <span className="min-w-0 flex-1 truncate text-foreground">
