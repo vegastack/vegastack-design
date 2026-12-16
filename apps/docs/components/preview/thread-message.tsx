@@ -83,14 +83,15 @@ export function threadMessageJump(): ReactNode {
     <Wrapper className="justify-stretch">
       <div className="w-full max-w-md">
         <MessageScrollerProvider defaultScrollPosition="start">
-          <MessageScroller className="h-64 rounded-block border border-border">
-            <MessageScrollerViewport aria-label="Thread" className="p-4">
-              <MessageScrollerContent className="gap-3">
+          <MessageScroller className="h-64 rounded-block border border-border bg-card">
+            <MessageScrollerViewport aria-label="Thread">
+              <MessageScrollerContent className="gap-3 p-4 pt-0">
                 {Array.from({ length: 16 }, (_, i) => (
                   <Fragment key={i}>
                     {i === 0 || i === 8 ? (
                       <ThreadDayDivider
                         date={Date.now() - (i === 0 ? DAY : 0)}
+                        surface="var(--card)"
                       />
                     ) : null}
                     <ThreadMessage

@@ -10961,7 +10961,7 @@
               "values": ["thread-day-divider"]
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--thread-day-surface"]
         },
         "ThreadJumpToLatest": {
           "attributes": [
@@ -63169,6 +63169,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "WORK_LIST_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkListLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

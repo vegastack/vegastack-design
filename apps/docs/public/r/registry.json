@@ -17681,7 +17681,7 @@
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
         "version": "0.166.1",
-        "integrity": "sha256-GUMhOm6bZX1/L5GQYB59L7t9UWsEx9hGs+4IS8R6wP4="
+        "integrity": "sha256-au5bm/g27IOJauOYTotwxLQcOLE2jvCFwD0o0ADFcCo="
       }
     },
     {
@@ -22216,7 +22216,7 @@
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.166.1",
-        "integrity": "sha256-Bjb6juhjnNJgWiZaEZjhnjVN/1KR3s4wv0xcMEewf6k="
+        "integrity": "sha256-K+HmwGluxrkQ/NI3FavCahRsIyKG2oYUSBIZMSF9D+8="
       }
     },
     {
@@ -26930,7 +26930,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-riaUEv7NhMNABEVhAV2pegu1Izmouhu/Bhk7tlNzDAs="
+        "integrity": "sha256-Lt1Xu/sBIwkycAh/MbTUp6kVLdkE6MRG/XiB0qj9D4M="
       }
     },
     {
@@ -27013,7 +27013,7 @@
         "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
         "version": "0.166.1",
-        "integrity": "sha256-6uwdFVRmFW5xD724WTWS5fcONmJ1rxuLicPxVNfTbHo="
+        "integrity": "sha256-snuu6GBuzqPMvU5k58ezqq/UlYsVfN8exv+n9tIcw44="
       }
     },
     {
