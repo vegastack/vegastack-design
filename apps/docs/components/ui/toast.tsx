@@ -1,4 +1,4 @@
-// @vegastack toast@0.166.1 sha256-xUza6O4YS65hZG2otnaWlSwzCmxJ+x/GoQJ+SHvV86I=
+// @vegastack toast@0.166.1 sha256-EHyPBbbbL0H81jr8LxZRPXte4cIZLV89YtbDvSaOuHE=
 
 "use client";
 
@@ -136,7 +136,8 @@ const toastVariants = cva(
         bottom: [...TOAST_STACK, "bottom-0 origin-bottom after:top-full"].join(
           " ",
         ),
-        none: "",
+        // The anchored root is the arrow's containing block, so its offsets count from the edge.
+        none: "relative",
       },
     },
     defaultVariants: { anchor: "bottom" },
@@ -238,12 +239,23 @@ function ToastPositioner({
   );
 }
 
-/** OVL-15: the anchored toast's pointer, inheriting the surface it grows from. */
+/**
+ * OVL-15: the anchored toast's pointer, drawn as part of the surface it grows from. Base UI's part
+ * only positions; the shape is ours, Base UI's documented one: a 10×6 window clipping a square
+ * turned 45° in the toast's own fill and hairline, so the edge continues around the tip. The
+ * window's last 1px row lies over the toast's 1px edge, which the fill covers, leaving a 5px tip
+ * past the outer edge. It is drawn for the `bottom` side and rotated per `data-side`; `popover`
+ * is the raised fill, since `surface-popup` on the root has already set it.
+ */
 function ToastArrow({ className, ...props }: ToastPrimitive.Arrow.Props) {
   return (
     <ToastPrimitive.Arrow
       data-slot="toast-arrow"
-      className={cn("text-current", className)}
+      className={cn(
+        "pointer-events-none block h-1.5 w-2.5 overflow-clip data-[side=bottom]:-top-1.5 data-[side=left]:-right-2 data-[side=left]:rotate-90 data-[side=right]:-left-2 data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180",
+        "before:absolute before:bottom-0 before:left-1/2 before:size-[calc(6px*sqrt(2))] before:-translate-x-1/2 before:translate-y-1/2 before:rotate-45 before:border before:border-popover-border before:bg-popover before:content-['']",
+        className,
+      )}
       {...props}
     />
   );
