@@ -129,9 +129,10 @@ in a rail inside the layout, so the text never moves for them.
 
 ### Title
 
-`DocumentLayoutTitle` is the document type scale's top step: 30/36 semibold in the heading face,
-one step above the text's `#` (24/32). `DocumentLayoutTitleGroup` holds an optional
-`DocumentLayoutIcon` over it, 4px apart: an emoji at the title's size, or the control that changes
+`DocumentLayoutTitle` is the page's title in the reading role (TYP-22): Geist Serif 32/40
+(`text-reading-title`), above the text's `#` (24/32 in the heading face). Serif is for Library
+documents only — never a control, a table or a setting. `DocumentLayoutTitleGroup` holds an optional
+`DocumentLayoutIcon` over it, 4px apart: an emoji at 30px, or the control that changes
 it. `reveal` hides an "Add icon" control until the title group is hovered or holds focus (always
 shown on a coarse pointer). The row is 32px whatever it holds, so showing, adding or removing
 an icon moves nothing.
