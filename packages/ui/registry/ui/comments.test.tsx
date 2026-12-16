@@ -1361,10 +1361,13 @@ test("guest mode: Send while the host asks for a name posts exactly once", async
       screen.container.querySelector('[contenteditable="true"]'),
     ).not.toBeNull(),
   );
-  const send = screen.getByRole("button", { name: "Send comment" });
-  await send.click();
-  await send.click();
-  expect(onRequestName).toHaveBeenCalledOnce();
+  // Two presses in the same tick, before the first can re-render the button as busy.
+  const send = screen
+    .getByRole("button", { name: "Send comment" })
+    .element() as HTMLButtonElement;
+  send.click();
+  send.click();
+  await vi.waitFor(() => expect(onRequestName).toHaveBeenCalledOnce());
   await vi.waitFor(() =>
     expect(
       screen.container.querySelector('[contenteditable="true"]'),
