@@ -11184,7 +11184,7 @@
       "name": "draft-block",
       "registryType": "registry:ui",
       "title": "Draft Block",
-      "summary": "An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.",
+      "summary": "An agent's draft to send — an email, Slack message or event, edited in place with Send — or a text, WhatsApp or Teams message to send from your own app.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -11253,6 +11253,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "DraftAttachment",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DraftLink",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageChannel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "messageCount",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageDraft",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageRecipient",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -11288,21 +11342,33 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["email", "slack", "event", "settled", "read-only"],
+          "values": [
+            "email",
+            "slack",
+            "event",
+            "message",
+            "settled",
+            "settled-link",
+            "error-alert",
+            "sending-bolt",
+            "attachments",
+            "clamped",
+            "read-only"
+          ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query)."
+        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query); under 28rem a long body clamps to six lines with Show all."
       },
       "motion": {
         "status": "covered",
         "mechanisms": ["keyed-presence"],
         "reducedMotion": {
           "status": "covered",
-          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+          "rationale": "The send fold (MOT-21) is skipped under reduced motion, straight to the line; the bolt is still (ICO-8); one-shot arrivals collapse through base.css (MOT-5)."
         }
       },
       "engines": [],
@@ -11323,7 +11389,13 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/alert",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-chip",
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11332,7 +11404,11 @@
       ],
       "invariants": [
         "While sending the actions hold and a failure is shown under the fields",
-        "A kept draft cannot be sent while offline or while another action is in flight"
+        "A kept draft cannot be sent while offline or while another action is in flight",
+        "A double press sends once; the host's next answer frees Send",
+        "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
+        "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
+        "The settled line follows only an http(s) link"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {
@@ -11348,24 +11424,8 @@
         "DraftBlock": {
           "attributes": [
             {
-              "name": "data-action",
-              "values": ["discard", "draft", "reopen", "send"]
-            },
-            {
-              "name": "data-draft-state",
-              "values": []
-            },
-            {
-              "name": "data-kind",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "draft-block-error",
-                "draft-block-fields",
-                "draft-block-offline"
-              ]
+              "values": ["draft-block-fold"]
             }
           ],
           "cssVariables": []

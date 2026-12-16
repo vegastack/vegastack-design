@@ -22287,7 +22287,13 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/alert",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-chip",
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -22300,7 +22306,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
         "version": "0.176.0",
-        "integrity": "sha256-bAS3bjkWGeuh/pYBFgWMEwfKAU0SDiYGX0xV6QccaTc="
+        "integrity": "sha256-oKx8eqhydE4eTSJwKro6aN1gJgeoE/nSUDQblJTKCvI="
       }
     },
     {

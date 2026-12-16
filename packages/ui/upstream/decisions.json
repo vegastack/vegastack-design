@@ -2,8 +2,8 @@
   "_source": "docs/plans/2026-09-18-shadcn-reset/decisions.md (168 rows decided by MK 2026-09-17/18 and every later row added by MK on the date the register header gives it; `counts` below is the machine total; OVL-10 and BRD-1 are the two rows whose resolution changed. IDs A11Y-14 and A11Y-15 are permanently unused.)",
   "_note": "GENERATED from the prose register, which is tracked in git. Regenerate with: node tooling/upstream/verify-parity.mjs --sync-decisions. A gate may only accept an ID whose value here is \"ours\".",
   "counts": {
-    "total": 312,
-    "ours": 207,
+    "total": 314,
+    "ours": 209,
     "shadcn": 105
   },
   "decisions": {
@@ -130,6 +130,7 @@
     "MOT-18": "ours",
     "MOT-19": "ours",
     "MOT-20": "ours",
+    "MOT-21": "ours",
     "LAY-1": "shadcn",
     "LAY-2": "shadcn",
     "LAY-3": "shadcn",
@@ -302,6 +303,7 @@
     "API-54": "ours",
     "API-55": "ours",
     "API-56": "ours",
+    "API-57": "ours",
     "API-58": "ours",
     "API-59": "ours",
     "API-60": "ours",

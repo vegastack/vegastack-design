@@ -18483,7 +18483,13 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/alert",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-chip",
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
