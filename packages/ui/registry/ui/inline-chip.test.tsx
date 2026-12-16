@@ -1,7 +1,12 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { InlineChip, InlineChipProvider, mentionDisplay } from "./inline-chip";
+import {
+  InlineChip,
+  InlineChipProvider,
+  markdownAsShown,
+  mentionDisplay,
+} from "./inline-chip";
 import { mentionToken } from "../lib/text-edit-grammar";
 
 test("a linked chip is an anchor; onOpen takes a plain click and Enter, not a ⌘-click", async () => {
@@ -153,4 +158,26 @@ test("mentionDisplay: a target the provider restricts gives its kind's words and
     href: "/tasks/t1",
     status: "To do",
   });
+});
+
+test("markdownAsShown: a deleted or former mention leaves a copy or export with no real id, like a restricted one", () => {
+  const resolver = {
+    state: (_kind: string, id: string) =>
+      id === "t9"
+        ? { deleted: true }
+        : id === "u4"
+          ? { former: true, label: "Ravi Joshi" }
+          : null,
+    kinds: { task: { noun: "Task" } },
+  };
+  const out = markdownAsShown(
+    "Ask [@Board plan](mention://task/t9) and [@Ravi](mention://user/u4) about [@Open](mention://task/t1)",
+    resolver,
+  );
+  expect(out).not.toMatch(/\bt9\b|\bu4\b|Board plan/);
+  expect(out).toContain("[@Deleted task](mention://task/restricted:)");
+  // A former member keeps the name the reader already sees; only the id goes.
+  expect(out).toContain("[@Ravi Joshi](mention://user/restricted:)");
+  // An open mention is unchanged.
+  expect(out).toContain("[@Open](mention://task/t1)");
 });
