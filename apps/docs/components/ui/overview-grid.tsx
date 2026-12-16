@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.173.0 sha256-4zmCC3IgFafuKxLigjkRKD8AB9WkUeaZbiGw3JmqvQg=
+// @vegastack overview-grid@0.176.0 sha256-7HMexp8heFtxUf4WyWJbXzTniGliXJ6DbuClsbEtEgE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";

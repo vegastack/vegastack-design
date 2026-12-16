@@ -1,4 +1,4 @@
-// @vegastack text-anchor-doc@0.26.4 sha256-GWCcw8IkeMOjbUXAsgQPXG6eRKo84Nxwf7DqDVVcFPg=
+// @vegastack text-anchor-doc@0.176.0 sha256-HLk3Z34MvfYCfu8liJOym7xvNAj+Y6KI+BSgy5ECT7s=
 
 import type { Node } from "@tiptap/pm/model";
 import type { TextAnchor } from "@/lib/text-anchor";

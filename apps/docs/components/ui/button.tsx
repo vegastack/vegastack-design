@@ -1,4 +1,4 @@
-// @vegastack button@0.174.0 sha256-VZbDCm0cWU+bkM0Nu/2DlCvV6PhWdTzCpQEdDGLOjsc=
+// @vegastack button@0.176.0 sha256-qrsQXu/Ta8wS4buWNyjN/rCnOovVMDhXZeddGbLaa9E=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";

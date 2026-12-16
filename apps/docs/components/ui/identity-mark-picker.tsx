@@ -1,4 +1,4 @@
-// @vegastack identity-mark-picker@0.174.0 sha256-qgMSerXenim1hvHoyjqELwGIP8hhpJtko8mBuk8M9NY=
+// @vegastack identity-mark-picker@0.176.0 sha256-6TBTaLIKj1oV+4npHQecYOU+UBn2AWe54983bgmWvDA=
 
 "use client";
 import * as React from "react";

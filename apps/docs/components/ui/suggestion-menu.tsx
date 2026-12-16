@@ -1,4 +1,4 @@
-// @vegastack suggestion-menu@0.174.0 sha256-eW3bi4tcqMgUDllXhqVC9V1hyx6jak4/VT8ZGvA6iJc=
+// @vegastack suggestion-menu@0.176.0 sha256-yhGEmp6BiHozR5cW7YliIMADSg0OpojWxddYiZNxxj4=
 
 "use client";
 

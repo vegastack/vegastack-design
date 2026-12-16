@@ -1,4 +1,4 @@
-// @vegastack status-picker@0.174.0 sha256-dgoJWS2nx1tHwTlMQ1Ehkw4Mc01XRg09AnlaythbSZg=
+// @vegastack status-picker@0.176.0 sha256-kzhXA9GRrDsvtyJRlItQanW92ZEzkm9yxJtutpIM9a8=
 
 "use client";
 

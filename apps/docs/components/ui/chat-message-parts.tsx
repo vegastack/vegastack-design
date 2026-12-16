@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.174.0 sha256-mek+SW/8t8KwMYN7AgE8Y+Lwz6gzj7VMZYo2/gCKujU=
+// @vegastack chat-message-parts@0.176.0 sha256-U84slzzfwOzkavRFHBlY2enDUseMyqDwGMDYyb55pqU=
 
 "use client";
 

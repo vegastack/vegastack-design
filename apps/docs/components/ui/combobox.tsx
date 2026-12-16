@@ -1,4 +1,4 @@
-// @vegastack combobox@0.174.0 sha256-s3uv4E5uV6PIcmucC6FIfTiDfx8LHG44+Z2Pgn+v5wg=
+// @vegastack combobox@0.176.0 sha256-1EEZY7D+cjJzYTk0GJyh7kr+D9hCohBZXFm6xsWHFpQ=
 
 "use client";
 

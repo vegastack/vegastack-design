@@ -1,5 +1,42 @@
 # @vegastack/design
 
+## 0.43.0
+
+### Patch Changes
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Mention chips show every record state, and plain references and app links become chips.
+
+  - **InlineChip**: new states, each a prop and a field of the provider's `state(kind, id)` (the
+    provider's answer applies wherever the chip doesn't pass its own): `restricted` (a lucide lock,
+    "Restricted `<noun>`", never a link), `deleted` ("Deleted `<noun>`", never a link), `trashed` (the
+    title muted with an "In Trash" tag; with `canRestore` and `onRestore`, Restore shows on hover or
+    focus and is a tab stop), `former` (muted), `loading` (the stored label, pulsing, `aria-busy`) and
+    `self` (the soft blue "you" tint). `label` in the state is the record's current name and wins
+    over the stored one. A restricted or deleted chip never shows its stored name, key, photo, card
+    or preview. Every state keeps the one glyph box (ICO-10, C31).
+  - **InlineChip**: every kind now wears the one neutral chip, a person included; only the reader
+    themselves (`self`) is blue.
+  - **InlineChipResolver**: `ref(text)` and `appLink(href)` name the record a plain reference
+    (`#889`, `P-12`, `R-12`) or an app link stands for. `MarkdownView`, and so `TextEdit`'s read
+    view and `Comments`, draw each as its chip when the hook answers, never inside a code span or a
+    link's words, and redraw when the provider changes.
+  - **LinkProvider**: `origins` lists every address the workspace's app answers on; a full address
+    on any of them stays in the app. It defaults to the current page's origin and adds to `origin`.
+    `appOrigins(links)` returns them all, and `inAppPath` takes one origin or a list.
+  - **FieldCell**: a restricted, unavailable, deleted or trashed link target draws as its chip's
+    state instead of a bare "Restricted", "Unavailable" or "Deleted"; a long text's mentions in a
+    grid cell are one chip each, clipped at whole chips (a chip that doesn't fit is left out, never cut) with the whole line on hover and focus.
+  - **Comments**: an outside address in a comment shows as its site's link chip, as in chat.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Provider logos, the way integrations pages show them** (ICO-11). `BrandLogo` draws a provider's official mark from its own brand kit, unaltered and in its own colours, the kit's light or dark file by theme — GitHub, Slack, Microsoft (for a Microsoft account), OpenAI and OpenRouter — and, where a provider's terms need consent we don't have or state no clause permitting an app's use (Google and its products, Outlook, Anthropic, Claude, ChatGPT, Codex, Copilot, Cursor, MCP), its own site icon through the host's favicon route, then its first letter. New brands: `github`, `microsoft`, `outlook`, `google-calendar`, `google-contacts`, `google-docs`, `google-drive`, `google-sheets`, `google-slides`. New `iconUrl` prop and `brandIconUrl`; the site-icon check is a client leaf, `brand-logo-client`. `ConnectionIcon` draws a built-in connection as its provider's `BrandLogo` (now `google_docs`, `google_sheets`, `google_slides`, `microsoft`, `outlook_mail`, `outlook_calendar` too) and is server-safe; `iconUrl` is given the site and the product's page. ⚠️ The Simple Icons monochrome glyphs are gone: Anthropic, Claude, Claude Code, Google, Gmail, Gemini, Copilot and MCP show their site icon instead, so a host without the `/api/favicon` route passes `iconUrl`. Every mark's source and licence clause is in the code and in Brand Logo › Provenance.
+
+  - `BrandLogo` and `ConnectionIcon` gain an `xs` 12px badge size. A mark that would draw below its kit's
+    minimum (Slack's 16px) shows the provider's site icon instead; Thread Row's Slack origin badge
+    uses `xs`.
+
+- Updated dependencies [[`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9)]:
+  - @vegastack/design-tokens@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

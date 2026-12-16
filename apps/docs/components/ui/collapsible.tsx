@@ -1,4 +1,4 @@
-// @vegastack collapsible@0.174.0 sha256-PbA9KwpyjGgkTsFcvnAGHL+fYwCcndZgxJjg2Mqm85Q=
+// @vegastack collapsible@0.176.0 sha256-elW0UY6ePlpgJhWCUO8F9jCY5O022EylZrsaCuavgGQ=
 
 "use client";
 

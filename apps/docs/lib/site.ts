@@ -1,4 +1,4 @@
-// @vegastack site@0.159.0 sha256-/yLq0TCDqclCs6DHQjHDgFKQS0YyD6QVaIc4CnOzF0k=
+// @vegastack site@0.176.0 sha256-8iY1bvrsAKbnI1+cg14t5M1fa4BZ6iQ2+bbXXMEoKq4=
 
 /**
  * site — a site is a bare host name, never an address, so nothing else can be asked for through

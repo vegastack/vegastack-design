@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.174.0 sha256-ixAzjm4itoBGlgpLPkg2Ytd34TmaqRzg8UKPAvx2YAc=
+// @vegastack confirm-row@0.176.0 sha256-M/uLxcf3RKDewQjOuPcnPWIvmP8mAEfgMaMxaeWv884=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack make-01@0.173.2 sha256-WFe+FAIuZXPBnbUT1mIJ1UROhGWi7k7e9a4hhxPkma0=
+// @vegastack make-01@0.176.0 sha256-dfcMnmhU8wG68r9dXhCjCm3uWm0md8+fJJvECseDH8Y=
 
 import { Check } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

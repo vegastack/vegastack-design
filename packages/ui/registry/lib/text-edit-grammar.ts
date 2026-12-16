@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.175.0 sha256-qvn8LK7XDMlPFg6TYDyluilW1IMcTOc1JFMCoMan3GU=
+// @vegastack text-edit-grammar@0.176.0 sha256-7Cyip+aY2KxqHTZnH1f5flxAWbWIGt/ndHAIqa/n8bY=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as

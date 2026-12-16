@@ -1,4 +1,4 @@
-// @vegastack status-line@0.174.0 sha256-M7ERU+GVmxqCyG4dWrGaRsUeU7nB/ZCU/Su2Y2E7dT8=
+// @vegastack status-line@0.176.0 sha256-1Yxu0LfSYR9153AsB0hlXmC/8Bv8cfiiZp+DDy75/cU=
 
 import * as React from "react";
 import { CircleAlert, Info } from "lucide-react";

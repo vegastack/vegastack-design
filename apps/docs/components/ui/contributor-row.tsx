@@ -1,4 +1,4 @@
-// @vegastack contributor-row@0.175.0 sha256-oryxVmPI8bBLsFG9PK/TwNVUmbU4LESlgOnoVYEXs7c=
+// @vegastack contributor-row@0.176.0 sha256-FI6ZJT/DMBHh29T1jobE2UQUhE38kEcGiNIuyKkvrCg=
 
 "use client";
 

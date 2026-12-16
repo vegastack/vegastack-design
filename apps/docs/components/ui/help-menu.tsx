@@ -1,4 +1,4 @@
-// @vegastack help-menu@0.174.0 sha256-CN6CWnnQ/q5YDPEiaptsnlTiXXoqsrx+rHtI3/QRqcI=
+// @vegastack help-menu@0.176.0 sha256-1sVm3h/az9lIww6AD0RHMbnUvJtpHWZFIUO85V2IkcI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
