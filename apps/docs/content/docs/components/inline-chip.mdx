@@ -102,7 +102,7 @@ A person chip leads with their avatar: the photo, else their initials on their h
 photo fails to load). The avatar fills the glyph box like every solid mark, so it stays inside the
 chip in a heading, a table cell or a comment alike. A person marked `inactive` shows the "Inactive" badge after the name and carries
 `data-inactive`. An id starting with `restricted:` (or `restricted`) is a target the reader may not
-open: a muted lock chip, "Restricted <noun>", never a link (see Record states).
+open: a muted lock chip, "Restricted task" for a task, never a link (see Record states).
 
 <ComponentPreview
   name="inlineChipStates"
@@ -254,7 +254,7 @@ records); a done target's check still wins.
 - The hit area reaches 24px tall without changing the line's height.
 - A restricted, deleted, trashed or loading chip is plain text: no link, no button, no card. A
   loading chip is `aria-busy`. Restore on a trashed chip is a real button, reachable with
-  <kbd>Tab</kbd> and named "Restore <title>".
+  <kbd>Tab</kbd> and named "Restore" and the title.
 
 | Key                                 | Action                         |
 | ----------------------------------- | ------------------------------ |
