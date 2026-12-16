@@ -1,4 +1,4 @@
-// @vegastack property-list@0.174.1 sha256-DmkU/DMuHE39eA8oY5GxFeXMl695qjyzBcHgq+2JhRo=
+// @vegastack property-list@0.174.1 sha256-0jyCBYKVHU8bw7VxV7+/rR2JsaOYoTs8dFhQWNYorfw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -245,7 +245,7 @@ export function PropertyValue({
         // below the line, and its 6px padding hangs past the column's start, so its text (or its
         // status icon or avatar) starts where plain values do and its tint sits in the gutter. A row
         // holding a chip is exactly as tall as a row holding text, whatever the pane's width.
-        "[&>[data-slot=record-chip][data-variant=ghost]]:-my-0.5 [&>[data-slot=record-chip][data-variant=ghost]]:-ms-1.5",
+        "[&>[data-slot=record-chip][data-variant=ghost]]:-my-0.5 [&>[data-slot=record-chip][data-variant=ghost]]:-ms-1.5 [&>[data-slot=record-chip][data-variant=ghost]]:max-w-[calc(100%+--spacing(1.5))]",
         // A ghost SpaceChip is the same 24px capsule with 6px of padding: hung the same way, so its
         // tile starts where a status icon or an avatar does.
         "[&>[data-chip=ghost]]:-my-0.5 [&>[data-chip=ghost]]:-ms-1.5",
