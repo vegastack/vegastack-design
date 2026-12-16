@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-3CgnIDuef5tJwin/FkOft+PKFjBFJv9jCRK1S+OYF9c=
+// @vegastack comments@0.166.1 sha256-UJbDos716qEODVAfoj9X1VZgFhS68CsskxWhmVQUCXE=
 
 "use client";
 
@@ -2243,7 +2243,8 @@ export interface CommentThreadProps {
   now?: number;
   /**
    * How the first comment's time reads: `clock` under a day divider that already names its day
-   * (see `CommentItem`'s `time`). Replies, which can come on later days, stay relative.
+   * (see `CommentItem`'s `time`). Replies from that same day read their clock too; replies from a
+   * later day stay relative.
    * @default "relative"
    */
   time?: "relative" | "clock";
@@ -2331,6 +2332,17 @@ export function CommentThread({
   const [uploading, setUploading] = React.useState(0);
   const box = React.useRef<TextEditHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
+  // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
+  // its clock time too; one from a later day stays relative, since the divider doesn't name it.
+  const dayClock = useDayClock(now);
+  const timeOf = (comment: CommentData, isRoot: boolean) =>
+    time === "clock" &&
+    (isRoot ||
+      (dayClock !== null &&
+        dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
+          dayKey(root.createdAt, dayClock.now, dayClock.timeZone)))
+      ? "clock"
+      : "relative";
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
@@ -2455,7 +2467,7 @@ export function CommentThread({
       agentMarkdown={agentMarkdown}
       editHint={editHint}
       now={now}
-      time={isRoot ? time : "relative"}
+      time={timeOf(comment, isRoot)}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
       // text (16px padding + 20px avatar + 8px), Linear style.

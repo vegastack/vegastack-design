@@ -307,7 +307,7 @@ export function toastCustom(): ReactNode {
         render: () => (
           <div className="flex w-full items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-              VS
+              AL
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">Ada Lovelace</span>

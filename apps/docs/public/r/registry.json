@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-3CgnIDuef5tJwin/FkOft+PKFjBFJv9jCRK1S+OYF9c="
+        "integrity": "sha256-UJbDos716qEODVAfoj9X1VZgFhS68CsskxWhmVQUCXE="
       }
     },
     {
@@ -27206,7 +27206,7 @@
         "whenToUse": "A contact's phones or emails, a company's domains.",
         "whenNotToUse": "One value (the input alone), or a list of records (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-yisdNXCV+YaBAK8A7EC4vhWT9kiDHKJpk2rzYW+8dnY="
+        "integrity": "sha256-/iEAa2ms5wr8THNcGGVgH++ovsY+gK/PNtLYAhUhIyE="
       }
     },
     {
@@ -27445,7 +27445,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-agHHtNIk0pOMWp7CjJ6Ir05qD3ObY1nFPRY036Bsn7Q="
+        "integrity": "sha256-BSGoifoOiVU1w2uUzI8rRpER5vscSyyUjQ+O34gVUPQ="
       }
     },
     {

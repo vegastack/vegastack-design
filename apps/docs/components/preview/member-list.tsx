@@ -143,11 +143,28 @@ export function memberListReadOnly(): ReactNode {
   );
 }
 
+const INVITEES = [
+  "Aarav Mehta",
+  "Bhavna Iyer",
+  "Chetan Rao",
+  "Divya Pillai",
+  "Esha Kapoor",
+  "Farhan Qureshi",
+  "Gauri Nair",
+  "Harsh Vora",
+  "Ishita Sen",
+  "Jai Malhotra",
+  "Kriti Bose",
+  "Lakshmi Menon",
+  "Manav Joshi",
+  "Neha Gupta",
+];
+
 /** More than eight rows scroll inside the list; `menuItems` adds to a row's ⋯ menu. */
 export function memberListScrolling(): ReactNode {
   const many: MemberListMember[] = Array.from({ length: 14 }, (_, i) => ({
     id: `p${i}`,
-    person: { name: `Invitee ${i + 1}` },
+    person: { name: INVITEES[i % INVITEES.length]! },
     description: i % 3 === 0 ? "Invited" : undefined,
     role: "view",
   }));

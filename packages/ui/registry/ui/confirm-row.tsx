@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-agHHtNIk0pOMWp7CjJ6Ir05qD3ObY1nFPRY036Bsn7Q=
+// @vegastack confirm-row@0.170.0 sha256-BSGoifoOiVU1w2uUzI8rRpER5vscSyyUjQ+O34gVUPQ=
 
 "use client";
 
@@ -487,7 +487,8 @@ export function ConfirmRow({
       <div
         data-slot="confirm-row-actions"
         className={cn(
-          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
+          // Empty (a read-only row with no status), it takes no line of its own when it wraps.
+          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground empty:hidden",
           // A borderless last action hangs its padding past the edge, so its words end where a
           // status word or an outlined Confirm ends (C3): one trailing edge down the list.
           "*:last:data-[variant=ghost]:-me-2 *:last:data-[variant=link]:-me-1",

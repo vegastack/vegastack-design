@@ -10,3 +10,9 @@
   replies stay relative.
 - **DropdownMenu**: a checkbox or radio item's check sits on the title's line, so a two-line row
   keeps its mark beside the title (as Menubar's).
+- **CommentThread**: under a day divider, a reply from the same day as the first comment reads its
+  clock time too; one from a later day stays relative.
+- **ConfirmRow**: a read-only row with no status no longer leaves an empty line under its text when
+  the row wraps on a phone.
+- **MultiValueField**: on a phone, only an input with a picker at its start tightens its start
+  padding, so the primary row's text lines up with the rows below.

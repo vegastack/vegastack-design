@@ -103,7 +103,10 @@ function DrawerDemo(): ReactNode {
                 We&apos;ll prepare your order as soon as possible.
               </DrawerDescription>
             </DrawerHeader>
-            <div tabIndex={0} className="flex-1 overflow-y-auto p-4">
+            <div
+              tabIndex={0}
+              className="flex-1 scroll-fade-y overflow-y-auto p-4"
+            >
               <RadioGroup
                 value={deliveryTime}
                 onValueChange={setDeliveryTime}
@@ -182,11 +185,14 @@ export function drawerCustomSizes(): ReactNode {
           <DrawerHeader>
             <DrawerTitle>Half height</DrawerTitle>
             <DrawerDescription>
-              `h-*` and `max-h-*` on DrawerContent override the content-sized
-              default.
+              A height on the drawer's content overrides its content-sized
+              default; the rows below scroll inside it.
             </DrawerDescription>
           </DrawerHeader>
-          <div tabIndex={0} className="flex-1 overflow-y-auto p-4">
+          <div
+            tabIndex={0}
+            className="flex-1 scroll-fade-y overflow-y-auto p-4"
+          >
             <div className="flex flex-col gap-2">
               {Array.from({ length: 24 }, (_, index) => (
                 <div
@@ -242,15 +248,14 @@ export function drawerStyling(): ReactNode {
           <DrawerHeader>
             <DrawerTitle>Inset Drawer</DrawerTitle>
             <DrawerDescription>
-              Set the sizing variables on DrawerContent, and the overlay
-              variable on `[data-slot=drawer-overlay]` in your own CSS.
+              The panel floats off the viewport edges, with the overlay showing
+              around it.
             </DrawerDescription>
           </DrawerHeader>
           <div className="flex-1 p-4">
             <div className="rounded-block bg-muted p-4 text-sm text-muted-foreground group-data-[swipe-axis=y]/drawer-popup:h-40">
-              Descendants can target the popup&apos;s state with
-              `group-data-[swipe-axis=y]/drawer-popup:` — this block is only
-              tall on a vertical drawer.
+              Content can follow the drawer&apos;s swipe direction: this block
+              is only tall on a vertical drawer.
             </div>
           </div>
           <DrawerFooter>
@@ -315,8 +320,8 @@ export function drawerPosition(): ReactNode {
                 {swipeDirection} drawer
               </DrawerTitle>
               <DrawerDescription>
-                `swipeDirection` picks the edge the drawer rests against and the
-                gesture that dismisses it.
+                The drawer rests against this edge, and swiping back toward it
+                dismisses it.
               </DrawerDescription>
             </DrawerHeader>
             <div className="flex-1 p-4">
