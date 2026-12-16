@@ -1,4 +1,4 @@
-// @vegastack comments@0.175.0 sha256-thWt+5QBHVlJCGuS8/PYlvrNxnyvBksUAqMJQQoTEUY=
+// @vegastack comments@0.175.0 sha256-FYzX1etxLm+MYkvOAXuBif7Y/hBEgX52Umuw2zsOqwE=
 
 "use client";
 
@@ -24,7 +24,7 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { composerSurfaceVariants } from "@/components/ui/chat-composer";
+import { composerSurfaceVariants } from "@/components/ui/composer-surface";
 import { Input } from "@/components/ui/input";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { NoNameCards } from "@/components/ui/person-hover-card";

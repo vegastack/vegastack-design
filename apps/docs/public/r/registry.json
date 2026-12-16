@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.175.0",
-        "integrity": "sha256-thWt+5QBHVlJCGuS8/PYlvrNxnyvBksUAqMJQQoTEUY="
+        "integrity": "sha256-FYzX1etxLm+MYkvOAXuBif7Y/hBEgX52Umuw2zsOqwE="
       }
     },
     {
@@ -1803,7 +1803,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.174.0",
-        "integrity": "sha256-rc4onr1fTIfq4g0AR0Qf2SPUyU75btFZ3D4avQ0CT14="
+        "integrity": "sha256-sRwNIwi8NOy7zP7UgZgjDHU79KpQIYpQxdDE9q06D7Q="
       }
     },
     {
@@ -1836,7 +1836,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.174.0",
-        "integrity": "sha256-3hJhYODVVMZEdcHBpWzLmy5LY8dL/4VcEt+QP/+gAM8="
+        "integrity": "sha256-0P5yuHI2hf/dZMe5PzGy/GBqZPsRIqqMccM2N4aC1WE="
       }
     },
     {
@@ -3568,7 +3568,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.174.0",
-        "integrity": "sha256-Y2qMvtQByLuF65wWQk2mvJXoeqU879x44BvWwZcHB6g="
+        "integrity": "sha256-XqWlVSx7dnk2OU1cYHICXTyWVa/URJt7Sdoohew0Yz4="
       }
     },
     {
@@ -19701,7 +19701,7 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.175.0",
-        "integrity": "sha256-vAx3elTuZs2BcS/xrjATARLCzFrAj/MLJiVUweqBLsM="
+        "integrity": "sha256-tCPv3fatFfqYa0WLKeeyAAbSjK0F3xrOM/i4sxGJspo="
       }
     },
     {
@@ -19725,13 +19725,18 @@
           "path": "packages/ui/registry/ui/shortcuts.tsx",
           "type": "registry:ui",
           "target": "@ui/shortcuts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-keys.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.174.0",
-        "integrity": "sha256-9aky59XITrOG6Hg9qusJW+Y4EKM11QTaHslztmiYAdQ="
+        "integrity": "sha256-r9CsffuvNXZpn93Ds83uF/z4zvFjlfpe4ZdRwYLs31A="
       }
     },
     {
@@ -22471,13 +22476,18 @@
           "path": "packages/ui/registry/ui/chat-composer.tsx",
           "type": "registry:ui",
           "target": "@ui/chat-composer.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/composer-surface.ts",
+          "type": "registry:ui",
+          "target": "@ui/composer-surface.ts"
         }
       ],
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.174.0",
-        "integrity": "sha256-oAFQE1L6aAO1/Rc0A5BzQwcRTiu68DxMD7Up8wGzgsg="
+        "integrity": "sha256-zpvTGK+CAJXKljEiebwOcIJJmGI+PbeDqth4jNTWXEM="
       }
     },
     {
