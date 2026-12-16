@@ -66876,6 +66876,7 @@
       },
       "sizes": {
         "status": "not-applicable",
+        "dimensions": [],
         "rationale": "The layout, not a size axis, follows the count; tiles fill their container."
       },
       "states": {
