@@ -1,0 +1,4 @@
+---
+---
+
+🛠 Dependency updates: @changesets/changelog-github 0.7.0 @fumadocs/story 1.5.6 @hookform/resolvers 5.9.2 @tailwindcss/node 4.3.5 @tailwindcss/oxide 4.3.5 @tailwindcss/postcss 4.3.5 @tailwindcss/vite 4.3.5 @testing-library/dom 10.4.2 @testing-library/user-event 14.6.15 @types/node 25.9.13 @types/node 25.9.13 @vitest/browser-playwright 5.1.2 axe-core 4.14.1 eslint 10.16.0 eslint 10.16.0 fumadocs-core 16.20.4 fumadocs-mdx 15.6.6 fumadocs-typescript 5.6.5 fumadocs-ui 16.20.4 globals 17.15.0 postcss 8.5.34 prettier 3.10.2 react-hook-form 7.93.0 serve 14.2.8 shadcn 4.24.1 shadcn 4.24.1 style-dictionary 5.8.0 style-dictionary 5.8.0 tailwind-merge 3.7.3 tailwind-merge 3.7.3 tailwindcss 4.3.5 thesvg 3.4.2 thesvg 3.4.2 tsx 4.23.15 turbo 2.11.14 typescript-eslint 8.75.0 vitest 5.1.2 vitest 5.1.2 wrangler 4.173.1 yaml 2.9.1.
