@@ -15,3 +15,6 @@
   can scroll pages that hold nothing focusable.
 - **Design tokens**: `type.dart`, `surfaces.dart` and `motion.dart` are exported subpaths, as
   `charts.dart` is.
+- **SheetBody, DialogBody** (and `ResponsiveDialogBody` through them): a body of text that
+  overflows is a tab stop with a focus outline, so a keyboard can scroll it; a body with fields
+  gains no extra stop. New hook `useScrollTabStop` in `use-overflow`.
