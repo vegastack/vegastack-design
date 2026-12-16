@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.166.1 sha256-Fc9sTZFzTNySqjt6DcmNHday3nt46eRUsgTtae/PcLw=
+// @vegastack agent-panel@0.166.1 sha256-U88wBu4/MOWjzdGduqsWvI3jas4gosFiQBiyHH5roeY=
 
 "use client";
 
@@ -2006,7 +2006,12 @@ function SectionSummary({ p }: { p: ResolvedProps }) {
       {detail ? (
         <span className="min-w-0 truncate whitespace-pre">
           <Dot />
-          {detail}
+          {/* MOT-19: the live step ("Reading…") carries the sweep while it works. */}
+          {state === "working" ? (
+            <span className="shimmer-live">{detail}</span>
+          ) : (
+            detail
+          )}
         </span>
       ) : null}
     </span>

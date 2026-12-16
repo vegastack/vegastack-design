@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 74688
-      sha256: "ebabf6daff4fd31ceefa2dcc9677f6a04d0aeaa94cdf1563c01bde4e59c8eb7d"
+      bytes: 75641
+      sha256: "609b583ba922c2d1b4600d78b8d0f2ec8322e8f9894e8e19dfc17e7c7f0b1bfb"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36267
-      sha256: "7cf3c36aee8a8651c7579df959a18eddb0b47a16e3d0b96e60a6ff93049e110d"
+      bytes: 36580
+      sha256: "b99329577d73f6e0a286996397dd3833e14121ecc30f2e648dd20dd801df39f1"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -742,6 +742,10 @@ themes:
       type: "dimension"
       value: "3rem"
       description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 48px: one row height for the top bar, the column title row, the panel head and the desktop title row (L9, L10)."
+    shimmer-highlight:
+      type: "color"
+      value: "oklch(0.38 0 0)"
+      description: "MOT-19 (ours, operator 16-12-2026): the brightest point of the live-words sweep (`shimmer-live`) that passes over muted ink while an agent thinks or works. A step from `muted-foreground` toward the body ink, so the words stay AA at every point of the sweep on every tone (light `muted-foreground` sits at the AA floor on `muted`, so a lighter band would fail there). Never periwinkle."
     sidebar:
       type: "color"
       value: "oklch(0.985 0 0)"
@@ -766,6 +770,10 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.205 0 0)"
+    skeleton-highlight:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.025)"
+      description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
     stage-1:
       type: "color"
       value: "oklch(0.546 0.245 262.88)"
@@ -1620,6 +1628,9 @@ themes:
       type: "dimension"
       value: "3rem"
       description: "LAY-22 (ours, operator 2026-11-16, shell layout L1–L13): 48px: one row height for the top bar, the column title row, the panel head and the desktop title row (L9, L10)."
+    shimmer-highlight:
+      type: "color"
+      value: "oklch(0.88 0 0)"
     sidebar:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1645,6 +1656,9 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.922 0 0)"
+    skeleton-highlight:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.11)"
     stage-1:
       type: "color"
       value: "oklch(0.623 0.214 259.81)"
@@ -1967,8 +1981,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 304 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 199 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 305 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 200 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2694,7 +2708,12 @@ on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
 message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
 surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
-route changes use React's `<ViewTransition>` with Link
+the words of a live agent state (the live line's "Thinking" and step verbs, a
+thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
+`shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
+ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
+barely-there band in viewport space so a page's skeletons sweep together — both paint-only `background-position`,
+still under reduced motion (MOT-19, operator 16-12-2026); route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —

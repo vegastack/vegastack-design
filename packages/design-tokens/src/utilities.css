@@ -1467,6 +1467,121 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * MOT-19 — the live sweep (operator 16-12-2026: "add shimmer also on words in a clean way. even
+ * for skeleton loaders a subtle shimmer will look elegant"). Two utilities, one light:
+ *
+ *   shimmer-live    the words of a live agent state (the live line, a row's step, a running
+ *                   subagent, a composer sending). Muted ink with a soft band of
+ *                   `shimmer-highlight` passing through it, 2.1s a pass (seven loader-dot frames).
+ *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
+ *                   readable at every point. Remove the class the moment the state ends: the
+ *                   words settle to plain muted ink. Never on headings or body text, one per row.
+ *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
+ *                   `skeleton-highlight` band. The band is laid in viewport space
+ *                   (`background-attachment: fixed`) and its position is one clock on the root
+ *                   (`--vs-sweep-x`), so every skeleton on the page shows one light crossing the
+ *                   page together, however late it mounted.
+ *
+ * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
+ * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
+ * and the band is dropped outright).
+ * ------------------------------------------------------------------------- */
+@keyframes vs-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The skeletons' one clock: a registered position animated on the root while any skeleton is on
+ * the page. Every skeleton reads it, so one mounted 700ms after the rest sweeps in phase with them;
+ * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
+ * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
+@property --vs-sweep-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+:where(:has(.skeleton-sweep), .skeleton-sweep) {
+  --vs-sweep-x: inherit;
+}
+
+@keyframes vs-sweep-clock {
+  from {
+    --vs-sweep-x: 100%;
+  }
+  to {
+    --vs-sweep-x: 0%;
+  }
+}
+
+/* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
+ * style work. Reduced motion keeps no timer at all. */
+:root:has(.skeleton-sweep) {
+  animation: vs-sweep-clock calc(var(--duration-loader-dots) * 8) linear
+    infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.skeleton-sweep) {
+    animation: none;
+  }
+}
+
+@utility shimmer-live {
+  --_spread: calc(3ch + 32px);
+  color: var(--muted-foreground);
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) calc(50% - var(--_spread)),
+    var(--shimmer-highlight) 50%,
+    var(--muted-foreground) calc(50% + var(--_spread))
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: vs-sweep calc(var(--duration-loader-dots) * 7) linear infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@utility skeleton-sweep {
+  background-color: var(--state-tile);
+  background-image: linear-gradient(
+    100deg,
+    var(--state-tile) 40%,
+    var(--skeleton-highlight) 50%,
+    var(--state-tile) 60%
+  );
+  background-repeat: no-repeat;
+  background-size: 300vw 100%;
+  background-attachment: fixed;
+  background-position: var(--vs-sweep-x) 0;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    background-position: calc(100% - var(--vs-sweep-x)) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * scrollbar-* — minimal native scrollbar helpers (VegaStack addition; not in
  * upstream shadcn tailwind.css). Used by message-scroller's viewport.
  * ------------------------------------------------------------------------- */

@@ -1,4 +1,4 @@
-// @vegastack attachment@0.166.1 sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM=
+// @vegastack attachment@0.166.1 sha256-dxV9fNUPUSlud+HH20pPKbTU+NnbLqHi/WUXIMIAQdY=
 
 "use client";
 
@@ -334,7 +334,7 @@ function AttachmentTitle({
       title={title ?? (typeof children === "string" ? children : undefined)}
       data-slot="attachment-title"
       className={cn(
-        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "max-w-full min-w-0 font-medium group-data-[state=processing]/attachment:shimmer-live group-data-[state=uploading]/attachment:shimmer-live",
         parts ? "flex" : "block truncate",
         className,
       )}

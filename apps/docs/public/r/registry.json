@@ -998,7 +998,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.166.1",
-        "integrity": "sha256-lDdeKvk8JoJngYsKZqqvyDV4L/MWHcec8RwhKbYvgTM="
+        "integrity": "sha256-dxV9fNUPUSlud+HH20pPKbTU+NnbLqHi/WUXIMIAQdY="
       }
     },
     {
@@ -17255,7 +17255,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.166.1",
-        "integrity": "sha256-bINl0ZVFc07PmqSgsFiYMEQ+JVfxUhOh7K5pnt7IepA="
+        "integrity": "sha256-vpaD/TWGXqty88wNhjB/AoJbliRATmswt1GK37TNhM0="
       }
     },
     {
@@ -18872,7 +18872,7 @@
         "whenToUse": "An agent's face on its own: a face picker, an agent's header, an onboarding moment. Avatars in rows and stacks use PersonAvatar, which draws it.",
         "whenNotToUse": "A person, team or workspace (PersonAvatar); a loader (Spinner, TextSpinner).",
         "version": "0.166.1",
-        "integrity": "sha256-+ESua/5VgIM/W63sjLwsUHaR3Hdqcja5qhuoj05nQDU="
+        "integrity": "sha256-51CzTwDuyP8pJclR7qLWPvnnhs62oVypw1agnuJJmb4="
       }
     },
     {
@@ -19540,7 +19540,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-JOrg0XHh3fZ5gJWz96Mf1jmIBRtZbLLsZY1h14tqO6Q="
+        "integrity": "sha256-HPAliv+bEUNKr57R7jAQgjdqJfwcGl5kzo+F2Op2SbE="
       }
     },
     {
@@ -19575,7 +19575,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.173.0",
-        "integrity": "sha256-nA3BlxajDURHwcpFQFdPFwTK6yXTfyM+VwkMYlwDi2Q="
+        "integrity": "sha256-UlmWj76bL1/hioSttvKzeFW83WJp4Z97meore0P32bw="
       }
     },
     {
@@ -19787,7 +19787,7 @@
         "whenToUse": "Reserve layout space while content loads to avoid layout shift.",
         "whenNotToUse": "Indeterminate progress with no known layout (Spinner) or determinate tasks (progress bar).",
         "version": "0.166.1",
-        "integrity": "sha256-Vdq+4pNJwNUwzRBFSPgzWfzvMIw8oZRkNSEfNwsD4j0="
+        "integrity": "sha256-qqals9TTsuzEkBzwllzlJMqDJyEtnUu0QZ0d/NveSqg="
       }
     },
     {
@@ -21155,7 +21155,7 @@
         "whenToUse": "A decision, answer, review, fix or suggestion waiting on one person in the Inbox's For you tab or the phone's For you page.",
         "whenNotToUse": "A notification that only informs (InboxItem), or an ask inside a chat (AskCard).",
         "version": "0.166.1",
-        "integrity": "sha256-P9g1ETGCBWdNezDbxVXgmpdJ5yOsBlWdpeAJSHDQlGM="
+        "integrity": "sha256-qTM8uPBy5WMfhpR+5mFK0u9zSMfBQscvEnUpHp7W+UU="
       }
     },
     {
@@ -21380,7 +21380,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's initiatives, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.166.1",
-        "integrity": "sha256-F1ka/p3s96Ct2INZEMp57qjYKKLsuOBaTe8UWNbUVus="
+        "integrity": "sha256-CgQYBQUr75r/yadRMSWI/6/Q80gjg8HHYKicYh8JbzY="
       }
     },
     {
@@ -21571,7 +21571,7 @@
         "whenToUse": "Wherever an agent can be active: a chat row's status, a run's header, a card's corner, a face in a list or the sidebar.",
         "whenNotToUse": "Page or section loading (Spinner), a button's own busy state (TextSpinner in the button's ink), or a record's workflow status (StatusIcon).",
         "version": "0.166.1",
-        "integrity": "sha256-cEkK1+hZjErickmsFHAM3UWxU82baQ3wuoiVUwLJlhE="
+        "integrity": "sha256-aCXaNBRq1EI9/tbCUe7CjkL2GsXPGHnBUcdBqVWC/s8="
       }
     },
     {
@@ -21659,7 +21659,7 @@
         "whenToUse": "A waiting request, question or plan, the task list or a file preview (ChatCard); a line of work with its verb, subject, meta and duration (ChatRow); a fold of work behind one summary line (ChatGroup).",
         "whenNotToUse": "Settled work, memory saves, answered asks and errors, which are flat lines in the column; a record or settings card outside a chat (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-bsLHsPp5DwmXHEq9x5vjzAfMoav4zX1GVczDCALVodc="
+        "integrity": "sha256-rXrU3pAw52Y0NiH4/GBi+tRG9GZnanHUFOT5mtKEbS0="
       }
     },
     {
@@ -21926,7 +21926,7 @@
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
         "version": "0.166.1",
-        "integrity": "sha256-fn4JP0PkipYHEBeXVqD8JL4BJXep+0k2BGt+1OBLhrA="
+        "integrity": "sha256-ga7rUzMTKInBoNFrEqfw+rWCmy0zdtKtbDonI6ULfKk="
       }
     },
     {
@@ -21961,7 +21961,7 @@
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.166.1",
-        "integrity": "sha256-3tnQQ/lNqR6tK0Ir27IOQKFznLcouM+kjiUUhPEv4KI="
+        "integrity": "sha256-pQS+FRU8O8UHBUAbhhKD4SKRrmUIuOmzuSGFk4bS0JE="
       }
     },
     {
@@ -22165,7 +22165,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.166.1",
-        "integrity": "sha256-beVI6kJCOXxBagkyoHZ/e/e+tjs2Rn4Wwn0XhFvPdv0="
+        "integrity": "sha256-ltQSzoTOY0izmLSWTE9vWnuqnKkpwvuAuctobAVdipM="
       }
     },
     {
@@ -22397,7 +22397,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.166.1",
-        "integrity": "sha256-IfbSiLXOExUn8Xnb+MKlTtAgYv1G/gdQj0YorieHB6w="
+        "integrity": "sha256-qtu8RrHH36H6s7KUnCrqTFFh0xkCHk6iqMJ0CEBFWcU="
       }
     },
     {
@@ -22606,7 +22606,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-dJ+QvHwEppgkdMgXn6J9rj9BCLDn4GAzz51A2xs/m18="
+        "integrity": "sha256-2dVNEYsoVV6ci90q6qQMAtTzhR4rhgcEIbD8pLSB/7k="
       }
     },
     {
@@ -22741,7 +22741,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.166.1",
-        "integrity": "sha256-RL2kOAA5hzLigTQaZxDLfx8WNlqys7FTtnudvmi8c10="
+        "integrity": "sha256-LcR4VI/Sp3EmLg+GvG+dZxyiK/8Yl5lq9yXjtG8ejT0="
       }
     },
     {
@@ -26413,7 +26413,7 @@
         "whenToUse": "A record (a task, a table row) that is delegated to an agent: the rail card on its page, the section in its peek, the Delegate property's value, the pill in a peek or phone facts row, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), choosing the agent (DelegatePopover), or naming an agent with its card (AgentName).",
         "version": "0.166.1",
-        "integrity": "sha256-Fc9sTZFzTNySqjt6DcmNHday3nt46eRUsgTtae/PcLw="
+        "integrity": "sha256-U88wBu4/MOWjzdGduqsWvI3jas4gosFiQBiyHH5roeY="
       }
     },
     {

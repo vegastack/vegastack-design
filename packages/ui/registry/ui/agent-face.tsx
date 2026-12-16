@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-+ESua/5VgIM/W63sjLwsUHaR3Hdqcja5qhuoj05nQDU=
+// @vegastack agent-face@0.166.1 sha256-51CzTwDuyP8pJclR7qLWPvnnhs62oVypw1agnuJJmb4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -1790,8 +1790,8 @@ function Mini({
  * An agent's face (operator, 27-11-2026): one of 18 preset characters in one of 9 palettes, the
  * one way every surface draws an agent — agents are no longer hexagons. From 40px it is the
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
- * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder,
- * and a badge for the states that need a person. The face shows nine states (`FaceState`): motion means busy, the cue's
+ * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder
+ * and no badge (a working agent's presence dot is `AgentActivity`'s). The face shows nine states (`FaceState`): motion means busy, the cue's
  * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *

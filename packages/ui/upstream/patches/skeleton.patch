@@ -1,18 +1,20 @@
 # component: skeleton
-# decisions: API-36, BRD-12, COL-24, DOC-2
+# decisions: API-36, BRD-12, COL-24, MOT-19, DOC-2
 # hunks:
 #   COL-24 (polish #1193): the placeholder fill is `bg-state-tile`, not `bg-muted` — translucent ink,
 #     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
 #     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
+#   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-sweep` — one barely-there band
+#     laid in viewport space, so every skeleton on a page sweeps together; still under reduced motion.
 #   API-36: `SkeletonText` — placeholder lines (`text` · `rows`) built from `Skeleton`, so an app
 #     never sizes bars by hand.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..6d5bf52 100644
+index b7f61b3..5b7c04e 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
 @@ -1,13 +1,61 @@
@@ -24,7 +26,7 @@ index b7f61b3..6d5bf52 100644
      <div
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("animate-pulse rounded-inline bg-state-tile", className)}
++      className={cn("skeleton-sweep rounded-inline bg-state-tile", className)}
        {...props}
      />
 -  )

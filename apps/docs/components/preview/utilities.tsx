@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { useViewTransition } from "@/components/ui/use-view-transition";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
 import { pageDensityProps } from "@/lib/page-layout";
 
 /* ----------------------------------------------------------------------------
@@ -18,6 +19,85 @@ export function shimmer(): ReactNode {
   return (
     <Wrapper>
       <p className="shimmer text-muted-foreground">Generating response…</p>
+    </Wrapper>
+  );
+}
+
+type LiveDemoState = "thinking" | "working" | "done";
+
+const LIVE_DEMO_STATES: { id: LiveDemoState; label: string }[] = [
+  { id: "thinking", label: "Thinking" },
+  { id: "working", label: "Working" },
+  { id: "done", label: "Done" },
+];
+
+/** MOT-19: the live line's words sweep while it thinks or works and settle when it's done. */
+export function shimmerLive(): ReactNode {
+  const [state, setState] = useState<LiveDemoState>("thinking");
+  return (
+    <Wrapper className="flex-col items-start justify-start gap-6 bg-background">
+      <div className="flex gap-1" role="group" aria-label="Turn state">
+        {LIVE_DEMO_STATES.map((option) => (
+          <Button
+            key={option.id}
+            size="sm"
+            variant={state === option.id ? "secondary" : "ghost"}
+            aria-pressed={state === option.id}
+            onClick={() => setState(option.id)}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </div>
+      <div className="w-full max-w-120 ps-6" data-slot="shimmer-live-demo">
+        {state === "done" ? (
+          <WorkSummary
+            summary="Worked for 41s · searched 3 times, opened 4 sites"
+            open={false}
+          />
+        ) : state === "thinking" ? (
+          <LiveLine words="Thinking" waiting agentName="Scout" />
+        ) : (
+          <LiveLine
+            words="Searching the web for TM-21 data"
+            steps={3}
+            agentName="Scout"
+          />
+        )}
+      </div>
+    </Wrapper>
+  );
+}
+
+/** MOT-19: every skeleton on a page sweeps together, one barely-there band. */
+export function skeletonSweep(): ReactNode {
+  return (
+    <Wrapper className="items-start justify-start bg-background">
+      <div aria-busy="true" className="flex w-full max-w-180 flex-col gap-6">
+        <span className="sr-only">Loading deals</span>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-8 w-24 rounded-control" />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-20 rounded-card" />
+          ))}
+        </div>
+        <div className="flex flex-col gap-2">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="size-6 rounded-full" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
+      </div>
     </Wrapper>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack record-brief@0.173.0 sha256-nA3BlxajDURHwcpFQFdPFwTK6yXTfyM+VwkMYlwDi2Q=
+// @vegastack record-brief@0.173.0 sha256-UlmWj76bL1/hioSttvKzeFW83WJp4Z97meore0P32bw=
 
 "use client";
 
@@ -249,7 +249,8 @@ export function RecordBrief({
         >
           {/* R15: reading is thinking — the bolt's Pulse in the presence colour. */}
           <AgentActivityMark state="thinking" />
-          {labels.loading}
+          {/* MOT-19: the live words carry the sweep until the brief arrives. */}
+          <span className="shimmer-live">{labels.loading}</span>
         </p>
       ) : state === "failed" && !hasText ? (
         <p
@@ -414,7 +415,11 @@ function RecordBriefChangeLine({
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
-        <span role="status" className="min-w-0 py-1">
+        <span
+          role="status"
+          // MOT-19: while the agent is still changing the record its words carry the sweep.
+          className={cn("min-w-0 py-1", live && !undone && "shimmer-live")}
+        >
           {undone ? undoneSummary : summary}
         </span>
         {/* The buttons keep 4px of padding and the row pulls back by it, so "Undo" starts where

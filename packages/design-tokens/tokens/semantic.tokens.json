@@ -416,6 +416,24 @@
     },
     "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars \u2014 the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
   },
+  "shimmer-highlight": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.38, 0, 0],
+      "alpha": 1
+    },
+    "$description": "MOT-19 (ours, operator 16-12-2026): the brightest point of the live-words sweep (`shimmer-live`) that passes over muted ink while an agent thinks or works. A step from `muted-foreground` toward the body ink, so the words stay AA at every point of the sweep on every tone (light `muted-foreground` sits at the AA floor on `muted`, so a lighter band would fail there). Never periwinkle."
+  },
+  "skeleton-highlight": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.025
+    },
+    "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) \u2014 one step lighter than `state-tile` in light, one step brighter in dark; barely there."
+  },
   "chat-card": {
     "$type": "color",
     "$value": {
