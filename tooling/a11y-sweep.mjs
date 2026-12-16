@@ -7,17 +7,20 @@
 //   node tooling/a11y-sweep.mjs --only button,dialog     only these page slugs (last path segment or full path)
 //   node tooling/a11y-sweep.mjs --json report.json       also write every finding as JSON
 //   node tooling/a11y-sweep.mjs --self-test              prove a serious violation fails and a clean page passes
-//   Tuning: --concurrency <n> (pages at once, default 4), --max-open <n> (layer triggers per page and
-//   theme, default 6).
+//   Tuning: --concurrency <n> (pages at once, default 4), --max-open <n> (layers opened per page and
+//   theme, default 24; a page that reaches it is named in the report).
 //
-// WHAT IT CHECKS. Every page under /docs/{components,blocks,foundations,utilities}, derived from
-// apps/docs/content/docs/**. On each page, in light (`colorScheme: light`) and then dark (`colorScheme:
+// WHAT IT CHECKS. Every page under /docs/{components,blocks,foundations,utilities} that shows a
+// preview, derived from apps/docs/content/docs/**: its frontmatter `preview` (the hero) and every
+// `<ComponentPreview name>` are the page's inventory, and a page whose scanned frames miss any of
+// them — or that yields no frame at all — fails, so a preview that never rendered never passes. On each page, in light (`colorScheme: light`) and then dark (`colorScheme:
 // dark`; next-themes is on `system`, so the media change sets `html.dark`), axe runs once over every
 // `[data-vrt-preview]` frame (the docs shell is out of scope). Then, per theme and capped at
 // `--max-open`, each closed trigger inside a frame (`[aria-haspopup]`, `[aria-expanded=false]`,
 // `[data-slot$=-trigger]`) is clicked; a newly visible dialog, alertdialog, menu, listbox or tooltip is
 // scanned on its own, then closed with Escape. Inline disclosures (a trigger that opens no layer) are
-// clicked and left: their content is in the frame, and the frame scan is the one that matters.
+// clicked and left open, and the frames are scanned again once every trigger has been tried
+// (state `expanded`; a finding the rest scan already reported is not repeated).
 //
 // THE AXE CONFIG is the one the retired per-test helper used (`packages/ui/test/a11y.ts`): WCAG 2.0,
 // 2.1 and 2.2 A/AA tags, Base UI's WebKit focus guards excluded, `target-size` off. `color-contrast`
@@ -40,6 +43,7 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -109,7 +113,7 @@ function parseArgs(argv) {
     json: null,
     selfTest: false,
     concurrency: 4,
-    maxOpen: 6,
+    maxOpen: 24,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -170,6 +174,38 @@ export function docsRoutes() {
     }
   }
   return [...new Set(routes)].sort();
+}
+
+/**
+ * The previews each swept page must show: its frontmatter `preview` (the hero) and every
+ * `<ComponentPreview name="…">`. Route → names; a page with none is not swept (it has no frame).
+ */
+export function previewInventory() {
+  const inventory = new Map();
+  for (const section of SECTIONS) {
+    const dir = join(CONTENT, section);
+    if (!existsSync(dir)) continue;
+    for (const file of walk(dir)) {
+      const rel = relative(CONTENT, file).split(sep).join("/");
+      const route = `/docs/${rel.replace(/\.mdx$/, "").replace(/(^|\/)index$/, "")}`;
+      const source = readFileSync(file, "utf8").replace(
+        /^```[\s\S]*?^```/gm,
+        "",
+      );
+      const names = new Set();
+      const hero =
+        /^---\n[\s\S]*?^preview:\s*["']?([\w-]+)["']?\s*$[\s\S]*?^---/m.exec(
+          source,
+        );
+      if (hero) names.add(hero[1]);
+      for (const m of source.matchAll(
+        /<ComponentPreview\b[^>]*?\bname=["']([^"']+)["']/g,
+      ))
+        names.add(m[1]);
+      inventory.set(route, names);
+    }
+  }
+  return inventory;
 }
 
 function filterRoutes(routes, only) {
@@ -362,13 +398,25 @@ async function sweepTheme(page, route, theme, opts, record) {
   await settle(page);
   await ensureAxe(page);
 
-  const frames = await page.locator(FRAME).count();
-  if (frames === 0) return { frames: 0, opened: 0 };
+  const names = await page
+    .locator(FRAME)
+    .evaluateAll((els) => els.map((el) => el.getAttribute("data-vrt-preview")));
+  const frames = names.length;
+  // Zero frames is a page that never rendered its previews, not a clean one.
+  if (frames === 0) throw new Error(`${theme}: no preview frame rendered`);
+  const missing = [...(opts.expected?.get(route) ?? [])].filter(
+    (name) => !names.includes(name),
+  );
+  if (missing.length)
+    throw new Error(`${theme}: preview frames missing: ${missing.join(", ")}`);
+  const atRest = new Set();
   for (const v of await axeRun(page, [FRAME]))
-    for (const node of v.nodes)
+    for (const node of v.nodes) {
+      atRest.add(`${v.id}\u0000${node.target}`);
       record({ route, theme, state: "rest", v, node });
+    }
 
-  if (opts.maxOpen === 0) return { frames, opened: 0 };
+  if (opts.maxOpen === 0) return { frames, opened: 0, capped: false };
 
   // Mark the candidate triggers once, in document order, so each one is addressed stably even as
   // the DOM changes while layers open and close.
@@ -391,18 +439,14 @@ async function sweepTheme(page, route, theme, opts, record) {
     { frame: FRAME, trigger: TRIGGER },
   );
 
-  // Two caps keep a page bounded: layers opened, and clicks tried (inline disclosures open no layer
-  // and each costs the full wait).
+  // One cap keeps a page bounded: layers opened. An inline disclosure is recognised as soon as it
+  // reports itself expanded, so trying one costs a frame or two, not the layer wait.
   let opened = 0;
-  let tried = 0;
-  for (
-    let i = 0;
-    i < triggers && opened < opts.maxOpen && tried < opts.maxOpen * 2;
-    i++
-  ) {
+  let expanded = 0;
+  let i = 0;
+  for (; i < triggers && opened < opts.maxOpen; i++) {
     const trigger = page.locator(`[data-a11y-sweep-trigger="${i}"]`);
     if ((await trigger.count()) === 0) continue;
-    tried++;
     const before = new Set(await visibleLayers(page));
     try {
       await trigger.scrollIntoViewIfNeeded({ timeout: 2_000 });
@@ -411,13 +455,30 @@ async function sweepTheme(page, route, theme, opts, record) {
       continue; // covered or detached: not a layer this pass can reach
     }
     let fresh = [];
-    const deadline = Date.now() + 1_500;
-    while (Date.now() < deadline) {
+    let inline = false;
+    const started = Date.now();
+    while (Date.now() < started + 1_500) {
       fresh = (await visibleLayers(page)).filter((i) => !before.has(i));
       if (fresh.length) break;
+      // Expanded with no popup declared, and still no layer after a moment: inline content.
+      inline =
+        Date.now() - started >= 150 &&
+        (await trigger
+          .evaluate(
+            (el) =>
+              el.getAttribute("aria-expanded") === "true" &&
+              [null, "false"].includes(el.getAttribute("aria-haspopup")),
+            undefined,
+            { timeout: 200 },
+          )
+          .catch(() => false));
+      if (inline) break;
       await page.waitForTimeout(50);
     }
-    if (!fresh.length) continue; // an inline disclosure: its content is already part of the frame
+    if (!fresh.length) {
+      if (inline) expanded++; // left open: the frames are scanned again after the last trigger
+      continue;
+    }
     opened++;
     await settle(page);
     // The trigger can unmount once its layer opens (a menu that replaces it): name it if it is
@@ -473,7 +534,14 @@ async function sweepTheme(page, route, theme, opts, record) {
       await page.keyboard.press("Escape");
     }
   }
-  return { frames, opened };
+  if (expanded) {
+    await settle(page);
+    for (const v of await axeRun(page, [FRAME]))
+      for (const node of v.nodes)
+        if (!atRest.has(`${v.id}\u0000${node.target}`))
+          record({ route, theme, state: "expanded", v, node });
+  }
+  return { frames, opened, expanded, capped: i < triggers };
 }
 
 async function sweepRoute(context, base, route, opts, record) {
@@ -497,7 +565,13 @@ async function sweepRoute(context, base, route, opts, record) {
         .catch(() => {});
     }
     const dark = await sweepTheme(page, route, "dark", opts, record);
-    return { route, frames: light.frames, opened: light.opened + dark.opened };
+    return {
+      route,
+      frames: light.frames,
+      opened: light.opened + dark.opened,
+      expanded: (light.expanded ?? 0) + (dark.expanded ?? 0),
+      capped: light.capped || dark.capped,
+    };
   } finally {
     await page.close();
   }
@@ -597,8 +671,15 @@ function report({ findings, pages, errors }, seconds) {
   }
   const frames = pages.reduce((n, p) => n + p.frames, 0);
   const opened = pages.reduce((n, p) => n + p.opened, 0);
+  const expanded = pages.reduce((n, p) => n + (p.expanded ?? 0), 0);
+  const capped = pages.filter((p) => p.capped).map((p) => p.route);
+  if (capped.length)
+    console.log(
+      `\nPages that reached --max-open before their last trigger: ${capped.length}\n  ${capped.join("\n  ")}`,
+    );
   console.log(
-    `\na11y-sweep: ${pages.length} pages, ${frames} preview frames × 2 themes, ${opened} layers opened; ` +
+    `\na11y-sweep: ${pages.length} pages, ${frames} preview frames × 2 themes, ${opened} layers opened, ` +
+      `${expanded} inline disclosures expanded and rescanned; ` +
       `${failing.length} serious/critical, ${warnings.length} moderate/minor, ${errors.length} page errors in ${seconds}s`,
   );
   return failing.length === 0 && errors.length === 0;
@@ -626,6 +707,14 @@ const FIXTURES = {
     <div id="d" role="dialog" aria-label="Edit" hidden><button type="button" style="width:32px;height:32px"></button></div></div>`,
   // Only a minor finding (a deprecated ARIA role): warns, never fails.
   "minor.html": `<div data-vrt-preview="minor"><div role="directory">Links</div></div>`,
+  // Clean at rest; an inline disclosure reveals a nameless button (critical) in the frame itself.
+  "inline.html": `<div data-vrt-preview="inline"><button type="button" aria-expanded="false"
+    onclick="this.setAttribute('aria-expanded','true');document.getElementById('r').hidden=false"
+    style="padding:8px">More</button><div id="r" hidden><button type="button" style="width:32px;height:32px"></button></div></div>`,
+  // No preview frame at all: a page that never rendered its previews.
+  "empty.html": `<p>Nothing rendered</p>`,
+  // One of the two previews its inventory names is missing.
+  "partial.html": `<div data-vrt-preview="partial"><p>Here</p></div>`,
 };
 
 async function selfTest() {
@@ -639,11 +728,26 @@ async function selfTest() {
       );
     const server = await serveDir(dir);
     try {
-      const opts = { concurrency: 2, maxOpen: 4 };
+      const expected = new Map([["/partial", new Set(["partial", "gone"])]]);
+      const opts = { concurrency: 2, maxOpen: 4, expected };
       const result = await sweep(
         server.url,
-        ["/clean", "/rest", "/open", "/minor"],
+        ["/clean", "/rest", "/open", "/minor", "/inline", "/empty", "/partial"],
         opts,
+      );
+      const errored = (route) => result.errors.some((e) => e.route === route);
+      if (!errored("/empty"))
+        failures.push("a page with no preview frame did not fail");
+      if (
+        !result.errors.some(
+          (e) => e.route === "/partial" && /gone/.test(e.error),
+        )
+      )
+        failures.push(
+          "a page missing a preview from its inventory did not fail",
+        );
+      result.errors = result.errors.filter(
+        (e) => e.route !== "/empty" && e.route !== "/partial",
       );
       const at = (route) => result.findings.filter((f) => f.route === route);
       const serious = (route) => at(route).filter((f) => FAILING.has(f.impact));
@@ -671,6 +775,15 @@ async function selfTest() {
         failures.push("a violation inside an opened layer did not fail");
       if (serious("/open").some((f) => f.state === "rest"))
         failures.push("the opened layer's violation was misattributed to rest");
+      if (
+        !serious("/inline").some(
+          (f) => f.rule === "button-name" && f.state === "expanded",
+        ) ||
+        serious("/inline").some((f) => f.state === "rest")
+      )
+        failures.push(
+          "a violation inside an expanded inline disclosure was not rescanned",
+        );
       if (serious("/minor").length || !at("/minor").length)
         failures.push("a minor finding should warn, not fail");
       const page = result.pages.find((p) => p.route === "/clean");
@@ -687,7 +800,7 @@ async function selfTest() {
     process.exit(1);
   }
   console.log(
-    "✓ a11y-sweep self-test: a clean page with an opened dialog passes; a serious violation at rest and one inside an opened layer fail, in both themes; a minor finding only warns",
+    "✓ a11y-sweep self-test: a clean page with an opened dialog passes; a serious violation at rest, inside an opened layer and inside an expanded inline disclosure fails, in both themes; a page with no frame or missing one of its previews fails; a minor finding only warns",
   );
 }
 
@@ -696,7 +809,14 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.selfTest) return selfTest();
 
-  const routes = filterRoutes(docsRoutes(), opts.only);
+  const inventory = previewInventory();
+  const all = filterRoutes(docsRoutes(), opts.only);
+  const routes = all.filter((route) => inventory.get(route)?.size);
+  opts.expected = inventory;
+  if (all.length > routes.length)
+    console.log(
+      `a11y-sweep: ${all.length - routes.length} pages show no preview and are not swept`,
+    );
   let base = opts.base;
   let server = null;
   if (!base) {

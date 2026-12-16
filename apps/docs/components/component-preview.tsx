@@ -22,24 +22,17 @@ import {
  * Without `file` (the frontmatter hero, DC-05) only the "Preview" tab renders, in the same frame
  * as every other example.
  *
- * `hero` suppresses the `data-vrt-preview` key. The two Playwright lanes that probed that
- * attribute over the built docs export — the contract suite and the before/after pixel capture —
- * were deleted with the attestation stack, so nothing reads it as a probe key today; the blocking
- * visual gate is `packages/ui/test/geometry.browser.test.tsx`, which mounts EVERY preview fixture
- * from the barrel and needs no marker. The attribute is kept as a stable hook for ad-hoc local
- * inspection, and the hero stays out of it so a chrome change cannot silently change what a
- * hand-run probe measures. Historical note: while the probe was live it measured only the FIRST
- * keyed fixture per route, and stamping the hero was measured to fail timeline, data-grid and
- * text-edit on the 24px target floor — real defects recorded in `docs/ledger/bugs.md`
- * (2026-09-07). The geometry suite now measures all of them, so that gap is closed at the root.
+ * Every frame, the hero's included, carries `data-vrt-preview={name}`: the accessibility sweep
+ * (`tooling/a11y-sweep.mjs`) scans exactly those frames and fails a page whose frames miss a
+ * preview its MDX names, so a hero that is the only home of an example is still scanned.
  */
 export async function ComponentPreview({
   name,
   file,
-  hero = false,
 }: {
   name: string;
   file?: string;
+  /** The page's frontmatter hero; it renders in the same frame as every example. */
   hero?: boolean;
 }) {
   const Comp = Preview[name as keyof typeof Preview] as
@@ -74,7 +67,7 @@ export async function ComponentPreview({
           {/* Product type-scale scope (T1/CX-6, DC-01): demos render on the product ladder —
               font-size included — while the surrounding docs shell stays on the doc ladder.
               Portaled popups re-enter via [data-base-ui-portal] in global.css. */}
-          <div data-vrt-preview={hero ? undefined : name}>
+          <div data-vrt-preview={name}>
             <PreviewFrameContainer>
               <Comp />
             </PreviewFrameContainer>
