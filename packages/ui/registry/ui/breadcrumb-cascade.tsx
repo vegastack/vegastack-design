@@ -1,4 +1,4 @@
-// @vegastack breadcrumb-cascade@0.174.0 sha256-S4LejWBBYkgp5x0J5SKK7pY4VxsB+wtTSNYxAN709ds=
+// @vegastack breadcrumb-cascade@0.174.0 sha256-R1oEo2XdO40bMs6hr0vBUwQTl4Oz5f65Aavv5gT86oc=
 
 "use client";
 
@@ -317,6 +317,13 @@ export interface BreadcrumbTrailStep {
    */
   itemProps?: React.ComponentPropsWithoutRef<"li"> &
     Record<`data-${string}`, string | undefined>;
+  /**
+   * The step is a tab of the step before it (a record's Activity under the record): not a level
+   * of its own. The compact trail's way back goes past that record to the step before it, so a
+   * record's tabs all read "‹ Leads", as its Overview does.
+   * @default false
+   */
+  tab?: boolean;
 }
 
 /** Props accepted by `BreadcrumbTrail`. */
@@ -487,10 +494,12 @@ export function BreadcrumbTrail({
     );
   };
   const hidden = steps.slice(1, 1 + folded);
-  // The compact trail's way back: the nearest earlier step that is a link.
+  // The compact trail's way back: the nearest earlier step that is a link. On a record's tab the
+  // record itself is the page, not a level above it: the way back starts before it.
+  const backFrom = steps[last]?.tab ? last - 1 : last;
   const parent =
     steps
-      .slice(0, Math.max(0, last))
+      .slice(0, Math.max(0, backFrom))
       .reverse()
       .find((step) => step.href !== undefined) ?? null;
 

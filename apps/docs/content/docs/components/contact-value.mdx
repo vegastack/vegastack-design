@@ -24,7 +24,8 @@ import { ContactValue } from "@/components/ui/contact-value";
 ```
 
 A phone shows its flag and the number, nationally in `homeCountry` and internationally elsewhere;
-an extension links as `tel:+912067452200;ext=14`. An email links with `mailto:`, a domain opens
+an extension links as `tel:+912067452200;ext=14`. An email links with `mailto:` and, where it must wrap, breaks after `@` and
+before each `.` (mid-word only when one part still can't fit), a domain opens
 `https://` and the domain, a URL keeps its full address, and an address shows its lines in the
 country's order. Pass `actions` to handle an action yourself (logging a call, say); without a
 handler each action is its native link.
