@@ -61,7 +61,7 @@ link` (upstream's set, verbatim). `destructive` is a soft tint, not a solid red 
   person reads the same as an `Avatar` everywhere.
 - **A person is always `PersonAvatar`** (from `person-avatar`) — the photo, else initials (one rule,
   `personInitials`, exported from `person-avatar`) on the person's stored `hue`, else muted. Pass `hue` wherever a
-  person is (`RecordChip` `person`, `BoardCard` `assignee`, `InboxItem` `avatar`, `PropertyPerson`,
+  person is (`RecordChip` `person`, `BoardCard` `assignee`, `InboxRow` `avatar`, `PropertyPerson`,
   `SearchableSelect` `itemToAvatar`); never hand-roll `Avatar` + initials for a person, and set a
   person's own photo with `AvatarPicker`. Size it with `size` (`2xs` 16 · `xs` 20 · `sm` 24 ·
   `default` 32 · `lg` 40 · `xl` 64), never a `className="size-*"`. An agent (`kind: "agent"`) is

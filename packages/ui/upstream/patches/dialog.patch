@@ -45,6 +45,9 @@
 #     the page visible around it — `max-w-[min(75rem,calc(100%-4rem))]` and
 #     `h-[calc(100dvh-4rem)]` from `sm` up (about 1200x836 at 1440x900), the same flex column; below
 #     `sm` it takes fullscreen's phone classes exactly, and the corner × the same safe-area offset.
+#   API-21 (Codex review of #1193, 2026-12-16): `DialogBody` is a tab stop (`tabIndex=0`, an inset
+#     focus outline) only while it overflows and holds nothing focusable (`useScrollTabStop`), so a
+#     text-only body a keyboard could not scroll is reachable (A11Y-6) and a form body gains no stop.
 #   API-21: `DialogBody` (`-mx-4 min-h-0 flex-1 overflow-y-auto px-4`, the focus-gutter idiom)
 #     scrolls between the header and the footer band, fading at the edge it runs past (`scroll-fade-y`). A popup that holds one switches from
 #     upstream's grid to a flex column capped at `max-h-[calc(100%-2rem)]` (upstream's own
@@ -71,10 +74,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..ef099bd 100644
+index 0b42f3f..1af7db9 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
-@@ -1,26 +1,41 @@
+@@ -1,26 +1,42 @@
 -"use client"
 +"use client";
  
@@ -86,6 +89,7 @@ index 0b42f3f..ef099bd 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { useModalInert } from "@/components/ui/use-modal-inert";
++import { useScrollTabStop } from "@/components/ui/use-overflow";
  
 -import { Button } from "@/components/ui/button"
 -import { XIcon } from "lucide-react"
@@ -128,7 +132,7 @@ index 0b42f3f..ef099bd 100644
  }
  
  function DialogOverlay({
-@@ -29,32 +44,75 @@ function DialogOverlay({
+@@ -29,32 +45,75 @@ function DialogOverlay({
  }: DialogPrimitive.Backdrop.Props) {
    return (
      <DialogPrimitive.Backdrop
@@ -210,7 +214,7 @@ index 0b42f3f..ef099bd 100644
          )}
          {...props}
        >
-@@ -65,19 +123,18 @@ function DialogContent({
+@@ -65,19 +124,18 @@ function DialogContent({
              render={
                <Button
                  variant="ghost"
@@ -234,7 +238,7 @@ index 0b42f3f..ef099bd 100644
  }
  
  function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -87,34 +144,51 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -87,34 +145,63 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex flex-col gap-2", className)}
        {...props}
      />
@@ -242,14 +246,26 @@ index 0b42f3f..ef099bd 100644
 +  );
 +}
 +
-+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
++function DialogBody({
++  className,
++  ref,
++  tabIndex,
++  ...props
++}: React.ComponentProps<"div">) {
++  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
++  // body holding fields or controls is reached through them and gains no stop.
++  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
++  const tabStop = useScrollTabStop(node);
++  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
 +  return (
 +    <div
++      ref={mergedRef}
++      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
 +      data-slot="dialog-body"
 +      className={cn(
 +        // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
 +        // footer band reads as "more", not a hard cut.
-+        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
++        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
 +        className,
 +      )}
 +      {...props}
@@ -294,7 +310,7 @@ index 0b42f3f..ef099bd 100644
  }
  
  function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-@@ -122,12 +196,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+@@ -122,12 +209,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
      <DialogPrimitive.Title
        data-slot="dialog-title"
        className={cn(
@@ -310,7 +326,7 @@ index 0b42f3f..ef099bd 100644
  }
  
  function DialogDescription({
-@@ -139,15 +213,16 @@ function DialogDescription({
+@@ -139,15 +226,16 @@ function DialogDescription({
        data-slot="dialog-description"
        className={cn(
          "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
@@ -329,7 +345,7 @@ index 0b42f3f..ef099bd 100644
    DialogClose,
    DialogContent,
    DialogDescription,
-@@ -157,4 +232,4 @@ export {
+@@ -157,4 +245,4 @@ export {
    DialogPortal,
    DialogTitle,
    DialogTrigger,

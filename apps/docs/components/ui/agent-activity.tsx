@@ -1,4 +1,4 @@
-// @vegastack agent-activity@0.166.1 sha256-r8qlVfSnrk87rYUkqO+epTfPvQC/oK8LDfOHwkxLI88=
+// @vegastack agent-activity@0.176.0 sha256-kIydZKejxsdA+fIqvcedOzG5EPSVA4Nkb53EES7BgZA=
 
 "use client";
 
@@ -376,6 +376,7 @@ function AgentActivityFace({
             size={faceSize}
             ring={surface}
             label=""
+            presence={false}
           />
         </React.Suspense>
       </span>

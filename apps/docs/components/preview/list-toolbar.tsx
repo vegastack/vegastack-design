@@ -517,7 +517,7 @@ export function listToolbarTable(): ReactNode {
                 title: "Fields",
                 items: [
                   { id: "name", label: "Name", visible: true, locked: true },
-                  { id: "customer", label: "Customer", visible: true },
+                  { id: "company", label: "Company", visible: true },
                   { id: "qty", label: "Qty", visible: false },
                 ],
                 onToggle: () => {},

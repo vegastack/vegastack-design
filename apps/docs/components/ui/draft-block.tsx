@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.166.1 sha256-w50c5ZXhstpRCbZj564Myhbkx5fb56Lmeo6FtmaUSOk=
+// @vegastack draft-block@0.176.0 sha256-bAS3bjkWGeuh/pYBFgWMEwfKAU0SDiYGX0xV6QccaTc=
 
 "use client";
 
@@ -37,6 +37,7 @@ import {
 import { TextEdit } from "@/components/ui/text-edit";
 import { Textarea } from "@/components/ui/textarea";
 import { ThreadBlock } from "@/components/ui/thread-block";
+import { useShownText } from "@/components/ui/inline-chip";
 import { formatDateRange, formatDateTime } from "@/lib/date-time";
 
 /* ------------------------------------------------------------------------------------------------
@@ -53,6 +54,7 @@ export interface EmailDraft {
   bcc: string[];
   /** The sending account's value (one of `accounts`). */
   from: string | null;
+  /** The subject line: plain text, not Markdown (Text Edit › Restricted mentions, rule (f)). */
   subject: string;
   /** The body, as Markdown. */
   body: string;
@@ -68,6 +70,7 @@ export interface SlackDraft {
 
 /** A calendar event draft's fields. */
 export interface EventDraft {
+  /** The event's name: plain text, not Markdown (rule (f)). */
   title: string;
   /** ISO instants; `null` before one is picked. */
   start: string | null;
@@ -75,6 +78,7 @@ export interface EventDraft {
   /** Guests' email addresses. */
   guests: string[];
   location: string;
+  /** The event's description: plain text, as calendars keep it (rule (f)). */
   description: string;
 }
 
@@ -320,6 +324,9 @@ function DraftBlock(props: DraftBlockProps) {
   const dateFormat = useDateFormat();
   const now = useDateTimeNow();
   const id = React.useId();
+  // The read-only body and message are the person's Markdown: shown with their mentions as the
+  // reader may see them (a restricted one as its kind), never stored labels or ids.
+  const shownText = useShownText();
   const icon = (
     <ConnectionIcon connectionKey={connectionKey ?? KIND_APP[kind]} />
   );
@@ -466,7 +473,7 @@ function DraftBlock(props: DraftBlockProps) {
                 }
               />
               <ReadRow label="Subject" value={props.value.subject} />
-              <ReadRow label="Body" value={props.value.body} />
+              <ReadRow label="Body" value={shownText(props.value.body)} />
             </>
           ) : props.kind === "slack" ? (
             <>
@@ -477,7 +484,7 @@ function DraftBlock(props: DraftBlockProps) {
                     ?.label ?? props.value.to
                 }
               />
-              <ReadRow label="Message" value={props.value.text} />
+              <ReadRow label="Message" value={shownText(props.value.text)} />
             </>
           ) : (
             <>

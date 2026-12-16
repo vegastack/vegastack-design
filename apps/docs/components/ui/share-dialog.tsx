@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.168.0 sha256-59PMCpN+wQRFn78mqxhWeOJjpA0zp/R6e03rE3Cnjs4=
+// @vegastack share-dialog@0.176.0 sha256-OQFpalEc/NuYfy9b7VFtxC0+ZH/wKnL7K0hLIhw8TkY=
 
 "use client";
 
@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/select";
 import type { Space, SpaceHint } from "@/components/ui/space-picker";
 import { IconGlyph } from "@/components/ui/icon-glyph";
+import { IdentityMark } from "@/components/ui/identity-mark";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -84,11 +85,11 @@ import {
 
 /** One row of "People with access". */
 export interface ShareEntry {
-  /** A stable id — the person's or team's. */
+  /** A stable id — the person's or group's. */
   id: string;
-  /** The person, team (`kind: "team"`) or project whose members it is shared with (`kind: "project"`). */
+  /** The person, group (`kind: "team"`) or project whose members it is shared with (`kind: "project"`). */
   person: Person;
-  /** Why they have access — "Creator", "Assignee", "Manager of Priya", "via Sales team". @default undefined */
+  /** Why they have access — "Creator", "Assignee", "Manager of Priya", "via Sales group". @default undefined */
   reason?: React.ReactNode;
   /** Their access level — one of `levels`. */
   level: string;
@@ -115,7 +116,7 @@ export interface ShareEntry {
 
 /** What `onInvite` receives. */
 export interface ShareInvite {
-  /** The people and teams to add. */
+  /** The people and groups to add. */
   invitees: PeoplePickerOption[];
   /** The one level given to all of them. */
   level: string;
@@ -179,7 +180,7 @@ export interface ShareGeneralAccess {
 export interface ShareDialogLabels {
   title: string;
   invitePlaceholder: string;
-  /** The invite picker's search field, which lists people and teams. */
+  /** The invite picker's search field, which lists people and groups. */
   inviteSearchPlaceholder: string;
   inviteEmpty: string;
   inviteLevel: (level: string) => string;
@@ -383,10 +384,10 @@ export interface ShareDialogProps {
   canPublish?: boolean;
   /** People with access is still loading; skeleton rows show. @default false */
   loading?: boolean;
-  /** Finds people and teams to invite — `PeoplePicker`'s `search`. Omit to hide the invite row. @default undefined */
+  /** Finds people and groups to invite — `PeoplePicker`'s `search`. Omit to hide the invite row. @default undefined */
   search?: PeoplePickerSearch;
   /**
-   * People and teams already chosen to invite — the dialog opens in invite mode. Reactive: when it
+   * People and groups already chosen to invite — the dialog opens in invite mode. Reactive: when it
    * changes (compared by id), the chips are replaced with it; edits made since the last change stay
    * until then. @default []
    */
@@ -557,7 +558,7 @@ function IconTile({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * `ShareDialog` — share one item with people and teams, see who in its space can open it, and
+ * `ShareDialog` — share one item with people and groups, see who in its space can open it, and
  * publish it to the web from its own tab.
  *
  * @example
@@ -922,20 +923,13 @@ export function ShareDialog({
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          {/* The space's glyph on a tile the size of a member's avatar, so the row reads as one of
-              the list's faces rather than a bare letter. */}
-          <span
-            aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted"
-          >
-            <IconGlyph
-              fallback={
-                space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase()
-              }
-              hue={space.hue}
-              size="xs"
-            />
-          </span>
+          <IdentityMark
+            kind="space"
+            icon={space.icon}
+            hue={space.hue}
+            access={space.access}
+            size="sm"
+          />
           <div className="flex min-w-0 flex-1 flex-col items-start">
             {canManage ? (
               <Select

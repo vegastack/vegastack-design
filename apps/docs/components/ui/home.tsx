@@ -1,4 +1,4 @@
-// @vegastack home@0.166.1 sha256-dQ3XO+pzeSyqfMiDq+KmLQF2H4816LC6iD/yidCiurQ=
+// @vegastack home@0.176.0 sha256-I7UQDgF6cXdoBhKgCN9TU0s6H6tG4EhA84oVfQdPH2M=
 
 "use client";
 
@@ -133,7 +133,7 @@ function HomeMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-max max-w-80 min-w-56">
+      <DropdownMenuContent align="end" className="w-max max-w-80">
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -264,9 +264,15 @@ export function HomeFrame({
               className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:relative @min-[53.8125rem]/home-frame:max-h-[calc(var(--home-frame-height)-var(--home-frame-top))] @min-[53.8125rem]/home-frame:gap-9 @min-[53.8125rem]/home-frame:overflow-y-auto"
             >
               <Slot name="check-in">{checkIn}</Slot>
+              {/* Quick actions tuck up under the Check-in card only when there is one: as the rail's
+                  first item the pull would clip them at the top of its scroll box. */}
               <Slot
                 name="quick-actions"
-                className="@min-[53.8125rem]/home-frame:-mt-6"
+                className={
+                  given(checkIn)
+                    ? "@min-[53.8125rem]/home-frame:-mt-6"
+                    : undefined
+                }
               >
                 {quickActions}
               </Slot>
@@ -410,7 +416,11 @@ function OpeningSkeleton(props: React.ComponentProps<"div">) {
 
 /* ------------------------------------------------------- conversation opening */
 
-/** One of a new conversation's starters: a one-tap first ask. */
+/**
+ * One of a new conversation's starters: a one-tap first ask. Its `title` and `description` are
+ * plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions,
+ * rule (f)).
+ */
 export interface ConversationStarter {
   /** A stable id. */
   id: string;
@@ -435,10 +445,14 @@ export interface ConversationOpeningProps extends Omit<
   date: React.ReactNode;
   /**
    * The one line the app writes when something new is created ("Hi Priya, let me show you
-   * around."): the only serif on the screen (R3 narrowed, operator 16-12-2026).
+   * around."): the only serif on the screen (R3 narrowed, operator 16-12-2026). Plain text the
+   * host prepares, not Markdown (Text Edit › Restricted mentions, rule (f)).
    */
   title: React.ReactNode;
-  /** The paragraph under it, in sans: what this conversation is for. @default undefined */
+  /**
+   * The paragraph under it, in sans: what this conversation is for. Plain text the host prepares,
+   * not Markdown (rule (f)). @default undefined
+   */
   children?: React.ReactNode;
   /** Up to three starters, on the surface tone; more are dropped. @default undefined */
   starters?: readonly ConversationStarter[];
@@ -664,11 +678,27 @@ export function HomeForYouCount({
 export interface WorkListProps extends React.ComponentProps<"div"> {
   /** `WorkCard`s, and `InboxRow`s for For you rows that never take a card's place. @default undefined */
   children?: React.ReactNode;
-  /** How many more wait after these: "{more} more after these". @default undefined */
+  /**
+   * How many more wait beyond the cards shown, for the count under the list ("12 more waiting").
+   * @default undefined
+   */
   more?: number;
   /** What is due next, for the empty state: "Next: {next}.". @default undefined */
   next?: string;
+  /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
+  labels?: Partial<WorkListLabels>;
 }
+
+/** The words of {@link WorkList}. */
+export interface WorkListLabels {
+  /** The count under the list. */
+  more: (count: number) => string;
+}
+
+/** The default {@link WorkListLabels}: a plain count of what is still waiting. */
+export const WORK_LIST_LABELS: WorkListLabels = {
+  more: (count) => `${count} more waiting`,
+};
 
 /**
  * WorkList — Your work: one bordered surface whose cards open in place, a line saying how many
@@ -683,10 +713,12 @@ export function WorkList({
   children,
   more,
   next,
+  labels: labelsProp,
   className,
   ...props
 }: WorkListProps) {
   const empty = React.Children.toArray(children).length === 0;
+  const labels = { ...WORK_LIST_LABELS, ...labelsProp };
   return (
     <div
       data-slot="work-list"
@@ -724,7 +756,7 @@ export function WorkList({
           data-slot="work-list-more"
           className="px-1 text-sm text-muted-foreground"
         >
-          {more} more after these
+          {labels.more(more)}
         </p>
       ) : null}
     </div>
@@ -1660,9 +1692,11 @@ export function ForYouTodayList({
           Chosen by your Assistant
         </span>
       </div>
+      {/* At 520px and below the cards scroll sideways: each takes 78% of the row, so the next one
+          peeks in by its tile and title, and a 48px fade at the edge it runs past says there is more. */}
       <div
         data-slot="for-you-today-cards"
-        className="relative flex flex-col gap-2.5 @max-[53.8125rem]/home-frame:grid @max-[53.8125rem]/home-frame:grid-cols-2 @max-[32.5625rem]/home-frame:flex @max-[32.5625rem]/home-frame:snap-x @max-[32.5625rem]/home-frame:snap-mandatory @max-[32.5625rem]/home-frame:flex-row @max-[32.5625rem]/home-frame:overflow-x-auto @max-[32.5625rem]/home-frame:scroll-fade-x @max-[32.5625rem]/home-frame:[&>*]:shrink-0 @max-[32.5625rem]/home-frame:[&>*]:basis-4/5 @max-[32.5625rem]/home-frame:[&>*]:snap-start @max-[32.5625rem]/home-frame:[&>[data-leaving]]:-me-2.5 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:basis-0 [&>[data-leaving]]:-mb-2.5 @max-[53.8125rem]/home-frame:[&>[data-leaving]]:mb-0 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:mb-0"
+        className="relative flex flex-col gap-2.5 @max-[53.8125rem]/home-frame:grid @max-[53.8125rem]/home-frame:grid-cols-2 @max-[32.5625rem]/home-frame:flex @max-[32.5625rem]/home-frame:snap-x @max-[32.5625rem]/home-frame:snap-mandatory @max-[32.5625rem]/home-frame:flex-row @max-[32.5625rem]/home-frame:overflow-x-auto @max-[32.5625rem]/home-frame:scroll-fade-x @max-[32.5625rem]/home-frame:[--scroll-fade-size:calc(var(--spacing)*12)] @max-[32.5625rem]/home-frame:[&>*]:shrink-0 @max-[32.5625rem]/home-frame:[&>*]:basis-[78%] @max-[32.5625rem]/home-frame:[&>*]:snap-start @max-[32.5625rem]/home-frame:[&>[data-leaving]]:-me-2.5 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:basis-0 [&>[data-leaving]]:-mb-2.5 @max-[53.8125rem]/home-frame:[&>[data-leaving]]:mb-0 @max-[32.5625rem]/home-frame:[&>[data-leaving]]:mb-0"
       >
         {children}
       </div>

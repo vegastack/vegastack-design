@@ -1,0 +1,45 @@
+---
+title: feature-intro-01
+description: A feature's first visit — a real Library page on a toned stage, one band of three features with identity marks and one primary pill.
+audience: public
+registry: feature-intro-01
+preview: featureIntro01Demo
+---
+
+## What it is
+
+The first visit to a newly shipped module, here Library, shown once and then the module itself.
+One centred block about 720px wide, in a tight rhythm: a "New" badge, the title and one line; the
+product itself as the focal visual — a Library page with numbered citations, its Sources column
+and its files waiting in their type colours — on a toned grain stage it runs off; one band of three
+features under a shared surface, each an identity mark (a tinted squircle with a coloured glyph),
+a title and two lines; one primary pill; and one quiet privacy line. `FeatureIntro` takes the
+words, the preview and the three features, so another module brings its own. It is a **block**:
+you pull it once with `shadcn add`, and then you own it.
+
+## Install
+
+```npm
+npx shadcn@latest add @vegastack/feature-intro-01
+```
+
+<RegistryInstallCallout />
+
+## Preview
+
+<ComponentPreview name="featureIntro01Demo" />
+
+## Files
+
+| File                                              | Registry type        | Target                                                |
+| ------------------------------------------------- | -------------------- | ----------------------------------------------------- |
+| `feature-intro-01/components/feature-intro.tsx`   | `registry:component` | `app/feature-intro-01/components/feature-intro.tsx`   |
+| `feature-intro-01/components/library-preview.tsx` | `registry:component` | `app/feature-intro-01/components/library-preview.tsx` |
+| `feature-intro-01/page.tsx`                       | `registry:page`      | `app/feature-intro-01/page.tsx`                       |
+
+## Do / Don't
+
+<DoDont
+  do="Show the module itself, with real content, as the one visual."
+  dont="Add a disclaimer, a second action or a row of grey icon tiles on empty space."
+/>

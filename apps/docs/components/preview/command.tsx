@@ -564,14 +564,16 @@ export function commandTwoLineResults(): ReactNode {
         <CommandInput placeholder="Search meetings…" />
         <CommandList>
           <CommandEmpty>No meetings found.</CommandEmpty>
-          {MEETINGS.map((meeting) => (
-            <CommandItem key={meeting.id} value={meeting.title}>
-              <ItemContent>
-                <ItemTitle>{meeting.title}</ItemTitle>
-                <ItemDescription>{meeting.meta}</ItemDescription>
-              </ItemContent>
-            </CommandItem>
-          ))}
+          <CommandGroup>
+            {MEETINGS.map((meeting) => (
+              <CommandItem key={meeting.id} value={meeting.title}>
+                <ItemContent>
+                  <ItemTitle>{meeting.title}</ItemTitle>
+                  <ItemDescription>{meeting.meta}</ItemDescription>
+                </ItemContent>
+              </CommandItem>
+            ))}
+          </CommandGroup>
         </CommandList>
       </Command>
     </Wrapper>

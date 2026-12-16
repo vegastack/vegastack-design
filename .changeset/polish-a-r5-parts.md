@@ -1,7 +1,0 @@
----
-"@vegastack/ui": minor
----
-
-🔧 Polish R-rulings in the parts. Every analytics metric now has its own colour, stable across the app (R8): `metricTone(key)` in chart-tones hashes a metric key onto the calm chart hues, `KpiCard metric`, `StatLabel metric`, the new `MetricSwatch` and `MiniChart metric` take it, and a chart draws each measure in its metric's hue (two that collide in one chart are split). Delta colours still come only from `goodDirection`. Line tabs keep a full-width baseline with the active line on it, and the segmented track is visible on every surface (R9). The work log's status glyphs are neutral (shape, not colour) and every step reads in one size and colour; the live line's words are muted beside the presence bolt (R10, R14). `MultiValueField` puts the kind and the primary state inside the input's end, like the phone field's country (R11): `renderValue(item, end)` hands the host an `end` to pass to `PhoneInput`, `EmailInput` or `DomainInput`, which now take an `end` prop; a host that ignores it shows no kind or Primary. `StatusGroupEditor` drops the indent before each status glyph (the grip hangs in the card's padding) and shows Defaults as a card beside the groups from 42rem. The Elevation foundation now says tone, edge or border, chosen per surface (R1, BRD-14 amended).
-
-Agent presence is B, periwinkle (operator, "go with B"): one muted blue-violet in every theme and accent — `presence` and `presence-glow` are theme tokens, no longer accent keys, and `presence-text` is removed (agent text is ink or muted).

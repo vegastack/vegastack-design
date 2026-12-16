@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-uAoJnqa9qtzxiP3cmjsA7RXrhKh5PGWZScJfrZ2N6Os=
+// @vegastack thread-row@0.176.0 sha256-NVKZpu+ZOwBirs/Ch04UktFUZjZCSggpnMREVoQIo6g=
 
 "use client";
 
@@ -157,7 +157,10 @@ export interface ThreadRowProps extends Omit<
 > {
   /** The thread's title; an automation's row shows the automation's name instead. */
   title: string;
-  /** The second line: what happened last. @default undefined */
+  /**
+   * The second line: what happened last. Plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   summary?: string;
   /** When it last changed, already formatted (a `RelativeTime`, "2m"). */
   time: React.ReactNode;
@@ -304,16 +307,23 @@ export function automationLine(
   origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
   options: DateTimeOptions = {},
 ): string {
+  return automationParts(origin, options).join(" · ");
+}
+
+function automationParts(
+  origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
+  options: DateTimeOptions,
+): string[] {
   const last = origin.lastRunAt
     ? `Last run ${when(origin.lastRunAt, options)}`
     : "Not run yet";
-  // A paused automation says so first: on a narrow row the line truncates from its end, and
+  // A paused automation says so first: on a narrow row the line drops parts from its end, and
   // the state matters more than when it last ran.
-  if (origin.paused) return `Paused · ${last}`;
+  if (origin.paused) return ["Paused", last];
   const next = origin.nextRunAt
     ? `Next ${when(origin.nextRunAt, options)}`
     : "Not scheduled";
-  return `${last} · ${next}`;
+  return [last, next];
 }
 
 /** The repeat icon of an automation's row. */
@@ -415,7 +425,7 @@ function OriginBadge({
   const content =
     origin.kind === "slack" ? (
       <>
-        <ConnectionIcon connectionKey="slack" className="size-3" />
+        <ConnectionIcon connectionKey="slack" size="xs" />
         Slack
       </>
     ) : origin.kind === "check_in" ? (
@@ -505,7 +515,8 @@ function ThreadRow({
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
-  const second = automation ? automationLine(automation, options) : summary;
+  const parts = automation ? automationParts(automation, options) : null;
+  const second = parts ? parts.join(" · ") : summary;
   const producedWords = automation ? null : producedLine(produced);
   const ordered = actions
     ? ACTION_ORDER.flatMap((id) => actions.filter((a) => a.id === id))
@@ -608,10 +619,33 @@ function ThreadRow({
         <div
           className={cn(
             "flex min-w-0 items-center gap-2 text-sm text-muted-foreground",
-            summaryLines === 2 && second ? "min-h-5" : "h-5",
+            summaryLines === 2 && second && !parts ? "min-h-5" : "h-5",
           )}
         >
-          {second ? (
+          {parts ? (
+            // An automation's parts drop whole from the end when the row is narrow (a wrapped part
+            // falls onto a clipped second line), never cut mid-time; only a first part that is
+            // alone too long for the row truncates.
+            <span
+              data-slot="thread-row-summary"
+              title={second}
+              className="flex h-5 min-w-0 flex-1 flex-wrap overflow-hidden"
+            >
+              {parts.map((part, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "whitespace-nowrap",
+                    index === 0
+                      ? "min-w-0 truncate"
+                      : "before:mx-1 before:content-['·']",
+                  )}
+                >
+                  {part}
+                </span>
+              ))}
+            </span>
+          ) : second ? (
             <span
               data-slot="thread-row-summary"
               title={second}
@@ -782,14 +816,18 @@ function ThreadRowSkeleton({
     <div
       data-slot="thread-row-skeleton"
       aria-hidden="true"
-      className={cn("flex flex-col gap-1.5 px-3 py-2.5", className)}
+      // The row's own boxes (L36): py-2 and two 20px lines 2px apart, each bar centred in its line,
+      // so the row that replaces it is the same height and nothing below it moves.
+      className={cn("flex flex-col gap-0.5 px-3 py-2", className)}
       {...props}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex h-5 items-center gap-2">
         <Skeleton className="h-3.5 flex-1" />
         <Skeleton className="h-3 w-8" />
       </div>
-      <Skeleton className="h-3.5 w-2/3" />
+      <div className="flex h-5 items-center">
+        <Skeleton className="h-3.5 w-2/3" />
+      </div>
     </div>
   );
 }

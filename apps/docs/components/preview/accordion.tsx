@@ -43,9 +43,7 @@ export function accordion(): ReactNode {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="support">
-          <AccordionTrigger>
-            How can I contact customer support?
-          </AccordionTrigger>
+          <AccordionTrigger>How can I contact support?</AccordionTrigger>
           <AccordionContent>
             Reach us via email, live chat, or phone. We respond within 24 hours
             during business days.
@@ -235,7 +233,7 @@ const cardItems = [
     value: "billing",
     trigger: "How does billing work?",
     content:
-      "Billing occurs automatically at the start of each billing cycle. We accept all major credit cards, PayPal, and ACH transfers for enterprise customers. You'll receive an invoice via email after each payment.",
+      "Billing occurs automatically at the start of each billing cycle. We accept all major credit cards, PayPal, and ACH transfers for enterprise plans. You'll receive an invoice via email after each payment.",
   },
   {
     value: "cancel",

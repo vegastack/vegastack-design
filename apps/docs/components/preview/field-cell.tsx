@@ -64,11 +64,11 @@ const ROWS: {
   { type: "person", label: "Owner", value: { id: "u1", name: "Asha Rao" } },
   {
     type: "link",
-    label: "Customer",
+    label: "Company",
     value: [
-      { id: "c1", label: "Acme Lighting", kind: "customer", href: "#" },
-      { id: "c2", label: "Hidden", kind: "customer", state: "restricted" },
-      { id: "c3", label: "Northwind", kind: "customer", state: "deleted" },
+      { id: "c1", label: "Acme Lighting", kind: "company", href: "#" },
+      { id: "c2", label: "Hidden", kind: "company", state: "restricted" },
+      { id: "c3", label: "Northwind", kind: "company", state: "deleted" },
     ],
   },
   {
@@ -395,6 +395,59 @@ export function fieldCellReadOnlyHint(): ReactNode {
           mark={FILLED_BY}
         />
       </PropertyList>
+    </Wrapper>
+  );
+}
+
+/**
+ * Link targets in each state, and a long text's mentions, in grid cells (`variant="cell"`): every
+ * target is its chip's state (a lock and "Restricted customer", "Deleted customer", "In Trash"),
+ * never a bare word; a long text's mentions are one chip each, and the cell clips the line and
+ * shows the rest on hover.
+ */
+export function fieldCellMentionStates(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <dl className="grid w-full max-w-md grid-cols-[6rem_minmax(0,16rem)] gap-x-4 gap-y-2 text-sm">
+        <dt className="text-muted-foreground">Customers</dt>
+        <dd className="min-w-0">
+          <FieldCellDisplay
+            type="link"
+            variant="cell"
+            value={[
+              { id: "c1", label: "Acme Lighting", kind: "customer", href: "#" },
+              { id: "c2", label: "", kind: "customer", state: "restricted" },
+              { id: "c3", label: "", kind: "customer", state: "deleted" },
+            ]}
+          />
+        </dd>
+        <dt className="text-muted-foreground">Briefs</dt>
+        <dd className="min-w-0">
+          <FieldCellDisplay
+            type="link"
+            variant="cell"
+            value={[
+              {
+                id: "p7",
+                label: "Lobby lighting brief",
+                kind: "page",
+                state: "trashed",
+              },
+              { id: "p8", label: "", kind: "page", state: "unavailable" },
+            ]}
+          />
+        </dd>
+        <dt className="text-muted-foreground">Notes</dt>
+        <dd className="min-w-0">
+          <FieldCellDisplay
+            type="long_text"
+            variant="cell"
+            value={
+              "Ask [@Asha Rao](mention://user/u1) to close [@Measure lobby ceiling](mention://task/t889) before [@Site walk](mention://meeting/m12).\nMore notes."
+            }
+          />
+        </dd>
+      </dl>
     </Wrapper>
   );
 }

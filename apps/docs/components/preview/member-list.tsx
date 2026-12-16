@@ -37,7 +37,7 @@ const MEMBERS: MemberListMember[] = [
   },
   {
     id: "t1",
-    person: { name: "Product team", kind: "team", hue: "cyan" },
+    person: { name: "Product group", kind: "team", hue: "cyan" },
     description: "2 people",
     role: "full",
   },
@@ -81,8 +81,8 @@ export function memberList(): ReactNode {
                 value={chosen}
                 onValueChange={setChosen}
                 search={search}
-                placeholder="Add people or teams…"
-                aria-label="Add people or teams"
+                placeholder="Add people or groups…"
+                aria-label="Add people or groups"
               />
             }
             roles={ROLES}
@@ -133,7 +133,7 @@ export function memberListReadOnly(): ReactNode {
       />
       <MemberList
         className="mx-auto w-full max-w-lg"
-        labels={{ list: "Team members" }}
+        labels={{ list: "Group members" }}
         members={[
           { id: "u2", person: { name: "Sanjay Desai" }, role: "Lead" },
           { id: "u3", person: { name: "Priya Shah" }, role: "Member" },
@@ -143,11 +143,28 @@ export function memberListReadOnly(): ReactNode {
   );
 }
 
+const INVITEES = [
+  "Aarav Mehta",
+  "Bhavna Iyer",
+  "Chetan Rao",
+  "Divya Pillai",
+  "Esha Kapoor",
+  "Farhan Qureshi",
+  "Gauri Nair",
+  "Harsh Vora",
+  "Ishita Sen",
+  "Jai Malhotra",
+  "Kriti Bose",
+  "Lakshmi Menon",
+  "Manav Joshi",
+  "Neha Gupta",
+];
+
 /** More than eight rows scroll inside the list; `menuItems` adds to a row's ⋯ menu. */
 export function memberListScrolling(): ReactNode {
   const many: MemberListMember[] = Array.from({ length: 14 }, (_, i) => ({
     id: `p${i}`,
-    person: { name: `Invitee ${i + 1}` },
+    person: { name: INVITEES[i % INVITEES.length]! },
     description: i % 3 === 0 ? "Invited" : undefined,
     role: "view",
   }));

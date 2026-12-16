@@ -75,7 +75,7 @@ export function citedListButtons(): ReactNode {
               </>
             }
           >
-            The team agreed to ship the beta to ten customers first.
+            The team agreed to ship the beta to ten companies first.
           </CitedListItem>
         </CitedList>
         <p className="text-sm text-muted-foreground" aria-live="polite">

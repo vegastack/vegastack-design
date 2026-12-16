@@ -1,4 +1,4 @@
-// @vegastack accordion@0.166.1 sha256-VNa8XTiVwl6e2UZ15FVzW2uc+zFYfXG3m9V7qZ/8Xq8=
+// @vegastack accordion@0.176.0 sha256-OEkTEXkxYHMhJr83olkdrO9QREhrClaya518b5yImy8=
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cn } from "@vegastack/design";
@@ -34,7 +34,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-item border border-transparent py-2.5 text-start text-sm font-medium transition-colors duration-instant ease-standard hover:underline aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-item border border-transparent py-2.5 text-start text-sm font-medium transition-colors duration-instant ease-standard hover:underline aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:my-0.5 **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
           className,
         )}
         {...props}

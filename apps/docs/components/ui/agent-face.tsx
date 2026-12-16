@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.166.1 sha256-IBNct+WnehlWxjO0j0Woid6YwaJFHWIVRnAV+pzy8zI=
+// @vegastack agent-face@0.176.0 sha256-ybOENo6Ei8jV1qcD2agnD7t1U0XbfNMctAnWDajQwsk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -75,6 +75,12 @@ export interface AgentFaceProps extends Omit<
    * @default undefined
    */
   label?: string;
+  /**
+   * Whether a working or thinking face draws its own presence dot. `AgentActivity` passes `false`:
+   * it places the dot itself, outside the lazily loaded face, so the dot is in the server HTML.
+   * @default true
+   */
+  presence?: boolean;
 }
 
 /**
@@ -1380,9 +1386,40 @@ function Bang({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-// R15 v3: the face carries no badge. A working or thinking agent's one presence dot belongs to
-// `AgentActivity` (size "face"), anchored on the silhouette; needs you, done and failed carry no
-// mark at all: needs you is the still Hand and its words in the row, done settles still.
+// ---------- the presence dot (every form: working and thinking only) ----------
+// R14/R15: only a working or thinking agent carries a mark at its face's bottom-end corner — one
+// 6px presence dot with a surface-coloured gap, the Mini and the Pebble alike (D3: "one periwinkle
+// corner dot"). Idle, needs you, done and failed carry none: needs you is the still Hand and its
+// words in the row, done settles still. `box` is the form's viewBox: its origin and its side.
+function Badge({
+  state,
+  size,
+  ring,
+  box = [0, 0, 100],
+  presence = true,
+}: {
+  state: FaceState;
+  size: number;
+  ring: string;
+  box?: readonly [number, number, number];
+  presence?: boolean;
+}) {
+  if (!presence || (state !== "working" && state !== "thinking")) return null;
+  const [x0, y0, side] = box;
+  const k = side / size;
+  const rpx = Math.min(3, size * 0.12);
+  const r = rpx * k;
+  const gap = Math.max(1.5, size * 0.03) * k;
+  const inset = (3 * side) / 100;
+  const x = x0 + side - r - inset;
+  const y = y0 + side - r - inset;
+  return (
+    <g data-slot="agent-face-badge" data-badge={state}>
+      <circle cx={n2(x)} cy={n2(y)} r={n2(r + gap)} fill={ring} />
+      <circle cx={n2(x)} cy={n2(y)} r={n2(r)} fill="var(--presence)" />
+    </g>
+  );
+}
 
 // ---------- the Pebble ----------
 function Pebble({
@@ -1688,6 +1725,7 @@ function Mini({
   motion,
   ring,
   uid,
+  presence,
 }: {
   def: FacePresetDef;
   pal: (typeof FACE_PALETTES)[number];
@@ -1696,6 +1734,7 @@ function Mini({
   motion: boolean;
   ring: string;
   uid: string;
+  presence: boolean;
 }) {
   // Below 40px: the same character, its own silhouette and its own eyes and mouth, drawn bolder.
   // While it is busy it keeps the Pebble's body rhythm, smaller (only where `motion` is on).
@@ -1742,6 +1781,7 @@ function Mini({
           </g>
         </g>
       </g>
+      <Badge state={state} size={size} ring={ring} presence={presence} />
     </>
   );
 }
@@ -1774,6 +1814,7 @@ function AgentFace({
   ring = "var(--background)",
   halo,
   label,
+  presence = true,
   className,
   style,
   ...props
@@ -1827,17 +1868,27 @@ function AgentFace({
           motion={motion}
           ring={ring}
           uid={uid}
+          presence={presence}
         />
       ) : (
-        <Pebble
-          def={def}
-          pal={pal}
-          state={state}
-          size={size}
-          motion={motion}
-          ring={ring}
-          uid={uid}
-        />
+        <>
+          <Pebble
+            def={def}
+            pal={pal}
+            state={state}
+            size={size}
+            motion={motion}
+            ring={ring}
+            uid={uid}
+          />
+          <Badge
+            state={state}
+            size={size}
+            ring={ring}
+            box={PEBBLE_FRAME}
+            presence={presence}
+          />
+        </>
       )}
     </svg>
   );

@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.166.1 sha256-bXMfurkS5bn9UW6CcFTMCDXXBTQ2GTz59ecmIcMZg7w=
+// @vegastack contact-value@0.176.0 sha256-W/9aolnStw5OrUKTWNsl5NrOia5Ozai0Qx31MIgMuvo=
 
 "use client";
 
@@ -109,11 +109,27 @@ const LONG_PRESS_MS = 500;
 
 /**
  * In a `PropertyValue` a value wraps and never truncates (a record's Details): an address, an
- * email or a link breaks where it must instead of losing its end to an ellipsis. A phone number
+ * email or a link breaks at its natural points first, and mid-word only where a single part
+ * still can't fit, instead of losing its end to an ellipsis. A phone number
  * keeps its one line: its groups split over two lines read as two numbers.
  */
 const WRAP_IN_PROPERTY =
-  "in-data-[slot=property-value]:wrap-anywhere in-data-[slot=property-value]:whitespace-normal";
+  "in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal";
+
+/**
+ * An email with its natural break points marked: after the `@` and before each `.`, so a long
+ * address wraps as `asha.fernandes@` / `regent-lighting` / `.co.in`, never mid-word. A single part
+ * that still can't fit breaks where it must (`wrap-break-word`, the last resort).
+ */
+function breakableEmail(email: string): React.ReactNode {
+  const parts = email.split(/(?<=@)|(?=\.)/u);
+  return parts.map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 ? <wbr /> : null}
+      {part}
+    </React.Fragment>
+  ));
+}
 
 /**
  * `ContactValue` — a stored contact value as a link, with its actions on hover, focus or long press.
@@ -206,7 +222,7 @@ export function ContactValue(props: ContactValueProps) {
     case "email":
       // The local part may hold `?`, `&` or `%`: encoded, so it can't add headers to the link.
       href = `mailto:${mailtoAddress(props.value)}`;
-      text = props.value;
+      text = breakableEmail(props.value);
       copy = props.value;
       if (!doNotContact)
         list.push({

@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-+yvrxUnz4kHNmJ4ncnGmonz3J8Iha+X0vPe6s4+pXlE=
+// @vegastack thread-request-card@0.176.0 sha256-o3WZ5JyCgr/sFUoF2RQivDhs9nCBvW6DSoJsp/yoAQQ=
 
 "use client";
 
@@ -145,7 +145,9 @@ function RequestLine({
         >
           {result === "running" ? (
             <>
-              <AgentActivityMark state="working" />
+              <span className="flex w-4 shrink-0 justify-center">
+                <AgentActivityMark state="working" />
+              </span>
               {/* MOT-19: the live words carry the sweep until the run ends. */}
               <span className="shimmer-live">Running</span>
             </>

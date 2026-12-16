@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.166.1 sha256-OL1wOQ8tx3YUkGx/DXfe/fT9rucn2hvTWf8L/ZBbC+o=
+// @vegastack scope-tabs@0.176.0 sha256-XKWQ8RRF+dOTt5G2ATh52UxiZggj3nzRMAcJcxvo4nk=
 
 "use client";
 
@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /* ---
 `ScopeTabs` is the one segmented control for a page's scope or view tabs (API-50): "My tasks ·
-Created by me · Team" over a list (UI ground rules P4: title, then these tabs, then the toolbar), and a
+Created by me · My reports" over a list (UI ground rules P4: title, then these tabs, then the toolbar), and a
 record's own tabs ("Overview · Tasks · Files"). The phone draws the same control with the same props.
 
 It takes one list of items and has two modes. Give every item an `href` and it is navigation: a named
@@ -147,7 +147,7 @@ function ScopeTabsLabel({
  *   items={[
  *     { value: "mine", label: "My tasks", count: 12 },
  *     { value: "created", label: "Created by me" },
- *     { value: "team", label: "Team" },
+ *     { value: "reports", label: "My reports" },
  *   ]}
  * />
  *

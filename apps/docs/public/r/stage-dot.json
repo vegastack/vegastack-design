@@ -4,8 +4,8 @@
   "title": "Stage Dot",
   "description": "An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.",
   "dependencies": [
-    "@vegastack/design@^0.41.0",
-    "@vegastack/design-tokens@^0.41.0"
+    "@vegastack/design@^0.43.0",
+    "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [
     "@vegastack/stage-color"
@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/stage-dot.tsx",
-      "content": "// @vegastack stage-dot@0.166.1 sha256-PRdQ4nY5omO/iGvSBRXAC/isX876wjcyybxFSkP6njs=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport { STAGE_FILL, type StageHue } from \"@/lib/stage-color\";\n\n/** Props accepted by `StageDot`. */\nexport interface StageDotProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /**\n   * The stage's colour: `stageColor(stage, { stages }).hue` (R17), or an option's tag hue. A\n   * pipeline stage is never `neutral`.\n   */\n  hue: StageHue;\n  /**\n   * The stage's name, when the dot stands alone. Given, the dot is `role=\"img\"` with this name;\n   * omitted, it is decorative (`aria-hidden`) and the name beside it says the stage.\n   * @default undefined\n   */\n  label?: string;\n}\n\n/**\n * `StageDot` — an 8px dot in a stage's colour (a deal stage, an option's colour). A stage in a list,\n * a board column header or a picker is a `StageDot` beside its name; an outlined stage chip is\n * `Badge variant=\"outline\"` with a `StageDot` inside. A pipeline stage's colour comes from\n * `stageColor` (R17), so the same stage is the same colour everywhere. Server-safe.\n *\n * @example\n * <span className=\"flex items-center gap-2\"><StageDot hue={stageColor(stage, { stages }).hue} />{stage.name}</span>\n */\nexport function StageDot({ hue, label, className, ...props }: StageDotProps) {\n  return (\n    <span\n      data-slot=\"stage-dot\"\n      data-hue={hue}\n      className={cn(\n        \"inline-block size-2 shrink-0 rounded-full\",\n        STAGE_FILL[hue],\n        className,\n      )}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n    />\n  );\n}\n",
+      "content": "// @vegastack stage-dot@0.176.0 sha256-gs6mON6yzV6xR0BSEGFwn1+Hwz33DtAQMt8kW32ASSU=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport { STAGE_FILL, type StageHue } from \"@/lib/stage-color\";\n\n/** Props accepted by `StageDot`. */\nexport interface StageDotProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /**\n   * The stage's colour: `stageColor(stage, { stages }).hue` (R17), or an option's tag hue. A\n   * pipeline stage is never `neutral`.\n   */\n  hue: StageHue;\n  /**\n   * The stage's name, when the dot stands alone. Given, the dot is `role=\"img\"` with this name;\n   * omitted, it is decorative (`aria-hidden`) and the name beside it says the stage.\n   * @default undefined\n   */\n  label?: string;\n}\n\n/**\n * `StageDot` — an 8px dot in a stage's colour (a deal stage, an option's colour). A stage in a list,\n * a board column header or a picker is a `StageDot` beside its name; an outlined stage chip is\n * `Badge variant=\"outline\"` with a `StageDot` inside. A pipeline stage's colour comes from\n * `stageColor` (R17), so the same stage is the same colour everywhere. Server-safe.\n *\n * @example\n * <span className=\"flex items-center gap-2\"><StageDot hue={stageColor(stage, { stages }).hue} />{stage.name}</span>\n */\nexport function StageDot({ hue, label, className, ...props }: StageDotProps) {\n  return (\n    <span\n      data-slot=\"stage-dot\"\n      data-hue={hue}\n      className={cn(\n        \"inline-block size-2 shrink-0 rounded-full\",\n        STAGE_FILL[hue],\n        className,\n      )}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n    />\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/stage-dot.tsx"
     }
@@ -21,8 +21,8 @@
   "meta": {
     "whenToUse": "Marking a deal stage or an option's colour beside its name.",
     "whenNotToUse": "A status with a group glyph (StatusIcon), an unread or presence mark (NotificationDot).",
-    "version": "0.166.1",
-    "integrity": "sha256-PRdQ4nY5omO/iGvSBRXAC/isX876wjcyybxFSkP6njs="
+    "version": "0.176.0",
+    "integrity": "sha256-gs6mON6yzV6xR0BSEGFwn1+Hwz33DtAQMt8kW32ASSU="
   },
   "categories": [
     "data-display"

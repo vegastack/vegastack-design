@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.169.0 sha256-GU+KWQiwMt6MF7v2nlhcRNBfNpGTTIitmG094n7oxw4=
+// @vegastack list-toolbar@0.176.0 sha256-lL27vDAe5/7f+f9a0ZNCbSs3wMae4xzjQrb08OzqOmU=
 
 "use client";
 
@@ -48,6 +48,14 @@ import {
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { layoutTierQuery } from "@/lib/page-layout";
+import {
+  ListToolbarContext,
+  useListToolbar,
+  type ListToolbarContextValue,
+  type ListToolbarTip,
+} from "@/components/ui/list-toolbar-context";
+
+export { useListToolbar };
 
 /* ---
 `ListToolbar` is the one header row of every list and table: the search on the LEFT, and on the
@@ -345,12 +353,6 @@ export interface ListToolbarProps extends Omit<
 // Read at module scope so the namespace stays tree-shakeable (see `tooltip.tsx`).
 const createTooltipHandle = TooltipPrimitive.createHandle;
 
-/** What a tool's tooltip says: its name and, when it has one, its shortcut. */
-interface ListToolbarTip {
-  label: string;
-  shortcut?: string | undefined;
-}
-
 /** The one tooltip a tool shows — in the toolbar's shared tooltip or a tool's own. */
 function ListToolbarTipContent({ label, shortcut }: ListToolbarTip) {
   return (
@@ -359,46 +361,6 @@ function ListToolbarTipContent({ label, shortcut }: ListToolbarTip) {
       {shortcut ? <span className="text-background/60">{shortcut}</span> : null}
     </TooltipContent>
   );
-}
-
-/** What `ListToolbar` shares with the tools inside it. */
-interface ListToolbarContextValue {
-  /**
-   * The toolbar's ONE tooltip, shared by its tools through a Base UI handle: moving between tools
-   * (pointer or Tab) moves it rather than opening another, and it closes when focus or the pointer
-   * leaves the tools, so names never stack up.
-   */
-  tooltip: TooltipPrimitive.Handle<ListToolbarTip>;
-  /** Tools 28px instead of 32px. */
-  compact: boolean;
-  /** Below the tablet tier: toolbar popovers become bottom sheets. */
-  phone: boolean;
-  /** Sort, when it has folded into Display. */
-  foldedSort: ListToolbarSort | null;
-  /** Layout, when it has folded into Display. */
-  foldedLayout: ListToolbarLayout | null;
-  /** The edit group, when it has folded into ⋯. */
-  foldedEdit: readonly ListToolbarMenuItem[] | null;
-  /** A FilterRow reports how many filters are applied. */
-  reportFilterCount: (count: number | null) => void;
-  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
-  closeFilterRow: () => void;
-}
-
-const ListToolbarContext = React.createContext<ListToolbarContextValue | null>(
-  null,
-);
-
-/**
- * `useListToolbar` — read the enclosing `ListToolbar`'s shared state (for the tools built on it:
- * `DisplayMenu`, `FilterRow`, `AddFilterMenu`). `null` outside a toolbar.
- *
- * @example
- * const toolbar = useListToolbar();
- * const phone = toolbar?.phone ?? false;
- */
-export function useListToolbar() {
-  return React.useContext(ListToolbarContext);
 }
 
 /* ------------------------------------------------------------------------------------------------

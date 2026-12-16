@@ -1,4 +1,4 @@
-// @vegastack chat-skeleton@0.166.1 sha256-m7FCTDyGYtuaGD90Ge8BHBu0EUe1XlcJCbCXAkEZC0U=
+// @vegastack chat-skeleton@0.176.0 sha256-Vazme2bCmadfnMWkCG0O6u8/1lIRc/zrY3ALqcyAy6o=
 
 "use client";
 

@@ -1,6 +1,6 @@
 ---
 title: notifications-01
-description: An app's Inbox — a sheet on the Inbox component with Mark all read, a More menu, tabs, day groups, rich rows, action chips and infinite scroll.
+description: An app's Inbox — a sheet on the Inbox component with Mark all read, a More menu, tabs, day groups, calm rows, per-record updates and infinite scroll.
 audience: public
 registry: notifications-01
 preview: notifications01Demo
@@ -8,10 +8,10 @@ preview: notifications01Demo
 
 ## What it is
 
-The VegaStack web app's Inbox, as a block: the shell rail's and the phone bar's Inbox items, with the unread count in their names, opening a sheet that holds the [`Inbox`](/docs/components/inbox) panel — Mark all read and ⋯ in the header, For you | Updates | Done tabs, day groups of linked rows, action chips, infinite scroll and "You’re all caught up". It is a **block**: you pull it once with `shadcn add`, and then you own it —
+The VegaStack web app's Inbox, as a block: the shell rail's and the phone bar's Inbox items, with the unread count in their names, opening a sheet that holds the [`Inbox`](/docs/components/inbox) panel — Mark all read and ⋯ in the header, For you | Updates | Done tabs, day groups of calm rows, one row per record on Updates, infinite scroll and "You’re all caught up". It is a **block**: you pull it once with `shadcn add`, and then you own it —
 nothing re-pulls it and no integrity hash tracks your edits, unlike the components it composes.
 
-`InboxSheet` in `components/` is the sheet; the page wires it to two triggers and the sample notifications.
+`InboxSheet` in `components/` is the sheet; the page wires it to two triggers and the sample notifications and updates.
 
 ## Install
 
@@ -21,7 +21,7 @@ npx shadcn@latest add @vegastack/notifications-01
 
 <RegistryInstallCallout />
 
-This installs the block's own files plus the components it composes: `date-time`, `dropdown-menu`, `inbox`, `page-header`, `sheet`, `shell`, `tooltip`, `use-announcer`.
+This installs the block's own files plus the components it composes: `date-time`, `dropdown-menu`, `inbox`, `list-error`, `page-header`, `rail`, `sheet`, `shell`, `tooltip`, `use-announcer`.
 
 ## Preview
 
@@ -38,35 +38,33 @@ to whichever trigger opened it.
 
 - `SheetContent showCloseButton={false}` holds `Inbox`, whose `title` is the `SheetTitle` and whose
   ✕ closes the sheet. The block uses a plain modal sheet from the right, full screen on a phone.
-- **Header** — `InboxMarkAllRead` (✓✓, shown while anything is unread) and `InboxMenuAction` (⋯)
-  for settings. "Mark all read" is announced once through `useAnnouncer`: "Marked all read".
+- **Header** — Mark all read as an `InboxHeaderAction` (✓✓, shown while anything is unread) and
+  `InboxMenuAction` (⋯) for settings. "Mark all read" is announced once through `useAnnouncer`: "Marked all read".
 - **Filters** — `InboxFilters`: For you | Updates | Done tabs.
 - **Day groups** — `groupByDay` from `date-time` buckets rows into Today, Yesterday, This week,
   Last week and Earlier, each an `InboxGroup` whose label sticks within the scroll area — no
   dividers around it, just space (16px above, 6px below); rows keep a 1px divider between them.
-- **Rows** — `InboxItem`: the actor's avatar, or an icon for system events (destructive for a
-  failure); an unread tint with an sr-only "Unread:" (unread titles in the foreground colour, read ones
-  muted, the actor and record in medium); a rich title with `InboxEmphasis` on the
-  actor and the record; one line of `meta`; a repeat count; the relative time, which gives way to
-  the read toggle and ⋯ on hover or focus. The ⋯ menu holds **Mute this type**, with the tooltip
-  "Stop notifications like this". The whole row is one link.
-- **Action chips** — `actions` adds Approve / Reject chips; Approve shows its loading and
-  "Approved" done state.
+- **Rows** — For you and Done are `InboxRow`s: the actor's avatar, or the kind's icon; the served
+  kind line ("Approve · Raj") with the due text or the time and the unread dot; the title; one muted
+  why line (in Done, the result). The ⋯ menu holds **Mark read** or **Mark unread**, then **Mute this
+  type** with the tooltip "Stop notifications like this". The whole row opens the item (`onOpen`).
+- **Updates** — one `InboxUpdateGroup` per record: its icon and name, the newest line and how many
+  more.
 - **Infinite scroll** — `onLoadMore` / `hasMore` / `loadingMore` on `Inbox` page older rows 15 at a
   time as the list scrolls: three skeleton rows while a page loads, a ghost **Try again** after a
   failure (the preview's first page fails once to show it), and "You’re all caught up" at the end.
 
 ## States
 
-| State          | Copy                                                             |
-| -------------- | ---------------------------------------------------------------- |
-| Loading        | `InboxSkeleton` rows, "Loading inbox" for screen readers         |
-| Nothing at all | No notifications — Assignments and meeting updates show up here. |
-| Nothing unread | You’re all caught up                                             |
-| Failed load    | Couldn’t load your inbox — Try again                             |
-| Loading more   | Three skeleton rows under the list                               |
-| Page failed    | Try again (ghost button)                                         |
-| End of list    | You’re all caught up                                             |
+| State          | Copy                                                      |
+| -------------- | --------------------------------------------------------- |
+| Loading        | `InboxSkeleton` rows, "Loading inbox" for screen readers  |
+| Nothing at all | No notifications — Assignments and requests show up here. |
+| Nothing unread | You’re all caught up                                      |
+| Failed load    | Couldn’t load your inbox. — Retry (`ListError`)           |
+| Loading more   | Three skeleton rows under the list                        |
+| Page failed    | Try again (ghost button)                                  |
+| End of list    | You’re all caught up                                      |
 
 ## Files
 
@@ -79,6 +77,6 @@ to whichever trigger opened it.
 ## Do / Don't
 
 <DoDont
-  do="Put the count in each trigger’s name, and make every row one link to the thing it is about."
-  dont="Colour unread rows red, or nest a second link inside a row — use action chips and the ⋯ menu."
+  do="Put the count in each trigger’s name, and let every row open the thing it is about."
+  dont="Colour unread rows red, or put answer buttons on a row — the opened item answers."
 />

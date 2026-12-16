@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.166.1 sha256-C9HCICO8DsqUbc4mMqfTD/F4bnsXXEz0FnOPrK26cxg=
+// @vegastack notifications-01@0.176.0 sha256-U2aozWjFiL9N8wMGPuJrt228pbRVbrUjw7piGPrlZlg=
 
 "use client";
 
@@ -10,6 +10,7 @@ import {
   NOTIFICATIONS,
   OLDER_NOTIFICATIONS,
   SAMPLE_NOW,
+  UPDATES,
 } from "./components/sample-notifications";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -27,8 +28,8 @@ import { Rail, RailItem } from "@/components/ui/rail";
  * `notifications-01` — the Inbox: an "Inbox" item on the shell's rail (desktop) and in its phone
  * bar, both carrying the unread count in their names, opening one `InboxSheet`.
  *
- * Replace the sample notifications with your API, and "Mark all read" and the infinite-scroll
- * `loadOlder` (15 rows a page) with its calls. The sheet opens from the right, modal, and full
+ * Replace the sample notifications and updates with your API, and opening a row, "Mark all read"
+ * and the infinite-scroll `loadOlder` (15 rows a page) with its calls. The sheet opens from the right, modal, and full
  * screen on a phone. In an app with more pages, the triggers live in
  * your shell layout.
  *
@@ -39,11 +40,14 @@ import { Rail, RailItem } from "@/components/ui/rail";
 export default function Page() {
   const [open, setOpen] = React.useState(false);
   const [items, setItems] = React.useState(NOTIFICATIONS);
+  const [updates, setUpdates] = React.useState(UPDATES);
   const [olderLoaded, setOlderLoaded] = React.useState(false);
   const [loadingOlder, setLoadingOlder] = React.useState(false);
   const [olderFailed, setOlderFailed] = React.useState(false);
   const attempts = React.useRef(0);
-  const unread = items.filter((n) => n.unread).length;
+  const unread =
+    items.filter((n) => n.unread && !n.done).length +
+    updates.filter((u) => u.unread).length;
 
   // Infinite scroll: the first page fails once to show "Try again"; the retry loads the last page
   // and the list ends on "You’re all caught up". Page your API 15 rows at a time.
@@ -102,10 +106,23 @@ export default function Page() {
         open={open}
         onOpenChange={setOpen}
         notifications={items}
+        updates={updates}
         now={SAMPLE_NOW}
-        onMarkAllRead={() =>
-          setItems((current) => current.map((n) => ({ ...n, unread: false })))
-        }
+        onMarkAllRead={() => {
+          setItems((current) => current.map((n) => ({ ...n, unread: false })));
+          setUpdates((current) =>
+            current.map((u) => ({ ...u, unread: false })),
+          );
+        }}
+        // Opening an item reads it; your app also routes to it or opens its peek.
+        onOpen={(id) => {
+          setItems((current) =>
+            current.map((n) => (n.id === id ? { ...n, unread: false } : n)),
+          );
+          setUpdates((current) =>
+            current.map((u) => (u.id === id ? { ...u, unread: false } : u)),
+          );
+        }}
         onToggleRead={(id) =>
           setItems((current) =>
             current.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n)),

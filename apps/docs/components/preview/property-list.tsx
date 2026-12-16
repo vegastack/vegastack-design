@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useState, type ReactNode } from "react";
 import {
   Building2,
@@ -161,7 +162,7 @@ export function propertyListInline(): ReactNode {
           <RecordChip
             icon={<Building2 />}
             value="Northwind"
-            href="#customer"
+            href="#company"
             linkLabel="Open Northwind"
           />
         </PropertySection>
@@ -207,15 +208,17 @@ export function propertyListColumns(): ReactNode {
   );
 }
 
-/** A text value edited in place, empty until set. */
+/** A value edited in place, empty until set — any editor type. */
 function PanelText({
   label,
   emptyText,
   required,
+  editor,
 }: {
   label: string;
   emptyText: string;
   required?: boolean;
+  editor?: React.ComponentProps<typeof EditableCell>["editor"];
 }) {
   const [value, setValue] = useState("");
   return (
@@ -225,6 +228,7 @@ function PanelText({
       onSave={setValue}
       emptyText={emptyText}
       required={required}
+      editor={editor}
     />
   );
 }
@@ -269,9 +273,63 @@ export function propertyListPanel(): ReactNode {
             </PropertyValue>
           </PropertyRow>
           <PropertyRow>
+            <PropertyLabel>Value</PropertyLabel>
+            <PropertyValue>
+              <PanelText
+                label="Value"
+                emptyText="Add value"
+                editor={{ type: "number", min: 0, unit: "INR" }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
             <PropertyLabel>Expected close date</PropertyLabel>
             <PropertyValue>
-              <PanelText label="Expected close date" emptyText="Add a date" />
+              <PanelText
+                label="Expected close date"
+                emptyText="Add date"
+                editor={{ type: "date", clearable: true }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Lost reason</PropertyLabel>
+            <PropertyValue>
+              <PanelText
+                label="Lost reason"
+                emptyText="Add reason"
+                editor={{
+                  type: "select",
+                  options: [
+                    { value: "budget", label: "No budget" },
+                    { value: "timing", label: "Timing" },
+                  ],
+                }}
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Reviewer</PropertyLabel>
+            <PropertyValue>
+              <RecordChip
+                variant="ghost"
+                person={null}
+                placeholder="Add reviewer"
+                aria-label="Add reviewer"
+              />
+            </PropertyValue>
+          </PropertyRow>
+          <PropertyRow>
+            <PropertyLabel>Contacts</PropertyLabel>
+            <PropertyValue>
+              {/* A bordered chip in a caller's own wrapper: still the one quiet prompt here. */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <RecordChip
+                  icon={<UserRound />}
+                  placeholder="Add contact"
+                  aria-label="Add contact"
+                />
+              </div>
             </PropertyValue>
           </PropertyRow>
           <PropertyRow>

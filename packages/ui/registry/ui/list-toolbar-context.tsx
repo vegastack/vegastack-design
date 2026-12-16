@@ -1,0 +1,62 @@
+// @vegastack list-toolbar@0.176.0 sha256-lL27vDAe5/7f+f9a0ZNCbSs3wMae4xzjQrb08OzqOmU=
+
+"use client";
+
+import * as React from "react";
+import type { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import type {
+  ListToolbarLayout,
+  ListToolbarMenuItem,
+  ListToolbarSort,
+} from "@/components/ui/list-toolbar";
+
+/* ---
+`ListToolbar`'s shared state alone (`useListToolbar`): what a page's own tools need to read
+(the shell's page actions fold their labels by it), apart from the toolbar, so they don't ship it.
+`list-toolbar.tsx` re-exports the hook.
+--- */
+
+/** What a tool's tooltip says: its name and, when it has one, its shortcut. */
+export interface ListToolbarTip {
+  label: string;
+  shortcut?: string | undefined;
+}
+
+/** What `ListToolbar` shares with the tools inside it. */
+export interface ListToolbarContextValue {
+  /**
+   * The toolbar's ONE tooltip, shared by its tools through a Base UI handle: moving between tools
+   * (pointer or Tab) moves it rather than opening another, and it closes when focus or the pointer
+   * leaves the tools, so names never stack up.
+   */
+  tooltip: TooltipPrimitive.Handle<ListToolbarTip>;
+  /** Tools 28px instead of 32px. */
+  compact: boolean;
+  /** Below the tablet tier: toolbar popovers become bottom sheets. */
+  phone: boolean;
+  /** Sort, when it has folded into Display. */
+  foldedSort: ListToolbarSort | null;
+  /** Layout, when it has folded into Display. */
+  foldedLayout: ListToolbarLayout | null;
+  /** The edit group, when it has folded into ⋯. */
+  foldedEdit: readonly ListToolbarMenuItem[] | null;
+  /** A FilterRow reports how many filters are applied. */
+  reportFilterCount: (count: number | null) => void;
+  /** Close the filter row and hand focus back to the Filter tool — `FilterRow`'s Clear. */
+  closeFilterRow: () => void;
+}
+
+export const ListToolbarContext =
+  React.createContext<ListToolbarContextValue | null>(null);
+
+/**
+ * `useListToolbar` — read the enclosing `ListToolbar`'s shared state (for the tools built on it:
+ * `DisplayMenu`, `FilterRow`, `AddFilterMenu`). `null` outside a toolbar.
+ *
+ * @example
+ * const toolbar = useListToolbar();
+ * const phone = toolbar?.phone ?? false;
+ */
+export function useListToolbar() {
+  return React.useContext(ListToolbarContext);
+}

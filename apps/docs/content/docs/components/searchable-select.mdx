@@ -134,24 +134,24 @@ trigger.
 border, fill or shadow in any state, and no open tint while the panel is open — the same tier as
 `DatePicker flat`. It is off by default, so every other picker keeps its chrome.
 
-For a picker that lives in a chip row — a customer or project pill on a record — `renderTrigger`
+For a picker that lives in a chip row — a company or project pill on a record — `renderTrigger`
 replaces the whole trigger with your own element, built from the current selection. The field
 chrome (border, chevron, clear control) goes with it; the popup, search, keyboard and value
 contract stay. The element must hold a ref and take button props.
 
 ```tsx
 <SearchableSelect
-  items={customers}
-  value={customer}
+  items={companies}
+  value={company}
   onValueChange={setCustomer}
   itemToKey={(c) => c.id}
   itemToStringLabel={(c) => c.name}
-  aria-label="Customer"
+  aria-label="Company"
   renderTrigger={([selected]) => (
     <RecordChip
       icon={<Building2 />}
       value={selected?.name}
-      placeholder="No customer"
+      placeholder="No company"
     />
   )}
 />
@@ -160,7 +160,7 @@ contract stay. The element must hold a ref and take button props.
 ### Long values
 
 The trigger is one line and cuts a long value off. For a long user-entered name — a product, a task,
-a customer — in a dialog, sheet or popover, pass `wrap`: the trigger's fixed height becomes a minimum
+a company — in a dialog, sheet or popover, pass `wrap`: the trigger's fixed height becomes a minimum
 (one line still measures the same) and the picked name runs onto as many lines as it needs, and a
 long option wraps in the list instead of running out of the panel. A long word with no spaces breaks
 anywhere. The wrapper writes `data-wrap`. The person contract's name and email stay on one line.

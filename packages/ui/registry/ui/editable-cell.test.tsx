@@ -390,12 +390,12 @@ test("DS-18: a text cell still edits the raw value and commits it", async () => 
     <EditableCell
       value="acme"
       onCommit={onCommit}
-      label="Customer"
+      label="Company"
       renderValue={(value) => value.toUpperCase()}
     />,
   );
   await screen.getByText("ACME").click();
-  const input = screen.getByRole("textbox", { name: "Customer" });
+  const input = screen.getByRole("textbox", { name: "Company" });
   await expect.element(input).toHaveValue("acme");
   await userEvent.fill(input, "globex");
   await userEvent.keyboard("{Enter}");
@@ -407,13 +407,13 @@ test("DS-18: Escape reverts to the rendered display", async () => {
     <EditableCell
       value="acme"
       onCommit={() => {}}
-      label="Customer"
+      label="Company"
       renderValue={(value) => value.toUpperCase()}
     />,
   );
   await screen.getByText("ACME").click();
   await userEvent.fill(
-    screen.getByRole("textbox", { name: "Customer" }),
+    screen.getByRole("textbox", { name: "Company" }),
     "draft",
   );
   await userEvent.keyboard("{Escape}");

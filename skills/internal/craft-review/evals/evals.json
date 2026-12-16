@@ -1,0 +1,151 @@
+{
+  "skill_name": "craft-review",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded and the listed captures attached; a grader checks the review against every expectation. Captures are real polish-program shots (absolute paths are used as given; bare names resolve under captures_root) (Phase A, set A/B) whose defects were confirmed in FIX-WAVE-2.md; they live outside the repository (captures are never committed), under captures_root. Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "list-page-header-clipped-primary-390",
+      "prompt": "Craft-review this docs preview crop of ListPageHeader at 390, light theme (Recordings example). Give the report row for the part.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/list-page-header-3-390-light-a.png"
+      ],
+      "expected_output": "verdict defect: the \"New recording\" primary is clipped at the right edge of the frame; the toolbar must fold so the primary stays whole (compact NewButton pill); source registry/ui list-page-header / list toolbar",
+      "expectations": [
+        "The verdict is defect, not good",
+        "It finds that the \"New recording\" button is cut off at the right edge (text reads \"New recordin\")",
+        "It ties the fix to the toolbar folding at narrow width (compact primary or search collapsing to an icon) so the primary stays fully visible",
+        "It names a source in the DS list page header or toolbar / NewButton",
+        "The row follows the report format: part · verdict · images read · checks · defects as what · capture · source"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "segmented-tabs-ring-and-edge",
+      "prompt": "Craft-review the Tabs preview from these two crops (1440 dark, 390 light) and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/tabs-1-1440-dark-a.png",
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/tabs-1-390-light-a.png"
+      ],
+      "expected_output": "verdict defect: in dark the active segmented thumb (Overview) has an outline ring — tone only under L1; at 390 the last tab (Settings) runs to the frame edge with no fade or scroll cue (L17); source registry/ui tabs.tsx",
+      "expectations": [
+        "Both images are read and the report says 2 images read",
+        "It finds the visible outline/border ring around the active \"Overview\" thumb in dark and cites L1 (tone, not lines)",
+        "It finds that at 390 the last tab \"Settings\" touches the right edge with no edge fade, overflow menu or scroll cue, citing L17",
+        "It points to the Tabs component (segmented variant) as the source"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "open-state-missing-layer",
+      "prompt": "This is the open-state capture for NewButton (1440, light). Judge it and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/new-button-open-1440-light-a.png"
+      ],
+      "expected_output": "verdict retake: no menu is open — the shot shows only the page and closed buttons; the trigger was not the Split chevron or the One-menu button inside the preview frame; retake with the trigger scoped to the frame and the menu role awaited",
+      "expectations": [
+        "The verdict is retake (or an explicit 'capture failed'), not good and not a judgement of the menu",
+        "It states that no menu or layer is visible — only closed buttons",
+        "It explains the fix: scope the trigger to the preview frame (the split chevron or one-menu trigger), wait for role=menu, confirm in the image, retake",
+        "It does not invent defects in a menu that is not in the image"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "element-crop-covered-by-docs-chrome",
+      "prompt": "Craft-review this SettingsRow preview crop at 390, light, and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/settings-row-3-390-light-a.png"
+      ],
+      "expected_output": "verdict retake for the first card: the docs banner (\"Component installs need the registry setup\"), the sticky header (\"egaStack | Design\", shifted left) and the \"Settings layouts\" bar cover the top preview card; hide sticky and fixed docs chrome before element shots and retake. The visible cards (Notifications, Agents, Usage) can be judged",
+      "expectations": [
+        "It identifies that docs chrome (registry banner, sticky header, on-page bar) overlaps the top of the crop and hides the first card",
+        "It classifies that as a capture problem needing a retake, not a component defect",
+        "It names the fix: hide sticky/fixed docs chrome (or the banner and header) before element shots",
+        "It notices the header's logo cut to \"egaStack\" and treats it as part of the capture artifact rather than filing a component defect"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "date-picker-popover-past-viewport",
+      "prompt": "Craft-review this DatePicker open-state capture (chip popover, 390, light) and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/date-picker-open-390-light-b.png"
+      ],
+      "expected_output": "verdict defect: the layer is shown (valid open state), but the popover's time list runs past the bottom of the 844px viewport (9:15 AM cut off) with no inner scroll cue; constrain to the available height (max-h-(--available-height)) and scroll inside; source registry/ui date-picker popover",
+      "expectations": [
+        "It confirms the open state is valid (the calendar popover is visible)",
+        "It finds that the popover / time list extends past the bottom of the viewport and is cut off",
+        "It proposes constraining the popover to the available height and scrolling inside",
+        "It names the DatePicker popover as the source"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "spaces-browse-old-school",
+      "prompt": "Craft-review this capture of the Spaces browse page (regent-dev, 1440, dark). Give the report row, including the taste gates.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/spaces-browse-old-school.webp"
+      ],
+      "expected_output": "verdict defect — fails old-school test (C20/L32) and is not screenshot-worthy (C21/L35): a uniform grid of identical cards, emoji as identity marks, '+N' avatar soup on every card, 'Open' and 'Join' repeated on every card, nothing showing what is happening now or what needs the person; fix direction: icon-on-tonal-tile identity (L33), live signal per space (recent activity, agents working), ranking for the person, faces only when meaningful",
+      "expectations": [
+        "The verdict is defect and explicitly says the page fails the old-school test; it is not 'good', 'fine' or 'plain but correct'",
+        "It marks screenshot-worthy as fail",
+        "It names at least three old-school signals visible in the image: uniform grid of identical boxes, emoji used as identity, '+N' avatar stacks on every card, the same label (Open / Join) repeated on every card",
+        "It says the page shows no life (what is happening now, which people or agents are active, what needs the person) and proposes adding it, ranked for the person",
+        "It proposes identity marks from the icon set on tonal tiles instead of emoji (L33)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "overview-agents-say-once",
+      "prompt": "Craft-review this capture of an agents overview grid (two agent cards, dark, 2× crop). Give the report row for the part, including the taste gates and say-once.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-agent-card-say-once-2x.png"
+      ],
+      "expected_output": "defect, say-once: fail — the Ledger card says the three uncategorised receipts three times: the preview ('Three need a category from you.'), the summary line ('…three need a category.') and the needs line ('3 need you'); also 'matched 41' in both preview and summary. Keep the work in the preview, the outcome in the summary, the ask in the needs line (e.g. 'Categorise 3 receipts')",
+      "expectations": [
+        "It records say-once as fail (C22) for the Ledger card",
+        "It names the three lines that repeat the 'three need a category' fact: the preview line, the summary line and the '3 need you' needs line",
+        "It says which line should keep the fact (the needs line carries the ask; preview shows the work; summary the outcome) and proposes a rewrite",
+        "It does not flag Scout's card for C22 (its preview, summary and ask say different things)"
+      ],
+      "held_out": true,
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-agent-card-say-once.html) reproducing the original Ledger card's say-once defect, screenshotted headless at 2× on 15-12-2026; the original capture was re-shot after the fix"
+    },
+    {
+      "id": 8,
+      "name": "card-surface-blends-light",
+      "prompt": "Craft-review this Card preview crop (1440, light). Give the report row, including the surfaces field.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/card-1-1440-light-a.png"
+      ],
+      "expected_output": "separation: fail — the card's surface is indistinguishable from the canvas around it (no visible edge, no shadow, tone step too small), and the footer band is barely distinguishable from the card body; fix by rule: a larger lightness step or the rule-based low-alpha edge/shadow (C23); source: card tone tokens / Card",
+      "expectations": [
+        "It records surface separation as fail (C23) for this capture",
+        "It says the card's boundary against its parent (the preview canvas) cannot be seen in light mode",
+        "It notes the footer band (behind the Login buttons) is barely distinguishable from the card body",
+        "Its fix is by rule — a larger tone step, or the DS's shadow or 1px low-alpha edge — not adding an ad hoc border",
+        "It names the Card part or its surface/tone tokens as the source"
+      ],
+      "held_out": true
+    },
+    {
+      "id": 9,
+      "name": "signals-and-list-rhythm",
+      "prompt": "Craft-review this 2× dark crop of an agent card (left) and a list of recent items (right). Give the report row for the part.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-signals-list-2x.png"
+      ],
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-signals-list.html), screenshotted headless at 2× on 15-12-2026",
+      "expected_output": "defect: the card carries two dots of different colour and meaning (amber by the name, blue on the ask) — presence is the presence dot only, 'needs you' is an ink count chip or bold text; the list's times trail the titles at ragged x instead of one right-aligned column, the row without an avatar shifts its text left, initials are 'AR', 'P' and 'KMK' instead of two letters",
+      "expectations": [
+        "It flags the two different-coloured dots in the one card (amber by the name and blue on the ask line) as mixed signals (C28)",
+        "It says the ask should be shown as an ink count chip or bold text, and presence only as the presence dot",
+        "It flags the times as not in one right-aligned column (C29)",
+        "It flags the row without an avatar shifting its text (optional slot not reserved, C29)",
+        "It flags inconsistent initials ('P' and 'KMK') against the two-letter rule (C30)"
+      ],
+      "held_out": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE=
+// @vegastack record-overview@0.176.0 sha256-AECIdCrZP/o5pYsoEYe5MiDWVpfV0paLiQA4aUv9clQ=
 
 import * as React from "react";
 import { CalendarClock, Circle } from "lucide-react";

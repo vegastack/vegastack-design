@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.166.1 sha256-M2Uu4peQNbgxEP9uo3Dqdy7Tq5wi0tCp4o8ql5dpla4=
+// @vegastack chat-request-card@0.176.0 sha256-6m3W9+35+eaPPKehY0TPNblvV5Dz8wshG1EPZvOu30g=
 
 "use client";
 
@@ -24,6 +24,7 @@ import { ChatCard } from "@/components/ui/chat-card";
 import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
+import { useShownText } from "@/components/ui/inline-chip";
 
 /* ------------------------------------------------------------------------------------------------
  * ChatRequestCard — an agent asking a person's OK, drawn from the offer the server stored with the
@@ -50,15 +51,19 @@ export type RequestData = {
   interactionId: string;
   /** The permission kind ("gmail__send_email", "web_open"); picks the subject's icon. */
   kind: string;
-  /** What the agent wants to do, as a sentence start: "Email sm@vegastack.com". */
+  /**
+   * What the agent wants to do, as a sentence start: "Email sm@vegastack.com". Plain text the host
+   * prepares for this reader (Text Edit › Restricted mentions, rule (f)).
+   */
   title: string;
-  /** A quiet second line: the subject of the email, the page title. */
+  /** A quiet second line: the subject of the email, the page title. Plain text, like `title`. */
   detail?: string;
   /** A link to look at what will be sent or opened. */
   preview?: { label: string; href?: string };
   /**
    * The exact words it would send (a message; an email's To, Subject and body), quoted under the
-   * subject so whoever answers sees what they allow.
+   * subject so whoever answers sees what they allow. The agent's Markdown, shown as plain text with
+   * its mentions as this reader may see them (`useShownText`).
    */
   quote?: string;
   /** The Subagent that asked, when it wasn't the agent itself. */
@@ -110,6 +115,7 @@ function RequestSubject({
   reason?: string;
 }) {
   const Icon = kindIcon(data.kind);
+  const shownText = useShownText();
   return (
     <div data-slot="request-subject" className="flex min-w-0 items-start gap-2">
       <Icon
@@ -177,7 +183,7 @@ function RequestSubject({
             aria-label="What it would send"
             className="relative mt-1.5 max-h-48 overflow-y-auto rounded-block bg-muted px-3 py-2 text-sm whitespace-pre-wrap wrap-anywhere text-foreground"
           >
-            {data.quote}
+            {shownText(data.quote)}
           </blockquote>
         ) : null}
       </div>

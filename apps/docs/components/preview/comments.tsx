@@ -18,6 +18,11 @@ import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AgentName } from "@/components/ui/person-hover-card";
 import { toggleReaction } from "@/components/ui/reactions";
+import {
+  InlineChipProvider,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
+import { CalendarDays, ListTodo } from "lucide-react";
 
 const NOW = Date.parse("2026-09-26T10:00:00Z");
 const ME = { name: "Asha Rao", email: "asha@acme.com", hue: "blue" as const };
@@ -33,7 +38,7 @@ const COMMENTS: CommentData[] = [
   {
     id: "c1",
     author: PRIYA,
-    body: "Customer asked for the **revised quote** by Friday.",
+    body: "The client asked for the **revised quote** by Friday.",
     createdAt: NOW - 26 * 3_600_000,
   },
   {
@@ -557,7 +562,7 @@ export function commentsDrafts(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
       <CommentComposer
-        defaultValue="Draft: the customer wants **delivery in October**"
+        defaultValue="Draft: the company wants **delivery in October**"
         onSubmit={() => wait(600)}
       />
       <div className="grid gap-4 md:grid-cols-2">
@@ -640,6 +645,54 @@ export function commentsMentions(): ReactNode {
   );
 }
 
+const REFERENCED: CommentData[] = [
+  {
+    id: "ref-1",
+    author: PRIYA,
+    body: "Same as #57 — we agreed it in R-12. The fix is tracked in [/tasks/T-42](/tasks/T-42).",
+    createdAt: NOW - 2 * 3_600_000,
+  },
+  {
+    id: "ref-2",
+    author: ARJUN,
+    body: "The photometry is in https://www.ies.org/standards/lm-79 and `#57` is the old key.",
+    createdAt: NOW - 3_600_000,
+  },
+];
+
+/** The host's answers for plain references and app links (`InlineChipResolver.ref`, `appLink`). */
+const REFERENCES: InlineChipResolver = {
+  kinds: {
+    task: { icon: <ListTodo />, noun: "Task" },
+    meeting: { icon: <CalendarDays />, noun: "Meeting" },
+  },
+  href: (kind, id) => `#${kind}-${id}`,
+  ref: (text) =>
+    text === "#57"
+      ? { kind: "task", id: "T-889", label: "Measure lobby ceiling" }
+      : text === "R-12"
+        ? { kind: "meeting", id: "m12", label: "Site walk with Acme" }
+        : null,
+  appLink: (href) =>
+    href.endsWith("/tasks/T-42")
+      ? { kind: "task", id: "T-42", label: "Fix the hinge" }
+      : null,
+};
+
+/**
+ * A comment's plain references (`#57`, `R-12`) and app links draw as their records' chips when
+ * the provider names them; an outside address is its site's link chip. Code stays as written.
+ */
+export function commentsReferences(): ReactNode {
+  return (
+    <Demo>
+      <InlineChipProvider value={REFERENCES}>
+        <CommentList title="References" comments={REFERENCED} now={NOW} />
+      </InlineChipProvider>
+    </Demo>
+  );
+}
+
 /**
  * An agent's comment beside a person's: the agent's face and "Claude Code, for Arjun" — two names, each with its own card. Its question to Arjun has a ✋ and
  * "Needs your reply" in ink, and suggested answers. Every author's name opens their card.
@@ -668,7 +721,7 @@ export function commentsAgent(): ReactNode {
             {
               id: "ag2",
               author: CLAUDE,
-              body: "The **revised quote** went out yesterday (12 units, October delivery). The customer hasn't replied yet.",
+              body: "The **revised quote** went out yesterday (12 units, October delivery). The company hasn't replied yet.",
               createdAt: NOW - 38 * 60_000,
             },
             {
@@ -679,7 +732,7 @@ export function commentsAgent(): ReactNode {
                 { id: "chase", label: "Chase today" },
                 { id: "wait", label: "Wait until Friday" },
               ],
-              body: "Should I chase the customer today, or wait until Friday?",
+              body: "Should I chase the company today, or wait until Friday?",
               createdAt: NOW - 37 * 60_000,
             },
           ],

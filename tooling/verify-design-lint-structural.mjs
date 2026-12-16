@@ -298,11 +298,12 @@ export const multiline = \`flex items-center
   p-0! gap-2\`;
 `,
   );
-  // …and the fail-closed count on a listed file: `/ui/badge.tsx` is allowed exactly ONE (upstream's
-  // `[&>svg]:size-3!`), so a second one must fail even though the file is on the list.
+  // …and the fail-closed count on a listed file: `/ui/menubar.tsx` is allowed exactly ONE
+  // (upstream's destructive-icon `text-destructive!`), so a second one must fail even though the
+  // file is on the list. (It was `/ui/badge.tsx` until ICO-10 removed badge's last `!` and its row.)
   writeFileSync(
-    join(importantDir, "badge.tsx"),
-    `export const badge = "inline-flex [&>svg]:size-3! h-5!";
+    join(importantDir, "menubar.tsx"),
+    `export const item = "*:[svg]:text-destructive! h-5!";
 `,
   );
   const important = run(importantDir);
@@ -312,7 +313,7 @@ export const multiline = \`flex items-center
   if (
     important.status === 0 ||
     importantLines !== 5 ||
-    !/badge\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
+    !/menubar\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
       important.output,
     )
   ) {
@@ -970,6 +971,44 @@ export function Good({ done }: { done: boolean }) {
     fail(
       "design-lint rejected the sanctioned agent UI spellings (a primary check, the chat card surface, a warning glyph ink, the chat motion set), or read a non-agent file as agent UI",
       agentGood.output,
+    );
+  }
+
+  // COL-25 through a custom property (L25, Regent coordinator 2026-12-15): a part that colours the
+  // icons it is given through `--…-icon` must not assign it a success or green colour, because a
+  // consumer's check lands in that slot. The old Alert path must fail; the check ink must pass.
+  const iconPropDir = groupDir("icon-prop");
+  mkdirSync(iconPropDir, { recursive: true });
+  writeFileSync(
+    join(iconPropDir, "notice.tsx"),
+    `export function Notice() {
+  return <div className="*:[svg]:text-(--notice-icon) [--notice-icon:var(--success-text)] dark:[--status-icon:var(--success)]" />;
+}
+`,
+  );
+  const iconPropBad = run(iconPropDir);
+  const iconPropCount = iconPropBad.output
+    .split("\n")
+    .filter((line) => line.includes("[no-success-check]")).length;
+  if (iconPropBad.status === 0 || iconPropCount !== 2) {
+    console.error(`  observed ${iconPropCount} of 2 [no-success-check]`);
+    fail(
+      "design-lint accepted a success colour assigned to an icon custom property (COL-25)",
+      iconPropBad.output,
+    );
+  }
+  writeFileSync(
+    join(iconPropDir, "notice.tsx"),
+    `export function Notice() {
+  return <div className="*:[svg]:text-(--notice-icon) [--notice-icon:var(--check)] [--notice-tint:var(--success)] text-(--notice-ink) [--notice-ink:var(--success-text)]" />;
+}
+`,
+  );
+  const iconPropGood = run(iconPropDir);
+  if (iconPropGood.status !== 0) {
+    fail(
+      "design-lint rejected the check ink on an icon custom property, or read a success tint or ink property that feeds no icon as one (COL-25)",
+      iconPropGood.output,
     );
   }
 

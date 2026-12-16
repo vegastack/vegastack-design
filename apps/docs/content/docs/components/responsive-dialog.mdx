@@ -61,7 +61,8 @@ form applies the next time it opens.
 - Owns: the switch between `Dialog` and a bottom `Sheet`, the handle and the safe-area footer.
 - Does not own: the dialog's content or its sizes (they are `Dialog`'s).
 - `FormDialog`, `FormDialogFields` and `FormDialogOptional` own a form's anatomy on top of it: the
-  `form` element, the width, the two-column grid, folded optional groups and the sticky footer.
+  `form` element, the width, the two-column grid, folded optional groups and the sticky footer;
+  `layout="drawer"` puts that form in the side Drawer instead.
 - Motion (MOT-16): the dialog form scales in on `duration-quick` with `ease-enter` and leaves on
   `duration-quick-exit` with `ease-exit`; the sheet form rises on `duration-layout` and drops on
   `duration-state-exit`. Exits are faster than entries; reduced motion keeps no movement.
@@ -107,6 +108,31 @@ needs no body scroll: whatever isn't needed to create the record belongs on the 
 
 <ComponentPreview
   name="responsiveDialogForm"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
+### Form in a drawer
+
+`layout="drawer"` opens the same form in the side [Drawer](/docs/components/drawer#side-drawer)
+instead (L26, OVL-33): inset on the right, the header and footer sticky, the body its own scroll with
+an edge fade, and a bottom drawer with a handle on a phone. Use it for a form people fill beside the
+page they are on — an edit, a log, a review — and keep the dialog for a quick create. `size` maps
+onto the drawer's widths: `sm` is `sm`, `default` is `md`, anything wider is `lg` (40rem).
+
+```tsx
+<FormDialog
+  layout="drawer"
+  open={open}
+  onOpenChange={setOpen}
+  title="Edit company"
+  onSubmit={save}
+>
+  <FormDialogFields>…</FormDialogFields>
+</FormDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogFormDrawer"
   file="components/preview/responsive-dialog.tsx"
 />
 

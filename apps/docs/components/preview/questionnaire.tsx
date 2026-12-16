@@ -102,8 +102,8 @@ export function questionnaire(): ReactNode {
               Choose a direction or write your own.
             </QuestionnaireDescription>
             <QuestionnaireChoices>
-              <QuestionnaireChoice value="delegation">
-                <span className="font-medium">Delegation</span>
+              <QuestionnaireChoice value="asking">
+                <span className="font-medium">Asking another agent</span>
                 <QuestionnaireChoiceDescription>
                   Show how work moves to a specialist.
                 </QuestionnaireChoiceDescription>
@@ -864,8 +864,8 @@ export function questionnaireControlled(): ReactNode {
               <QuestionnaireChoice value="diff">
                 Summary with changed files
               </QuestionnaireChoice>
-              <QuestionnaireChoice value="handoff">
-                Detailed implementation handoff
+              <QuestionnaireChoice value="report">
+                Detailed implementation report
               </QuestionnaireChoice>
             </QuestionnaireChoices>
             <QuestionnaireError />
@@ -1393,7 +1393,7 @@ export function questionnaireAnimated(): ReactNode {
               How should the result be delivered?
             </QuestionnaireTitle>
             <QuestionnaireDescription>
-              Choose the final handoff format.
+              Choose the final report format.
             </QuestionnaireDescription>
             <QuestionnaireChoices>
               <QuestionnaireChoice value="summary">
@@ -1402,8 +1402,8 @@ export function questionnaireAnimated(): ReactNode {
               <QuestionnaireChoice value="diff">
                 Summary and changed files
               </QuestionnaireChoice>
-              <QuestionnaireChoice value="handoff">
-                Detailed review handoff
+              <QuestionnaireChoice value="report">
+                Detailed review report
               </QuestionnaireChoice>
             </QuestionnaireChoices>
             <QuestionnaireError />
@@ -1450,7 +1450,7 @@ export function questionnaireCard(): ReactNode {
           onSubmit={(event) => {
             const data = read(event);
             setAnswer(
-              `Task: ${data.get("task") ?? "None"} · Handoff: ${data.get("output") ?? "None"}`,
+              `Task: ${data.get("task") ?? "None"} · Report: ${data.get("output") ?? "None"}`,
             );
           }}
         >
@@ -1507,7 +1507,7 @@ export function questionnaireCard(): ReactNode {
                   id="questionnaire-card-output"
                   render={<CardTitle />}
                 >
-                  What should the final handoff include?
+                  What should the final report include?
                 </QuestionnaireTitle>
                 <QuestionnaireDescription
                   render={<CardDescription />}
@@ -1530,7 +1530,7 @@ export function questionnaireCard(): ReactNode {
                     Summary and changed files
                   </QuestionnaireChoice>
                   <QuestionnaireChoice value="review">
-                    Full review handoff
+                    Full review report
                   </QuestionnaireChoice>
                 </QuestionnaireChoices>
                 <QuestionnaireError />
@@ -1614,7 +1614,7 @@ export function questionnaireDialog(): ReactNode {
                   How much verification is needed?
                 </QuestionnaireTitle>
                 <QuestionnaireDescription render={<DialogDescription />}>
-                  Choose the checks the agent should run before handoff.
+                  Choose the checks the agent should run before reporting.
                 </QuestionnaireDescription>
               </DialogHeader>
               <QuestionnaireChoices>

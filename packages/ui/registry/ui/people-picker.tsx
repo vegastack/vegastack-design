@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.169.0 sha256-gW7TVaaKjPlg8pnbVjf4STp+IAugjNAyFKbhYONqWBI=
+// @vegastack people-picker@0.176.0 sha256-K9wRaudKaDqyXQQUu5/wt0ZfGQlr9l+j780pJxqwenc=
 
 "use client";
 
@@ -50,14 +50,14 @@ import {
 } from "@/components/ui/use-async-search";
 
 /* ------------------------------------------------------------------------------------------------
- * PeoplePicker — the ONE picker for people and teams. Every surface that chooses a person (an
- * assignee, an owner, a manager, a filter) or several people and teams (members of a team or a
+ * PeoplePicker — the ONE picker for people and groups. Every surface that chooses a person (an
+ * assignee, an owner, a manager, a filter) or several people and groups (members of a group or a
  * space, a share invite) composes it, so a row reads the same everywhere: the avatar on the left,
  * the name (with "(you)" for the viewer), then their first group and email ("Sales ·
  * asha@acme.com"), a description, or "Group · N people" in a smaller truncated line, so two people
  * with the same name read apart. An agent (`kind: "agent"`) is its face, its name (`AgentName`)
  * and what it does; a picker that offers both lists them under "Agents" then "People"
- * (`PEOPLE_AND_AGENTS_GROUPS`), so the same picker delegates to agents; an option it may not
+ * (`PEOPLE_AND_AGENTS_GROUPS`), so the same picker lists a member's agents; an option it may not
  * take shows why (`disabledReason`) and can't be picked. Three hosts share the rows, the search and the loading skeleton:
  *
  * - `PeoplePicker` — a field: its own trigger (one height per size, the same as `Button` and
@@ -77,17 +77,17 @@ import {
  */
 export const PEOPLE_AND_AGENTS_GROUPS = ["Agents", "People"] as const;
 
-/** A person or team offered by `PeoplePicker`. */
+/** A person or group offered by `PeoplePicker`. */
 export interface PeoplePickerOption extends Person {
-  /** A stable id, unique across people and teams. */
+  /** A stable id, unique across people and groups. */
   id: string;
   /**
    * The muted second line instead of the group and email — a role; an agent's "what it does". A
-   * team without one reads "Group · N people" from `memberCount`.
+   * group without one reads "Group · N people" from `memberCount`.
    * @default undefined
    */
   description?: string | null;
-  /** A team's size, for its "Group · N people" line. @default undefined */
+  /** A group's size, for its "Group · N people" line. @default undefined */
   memberCount?: number | null;
   /**
    * `false` for someone who cannot be chosen — deactivated, or invited and not yet joined. Left
@@ -101,7 +101,7 @@ export interface PeoplePickerOption extends Person {
    */
   icon?: React.ReactNode;
   /**
-   * Why this option can't be picked ("Read only — can't be delegated"): it is listed, disabled,
+   * Why this option can't be picked ("Read only — can't be added"): it is listed, disabled,
    * with the reason as its second line.
    * @default undefined
    */
@@ -141,13 +141,13 @@ export interface PeoplePickerAction {
   onSelect: () => void;
 }
 
-/** Finds people (and teams) for a query, one keyset page at a time — `useAsyncSearch`'s loader. */
+/** Finds people (and groups) for a query, one keyset page at a time — `useAsyncSearch`'s loader. */
 export type PeoplePickerSearch = AsyncSearchLoader<PeoplePickerOption>;
 
 /** The list props every host shares. */
 export interface PeoplePickerListProps {
   /**
-   * Finds people and teams for the typed query (`""` on open), debounced and race-safe; return
+   * Finds people and groups for the typed query (`""` on open), debounced and race-safe; return
    * `nextCursor` to page on scroll. Leave out anyone who cannot be chosen.
    * @default undefined
    */
@@ -193,7 +193,7 @@ export interface PeoplePickerListProps {
   groupOrder?: readonly string[];
   /** The viewer's marker after their name. @default "(you)" */
   youLabel?: string;
-  /** A team's second line. @default (n) => `Group · ${n} ${n === 1 ? "person" : "people"}` */
+  /** A group's second line. @default (n) => `Group · ${n} ${n === 1 ? "person" : "people"}` */
   groupLabel?: (memberCount: number) => string;
   /** The badge on an inactive person (with `includeInactive`). @default "Inactive" */
   inactiveLabel?: string;
@@ -331,7 +331,7 @@ function usePeopleList(
 
 /**
  * One row: a person's avatar, name (+ "(you)"), then their first group and email; an agent's face,
- * name and what it does; a team's tile, name and size; a project's tile, name and `description`.
+ * name and what it does; a group's tile, name and size; a project's tile, name and `description`.
  */
 function PeoplePickerRow({
   option,
@@ -348,7 +348,7 @@ function PeoplePickerRow({
   PeoplePickerListProps,
   "viewerId" | "youLabel" | "groupLabel" | "inactiveLabel"
 >) {
-  const team = option.kind === "team";
+  const group = option.kind === "team";
   const project = option.kind === "project";
   const agent = option.kind === "agent";
   const hint =
@@ -361,7 +361,7 @@ function PeoplePickerRow({
     option.disabledReason ||
     hint ||
     (option.description ??
-      (team
+      (group
         ? option.memberCount != null
           ? groupLabel(option.memberCount)
           : null
@@ -415,7 +415,7 @@ function PeoplePickerRow({
               variant="row"
             />
           )}
-          {option.id === viewerId && !team && !project ? (
+          {option.id === viewerId && !group && !project ? (
             <>
               {" "}
               <span
@@ -524,7 +524,7 @@ function PeoplePickerTail({
 
 /** Props for `PeoplePickerContent`. */
 export interface PeoplePickerContentProps extends PeoplePickerListProps {
-  /** Called with the picked person or team. */
+  /** Called with the picked person or group. */
   onSelect: (option: PeoplePickerOption) => void;
   /**
    * Chosen options listed first while nothing is typed (a multiple choice) — first in their group
@@ -537,7 +537,7 @@ export interface PeoplePickerContentProps extends PeoplePickerListProps {
 
 /**
  * `PeoplePickerContent` — the picker's popover body for a trigger the host owns: a search field,
- * the person and team rows (skeleton rows while the first page loads), paging on scroll, and a
+ * the person and group rows (skeleton rows while the first page loads), paging on scroll, and a
  * footer of `actions`. Put it in a `PopoverContent` with no padding (`p-0`, `w-72`).
  *
  * @example
@@ -639,7 +639,7 @@ export interface PeoplePickerMenuProps extends Omit<
   PeoplePickerListProps,
   "actions"
 > {
-  /** Called with the picked person or team; the menu closes. */
+  /** Called with the picked person or group; the menu closes. */
   onSelect: (option: PeoplePickerOption) => void;
 }
 
@@ -730,7 +730,7 @@ export interface PeoplePickerProps<
   Multiple extends boolean | undefined = false,
 > extends PeoplePickerListProps {
   /**
-   * Choose several people and teams: rows toggle, the popover stays open, and the trigger reads
+   * Choose several people and groups: rows toggle, the popover stays open, and the trigger reads
    * the chosen names.
    * @default false
    */
@@ -814,8 +814,8 @@ function namesOf(list: readonly PeoplePickerOption[]): string {
 }
 
 /**
- * `PeoplePicker` — choose a person, or several people and teams, from a searched list. The
- * trigger reads the choice with its avatar(s); the popover lists active people (and teams, when
+ * `PeoplePicker` — choose a person, or several people and groups, from a searched list. The
+ * trigger reads the choice with its avatar(s); the popover lists active people (and groups, when
  * `search` returns them) with the footer `actions`. Its height matches `Button` and `Select` at
  * every `size`.
  *

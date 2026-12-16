@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.166.1 sha256-1ldDPme5y9UW8vSx6e4eZHEf0VT6to3PXEVKOeJI4dk=
+// @vegastack run-timeline@0.176.0 sha256-tpSqaALun+xqQWBaRLz3HKDFlEhSr3wHF3wVhCcn9ow=
 
 "use client";
 
@@ -60,7 +60,7 @@ export type RunTimelineStep = {
   };
   /** More about the step, opened in place. */
   detail?: React.ReactNode;
-  /** A subagent's or hand-off's own steps. */
+  /** A subagent's own steps. */
   children?: RunTimelineStep[];
   /** Undo what the step did. */
   onUndo?: () => void;

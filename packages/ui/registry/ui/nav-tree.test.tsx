@@ -111,3 +111,33 @@ test("the arrow keys skip a disabled row, and → enters a parent at its first e
   await userEvent.keyboard("{Home}");
   expect(document.activeElement).toBe(row("One"));
 });
+
+test("a visible list holds its order while hovered, adds new rows at the end, then takes the new order", async () => {
+  function Recent({ items }: { items: string[] }) {
+    return (
+      <div>
+        <nav aria-label="Recent" style={{ width: 240 }}>
+          <NavTree>
+            <NavTreeSection label="Recent">
+              {items.map((name) => (
+                <NavTreeItem key={name} label={name} href={`#${name}`} />
+              ))}
+            </NavTreeSection>
+          </NavTree>
+        </nav>
+        <p style={{ height: 40 }}>Elsewhere</p>
+      </div>
+    );
+  }
+  const order = () =>
+    [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="nav-tree-label"]'),
+    ].map((el) => el.textContent);
+  const screen = await render(<Recent items={["Alpha", "Beta", "Gamma"]} />);
+  await userEvent.hover(row("Beta"));
+  await screen.rerender(<Recent items={["Gamma", "Delta", "Alpha", "Beta"]} />);
+  // The hovered row stays where it was; the new row joins at the end.
+  expect(order()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+  await userEvent.hover(screen.getByText("Elsewhere"));
+  await expect.poll(order).toEqual(["Gamma", "Delta", "Alpha", "Beta"]);
+});

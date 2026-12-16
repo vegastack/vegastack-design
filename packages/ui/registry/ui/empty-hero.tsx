@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.166.1 sha256-PDeResZAYBVXf+qp1tizk3U18t3i8h1Qn6oIgMiljZc=
+// @vegastack empty-hero@0.176.0 sha256-rENKgEwcKR3PLhxOMTb7gZfYGz1kpFxe4clK+Gd/fvU=
 
 "use client";
 
@@ -22,7 +22,15 @@ Every other tier (a panel, a value, no matches, couldn't load) stays the quiet `
 
 /** The built-in dot-matrix marks. */
 export type EmptyHeroMarkName =
-  "tasks" | "chats" | "pages" | "files" | "agents" | "people" | "search";
+  | "tasks"
+  | "chats"
+  | "pages"
+  | "files"
+  | "agents"
+  | "people"
+  | "search"
+  | "inbox"
+  | "done";
 
 /** 11 × 11 dot matrices: `#` lit, `.` unlit. */
 const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
@@ -104,6 +112,32 @@ const MARKS: Record<EmptyHeroMarkName, readonly string[]> = {
     "#.........#",
     "###########",
   ],
+  inbox: [
+    "...........",
+    ".#########.",
+    "#.........#",
+    "#.........#",
+    "#.........#",
+    "###.....###",
+    "#..#...#..#",
+    "#...###...#",
+    "#.........#",
+    ".#########.",
+    "...........",
+  ],
+  done: [
+    "...#####...",
+    ".##.....##.",
+    ".#.......#.",
+    "#.........#",
+    "#.......#.#",
+    "#..#...#..#",
+    "#...#.#...#",
+    "#....#....#",
+    ".#.......#.",
+    ".##.....##.",
+    "...#####...",
+  ],
   search: [
     "..#####....",
     ".#.....#...",
@@ -127,9 +161,15 @@ export interface EmptyHeroMarkProps extends Omit<
   /** Which mark to draw. */
   mark: EmptyHeroMarkName;
   /**
+   * `default` — the hero's mark, 6px dots on a 4px gap (106px). `sm` — a tier-2 empty's mark (a
+   * tab, a panel, a section), the same matrix at half the scale (53px).
+   * @default "default"
+   */
+  size?: "default" | "sm";
+  /**
    * The lit dots draw themselves in once, row by row (about 300ms), as the mark mounts. Pair it
-   * with a first-view-ever check (`EmptyHero`'s `drawIn`); never on every visit. Reduced motion
-   * shows the mark at rest. @default false
+   * with a first-view-ever check (`EmptyHero`'s `drawIn`), or a tier-2 empty's first show; never
+   * on every visit. Reduced motion shows the mark at rest. @default false
    */
   draw?: boolean;
 }
@@ -140,9 +180,11 @@ export interface EmptyHeroMarkProps extends Omit<
  *
  * @example
  * <EmptyHeroMark mark="tasks" />
+ * <EmptyHeroMark mark="inbox" size="sm" draw />
  */
 export function EmptyHeroMark({
   mark,
+  size = "default",
   draw = false,
   className,
   ...props
@@ -153,8 +195,12 @@ export function EmptyHeroMark({
       aria-hidden
       data-slot="empty-hero-mark"
       data-mark={mark}
+      data-size={size}
       data-draw={draw ? "" : undefined}
-      className={cn("grid w-fit grid-cols-11 gap-1", className)}
+      className={cn(
+        "grid w-fit grid-cols-11 gap-1 data-[size=sm]:gap-0.5 data-[size=sm]:*:size-0.75",
+        className,
+      )}
       {...props}
     >
       {rows.flatMap((row, y) =>

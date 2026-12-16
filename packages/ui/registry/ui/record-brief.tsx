@@ -1,16 +1,18 @@
-// @vegastack record-brief@0.173.0 sha256-UlmWj76bL1/hioSttvKzeFW83WJp4Z97meore0P32bw=
+// @vegastack record-brief@0.176.0 sha256-ScnGAY6PE/nlz9gaDCGWOP5jshXCV7uj4WrGx7xCBac=
 
 "use client";
 
 import * as React from "react";
 import { RefreshCw, X } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { MENTION_LINK_SOURCE } from "@/lib/text-edit-grammar";
 
 import { Button } from "@/components/ui/button";
 import { MarkdownCitationMarker } from "@/components/ui/markdown-citation";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
+import { useShownText } from "@/components/ui/inline-chip";
 import {
   Tooltip,
   TooltipContent,
@@ -144,8 +146,10 @@ export interface RecordBriefProps extends Omit<
   /** Where the brief is. `none` renders nothing. */
   state: RecordBriefState;
   /**
-   * The two sentences. While `generating`, pass the text as it arrives: each new word fades in
-   * on `stream-word`, and the words already shown stay still. @default ""
+   * The two sentences: the agent's Markdown, shown as plain text with its mentions as this reader
+   * may see them (`useShownText`). While `generating`, pass the text as it arrives: each new word
+   * fades in on `stream-word`, and the words already shown stay still; a mention link still
+   * arriving waits until it closes. @default ""
    */
   text?: string;
   /** When it was written; shown as "Updated 2h ago". @default undefined */
@@ -162,6 +166,30 @@ export interface RecordBriefProps extends Omit<
   now?: number;
   /** The component's words. @default English */
   labels?: Partial<RecordBriefLabels>;
+}
+
+/**
+ * A streaming text without a mention link still arriving (`[@Board pl…`): its label shows only once
+ * the link closes and can be read as this reader may see it.
+ */
+function withoutOpenMention(text: string): string {
+  if (!text.includes("[@")) return text;
+  // Mask every complete mention link (the grammar's own pattern, escapes included), then look for
+  // an unescaped `[@` left over: that is a link still arriving, and the text stops before it.
+  const masked = text.replace(new RegExp(MENTION_LINK_SOURCE, "g"), (raw) =>
+    " ".repeat(raw.length),
+  );
+  for (
+    let at = masked.lastIndexOf("[@");
+    at >= 0;
+    at = masked.lastIndexOf("[@", at - 1)
+  ) {
+    let slashes = 0;
+    while (masked[at - 1 - slashes] === "\\") slashes++;
+    if (slashes % 2 === 0) return text.slice(0, at).trimEnd();
+    if (at === 0) break;
+  }
+  return text;
 }
 
 /** The text as words that fade in as they arrive; the ones already shown keep their node. */
@@ -218,7 +246,12 @@ export function RecordBrief({
 }: RecordBriefProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const headingId = React.useId();
+  const shownText = useShownText();
   if (state === "none") return null;
+  // The brief as this reader may see it, in both states; streaming holds back an unclosed mention.
+  const briefText = shownText(
+    state === "generating" ? withoutOpenMention(text) : text,
+  );
 
   const busy = state === "loading" || state === "generating";
   const shown = actions.slice(0, 2);
@@ -280,13 +313,13 @@ export function RecordBrief({
         >
           {state === "generating" ? (
             <>
-              <StreamedWords text={text} />{" "}
+              <StreamedWords text={briefText} />{" "}
               {/* R15: writing is working — Strike, at the end of the words as they arrive. */}
               <AgentActivityMark state="working" className="align-baseline" />
               <span className="sr-only">{labels.generating}</span>
             </>
           ) : (
-            text
+            briefText
           )}
           {state !== "generating" && sources.length > 0 ? (
             <span

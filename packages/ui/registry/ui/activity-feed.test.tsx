@@ -306,7 +306,17 @@ test("scrolling while a cursor request waits preserves the current reading posit
   )!;
   scroller.scrollTop = 40;
   await vi.waitFor(() => expect(started).toHaveBeenCalledOnce());
-  scroller.scrollTop = 65;
+  // Scroll on while the page waits until change 90 sits just under the top: the reader is on it,
+  // and the scroller has room above to hold it there when the pending row above gives way to the
+  // loaded rows (a fixed 65px left too little room once rows took a 20px line, and the room
+  // varies with the platform's font metrics).
+  const ninety = screen.container.querySelector<HTMLElement>(
+    '[data-activity-id="90"]',
+  )!;
+  scroller.scrollTop +=
+    ninety.getBoundingClientRect().top -
+    scroller.getBoundingClientRect().top -
+    4;
   await new Promise((resolve) => setTimeout(resolve, 50));
   const top = screen.container
     .querySelector('[data-activity-id="90"]')!

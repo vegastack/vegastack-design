@@ -1,4 +1,4 @@
-// @vegastack use-roving-focus@0.1.0 sha256-sr6CmEr/LY2sSfyohh7AmqfVTd5fGgBkYxMP2Sa5ScY=
+// @vegastack use-roving-focus@0.174.0 sha256-YN8anxFKEZLJ8/2SO0DPzK4cRjx0CowXCO0h/KCPj6k=
 
 "use client";
 

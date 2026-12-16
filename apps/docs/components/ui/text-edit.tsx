@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.170.0 sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns=
+// @vegastack text-edit@0.176.0 sha256-ZgEqOKaop9h9Zdk2UfT9J5CkpEg3jc5QjkmcdbrK3Mk=
 
 "use client";
 
@@ -313,7 +313,7 @@ export interface TextEditOutlineItem {
   id: string;
   /** `#` to `####`. */
   level: 1 | 2 | 3 | 4;
-  /** The heading's text; a mention reads as `@label`. */
+  /** The heading's text; a mention reads as `@label` (a restricted one as `@Restricted <noun>`). */
   text: string;
   /**
    * The heading's block id (`blockId`), stable across renames — what a heading link carries after
@@ -2395,7 +2395,7 @@ export function TextEdit(props: TextEditProps) {
     setLoaded(true);
   }, []);
 
-  // The public handle delegates to the editor once it is in; before that, the read view answers.
+  // The public handle passes to the editor once it is in; before that, the read view answers.
   const editorHandle = React.useRef<TextEditHandle | null>(null);
   // Files handed to `uploadFiles` before the editor was in: uploaded once it is.
   const pendingFilesRef = React.useRef<File[]>([]);
@@ -2551,7 +2551,7 @@ export function TextEdit(props: TextEditProps) {
     intentRef.current = null;
     if (!editor || editor.isDestroyed) return;
     // What was asked of the handle before the editor was in, whatever the intent.
-    const handOff = () => {
+    const release = () => {
       if (pendingFilesRef.current.length > 0) {
         editorHandle.current?.uploadFiles(pendingFilesRef.current);
         pendingFilesRef.current = [];
@@ -2576,7 +2576,7 @@ export function TextEdit(props: TextEditProps) {
         else editorHandle.current?.clearInterim();
       }
     };
-    if (!intent) return handOff();
+    if (!intent) return release();
     // Focus synchronously (Tiptap's `focus` command waits a frame), so no keystroke lands on
     // `<body>` between the swap and the caret.
     editor.view.focus();
@@ -2587,14 +2587,14 @@ export function TextEdit(props: TextEditProps) {
           ?.closest<HTMLElement>("[data-slot=checkbox]");
         if (box) {
           box.click();
-          return handOff();
+          return release();
         }
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
       editor.commands.focus(pos?.pos ?? "end");
     } else editor.commands.focus(intent);
     for (const input of inputRef.current.splice(0)) replayInput(editor, input);
-    handOff();
+    release();
   }, [ready, handOver]);
 
   const handleGutter = useHandleGutter(
@@ -2732,7 +2732,7 @@ export function TextEdit(props: TextEditProps) {
         // `boxed`: text entry's border cue (FOC-3) — a subtle darker border that eases in while
         // the editor holds focus, never a fill; an invalid box keeps its destructive border.
         boxed &&
-          "rounded-card border border-border transition-[color,background-color,border-color] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
+          "rounded-card border border-border transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus has-[[contenteditable=true]:focus]:not-data-invalid:field-shadow data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
         boxed && !composer && "px-2.5 py-2",
         composer && COMPOSER_ROOT,
         composer &&

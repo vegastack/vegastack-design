@@ -134,7 +134,8 @@ const toastVariants = cva(
         bottom: [...TOAST_STACK, "bottom-0 origin-bottom after:top-full"].join(
           " ",
         ),
-        none: "",
+        // The anchored root is the arrow's containing block, so its offsets count from the edge.
+        none: "relative",
       },
     },
     defaultVariants: { anchor: "bottom" },
@@ -157,6 +158,11 @@ type ToastData = {
     readonly [ToastActionItem] | readonly [ToastActionItem, ToastActionItem];
   /** Keep the toast up after its action runs. By default the action closes it: the action is taken. */
   keepOpen?: boolean;
+  /**
+   * Draws in place of the type's glyph, on the first line: an agent's face on an `agent` toast.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
 };
 
 /** One button of a toast's `data.actions`. */
@@ -236,12 +242,23 @@ function ToastPositioner({
   );
 }
 
-/** OVL-15: the anchored toast's pointer, inheriting the surface it grows from. */
+/**
+ * OVL-15: the anchored toast's pointer, drawn as part of the surface it grows from. Base UI's part
+ * only positions; the shape is ours, Base UI's documented one: a 10×6 window clipping a square
+ * turned 45° in the toast's own fill and hairline, so the edge continues around the tip. The
+ * window's last 1px row lies over the toast's 1px edge, which the fill covers, leaving a 5px tip
+ * past the outer edge. It is drawn for the `bottom` side and rotated per `data-side`; `popover`
+ * is the raised fill, since `surface-popup` on the root has already set it.
+ */
 function ToastArrow({ className, ...props }: ToastPrimitive.Arrow.Props) {
   return (
     <ToastPrimitive.Arrow
       data-slot="toast-arrow"
-      className={cn("text-current", className)}
+      className={cn(
+        "pointer-events-none block h-1.5 w-2.5 overflow-clip data-[side=bottom]:-top-1.5 data-[side=left]:-right-2 data-[side=left]:rotate-90 data-[side=right]:-left-2 data-[side=right]:-rotate-90 data-[side=top]:-bottom-1.5 data-[side=top]:rotate-180",
+        "before:absolute before:bottom-0 before:left-1/2 before:size-[calc(6px*sqrt(2))] before:-translate-x-1/2 before:translate-y-1/2 before:rotate-45 before:border before:border-popover-border before:bg-popover before:content-['']",
+        className,
+      )}
       {...props}
     />
   );
@@ -288,7 +305,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full flex-wrap items-start gap-2.5 overflow-hidden px-4 py-3 transition-opacity duration-state ease-enter data-behind:opacity-0 data-expanded:opacity-100",
         className,
       )}
       {...props}
@@ -327,7 +344,7 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render = <Button variant="ghost" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   const hiddenFromAt = React.useContext(ToastHiddenFromAtContext);
@@ -360,7 +377,7 @@ function ToastClose({
       // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
       tabIndex={hiddenFromAt ? -1 : 0}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative -my-1 -me-1.5 shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className,
       )}
       {...props}
@@ -370,31 +387,53 @@ function ToastClose({
   );
 }
 
-function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null;
+function ToastIcon({
+  type,
+  override,
+}: {
+  type: string | undefined;
+  override?: React.ReactNode;
+}) {
+  let icon: React.ReactNode = override ?? null;
 
-  if (type === "success") {
+  if (!icon && type === "success") {
     icon = <CircleCheckIcon className="text-check" aria-hidden="true" />;
   }
 
-  if (type === "info") {
+  if (!icon && type === "info") {
     icon = <InfoIcon className="text-info-text" aria-hidden="true" />;
   }
 
-  if (type === "warning") {
+  if (!icon && type === "warning") {
     icon = (
       <TriangleAlertIcon className="text-warning-text" aria-hidden="true" />
     );
   }
 
-  if (type === "error") {
+  if (!icon && type === "error") {
     icon = (
       <OctagonXIcon className="text-destructive-text" aria-hidden="true" />
     );
   }
 
-  if (type === "loading") {
+  if (!icon && type === "agent") {
+    // The one presence mark (COL-32, R14): a small dot, never a tinted glyph.
+    icon = (
+      <span
+        data-slot="toast-presence"
+        className="size-2 rounded-full bg-presence"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (!icon && type === "loading") {
     icon = <LoaderIcon className="animate-spin" aria-hidden="true" />;
+  }
+
+  // L28: every toast shows its glyph; one with no type is the neutral notice.
+  if (!icon && (type === undefined || type === "" || type === "default")) {
+    icon = <InfoIcon className="text-muted-foreground" aria-hidden="true" />;
   }
 
   if (!icon) {
@@ -404,7 +443,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      className="flex h-5 shrink-0 items-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
     >
       {icon}
     </span>
@@ -423,8 +462,7 @@ function ToastActionButtons({
   return actions.map((action, index) => {
     const button = (
       <Button
-        variant="outline"
-        size="sm"
+        variant="ghost"
         data-slot="toast-action"
         // A11Y-9: out of the tab order while the toast around it is `aria-hidden`.
         tabIndex={hiddenFromAt ? -1 : 0}
@@ -526,15 +564,25 @@ function ToastList({
             custom(toastItem)
           ) : (
             <>
-              <ToastIcon type={toastItem.type} />
+              <ToastIcon type={toastItem.type} override={data?.icon} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <ToastTitle />
                 <ToastDescription />
               </div>
               {data?.actions?.length ? (
-                <ToastActionButtons actions={data.actions} onTaken={taken} />
+                <div
+                  data-slot="toast-actions"
+                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
+                >
+                  <ToastActionButtons actions={data.actions} onTaken={taken} />
+                </div>
               ) : (
-                <ToastAction onClick={taken} />
+                <div
+                  data-slot="toast-actions"
+                  className="order-last -mt-1 -mb-1.5 flex basis-full items-center gap-1 -ms-2.5 empty:hidden [[data-slot=toast-icon]~&]:ms-4"
+                >
+                  <ToastAction onClick={taken} />
+                </div>
               )}
               <ToastClose />
             </>

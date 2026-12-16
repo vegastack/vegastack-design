@@ -1342,7 +1342,7 @@ test("guest mode: a visitor's words stay plain text â€” no links, no Markdown â€
 });
 
 // Invariant: a guest's comment posts once, however often Send is pressed while the host asks for
-// a name.
+// a name, and the editor takes no text meanwhile that the post would then clear unsent.
 test("guest mode: Send while the host asks for a name posts exactly once", async () => {
   let answer: (ok: boolean) => void = () => {};
   const onRequestName = vi.fn(
@@ -1356,12 +1356,26 @@ test("guest mode: Send while the host asks for a name posts exactly once", async
       guest={{ name: null, onRequestName }}
     />,
   );
-  const send = screen.getByRole("button", { name: "Send comment" });
-  await send.click();
-  await send.click();
-  expect(onRequestName).toHaveBeenCalledOnce();
+  await vi.waitFor(() =>
+    expect(
+      screen.container.querySelector('[contenteditable="true"]'),
+    ).not.toBeNull(),
+  );
+  // Two presses in the same tick, before the first can re-render the button as busy.
+  const send = screen
+    .getByRole("button", { name: "Send comment" })
+    .element() as HTMLButtonElement;
+  send.click();
+  send.click();
+  await vi.waitFor(() => expect(onRequestName).toHaveBeenCalledOnce());
+  await vi.waitFor(() =>
+    expect(
+      screen.container.querySelector('[contenteditable="true"]'),
+    ).toBeNull(),
+  );
   answer(true);
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+  expect(onSubmit).toHaveBeenCalledWith("Looks good");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(onSubmit).toHaveBeenCalledOnce();
 });

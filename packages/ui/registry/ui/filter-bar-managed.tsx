@@ -1,4 +1,4 @@
-// @vegastack filter-bar-managed@0.166.1 sha256-1t5ftQHjgg4tEeNFjGY9bGLfkgFluRqmrY7cVJznQik=
+// @vegastack filter-bar-managed@0.176.0 sha256-hKzV+hpAVnDLBooYZcZUg9YknfS18cy205A90FRCqGU=
 
 "use client";
 

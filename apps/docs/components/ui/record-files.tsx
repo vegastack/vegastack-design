@@ -1,4 +1,4 @@
-// @vegastack record-files@0.173.0 sha256-Vs14BRwqV7cWZcKXWSApvx/QjFzoYJsP9up9FaOZ0Zs=
+// @vegastack record-files@0.176.0 sha256-pc+6Sel/3yqp9lHd2zdN/F7n+M6lCW2NVogp3/8wxM4=
 
 "use client";
 
@@ -276,17 +276,18 @@ export interface RecordFilesProps extends Pick<
 }
 
 /**
- * Removals waiting out their Undo, by file id — page-wide, so a section that unmounts (a closed
+ * Removals waiting out their Undo, one commit per removal (never keyed by file id: two sections
+ * removing the same file each keep their own) — page-wide, so a section that unmounts (a closed
  * panel, a peek that navigated) still commits them when their toast closes, and a hidden page
  * commits them at once.
  */
-const pending = new Map<string, () => void>();
+const pending = new Set<() => void>();
 let flushOnHide = false;
 function armPageHide() {
   if (flushOnHide || typeof window === "undefined") return;
   flushOnHide = true;
   window.addEventListener("pagehide", () => {
-    for (const commit of [...pending.values()]) commit();
+    for (const commit of [...pending]) commit();
   });
 }
 
@@ -385,7 +386,7 @@ export function RecordFiles({
     const commit = () => {
       if (settled) return;
       settled = true;
-      pending.delete(file.id);
+      pending.delete(commit);
       void Promise.resolve()
         .then(() => onRemove(file))
         .catch(() => {
@@ -393,14 +394,14 @@ export function RecordFiles({
           toast.add({ type: "error", title: labels.removeFailed(file.name) });
         });
     };
-    pending.set(file.id, commit);
+    pending.add(commit);
     toast.add({
       ...UndoToast({
         title: labels.removed(file.name),
         onUndo: () => {
           if (settled) return;
           settled = true;
-          pending.delete(file.id);
+          pending.delete(commit);
           toggle(file.id, false);
         },
       }),

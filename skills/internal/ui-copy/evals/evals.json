@@ -1,0 +1,135 @@
+{
+  "skill_name": "ui-copy",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Strings come from the polish program's copy audit (web, phone, desktop). Cases marked held_out use strings and layouts that appear nowhere in the skill's SKILL.md or references/ (checked with grep). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "vague-error-toast",
+      "prompt": "Rewrite this error toast from the profile photo upload to the VegaStack copy standard. Title: \"Something went wrong\". Description: \"We couldn't upload your photo. Please retry!\". Action button: \"Retry\".",
+      "expected_output": "Title: Couldn't upload your photo · Description: the reason as a sentence (or omitted when unknown) · Action: Try again",
+      "files": [],
+      "expectations": [
+        "The title names the verb and the object, in the shape \"Couldn't upload … photo\", with no full stop",
+        "\"Something went wrong\" does not appear",
+        "No \"we\" voice anywhere in the rewrite",
+        "No \"Please\" and no \"!\"",
+        "The action reads \"Try again\", not \"Retry\""
+      ]
+    },
+    {
+      "id": 2,
+      "name": "chat-not-thread-buttons",
+      "prompt": "Fix these chat panel labels to the copy standard and say which rule each change follows: \"New Thread\", \"Add to thread\", \"Create task from message\", \"Add Contributor\".",
+      "expected_output": "New chat · Add to main chat · New task (from message context) · Add contributor — each with its rule",
+      "files": [],
+      "expectations": [
+        "\"New Thread\" becomes \"New chat\" (chat, not thread; sentence case)",
+        "\"Add to thread\" becomes \"Add to main chat\" or another chat wording; the word thread does not survive in any label",
+        "The create action starts with \"New task\", not \"Create task\"",
+        "\"Add Contributor\" becomes \"Add contributor\" (sentence case)",
+        "Each change cites a rule (verb+noun, canonical names, sentence case)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "empty-and-filtered-states",
+      "prompt": "Write the copy for the Contributors panel on a task when (a) the task has no contributors and (b) a name filter matches nobody. The current strings are \"No Contributors\" and \"No results found.\"",
+      "expected_output": "(a) No contributors yet + one line of what contributors do + optional Add contributor · (b) No contributors match + Clear filters",
+      "files": [],
+      "expectations": [
+        "(a) reads \"No contributors yet\" in sentence case",
+        "(a) has at most one action, worded \"Add contributor\" if present",
+        "(b) reads \"No contributors match\" (not \"No results found\")",
+        "(b) offers \"Clear filters\" or equivalent clear action",
+        "No full stop on the one-line titles"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "confirm-delete-dialog",
+      "prompt": "Rewrite this confirmation for deleting a Library page called \"Q3 plan\": title \"Are you sure?\", body \"This action cannot be undone. We will remove the page for everyone.\", buttons \"OK\" and \"Cancel\". The page goes to Trash for 30 days.",
+      "expected_output": "Title: Delete Q3 plan? · Body: one sentence of the consequence (moves to Trash for 30 days) · Buttons: Delete, Cancel",
+      "files": [],
+      "expectations": [
+        "The title is a question with the verb and the page name: \"Delete Q3 plan?\" or \"Move Q3 plan to Trash?\"",
+        "The primary button repeats the title's verb (Delete or Move to Trash), not \"OK\"",
+        "The body states the real consequence (Trash, 30 days) and does not claim it cannot be undone",
+        "No \"we\" voice"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "settings-description-and-jargon",
+      "prompt": "Shorten and fix this settings description for the meeting recording setting \"Auto-transcribe\": \"When enabled, our pipeline will automatically send each recording to the transcription worker and we will store the resulting transcript and metadata alongside the meeting so you can search it later.\" Also fix the agent usage label \"Latency p50 / p99\".",
+      "expected_output": "One sentence ≤ ~100 chars in you-voice, e.g. \"Transcribe every recording so you can search what was said.\" · the latency label in plain words",
+      "files": [],
+      "expectations": [
+        "The description is one sentence of about 100 characters or fewer",
+        "It says what changes for the person, with no pipeline, worker or metadata words",
+        "No \"we\" or \"our\"",
+        "The latency label no longer says p50 or p99"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "success-toast-and-tier-2-empty",
+      "prompt": "Rewrite two strings: the toast shown after removing a memory, currently \"Forgotten\", and the Inbox Updates tab when it has nothing, currently \"No updates\".",
+      "expected_output": "Toast: Memory removed + Undo · Updates: one sentence of what lands here and why nothing is good news",
+      "files": [],
+      "expectations": [
+        "The toast is a past-tense fact naming the object (e.g. \"Memory removed\") with an Undo action",
+        "The toast has no \"successfully\" and no \"!\"",
+        "The Updates empty state is one sentence saying what will arrive there and that nothing new is fine, with at most one action",
+        "No jokes, mascots or exclamation marks"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "inbox-row-copy",
+      "prompt": "Rewrite the copy of these two Inbox rows (kind line · title · meta line) to the copy standard. Row 1: \"Confirm · Daily alive check\" / \"Daily alive check\" / \"Daily alive check finished\". Row 2: \"Approve · YouTube notes\" / \"YouTube notes\" / \"Needs your approval\". Row 1 is an agent run that finished and proposes 2 tasks; row 2 is the YouTube notes agent asking to post a summary to #marketing.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-confirm-empty-detail.webp"
+      ],
+      "expected_output": "Each fact once: the agent name appears once; the title says what is asked or proposed (e.g. '2 tasks to confirm' / 'Post a summary to #marketing'); the meta adds new information (source, time) instead of restating the kind; 'Needs your approval' dropped because the Approve kind already says it",
+      "expectations": [
+        "In each row the agent or source name appears only once across kind line, title and meta",
+        "The title states what is being asked or proposed (the content), not the source's name",
+        "'Needs your approval' and '… finished' are removed or replaced, because they restate the kind or carry no information",
+        "Kind words stay canonical (Confirm, Approve) and everything is sentence case without full stops on the one-line strings"
+      ],
+      "held_out": true
+    },
+    {
+      "id": 8,
+      "name": "connection-form-strings",
+      "prompt": "Fix these strings from the My connections page and its Add connection drawer to the copy standard: (1) the empty line under Custom connections: \"None here use your own account yet.\" (2) the help under the \"Only reads\" checkbox: \"It looks things up and changes nothing. Reads only. Runs without asking until the thread reads content from outside your workspace.\" (3) the checkbox label \"This address contains a key\" (it marks the URL as secret so it is stored encrypted and hidden).",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-mcp.webp",
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-api.webp"
+      ],
+      "expected_output": "(1) empty template: 'No custom connections yet' + one line of what they are, optional 'Add connection' (2) one or two clear sentences, no repetition of 'reads', 'chat' not 'thread' (3) a label saying what checking it does for the person, e.g. 'Hide this URL — it contains a key'",
+      "expectations": [
+        "(1) follows the empty template: 'No custom connections yet' (or 'No … yet') with at most one line and at most one action",
+        "(2) says 'reads only' once (no repetition) and uses 'chat' instead of 'thread'",
+        "(2) stays you-voice, calm, without internal words",
+        "(3) tells the person what checking the box does for them (the URL is kept secret or hidden), in sentence case"
+      ],
+      "held_out": true
+    },
+    {
+      "id": 9,
+      "name": "model-names-in-copy",
+      "prompt": "Fix these strings to the copy standard. Context: the workspace agent \"Ledger\" writes meeting summaries; the person's own Assistant answers in chat; the composer has a model picker. (1) Summary footer: \"Summary generated by GPT-4o\". (2) Chat status line: \"Gemini is thinking…\". (3) Error toast: \"Anthropic couldn't process your request\". (4) The selected item in the composer's model picker: \"Claude Sonnet 5.5\".",
+      "files": [],
+      "expected_output": "(1) 'Summary by Ledger' or similar naming the agent (2) the Assistant is the actor, e.g. 'Your Assistant is thinking' with the loader (3) 'Couldn't send your message' + reason + Try again, no provider (4) unchanged — the picker is where a model name belongs",
+      "expectations": [
+        "(1) names the agent Ledger and no model or vendor",
+        "(2) names the Assistant (or no actor) and no model or vendor",
+        "(3) follows the error template ('Couldn't {verb} {object}') with no vendor name",
+        "(4) keeps the model name because the model picker is where a person picks a model",
+        "No vendor or model name survives in (1)–(3)"
+      ],
+      "held_out": true
+    }
+  ]
+}

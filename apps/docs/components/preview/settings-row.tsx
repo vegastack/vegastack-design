@@ -156,7 +156,7 @@ export function settingsRowControlId(): ReactNode {
             still reads like every other label. */}
         <SettingsRow
           label="Support email"
-          description="Where customer replies are sent."
+          description="Where company replies are sent."
           controlId="settings-support-email"
           labelProps={{ id: "settings-support-email-label" }}
         >
@@ -220,7 +220,8 @@ const ZONES = { utc: "UTC", ist: "India (IST)", pst: "Pacific (PT)" };
 export function settingsRowControlSize(): ReactNode {
   return (
     <Wrapper className="block bg-background">
-      <SettingsCard className="mx-auto w-full max-w-xl">
+      {/* Wide enough that lg's 320px clears the half-row cap, so the three measures read as steps. */}
+      <SettingsCard className="mx-auto w-full max-w-3xl">
         {/* No controlSize: a field control takes md (256px). */}
         <SettingsRow label="Name" controlId="settings-size-name">
           <Input id="settings-size-name" defaultValue="Acme Inc." />

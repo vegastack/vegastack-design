@@ -1,6 +1,8 @@
-// @vegastack text-anchor-doc@0.26.4 sha256-T7ZprQOJGe5wUx+1xKBdBWgAU81hZxSQXRqwppT8u90=
+// @vegastack text-anchor-doc@0.176.0 sha256-HLk3Z34MvfYCfu8liJOym7xvNAj+Y6KI+BSgy5ECT7s=
 
 import type { Node } from "@tiptap/pm/model";
+import type { TextAnchor } from "@/lib/text-anchor";
+import { mentionToken, type MentionToken } from "@/lib/text-edit-grammar";
 
 /**
  * text-anchor-doc — the bridge between a ProseMirror document and the flat text comment anchors
@@ -16,11 +18,62 @@ import type { Node } from "@tiptap/pm/model";
 /** The object replacement character: the text an image, a file chip or any other leaf reads as. */
 export const LEAF_TEXT = "￼";
 
-/** How a leaf node reads in the anchor text: a mention as `@label`, anything else as `"￼"`. */
+/** A mention node as its token (`mentionToken`): a restricted one carries no stored label. */
+export function mentionNodeToken(node: Node): MentionToken {
+  return mentionToken(
+    String(node.attrs.kind ?? ""),
+    String(node.attrs.id ?? ""),
+    String(node.attrs.label ?? ""),
+  );
+}
+
+/**
+ * How a leaf node reads in the anchor text: a mention as `@label` (its token's: a restricted one
+ * as its kind, as `MarkdownView` reads it), anything else as `"￼"`.
+ */
 export function leafText(node: Node): string {
   return node.type.name === "mention"
-    ? `@${String(node.attrs.label ?? "")}`
+    ? `@${mentionNodeToken(node).label}`
     : LEAF_TEXT;
+}
+
+/**
+ * An anchor over `anchorText(doc)` as this reader may hand it out: its quote and context rebuilt
+ * with each mention read through `display` (`mentionDisplay`, the provider's restriction applied),
+ * so a host that stores and shows the anchor never receives a name the reader may not see. The
+ * offsets stay as they were (they are positions, not words).
+ */
+export function displayAnchor(
+  doc: Node,
+  anchor: TextAnchor,
+  display: (token: MentionToken) => string,
+): TextAnchor {
+  const runs = textIndex(doc);
+  const full = anchorText(doc);
+  const slice = (from: number, to: number) => {
+    let out = "";
+    let at = from;
+    for (const run of runs) {
+      const end = run.offset + run.length;
+      if (end <= from || run.offset >= to) continue;
+      if (run.kind !== "leaf") continue;
+      const node = doc.nodeAt(run.pos);
+      if (node?.type.name !== "mention") continue;
+      const shown = `@${display(mentionNodeToken(node))}`;
+      if (shown === full.slice(run.offset, end)) continue;
+      // A mention the reader may not see: its whole leaf reads as `display`'s words.
+      out += full.slice(at, Math.max(at, run.offset)) + shown;
+      at = Math.max(at, end);
+    }
+    return out + full.slice(Math.min(at, to), to);
+  };
+  const { start, end } = anchor;
+  return {
+    ...anchor,
+    quote: slice(start, end),
+    prefix: slice(start - anchor.prefix.length, start),
+    suffix: slice(end, end + anchor.suffix.length),
+  };
 }
 
 /** The flat text comment anchors are offsets into: blocks joined by `"\n"`, leaves per `leafText`. */

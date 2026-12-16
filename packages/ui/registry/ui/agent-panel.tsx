@@ -1,11 +1,10 @@
-// @vegastack agent-panel@0.166.1 sha256-U88wBu4/MOWjzdGduqsWvI3jas4gosFiQBiyHH5roeY=
+// @vegastack agent-panel@0.176.0 sha256-UC14XE/L0iQ2M/AFKhqs+yEvGzvgR2HprWRVF/XdkEs=
 
 "use client";
 
 import * as React from "react";
 import {
   ArrowUp,
-  Bot,
   ChevronRight,
   Hand,
   CircleCheck,
@@ -47,7 +46,6 @@ import {
   RecordAsideAction,
   RecordAsideCard,
 } from "@/components/ui/record-aside";
-import { SplitChip, SplitChipButton } from "@/components/ui/record-chip";
 import {
   DateTime,
   RelativeTime,
@@ -72,14 +70,11 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * reply box, and its runs with View and Undo. One part, two shapes: the rail card on a record page
  * (`variant="card"`) and the collapsible section in a peek (`variant="section"`). Around it:
  *
- * - `AgentSlot` — the one-line Delegate property ("(bot) Claude Code ◌ Working"), its empty ghost
- *   ("Delegate to an agent…") and its muted reason when the viewer can't delegate.
- * - `AgentChip` — the same, as a pill in a peek's pill row or a phone's facts row.
  * - `AgentStateBadge` — the state as an icon and a word; `AgentStateRing` — the avatar ring for
  *   lists and boards (the ink ring: needs you); `mostUrgentAgentState` — the one state of several.
  * An agent's name and its card are `AgentName` and `AgentCard` (`person-hover-card`).
  *
- * Presentational: the host owns the delegation and passes its state, data and callbacks. Which
+ * Presentational: the host owns the agent on the record and passes its state, data and callbacks. Which
  * actions show is decided by the callbacks passed, so a viewer who can't steer gets the words only.
  * Every string comes in through `labels`, with English defaults.
  * ----------------------------------------------------------------------------------------------*/
@@ -387,221 +382,6 @@ export function AgentStateRing({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * AgentSlot and AgentChip
- * ----------------------------------------------------------------------------------------------*/
-
-/** Props for `AgentSlot`. */
-export interface AgentSlotProps extends Omit<
-  React.ComponentProps<typeof Button>,
-  "children"
-> {
-  /** The agent delegated to; none shows the ghost placeholder. @default undefined */
-  agent?: AgentPanelAgent | null;
-  /** Where its work stands. @default "working" when an agent is set */
-  state?: AgentState;
-  /** The empty slot's ghost text. @default "Delegate to an agent…" */
-  placeholder?: React.ReactNode;
-  /**
-   * Why the viewer can't delegate ("Only Priya can delegate — assign it to yourself first"): the
-   * empty slot shows it, muted, as text instead of a button.
-   * @default undefined
-   */
-  disabledReason?: React.ReactNode;
-  /** Show the agent as text, not a button (the viewer can't change it). @default false */
-  readOnly?: boolean;
-  /** Replace any state word (`AgentStateLabels`). @default undefined */
-  stateLabels?: Partial<AgentStateLabels>;
-}
-
-/**
- * `AgentSlot` — the Delegate property's value, on one line: the agent's face, its name (which
- * gets the room and truncates last) and its state as an icon, with the word in its tooltip and
- * for screen readers. Empty, it is the dashed "Delegate to an agent…" pill of an empty ghost
- * `RecordChip`; when
- * the viewer can't delegate, the muted reason instead. It is a ghost button sized like a ghost
- * `RecordChip`, and hangs the same way inside a `PropertyValue`; every other prop, and the ref, go
- * (to the span in its text forms)
- * to the button, so it drops into a trigger's `render` (the `DelegatePopover`).
- *
- * @example
- * <PropertyRow>
- *   <PropertyLabel>Delegate</PropertyLabel>
- *   <PropertyValue>
- *     <DelegatePopover agents={agents} onDelegate={delegate}>
- *       <AgentSlot agent={delegation?.agent} state={delegation?.state} />
- *     </DelegatePopover>
- *   </PropertyValue>
- * </PropertyRow>
- */
-export function AgentSlot({
-  agent,
-  state: stateProp,
-  placeholder = "Delegate to an agent…",
-  disabledReason,
-  readOnly = false,
-  stateLabels,
-  className,
-  ...props
-}: AgentSlotProps) {
-  const state = stateProp ?? "working";
-  // The text forms take the same host props (id, aria-*, data-*, the ref) on their span.
-  const spanProps = props as unknown as React.ComponentPropsWithRef<"span">;
-  if (!agent && disabledReason != null) {
-    return (
-      <span
-        {...spanProps}
-        data-slot="agent-slot"
-        data-empty=""
-        data-disabled=""
-        className={cn("text-sm text-muted-foreground", className)}
-      >
-        {disabledReason}
-      </span>
-    );
-  }
-  const content = agent ? (
-    <>
-      <PersonAvatar
-        person={asPerson(agent)}
-        aria-hidden
-        size="xs"
-        faceState={faceStateOfAgentState(state)}
-      />
-      <span className="min-w-0 truncate">{agent.name}</span>
-      <span className="sr-only">, </span>
-      {/* The name gets the room; the state is its icon, the word in its tooltip (U3). */}
-      <AgentStateBadge
-        state={state}
-        stateLabels={stateLabels}
-        iconOnly
-        className="text-sm"
-      />
-    </>
-  ) : (
-    <span className="min-w-0 truncate">{placeholder}</span>
-  );
-  if (agent && readOnly) {
-    return (
-      <span
-        {...spanProps}
-        data-slot="agent-slot"
-        data-state={state}
-        className={cn(
-          "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 text-sm",
-          className,
-        )}
-      >
-        {content}
-      </span>
-    );
-  }
-  return (
-    <Button
-      variant="ghost"
-      data-slot="agent-slot"
-      data-state={agent ? state : undefined}
-      data-empty={agent ? undefined : ""}
-      className={cn(
-        // A ghost RecordChip's 24px capsule: its tint is a pill like every other property picker's.
-        "h-6 max-w-full min-w-0 justify-start gap-1.5 rounded-chip px-1.5 text-sm font-normal active:not-aria-[haspopup]:translate-y-0",
-        // Inside a PropertyValue it hangs like a ghost RecordChip: its text starts where plain
-        // values do and the row keeps a text row's height.
-        "in-data-[slot=property-value]:-my-0.5 in-data-[slot=property-value]:-ms-1.5",
-        // Empty, it is the one empty picker every property shares: a dashed pill around the muted
-        // prompt, 5px of padding plus the 1px border keeping the prompt where values start.
-        !agent &&
-          "border border-dashed border-border px-1.25 text-muted-foreground",
-        className,
-      )}
-      {...props}
-    >
-      {content}
-    </Button>
-  );
-}
-
-/** Props for `AgentChip`. */
-export interface AgentChipProps extends Omit<
-  React.ComponentProps<typeof Button>,
-  "children"
-> {
-  /** The agent delegated to; none shows the dashed `placeholder` pill. @default undefined */
-  agent?: AgentPanelAgent | null;
-  /** Where its work stands. @default "working" when an agent is set */
-  state?: AgentState;
-  /** The empty pill's text. @default "Delegate" */
-  placeholder?: React.ReactNode;
-  /** Replace any state word (`AgentStateLabels`). @default undefined */
-  stateLabels?: Partial<AgentStateLabels>;
-}
-
-/**
- * `AgentChip` — the delegation as one pill, for a peek's pill row and a phone's facts row:
- * "(bot) Claude Code · Working". Empty, a dashed "Delegate" pill. Every other prop, and the ref,
- * go to the button: on a phone it opens the record's sheet at the Agent section; in a peek it can
- * be the `DelegatePopover`'s trigger.
- *
- * @example <AgentChip agent={{ name: "Claude Code" }} state="working" onClick={openAgentSection} />
- */
-export function AgentChip({
-  agent,
-  state: stateProp,
-  placeholder = "Delegate",
-  stateLabels,
-  className,
-  ...props
-}: AgentChipProps) {
-  const state = stateProp ?? "working";
-  const word = agent
-    ? { ...DEFAULT_STATE_LABELS, ...stateLabels }[state]
-    : null;
-  return (
-    <SplitChip
-      data-slot="agent-chip"
-      data-state={agent ? state : undefined}
-      data-empty={agent ? undefined : ""}
-      className={cn(
-        "data-empty:border-dashed data-empty:text-muted-foreground",
-        className,
-      )}
-    >
-      <SplitChipButton {...props}>
-        {agent ? (
-          <>
-            <PersonAvatar
-              person={asPerson(agent)}
-              aria-hidden
-              size="2xs"
-              faceState={faceStateOfAgentState(state)}
-            />
-            <span className="min-w-0 truncate">{agent.name}</span>
-            {word ? <span className="sr-only">, </span> : null}
-            {word ? (
-              <span
-                className={cn(
-                  // The word gives way before the name (shrink-9999), down to nothing.
-                  "inline-flex min-w-0 shrink-9999 items-center gap-1 whitespace-nowrap",
-                  STATE_TEXT[state],
-                  state === "working" && "text-muted-foreground",
-                )}
-              >
-                <span aria-hidden>·</span>
-                <span className="min-w-0 truncate">{word}</span>
-              </span>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Bot aria-hidden className="text-muted-foreground" />
-            <span className="min-w-0 truncate">{placeholder}</span>
-          </>
-        )}
-      </SplitChipButton>
-    </SplitChip>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------------
  * AgentPanel
  * ----------------------------------------------------------------------------------------------*/
 
@@ -695,8 +475,6 @@ export interface AgentPanelLabels {
   stoppedBy: (person: string) => string;
   /** "Its 12 changes stay — undo them in Runs". */
   changesStay: (count: number) => string;
-  /** The Stopped line's action. */
-  delegateAgain: string;
   /** The sentence a finished card adds when its agent was disconnected since. */
   disconnected: (agent: string) => string;
   /** An elapsed or run time: "4 min". */
@@ -760,7 +538,6 @@ const DEFAULT_LABELS: AgentPanelLabels = {
     count === 1
       ? "Its 1 change stays — undo it in Runs"
       : `Its ${count} changes stay — undo them in Runs`,
-  delegateAgain: "Delegate again",
   disconnected: (agent) => `${agent} has since been disconnected.`,
   duration: defaultDuration,
   instructions: "Instructions",
@@ -790,9 +567,9 @@ export interface AgentPanelProps extends Omit<
   /** The agent. */
   agent: AgentPanelAgent;
   /**
-   * Where the delegation stands: Queued, Working, Needs you or Done. Needs you says its reason
+   * Where the agent's work stands: Queued, Working, Needs you or Done. Needs you says its reason
    * (a question, an approval, a failure, a block, a pause or a stop) from the props below. With
-   * no agent on the record, render nothing: the Delegate slot is empty.
+   * no agent on the record, render nothing.
    */
   state: AgentState;
   /**
@@ -875,8 +652,6 @@ export interface AgentPanelProps extends Omit<
   stoppedBy?: string;
   /** How many of its changes stay (with `stoppedBy`). @default undefined */
   changeCount?: number;
-  /** Delegate again (with `stoppedBy`); shows when set. @default undefined */
-  onDelegateAgain?: () => void;
   /**
    * The agent was disconnected since: a Done card, or a Needs you card that failed or was
    * stopped, adds "Claude Code has since been disconnected." to its sentence (with Reconnect when
@@ -1137,7 +912,7 @@ function stateTitle(p: ResolvedProps): string {
 
 /**
  * The state's one action — the next step it asks for (Stop while queued or working; for Needs you
- * the reason's own: Review, Resume, Retry, Reconnect or Give access, Delegate again, or an
+ * the reason's own: Review, Resume, Retry, Reconnect or Give access, or an
  * approval's Approve and Decline, which are one decision; Mark task done when done). Everything
  * else is in the ⋯ menu. The main action is secondary, Stop and Remove outline (never primary in
  * a card).
@@ -1215,14 +990,7 @@ function StateActions({ p }: { p: ResolvedProps }) {
     ) : p.onRemove ? (
       <LineButton onClick={p.onRemove}>{labels.remove}</LineButton>
     ) : null;
-  else if (kind === "stopped")
-    buttons = p.onDelegateAgain ? (
-      <LineButton variant="secondary" onClick={p.onDelegateAgain}>
-        {labels.delegateAgain}
-      </LineButton>
-    ) : (
-      reconnect
-    );
+  else if (kind === "stopped") buttons = reconnect;
   if (!buttons) return null;
   return (
     <div
@@ -2047,7 +1815,6 @@ const PANEL_KEYS = [
   "onMarkDone",
   "stoppedBy",
   "changeCount",
-  "onDelegateAgain",
   "disconnected",
   "instructions",
   "onInstructionsChange",

@@ -1,4 +1,4 @@
-// @vegastack code-block@0.166.1 sha256-fuD7IdwBg5wdabl2EZh+Z8QASchbSMu2oB2Paz6Jr0Y=
+// @vegastack code-block@0.176.0 sha256-A0TQdImVZV1NYsQRmgk2I3IdQoO6oq/8od+wrMshBMQ=
 
 "use client";
 
@@ -16,7 +16,7 @@ import { cn } from "@vegastack/design";
  * 13px mono with relaxed leading that scrolls sideways. On hover or focus inside (always on a
  * coarse pointer) the language shows top-left and a Copy button top-right. Syntax highlighting is
  * lowlight's `common` grammars (loaded lazily after mount; plain code renders first) rendered as React elements (never HTML strings), coloured by the
- * token-mapped `.hljs-*` rules in the design tokens' CSS. `MarkdownView` delegates fenced code
+ * token-mapped `.hljs-*` rules in the design tokens' CSS. `MarkdownView` passes fenced code
  * here and `TextEdit`'s code block wears the same surface and shares `codeLowlight`
  * (`@/lib/code-highlight`), so a block reads the same in view and edit mode.
  * ----------------------------------------------------------------------------------------------*/

@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.166.1 sha256-Bjb6juhjnNJgWiZaEZjhnjVN/1KR3s4wv0xcMEewf6k=
+// @vegastack thread-message@0.176.0 sha256-vj+D0f1yA1D+dv83/bwvxcgI0qtlBfYuPOyn+poynSQ=
 
 "use client";
 
@@ -14,6 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { ChatChip } from "@/components/ui/chat-chip";
 import { CopyButton } from "@/components/ui/copy-button";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+} from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { MessageScrollerButton } from "@/components/ui/message-scroller";
 import type { Person } from "@/components/ui/person-avatar";
@@ -106,6 +111,7 @@ function ThreadMessage({
   const [open, setOpen] = React.useState(false);
   const [fullHeight, setFullHeight] = React.useState<number | null>(null);
   const bodyId = React.useId();
+  const chipResolver = useInlineChipResolver();
   const own = side === "own";
 
   React.useLayoutEffect(() => {
@@ -273,7 +279,7 @@ function ThreadMessage({
         ) : null}
         {text.trim() ? (
           <CopyButton
-            value={text}
+            value={markdownAsShown(text, chipResolver)}
             variant="ghost"
             size="icon-xs"
             copyLabel="Copy message"
@@ -325,6 +331,7 @@ function ThreadReplyActions({
   className,
   ...props
 }: ThreadReplyActionsProps) {
+  const chipResolver = useInlineChipResolver();
   return (
     <div
       data-slot="thread-reply-actions"
@@ -338,7 +345,7 @@ function ThreadReplyActions({
     >
       {onReact ? <ReactionAdd onSelect={onReact} label="React" /> : null}
       <CopyButton
-        value={text}
+        value={markdownAsShown(text, chipResolver)}
         variant="ghost"
         size="icon-xs"
         copyLabel="Copy reply"
@@ -415,7 +422,10 @@ function QuotedReplyChip({
   ) : (
     <PersonName person={author} variant="compact" />
   );
-  const line = text.replace(/\s+/g, " ").trim();
+  // Read through the tokenizer and the provider: each mention by the words this reader may see,
+  // in the line and its tooltip alike.
+  const shown = useShownText()(text);
+  const line = shown.replace(/\s+/g, " ").trim();
   return (
     <div
       data-slot="quoted-reply-chip"
@@ -437,7 +447,7 @@ function QuotedReplyChip({
         <Button
           variant="link"
           size="xs"
-          title={text}
+          title={shown}
           onClick={onOpen}
           data-slot="quoted-reply-text"
           className="h-6 min-w-0 flex-1 justify-start px-0 font-normal text-muted-foreground hover:text-foreground"
@@ -447,7 +457,7 @@ function QuotedReplyChip({
       ) : (
         <span
           data-slot="quoted-reply-text"
-          title={text}
+          title={shown}
           className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
         >
           {line}
@@ -480,6 +490,11 @@ export interface ThreadDayDividerProps extends Omit<
 > {
   /** Any moment of the day it heads. */
   date: DateInput;
+  /**
+   * The colour of the surface the thread scrolls over (`"var(--card)"` on a card). The stuck band
+   * paints it and fades it out below, so messages pass cleanly under the day. @default "var(--background)"
+   */
+  surface?: string;
 }
 
 /**
@@ -496,6 +511,8 @@ export interface ThreadDayDividerProps extends Omit<
 function ThreadDayDivider({
   date,
   className,
+  surface = "var(--background)",
+  style,
   ...props
 }: ThreadDayDividerProps) {
   const timeZone = useTimeZone();
@@ -515,9 +532,18 @@ function ThreadDayDivider({
       aria-label={label}
       data-slot="thread-day-divider"
       className={cn(
-        "sticky top-0 z-10 flex justify-center bg-background py-1.5 text-xs font-medium text-muted-foreground",
+        // Stuck, the band is the surface the thread scrolls over, never the page's own ground (a
+        // dark band on a card), and a short fade below it lets the messages pass cleanly under.
+        "sticky top-0 z-10 flex justify-center bg-(--thread-day-surface) py-1.5 text-xs font-medium text-muted-foreground",
+        "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--thread-day-surface) after:to-transparent",
         className,
       )}
+      style={
+        {
+          "--thread-day-surface": surface,
+          ...style,
+        } as React.CSSProperties
+      }
       {...props}
     >
       <span aria-hidden="true">{label}</span>

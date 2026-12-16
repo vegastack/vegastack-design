@@ -1,4 +1,4 @@
-// @vegastack timeline@0.166.1 sha256-CgQYBQUr75r/yadRMSWI/6/Q80gjg8HHYKicYh8JbzY=
+// @vegastack timeline@0.176.0 sha256-s1zhxfBvxaMRDrcsKePwEKNlQKPbCMZF2JOdApVrGEM=
 
 "use client";
 
@@ -391,7 +391,7 @@ const ROW_LAYER =
  * @example
  * <Timeline
  *   today="2026-11-21"
- *   rows={initiatives.map((i) => ({
+ *   rows={projects.map((i) => ({
  *     id: i.id,
  *     label: i.title,
  *     sublabel: i.code,

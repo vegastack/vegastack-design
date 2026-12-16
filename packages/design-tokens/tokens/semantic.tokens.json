@@ -434,6 +434,15 @@
     },
     "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) \u2014 one step lighter than `state-tile` in light, one step brighter in dark; barely there."
   },
+  "drawer-handle": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.24
+    },
+    "$description": "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle \u2014 the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
+  },
   "chat-card": {
     "$type": "color",
     "$value": {
@@ -587,6 +596,61 @@
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept \u2014 shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
+  },
+  "stage-1": {
+    "$type": "color",
+    "$value": "{chart-1}",
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-2": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.65, 0.16, 55],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-3": {
+    "$type": "color",
+    "$value": "{chart-2}",
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-4": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.55, 0.22, 314],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-5": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.62, 0.125, 100],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-6": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.56, 0.21, 347],
+      "alpha": 1
+    },
+    "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+  },
+  "stage-won": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.52, 0.16, 142],
+      "alpha": 1
+    },
+    "$description": "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43\u00b0 and \u0394E_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
   },
   "chart-single": {
     "$type": "color",
@@ -1279,7 +1343,7 @@
       "value": 0.375,
       "unit": "rem"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCustomer\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: \u201cgenerally we use squircles\u201d): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of \u201cCompany\u201d, \u201cPrimary\u201d, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20\u201324px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
   },
   "corner-inline": {
     "$type": "dimension",
@@ -1343,7 +1407,7 @@
       "value": 25,
       "unit": "%"
     },
-    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, team and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+    "$description": "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile \u2014 icon tiles, thumbnails, logos, group and workspace avatars \u2014 is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
   },
   "shell-rail-width": {
     "$type": "dimension",

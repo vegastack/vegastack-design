@@ -1,4 +1,4 @@
-// @vegastack status-icon@0.166.1 sha256-F/MQdgYHlUE78gVzK0zRIvwxviQTMKL+En/2+tOh3xk=
+// @vegastack status-icon@0.176.0 sha256-11/B5xjG9cgG1UgJac+O0/PbLYlqZBp+CKrwigrKOfg=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -271,7 +271,7 @@ export interface StatusIconProps
   /**
    * The status's workspace colour: the glyph takes `text-tag-{hue}-text` (`neutral` →
    * `text-muted-foreground`). A deal stage passes `stageColor(stage, { stages }).hue` (R17), so a
-   * palette hue, won (`check`) and lost (muted) draw too. Without it, the group's default ink.
+   * stage hue, won (`stage-won` green) and lost (muted) draw too. Without it, the group's default ink.
    * @default undefined
    */
   hue?: StageHue;

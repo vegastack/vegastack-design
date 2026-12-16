@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-agHHtNIk0pOMWp7CjJ6Ir05qD3ObY1nFPRY036Bsn7Q=
+// @vegastack confirm-row@0.176.0 sha256-M/uLxcf3RKDewQjOuPcnPWIvmP8mAEfgMaMxaeWv884=
 
 "use client";
 
@@ -191,7 +191,8 @@ export interface ConfirmRowProps {
     React.ReactNode | ((context: ConfirmRowMetaContext) => React.ReactNode);
   /**
    * Where it came from: " · {label}" after the title, and the quote under it. The host leaves the
-   * quote out for a reader who can't open the source. @default undefined
+   * quote out for a reader who can't open the source. The quote is plain text the host prepares
+   * for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)). @default undefined
    */
   source?: { label: React.ReactNode; quote?: string };
   /** Where it stands. @default "pending" */
@@ -380,7 +381,7 @@ export function ConfirmRow({
         depth > 0 && "ms-7",
         onOpen && "state-layer",
         // The proposed value is a value, not an outcome: it stays in the ink (a stage's one hue is
-        // its icon's, R17), so "Won" is never green text beside a check-ink dot.
+        // its icon's, R17), so "Won" is ink text beside its green dot, never green text.
         SETTLED.has(state)
           ? "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground"
           : "[&_[data-slot=value-change-after]]:text-foreground",
@@ -487,7 +488,8 @@ export function ConfirmRow({
       <div
         data-slot="confirm-row-actions"
         className={cn(
-          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground",
+          // Empty (a read-only row with no status), it takes no line of its own when it wraps.
+          "ms-auto flex min-h-7 shrink-0 items-center gap-1 text-xs text-muted-foreground empty:hidden",
           // A borderless last action hangs its padding past the edge, so its words end where a
           // status word or an outlined Confirm ends (C3): one trailing edge down the list.
           "*:last:data-[variant=ghost]:-me-2 *:last:data-[variant=link]:-me-1",

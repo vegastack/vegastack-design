@@ -1,10 +1,11 @@
-// @vegastack text-edit@0.170.0 sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns=
+// @vegastack text-edit@0.176.0 sha256-ZgEqOKaop9h9Zdk2UfT9J5CkpEg3jc5QjkmcdbrK3Mk=
 
 "use client";
 
 import * as React from "react";
 import { useOverflow } from "@/components/ui/use-overflow";
 import {
+  appOrigins,
   inAppPath,
   isPlainClick,
   useLinkProvider,
@@ -23,6 +24,8 @@ import {
   ReactNodeViewRenderer,
   ReactWidgetRenderer,
   ResizableNodeView,
+  getTextBetween,
+  getTextSerializersFromSchema,
   mergeAttributes,
   posToDOMRect,
   textblockTypeInputRule,
@@ -57,7 +60,12 @@ import {
   yUndoPluginKey,
 } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
-import { Fragment, Slice, type Node as PMNode } from "@tiptap/pm/model";
+import {
+  DOMSerializer,
+  Fragment,
+  Slice,
+  type Node as PMNode,
+} from "@tiptap/pm/model";
 import {
   NodeSelection,
   Plugin,
@@ -235,6 +243,11 @@ import {
 } from "@/components/ui/tooltip";
 import {
   InlineChip,
+  inlineChipHeadingText,
+  inlineChipRestricted,
+  markdownAsShown,
+  mentionAsShown,
+  mentionDisplay,
   useInlineChipResolver,
   type InlineChipLinkPreview,
   type InlineChipResolver,
@@ -274,9 +287,14 @@ import {
   CALLOUT_TONES,
   DEFAULT_LIVE_BLOCK_KINDS,
   headingIds,
+  headingSlugText,
   isRecordMentionKind,
-  RESTRICTED_MENTION_PREFIX,
+  kindEntry,
+  mapMentionLinks,
+  mentionToken,
+  type MentionToken,
   type CalloutTone,
+  type HeadingPart,
   type LiveBlockKind,
   type MentionKind,
 } from "@/lib/text-edit-grammar";
@@ -310,6 +328,8 @@ import {
 } from "@/lib/text-anchor";
 import {
   anchorText,
+  displayAnchor,
+  mentionNodeToken,
   offsetsToRange,
   rangeToOffsets,
 } from "@/lib/text-anchor-doc";
@@ -1058,8 +1078,13 @@ function taskItemView(runtime: EditorRuntime) {
       runtime.labels.get,
       runtime.labels.get,
     );
+    // A task the reader may not open is a restricted chip, not a `TaskInline`: a plain box.
+    const resolver = useInlineChipResolver();
+    const linked = linkedTaskId(node);
     const task =
-      runtime.taskOpen.current !== undefined && linkedTaskId(node) !== null;
+      runtime.taskOpen.current !== undefined &&
+      linked !== null &&
+      !inlineChipRestricted("task", linked, resolver);
     return (
       <NodeViewWrapper className="contents">
         <Checkbox
@@ -2110,19 +2135,124 @@ function fileChips(runtime: EditorRuntime) {
   });
 }
 
+/* --- the clipboard: mentions as the reader may see them ----------------------------------------*/
+
+/**
+ * A fragment with each mention this reader may not open (`mentionDisplay`) replaced by its display
+ * form: "Restricted <noun>", and its opaque `restricted:` id — the token's own, or the bare prefix
+ * for one only the provider restricts, so a real id never leaves.
+ */
+function displayFragment(
+  fragment: Fragment,
+  resolver: InlineChipResolver | null,
+): Fragment {
+  // A token as it may leave (`mentionAsShown`): "Restricted <noun>" and an opaque id.
+  const shown = (token: MentionToken) => mentionAsShown(token, resolver);
+  const out: PMNode[] = [];
+  fragment.forEach((node) => {
+    if (node.type.name === "mention") {
+      const mention = shown(mentionNodeToken(node));
+      out.push(
+        mention.restricted
+          ? node.type.create(
+              { ...node.attrs, label: mention.label, id: mention.id },
+              null,
+              node.marks,
+            )
+          : node,
+      );
+    } else if (typeof node.attrs.snapshot === "string" && node.attrs.snapshot)
+      // A live block's stored rows: their mention links the same way.
+      out.push(
+        node.type.create(
+          {
+            ...node.attrs,
+            snapshot: mapMentionLinks(node.attrs.snapshot, shown),
+          },
+          node.content,
+          node.marks,
+        ),
+      );
+    else if (node.isLeaf || node.content.size === 0) out.push(node);
+    else out.push(node.copy(displayFragment(node.content, resolver)));
+  });
+  return Fragment.from(out);
+}
+
+/** Copied HTML: the schema's own serializer over `displayFragment`. */
+function clipboardHtml(resolver: () => InlineChipResolver | null) {
+  return {
+    serializeFragment: (
+      fragment: Fragment,
+      options?: { document?: Document },
+      target?: HTMLElement | DocumentFragment,
+    ) => {
+      const schema = fragment.firstChild?.type.schema;
+      if (!schema)
+        return (
+          target ?? (options?.document ?? document).createDocumentFragment()
+        );
+      return DOMSerializer.fromSchema(schema).serializeFragment(
+        displayFragment(fragment, resolver()),
+        options,
+        target,
+      );
+    },
+  } as unknown as DOMSerializer;
+}
+
+/** Copied text: Tiptap's own text serializer, with each mention read through `mentionDisplay`. */
+function clipboardText(
+  state: EditorState,
+  resolver: InlineChipResolver | null,
+): string {
+  const { doc, selection, schema } = state;
+  const textSerializers = getTextSerializersFromSchema(schema);
+  return [...selection.ranges]
+    .sort((a, b) => a.$from.pos - b.$from.pos)
+    .map(({ $from, $to }) => {
+      // The range's content as it may leave (`displayFragment`), read by Tiptap's own serializer.
+      const shown = doc.type.create(
+        null,
+        displayFragment(doc.slice($from.pos, $to.pos).content, resolver),
+      );
+      return getTextBetween(
+        shown,
+        { from: 0, to: shown.content.size },
+        { textSerializers },
+      );
+    })
+    .join("\n\n");
+}
+
 /* --- heading ids and the outline ----------------------------------------------------------------*/
 
 interface HeadingEntry {
   pos: number;
   size: number;
   level: number;
-  text: string;
+  /** Its words and mentions: the outline text and copy-link label are read from them per reader. */
+  parts: HeadingPart[];
   id: string;
 }
 
 const OUTLINE_CACHE = new WeakMap<PMNode, HeadingEntry[]>();
 
-/** Every heading in the document, in order, with its outline text and stable id. */
+/** A heading's words and mentions, in order (other leaves add nothing). */
+function headingPartsOf(node: PMNode): HeadingPart[] {
+  const parts: HeadingPart[] = [];
+  node.descendants((child) => {
+    if (child.isText) parts.push(child.text ?? "");
+    else if (child.type.name === "mention") parts.push(mentionNodeToken(child));
+  });
+  return parts;
+}
+
+/**
+ * Every heading in the document, in order, with its parts and stable id. The id is read from its
+ * words alone (`headingSlugText`), so it never carries a mention's name; its text is read per
+ * reader, with the provider's restriction applied (`inlineChipHeadingText`).
+ */
 function headingsOf(doc: PMNode): HeadingEntry[] {
   const cached = OUTLINE_CACHE.get(doc);
   if (cached) return cached;
@@ -2133,13 +2263,11 @@ function headingsOf(doc: PMNode): HeadingEntry[] {
       pos,
       size: node.nodeSize,
       level: Number(node.attrs.level) || 1,
-      text: node.textBetween(0, node.content.size, "", (leaf) =>
-        leaf.type.name === "mention" ? `@${leaf.attrs.label}` : "",
-      ),
+      parts: headingPartsOf(node),
     });
     return false;
   });
-  const ids = headingIds(found.map((entry) => entry.text));
+  const ids = headingIds(found.map((entry) => headingSlugText(entry.parts)));
   const entries = found.map((entry, index) => ({ ...entry, id: ids[index]! }));
   OUTLINE_CACHE.set(doc, entries);
   return entries;
@@ -3362,7 +3490,9 @@ const BUILT_IN_MENTION_ICON: Record<string, React.ReactElement> = {
 
 /** A kind's menu icon: the host's, else the built-in glyph, else a link glyph — 16px. */
 function mentionKindIcon(config: MentionKindConfig | undefined, kind: string) {
-  const icon = config?.icon ?? BUILT_IN_MENTION_ICON[kind] ?? <Link2 />;
+  const icon = config?.icon ?? kindEntry(BUILT_IN_MENTION_ICON, kind) ?? (
+    <Link2 />
+  );
   return React.isValidElement<{ className?: string }>(icon)
     ? React.cloneElement(icon, {
         className: cn("size-4", icon.props.className),
@@ -3594,6 +3724,8 @@ function mentionOptions(
   for (const option of results)
     if (option.kind === "user")
       names.set(option.label, (names.get(option.label) ?? 0) + 1);
+  // Suggestions are the host's search results, and the host searches only what this person can
+  // see: their labels are theirs to read, so no restriction applies here.
   return results.map((option) => {
     const config = byId.get(option.kind);
     const person =
@@ -4237,6 +4369,8 @@ interface EditorRuntime {
   mentionStatus: React.RefObject<TextEditProps["mentionStatus"]>;
   /** `onTaskOpen`: a linked checklist line draws as a `TaskInline`. */
   taskOpen: React.RefObject<TextEditProps["onTaskOpen"]>;
+  /** The nearest `InlineChipProvider`'s resolver: its restriction answers outside a node view. */
+  chipResolver: React.RefObject<InlineChipResolver | null>;
   labels: Versioned;
   /** A shared document: record mentions are inserted without their title. */
   collaborative: boolean;
@@ -4290,16 +4424,20 @@ function mentionView(runtime: EditorRuntime) {
     const own = isRecordMentionKind(kind)
       ? (runtime.mentionLabel.current?.(kind, id) ?? "")
       : "";
-    const label =
-      (runtime.collaborative && isRecordMentionKind(kind)
-        ? own
-        : stored || own) || "…";
+    const resolver = useInlineChipResolver();
+    // The one display path (`mentionDisplay` over the node's token): a target the reader may not
+    // open shows no stored name, title or open action (the chip draws "Restricted <noun>").
+    const display = mentionDisplay(mentionToken(kind, id, stored), resolver);
+    const restricted = display.restricted;
+    const label = restricted
+      ? ""
+      : (runtime.collaborative && isRecordMentionKind(kind)
+          ? own
+          : display.label || own) || "…";
     const hrefFor = runtime.mentionHref.current;
     const closed = runtime.mentionStatus.current?.(kind, id);
-    const resolver = useInlineChipResolver();
     const open = runtime.taskOpen.current;
-    const asTask =
-      !!open && kind === "task" && !id.startsWith(RESTRICTED_MENTION_PREFIX);
+    const asTask = !!open && kind === "task" && !restricted;
     // The line's box as it is now: a tick changes the task item, never this chip's node, so the
     // chip follows the document rather than its own redraws.
     const lineState = React.useSyncExternalStore(
@@ -4370,7 +4508,12 @@ function mentionView(runtime: EditorRuntime) {
           image={
             kind === "user" ? runtime.mentionImage.current?.(id) : undefined
           }
-          title={kind === "user" ? undefined : `${label} — ⌘-click to open`}
+          restricted={restricted}
+          title={
+            kind === "user" || restricted
+              ? undefined
+              : `${label} — ⌘-click to open`
+          }
         />
       </NodeViewWrapper>
     );
@@ -4401,12 +4544,21 @@ function taskLineOf(
   }
 }
 
-/** The task a caret on a linked checklist line names, or null (`onTaskOpen`'s Alt+Enter). */
-function caretTask(state: EditorState): string | null {
+/**
+ * The task a caret on a linked checklist line names, or null (`onTaskOpen`'s Alt+Enter). A task
+ * the reader may not open (`inlineChipRestricted`: its id's prefix or the provider's state) names
+ * none: the line offers no open action, by key as by click.
+ */
+function caretTask(
+  state: EditorState,
+  resolver: InlineChipResolver | null,
+): string | null {
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) {
     const node = $from.node(depth);
-    if (node.type.name === "taskItem") return linkedTaskId(node);
+    if (node.type.name !== "taskItem") continue;
+    const task = linkedTaskId(node);
+    return task && !inlineChipRestricted("task", task, resolver) ? task : null;
   }
   return null;
 }
@@ -4442,7 +4594,7 @@ function mentionBehaviour(runtime: EditorRuntime) {
             annotationAt(ANNOTATION_KEY.getState(state), state.selection.from)
           )
             return false;
-          const task = caretTask(state);
+          const task = caretTask(state, runtime.chipResolver.current);
           if (!task) return false;
           open(task);
           return true;
@@ -7661,7 +7813,10 @@ function useColumnWidth(editor: Editor, enabled: boolean): number | undefined {
 }
 
 /** The unlinked checklist lines a selection reaches, with text: the bubble's Make task(s). */
-function selectedTaskLines(state: EditorState): OfferedLine[] {
+function selectedTaskLines(
+  state: EditorState,
+  resolver: InlineChipResolver | null,
+): OfferedLine[] {
   const { from, to, empty } = state.selection;
   if (empty) return [];
   const lines: OfferedLine[] = [];
@@ -7670,7 +7825,7 @@ function selectedTaskLines(state: EditorState): OfferedLine[] {
     if (node.type.name !== "taskItem") return true;
     const lineEnd = at + 1 + (node.firstChild?.nodeSize ?? 0);
     if (from < lineEnd && to > at + 1 && !linkedTaskId(node)) {
-      const text = taskItemText(node);
+      const text = taskItemText(node, resolver);
       if (text) lines.push({ pos: at, text });
     }
     return true;
@@ -7710,10 +7865,13 @@ function SelectionMenu({
   /** Drawn in the bottom dock (`toolbar="dock"` on touch), not floating over the selection. */
   docked?: boolean;
 }) {
+  const chipResolver = useInlineChipResolver();
   const state = useEditorState({
     editor,
     selector: ({ editor: ed }) => ({
-      taskLines: makeTask?.() ? selectedTaskLines(ed.state).length : 0,
+      taskLines: makeTask?.()
+        ? selectedTaskLines(ed.state, chipResolver).length
+        : 0,
       // The host's actions read the selection's text: a new selection redraws them.
       selection: bubbleActions
         ? `${ed.state.selection.from}:${ed.state.selection.to}`
@@ -7826,7 +7984,7 @@ function SelectionMenu({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               const make = makeTask();
-              const lines = selectedTaskLines(editor.state);
+              const lines = selectedTaskLines(editor.state, chipResolver);
               if (make && lines.length > 0)
                 make(...makeTaskCall(editor, lines));
             }}
@@ -9408,6 +9566,7 @@ function HeadingLink({
   href: (anchor: TextEditHeadingAnchor) => string | null;
 }) {
   const hover = useHover<number>((a, b) => a === b);
+  const resolver = useInlineChipResolver();
   const [caret, setCaret] = React.useState<number | null>(null);
   // While the page scrolls the link hides (a hover under a still pointer would otherwise ride
   // along with a heading the pointer has left); it comes back a beat after the scroll ends.
@@ -9522,7 +9681,7 @@ function HeadingLink({
         variant="ghost"
         size="icon-xs"
         data-slot="text-edit-heading-link"
-        aria-label={`Copy link to “${node.textContent}”`}
+        aria-label={`Copy link to “${inlineChipHeadingText(headingPartsOf(node), resolver)}”`}
         title="Copy link"
         onMouseEnter={hover.keep}
         onMouseLeave={hover.hideSoon}
@@ -9558,6 +9717,7 @@ function MakeTaskHint({
   editor: Editor;
   makeTask: () => TextEditProps["onMakeTask"];
 }) {
+  const chipResolver = useInlineChipResolver();
   const hover = useHover<number>((a, b) => a === b);
   const [, redraw] = React.useReducer((n: number) => n + 1, 0);
   React.useEffect(() => {
@@ -9608,7 +9768,7 @@ function MakeTaskHint({
   if (
     node?.type.name !== "taskItem" ||
     linkedTaskId(node) !== null ||
-    !taskItemText(node)
+    !taskItemText(node, chipResolver)
   )
     return null;
   const line = node.firstChild;
@@ -9622,7 +9782,7 @@ function MakeTaskHint({
         variant="ghost"
         size="xs"
         data-slot="text-edit-make-task"
-        aria-label={`Make a task of “${taskItemText(node)}”`}
+        aria-label={`Make a task of “${taskItemText(node, chipResolver)}”`}
         onMouseEnter={hover.keep}
         onMouseLeave={hover.hideSoon}
         onMouseDown={(event) => event.preventDefault()}
@@ -9631,7 +9791,7 @@ function MakeTaskHint({
           const now = editor.state.doc.nodeAt(pos);
           if (!make || now?.type.name !== "taskItem" || linkedTaskId(now))
             return;
-          const text = taskItemText(now);
+          const text = taskItemText(now, chipResolver);
           if (!text) return;
           hover.show(null);
           make(...makeTaskCall(editor, [{ pos, text }]));
@@ -9659,9 +9819,21 @@ function MakeTaskHint({
 const TASK_SYNC_META = "textEditTaskSync";
 
 /** The trimmed text of a task item's own line (its first paragraph). */
-function taskItemText(node: PMNode): string {
+function taskItemText(
+  node: PMNode,
+  resolver: InlineChipResolver | null,
+): string {
   const line = node.firstChild;
-  return line?.isTextblock ? line.textContent.trim() : "";
+  if (!line?.isTextblock) return "";
+  // A task's title as this reader may see it: each mention through `mentionDisplay` (the token's
+  // words, the provider's restriction applied), never a stored label the provider restricts.
+  return line
+    .textBetween(0, line.content.size, "", (leaf) =>
+      leaf.type.name === "mention"
+        ? `@${mentionDisplay(mentionNodeToken(leaf), resolver).label}`
+        : (leaf.type.spec.leafText?.(leaf) ?? ""),
+    )
+    .trim();
 }
 
 /** An unlinked checklist line Make task acts on: where it is and its text. */
@@ -9675,7 +9847,11 @@ interface OfferedLine {
  * whose line the selection reaches when the selection covers the block, else the block alone.
  * Empty when the block is not an unlinked task item with text.
  */
-function makeTaskItems(state: EditorState, block: LiveBlock): OfferedLine[] {
+function makeTaskItems(
+  state: EditorState,
+  block: LiveBlock,
+  resolver: InlineChipResolver | null,
+): OfferedLine[] {
   const { node, pos, range } = block;
   if (node.type.name !== "taskItem" || linkedTaskId(node) !== null) return [];
   const end = pos + node.nodeSize;
@@ -9695,14 +9871,14 @@ function makeTaskItems(state: EditorState, block: LiveBlock): OfferedLine[] {
       // is not one.
       const lineEnd = at + 1 + (child.firstChild?.nodeSize ?? 0);
       if (range.from < lineEnd && range.to > at + 1 && !linkedTaskId(child)) {
-        const text = taskItemText(child);
+        const text = taskItemText(child, resolver);
         if (text) items.push({ pos: at, text });
       }
       return true;
     });
     if (items.some((item) => item.pos === pos)) return items;
   }
-  const text = taskItemText(node);
+  const text = taskItemText(node, resolver);
   return text ? [{ pos, text }] : [];
 }
 
@@ -9869,13 +10045,14 @@ function offeredTaskItem(
   offers: ReadonlyMap<string, string>,
   items: ReturnType<typeof taskItemsById>,
   key: string,
+  resolver: InlineChipResolver | null,
 ): number | null {
   const text = offers.get(key);
   const pos = items.byId.get(key);
   if (text === undefined || pos === undefined || items.shared.has(key))
     return null;
   const node = doc.nodeAt(pos);
-  return node && !linkedTaskId(node) && taskItemText(node) === text
+  return node && !linkedTaskId(node) && taskItemText(node, resolver) === text
     ? pos
     : null;
 }
@@ -9917,6 +10094,7 @@ function linkTaskItemsIn(
   editor: Editor,
   links: readonly TextEditTaskLink[],
   collaborative: boolean,
+  resolver: InlineChipResolver | null,
 ): number {
   const { state } = editor;
   const { mention } = state.schema.nodes;
@@ -9926,7 +10104,7 @@ function linkTaskItemsIn(
   const targets = new Map<number, TextEditTaskLink>();
   for (const link of links) {
     if (!link.id) continue;
-    const at = offeredTaskItem(state.doc, offers, items, link.key);
+    const at = offeredTaskItem(state.doc, offers, items, link.key, resolver);
     if (at !== null && !targets.has(at)) targets.set(at, link);
   }
   const tr = state.tr;
@@ -10596,6 +10774,8 @@ interface BlockMenuRuntime {
   menuOpenChange: (open: boolean) => void;
   /** `lineMenu`: the host's own rows for the list line at `pos` (none without it). */
   lineMenu: (pos: number) => readonly TextEditMenuItem[];
+  /** The nearest `InlineChipProvider`'s resolver: Copy as Markdown projects mentions through it. */
+  chipResolver: () => InlineChipResolver | null;
 }
 
 /** A block kind the block menu marks as current: the turn-into kinds, a callout or a toggle. */
@@ -10718,12 +10898,21 @@ function turnIntoCallout(editor: Editor, pos: number, tone: CalloutTone) {
   editor.chain().focus().wrapIn("callout", { tone }).run();
 }
 
-/** The block at `pos` as Markdown (Copy as Markdown). */
-function blockMarkdown(editor: Editor, node: PMNode): string {
+/**
+ * The block at `pos` as Markdown (Copy as Markdown) — as it may leave this reader: its mentions,
+ * and a live block's rows, through `displayFragment` (the tokenizer and the provider).
+ */
+function blockMarkdown(
+  editor: Editor,
+  node: PMNode,
+  resolver: InlineChipResolver | null,
+): string {
+  const shown =
+    displayFragment(Fragment.from(node), resolver).firstChild ?? node;
   const manager = editor.markdown;
-  if (!manager) return node.textContent;
+  if (!manager) return shown.textContent;
   return manager
-    .serialize({ type: "doc", content: [node.toJSON() as JSONContent] })
+    .serialize({ type: "doc", content: [shown.toJSON() as JSONContent] })
     .trim();
 }
 
@@ -10755,7 +10944,9 @@ function blockActions(
   const link = node.type.name === "heading" ? runtime.headingLink(pos) : null;
   const makeTask = runtime.makeTask();
   const tasks =
-    makeTask && editor.isEditable ? makeTaskItems(editor.state, block) : [];
+    makeTask && editor.isEditable
+      ? makeTaskItems(editor.state, block, runtime.chipResolver())
+      : [];
   const live = (action: (now: LiveBlock) => void) => onLiveBlock(block, action);
   /** Move the block `step` slots among its siblings, as they are now. */
   const move = (step: -1 | 1) =>
@@ -10785,7 +10976,11 @@ function blockActions(
         label: tasks.length > 1 ? `Make ${tasks.length} tasks` : "Make task",
         icon: CircleCheck,
         run: live((now) => {
-          const lines = makeTaskItems(editor.state, now);
+          const lines = makeTaskItems(
+            editor.state,
+            now,
+            runtime.chipResolver(),
+          );
           if (lines.length > 0) makeTask(...makeTaskCall(editor, lines));
         }),
       },
@@ -10817,7 +11012,7 @@ function blockActions(
       run: live(
         (now) =>
           void copyWithToast(
-            blockMarkdown(editor, now.node),
+            blockMarkdown(editor, now.node, runtime.chipResolver()),
             "Copied as Markdown",
           ),
       ),
@@ -12253,7 +12448,7 @@ export interface TextEditEditorProps extends Omit<
    */
   onLeaveView?: (doc: string) => void;
   /**
-   * Filled with the editor's imperative handle; the shell's `handleRef` delegates to it.
+   * Filled with the editor's imperative handle; the shell's `handleRef` passes to it.
    * @default undefined
    */
   editorHandle?: React.RefObject<TextEditHandle | null>;
@@ -13156,6 +13351,7 @@ export function TextEditEditor({
         mentionLabel: mentionLabelRef,
         mentionStatus: mentionStatusRef,
         taskOpen: taskOpenRef,
+        chipResolver: chipResolverRef,
         labels,
         collaborative: collab !== null,
         fileLinkPrefix: fileLinkPrefixRef,
@@ -13321,6 +13517,7 @@ export function TextEditEditor({
         return anchor ? href(anchor) : null;
       },
       makeTask: () => makeTaskRef.current,
+      chipResolver: () => chipResolverRef.current,
       menuOpenChange: setBlockMenuOpen,
       lineMenu: (pos) => {
         const ed = editorRef.current;
@@ -13963,7 +14160,10 @@ export function TextEditEditor({
           "a[href]",
         );
         if (!anchor || anchor.closest("[data-slot=inline-chip]")) return false;
-        const path = inAppPath(anchor.getAttribute("href") ?? "", links.origin);
+        const path = inAppPath(
+          anchor.getAttribute("href") ?? "",
+          appOrigins(links),
+        );
         if (path === null || !links.navigate) return false;
         event.preventDefault();
         links.navigate(path);
@@ -14269,6 +14469,12 @@ export function TextEditEditor({
   const [editorProps] = React.useState<EditorProps>(() => ({
     attributes: () => attributesRef.current,
     ...stableHandlers,
+    // The clipboard is the one place a document's words leave for somewhere else: each mention
+    // goes out as this reader may see it (`mentionDisplay`, the provider's restriction applied).
+    // Saving and moving text in the document never pass through here.
+    clipboardTextSerializer: (_slice, view) =>
+      clipboardText(view.state, chipResolverRef.current),
+    clipboardSerializer: clipboardHtml(() => chipResolverRef.current),
   }));
 
   const [ruleNames] = React.useState(() =>
@@ -14626,7 +14832,8 @@ export function TextEditEditor({
           return {
             id: entry.id,
             level: entry.level as 1 | 2 | 3 | 4,
-            text: entry.text,
+            // A mention the reader may not open reads as its kind (the provider's state too).
+            text: inlineChipHeadingText(entry.parts, chipResolverRef.current),
             ...(blockId ? { blockId } : {}),
           };
         });
@@ -14645,7 +14852,8 @@ export function TextEditEditor({
       clearTimeout(timer);
       editor.off("update", schedule);
     };
-  }, [editor, onOutlineChange]);
+    // A new provider answer (a target now restricted) reports the outline again.
+  }, [editor, onOutlineChange, chipResolver]);
 
   // Word and character counts: once after load, then when idle after a change (300ms) — never per
   // keystroke (counting walks the whole document).
@@ -14777,10 +14985,11 @@ export function TextEditEditor({
           top = null;
         }
         const offsets = rangeToOffsets(doc, range.from, range.to);
-        const anchor: TextEditAnchor = anchorFromRange(
-          anchorText(doc),
-          offsets.start,
-          offsets.end,
+        // Handed to the host, which stores and shows it: its words as this reader may see them.
+        const anchor: TextEditAnchor = displayAnchor(
+          doc,
+          anchorFromRange(anchorText(doc), offsets.start, offsets.end),
+          (token) => mentionDisplay(token, chipResolverRef.current).label,
         );
         // A shared highlight's relative positions travel with it: persisting the moved anchor
         // must not drop them (they are what keep it exact through collaborators' edits).
@@ -14826,13 +15035,19 @@ export function TextEditEditor({
     const { doc } = ed.state;
     const offsets = rangeToOffsets(doc, from, to);
     if (offsets.start === offsets.end) return null;
-    const anchor = anchorFromRange(anchorText(doc), offsets.start, offsets.end);
+    // Handed to the host, which stores and shows it: its words as this reader may see them — a
+    // mention the provider says is restricted reads as its kind, never its stored name.
+    const anchor = displayAnchor(
+      doc,
+      anchorFromRange(anchorText(doc), offsets.start, offsets.end),
+      (token) => mentionDisplay(token, chipResolverRef.current).label,
+    );
     // A shared document's highlight also carries its Yjs relative positions.
     const y = yAnchorOf(ed.state, from, to);
     return y ? { ...anchor, y } : anchor;
   }, []);
 
-  // The imperative handle the shell's `handleRef` delegates to.
+  // The imperative handle the shell's `handleRef` passes to.
   const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(pulseTimerRef.current), []);
   React.useImperativeHandle(
@@ -14911,7 +15126,7 @@ export function TextEditEditor({
       linkTaskItems: (links: readonly TextEditTaskLink[]) => {
         const ed = editorRef.current;
         return ed && !ed.isDestroyed
-          ? linkTaskItemsIn(ed, links, collab !== null)
+          ? linkTaskItemsIn(ed, links, collab !== null, chipResolverRef.current)
           : 0;
       },
       setTaskItemChecked: (taskId: string, checked: boolean) => {

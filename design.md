@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 71153
-      sha256: "43d49319effd1ef342cdd4323455584232ea99f61ef486be24cf81a0beceadfc"
+      bytes: 76095
+      sha256: "fe50f6f2dd3b16035f8b5ee36ca1d98eca1d37a18abf56a4685d00ff6063cf2d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 35701
-      sha256: "911a1522483b53309d4010f5e549a89e62ecd6d92f3bf19f1d4caaa164c0d144"
+      bytes: 36734
+      sha256: "b3345cfb81aabf6063ff8572047c2bb7bcc764c4d2f9561bca12a96e3ed2807e"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -200,7 +200,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -232,7 +232,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.577 0.245 27.325)"
@@ -244,6 +244,10 @@ themes:
       type: "color"
       value: "oklch(0.446 0.182 27.325)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.24)"
+      description: "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle — the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
     duration-base:
       type: "duration"
       value: "200ms"
@@ -774,6 +778,34 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.025)"
       description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
+    stage-1:
+      type: "color"
+      value: "oklch(0.546 0.245 262.88)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-2:
+      type: "color"
+      value: "oklch(0.65 0.16 55)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-3:
+      type: "color"
+      value: "oklch(0.581 0.118 184.7)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-4:
+      type: "color"
+      value: "oklch(0.55 0.22 314)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-5:
+      type: "color"
+      value: "oklch(0.62 0.125 100)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-6:
+      type: "color"
+      value: "oklch(0.56 0.21 347)"
+      description: "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
+    stage-won:
+      type: "color"
+      value: "oklch(0.52 0.16 142)"
+      description: "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43° and ΔE_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
     state-focus:
       type: "color"
       value: "oklch(0.55 0.19 256 / 0.13)"
@@ -1086,7 +1118,7 @@ themes:
     corner-chip:
       type: "dimension"
       value: "0.375rem"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Customer”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -1118,7 +1150,7 @@ themes:
     corner-tile:
       type: "dimension"
       value: "25%"
-      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, team and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
+      description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
       value: "oklch(0.704 0.191 22.216)"
@@ -1129,6 +1161,9 @@ themes:
       type: "color"
       value: "oklch(0.756 0.146 22.216)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.24)"
     duration-base:
       type: "duration"
       value: "200ms"
@@ -1631,6 +1666,27 @@ themes:
     skeleton-highlight:
       type: "color"
       value: "oklch(0.985 0 0 / 0.11)"
+    stage-1:
+      type: "color"
+      value: "oklch(0.623 0.214 259.81)"
+    stage-2:
+      type: "color"
+      value: "oklch(0.75 0.16 55)"
+    stage-3:
+      type: "color"
+      value: "oklch(0.74 0.13 185)"
+    stage-4:
+      type: "color"
+      value: "oklch(0.68 0.2 314)"
+    stage-5:
+      type: "color"
+      value: "oklch(0.88 0.17 100)"
+    stage-6:
+      type: "color"
+      value: "oklch(0.7 0.2 347)"
+    stage-won:
+      type: "color"
+      value: "oklch(0.72 0.19 142)"
     state-focus:
       type: "color"
       value: "oklch(0.72 0.15 256 / 0.18)"
@@ -1857,7 +1913,12 @@ code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) 
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
 only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
 generous space, a signature visual per module drawn from the same parts, and cards that show a
-living preview of their content rather than a list of fields.
+living preview of their content rather than a list of fields. An overview or template card lifts
+on hover by widening its surface on the inline axis only, never its height (MOT-20, `hover-lift`);
+starters, heroes, feature intros and the download page show real slices of the product on a toned
+stage (`stage-tone`), never device frames or clip-art (API-53 to API-56). A thumbnail that has not loaded waits
+in its type's colour, a flat tag-hue fill with the type's icon, never a grey box (COL-33, Regent
+operator 2026-12-16: `Thumbnail` and `MediaCard` `hue`, `FILE_KIND_HUE`).
 
 Two densities, never mixed in one region: **comfortable** (lists, tables, the Inbox: 40px rows,
 14px text, 24px between sections) and **airy** (Home, overviews, empty states, onboarding, a
@@ -1927,8 +1988,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 297 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 192 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 309 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 204 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -1964,7 +2025,10 @@ frame a text control (InputGroup and everything built on it: NumberField, ChipIn
 Command, the popup search rows; the combobox chips) and TextEdit's `boxed`
 variant (the comment composer) — shows focus as `border-input-focus` easing in over
 `duration-quick ease-standard`, on the element that draws the border (the group, never the control inside
-it), and no background change at all. Invalid shows its destructive border in every state, focused
+it), and no background change at all. **While it holds the caret it also lifts one soft shadow step
+(FOC-18, Regent operator 2026-12-16: "Only while typing"):** the `field-shadow` drop shadow, below
+the field and beside the focus border, never instead of it and never a ring; at rest a field is its
+border alone. Invalid shows its destructive border in every state, focused
 or not: the focus class carries a `not-…invalid` guard, so focus never replaces it; never a ring.
 `design-lint`'s **`no-focus-border`** rejects a focus-variant border colour in the registry except
 the one text-entry shape (`…:border-input-focus`) in the named text-entry files, and the geometry
@@ -2168,7 +2232,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   bubble, and a system note is one small muted centred line (`MessageSystemNote`). `Bubble` has no
   `secondary` or `tinted` variant.
 - **Surfaces** (BRD-14, amending BRD-1 for resting surfaces, 2026-12-15) — three tonal steps:
-  `canvas` (the page), `surface` (a resting card, panel, list container, side panel or section box;
+  `canvas` (the page), `surface` (a resting card, panel, list container or section box;
   `card` takes its value) and `raised` (dialogs, sheets, menus, popovers, the focused composer). A
   resting surface has **no border**: it is `bg-card` one step off its parent and sets
   `data-surface`, so base.css draws a `CanvasText` edge under forced colours; rows inside it
@@ -2178,6 +2242,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   sidebar's `border-sidebar-border`), a sticky bar once content scrolls under it, and dashed drop
   targets. Avatar's `ring-2 ring-background` is a stacking gap, not an outline, and stays.
   `design-lint`'s `no-surface-ring` keeps the ring from returning.
+  The record side panel is not a surface step (COL-26, reaffirmed 16-12-2026): it keeps the page's
+  ground, a hairline on its inner side and hairlines between its sections.
 - **Tone, edge or border, chosen** (BRD-14 amended by the operator's R1, 2026-12-15: "borders are
   not banned, they are chosen … never none where the surfaces would melt") — each surface separates
   by whichever works best on its ground: **tone** where the step is ΔL ≥ 0.03 and the surface is a
@@ -2215,7 +2281,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   handy facts up front with only rare fields under "More details" (R5); the app frame is fixed, the
   panel flush to the top bar (R2).
 - **Identity shapes** (operator, 03-11-2026; agents amended 27-11-2026, BRD-13) — the shape says
-  what something is before any label: a circle is a person, a rounded square a team or workspace,
+  what something is before any label: a circle is a person, a rounded square a group or workspace,
   and an agent is its face ("agent avatars are no longer hexagones"). `PersonAvatar` owns all
   three, in six size steps (`2xs` 16px to `xl` 64px) whose initials, icons (about 60% of the
   shape) and faces scale with the step, so an avatar is never resized with a `className`. An
@@ -2293,7 +2359,12 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
   (OVL-20). A drawer floats inset by default — `--spacing(2)` off every viewport edge, every corner
-  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). The
+  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Every
+  side panel that opens over a page is a side Drawer (`swipeDirection="right"`, L26), not a side
+  Sheet: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`, a sticky
+  header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky Cancel-then-action
+  footer, and a bottom drawer with the handle below 640px; `FormDialog layout="drawer"` puts a form
+  in it (OVL-33). The
   modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog,
   Sheet and Drawer alike (OVL-25). Every portal
   re-applies the theme scope so a popup opened from inside a scoped subtree paints in that scope
@@ -2433,15 +2504,15 @@ surface takes `bg-popover border border-popover-border surface-popup`.
 foreground layer over whatever is underneath, so the step reads the same on page, card, popover,
 sidebar and muted, in both themes:
 
-| state                                                                  | token (light / dark)                                                                                                                                                                                                           | how a part gets it                                                                           |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                           | `state-layer` (a background image over any rest fill)                                        |
-| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                   | `state-layer`, on `:active`                                                                  |
-| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                   | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
-| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                | `data-highlighted:bg-state-hover`                                                            |
-| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                          | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
-| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                       | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
-| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border on focus (no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
+| state                                                                  | token (light / dark)                                                                                                                                                                                                                                                | how a part gets it                                                                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| hover                                                                  | `--state-hover` (5% / 4% foreground)                                                                                                                                                                                                                                | `state-layer` (a background image over any rest fill)                                        |
+| pressed                                                                | `--state-pressed` (10% / 9%)                                                                                                                                                                                                                                        | `state-layer`, on `:active`                                                                  |
+| selected · current · open                                              | `--state-selected` (8% / 7%) + weight 500 on the current row                                                                                                                                                                                                        | `bg-state-selected`, or `layer-selected` over a filled part; it holds through hover          |
+| highlighted (menu / list cursor)                                       | `--state-hover`                                                                                                                                                                                                                                                     | `data-highlighted:bg-state-hover`                                                            |
+| keyboard focus                                                         | `--state-focus` (info hue, 18% / 24%)                                                                                                                                                                                                                               | base.css, replacing the hover layer; `layer-focus` where a filled part shows a child's focus |
+| inner tile (icon tile, count chip, quick-action card), track, skeleton | `--state-tile` (6% / 7%)                                                                                                                                                                                                                                            | `bg-state-tile` — it composes with what it sits on, so it stays one step above it everywhere |
+| text entry                                                             | `--border` at rest (its fill, content and chevron identify it; FOC-17 amended) → `--input-hover` border on hover → `--input-focus` border plus the `field-shadow` step on focus (FOC-18; no ring or glow); `--readonly` fill on a transparent border when read-only | the component's own classes                                                                  |
 
 "Open" in that row is a popup trigger: a menu, popover or select whose `aria-expanded` paints
 `bg-state-selected`. An inline disclosure (a chat fold, a collapsible section header, a
@@ -2483,15 +2554,12 @@ its words before its buttons. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an
-`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and teams read as
+`AgentDirectoryCard`, drawn as the app's other directory cards so agents, spaces and groups read as
 one family: one link, tags on the name line, the people, and one secondary action. What waits on
-one person is a `ForYouCard`, laid out for the 26rem Inbox panel first: it names the kind of ask,
-says what happens if nobody answers, and draws the source's options by the server's kinds, the
-preferred one secondary. A card whose source the person can no longer see shows one line and
-nothing of the source. A digest is `DigestGroup`s of the caller's own rows, each with only the
+one person is an Inbox row, laid out for the 26rem Inbox panel first, with an `AskCard` inline
+where the person answers in place. A digest is `DigestGroup`s of the caller's own rows, each with only the
 actions its person may take, and one group action. A run's page reads its steps as the chat's work
-log does (`RunTimeline`), with one live bolt for the run, never one per row; a delegate is a
-`DelegateRow` in a member row's anatomy, and cover is said once, as a `CoverageBanner`.
+log does (`RunTimeline`), with one live bolt for the run, never one per row.
 
 **The Inbox is calm rows and one Respond (catch-up DS-5).** A For you or Done row is an `InboxRow`:
 a 28px tile, a 12px line that prints the server's `kindLine` ("Approve · Priya") as served — never a
@@ -2563,7 +2631,7 @@ the pill is kept for counts, what floats or stands alone, and the filter row.
 
 | Shape                  | For                                    | Examples                                                                                                                                                     |
 | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Customer"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                     |
+| `chip` 6px             | tags and values in forms, panels, rows | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                                      |
 | pill (`capsule`)       | counts and standalone tokens           | counts (`default` Badge, rail and citation counts), reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars |
 | pill (`capsule-scope`) | the app frame and anything floating    | the top bar (`GlobalBar`: search, Ask, Help, History), floating action bars and toolbars and their circle buttons, controls over media                       |
 | `control` 10px         | actions and inputs in page content     | buttons (toolbars, page bar, Settings rows, dialog footers), inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯                      |
@@ -2649,7 +2717,9 @@ and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; a
 on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one sliding `TabsIndicator`
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
-message lifts with `motion-send`; the words of a live agent state (the live line's "Thinking" and step verbs, a
+message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
+surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
+the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
 ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
@@ -2723,9 +2793,11 @@ and its `.vs-marketing` selectors, the marketing tokens and every marketing lint
 
 One library: **lucide** (functional line icons), the lucide-animated mirrors for motion, and `thesvg`
 for brand glyphs — through `Icon` / `BrandIcon`. A brand named in a list or picker (a model
-provider, a coding tool, a channel) is a `BrandLogo` tile: Simple Icons (CC0) paths drawn through
-`BrandIcon`'s `mono` variant in the theme's ink, or the brand's first letter where no CC0 mark
-exists — never the brand's own colours. Icon sizes are ordinary utilities (`size-3`,
+provider, a coding tool, a connected app) is a `BrandLogo`, the way integrations pages show one
+(ICO-11): the provider's official mark from its own brand kit, unaltered, in its own colours and
+its kit's light or dark file, where the kit lets an app show it; else the provider's own site icon
+through the host's favicon route; else its first letter. Each mark's source and licence clause sit
+beside it, and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
 `size-3.5`, `size-4`) sitting on the control tier that carries them; never pass `size`/`width`/
 `height` to a lucide component. Stroke 1.5–2px, always `currentColor`, so an icon inherits text
 colour and every state. Never inline an ad-hoc `<svg>` as an icon, and never mix icon libraries.
@@ -2755,6 +2827,18 @@ once a consumer attaches a ref — including the tap driver, so a ref-controlled
 `pointerdown` handler is dead on touch). The host is an **`inline-flex` `<span>`**. Reduced motion is
 a **live subscription**, not a one-shot read, so turning the preference on settles every icon already
 on screen.
+
+**Identity marks** (L33, operator 15-12-2026: "Map to icons"). Spaces, projects and groups are
+identified by an icon from the identity catalogue on a tonal tile in their hue — `IdentityMark`,
+drawn on `PersonAvatar`'s `IdentityTile`, at the avatar steps. Agents are their faces, connections
+their brand logos. Emoji are never identity: a stored emoji draws as its nearest icon
+(`emojiToIcon`), and `markFromLegacyEmoji` is the same map for moving stored data.
+
+**Stable navigation** (L34). A navigation list never reorders while it is in use: `NavTree` holds a
+section's order while the pointer or focus is inside and it is on screen, adds new rows at the end,
+and applies the new order when they leave; pinned rows lead and never move; fold state can live in
+the app's store and a parent holding the current row opens; the current row scrolls into view at
+the nearest edge, never smoothly (Foundations › Shell layout).
 
 ## Components and blocks
 

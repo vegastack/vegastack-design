@@ -1,4 +1,4 @@
-// @vegastack toggle-group@0.166.1 sha256-h056qHRrT7Dv9A2k6XRGk3LnaSklxb1K/6NS77R65XI=
+// @vegastack toggle-group@0.176.0 sha256-hpiCKHdZW6hAOJWho1aLXrHwu5tyCRJjpL8w+7kL6Zg=
 
 "use client";
 

@@ -28,7 +28,7 @@ const MESSAGES: SideChatMessage[] = [
   },
 ];
 
-/** The side chat over the thread; closed, it leaves its line. */
+/** The side thread over the thread; closed, it leaves its line. */
 export function sideChat(): ReactNode {
   const [open, setOpen] = useState(true);
   const [messages, setMessages] = useState(MESSAGES);

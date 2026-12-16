@@ -60,7 +60,7 @@ export function toast(): ReactNode {
         <ContextRow
           icon={<CalendarPlus />}
           title="Design review"
-          meta="Sun, Dec 3 · 9:00 AM"
+          meta="Sun, Dec 3, 9:00 AM"
         >
           <Button size="sm" onClick={showToast}>
             Create event
@@ -127,6 +127,18 @@ export function toastTypes(): ReactNode {
           }
         >
           Error
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            typesToast.add({
+              type: "agent",
+              title: "Scout drafted 3 follow-ups",
+              description: "Review them before they go.",
+            })
+          }
+        >
+          Agent
         </Button>
       </Toaster>
     </Wrapper>
@@ -307,7 +319,7 @@ export function toastCustom(): ReactNode {
         render: () => (
           <div className="flex w-full items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-              VS
+              AL
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">Ada Lovelace</span>

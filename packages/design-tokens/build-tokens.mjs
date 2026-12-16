@@ -310,6 +310,35 @@ writeFileSync(
     `  static const light = ${surfaceSet("light")};\n\n` +
     `  static const dark = ${surfaceSet("dark")};\n}\n`,
 );
+// 8b. R17 / COL-30: the pipeline stage hues for the Flutter app (phone Sales), the same ordered
+// list `stageColor` reads on web: stage 1 to 6 by a stage's place, and Won's success green.
+const stageRows = [
+  ["stage1", "stage-1"],
+  ["stage2", "stage-2"],
+  ["stage3", "stage-3"],
+  ["stage4", "stage-4"],
+  ["stage5", "stage-5"],
+  ["stage6", "stage-6"],
+  ["won", "stage-won"],
+];
+const stageSet = (mode) =>
+  `(\n` +
+  stageRows
+    .map(
+      ([field, token]) => `    ${field}: ${argb(compactModel[mode][token])},`,
+    )
+    .join("\n") +
+  `\n  )`;
+writeFileSync(
+  "dist/stages.dart",
+  dartHeader("R17, COL-30") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// Pipeline stage hues: stage1 to stage6 by a stage's place (no green, red, grey or presence),\n` +
+    `/// and won, the success green. A lost stage is the neutral ink, not a hue here.\n` +
+    `abstract final class DesignStages {\n` +
+    `  static const light = ${stageSet("light")};\n\n` +
+    `  static const dark = ${stageSet("dark")};\n}\n`,
+);
 const ms = (token) => parseInt(String(light[token]), 10);
 const curve = (token) => {
   const m = /cubic-bezier\(([^)]+)\)/.exec(String(light[token]));
@@ -342,5 +371,5 @@ writeFileSync(
 );
 
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/surfaces.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
+  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/surfaces.dart, dist/stages.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
 );

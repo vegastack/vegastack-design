@@ -50,7 +50,9 @@ const items = [
       Choose a direction or write your own.
     </QuestionnaireDescription>
     <QuestionnaireChoices>
-      <QuestionnaireChoice value="delegation">Delegation</QuestionnaireChoice>
+      <QuestionnaireChoice value="asking">
+        Asking another agent
+      </QuestionnaireChoice>
       <QuestionnaireChoice value="questions">
         Question prompts
       </QuestionnaireChoice>
@@ -540,3 +542,7 @@ aria-invalid:ring-destructive/20` becomes `aria-invalid:border-destructive` with
 state-selected` / `bg-state-hover`. Operator, Regent, 2026-10-31.
 - **FOC-15** — the choice card shows its radio's keyboard focus with the `layer-focus` tint, the
   same info-hue cue base.css paints. Operator, Regent, 2026-10-31.
+- **FOC-18** — while the field holds the caret it adds the `field-shadow` utility, one soft drop
+  shadow below it, beside the `input-focus` border (never instead of it, never a ring), and its
+  transition carries `box-shadow`; at rest it is the border alone. Regent operator, 2026-12-16,
+  Round 4: "Only while typing (Recommended)".

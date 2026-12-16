@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.166.1 sha256-aOtuzEJ6N6E55ut/gQ9NgO/zzo4Pj/XDqpU+iL3CbAg=
+// @vegastack file-viewer@0.176.0 sha256-sIaS8yYrbEFKVI7Qlh+GFbbsXvVVL8sNjTqJel3RhMk=
 
 "use client";
 
@@ -215,10 +215,15 @@ export function FileViewerPdf({
   return (
     <div data-slot="file-viewer-pdf" className="relative size-full">
       {!doc ? <div className="absolute inset-0">{loading}</div> : null}
+      {/* A11Y-6: the pages are canvases with nothing focusable, so once the document is in, the
+          scroller is the tab stop a keyboard scrolls it from (a named group, as TerminalBody). */}
       <div
         ref={scrollerRef}
         onScroll={onScroll}
-        className="relative size-full overflow-auto overscroll-contain"
+        role="group"
+        aria-label={name}
+        tabIndex={doc ? 0 : undefined}
+        className="relative size-full overflow-auto overscroll-contain focus-visible:-outline-offset-2"
       >
         {doc && scale ? (
           <div

@@ -236,7 +236,9 @@ export function cardRtl(): ReactNode {
             Enter your email below to login to your account
           </CardDescription>
           <CardAction>
-            <Button variant="link">Sign Up</Button>
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              Sign Up
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>
@@ -260,7 +262,9 @@ export function cardRtl(): ReactNode {
             أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك
           </CardDescription>
           <CardAction>
-            <Button variant="link">إنشاء حساب</Button>
+            <Button variant="link" className="-me-2.5 -mt-1.5">
+              إنشاء حساب
+            </Button>
           </CardAction>
         </CardHeader>
         <CardContent>

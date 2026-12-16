@@ -3,12 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { GitBranch } from "lucide-react";
 import { Wrapper } from "./wrapper";
-import type { ToolClass } from "@/components/ui/ask-card";
 // Copied INTO apps/docs via `shadcn add @vegastack/tool-permission-list` (dogfoods the registry) → auto-scanned.
 import {
   ToolPermissionList,
   ToolPermissionListSkeleton,
   type ToolAnswer,
+  type ToolClass,
   type ToolPermissionRow,
 } from "@/components/ui/tool-permission-list";
 

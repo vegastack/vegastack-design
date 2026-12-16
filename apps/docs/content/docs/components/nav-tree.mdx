@@ -85,6 +85,20 @@ the count's place while the row is hovered, holds focus or has its menu open, an
 touch, where nothing hovers. A long label fades out before the action, and the row stays lit until
 the menu closes.
 
+### Stable order
+
+Nothing reorders under the pointer (L34). While the pointer or focus is inside a section and it is
+on screen, its rows hold their order: a new row joins at the end, and the new order lands when the
+pointer leaves, focus leaves or the list scrolls away. Give every item a stable `key`; `stable={false}`
+turns it off for a list the person sorts by hand. A `pinned` row leads its list and never moves.
+Open a space below: Recent moves it to the top once the pointer leaves the column.
+
+<ComponentPreview name="navTreeStable" file="components/preview/nav-tree.tsx" />
+
+Fold state survives navigation with `foldStore` on the tree (`navTreeStorage("vs:nav:spaces")`, or
+the app's own read and write) and a `foldKey` on each parent. A parent holding the current row
+opens, and the current row scrolls into view at the column's nearest edge, never smoothly.
+
 ### Touch size
 
 Rows are 32px, and 44px with `size="touch"`. Inside a shell narrower than 40rem, where the column

@@ -46,6 +46,7 @@ const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
 const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
 const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
+const DRAWER_HANDLE_FLOOR = 1.5; // OVL-33: the drawer grab handle, non-text decoration
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -155,8 +156,18 @@ const CHART_TOKENS = [
   "chart-muted",
   "chart-unknown",
 ];
+// A pipeline stage's own ordered hues (`stageColor`'s palette, R17; coordinator 16-12-2026: stage
+// colours clearly distinct, decoupled from the chart series). A stage's track, dot and glyph draw
+// in them, so each takes the same non-text floor on the same surfaces; their pairwise distinctness
+// is `stage-color.test.ts`.
+const STAGE_TOKENS = [
+  ...Array.from({ length: 6 }, (_, i) => `stage-${i + 1}`),
+  // A won stage's green (coordinator 16-12-2026: Won takes the success green; COL-27's ink stays
+  // for check marks).
+  "stage-won",
+];
 // `surface` too (R17, 15-12-2026): a deal card's stage track and a person card sit on the surface
-// step, and a stage's colour there is a chart or tag hue (`stageColor`).
+// step, and a stage's colour there is a stage, chart or tag hue (`stageColor`).
 const CATEGORICAL_SURFACES = ["background", "card", "muted", "surface"];
 const TAG_HUES = [
   "blue",
@@ -250,10 +261,7 @@ const SURFACE_TONES = [
 //   floating surfaces draw, null nothing (the pair must separate by tone alone).
 const SURFACE_PAIRS = [
   ["canvas", "surface", "surface-edge"], // a resting card, panel or section on the page
-  // The docked record panel (BRD-14 amended, R1/R2): the surface step plus the `border` hairline on its
-  // inner side only, flush to the top bar. A tone step large enough to stand alone (ΔL 0.03, light
-  // 0.968) fails 27 AA ink gates, and even 0.979 fails 9, so the step carries an edge.
-  ["canvas", "surface", "border"],
+  // The docked record panel is not a pair: it keeps the page's ground (COL-26, 16-12-2026).
   ["surface", "raised", "surface-edge"], // a nested surface (level 2) inside a card
   ["shell-column", "surface", "surface-edge"], // a card in the module column
   ["canvas", "raised", "border"], // a dialog, sheet or drawer over the page (+ scrim, shadow)
@@ -881,8 +889,8 @@ export function checkTheme(css) {
       }
     }
 
-    // 5. Categorical chart hues.
-    for (const token of CHART_TOKENS) {
+    // 5. Categorical chart hues and the stage hues.
+    for (const token of [...CHART_TOKENS, ...STAGE_TOKENS]) {
       const hue = need(theme, vars, token, "a categorical chart hue");
       if (!hue) continue;
       for (const name of CATEGORICAL_SURFACES) {
@@ -935,6 +943,26 @@ export function checkTheme(css) {
           if (inkOnTrack < AA_NONTEXT)
             fail(
               `${theme}: foreground bar beside strength-track on ${name} = ${inkOnTrack.toFixed(2)}:1 (needs ${AA_NONTEXT}:1, R16)`,
+            );
+        }
+      }
+    }
+
+    // 6c. OVL-33: the drawer's grab handle is non-text decoration that says "drag me", so
+    //     `drawer-handle`, composited at its own alpha, clears 1.5:1 on the drawer's surface
+    //     (`popover`) and on the raised popup fill, in both themes.
+    {
+      const handle = need(theme, vars, "drawer-handle", "OVL-33 drawer handle");
+      if (handle) {
+        for (const name of ["popover", "popover-raised"]) {
+          const surface = need(theme, vars, name, "drawer-handle");
+          if (!surface) continue;
+          checked += 1;
+          const ground = compositeLinear(handle, handle[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < DRAWER_HANDLE_FLOOR)
+            fail(
+              `${theme}: drawer-handle on ${name} = ${onSurface.toFixed(2)}:1 (needs ${DRAWER_HANDLE_FLOOR}:1, OVL-33)`,
             );
         }
       }
@@ -1468,5 +1496,5 @@ if (clipped.size) {
   );
 }
 console.log(
-  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
+  `✓ contrast-check: all ${checked} token contrast checks pass — WCAG 2.2 AA text pairs (${AA_NORMAL}:1) for the neutral core, the secondary-ink sweep and the four status families; WCAG 1.4.11 (${AA_NONTEXT}:1) for the focus ring, the sole-cue control boundary (FOC-17), the text-entry focus border and its rest < hover < focus order, the checked fill, switch on vs off, 8 chart hues, ${STAGE_TOKENS.length} stage hues, the comparison and unknown inks, and ${TAG_HUES.length} tag hues; surface steps (OKLCH ΔL ≥ ${TONE_STEP_MIN} by tone or an edge ≥ ${EDGE_STEP_MIN} from both sides; state fills ≥ ${STATE_STEP_MIN}, in order) with every ink on every tone and fill; seven accent themes; media chrome and desktop glass inks at the AA text floor; both themes, fail-closed on missing tokens`,
 );

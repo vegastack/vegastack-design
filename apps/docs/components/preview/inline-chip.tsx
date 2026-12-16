@@ -9,6 +9,7 @@ import {
   FileText,
   FolderKanban,
   ListTodo,
+  MessageSquare,
   Package,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
@@ -38,7 +39,7 @@ const HOST_KINDS: InlineChipResolver["kinds"] = {
   page: { icon: <FileText />, noun: "Page" },
   task: { icon: <ListTodo />, noun: "Task" },
   meeting: { icon: <CalendarDays />, noun: "Meeting" },
-  customer: { icon: <Building2 />, noun: "Customer" },
+  company: { icon: <Building2 />, noun: "Company" },
   project: { icon: <FolderKanban />, noun: "Project" },
   product: { icon: <Package />, noun: "Product" },
 };
@@ -86,7 +87,7 @@ export function inlineChip(): ReactNode {
           />
           , and booked{" "}
           <InlineChip kind="meeting" targetId="m1" label="Kick-off with Acme" />{" "}
-          for <InlineChip kind="customer" targetId="c1" label="Acme Corp" />{" "}
+          for <InlineChip kind="company" targetId="c1" label="Acme Corp" />{" "}
           under{" "}
           <InlineChip kind="project" targetId="pr1" label="Website relaunch" />.
         </p>
@@ -118,7 +119,7 @@ export function inlineChipContexts(): ReactNode {
           <InlineChip
             kind="page"
             targetId="p2"
-            label="Customer onboarding handbook, second edition"
+            label="Company onboarding handbook, second edition"
           />{" "}
           and the text carries on.
         </p>
@@ -337,6 +338,148 @@ export function inlineChipAnatomy(): ReactNode {
             </tr>
           </tbody>
         </table>
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
+/** Record states, answered by the provider (`state`) as an app would: one answer, every surface. */
+const STATES: InlineChipResolver = {
+  kinds: HOST_KINDS,
+  href: (kind, id) => `#${kind}-${id}`,
+  person: (id) => PEOPLE[id],
+  state: (_kind, id) =>
+    id === "T-12"
+      ? { restricted: true }
+      : id === "ch1"
+        ? { deleted: true }
+        : id === "p7"
+          ? {
+              trashed: true,
+              canRestore: true,
+              onRestore: () => window.alert("Restored"),
+            }
+          : id === "u3"
+            ? { former: true }
+            : id === "p8"
+              ? { loading: true }
+              : id === "u1"
+                ? { self: true }
+                : id === "p1"
+                  ? { label: "Q3 plan (final)" }
+                  : null,
+};
+
+/** One run of every state, in a sentence. */
+function StatesRun() {
+  return (
+    <>
+      <InlineChip kind="user" targetId="u1" label="Asha Rao" /> (you) can't open{" "}
+      <InlineChip kind="task" targetId="T-12" label="Hidden" />;{" "}
+      <InlineChip kind="chat" targetId="ch1" label="Old chat" /> is gone;{" "}
+      <InlineChip kind="page" targetId="p7" label="Lobby lighting brief" /> is
+      in the Trash; <InlineChip kind="user" targetId="u3" label="Ravi Iyer" />{" "}
+      left; <InlineChip kind="page" targetId="p8" label="Site survey" /> is
+      loading, and <InlineChip kind="page" targetId="p1" label="Q3 plan" /> was
+      renamed.
+    </>
+  );
+}
+
+/**
+ * Every record state on the one chip anatomy, at each text size: restricted (a lock, "Restricted
+ * task", no link), deleted ("Deleted chat"), in the Trash (the title and "In Trash", Restore on
+ * hover or focus), a former member, loading, you (the soft blue tint) and a renamed record (its
+ * current name wins over the one stored in the text). The provider answers each.
+ */
+export function inlineChipRecordStates(): ReactNode {
+  return (
+    <Wrapper className="block space-y-5">
+      <InlineChipProvider
+        value={{
+          ...STATES,
+          kinds: {
+            ...HOST_KINDS,
+            chat: { icon: <MessageSquare />, noun: "Chat" },
+          },
+        }}
+      >
+        {(
+          [
+            ["text-xs leading-5", "12px"],
+            ["text-sm leading-6", "14px"],
+            ["text-base leading-7", "16px"],
+          ] as const
+        ).map(([size, name]) => (
+          <section key={name} className="space-y-1">
+            <p className="text-xs text-muted-foreground">{name}</p>
+            <p data-chip-context="inline" className={`max-w-xl ${size}`}>
+              <StatesRun />
+            </p>
+          </section>
+        ))}
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
+/**
+ * Plain references (`#57`, `R-12`) and app links in rendered Markdown, drawn as their records'
+ * chips by the provider's `ref` and `appLink`. Code and link words stay as written, and a
+ * reference or link the app doesn't know stays text or a link.
+ */
+export function inlineChipReferences(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <InlineChipProvider
+        value={{
+          ...resolver,
+          ref: (text) =>
+            text === "#57"
+              ? { kind: "task", id: "T-889", label: "Measure lobby ceiling" }
+              : text === "R-12"
+                ? { kind: "meeting", id: "m12", label: "Site walk with Acme" }
+                : null,
+          appLink: (href) =>
+            href.endsWith("/tasks/T-42")
+              ? {
+                  kind: "task",
+                  id: "T-42",
+                  label: "Ship the onboarding checklist",
+                }
+              : null,
+        }}
+      >
+        <MarkdownView
+          content={
+            "Same issue as #57, raised in R-12. Next up: [/tasks/T-42](/tasks/T-42).\n\nLeft as written: `#57` in code, [#57](https://example.org/57) in a link's words, and #12, which the app doesn't know."
+          }
+        />
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
+/**
+ * You among others: the reader's own mention (`self`) on the soft tag blue, every other person and
+ * an agent on the one neutral chip.
+ */
+export function inlineChipYou(): ReactNode {
+  return (
+    <Wrapper className="block text-sm leading-7">
+      <InlineChipProvider
+        value={{
+          ...ANATOMY,
+          state: (kind, id) =>
+            kind === "user" && id === "u1" ? { self: true } : null,
+        }}
+      >
+        <p data-chip-context="inline">
+          <InlineChip kind="user" targetId="u2" label="Ben Okafor" /> asked{" "}
+          <InlineChip kind="user" targetId="u1" label="Asha Rao" /> and{" "}
+          <InlineChip kind="agent" targetId="a1" label="Scout" /> to review the
+          lux survey.
+        </p>
       </InlineChipProvider>
     </Wrapper>
   );

@@ -1,4 +1,4 @@
-// @vegastack page-header@0.166.1 sha256-5wzMkwXuAnTOXCqeE+FrGuv8nEd89BRzSLAy0gByafU=
+// @vegastack page-header@0.176.0 sha256-AGXArMsKfj9lF7JjfdO4uzuMTryR6ILpev2OpPS3Oq8=
 
 "use client";
 
@@ -100,7 +100,7 @@ export interface PageHeaderProps extends Omit<
   /**
    * The page's scope tabs, on their own row 24px under the title (12px above the page below in a
    * `ShellPage`: the `ListToolbar` tabs rhythm) — a default (pill) `Tabs`
-   * such as "My tasks | Created by me | Team" that switches whose records a list page shows.
+   * such as "My tasks | Created by me | My reports" that switches whose records a list page shows.
    * Tabs that change content in place belong here, above the list's toolbar, not inside it.
    * How the records are laid out ("List | Board") is not a tab: it is the `ListToolbar`'s Layout
    * tool.

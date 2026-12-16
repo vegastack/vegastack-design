@@ -95,7 +95,8 @@ columns from 861px, so open the example full screen to see the desktop layout.
   Check-in card, quick actions, Today, My reports and For you today.
 - `HomeOpening` — the date, the opening in body text (or the greeting as a heading) and who wrote it.
 - `HomeForYouCount` — "4 in For you" and an arrow, at the end of the Your work heading.
-- `WorkList` — Your work's surface, the "3 more after these" line and the empty state.
+- `WorkList` — Your work's surface, the "3 more waiting" count and the empty state; `labels.more`
+  rewords the count for a caller that counts differently.
 - `WorkCard`, `WorkCardSkeleton` — one card that opens in place, and its loading row.
 - `CheckInCard` — the one highlighted card with the Speak or type row.
 - `TodayList`, `ReportsList` — the plain live lists.
@@ -135,7 +136,7 @@ grows taller and its neighbours never move, and it stays still under reduced mot
 
 ### Your work
 
-One card open, one closed with its line, one without, and "3 more after these" under the list.
+One card open, one closed with its line, one without, and "3 more waiting" under the list.
 A closed card is a 60px row: the kind's tile, the title, `"{label} · {meta} · {line}"`, `meta` at
 the right (on a card under 520px wide it stays only in the line under the title) and a chevron. Open, the title wraps large and the body
 shows the line, the facts (neighbours with the same label grouped), the buttons and the source.

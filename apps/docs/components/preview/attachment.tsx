@@ -406,7 +406,7 @@ const GROUP_ITEMS: GroupItem[] = [
     src: "/preview/landscape.svg",
     alt: "A scenic landscape",
   },
-  { name: "customers.csv", meta: "CSV · 18 KB", icon: TableIcon },
+  { name: "companies.csv", meta: "CSV · 18 KB", icon: TableIcon },
   { name: "renderer.tsx", meta: "TSX · 12 KB", icon: FileCodeIcon },
 ];
 

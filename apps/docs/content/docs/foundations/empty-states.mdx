@@ -1,38 +1,87 @@
 ---
 title: Empty states
-description: The ten-tier empty-state system — when a surface has nothing to show, found nothing, or could not load, which tier fits, and the shared icon language.
+description: Which part a view, a section or a value uses when it has nothing to show, found nothing or could not load, and how much character each gets.
 audience: public
 ---
 
-An empty state is a design surface, not an accident. VegaStack ships a graded system so every
-"nothing here yet" reads as intentional and consistent — from a full-page welcome down to a
-single blank field. Pick the **lowest tier that carries the meaning**; reaching for a big
-illustration where a faint phrase would do is the most common mistake.
+An empty state is a design surface, not an accident. VegaStack grades them so every "nothing here"
+reads as intended, and so the character in them stays in proportion (L27): **tier 1** is a moment
+with a voice, **tier 2** is a small good-news note, and everything below is quiet. Pick the lowest
+tier that carries the meaning.
 
-## The ten tiers
+## Character, in proportion
 
-Tier 1 is immersive (L8): `EmptyHero` lays the view on `surface-grain` ([Grain](/docs/foundations/grain)) with a Geist Pixel mark, a Geist Sans headline (18/600), one sentence and one action, plus optional starters. Its page carries the full tier 1–10 table. Tiers 2–10 stay quiet.
+VegaStack has one recognisable character — calm, capable, a little warm — and empty states show it
+the same way everywhere: a Geist Pixel mark of the thing, an agent's face where an agent is the
+subject, and one line of human copy.
 
-| #   | Tier                | Component                                                                                    | Use it for                                                                  |
-| --- | ------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 1   | **Page**            | [`EmptyHero`](/docs/components/empty-hero): grain, a pixel mark, a sans headline, one action | a whole view with no records ("No companies yet")                           |
-| 2   | **Panel**           | `Empty` inside a `Card`                                                                      | a card/pane with no content (a sidebar list, a widget)                      |
-| 3   | **Inline value**    | a muted placeholder span                                                                     | a single blank value slot ("No value", "Set a value…")                      |
-| 4   | **Stat**            | `StatEmpty`                                                                                  | a metric with nothing to report ("No connection")                           |
-| 5   | **Well**            | `Empty className="border"` (dashed)                                                          | a favourites well — a drop target for files is `Dropzone`, not this tier    |
-| 6   | **Blocked / error** | `Empty` + an icon in `text-destructive-text`                                                 | a state the user must resolve ("No mailbox configured")                     |
-| 7   | **Not found**       | `Empty` + a `SearchX` icon                                                                   | a thing that doesn't exist (404, deleted record)                            |
-| 8   | **Loading→empty**   | `Skeleton` → tier 1/2                                                                        | the settled empty after a load resolves to nothing                          |
-| 9   | **No matches**      | `Empty` + a `SearchX` icon + a "Clear filters" action                                        | a search or filter that matched nothing, while the collection itself exists |
-| 10  | **Couldn't load**   | `Empty role="alert"` + an icon in `text-destructive-text` + "Try again"                      | a load that failed ("Couldn't load tasks")                                  |
+- **Delight comes from craft**: a mark that draws itself once, a check that settles. Never from
+  decoration.
+- **No jokes, no exclamation marks, no mascots** beyond the agents' faces.
+- **Nothing loops.** A mark arrives once on first view and holds still; reduced motion shows it at
+  rest.
+
+## The tiers
+
+| #   | Tier                | Part                                                                                                   | Use it for                                                                     |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 1   | **View**            | [`EmptyHero`](/docs/components/empty-hero): grain, a pixel mark, a sans headline, one action           | a whole view with nothing in it yet ("No companies yet")                       |
+| 2   | **Section**         | `Empty size="sm"` with `EmptyHeroMark size="sm" draw`, a good-news title, one line, at most one action | a tab, a panel or a section with nothing in it (Inbox › Updates, a side panel) |
+| 3   | **Inline value**    | a muted placeholder span                                                                               | a single blank value slot ("No value", "Set a value…")                         |
+| 4   | **Stat**            | `StatEmpty`                                                                                            | a metric with nothing to report ("No connection")                              |
+| 5   | **Well**            | `Empty className="border"` (dashed)                                                                    | a favourites well — a drop target for files is `Dropzone`, not this tier       |
+| 6   | **Blocked**         | `Empty` + an icon in `text-destructive-text`                                                           | a state the user must resolve ("No mailbox connected")                         |
+| 7   | **Not found**       | `Empty` + a `SearchX` icon                                                                             | a thing that doesn't exist (404, deleted record)                               |
+| 8   | **Loading → empty** | the page's `Skeleton`, then tier 1 or 2                                                                | the settled empty after a load resolves to nothing                             |
+| 9   | **No matches**      | `Empty` + a `SearchX` icon + "Clear filters"                                                           | a search or filter that matched nothing, while the collection itself exists    |
+| 10  | **Couldn't load**   | [`ListError`](/docs/components/list-error): `Couldn't load {things}` + "Try again"                     | a load that failed                                                             |
+
+### Tier 1 — a view
+
+`EmptyHero` lays the view on `surface-grain` ([Grain](/docs/foundations/grain)) with a dot-matrix
+mark, a Geist Sans headline (18/600), one sentence of what goes here and one primary action, plus up to
+four one-tap starters where they help. It is the only tier with grain.
+
+### Tier 2 — a section
+
+A tab, a panel or a section that is empty because nothing has happened yet is usually good news.
+Say so, in proportion:
+
+- **the mark**: `EmptyHeroMark` at `size="sm"` (53px), drawing itself once (`draw`) — `inbox` for
+  updates, `done` for a queue that is cleared, or the mark of the thing;
+- **the title is the good news** ("You're all caught up", "Nothing left to confirm"), in the UI
+  sans — never the serif, never an exclamation mark;
+- **one line** of what lands here or why it is empty ("Updates from your spaces and agents land
+  here.");
+- **at most one action**, a ghost button, and only when there is a next step.
+
+```tsx
+<Empty size="sm">
+  <EmptyMedia>
+    <EmptyHeroMark mark="inbox" size="sm" draw />
+  </EmptyMedia>
+  <EmptyHeader>
+    <EmptyTitle>You're all caught up</EmptyTitle>
+    <EmptyDescription>
+      Updates from your spaces and agents land here.
+    </EmptyDescription>
+  </EmptyHeader>
+</Empty>
+```
+
+A detail view whose content should be there but isn't is not tier 2: it shows the thing itself or
+says it couldn't load it (L30, tier 10).
+
+### Tiers 3–10 — quiet
 
 **Blocked or failed.** Tier 6 is a state the user must fix (configure, connect, get permission);
 tier 10 is a load that failed and may work on a retry. Either one carries `role="alert"` when it
 _replaces_ content after a failure, so the failure is announced; a blocked state present from first
-paint stays silent.
+paint stays silent. Both take a lucide icon in the plate (`EmptyMedia variant="icon"`), the error
+tier in `text-destructive-text`.
 
-**No matches is not empty.** Tier 1 says "there is nothing yet, create one"; tier 9 says "there is
-something, but not for this query", so its one action clears the query rather than creating a record:
+**No matches is not empty.** Tiers 1 and 2 say "nothing yet"; tier 9 says "there is something, but
+not for this query", so its one action clears the query rather than creating a record:
 
 ```tsx
 <Empty>
@@ -40,7 +89,7 @@ something, but not for this query", so its one action clears the query rather th
     <EmptyMedia variant="icon">
       <SearchXIcon className="text-muted-foreground" />
     </EmptyMedia>
-    <EmptyTitle>No matches</EmptyTitle>
+    <EmptyTitle>No tasks match</EmptyTitle>
     <EmptyDescription>
       Try a different search or clear the filters.
     </EmptyDescription>
@@ -53,60 +102,22 @@ something, but not for this query", so its one action clears the query rather th
 </Empty>
 ```
 
-**Couldn't load** keeps what the user typed and offers the retry in place:
+## Two drawing languages, one rule each
 
-```tsx
-<Empty role="alert">
-  <EmptyHeader>
-    <EmptyMedia variant="icon">
-      <CircleAlertIcon className="text-destructive-text" />
-    </EmptyMedia>
-    <EmptyTitle>Couldn't load tasks</EmptyTitle>
-    <EmptyDescription>Check your connection, then try again.</EmptyDescription>
-  </EmptyHeader>
-  <EmptyContent>
-    <Button variant="outline" onClick={retry}>
-      Try again
-    </Button>
-  </EmptyContent>
-</Empty>
-```
+- **Dot-matrix marks** (`EmptyHeroMark`) draw the thing in the machine's voice, for tiers 1 and 2:
+  something will arrive here.
+- **Lucide icons** in the muted plate draw a condition, for tiers 6, 7, 9 and 10: something stands
+  in the way. A glyph is pure `currentColor`, so the error tier is just a colour.
 
-## One drawing language
-
-`Empty` is upstream's component, and it has no illustration part: the media slot is `EmptyMedia`,
-and what goes in it is a **lucide icon**. That keeps one drawing language without shipping a second
-asset set:
-
-- **themes need no variants** — a lucide glyph is pure `currentColor`, so it tracks
-  `foreground`/`muted-foreground`;
-- **the error tier is just a colour** — `text-destructive-text` on the icon, no second asset;
-- **`EmptyMedia variant="icon"`** gives the glyph its rounded muted plate, which is what makes the
-  tiers read as one family across every surface.
-
-```tsx
-<Empty>
-  <EmptyHeader>
-    <EmptyMedia variant="icon">
-      <ClipboardListIcon className="text-muted-foreground" />
-    </EmptyMedia>
-    <EmptyTitle>No tasks yet</EmptyTitle>
-    <EmptyDescription>Create your first task to get started.</EmptyDescription>
-  </EmptyHeader>
-  <EmptyContent>
-    <Button>New task</Button>
-  </EmptyContent>
-</Empty>
-```
+Never mix them in one state, and never put a dot-matrix mark in the plate.
 
 ## Rules
 
-- **Never leave a data cell truly blank.** A blank cell reads as broken; a muted placeholder span
-  or `StatEmpty` says "empty on purpose" in the `text-muted-foreground` register.
-- **The title carries the meaning; the icon is decorative** (`aria-hidden`).
-- **One CTA.** An empty state proposes the single next action — not a menu.
-- **Blocked ≠ empty.** If the user must do something to unblock (configure, connect,
-  permission), use the error tier in the destructive register — not the neutral one.
-- **Default copy.** A retry is "Try again". A loading line is `Loading {noun}…`, with the ellipsis
-  character. The end of a list is "End of list". A one-line state has no full stop; a sentence
-  does. Every default uses `EmptyMedia variant="icon"`.
+- **Never leave a data cell truly blank.** A muted placeholder span or `StatEmpty` says "empty on
+  purpose".
+- **The title carries the meaning; the mark or icon is decorative** (`aria-hidden`).
+- **One action at most.** An empty state proposes the single next step — not a menu.
+- **Blocked ≠ empty.** If the user must do something to unblock, use tier 6, not tier 2.
+- **Default copy.** Tier 1: `No {things} yet`. Tier 2: the good news, then what lands here. A retry
+  is "Try again". A loading line is `Loading {noun}…`, with the ellipsis character. A one-line state
+  has no full stop; a sentence does.

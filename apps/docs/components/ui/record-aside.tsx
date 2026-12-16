@@ -1,4 +1,4 @@
-// @vegastack record-aside@0.166.1 sha256-wG5ej21D7qOG6ABjynrtAeAd6dezGWZ9pIzqnfhky9M=
+// @vegastack record-aside@0.176.0 sha256-Ik8VfW+QM/Whyklh+7J20EoAcZ/EG9qpMRUT2A/vXCI=
 
 "use client";
 
@@ -389,7 +389,14 @@ export interface PropertyPersonValue {
 export interface PropertyPersonProps
   extends PropertyPersonValue, React.ComponentPropsWithRef<"span"> {}
 
-/** `PropertyPerson` — a person value: a 20px avatar and the name (the ghost RecordChip's person, read-only). @example <PropertyPerson name="Asha Rao" /> */
+/**
+ * `PropertyPerson` — a person value: a 20px avatar and the name (the ghost RecordChip's person,
+ * read-only). Like every property value it wraps rather than truncates: the box is bounded by its
+ * column, a long name breaks onto further lines beside the avatar (which stays on the first line),
+ * and a badge follows the last word, moving to the next line when it doesn't fit.
+ *
+ * @example <PropertyPerson name="Asha Rao" />
+ */
 export function PropertyPerson({
   name,
   image,
@@ -401,15 +408,32 @@ export function PropertyPerson({
   return (
     <span
       data-slot="property-person"
-      className={cn("inline-flex min-w-0 items-center gap-2", className)}
+      className={cn(
+        // Bounded by its column (`max-w-full`), top-aligned on the 20px line: an inline-flex box
+        // is otherwise as wide as its content, so a long name ran past a panel's edge.
+        "inline-flex max-w-full min-w-0 items-start gap-2 align-top",
+        className,
+      )}
       {...props}
     >
       <PersonAvatar
         person={{ name, image, hue }}
-        className="data-[size=sm]:size-5"
+        className="shrink-0 data-[size=sm]:size-5"
       />
-      <span className="min-w-0 truncate">{name}</span>
-      <PersonBadge badge={badge} />
+      <span className="min-w-0 wrap-break-word">
+        {name}
+        {/* Inside the name's box, so a badge follows the last word (and moves to the next line
+            when it doesn't fit) instead of squeezing the name into a sliver beside it. The space
+            before it collapses when it wraps, so a wrapped badge starts flush with the name. */}
+        {badge == null || badge === false ? null : (
+          <>
+            {" "}
+            <span className="inline-flex align-top">
+              <PersonBadge badge={badge} />
+            </span>
+          </>
+        )}
+      </span>
     </span>
   );
 }

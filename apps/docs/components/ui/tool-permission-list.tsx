@@ -1,4 +1,4 @@
-// @vegastack tool-permission-list@0.166.1 sha256-bbbwqNT6f1CxiGND4hfxH5tKbMoqK+IGVTcpBH0CEtI=
+// @vegastack tool-permission-list@0.176.0 sha256-nrUpFPuncjL278fyzJfs/xDg1P5xNflU+T95prw5rrg=
 
 "use client";
 
@@ -13,7 +13,6 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import type { ToolClass } from "@/components/ui/ask-card";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,6 +33,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+/**
+ * K-PERM `TOOL_CLASSES` spelling: a `ToolPermissionList` row's `class` is exactly
+ * `read | write | delete_send`, never "send".
+ */
+export type ToolClass = "read" | "write" | "delete_send";
 
 /* ------------------------------------------------------------------------------------------------
  * ToolPermissionList — what an agent may do with one source's tools, answered for the whole source,
@@ -59,7 +64,7 @@ export type ToolRuleView = {
   answer: ToolAnswer;
   /** One-line summary; null = unconditional. */
   condition: string | null;
-  /** The rule's note. */
+  /** The rule's note: plain text, not Markdown (Text Edit › Restricted mentions, rule (f)). */
   note?: string;
   /** Locked: workspace layer only. */
   locked?: boolean;

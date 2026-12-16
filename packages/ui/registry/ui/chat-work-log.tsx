@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.166.1 sha256-pQS+FRU8O8UHBUAbhhKD4SKRrmUIuOmzuSGFk4bS0JE=
+// @vegastack chat-work-log@0.176.0 sha256-eZMHHNDTrv+EyiDNCecZTLrInXtdxDPP0YaHYMgSMLU=
 
 "use client";
 
@@ -12,6 +12,12 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 
 /* ------------------------------------------------------------------------------------------------
  * The work of one agent turn, read as sentences (Claude Code's two weights).
@@ -612,8 +618,13 @@ function WorkSummary({
   );
 }
 
-/** A thought or narration: 14px muted like every step, two lines until opened (when it runs longer than two). */
-function WorkNote({ text, clamp }: { text: string; clamp: boolean }) {
+/**
+ * A thought or narration: 14px muted like every step, two lines until opened (when it runs longer
+ * than two). The agent's Markdown, shown as plain text with its mentions as this reader may see
+ * them (`useShownText`), never a restricted one's stored label or id.
+ */
+function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
+  const text = useShownText()(markdown);
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
   // A callback ref: the measured span remounts when the note turns into a button and back.
@@ -668,12 +679,53 @@ const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
   "approval-responded": "Running",
 };
 
-function inputText(input: unknown): string | null {
+/**
+ * A call's input as this reader may see it: first its plain JSON form (one `JSON.parse(
+ * JSON.stringify(…))`, so every `toJSON`, getter, function and odd prototype is settled once and a
+ * cycle is refused), then every string and every key in that plain data through
+ * `markdownAsShown`, so a restricted mention reads "Restricted <noun>" with an opaque id. Display
+ * only: the host's operations keep `part.input` as it was.
+ */
+function shownInput(
+  value: unknown,
+  resolver: InlineChipResolver | null,
+): unknown {
+  if (typeof value === "string") return markdownAsShown(value, resolver);
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    for (let index = 0; index < value.length; index++)
+      out.push(shownInput(value[index], resolver));
+    return out;
+  }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    // Own data properties only: a "__proto__" key from the JSON stays a key, never a prototype.
+    for (const key of Object.keys(value))
+      Object.defineProperty(out, markdownAsShown(key, resolver), {
+        value: shownInput((value as Record<string, unknown>)[key], resolver),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    return out;
+  }
+  return value;
+}
+
+function inputText(
+  input: unknown,
+  resolver: InlineChipResolver | null,
+): string | null {
   if (input == null) return null;
-  if (typeof input === "string") return input;
   try {
-    return JSON.stringify(input, null, 2);
+    if (typeof input === "string") return markdownAsShown(input, resolver);
+    // Plain data only from here on: what prints is what was checked.
+    const plain: unknown = JSON.parse(JSON.stringify(input) ?? "null");
+    const shown = shownInput(plain, resolver);
+    if (typeof shown === "string") return shown;
+    return JSON.stringify(shown, null, 2);
   } catch {
+    // A cycle (or a value JSON can't print) shows no input.
     return null;
   }
 }
@@ -748,6 +800,7 @@ function WorkToolRow({
 }) {
   const words = wordsOf(part);
   const name = humanize(toolNameOf(part));
+  const chipResolver = useInlineChipResolver();
   let verb = words.verb;
   let meta: React.ReactNode = words.meta;
   if (part.state === "output-error") {
@@ -759,7 +812,7 @@ function WorkToolRow({
   } else if (isToolRunning(part) || part.state === "approval-requested") {
     meta = STATE_WORDS[part.state] ?? "Running";
   }
-  const input = showInput ? inputText(part.input) : null;
+  const input = showInput ? inputText(part.input, chipResolver) : null;
   return (
     <div
       data-slot="work-row"

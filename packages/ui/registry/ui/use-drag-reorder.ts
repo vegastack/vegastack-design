@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.123.5 sha256-/M0QDUvZHk2tBX7Vr5MeTjjbnhzkZ/96dFOo8siOK3s=
+// @vegastack use-drag-reorder@0.174.0 sha256-FjzHbJMjallpcvZBArASBCIKUW9AgKT3A3iwUOi6zak=
 
 "use client";
 

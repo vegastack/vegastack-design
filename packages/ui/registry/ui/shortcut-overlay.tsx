@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.166.1 sha256-/JVD6DiEdHBXHZ3R0DW4W4va6v3eqQqkicyocL2Qa6U=
+// @vegastack shortcut-overlay@0.176.0 sha256-lxJ3zULqWbW1T3jeAE6DNlLdOHSxphsK4jfTgIvF9HA=
 
 "use client";
 
@@ -16,7 +16,10 @@ import { Label } from "@/components/ui/label";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { toShortcutGroups, useShortcutList } from "@/components/ui/shortcuts";
+import {
+  toShortcutGroups,
+  useShortcutList,
+} from "@/components/ui/shortcut-keys";
 import {
   formatShortcutKey,
   isEditableTarget,
@@ -66,7 +69,7 @@ export interface ShortcutDefinition {
 export interface ShortcutGroupItem {
   /** Keys as rendered, mac-first (`["⌘", "K"]`), as on `ShortcutDefinition`. */
   keys: readonly string[];
-  /** What the shortcut does — verb + noun ("Delegate task"). */
+  /** What the shortcut does — verb + noun ("Add contributor"). */
   label: string;
   /**
    * Exclude this shortcut when `false`. Omitted includes it.
@@ -218,7 +221,7 @@ function sectionsByCategory(
  * // Page-scoped: this page first, then everywhere-keys; other pages behind "All shortcuts".
  * <ShortcutOverlay
  *   groups={[
- *     { id: "task", label: "Task page", active: true, items: [{ keys: ["D"], label: "Delegate" }] },
+ *     { id: "task", label: "Task page", active: true, items: [{ keys: ["D"], label: "Add" }] },
  *     { id: "general", label: "General", items: [{ keys: ["⌘", "K"], label: "Open search" }] },
  *     { id: "meeting", label: "Meeting recording", active: false, items: [{ keys: ["Space"], label: "Play or pause" }] },
  *   ]}

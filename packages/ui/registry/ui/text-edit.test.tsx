@@ -6,6 +6,7 @@ import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { InlineChipProvider } from "./inline-chip";
+import { MarkdownView } from "./markdown-view";
 import icon from "../../../../apps/docs/public/preview/avatar-1.svg?no-inline";
 import {
   linkedTaskId,
@@ -698,7 +699,7 @@ const moreMarkdownFixtures: [string, string][] = [
   ],
   [
     "a restricted mention",
-    "Linked [@Private page](mention://page/restricted:p9) here",
+    "Linked [@Restricted item](mention://page/restricted:p9) here",
   ],
   ["a note callout", "> [!NOTE]\n> Check the load first."],
   ["a tip callout", "> [!TIP]\n> Use a 25 A breaker"],
@@ -2743,7 +2744,7 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
     { kind: "task", id: "t1", label: "Fix the lamp", description: "Arc lamp" },
     { kind: "task", id: "t2", label: "Order arc lamps" },
     { kind: "page", id: "p1", label: "Search notes" },
-    { kind: "customer", id: "c1", label: "Arcadia Architects" },
+    { kind: "company", id: "c1", label: "Arcadia Architects" },
   ]);
   const screen = await markdownEditor({
     mentions: {
@@ -2751,7 +2752,7 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
         { id: "user", noun: "Person", plural: "People", order: 0 },
         { id: "task", noun: "Task", plural: "Tasks", order: 1 },
         { id: "page", noun: "Page", plural: "Pages", order: 2 },
-        { id: "customer", noun: "Customer", plural: "Customers", order: 3 },
+        { id: "company", noun: "Company", plural: "Companies", order: 3 },
       ],
       search,
     },
@@ -2767,9 +2768,9 @@ test("mentions: with a query, groups sit by their best match on the name, ties i
     [...(mentionMenu()?.querySelectorAll('[role="group"]') ?? [])].map(
       (group) => group.firstElementChild?.textContent,
     );
-  // Customers (a name's start) before Tasks (a word's start), before Pages (inside a word).
+  // Companies (a name's start) before Tasks (a word's start), before Pages (inside a word).
   await vi.waitFor(() =>
-    expect(headings()).toEqual(["Customers", "Tasks", "Pages"]),
+    expect(headings()).toEqual(["Companies", "Tasks", "Pages"]),
   );
   // A group keeps its options in the order they arrive.
   const tasks = mentionMenu()!.querySelectorAll('[role="group"]')[1]!;
@@ -2787,7 +2788,7 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     query === "A"
       ? Promise.resolve([
           { kind: "task", id: "t1", label: "Approve Arc invoice" },
-          { kind: "customer", id: "c1", label: "Arcadia Architects" },
+          { kind: "company", id: "c1", label: "Arcadia Architects" },
         ])
       : new Promise(() => {}),
   );
@@ -2795,7 +2796,7 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     mentions: {
       kinds: [
         { id: "task", noun: "Task", plural: "Tasks", order: 1 },
-        { id: "customer", noun: "Customer", plural: "Customers", order: 2 },
+        { id: "company", noun: "Company", plural: "Companies", order: 2 },
       ],
       search,
     },
@@ -2807,10 +2808,10 @@ test("mentions: while the next query's answer is on its way, the rows kept are g
     );
   await userEvent.keyboard("@A");
   // Both names start with "A": the kinds' order.
-  await vi.waitFor(() => expect(headings()).toEqual(["Tasks", "Customers"]));
+  await vi.waitFor(() => expect(headings()).toEqual(["Tasks", "Companies"]));
   await userEvent.keyboard("rc");
   // A name's start ("Arcadia…") before a word's start ("…Arc invoice"), before "arc" answers.
-  await vi.waitFor(() => expect(headings()).toEqual(["Customers", "Tasks"]));
+  await vi.waitFor(() => expect(headings()).toEqual(["Companies", "Tasks"]));
 });
 
 test("mentions: a remembered empty answer for a phrase past a space closes the menu again, pasted or typed", async () => {
@@ -5109,12 +5110,12 @@ test("paste from Notion: its to-do list is a checklist and its callout a callout
   await box.click();
   pasteData(box.element(), {
     "text/html":
-      '<ul class="to-do-list"><li><div class="checkbox checkbox-on"></div> <span class="to-do-children-checked">Ship it</span></li><li><div class="checkbox checkbox-off"></div> <span class="to-do-children-unchecked">Tell the team</span></li></ul><figure class="callout"><div style="font-size:1.5em"><span class="icon">💡</span></div><div style="width:100%">Remember the deadline</div></figure>',
-    "text/plain": "Ship it\nTell the team\nRemember the deadline",
+      '<ul class="to-do-list"><li><div class="checkbox checkbox-on"></div> <span class="to-do-children-checked">Ship it</span></li><li><div class="checkbox checkbox-off"></div> <span class="to-do-children-unchecked">Tell the group</span></li></ul><figure class="callout"><div style="font-size:1.5em"><span class="icon">💡</span></div><div style="width:100%">Remember the deadline</div></figure>',
+    "text/plain": "Ship it\nTell the group\nRemember the deadline",
   });
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe(
-      "- [x] Ship it\n- [ ] Tell the team\n\n> [!TIP]\n> Remember the deadline",
+      "- [x] Ship it\n- [ ] Tell the group\n\n> [!TIP]\n> Remember the deadline",
     ),
   );
 });
@@ -6803,6 +6804,179 @@ test('menuPresentation="auto" on a phone: / opens a sheet whose search filters, 
 });
 
 // ---- W1-DS3 · TaskInline lines, Make task in place, bookmarks (UXP-22, UXP-09, UXP-04) --------
+
+// ---- Restricted mentions: one sweep over every surface that draws or hands out a mention -------
+
+const SWEEP = [
+  "## Plan [@Secret plan](mention://task/restricted:t8) and [@Board plan](mention://task/t9)",
+  "",
+  "See [@Secret plan](mention://task/restricted:t8) and [@Board plan](mention://task/t9) here.",
+  "",
+  "- [ ] [@Board plan](mention://task/t9)",
+  "- [ ] plain",
+  "- [ ] Call [@Board plan](mention://task/t9)",
+  "",
+  ':::tasks{id="a"}',
+  "- [ ] [@Public](mention://task/t1) — [@Secret plan](mention://task/restricted:t8)",
+  "- [ ] [@Board plan](mention://task/t9) extra",
+  ":::",
+].join("\n");
+// The stored labels, their slugs, and the real ids: `t9` (restricted by the provider) and `t8` (sent
+// as the opaque `restricted:t8` token, which may appear only as that token).
+const LEAK =
+  /Secret plan|Board plan|secret-plan|board-plan|\bt9\b|(?<!restricted:)\bt8\b/;
+
+test("a restricted mention — by its id or by the provider — is never named or linked on any surface: chips, headings, outline, live rows and status, comment names and anchors, the clipboard", async () => {
+  const resolver = {
+    href: (kind: string, id: string) => `/${kind}s/${id}`,
+    state: (_kind: string, id: string) =>
+      id === "t9"
+        ? { restricted: true, label: "Board plan", status: "Canceled" }
+        : null,
+  };
+  const emitted: unknown[] = [];
+  const record = (value: unknown) => emitted.push(value);
+  // A comment over the paragraph's mentions, stored by a reader who could see them.
+  const annotations = [
+    {
+      id: "c1",
+      anchor: {
+        start: -1,
+        end: -1,
+        quote: "@Board plan here.",
+        prefix: "@Secret plan and ",
+        suffix: "",
+      },
+    },
+  ];
+  // The read view.
+  const read = await render(
+    <InlineChipProvider value={resolver}>
+      <MarkdownView
+        headingLinkHref={(anchor) => `#${anchor.slug}`}
+        onOutlineChange={record}
+        onTaskOpen={() => undefined}
+        annotations={annotations}
+        onAnnotationClick={() => undefined}
+      >
+        {SWEEP}
+      </MarkdownView>
+    </InlineChipProvider>,
+  );
+  // The editor.
+  const handleRef = React.createRef<TextEditHandle>();
+  const onValueChange = vi.fn();
+  const editor = await render(
+    <InlineChipProvider value={resolver}>
+      <TextEdit
+        format="markdown"
+        aria-label="Notes"
+        handleRef={handleRef}
+        defaultValue={SWEEP}
+        headingLinkHref={(anchor) => `#${anchor.slug}`}
+        onOutlineChange={record}
+        onTaskOpen={record}
+        onMakeTask={(items) => record(items)}
+        onValueChange={onValueChange}
+        annotations={[
+          {
+            id: "c2",
+            anchor: anchorFromRange(
+              "See @Restricted item and @Board plan here.",
+              0,
+              20,
+            ),
+          },
+        ]}
+        onAnnotationsLayout={record}
+      />
+    </InlineChipProvider>,
+  );
+  const box = await vi.waitFor(() => {
+    const found = editor.container.querySelector<HTMLElement>(".ProseMirror");
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  await vi.waitFor(() => expect(emitted.length).toBeGreaterThan(2));
+  // A highlight over a mention is named through the provider: it reads as the mention's kind.
+  const name = read.container.querySelector(
+    '[data-slot="markdown-annotation-name"]',
+  );
+  expect.soft(name?.textContent).toBe("Comment on “@Restricted item here.”");
+  // The copy link's name, shown on hover.
+  await userEvent.hover(box.querySelector("p")!);
+  await userEvent.hover(box.querySelector("h2")!);
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="text-edit-heading-link"]'),
+    ).not.toBeNull(),
+  );
+  // Alt+Enter on the restricted task line opens nothing.
+  const items = box.querySelectorAll("li[data-type=taskItem]");
+  await userEvent.click(items[1]!.querySelector("p")!);
+  await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
+  // Make task on the line with a restricted mention: its name and the title handed over.
+  await userEvent.hover(items[2]!.querySelector("p")!);
+  const make = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(
+      '[data-slot="text-edit-make-task"]',
+    );
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  record(make.getAttribute("aria-label"));
+  // A DOM click: the hint follows its line, so it may still be settling into place.
+  make.click();
+  // Copy as Markdown on the heading.
+  const write = vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockResolvedValue(undefined);
+  onTestFinished(() => write.mockRestore());
+  await userEvent.click(box.querySelector("h2")!);
+  await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+  await editor.getByRole("menuitem", { name: /Copy as Markdown/ }).click();
+  await vi.waitFor(() => expect(write).toHaveBeenCalled());
+  record(write.mock.calls);
+  // A selection's comment anchor, and the clipboard's text and HTML.
+  await userEvent.click(box.querySelector("p")!);
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  record(handleRef.current!.getAnchorForSelection());
+  const clipboard = new DataTransfer();
+  box.dispatchEvent(
+    new ClipboardEvent("copy", {
+      clipboardData: clipboard,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  const text = clipboard.getData("text/plain");
+  const html = clipboard.getData("text/html");
+  expect.soft(text).toContain("@Restricted");
+  expect.soft(html).toContain("restricted:t8");
+  record({ text, html });
+
+  const surfaces = {
+    read: read.container.innerHTML,
+    editor: editor.container.innerHTML,
+    layer: document.body.innerHTML,
+    emitted: JSON.stringify(emitted),
+  };
+  for (const [surface, value] of Object.entries(surfaces))
+    expect.soft(value, surface).not.toMatch(LEAK);
+  // The status a provider-restricted target carries never shows.
+  expect.soft(surfaces.read).not.toContain("Canceled");
+  expect.soft(surfaces.editor).not.toContain("Canceled");
+  // Saving: the opaque token round-trips, so the mention stays for readers who may open it.
+  await userEvent.click(box.querySelector("p")!);
+  await userEvent.keyboard("{End} ok");
+  await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+  const saved = String(onValueChange.mock.lastCall![0]);
+  expect
+    .soft(saved)
+    .toContain("[@Restricted item](mention://task/restricted:t8)");
+  expect.soft(saved).not.toContain("Secret plan");
+  // One sweep over many surfaces in a row: more than the default per-test budget.
+}, 30_000);
 
 test("onTaskOpen: a linked line is one round box and a TaskInline — title opens the task, avatar, due, ↗", async () => {
   const sheet = document.createElement("style");

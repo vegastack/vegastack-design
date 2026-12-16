@@ -1,4 +1,4 @@
-// @vegastack issue-detail-01@0.166.1 sha256-o0DteoYMd4axDH6IVXJ2lqOUzAS26K+P2ZM0FLfMr68=
+// @vegastack issue-detail-01@0.176.0 sha256-iAw+4IWY9M2dVT6QmOZWhMUy1Aygw1gTm+/s0XNKils=
 
 "use client";
 
@@ -58,7 +58,7 @@ function initialComments(now: number): CommentData[] {
     {
       id: "c1",
       author: { name: "Arjun Mehta", email: "arjun@acme.com" },
-      body: "Customer asked for the **revised quote** by Friday.",
+      body: "The client asked for the **revised quote** by Friday.",
       createdAt: now - 26 * HOUR,
       reactions: [
         {
@@ -279,7 +279,7 @@ function Properties({ due: initialDue }: { due: number }) {
         </PropertyRow>
       </PropertyList>
       <PropertySection title="Linked to">
-        <RecordChip icon={<Building2 />} value="Northwind" href="#customer" />
+        <RecordChip icon={<Building2 />} value="Northwind" href="#company" />
         <RecordChip
           icon={<FolderKanban />}
           value="Office fit-out"

@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-yg4FFZ/qP6C0SUhkXpLGFbgTJuTZxs30tq+wgzmNbtU=
+// @vegastack record-layout@0.176.0 sha256-9hbBKGhjMzYFSJkWOjGs7Wscc3KWbcrN5je4nIehTr8=
 
 "use client";
 
@@ -71,9 +71,9 @@ import {
  * Every record type opens with it open (R2: `RECORD_PANEL_DEFAULT_OPEN`), titled "Details" first
  * (`RecordPanelDetails`); the person's choice is remembered by the app under the provider's
  * `storageKey` (`recordPanelStorageKey(type)`), which every change callback carries. It sits on
- * the page's surface step with one hairline on its inner side, facing the work, and none at the
- * top bar or the frame's edge (BRD-14 amended, R1, R2); floating, it is a raised layer with its
- * hairline and the overlay shadow. `data-surface` draws its edge in forced colours. On a phone ▥ stays in the page bar and opens
+ * the page's own ground with one hairline on its inner side, facing the work, and none at the
+ * top bar or the frame's edge (COL-26, R1, R2), its sections parted by hairlines; floating, it keeps
+ * that ground, its hairline and a shadow. `data-surface` draws its edge in forced colours. On a phone ▥ stays in the page bar and opens
  * the sections as a bottom sheet titled "Details".
  *
  * `RecordPanelProvider` holds the state the toggle and the panel share; the app
@@ -87,7 +87,7 @@ const PHONE_QUERY = "(max-width: 639px)";
 /**
  * The record widths, in rem, from which the panel may dock (`dockAt`): the page's measure, its
  * gutters and the 320px panel side by side. 69 — a 720px reading column (task, meeting, chat);
- * 74 — a wider record (customer, project, product, folder, file); 75 — a document (page, row,
+ * 74 — a wider record (company, project, product, folder, file); 75 — a document (page, row,
  * skill); 95 — a document with its comment margin.
  */
 export type RecordPanelDock = 69 | 74 | 75 | 95;
@@ -113,10 +113,10 @@ const DOCK_REM: RecordPanelDock = 69;
  * of each. Chosen by the panel's `data-dock`.
  */
 const DOCK_CLASSES: Record<RecordPanelDock, string> = {
-  69: "@min-[69rem]/record-layout:data-open:flex @max-[69rem]/record-layout:absolute @max-[69rem]/record-layout:inset-y-0 @max-[69rem]/record-layout:end-0 @max-[69rem]/record-layout:z-20 @max-[69rem]/record-layout:max-w-full @max-[69rem]/record-layout:bg-raised @max-[69rem]/record-layout:border-popover-border @max-[69rem]/record-layout:shadow-lg @max-[69rem]/record-layout:data-overlay:flex @min-[69rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[69rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[69rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  74: "@min-[74rem]/record-layout:data-open:flex @max-[74rem]/record-layout:absolute @max-[74rem]/record-layout:inset-y-0 @max-[74rem]/record-layout:end-0 @max-[74rem]/record-layout:z-20 @max-[74rem]/record-layout:max-w-full @max-[74rem]/record-layout:bg-raised @max-[74rem]/record-layout:border-popover-border @max-[74rem]/record-layout:shadow-lg @max-[74rem]/record-layout:data-overlay:flex @min-[74rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[74rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[74rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  75: "@min-[75rem]/record-layout:data-open:flex @max-[75rem]/record-layout:absolute @max-[75rem]/record-layout:inset-y-0 @max-[75rem]/record-layout:end-0 @max-[75rem]/record-layout:z-20 @max-[75rem]/record-layout:max-w-full @max-[75rem]/record-layout:bg-raised @max-[75rem]/record-layout:border-popover-border @max-[75rem]/record-layout:shadow-lg @max-[75rem]/record-layout:data-overlay:flex @min-[75rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[75rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[75rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  95: "@min-[95rem]/record-layout:data-open:flex @max-[95rem]/record-layout:absolute @max-[95rem]/record-layout:inset-y-0 @max-[95rem]/record-layout:end-0 @max-[95rem]/record-layout:z-20 @max-[95rem]/record-layout:max-w-full @max-[95rem]/record-layout:bg-raised @max-[95rem]/record-layout:border-popover-border @max-[95rem]/record-layout:shadow-lg @max-[95rem]/record-layout:data-overlay:flex @min-[95rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[95rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[95rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  69: "@min-[69rem]/record-layout:data-open:flex @max-[69rem]/record-layout:absolute @max-[69rem]/record-layout:inset-y-0 @max-[69rem]/record-layout:end-0 @max-[69rem]/record-layout:z-20 @max-[69rem]/record-layout:max-w-full @max-[69rem]/record-layout:shadow-xl @max-[69rem]/record-layout:data-overlay:flex @min-[69rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[69rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[69rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  74: "@min-[74rem]/record-layout:data-open:flex @max-[74rem]/record-layout:absolute @max-[74rem]/record-layout:inset-y-0 @max-[74rem]/record-layout:end-0 @max-[74rem]/record-layout:z-20 @max-[74rem]/record-layout:max-w-full @max-[74rem]/record-layout:shadow-xl @max-[74rem]/record-layout:data-overlay:flex @min-[74rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[74rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[74rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  75: "@min-[75rem]/record-layout:data-open:flex @max-[75rem]/record-layout:absolute @max-[75rem]/record-layout:inset-y-0 @max-[75rem]/record-layout:end-0 @max-[75rem]/record-layout:z-20 @max-[75rem]/record-layout:max-w-full @max-[75rem]/record-layout:shadow-xl @max-[75rem]/record-layout:data-overlay:flex @min-[75rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[75rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[75rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  95: "@min-[95rem]/record-layout:data-open:flex @max-[95rem]/record-layout:absolute @max-[95rem]/record-layout:inset-y-0 @max-[95rem]/record-layout:end-0 @max-[95rem]/record-layout:z-20 @max-[95rem]/record-layout:max-w-full @max-[95rem]/record-layout:shadow-xl @max-[95rem]/record-layout:data-overlay:flex @min-[95rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[95rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[95rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
 };
 /** Popups a panel row may open, which a press in never counts as outside the panel. */
 const POPUPS =
@@ -194,7 +194,7 @@ export interface RecordPanelProviderProps {
   /**
    * The record width, in rem, from which the panel docks beside the main column — per page type,
    * so the main column keeps its measure: `69` a reading column (task, meeting, chat), `74` a wider
-   * record (customer, project, product, folder, file), `75` a document (page, row, skill), `95` a
+   * record (company, project, product, folder, file), `75` a document (page, row, skill), `95` a
    * document with its comment margin. Narrower, ▥ floats it over the page.
    * @default 69
    */
@@ -558,8 +558,8 @@ export type RecordPanelProps = Omit<React.ComponentPropsWithRef<"aside">, "id">;
 
 /**
  * `RecordPanel` — the side panel itself, after `RecordLayoutMain` inside `RecordLayout`: an
- * `aside` of stacked `RecordPanelSection`s on the surface step, 320px (`w-panel`), with one hairline
- * on its inner side and none at the top bar (BRD-14, R1, R2). Start it with `RecordPanelDetails`. It docks from the
+ * `aside` of stacked `RecordPanelSection`s on the page's own ground, 320px (`w-panel`), with one
+ * hairline on its inner side and none at the top bar (COL-26, R1, R2). Start it with `RecordPanelDetails`. It docks from the
  * provider's `dockAt` of record width (69rem, 1104px, by default), floats over the page below that (Escape or a click on the page closes it, and focus
  * returns to ▥), and is a bottom sheet on a phone. Never on a list page: rows open in `Peek`.
  *
@@ -704,13 +704,13 @@ export function RecordPanel({
         if (event.target === event.currentTarget) ctx.clearMotion();
       }}
       className={cn(
-        // One hairline on its inner side only, facing the work (BRD-14 amended, R1): light's surface
-        // step (ΔL 0.018) is too small to read by tone, and a tone that could (ΔL 0.03) drops ink
-        // under AA. The top and the frame's edge stay flush, with no line (R2).
-        "relative hidden min-h-0 w-panel shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-surface text-foreground outline-none",
+        // The page's own ground, set off from the work by one hairline on its inner side (COL-26,
+        // reaffirmed 16-12-2026: the panel keeps the ground it had, never the surface step). The
+        // top and the frame's edge stay flush, with no line (R2).
+        "relative hidden min-h-0 w-panel shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-background text-foreground outline-none",
         // From `dockAt` of record width it docks: in the flow, as tall as the record, while open.
-        // Narrower, ▥ floats it over the page, edge to edge under the bar: a raised layer, its
-        // hairline and the overlay shadow (C26), never the resting tone over the work it covers.
+        // Narrower, ▥ floats it over the page, edge to edge under the bar, on the same ground with
+        // its hairline and a shadow over the work it covers.
         // A person's open: docked, it grows from nothing so the work beside it slides to stay
         // centred; floating, it slides in from the edge. Never on load; reduced motion: none.
         "data-[motion=enter]:transition-[width,translate,opacity] data-[motion=enter]:duration-panel data-[motion=enter]:ease-enter data-[motion=enter]:starting:opacity-0",
@@ -747,7 +747,7 @@ export interface RecordPanelSectionProps extends Omit<
 /**
  * `RecordPanelSection` — one stacked section: a 40px header (title, muted count, then the fold
  * chevron — "Files 4 ⌄" — and an optional action on hover) over its rows, 16px in from the panel's
- * edges. Sections part by space, not lines (BRD-14). Its rows are a `PropertyList variant="panel"` (key and value) or a `RecordPanelList`.
+ * edges, with a hairline under it (COL-26). Its rows are a `PropertyList variant="panel"` (key and value) or a `RecordPanelList`.
  *
  * @example
  * <RecordPanelSection value="files" title="Files" count={1} action={<RecordPanelAction label="Add file" onClick={add} />}>
@@ -801,7 +801,7 @@ export function RecordPanelSection({
           data-value={value}
           aria-labelledby={headingId}
           className={cn(
-            "group/record-panel-section flex min-w-0 shrink-0 flex-col",
+            "group/record-panel-section flex min-w-0 shrink-0 flex-col border-b",
             className,
           )}
           {...props}

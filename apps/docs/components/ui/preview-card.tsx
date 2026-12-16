@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-/DJrDiEe0nH0e+1V38zEYSL/QXmtGvAGsdP/KdJFgew=
+// @vegastack preview-card@0.176.0 sha256-78wUMlJR2dRGYP0tQTORpxOj6mWZrnJaT+4ke2BTAS8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -56,8 +56,12 @@ export interface PreviewCardProps extends Omit<
    * @default "stacked"
    */
   layout?: "stacked" | "side";
-  /** The preview area's height: `md` 144px, `lg` 208px for a featured card. @default "md" */
-  size?: "md" | "lg";
+  /**
+   * The preview area's height: `sm` sizes to its content up to 128px and sets the title at
+   * 16/600 — a dense grid of many cards (an overview); `md` 144px; `lg` 208px for a featured card.
+   * @default "md"
+   */
+  size?: "sm" | "md" | "lg";
   /** In a `PreviewCardGrid`, how many columns it spans once the grid has two or more. @default 1 */
   span?: 1 | 2;
   /**
@@ -78,7 +82,8 @@ export interface PreviewCardProps extends Omit<
   titleAs?: PreviewCardTitleTag;
   /**
    * One short fact at the end of the title's line, muted with tabular figures (R7: meta sits on
-   * the title line): a deal's amount, a time. @default undefined
+   * the title line): a deal's amount, when it last changed ("3h"). It sits outside the title's
+   * link. @default undefined
    */
   meta?: React.ReactNode;
   /**
@@ -87,10 +92,17 @@ export interface PreviewCardProps extends Omit<
    * Use `preview` or `inline`, not both. @default undefined
    */
   inline?: React.ReactNode;
+  /**
+   * The hover lift (MOT-20): on hover, or keyboard focus on its link, the card's surface widens
+   * 6px each side with one soft shadow step, and nothing else moves. For overview cards (Home, a
+   * space's overview) and template cards only; never a dense grid. Takes effect on a linked card.
+   * @default false
+   */
+  lift?: boolean;
 }
 
 const LINK_STRETCH =
-  "outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
+  "min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']";
 
 /**
  * `PreviewCard` — title, one line, a living preview and one action, on a borderless surface that
@@ -124,11 +136,15 @@ export function PreviewCard({
   titleAs: TitleTag = "h3",
   meta,
   inline,
+  lift = false,
   className,
   ref,
   ...props
 }: PreviewCardProps) {
   const interactive = href !== undefined;
+  // MOT-20: the lifted card draws its surface on its own layer (`hover-lift`), which carries the
+  // fill and the edge, so the card's own fill, edge and hover layer stand down.
+  const lifted = lift && interactive;
   const side = layout === "side";
 
   let titleNode: React.ReactNode = title;
@@ -155,11 +171,17 @@ export function PreviewCard({
       data-span={span}
       data-accent={accent}
       data-interactive={interactive ? "" : undefined}
-      data-surface=""
+      data-lift={lifted ? "" : undefined}
+      data-surface={lifted ? undefined : ""}
       className={cn(
-        "@container/preview-card relative flex min-w-0 flex-col rounded-card bg-surface p-2 text-card-foreground",
-        interactive &&
-          "state-layer has-[[data-slot=preview-card-link]:focus-visible]:layer-focus",
+        "@container/preview-card relative flex min-w-0 flex-col rounded-card p-2 text-card-foreground",
+        lifted
+          ? "hover-lift"
+          : cn(
+              "bg-surface",
+              interactive &&
+                "state-layer has-[[data-slot=preview-card-link]:focus-visible]:layer-focus",
+            ),
         span === 2 && "@2xl/preview-card-grid:col-span-2",
         className,
       )}
@@ -177,7 +199,7 @@ export function PreviewCard({
             data-slot="preview-card-preview"
             className={cn(
               "relative min-w-0 overflow-hidden rounded-block bg-canvas",
-              size === "lg" ? "h-52" : "h-36",
+              size === "lg" ? "h-52" : size === "sm" ? "max-h-32" : "h-36",
               side && "@md/preview-card:order-2 @md/preview-card:h-auto",
               side &&
                 (size === "lg"
@@ -196,18 +218,22 @@ export function PreviewCard({
           )}
         >
           {meta != null ? (
-            <div className="flex min-w-0 items-baseline gap-3">
+            <div
+              data-slot="preview-card-heading"
+              className="flex min-w-0 items-baseline gap-3"
+            >
               <PreviewCardTitle
                 TitleTag={TitleTag}
                 titleNode={titleNode}
                 live={live}
                 liveLabel={liveLabel}
                 accent={accent}
+                size={size}
                 className="flex-1"
               />
               <span
                 data-slot="preview-card-meta"
-                className="shrink-0 text-sm text-muted-foreground tabular-nums"
+                className="relative z-10 shrink-0 text-sm text-muted-foreground tabular-nums"
               >
                 {meta}
               </span>
@@ -219,6 +245,7 @@ export function PreviewCard({
               live={live}
               liveLabel={liveLabel}
               accent={accent}
+              size={size}
             />
           )}
           {inline != null ? (
@@ -255,6 +282,7 @@ function PreviewCardTitle({
   live,
   liveLabel,
   accent,
+  size,
   className,
 }: {
   TitleTag: PreviewCardTitleTag;
@@ -262,6 +290,7 @@ function PreviewCardTitle({
   live: boolean;
   liveLabel: string;
   accent: "none" | "serif";
+  size: "sm" | "md" | "lg";
   className?: string;
 }) {
   return (
@@ -272,7 +301,9 @@ function PreviewCardTitle({
         live && "flex items-center gap-2",
         accent === "serif"
           ? "font-serif text-lg leading-snug font-normal"
-          : "text-base leading-snug font-medium",
+          : size === "sm"
+            ? "text-base leading-snug font-semibold"
+            : "text-base leading-snug font-medium",
         className,
       )}
     >
@@ -350,17 +381,25 @@ export function PreviewCardGrid({
 export interface PreviewCardSkeletonProps extends React.ComponentProps<"div"> {
   /** The preview area's height, as the card it stands in for. @default "md" */
   size?: "md" | "lg";
+  /** The description's lines in the card it stands in for (`0` for a card without one). @default 1 */
+  lines?: 0 | 1 | 2;
+  /** The card has an `action`: hold its row. @default false */
+  action?: boolean;
 }
 
 /**
  * `PreviewCardSkeleton` — a card's shape while its data loads, the same height as the card, so
- * nothing shifts when it arrives (L18).
+ * nothing shifts when it arrives (L18, L36): each bar sits in the line box of the text it stands
+ * for (a 22px title, 20px description lines, a 28px action row), so match `lines` and `action` to
+ * the card.
  *
  * @example
  * <PreviewCardGrid>{Array.from({ length: 3 }, (_, i) => <PreviewCardSkeleton key={i} />)}</PreviewCardGrid>
  */
 export function PreviewCardSkeleton({
   size = "md",
+  lines = 1,
+  action = false,
   className,
   ref,
   ...props
@@ -381,9 +420,29 @@ export function PreviewCardSkeleton({
       <Skeleton
         className={cn("rounded-block", size === "lg" ? "h-52" : "h-36")}
       />
-      <div className="flex flex-col gap-2 px-3 pt-3 pb-3">
-        <Skeleton className="h-4 w-2/5" />
-        <Skeleton className="h-3.5 w-3/4" />
+      <div className="flex flex-col gap-1 px-3 pt-3 pb-3">
+        <div className="flex h-5.5 items-center">
+          <Skeleton className="h-4 w-2/5" />
+        </div>
+        {lines > 0 ? (
+          <div className="flex flex-col">
+            {Array.from({ length: lines }, (_, index) => (
+              <div key={index} className="flex h-5 items-center">
+                <Skeleton
+                  className={cn(
+                    "h-3.5",
+                    index === lines - 1 ? "w-3/4" : "w-11/12",
+                  )}
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {action ? (
+          <div className="pt-3">
+            <Skeleton className="h-7 w-24 rounded-control" />
+          </div>
+        ) : null}
       </div>
     </div>
   );

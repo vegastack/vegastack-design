@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.166.1 sha256-wUnCABMRTj1X0ze7q1j0/XIXNXrUQKDyrfj8fs07l5Y=
+// @vegastack composer-chip@0.176.0 sha256-mdJ3nvC0Ajgi1KS15/l7U5vD7SIAi6YnIsjNRQw46cs=
 
 "use client";
 
@@ -37,7 +37,11 @@ export interface ComposerChipProps extends Omit<
   React.ComponentPropsWithRef<"button">,
   "children" | "onChange"
 > {
-  /** The chip's words: "Plan", "Haiku 5.5". With `pasted`, they replace "Pasted · 289 lines". */
+  /**
+   * The chip's words: "Plan", "Haiku 5.5". With `pasted`, they replace "Pasted · 289 lines". The
+   * chip never shows the pasted text itself; a host preview of it goes through `MarkdownView` or
+   * `useShownText` (Text Edit › Restricted mentions, rule (f)).
+   */
   children?: React.ReactNode;
   /** Leads the words. @default undefined */
   icon?: React.ReactNode;

@@ -1,4 +1,4 @@
-// @vegastack use-async-search@0.166.1 sha256-PR5bsE7twBjzg5nHmkL6eat2nJzO75TP4WfP17ThFPk=
+// @vegastack use-async-search@0.176.0 sha256-ACygaTc/qBfmUZhPpNJJOU6+djBcJAkxL5yrZWfI6Gc=
 
 "use client";
 
@@ -116,7 +116,7 @@ interface Request {
  * @example
  * const search = useAsyncSearch(
  *   (query, { cursor, signal }) =>
- *     fetch(`/api/customers?q=${encodeURIComponent(query)}&cursor=${cursor ?? ""}`, { signal })
+ *     fetch(`/api/companies?q=${encodeURIComponent(query)}&cursor=${cursor ?? ""}`, { signal })
  *       .then((res) => res.json()),
  * );
  *

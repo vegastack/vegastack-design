@@ -1,4 +1,4 @@
-// @vegastack agent-directory-card@0.166.1 sha256-D3rStf28BI+jfQaMs+HlKuOW/uRgIDT82OfMHb0htrM=
+// @vegastack agent-directory-card@0.176.0 sha256-tm2A+QDDHpp8FTgA9kHQSYqHpHxVlBmH9LDU5mhfxO4=
 
 "use client";
 
@@ -22,7 +22,7 @@ import {
 
 /* ------------------------------------------------------------------------------------------------
  * AgentDirectoryCard — one agent in the directory, drawn as the app's directory cards are (Browse
- * spaces, Settings › Teams): the agent's avatar as the tile, its name (the card's one link) with
+ * spaces, Settings › Groups): the agent's avatar as the tile, its name (the card's one link) with
  * its status and the verified mark on that line, where it lives as the muted line, its job in up
  * to two lines, two example asks, the apps it uses, then its maintainers and the Chat button. The
  * Chat button, the examples, the verified mark and the ⋯ sit above the link, so nothing
@@ -51,7 +51,7 @@ export interface AgentDirectoryCardProps {
   examples?: string[];
   /** An example was picked: start a chat with its words. @default undefined */
   onExample?: (text: string) => void;
-  /** Where it lives: "Workspace · Finance team", "Space · Bay 3", "Private". @default undefined */
+  /** Where it lives: "Workspace · Finance group", "Space · Bay 3", "Private". @default undefined */
   place?: string;
   /** The apps it uses; four show, then "+n". @default undefined */
   apps?: { icon: React.ReactNode; label: string }[];
@@ -241,7 +241,7 @@ function NameLink({
  *   job="Checks expense claims against the travel policy and flags what needs a receipt."
  *   examples={["Check this week's claims", "Which claims lack a receipt?"]}
  *   onExample={startChat}
- *   place="Workspace · Finance team"
+ *   place="Workspace · Finance group"
  *   verified={{ by: "Asha", at: "12 Nov", version: 4 }}
  *   chat={{ href: "/agents/expense-checker/chat" }}
  *   people={<MembersStack people={maintainers} label="Maintainers" />}

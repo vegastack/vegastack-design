@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.166.1 sha256-8VFWggpKsdzrw8q1++6Ez2uPKwYhKFchc1m0j6Q3y70=
+// @vegastack searchable-select@0.176.0 sha256-MyECRc05mfkN3QlT8ht7kdSVXyGIredm0bROozUM/1c=
 
 "use client";
 
@@ -345,7 +345,7 @@ export interface SearchableSelectProps<
   /**
    * Show the whole selected value: the trigger grows a line at a time from its fixed height
    * instead of cutting the value off, and a long option wraps in the list rather than running out
-   * of the panel. For a long user-entered name — a product, a task, a customer — in a dialog,
+   * of the panel. For a long user-entered name — a product, a task, a company — in a dialog,
    * sheet or popover. A long unbroken word breaks anywhere. The person contract's one-line name
    * and email are unchanged.
    * @default false

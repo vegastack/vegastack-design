@@ -76,6 +76,8 @@ describe("affected component closure", () => {
       "message-parts",
       // page-editor-01 composes comments and TextEdit (2026-09-29).
       "page-editor-01",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
       // side-chat reads through MarkdownView and ThreadMessage (DS-7).
@@ -119,6 +121,8 @@ describe("affected component closure", () => {
     // activity-feed's preview composes CommentThread cards and the composer.
     expect(result.previewModules).toEqual([
       "activity-feed",
+      // agent-activity's preview composes a RecordBrief, which reads through a MarkdownView (polish A.2).
+      "agent-activity",
       "attachment",
       "bubble",
       // chart-card's preview shows a chart's provenance with SourceList.
@@ -128,6 +132,8 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      // composer-chip's preview shows the pasted look in a ChatComposer's attachments row (main chat).
+      "composer-chip",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
       "draft-block",
@@ -157,8 +163,11 @@ describe("affected component closure", () => {
       // message-parts' preview reads its answers through a MarkdownView at the reading scale.
       "message-parts",
       "page-editor-01",
+      "record-brief",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
+      // record-overview's preview opens with a RecordBrief.
+      "record-overview",
       // resource-pill's and source-list's previews read answers through a MarkdownView (Ph8).
       "resource-pill",
       "side-chat",
@@ -218,8 +227,12 @@ describe("affected component closure", () => {
       "page-editor-01",
       // property-list copies a code value with CopyButton (polish Phase A, Sales feedback).
       "property-list",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
+      // record-overview composes PropertyList, which copies with CopyButton (polish Phase A).
+      "record-overview",
       // share-dialog's public link and footer copy with CopyButton; share-01 composes it.
       "share-01",
       "share-dialog",
@@ -284,6 +297,8 @@ describe("affected component closure", () => {
       "message-parts",
       "page-editor-01",
       "provider",
+      // record-brief reads its brief through a MarkdownView (polish Phase A).
+      "record-brief",
       // record-files composes FileCard and Attachment (polish Phase A).
       "record-files",
       "side-chat",

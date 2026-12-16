@@ -17,7 +17,11 @@ import {
   BubbleReactions,
 } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
   Popover,
@@ -414,7 +418,13 @@ export function bubbleShowMoreCollapsible(): ReactNode {
         <Bubble variant="muted" align="end">
           <BubbleContent className="whitespace-pre-line">
             <Collapsible open={open} onOpenChange={setOpen}>
-              <div>{open || !isLong ? showMoreText : preview}</div>
+              {/* Open, the whole text is the panel the trigger controls (its aria-controls). */}
+              {isLong && !open ? <div>{preview}</div> : null}
+              {isLong ? (
+                <CollapsibleContent>{showMoreText}</CollapsibleContent>
+              ) : (
+                <div>{showMoreText}</div>
+              )}
               {isLong ? (
                 <CollapsibleTrigger
                   render={

@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-/DJrDiEe0nH0e+1V38zEYSL/QXmtGvAGsdP/KdJFgew=
+// @vegastack preview-card@0.176.0 sha256-78wUMlJR2dRGYP0tQTORpxOj6mWZrnJaT+4ke2BTAS8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,6 +10,7 @@ import {
   type AgentFaceSpec,
   type FaceState,
 } from "@/components/ui/agent-face";
+import { mapMentionLinks, mentionLabels } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------
  * MiniThread — two or three chat turns drawn small for a PreviewCard (L12): a person's ask in a
@@ -22,16 +23,19 @@ export type MiniThreadTurn =
   | {
       /** A person's message, in a bubble on the right. */
       from: "person";
+      /** Their Markdown, shown as plain text (`MiniThreadProps.turns`). */
       text: string;
     }
   | {
       /** The agent's reply, beside its face. */
       from: "agent";
+      /** Its Markdown, shown as plain text (`MiniThreadProps.turns`). */
       text: string;
     }
   | {
       /** A tool step ("Searched Gmail · 12 threads"), in Geist Pixel. */
       from: "step";
+      /** The step's words, which may quote Markdown, shown as plain text. */
       text: string;
       /** `running` still working · `done` finished · `failed` stuck. @default "done" */
       state?: "running" | "done" | "failed";
@@ -42,7 +46,13 @@ export interface MiniThreadProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
-  /** The turns, oldest first; the last three show. */
+  /**
+   * The turns, oldest first; the last three show. Each turn's text is the person's or the agent's
+   * Markdown: shown as plain text with each mention as its label and a `restricted:` one as
+   * "Restricted <noun>". This part is server-safe (no hooks), so an `InlineChipProvider`'s
+   * restrictions don't reach it: a host passes turns already resolved for this reader (on web the
+   * server never sends a restricted record's label or real id).
+   */
   turns: readonly MiniThreadTurn[];
   /** The agent: its name picks its face when it has none. */
   agent: { name: string; face?: AgentFaceSpec | null };
@@ -75,7 +85,11 @@ export function MiniThread({
   ref,
   ...props
 }: MiniThreadProps) {
-  const shown = turns.slice(-3);
+  // Each turn as plain words: mentions as their labels, a `restricted:` one by its kind.
+  const shown = turns.slice(-3).map((turn) => ({
+    ...turn,
+    text: mentionLabels(mapMentionLinks(turn.text)),
+  }));
   const running = shown.some(
     (turn) => turn.from === "step" && turn.state === "running",
   );
@@ -112,26 +126,28 @@ export function MiniThread({
               data-slot="mini-thread-step"
               data-state={stepState}
               className={cn(
-                "flex min-w-0 items-center gap-1.5 ps-6 text-muted-foreground",
+                // The step's glyph centres in the face's 18px column and its text starts where the
+                // reply's does: one glyph column, one text column.
+                "flex min-w-0 items-center gap-2 text-muted-foreground",
                 // Geist Pixel is the live step's voice only; a settled step reads in Geist Sans.
                 stepState === "running" && "font-pixel",
               )}
             >
-              {stepState === "done" ? (
-                <CheckIcon className="size-3 shrink-0 text-check" />
-              ) : stepState === "failed" ? (
-                <CircleAlertIcon className="size-3 shrink-0 text-destructive-text" />
-              ) : (
-                // R15: a running step is the presence dot, Strike's beat (still under reduced motion).
-                <AgentActivityMark state="working" size="dot" />
-              )}
+              <span className="flex size-[18px] shrink-0 items-center justify-center">
+                {stepState === "done" ? (
+                  <CheckIcon className="size-3 text-check" />
+                ) : stepState === "failed" ? (
+                  <CircleAlertIcon className="size-3 text-destructive-text" />
+                ) : (
+                  // R15: a running step is the presence dot, Strike's beat (still under reduced motion).
+                  <AgentActivityMark state="working" size="dot" />
+                )}
+              </span>
               <span
                 // MOT-19: a running step's words carry the live sweep.
                 className={cn(
                   "truncate",
-                  stepState !== "done" &&
-                    stepState !== "failed" &&
-                    "shimmer-live",
+                  stepState === "running" && "shimmer-live",
                 )}
               >
                 {turn.text}

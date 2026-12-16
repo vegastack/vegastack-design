@@ -361,6 +361,19 @@ test("columnResizeKeyWidth: arrows step, Shift quadruples, Home/End jump, RTL mi
   expect(columnResizeKeyWidth("Enter", false, 100)).toBeNull();
 });
 
+/** Move the harness pointer to the far bottom-right, clear of anything a test renders. */
+async function parkPointer() {
+  const corner = document.createElement("div");
+  corner.style.cssText =
+    "position:fixed;right:0;bottom:0;width:8px;height:8px;z-index:2147483647;";
+  document.body.append(corner);
+  try {
+    await userEvent.hover(corner);
+  } finally {
+    corner.remove();
+  }
+}
+
 test("GridSummaryCell: the trigger names the function and column, a change reports it, the result shows", async () => {
   const onValueChange = vi.fn();
   function Harness({
@@ -392,6 +405,10 @@ test("GridSummaryCell: the trigger names the function and column, a change repor
       </Table>
     );
   }
+  // A pointer resting where the footer renders is a real hover and arms the picker (Chromium
+  // sends the enter once the cell lays out under it), so park it in a far corner first: an
+  // earlier test's click must not decide this one.
+  await parkPointer();
   const screen = await render(<Harness value={null} />);
   // Unsummarised in a grid, the picker mounts on first hover or focus (a wide footer stays light).
   expect(screen.container.querySelector('[role="combobox"]')).toBeNull();

@@ -58,6 +58,19 @@ has loaded. `srcSet` and `sizes` pass to the `<img>`, so a list row can ask for 
   file="components/preview/thumbnail.tsx"
 />
 
+### Type colour
+
+`hue` makes the thumbnail wait in its type's colour: until the image loads, and when there is
+none, it is a flat fill in that tag hue with `fallback` (the type's icon) in the hue's ink, so a
+grid still loading reads by type instead of as grey boxes. For a file, pass its kind's
+`FILE_KIND_HUE` and `FileTypeIcon` from `file-kind`; for a record, its type's hue and icon. A
+`placeholder` blur, when given, wins over the fill.
+
+<ComponentPreview
+  name="thumbnailTypeColour"
+  file="components/preview/thumbnail.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -79,4 +92,9 @@ has loaded. `srcSet` and `sizes` pass to the `<img>`, so a list row can ask for 
 <DoDont
   do="Pass the app's brand mark as the fallback, so a record without an image still reads as one of yours."
   dont="Use Thumbnail for a person — that is Avatar, with initials as its fallback."
+/>
+
+<DoDont
+  do="Give a typed record its type's `hue` and icon, so it waits in its colour while the image loads."
+  dont="Colour a thumbnail by status or by taste: the hue says what kind of thing it is, nothing else."
 />

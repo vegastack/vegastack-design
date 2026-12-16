@@ -5,13 +5,18 @@ import { Wrapper } from "./wrapper";
 import { Badge } from "@/components/ui/badge";
 import type { ChipHue } from "@/components/ui/chip";
 import { StageDot } from "@/components/ui/stage-dot";
-import { stageColor, type StageInput } from "@/lib/stage-color";
+import {
+  STAGE_PALETTE,
+  stageColor,
+  type StageHue,
+  type StageInput,
+} from "@/lib/stage-color";
 
-/** A deal pipeline: Enquiry configured gray, Proposal purple; the rest take the palette by place. */
+/** A deal pipeline: Enquiry configured gray, Proposal pink; the rest take the stage hues by place. */
 const STAGES = [
   { name: "Enquiry", hue: "gray" },
   { name: "Qualified" },
-  { name: "Proposal", hue: "purple" },
+  { name: "Proposal", hue: "pink" },
   { name: "Negotiation" },
   { name: "Won", outcome: "won" },
   { name: "Lost", outcome: "lost" },
@@ -45,7 +50,8 @@ export function stageDotBadge(): ReactNode {
   );
 }
 
-const HUES: ChipHue[] = [
+/** The tag hues, then the stage hues a stage takes by its place. */
+const HUES: (ChipHue | StageHue)[] = [
   "neutral",
   "blue",
   "cyan",
@@ -58,6 +64,7 @@ const HUES: ChipHue[] = [
   "magenta",
   "purple",
   "gray",
+  ...STAGE_PALETTE,
 ];
 
 /** Every hue, each named for assistive tech since it stands alone. */

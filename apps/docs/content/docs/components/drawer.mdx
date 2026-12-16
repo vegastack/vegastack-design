@@ -1,6 +1,6 @@
 ---
 title: Drawer
-description: A swipeable panel anchored to a viewport edge — four directions, snap points, a swipe handle, nesting, and a non-modal mode.
+description: Every side panel over a page — inset, raised, a sticky header and footer, its own scroll, a bottom drawer on phones — plus snap points and nesting.
 audience: public
 registry: drawer
 status: stable
@@ -54,6 +54,78 @@ viewport once the page has scrolled, so add `body { position: relative }` to you
 
 ## Examples
 
+### Side drawer
+
+Every side panel that opens over a page — a create or edit form, a record peek, a detail or research
+view, filters on a phone — is a `Drawer` with `swipeDirection="right"` (L26, OVL-33). It replaces the
+side `Sheet`. It floats 12px off the frame with every corner rounded, on the raised tone with the
+overlay shadow and edge, and lays itself out:
+
+- **Header** — `DrawerHeader` with `DrawerTitle` and an optional `DrawerDescription`; the close ×
+  sits at its end (`showCloseButton`, on for side drawers). It never scrolls away.
+- **Body** — `DrawerBody` is the one scroller. Each edge fades while there is more past it, so
+  nothing reads as sitting under the header or footer.
+- **Footer** — `DrawerFooter` is a right-aligned row: Cancel first, the action last (OVL-31). It
+  never scrolls away.
+- **Size** — `size` on `DrawerContent`: `sm` 24rem, `md` 32rem (the default) or `lg` 40rem, never
+  wider than the window less its inset.
+- **Phone** — below 640px the same drawer opens as a bottom drawer with a grab handle, its footer
+  the phone sheet's: Cancel a quiet line on top, the action full width last, clear of the home
+  indicator. The grab handle is `drawer-handle`, visible on the drawer in both themes. The form is chosen when it opens and held until it closes.
+- **Focus** — it opens onto the first field, never the ×; <kbd>Esc</kbd>, the ×, Cancel or a swipe
+  closes it, and focus returns to the trigger.
+
+```tsx
+<Drawer swipeDirection="right">
+  <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+    Log activity
+  </DrawerTrigger>
+  <DrawerContent size="md">
+    <DrawerHeader>
+      <DrawerTitle>Log activity</DrawerTitle>
+      <DrawerDescription>Brightline Hotels</DrawerDescription>
+    </DrawerHeader>
+    <DrawerBody className="flex flex-col gap-4">…fields…</DrawerBody>
+    <DrawerFooter>
+      <DrawerClose render={<Button variant="secondary" />}>Cancel</DrawerClose>
+      <Button>Log activity</Button>
+    </DrawerFooter>
+  </DrawerContent>
+</Drawer>
+```
+
+A form that only creates or edits a record can be a `FormDialog` with `layout="drawer"`
+([Responsive Dialog](/docs/components/responsive-dialog#form-in-a-drawer)): the same drawer, with the
+form, Enter-to-submit and the footer written for you.
+
+### Side drawer: a form
+
+The type, what happened, when and with whom, and the next step. The body scrolls if the note runs
+long; the footer stays.
+
+<ComponentPreview
+  name="drawerLogActivity"
+  file="components/preview/drawer.tsx"
+/>
+
+### Side drawer: a read view
+
+`lg` for reading. Sections under small headers, the body fading at the edge it runs past.
+
+<ComponentPreview name="drawerResearch" file="components/preview/drawer.tsx" />
+
+### Side drawer: a draft to check
+
+The details a scan filled in, to correct before saving: Discard first, Save contact last.
+
+<ComponentPreview name="drawerCardDraft" file="components/preview/drawer.tsx" />
+
+### Side drawer sizes
+
+`sm`, `md` and `lg` from 640px up; below it each opens as the same bottom drawer.
+
+<ComponentPreview name="drawerSide" file="components/preview/drawer.tsx" />
+
 ### Composition
 
 `DrawerContent` composes the portal, the overlay, the viewport and the popup, so a drawer is a
@@ -67,6 +139,7 @@ Drawer
     ├── DrawerHeader
     │   ├── DrawerTitle
     │   └── DrawerDescription
+    ├── DrawerBody
     └── DrawerFooter
         └── DrawerClose
 ```
@@ -78,12 +151,12 @@ Drawer
 
 ### Custom Sizes
 
-A vertical drawer sizes itself to its content and caps at `calc(100dvh - 6rem)`. A side drawer spans
-`75%` of the viewport width, or `24rem` above the `sm` breakpoint. Override the height with `h-*` and
+A vertical drawer sizes itself to its content and caps at `calc(100dvh - 6rem)`. A side drawer is
+`size` wide (`sm` 24rem, `md` 32rem, `lg` 40rem). Override the height with `h-*` and
 `max-h-*` on `DrawerContent`, the width with `w-*` and `max-w-*`, and scope an override to one axis
 with the `data-[swipe-axis=*]` variants when the same component renders in both. To make a region
-scrollable, make it a flex item (`flex-1 overflow-y-auto`) — `h-full` does not resolve inside a
-content-sized drawer.
+scrollable, use `DrawerBody` (a flex item that scrolls, with its edge fade) — `h-full` does not
+resolve inside a content-sized drawer.
 
 <ComponentPreview
   name="drawerCustomSizes"
@@ -95,11 +168,12 @@ content-sized drawer.
 The drawer exposes CSS variables for style-level customisation. Set the sizing variables on
 `DrawerContent`; set the overlay variable on `[data-slot=drawer-overlay]` in your own CSS.
 
-| Variable                       | Default        | Description                                                                        |
-| ------------------------------ | -------------- | ---------------------------------------------------------------------------------- |
-| `--drawer-inset`               | `--spacing(2)` | Floats the drawer off the viewport edges. `0px` with `flush`.                      |
-| `--drawer-bleed-background`    | `transparent`  | Fills the gap behind the drawer on swipe overshoot. `var(--popover)` with `flush`. |
-| `--drawer-overlay-min-opacity` | `0`            | Minimum overlay opacity. Defaults to `0.5` when snap points are active.            |
+| Variable                       | Default        | Description                                                                                     |
+| ------------------------------ | -------------- | ----------------------------------------------------------------------------------------------- |
+| `--drawer-inset`               | `--spacing(2)` | Floats the drawer off the viewport edges; `--spacing(3)` for a side drawer. `0px` with `flush`. |
+| `--drawer-size`                | `32rem`        | A side drawer's width, set by `size`.                                                           |
+| `--drawer-bleed-background`    | `transparent`  | Fills the gap behind the drawer on swipe overshoot. `var(--popover)` with `flush`.              |
+| `--drawer-overlay-min-opacity` | `0`            | Minimum overlay opacity. Defaults to `0.5` when snap points are active.                         |
 
 The popup also carries data attributes to target with variants such as `data-[swipe-direction=down]:`
 on `DrawerContent`, or `group-data-[swipe-axis=y]/drawer-popup:` on its descendants.
@@ -117,8 +191,8 @@ on `DrawerContent`, or `group-data-[swipe-axis=y]/drawer-popup:` on its descenda
 
 ### Inset and flush
 
-A drawer floats inset by default: `--spacing(2)` off every viewport edge, every corner rounded and a
-full border, in all four directions. Pass `flush` on `Drawer` for the edge-to-edge sheet — rounded and
+A drawer floats inset by default: `--spacing(2)` off every viewport edge (`--spacing(3)` for a side
+drawer), every corner rounded, the overlay shadow and a full edge, in all four directions. Pass `flush` on `Drawer` for the edge-to-edge sheet — rounded and
 bordered on its inner edge only. Width and height overrides work the same either way: `w-*` and
 `max-w-*` on `DrawerContent` (or a `data-[swipe-axis=x]:` scoped `--drawer-content-width`), and a
 different inset with `[--drawer-inset:--spacing(4)]`.
@@ -128,7 +202,7 @@ different inset with `[--drawer-inset:--spacing(4)]`.
 ### Position
 
 `swipeDirection` on `Drawer` picks the edge the panel rests against, and the gesture that dismisses
-it: `up`, `right`, `down` (the default) and `left`. It also decides the axis — `up`/`down` are the
+it: `up`, `right`, `down` (the default) and `left`. On a phone, `left` and `right` open as `down`. It also decides the axis — `up`/`down` are the
 `y` axis, `left`/`right` the `x` axis — which is what the `data-swipe-axis` variants read.
 
 <ComponentPreview name="drawerPosition" file="components/preview/drawer.tsx" />
@@ -179,8 +253,8 @@ point (`1`) the popup gains `data-expanded`, which the `data-expanded:` variant 
 
 ### Responsive
 
-Pair `Drawer` with `Dialog` at a breakpoint to get a sheet on a phone and a centred dialog on a
-desktop. `useMediaQuery` is the system's one `matchMedia` subscription; give it
+A side drawer already becomes a bottom drawer on a phone. For a centred dialog on a desktop and a
+bottom drawer on a phone, pair `Drawer` with `Dialog` at a breakpoint (or use Responsive Dialog). `useMediaQuery` is the system's one `matchMedia` subscription; give it
 `serverFallback: true` for a `max-width` query so a phone never renders the desktop branch for a
 frame before hydration corrects it.
 
@@ -195,11 +269,13 @@ frame before hydration corrects it.
 
 <ApiTable path="lib/api-props.ts" name="DrawerContentProps" />
 
-`DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `DrawerOverlay`, `DrawerSwipeHandle`,
-`DrawerHeader`, `DrawerFooter`, `DrawerTitle` and `DrawerDescription` add no props of their own —
-each accepts everything the Base UI part, or the underlying `div`, accepts.
-`DrawerFooter` stacks its actions in source order: write Cancel first and the action last, as in
-every overlay footer, so the action sits at the bottom.
+`DrawerContent` adds `size` (`sm` · `md` · `lg`, side drawers), `showCloseButton` (default: on for a
+side drawer) and `closeLabel` (default `"Close"`). `DrawerTrigger`, `DrawerClose`, `DrawerPortal`,
+`DrawerOverlay`, `DrawerSwipeHandle`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `DrawerTitle` and
+`DrawerDescription` add no props of their own — each accepts everything the Base UI part, or the
+underlying `div`, accepts. Write Cancel first and the action last in `DrawerFooter`, as in every
+overlay footer: a side drawer shows them in that order on a row, and stacked on a phone Cancel sits
+above the action.
 
 ## Accessibility
 
@@ -210,6 +286,8 @@ every overlay footer, so the action sits at the bottom.
   sequential keyboard focus cannot escape into it even during the frame a focus guard hands focus to
   `<body>`. `modal={false}` and `modal="trap-focus"` deliberately do not, because both preserve
   outside pointer interaction.
+- A side drawer opens onto its first field or control, never the close ×, so opening it never lights
+  up the × (FOC-13); the × is a real button named by `closeLabel`.
 - The swipe handle is `aria-hidden` and pointer-only. Every drawer therefore keeps a real close
   control — a `DrawerClose`, <kbd>Esc</kbd>, or an outside press — and the snap point is reachable
   from the keyboard through the controlled `snapPoint` prop.
@@ -223,8 +301,8 @@ every overlay footer, so the action sits at the bottom.
 ## Do / Don't
 
 <DoDont
-  do="Use a Drawer for a panel the user pulls in from an edge — a filter sheet, a detail pane, a mobile form — and give it a title and a close control."
-  dont="Rely on the swipe handle as the only way out, or nest drawers in different directions; the stack maths assumes one axis."
+  do="Use a side Drawer for every panel over a page — a form, a record peek, a research or detail view — with a title, its content in DrawerBody, and Cancel before the action in DrawerFooter."
+  dont="Open a side Sheet for that job, use a Drawer for a short confirmation (ConfirmDialog), rely on the swipe handle as the only way out, or nest drawers in different directions."
 />
 
 ## Deviations
@@ -247,6 +325,14 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   below the window's title row (`--shell-globalbar-height`), so it never sits under the window's own
   buttons, and a top drawer's viewport is clipped at that row so its bleed and snap points never
   cross it; bottom drawers are unchanged. Regent operator, 2026-11-19.
+- **OVL-33** — the side drawer (L26, Regent operator 15-12-2026): a `left` or `right` drawer is
+  inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`, shows a close ×
+  and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
+  right-aligned row; below 640px it opens as a bottom drawer with the handle and the phone sheet's
+  footer (Cancel above, the action last), the form held while open. The handle reads
+  `bg-drawer-handle`, gated at 1.5:1 on the drawer surface.
+- **OVL-31** — Cancel first, the action last in every footer, also when a side drawer's phone
+  footer stacks.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
 - **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header; no decision of its
   own.

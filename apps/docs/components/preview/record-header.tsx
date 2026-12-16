@@ -18,7 +18,7 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
 const PIPELINE = [
   { id: "lead", name: "Lead" },
   { id: "qualified", name: "Qualified" },
-  { id: "quote", name: "Quote", hue: "purple" },
+  { id: "quote", name: "Quote", hue: "pink" },
   { id: "negotiation", name: "Negotiation" },
   { id: "won", name: "Won", outcome: "won" },
   { id: "lost", name: "Lost", outcome: "lost" },

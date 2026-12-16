@@ -1,4 +1,4 @@
-// @vegastack resource-pill@0.166.1 sha256-8l0eUJjkw+tuPwWFhQ1zLTc5NWCXa6qirfOQCsIFCxY=
+// @vegastack resource-pill@0.176.0 sha256-8F0LHUbP7EZu+Wlhpt4J0xZItDhaJyW1Reg15TlPtLk=
 
 "use client";
 
@@ -20,6 +20,7 @@ import {
   InlineChip,
   InlineChipPreview,
   InlineChipProvider,
+  inlineChipRestricted,
   useInlineChipResolver,
   type InlineChipKindConfig,
   type InlineChipResolver,
@@ -135,7 +136,8 @@ export interface ResourcePillProps {
 export function ResourcePill({ data, className }: ResourcePillProps) {
   const parent = useInlineChipResolver();
   // The host's resolver, with the resource kinds added. A resource is a link: the host's
-  // `onOpen` (a file in the viewer, a task in a sheet) is not asked.
+  // `onOpen` (a file in the viewer, a task in a sheet) and its preview are not asked, and of its
+  // state only a restriction counts.
   const resolver = React.useMemo<InlineChipResolver>(
     () => ({
       ...parent,
@@ -148,12 +150,22 @@ export function ResourcePill({ data, className }: ResourcePillProps) {
   );
   const links = useLinkProvider();
   const kind = kindOf(data);
+  const chipKind = `resource:${kind}`;
+  const targetId = data.externalId ?? data.url;
+  // The one access check (`inlineChipRestricted`: the id's prefix or the host's state): a resource
+  // the reader may not open is the restricted chip — no title, URL, preview or name.
+  if (inlineChipRestricted(chipKind, targetId, parent))
+    return (
+      <InlineChipProvider value={resolver}>
+        <InlineChip kind={chipKind} label="" restricted className={className} />
+      </InlineChipProvider>
+    );
   const external = linkAction(data.url, links).kind === "external";
   return (
     <InlineChipProvider value={resolver}>
       <InlineChip
-        kind={`resource:${kind}`}
-        targetId={data.externalId ?? data.url}
+        kind={chipKind}
+        targetId={targetId}
         label={data.title}
         href={data.url}
         preview={<InlineChipPreview title={data.title} meta={data.meta} />}

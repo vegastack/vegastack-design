@@ -34,7 +34,11 @@ own carry Edit then Copy; others' carry Copy. An agent's reply is plain full-wid
 `ThreadReplyActions` under it: React, Copy, Quote and Retry, shown on hover. Quoting a reply puts
 a `QuotedReplyChip` — "Quoting Scout" and one line of the text — above the composer's text.
 `ThreadDayDivider` is sticky at the top of the scroller and reads Today, Yesterday or the date.
-`ThreadJumpToLatest` is the scroller's end button with the count of new messages beside the arrow.
+Stuck, its band paints the surface the thread scrolls over and fades it out below, so messages
+pass cleanly under the day: pass `surface` when that is not the page (`"var(--card)"` on a card),
+and pad the scroller's content rather than its viewport, so the band sticks at the very top.
+`ThreadJumpToLatest` is the scroller's end button with the count of new messages beside the arrow,
+a raised layer in the bottom fade just above the composer.
 
 <ComponentPreview
   name="threadMessage"

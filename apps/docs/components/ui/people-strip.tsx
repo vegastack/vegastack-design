@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.173.0 sha256-i6sfiyo6L81aCEM7N236dDF+1+BpBm4hHY7ziPhrIHE=
+// @vegastack record-overview@0.176.0 sha256-AECIdCrZP/o5pYsoEYe5MiDWVpfV0paLiQA4aUv9clQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -12,8 +12,9 @@ import {
 } from "@/components/ui/strength-bars";
 
 /* ------------------------------------------------------------------------------------------------
- * PeopleStrip — a record's people as a team (L21, R6, API-51): small cards in a grid that wraps,
- * each with the face, the name, one muted role line, when you last touched base (`RelativeTime`)
+ * PeopleStrip — a record's people as a group (L21, R6, API-51): small cards in a grid that wraps,
+ * each with the face, the name, one muted role line (left out, not left empty, when there is none),
+ * when you last touched base (`RelativeTime`)
  * and the relationship's strength as `StrengthBars` (R16): four signal bars in the ink. Never bars
  * plus a printed word, never a traffic-light colour (L22): the band's words are for a screen reader
  * and the hover. The section that holds it is titled by whose people they
@@ -132,6 +133,18 @@ export function PeopleStrip({
         {...props}
       >
         {shown.map((entry) => {
+          // No role: one line — the name, the last touch and the bars beside it, the face centred
+          // on it — never an empty role row leaving the bars alone in a corner.
+          const hasRole =
+            entry.role != null &&
+            entry.role !== "" &&
+            typeof entry.role !== "boolean";
+          const bars = entry.strength ? (
+            <StrengthBars
+              level={strengthLevelFromBand(entry.strength)}
+              band={entry.strength}
+            />
+          ) : null;
           const body = (
             <>
               <PersonAvatar person={entry.person} aria-hidden />
@@ -157,21 +170,21 @@ export function PeopleStrip({
                       />
                     </span>
                   ) : null}
-                </span>
-                <span className="flex min-h-4 min-w-0 items-center gap-2">
-                  <span
-                    data-slot="people-strip-role"
-                    className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                  >
-                    {entry.role}
-                  </span>
-                  {entry.strength ? (
-                    <StrengthBars
-                      level={strengthLevelFromBand(entry.strength)}
-                      band={entry.strength}
-                    />
+                  {!hasRole && bars ? (
+                    <span className="flex shrink-0 self-center">{bars}</span>
                   ) : null}
                 </span>
+                {hasRole ? (
+                  <span className="flex min-h-4 min-w-0 items-center gap-2">
+                    <span
+                      data-slot="people-strip-role"
+                      className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+                    >
+                      {entry.role}
+                    </span>
+                    {bars}
+                  </span>
+                ) : null}
               </span>
             </>
           );
@@ -185,12 +198,19 @@ export function PeopleStrip({
                 <a
                   href={entry.href}
                   data-surface=""
-                  className={cn(CARD, "state-layer")}
+                  className={cn(
+                    CARD,
+                    !hasRole && "items-center",
+                    "state-layer",
+                  )}
                 >
                   {body}
                 </a>
               ) : (
-                <div data-surface="" className={CARD}>
+                <div
+                  data-surface=""
+                  className={cn(CARD, !hasRole && "items-center")}
+                >
                   {body}
                 </div>
               )}

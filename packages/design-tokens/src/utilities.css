@@ -2837,6 +2837,164 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * FOC-18 (ours, Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+ * typing (Recommended)"): a text field lifts one soft shadow step while it holds the caret, laid
+ * beside its `input-focus` border (FOC-14), never instead of it. At rest a field is its border
+ * alone (FOC-17). A drop shadow below the field, not a ring around it: FOC-13 still has no focus
+ * ring, and the shadow is not the cue (the border is). Dark mode needs a deeper shadow to read on
+ * its near-black page. Forced colours drop it; the field's transition carries `box-shadow`, so it
+ * eases in on `duration-quick` and is instant under reduced motion (MOT-5).
+ * ------------------------------------------------------------------------------------------- */
+@utility field-shadow {
+  box-shadow:
+    0 1px 2px 0 oklch(0 0 0 / 0.04),
+    0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+      calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.08);
+
+  :where(.dark) & {
+    box-shadow:
+      0 1px 2px 0 oklch(0 0 0 / 0.32),
+      0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+        calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.48);
+  }
+
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * MOT-20 (ours, Regent operator 2026-12-16, Round 4 via coordinator: "approved the 5 artifacts";
+ * the constraint: "dont grow vertically, just horizontally a bit"): the hover lift. A card's
+ * surface is its own `::before` layer — the fill, the surface edge and the shadow — and on hover
+ * (or keyboard focus inside the card) only that layer's inline insets move out 6px each side,
+ * with one soft shadow step (a raised tone in dark, where a shadow cannot be seen). The card's
+ * box, its content, its height and its neighbours never move: no scale, no reflow. Overview and
+ * template cards only, never rows or dense lists. `hover-lift` rests on `surface` with its edge;
+ * `hover-lift-fill` is borderless at rest and takes the fill on hover (template cards). The
+ * transition is `duration-state`, instant under reduced motion (MOT-5); forced colours keep the
+ * edge and drop the shadow.
+ * ------------------------------------------------------------------------------------------- */
+@utility hover-lift {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  outline-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--surface);
+    outline: 1px solid var(--surface-edge);
+    outline-offset: -1px;
+    pointer-events: none;
+    transition-property: inset, box-shadow, background-color;
+    transition-duration: var(--duration-state);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  &:has(:focus-visible)::before {
+    inset-inline: calc(var(--spacing) * -1.5);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      inset-inline: calc(var(--spacing) * -1.5);
+      box-shadow:
+        0 calc(var(--spacing) * 3) calc(var(--spacing) * 7)
+          calc(var(--spacing) * -4) oklch(0 0 0 / 0.3),
+        0 2px 6px -3px oklch(0 0 0 / 0.08);
+    }
+
+    :where(.dark) &:hover::before {
+      background-color: var(--raised);
+      box-shadow: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      box-shadow: none;
+    }
+  }
+}
+
+@utility hover-lift-fill {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: transparent;
+    pointer-events: none;
+    transition-property: inset, background-color;
+    transition-duration: var(--duration-state);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  &:has(:focus-visible)::before {
+    inset-inline: calc(var(--spacing) * -1.5);
+    background-color: var(--surface);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      inset-inline: calc(var(--spacing) * -1.5);
+      background-color: var(--surface);
+    }
+
+    :where(.dark) &:hover::before {
+      background-color: var(--raised);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * API-53 to API-56 (ours, Regent operator 2026-12-16, Round 4 via coordinator: "approved the 5
+ * artifacts"): the stage. A toned ground that real UI fragments sit on — template scenes, the
+ * hero, the feature intro's preview, the download page's cards. `stage-tone` is `muted` lifted
+ * by a faint brand light from the top (neutral, never violet); pair it with `surface-grain`.
+ * `stage-glow` is the ink hero's clean, faint brand light rising from the bottom edge.
+ * `thread-line` is the download page's one connecting line, a brand stroke drawn as a mask so it
+ * takes the token colour; the block lays one span across its three stages. All decorative.
+ * ------------------------------------------------------------------------------------------- */
+@utility stage-tone {
+  background-color: var(--muted);
+  background-image: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in oklch, var(--brand) 10%, var(--muted)),
+    var(--muted) 70%
+  );
+}
+
+@utility stage-glow {
+  background-image: radial-gradient(
+    70% 60% at 50% 115%,
+    color-mix(in oklch, var(--brand) 22%, transparent),
+    transparent
+  );
+}
+
+@utility thread-line {
+  background-color: color-mix(in oklch, var(--brand) 45%, transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200' preserveAspectRatio='none'%3E%3Cpath d='M-10 140 C 80 90, 160 170, 260 120 S 380 60, 450 110 C 500 150, 540 70, 500 60 C 460 50, 470 130, 560 125 S 760 70, 910 100' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+
 /* ===========================================================================
  * SCROLL AND DENSITY (polish amendment 1: L17 scroll, L13 densities; parts-4).
  * Self-contained: nothing outside this block reads these names except

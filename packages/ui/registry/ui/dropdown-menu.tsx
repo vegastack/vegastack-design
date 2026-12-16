@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.166.1 sha256-KSC7kPOHtZx9MBLH3o7mpkoRfY9SC9cRvlF1Yj1kj/8=
+// @vegastack dropdown-menu@0.176.0 sha256-jefmxjumb/m5dcsAjIlzBGin5/fbZyCl2Jq7HtIzgZk=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { ShortcutKeys } from "@/components/ui/shortcuts";
+import { ShortcutKeys } from "@/components/ui/shortcut-keys";
 
 import {
   ItemDescriptionContext,
@@ -210,7 +210,7 @@ function DropdownMenuCheckboxItem({
         {...props}
       >
         <span
-          className="pointer-events-none absolute end-2 flex items-center justify-center"
+          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
           data-slot="dropdown-menu-checkbox-item-indicator"
         >
           <MenuPrimitive.CheckboxItemIndicator>
@@ -254,7 +254,7 @@ function DropdownMenuRadioItem({
         {...props}
       >
         <span
-          className="pointer-events-none absolute end-2 flex items-center justify-center"
+          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
           data-slot="dropdown-menu-radio-item-indicator"
         >
           <MenuPrimitive.RadioItemIndicator>

@@ -40,7 +40,7 @@ function Harness({ width = 1120 }: { width?: number }) {
             <TabsList overflow="menu" aria-label="Scope">
               <TabsTrigger value="mine">My tasks</TabsTrigger>
               <TabsTrigger value="created">Created by me</TabsTrigger>
-              <TabsTrigger value="team">My team</TabsTrigger>
+              <TabsTrigger value="reports">My reports</TabsTrigger>
               <TabsTrigger value="shared">Shared with me</TabsTrigger>
               <TabsTrigger value="all">All</TabsTrigger>
             </TabsList>

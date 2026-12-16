@@ -1,4 +1,4 @@
-// @vegastack preview-card@0.173.0 sha256-/DJrDiEe0nH0e+1V38zEYSL/QXmtGvAGsdP/KdJFgew=
+// @vegastack preview-card@0.176.0 sha256-78wUMlJR2dRGYP0tQTORpxOj6mWZrnJaT+4ke2BTAS8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -14,9 +14,13 @@ export interface MiniDocProps extends Omit<
   React.ComponentProps<"div">,
   "children" | "title"
 > {
-  /** The page's first heading, in serif. */
+  /** The page's first heading, in serif: plain text the host prepares for this reader. */
   title: string;
-  /** The opening words, faded into the page; omit for two placeholder lines. @default undefined */
+  /**
+   * The opening words, faded into the page; omit for two placeholder lines. Plain text the host
+   * prepares for this reader, not Markdown: a host cutting it from a page resolves the page's
+   * mentions first (Text Edit › Restricted mentions, rule (f)). @default undefined
+   */
   excerpt?: string;
   /** A small muted line above the heading ("Library · edited 2h ago"). @default undefined */
   kicker?: React.ReactNode;

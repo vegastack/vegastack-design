@@ -1,4 +1,4 @@
-// @vegastack picker-panel@0.166.1 sha256-Yw7GCcBAaNzJMuG3Otcndtr9d+5k6S53M4cADfKX+hs=
+// @vegastack picker-panel@0.176.0 sha256-mjz/LtON7vFyuyne4BKzJ68yoRbg7RRMwf1jx2w6DsA=
 
 "use client";
 import * as React from "react";
@@ -246,7 +246,24 @@ export function PickerPanel({
       <div
         ref={root}
         data-slot="picker-panel-grid"
-        onKeyDown={nav.handleKeyDown}
+        onKeyDown={(event) => {
+          // Type-ahead: a printable key in the grid goes to the search, which takes focus.
+          if (
+            event.key.length === 1 &&
+            event.key !== " " &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.altKey
+          ) {
+            event.preventDefault();
+            setQuery((current) => current + event.key);
+            root.current?.parentElement
+              ?.querySelector<HTMLInputElement>('input[type="search"]')
+              ?.focus();
+            return;
+          }
+          nav.handleKeyDown(event);
+        }}
         className={cn(
           "relative min-h-0 overflow-y-auto overscroll-contain p-2",
           size === "sm" ? "max-h-52" : "max-h-64",

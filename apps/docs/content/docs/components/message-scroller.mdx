@@ -156,8 +156,8 @@ mark it with `scrollAnchor`.
 />
 ```
 
-Anchors are not tied to a message role. Any row can be one — a user message, a system marker, a
-handoff event — and when a new anchor is appended the viewport moves it near the top and keeps a peek
+Anchors are not tied to a message role. Any row can be one — a user message, a system marker, an
+agent event — and when a new anchor is appended the viewport moves it near the top and keeps a peek
 of the previous item above it, so the new turn never feels detached from its context.
 
 <ComponentPreview
@@ -584,6 +584,9 @@ the underlying `<div>` accepts, and the content additionally takes `aria-busy` a
 
 Upstream's file plus `packages/ui/upstream/patches/message-scroller.patch`. Every hunk:
 
+- **BRD-1** — `MessageScrollerButton` is a floating bar: the raised `surface-popup` fill with its
+  `border-popover-border` edge and `shadow-md`, so it reads as a layer; the end button sits
+  `bottom-2`, in the bottom fade just above the composer, not over the last line of text.
 - **FOC-9** — `MessageScrollerViewport` gains `focus-visible:-outline-offset-2`. The viewport is a
   tab stop and `MessageScroller` above it clips with `overflow-hidden`, so `base.css`'s outward
   `outline-offset: 1px` is drawn and then cut away by the ancestor. This is the one permitted local

@@ -185,7 +185,7 @@ left — is dropped as a comment, reply or edit posts, so "Thanks @" sends "Than
 
 `compact` rests the composer at one line — the same card, one line tall, never a link row — and
 opens it with the caret in it on a click, a tap or <kbd>Enter</kbd>; an empty card folds back when
-it is left. Use it on every record's comments (a page's, a task's, a customer's), so they read as
+it is left. Use it on every record's comments (a page's, a task's, a company's), so they read as
 one composer. Its surface is `ChatComposer`'s (`composerSurfaceVariants`): `surface` at rest,
 `raised` with the grain and the presence glow while focused.
 
@@ -309,6 +309,17 @@ comment's files — and its `mentionHref` links the mention chips in the body. P
 
 <ComponentPreview
   name="commentsMentions"
+  file="components/preview/comments.tsx"
+/>
+
+### References and links
+
+A comment's body draws a plain reference (`#57`, `R-12`) and an app link as its record's chip
+when the `InlineChipProvider`'s `ref` or `appLink` names it, and an outside address whose words are
+the address as its site's `LinkChip`, as in chat. Code and a link's own words stay as written.
+
+<ComponentPreview
+  name="commentsReferences"
   file="components/preview/comments.tsx"
 />
 

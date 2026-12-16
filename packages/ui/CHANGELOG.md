@@ -1,5 +1,915 @@
 # @vegastack/ui
 
+## 0.176.0
+
+### Minor Changes
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 The main chat's words: a side chat is a **side thread**, and a chat is a **conversation**.
+
+  - [SideChat](/docs/components/side-chat) reads "Side thread" in its header, its closed line ("Side
+    thread · 3 messages"), the composer button and Start side thread; its screen-reader names follow.
+    The file and export names stay.
+  - [PlanCard](/docs/components/plan-card)'s default labels read "Accept and allow these in this
+    conversation" and "… allowed in this conversation"; `labels` still overrides them.
+  - The `Shell` examples read "New conversation" and "Find a conversation".
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 `ForYouCard` is removed, with its page, preview and registry item. Nothing uses it: For you is an
+  [Inbox](/docs/components/inbox) row with an [AskCard](/docs/components/ask-card) inline. There is no
+  alias; remove any copy with `shadcn` and use the Inbox row.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **`AgentActivity`: agents show they're alive** (polish R15). One part says what an agent is doing everywhere it can be active: `thinking` (the bolt's Pulse), `working` (Strike, with the real step as `label`: "Reading 3 files"; new step words fade in once), `needs-you` (a still ✋ and "Needs you" in the body ink and weight), `done` (a muted ✓ that settles once when work turns into done, never on mount), `failed` (a still muted ✗) and `idle` (nothing); `arrived` plays the one arrival on the first view after a change made while the person was away. Three sizes: `inline`, `dot` (a 6px presence dot) and `face` (the agent's face breathing while it thinks or works, with one 6px presence dot at its corner behind a 2px surface gap; never a ring or a background). The mark is the `presence` token only (R14); words are Geist Sans in ink or muted; the bolt never drops under 10px in a 12px line; reduced motion leaves a still mark. `AgentActivityMark` is the mark alone; `useAgentActivityTitle` adds "· Working" / "· Needs you" to a background tab's title.
+
+  Adopted by `ThreadRow` (`working` takes `label` and `thinking`; `fresh` makes the status arrive once; an automation's `agent` face sleeps in place of the repeat icon), `LiveLine` (the mark, step words that fade in per step, a `steps` count that rises once per step, "Scout is waiting on Xero"), `PreviewCard`'s live dot, `RecordBrief` (Pulse while reading, Strike while writing, `changes.live` leads with the bolt), `ChatComposerInput` (`workingPlaceholder`, "Steer Scout…") and `ChatComposerNotice`'s progress lead, `EmptyHero` (`drawIn`: the mark draws itself in on the person's first view ever, through the app's per-person store), `AgentDirectoryCard` (`activity`), `RunTimeline`, `AgentPanel`, `ChatCard`, `ThreadBlock`, `ThreadRequestCard` and `MiniThread`.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Alerts and tier-2 empties, designed** (L27, L28; BRD-14, API-29, LAY-15, COL-32). `Alert` has one anatomy in every form: the icon on the first text line, a title and one line, actions and a new `AlertDismiss` centred on that line, padding 12/16. ⚠ No variant draws a border, and colour stays quiet: the title and description are always the foreground and muted inks; the tone is only on the icon, a faint fill (`--alert-tint`) and a banner's accent; actions are neutral ghost buttons in every variant (R10), and a success icon is the check in `check` ink (COL-25). New: `variant="agent"` (neutral ground and ink, the agent face ringed in the presence hue) and `layout="banner"` (square, edge to edge, one line where it fits, a 2px leading accent). ⚠ Write alert actions as `Button variant="ghost"` at the default size. `Toast` takes the same anatomy: a top-aligned 12/16 row, neutral ghost actions in a row under the text, an icon on every toast (an untyped one draws a neutral `Info`), an `agent` type (a presence dot), and `data.icon` to draw an agent's face. `AgentEditBanner` is the agent variant with `AlertDismiss`; `CoverageBanner` uses the anatomy with a ghost action. `EmptyHeroMark` gains `size="sm"` (53px) and `draw` (draws itself once), and `inbox` and `done` marks, for tier-2 empty sections; Foundations › Empty states is rewritten to the tiers.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 UI character, Round 4, the five approved artifacts (MOT-20, API-53 to API-56): the hover lift (`hover-lift`, `hover-lift-fill`; `PreviewCard lift`) widens a card's surface on the inline axis only, never its height; `TemplateCard` and `TemplateSheet` draw starters as scenes from real parts on one toned stage; `HeroPanel` and `HeroArtifact` put a headline, the prompt and real artifacts at one scale on a neutral or ink panel; three new blocks — `make-01` (the hero over four template cards), `feature-intro-01` (a feature's first visit) and `get-app-01` (the download page: real product slices on toned stages, one line through all three, the current device's button primary). New utilities `stage-tone`, `stage-glow` and `thread-line`.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 UI character, Round 4 (FOC-18, MOT-18, COL-33): a text field lifts one soft shadow step while it holds the caret (`field-shadow`, beside the `input-focus` border; the border alone at rest); `ChatComposerInput typePlaceholder="<surface>"` types a start page's placeholder out once on the surface's first view, then holds it still (whole under reduced motion); and `Thumbnail`, `MediaCard` and `DataList`'s `thumbnail` take a `hue`, so an image waits in its type's colour, a flat tag-hue fill with the type icon. `file-kind` adds `FILE_KIND_HUE` and `FILE_KIND_FILL`, and `FileKindTile` and `FileCard`'s icon tile wait in it.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 The side Drawer replaces the side Sheet for every panel over a page (L26, OVL-33), and `FormDialog` can open in it.
+
+  - **Side drawer**: a `left` or `right` [Drawer](/docs/components/drawer) floats 12px off the frame
+    on the raised tone with the overlay shadow and edge; `DrawerContent` takes `size` (`sm` 24rem,
+    `md` 32rem by default, `lg` 40rem), `showCloseButton` (a close × at the header's end, on for side
+    drawers) and `closeLabel`, and opens onto the first field, never the ×.
+  - **Sticky header and footer, one scroll**: the new `DrawerBody` scrolls between them with an edge
+    fade; `DrawerFooter` is a right-aligned row, Cancel first and the action last (OVL-31).
+  - **Phone**: below 640px a side drawer opens as a bottom drawer with the grab handle and the phone
+    sheet's footer (Cancel a quiet line on top, the action full width last, clear of the home indicator); the
+    form is held while it is open.
+  - **Grab handle**: the handle takes the new `drawer-handle` token (the foreground at 24%),
+    gated by contrast-check at 1.5:1 as decoration on the drawer surface in both themes, in place
+    of the faint `bg-muted`.
+  - **FormDialog** takes `layout="drawer"` to put the form in the side drawer
+    ([Responsive Dialog](/docs/components/responsive-dialog)).
+  - **Sheet** keeps its API; its docs and JSDoc point side panels at the Drawer. Upstream's side-drawer
+    width (75%, 24rem from `sm`) is replaced by `size`. No API is removed.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **`IconPicker` becomes `IdentityMarkPicker`, icons only** (L33, operator 15-12-2026: "Map to icons"). The one identity picker now picks an icon and a hue, never an emoji: a `kind` prop (space, project, group) sets the default mark, `name` labels a live preview of the resulting `IdentityMark` at 40, 24 and 16px, and a stored emoji shows as its mapped icon. Removed, with no aliases: the `icon-picker` registry item and its `IconPicker`/`IconPickerProps` exports (install `identity-mark-picker`), the `IconPickerMode` type, the `modes` prop and the Emoji tab, and emoji values from `onValueChange` (it emits `{ kind: "icon", name }` only); the colour group is named "Colour". `PickerPanel` gains type-ahead: a printable key in the grid types into the search. `EmojiPicker` stays for emoji as content (reactions, text). Suggested marks (R13): `suggestion` (`{ icon, hue, source: "ai" | "name" }`) shows a proposed mark in a quiet "Suggested" state while nothing is chosen, with Accept and Pick another; the picker never calls a model. `suggestMark(name, kind)` in `identity-mark` is the deterministic fallback: a keyword map from name words to icons, a hue from the name and a `confidence`.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Identity marks and stable navigation** (polish amendment 4, L33–L34). `IdentityMark` is the one mark for a space, a project or a group: an icon from the identity catalogue on a tonal tile in its hue, at the avatar steps (`2xs` 16px to `xl` 64px), drawn on `IdentityTile` — the tile `PersonAvatar` already uses for a group or a project, now exported from `person-avatar`. Emoji are no longer identity: a stored emoji draws as its nearest icon, `emojiToIcon` maps all 257 emoji the space picker offered to an icon and hue, and `markFromLegacyEmoji(emoji, kind)` is the same deterministic map, with a fallback, for moving stored data. `NavTree` holds a section's order while the pointer or focus is inside and it is on screen (new rows join at the end, the new order lands when they leave), `pinned` rows lead and never move, `foldStore` + `foldKey` (or `navTreeStorage(key)`) keep fold state across navigation, a parent holding the current row opens, and the current row scrolls into view at the nearest edge, never smoothly. ⚠️ `Space.icon` (`SpaceChip`, `SpacePicker`, `ShareDialog`) is an `IconValue` now, not a rendered node: pass the stored icon and the parts draw its `IdentityMark`; a first letter is no longer a fallback.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Mention chips show every record state, and plain references and app links become chips.
+
+  - **InlineChip**: new states, each a prop and a field of the provider's `state(kind, id)` (the
+    provider's answer applies wherever the chip doesn't pass its own): `restricted` (a lucide lock,
+    "Restricted `<noun>`", never a link), `deleted` ("Deleted `<noun>`", never a link), `trashed` (the
+    title muted with an "In Trash" tag; with `canRestore` and `onRestore`, Restore shows on hover or
+    focus and is a tab stop), `former` (muted), `loading` (the stored label, pulsing, `aria-busy`) and
+    `self` (the soft blue "you" tint). `label` in the state is the record's current name and wins
+    over the stored one. A restricted or deleted chip never shows its stored name, key, photo, card
+    or preview. Every state keeps the one glyph box (ICO-10, C31).
+  - **InlineChip**: every kind now wears the one neutral chip, a person included; only the reader
+    themselves (`self`) is blue.
+  - **InlineChipResolver**: `ref(text)` and `appLink(href)` name the record a plain reference
+    (`#889`, `P-12`, `R-12`) or an app link stands for. `MarkdownView`, and so `TextEdit`'s read
+    view and `Comments`, draw each as its chip when the hook answers, never inside a code span or a
+    link's words, and redraw when the provider changes.
+  - **LinkProvider**: `origins` lists every address the workspace's app answers on; a full address
+    on any of them stays in the app. It defaults to the current page's origin and adds to `origin`.
+    `appOrigins(links)` returns them all, and `inAppPath` takes one origin or a list.
+  - **FieldCell**: a restricted, unavailable, deleted or trashed link target draws as its chip's
+    state instead of a bare "Restricted", "Unavailable" or "Deleted"; a long text's mentions in a
+    grid cell are one chip each, clipped at whole chips (a chip that doesn't fit is left out, never cut) with the whole line on hover and focus.
+  - **Comments**: an outside address in a comment shows as its site's link chip, as in chat.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Needs you is no longer amber** (COL-25 amended): `StatusGlyph`'s needs-you is a ✋ in the body ink, `AgentPanel`'s needs-you is ink (its ring an ink outline), and `AgentFace`'s needs-you cue and badge are ink. AI in the flow gains "Where agents show activity".
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Living overviews of spaces, projects and agents** (polish amendment 4, L32, L35, L36). `OverviewGrid` is the one overview of a list of places, with a `kind` of `space`, `project` or `agent`: your items first as `LivingCard`s in one fixed order per kind (R7): an optional cover band (`cover`: generated from the mark's hue and icon, or an uploaded image; when any card has one, all do), the title line (the `IdentityMark`, name, a lock when private, the presence dot while an agent works, and when it last changed at its end), one AI line in Geist Sans, who is working now or the next open thing, and what needs you at the foot (an ink count chip, or the ask as text — never a coloured dot; presence is `AgentActivityMark size="dot"`). An agent's band is its face, glowing while it works, its presence mark and what it is doing now (`now`); its AI line is the last result. Cards in a row share one height; the grid follows its own width (one column, two from 520px, three once each card gets about 260px) under the one `SectionHeader` (`size="lg"`) with its count — then the rest as compact `JoinRow`s (`layout="rows"`) whose ghost Join applies at once with an Undo toast (`UNDO_MS`), once per press, and puts the row back if `onJoin` rejects. Every state is designed: `loading` skeletons of the exact size (`LivingCardSkeleton`, `JoinRowSkeleton`), a quiet tier-2 `empty` with one action, `no-access`, and "All spaces" past `max` (6). `PreviewCard` takes `size="sm"` for dense grids (a preview sized to its content, a 16/600 title) and `meta` for a short meta at the end of the title line. Fewer layout shifts (L36): `PreviewCardSkeleton` draws each bar in its text's line box and takes `lines` and `action` to match its card; `ThreadRowSkeleton` is the row's exact height; an `auto` `Image` given `width` and `height` reserves their ratio before it loads.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Provider logos, the way integrations pages show them** (ICO-11). `BrandLogo` draws a provider's official mark from its own brand kit, unaltered and in its own colours, the kit's light or dark file by theme — GitHub, Slack, Microsoft (for a Microsoft account), OpenAI and OpenRouter — and, where a provider's terms need consent we don't have or state no clause permitting an app's use (Google and its products, Outlook, Anthropic, Claude, ChatGPT, Codex, Copilot, Cursor, MCP), its own site icon through the host's favicon route, then its first letter. New brands: `github`, `microsoft`, `outlook`, `google-calendar`, `google-contacts`, `google-docs`, `google-drive`, `google-sheets`, `google-slides`. New `iconUrl` prop and `brandIconUrl`; the site-icon check is a client leaf, `brand-logo-client`. `ConnectionIcon` draws a built-in connection as its provider's `BrandLogo` (now `google_docs`, `google_sheets`, `google_slides`, `microsoft`, `outlook_mail`, `outlook_calendar` too) and is server-safe; `iconUrl` is given the site and the product's page. ⚠️ The Simple Icons monochrome glyphs are gone: Anthropic, Claude, Claude Code, Google, Gmail, Gemini, Copilot and MCP show their site icon instead, so a host without the `/api/favicon` route passes `iconUrl`. Every mark's source and licence clause is in the code and in Brand Logo › Provenance.
+
+  - `BrandLogo` and `ConnectionIcon` gain an `xs` 12px badge size. A mark that would draw below its kit's
+    minimum (Slack's 16px) shows the provider's site icon instead; Thread Row's Slack origin badge
+    uses `xs`.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **The live sweep** (MOT-19, operator 16-12-2026). Two utilities in `@vegastack/design-tokens`: `shimmer-live`, a soft band of the new `shimmer-highlight` token through muted ink every 2.1s for the words of a live agent state, and `skeleton-sweep`, the `state-tile` fill with a barely-there `skeleton-highlight` band laid in viewport space so every skeleton on a page sweeps together. Both are paint-only `background-position`, with no JavaScript, and still under reduced motion and forced colours. `contrast-check` gates the words at AA at both ends of the sweep and at nine points between, on every tone, row state and accent.
+
+  Adopted by `LiveLine` ("Thinking" and every step verb, held still while paused), `AgentActivity` (inline words while thinking or working, so `ThreadRow`, `RunTimeline`, `PreviewCard` and `AgentDirectoryCard` follow), `SubagentsBlock` (a running Subagent's verb), `MessageActivity` and `MessageStatus` (the Assistant's "Reading…"), `AgentPanel`'s live step, `RecordBrief` (reading and a live change), the chat group summaries in `ChatCard` and `ThreadBlock`, `ThreadRequestCard`'s "Running", `MiniThread`'s running step, `ChatComposerNotice` at `tone="progress"`. `Attachment`'s uploading and processing title moves from upstream's `shimmer` (below AA on muted text in light) to `shimmer-live`. `Skeleton` drops upstream's `animate-pulse` for `skeleton-sweep`, as do `Image`'s placeholder and `Timeline`'s loading rows; the band's position is one clock on the root (`--vs-sweep-x`), so a skeleton mounted late sweeps in phase with the rest. Upstream's `shimmer` utility stays, for upstream's own Marker and Message examples. `AgentFace` no longer draws a badge: a working agent's presence dot is `AgentActivity`'s.
+
+### Patch Changes
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 [ChatComposer](/docs/components/chat-composer) at phone width keeps the agent's face and name whole:
+  the model menu shows only its ▾ there (its accessible name still says the model), one tap from the
+  choice. `ModelEffortMenu`'s model name gains `data-slot="model-effort-menu-model"`.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Home fixes from the regent-dev check (16-12-2026).
+
+  - `HomeFrame`: Quick actions tuck up under the Check-in card only when there is one, so without it
+    they are no longer clipped at the top of the rail.
+  - `WorkList`: the count under the list reads "12 more waiting" (was "12 more after these"); a new
+    `labels.more` rewords it.
+  - `ForYouTodayList` at 520px and below: each card takes 78% of the row, so the next one peeks in by
+    its tile and title, with a 48px fade at the edge it runs past.
+  - `SnoozeMenu`'s phone sheet: every option's label starts on the same edge as Pick a time.
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Two alignment and ink fixes on upstream parts (operator, 16-12-2026).
+
+  - [Combobox](/docs/components/combobox): a highlighted two-line option keeps its description muted;
+    only the title takes the highlight's ink (COL-34).
+  - [Accordion](/docs/components/accordion): the chevron centres on the label's first line instead of
+    sitting 2px above it (LAY-32).
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 The thread's stuck day and its scroll button read as layers in both themes.
+
+  - [ThreadMessage](/docs/components/thread-message): `ThreadDayDivider`'s stuck band paints the surface
+    the thread scrolls over (new `surface`, `"var(--background)"` by default) with a short fade below,
+    instead of a page-coloured band that turned dark on a card; messages pass cleanly under it.
+  - [MessageScroller](/docs/components/message-scroller): the scroll button wears the raised popup
+    surface, edge and shadow, and sits in the bottom fade above the composer rather than over the last
+    line (BRD-1).
+
+- [#1199](https://github.com/vegastack/vegastack-design/pull/1199) [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 A restricted record is never named, through any renderer, and the A.2 release-gate fixes.
+
+  - **Restriction wins everywhere**: one rule decides whether the reader may not open a target —
+    `isMentionRestricted` and `redactMention` in `text-edit-grammar`, and `inlineChipRestricted` (the
+    same rule plus the provider's `state`) in `inline-chip` — and every renderer asks it: `InlineChip`,
+    `MarkdownView` and its checklist tasks, `TextEdit`'s chips, checklist lines and outline,
+    `FieldCell` links and long text, `typedFirstLine`, `mentionLabels`, `typedFirstLineParts`,
+    `parseLiveBlockRows`, comment anchor text and the email kit. Any source saying restricted is
+    enough (a `restricted:` id, the caller's flag, a link target's state, the provider's answer); an
+    explicit `restricted={false}` no longer lifts the id's prefix or the provider's restriction.
+  - **InlineChip**: a restricted or deleted chip drops every attribute the caller put on it that could
+    name the target — `title`, every `aria-*` and every `data-*` (a comment anchor's
+    `data-anchor-text` included). `TextEdit` gives a restricted chip no "⌘-click to open" title.
+  - **Text extractors**: a restricted mention reads "Restricted item" (`typedFirstLine`,
+    `mentionLabels`, a live block's row), never its stored label; `FieldCell`'s long text outside a
+    grid uses the host's noun and the provider's restriction too. New exports: `isMentionRestricted`,
+    `mentionToken`, `MentionToken`, `DisplayLabel`, `trustedDisplayLabel`, `mapMentionLinks`,
+    `mentionStateLabel`, `mentionKindNoun`, `kindEntry`, `withoutIdentifying`, `headingSlugText`,
+    `headingPartsText`, `HeadingPart` (`text-edit-grammar`), `displayAnchor`, `mentionNodeToken`
+    (`text-anchor-doc`), `inlineChipRestricted`, `inlineChipHeadingText`, `mentionDisplay`, `mentionAsShown`,
+    `markdownAsShown`
+    (`inline-chip`) and `MarkdownAnnotationName` (`markdown-view`).
+  - **One boundary for restricted mentions**: the mention tokenizer (`mentionToken`, and through it
+    `parseMentionLink`, `mentionParts`, `mapMentionLinks`, the editor's mention node and its HTML
+    reader, `MarkdownView`'s Markdown and HTML readers, live-block snapshots) drops a restricted
+    mention's stored label at parse: it reads "Restricted `<noun>`" and keeps its opaque `restricted:`
+    id, so nothing downstream can reach the label. Its label is a branded `DisplayLabel`; the one
+    other way to make one is `trustedDisplayLabel`. `mentionDisplay(token, resolver)` (in
+    `inline-chip`) is the one display path when a provider is present: a target it restricts gives
+    "Restricted `<noun>`" and no href, status or id. Comment highlights in `MarkdownView` are named
+    from the document's own words (never the host's stored quote), their mentions through
+    `mentionDisplay` (`MarkdownAnnotationName`); `TextEdit` hands out comment anchors
+    (`displayAnchor`) and copies text and HTML with each mention as this reader may see it; a
+    live-block row's status reads its mentions through the tokenizer. A save by a reader without
+    access writes the opaque token back unchanged. `redactMention` is replaced by `mentionToken`.
+  - **Copies and quotes**: `UserBubble`'s and `ThreadMessage`'s Copy, `ThreadReplyActions`' Copy and
+    `TextEdit`'s Copy as Markdown give their Markdown through `markdownAsShown` (the tokenizer and
+    the provider, via `mentionAsShown`); `QuotedReplyChip` shows and titles its quote with each
+    mention by the words the reader may see. Make task names its line and hands over its title
+    with each mention through `mentionDisplay`. The policy is written down in the Text Edit and
+    Markdown View docs ("Restricted mentions") and on `mentionToken` and `mentionDisplay`.
+  - **InlineChip**: a restricted or deleted chip shows no status tag, its own or the provider's.
+  - **BrandLogo**: a comment records that the px minimums assume the 16px root.
+  - **Every render surface**: a heading's id is read from its words alone (`headingSlugText`), so it
+    is the same for every reader and never carries a mention's name — a `MarkdownView` renders ids on
+    the server, where the provider can't be asked, and `TextEdit`'s ids match it. The outline text
+    and the `#` copy-link label read a mention through `headingPartsText` / `inlineChipHeadingText`,
+    with the provider's restriction applied (`MarkdownViewEffects` `outlineParts`,
+    `MarkdownHeadingLink` `parts`). A restricted checklist task offers no open action by key either
+    (Alt+Enter) and keeps a plain box. A live-block row read as text shows each mention by its label
+    through its chip (`LiveBlockRow.parts`): a restricted one as its kind, never its title or id.
+  - **RecordChip, ResourcePill**: a restricted `RecordChip` drops the caller's identifying attributes
+    (`withoutIdentifying`, now in `text-edit-grammar`, which also drops `id` and `title`; `InlineChip`
+    uses it too). `ResourcePill` honours a restriction (the id's prefix or the provider's state): the
+    restricted pill, with no title, URL, preview or accessible name.
+  - **Kind lookups**: every lookup by kind reads own properties only (`kindEntry`), so a host kind
+    named `constructor` is an unknown kind rather than a crash. A noun with capitals past its first
+    letter keeps them in "Restricted Google Doc".
+  - **JoinRow**: Undo is offered only with `onUndo`, and calls it once the join has settled (never
+    while `onJoin` runs, not at all after a failed join); a press while a join or its undo is in flight
+    does nothing. The row follows `joined`: a new value from the parent replaces its own, and a join or undo that
+    fails after it no longer reverts past it.
+  - **Drawer**: a side drawer open from a server render locks its form on the first render that has
+    read the real viewport, so a phone no longer keeps the desktop form until it closes.
+  - **FieldCell**: a long text's mention line measures clipping at its inline end, so a right-to-left
+    line shows the whole line on hover and focus too.
+  - **site**: `normalizeSite` checks the host again once `www.` is gone, so `www.localhost` (a single
+    label) is refused and never reaches the favicon route.
+  - **BrandLogo**: Cursor's kit states no clause that permits an app's use, so `cursor` now draws its
+    site icon, like the other brands whose terms don't clearly permit the mark.
+  - [Chat Composer](/docs/components/chat-composer): a queued steer shows its mentions as shown — a restricted one
+    as its kind — in its text and its Take back name.
+  - [Draft Block](/docs/components/draft-block) and [Diff View](/docs/components/diff-view): a read-only body or
+    message, and both sides of a diff, show their mentions as shown — a restricted one as its kind.
+  - **One way to show Markdown as plain text**: `useShownText()` (in `inline-chip`) returns
+    `(markdown) => string`, the reader-safe plain text (`mentionLabels(markdownAsShown(…))`) for
+    visible text and attributes; Chat Composer's steers, Draft Block's read rows and
+    `QuotedReplyChip` use it. Through it, a restricted mention shows only as its kind in
+    `FieldCellEditor`'s long-text anchor, `WorkLog`'s thoughts and verbose call input (every string
+    in the input, display only), `MessageActivityNote` (the whole note before it is cut),
+    `MemoryGroup`'s notes and their Undo and Edit names, `RecordBrief` (streaming holds back a
+    mention link until it closes), `ChatRequestCard`'s quote and `review-split-01`'s summary.
+    `CommentItem`'s Copy text (and `CommentThread`'s and `CommentList`'s) hands the host the body
+    through `markdownAsShown`. `MiniThread`, a server-safe part, reads a `restricted:` mention as its
+    kind. The policy gains rule (f): plain-text props are text the host prepares for this reader;
+    props documented as Markdown go through `useShownText`, `MarkdownView` or `TextEdit`.
+
+- Updated dependencies [[`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9), [`0243aa1`](https://github.com/vegastack/vegastack-design/commit/0243aa1bd1b44f48b89af9a040c493e16e53c1f9)]:
+  - @vegastack/design-tokens@0.43.0
+  - @vegastack/design@0.43.0
+
+## 0.175.6
+
+### Patch Changes
+
+- [#1205](https://github.com/vegastack/vegastack-design/pull/1205) [`e172b8a`](https://github.com/vegastack/vegastack-design/commit/e172b8ad3e37ac3e8c2d95d278511f9e1f1dd190) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page's own ⋯ and page actions ship less code.** `data-table-parts` gains `row-actions.tsx` (`RowAction`, `RowActionMenuItems`, `isRowActionItem`, `pickShortcut`, `defaultActionsLabel`) and `list-toolbar` gains `list-toolbar-context.tsx` (`useListToolbar`), so a host that only renders a row's actions in its own menu, or reads the toolbar's state, no longer ships the data table or the toolbar. Both old paths still export everything; nothing changes on screen.
+
+## 0.175.5
+
+### Patch Changes
+
+- [#1204](https://github.com/vegastack/vegastack-design/pull/1204) [`ada4020`](https://github.com/vegastack/vegastack-design/commit/ada4020664990f901c48f272ad135edff185d922) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Two initials always clear the next face in a `MembersStack`.** Faces now overlap by 4px instead of 6px, so the part of a face left showing is 18px wide and "WO", "WM" or "MM" read whole (at 6px the next face's ring cut the last letter: "WO" read "WC"). Sizes, rings, the "+N" pill and the order are unchanged.
+
+## 0.175.4
+
+### Patch Changes
+
+- [#1202](https://github.com/vegastack/vegastack-design/pull/1202) [`9456f4b`](https://github.com/vegastack/vegastack-design/commit/9456f4b8ac6f939cadc07805a36b63cfa811a677) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A long person no longer runs off the record side panel.** `PropertyPerson` is bounded by its column and wraps instead of truncating: "Zoë Fernandes-Abramowicz" breaks onto a second line beside its key, the 20px avatar stays on the first line, and an "Inactive" badge follows the last word (moving to the next line when it doesn't fit). A one-line person is unchanged, and now sits on the panel's 30px row instead of 31.7px. A ghost `RecordChip` hung in a `PropertyValue` takes the full column width (its 6px start hang no longer comes off its end), so it wraps at the same edge as a plain value.
+
+## 0.175.3
+
+### Patch Changes
+
+- [#1203](https://github.com/vegastack/vegastack-design/pull/1203) [`cdc0b5a`](https://github.com/vegastack/vegastack-design/commit/cdc0b5a812505acd2872e888f171e09f2fb5bf8c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **`comments` no longer depends on `chat-composer`.** The composer card's surface (`composerSurfaceVariants`) is its own registry lib, `composer-surface` (`@/lib/composer-surface`), so `shadcn add comments` brings the surface, not the whole ChatComposer. `chat-composer` no longer re-exports it: import it from `@/lib/composer-surface`.
+
+## 0.175.2
+
+### Patch Changes
+
+- [#1201](https://github.com/vegastack/vegastack-design/pull/1201) [`bb04dd6`](https://github.com/vegastack/vegastack-design/commit/bb04dd61fcb5104148e92bc992ba1f4f041d3acd) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Sales screen-check fixes (polish Phase B, 16-12-2026).
+
+  - [Contact Value](/docs/components/contact-value): an email breaks after `@` and before each `.`, and
+    mid-word only where a single part still can't fit, wherever it is shown.
+  - [Record Overview](/docs/components/record-overview)'s People Strip: a person with no role is one centred line — name,
+    last touch and strength — never an empty role row.
+  - [Breadcrumb](/docs/components/breadcrumb-cascade): a step marked `tab` is a tab of the step before
+    it, so the compact trail's way back goes past that record ("‹ Leads" on a lead's Activity).
+  - Tokens: `dist/stages.dart` (`DesignStages`), the pipeline stage hues and Won's green for the
+    Flutter app.
+
+- Updated dependencies [[`bb04dd6`](https://github.com/vegastack/vegastack-design/commit/bb04dd61fcb5104148e92bc992ba1f4f041d3acd)]:
+  - @vegastack/design-tokens@0.42.2
+
+## 0.175.1
+
+### Patch Changes
+
+- [#1200](https://github.com/vegastack/vegastack-design/pull/1200) [`0e9e632`](https://github.com/vegastack/vegastack-design/commit/0e9e63287ef3f5ffb1878e93a865431c92905ecb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Menus and comments ship less code.** `shortcuts` gains a light half, `shortcut-keys.tsx` (`ShortcutKeys`, `shortcutTokens`, `useShortcutList`, `toShortcutGroups`), which `DropdownMenu`, `ContextMenu`, `Command` and `ShortcutOverlay` now import, so a page that draws a menu hint no longer ships the shortcut registry (`ShortcutProvider`, `ShortcutLayer`, `useShortcut`). `chat-composer` gains `composer-surface.ts` (`composerSurfaceVariants`), so `CommentComposer` no longer ships `ChatComposer`. Both old import paths still export everything; nothing changes on screen.
+
+## 0.175.0
+
+### Minor Changes
+
+- [#1196](https://github.com/vegastack/vegastack-design/pull/1196) [`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **`PersonCard` shows a check-in streak** with the new `streak` prop: a [`StreakCount`](/docs/components/streak-count) row under the person's groups ("Check-in streak · 25 working days"); `null` or no `streak` draws nothing.
+
+- [#1196](https://github.com/vegastack/vegastack-design/pull/1196) [`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **Delegation, Away and old Inbox parts the web app stopped using are removed, with no aliases** (catch-up DS-9). Registry items: `delegate-popover`, `delegate-row` and `coverage-banner`. Exports: `AgentSlot`, `AgentChip`, the `delegateAgain` label and `onDelegateAgain` from `agent-panel`; `InboxItem`, `InboxItemProps`, `InboxItemEvent`, `InboxItemAction`, `InboxActor`, `InboxEmphasis`, `InboxError` and `InboxMarkAllRead` from `inbox` (use `InboxRow`, `InboxUpdateGroup`, `ListError` and an `InboxHeaderAction`). Renamed: `ActivityKind` `delegated` → `contributor-added` and `undelegated` → `contributor-removed`; `tool-permission-list` exports its own `ToolClass` and no longer depends on `ask-card`. The `notifications-01` block is rebuilt on `InboxRow`, `InboxUpdateGroup` and `ListError`, and `list-page-01`'s files are `company-list.tsx` and `sample-companies.ts` with Mine | My reports. Examples, docs and token descriptions say company, project and group instead of customer, initiative and team (a sample email in the kept chat parts excepted). A consumer that still holds a copy of a removed item deletes it before `ds:pull`.
+
+### Patch Changes
+
+- Updated dependencies [[`1aa2d53`](https://github.com/vegastack/vegastack-design/commit/1aa2d53a9964ffe005b75861c0d6cae01b43ce25)]:
+  - @vegastack/design-tokens@0.42.1
+
+## 0.174.1
+
+### Patch Changes
+
+- [#1198](https://github.com/vegastack/vegastack-design/pull/1198) [`29b4fbd`](https://github.com/vegastack/vegastack-design/commit/29b4fbde37fe0232a0a682786cbab43c1b9da729) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 The record side panel is back to how it looked before 0.174.0 (Regent operator, 16-12-2026).
+
+  - [Record Layout](/docs/components/record-layout): the panel sits on the page's own ground again
+    (not the surface step), its sections parted by hairlines; floating, it keeps that ground with
+    `shadow-xl` (COL-26).
+  - [Property List](/docs/components/property-list): `inline` and `panel` rows keep each key beside
+    its value at every width. 0.174.0 stacked values under their keys below 288px, so every row of
+    the 320px side panel stacked. The rows keep 0.174.0's shared key column, wrapping and muted
+    "Add …" prompt.
+  - The side panel's key and value sit 16px apart (from 12px), so a muted key never runs into a
+    muted "Add …" prompt.
+
+## 0.174.0
+
+### Minor Changes
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **One spelling per prop: compatibility aliases removed.** Rename on pull:
+
+  - `MembersStack`: `variant` and the `MembersStackVariant` type are removed. `variant="members"` → `mode="access"` (the default); `variant="viewers"` → `mode="viewers"`, or `RecordViewers`. The trigger's `data-variant` is now `data-mode`.
+  - `DataGrid`: `columnDividers` is removed; use `columnLines`.
+  - `RecordPanelTrigger` and `RecordPanelTriggerProps` are removed (in `record-layout`). A phone's Details is `RecordPanelToggle` (▥) in `PageActions`' `panelToggle`, which opens the Details sheet.
+  - The `use-list-nav` registry item (`useListNav` and its `UseListNav*` types) is removed. Call `useRovingFocus({ orientation: "both", … })` from `use-roving-focus` with the same options (`count`, `columns`, `rowLengths`, `homeEndScope`, `defaultActiveIndex`, `disabled`, `shouldHandle`); the return value is the same shape (`UseRovingFocusReturn`). Delete `components/ui/use-list-nav.ts` from the app.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **One record anatomy** (polish amendment 2, L19–L25; API-51). `RecordBrief` answers a record's one question first: two Geist Serif sentences that stream in on `stream-word` on their first generation and are still on revisit, "Updated …" with regenerate, sources as citation pills on hover or focus, at most two suggested actions, and `changes` — an agent's edit to the record as one quiet line with its face, Undo then Redo, See changes and × (Dismiss this notice). States: `loading` (the bolt, its room held), `generating`, `ready`, `stale`, `failed` (a quiet line and Try again) and `none`. `RecordOverview` lays out the Overview in the reading width — Brief → Up next → related records → People → Recent — settling in once on a first visit, with `RecordOverviewSection` titles; `UpNext` is the next activity and open work as one short timeline (at most five, then "See all"), `PeopleStrip` faces with one quiet four-dot strength meter, and `MoreDetails` the side panel's essentials with the rest under "More details", empty fields left out. Foundations gain Record anatomy (with a before and after of the company page), Density and quiet colour, Choreography, AI in the flow and the Micro-craft checklist.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Polish A micro-craft** (LAY-27). Rows hold one text column: `DataList` columns take `leading` (an icon on the first line; the description and folded values start beside it, never under it), a row of several lines aligns its chevron and counts to the first line, and a list folded to one column drops its column header and row hairlines. `Item` keeps `ItemActions` on the first line of a multi-line row. `NavTree` never cuts a label short: a long one, or a column dragged narrow, wraps to a second line. The page bar draws the divider before ▥ only when a control stands before it, so no bar ends in an orphan "|". New `PageCopyLinkButton` ("Copy link") for a page with only a link to give; "Share" always opens the Share dialog. A change is coloured by its metric's good direction: `StatDelta` takes `goodDirection` and `deltaTone` is exported; "No change" is never red. `KpiCard` takes `range` and `asOf`. `StatusIcon` fills an ordered group's pie by place (`index` and `count`, or `fraction`; `statusFillFraction`), and `StatusPicker` and `StatusGroupEditor` pass it. ⚠ `KpiCardDelta.tone` is now `goodDirection` (default `none`, neutral); `KpiCard`'s `note` is now `asOf` (the time only; the tile writes "As of"); `ChangeLineItem.change` takes `direction` and `goodDirection` in place of `tone`; `StatDelta` no longer colours by `intent` alone.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Polish A design fixes** (L4, L12, L14, L15, ICO-8, COL-31, COL-32). `ChatComposer` rests by default in the `chat` and `comment` variants: one 48px line (placeholder · Send, or Stop) while empty and unfocused; focus or anything to send reveals + · agent · model, its height easing on `duration-layout ease-enter` through CSS `interpolate-size` (no measured height). A draft keeps the card open, and the agent no longer stays on the resting line. `hero` never rests. ⚠ `rest` now defaults to `true` (was `false` for `chat`); a resting draft's first-line preview is gone. `LiveLine`'s bolt hangs in the 16px gutter column with the work log's step glyphs; a running step shows the still bolt instead of ◐. `MiniCalendar`'s now line never crosses an event's words. `MiniFaces` is an ordered cluster: agents at 40px, then a 32px stack of people, then "+n". ⚠ `PreviewCard` drops `eyebrow` and `accent="pixel"`; `live` puts a presence dot beside the title. ⚠ `CreateSheetKind.icon` is required, the dialog form shows each kind's icon, and shortcuts show only when every kind has one. `EmptyHero` draws its grain stronger so it shows on the canvas.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **One part per job for the page frame, sharing and dates** (API-50, BRD-14, TYP-22, API-49). `PageActions` (in `record-layout`) is the page bar's right cluster as typed slots — `members`, `share`, `watch`, `favorite`, `menu`, `panelToggle` — always in the order members · Share · Watch · ☆ · ⋯ · ▥, with the bar's own 28px ghost controls `PageShareButton`, `PageWatchToggle` and `PageFavoriteToggle`. The record side panel opens by default on every type (`RECORD_PANEL_DEFAULT_OPEN`), hands its `storageKey` (`recordPanelStorageKey(type)`) to `onOpenChange` and `onSectionOpenChange`, starts with `RecordPanelDetails`, sits on the surface step with no border (`w-panel`, sections part by space), and on a phone ▥ stays in the bar and opens the Details sheet. `RecordAsideCard` is a tonal card with no border. `MembersStack` derives the M3 form: `everyone` (a workspace-wide place) draws its tile and "Everyone in …", never "Only you"; a list of only the viewer is "Only you" (`deriveAudience`). `ShareDialog` gains `generalAccess.scope: "workspace"` ("Workspace access", Everyone in … / Only members), `agents` ("Add people, groups or agents…"), `levelsFor` (an agent never gets Full access, in its row and the invite batch), `onLeave` and a row `tag`; the invite words are "Add people or groups…" and "Give access", and "Who can see this" is a summary row with Show. `MemberList` gains per-row `roles`, `tag` and `onLeave`; `MemberListAdd` says "Add members". `PersonName` and `AgentName` take `lazy` (the card resolves on hover or focus), an agent may be `archived` (Archived badge), and `LazyPersonName` joins `LazyAgentName`. `DatePicker variant="chip"` is a record property's chip in the RelativeTime ladder's words ("Today", "15 Dec", "No date") with a × that never moves (`formatChipDate`). ⚠ Removed: `RecordHeader`'s `status`, `presence`, `actions`, `meta` and `chips` (R5: facts live in the side panel, actions in the page bar); it gains `description`, `tabs` and `variant="reading"` (the serif title). `onOpenChange`/`onSectionOpenChange` receive the storage key as a new last argument.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **One part per job, extended (API-50, BRD-14, COL-32, MOT-16).** `DataGrid` takes the table's shape: `rowHeight="compact"` (32px rows), `frozenColumns` (a fixed-layout grid freezes its first column by default; the shadow edge shows only while scrolled sideways), `columnLines` (row hairlines only otherwise), `editOn="doubleClick"`, and a `numeric` column aligns to the end in every list and grid (`columnAlignOf`). `CommentList` and `CommentComposer` gain a guest mode (`guest`, `CommentGuest`, `CommentData.guest`, `renderMeta`/`meta`) for public-link comments, and the compact composer rests as the same card at one line instead of a link row. `ChatComposer` is the one composer: `variant` (`chat`, `hero`, `comment`), `onSent` with the text and the card's rect for the `motion-send` hand-off, and a surface that rises to `bg-raised` with grain and `glow-presence` while focused (`composerSurfaceVariants`). `WorkLog` is unindented — rows on the text column, a 16px glyph in the gutter, `renderResult` per step — `WorkSummary` shows a single quick step's own row (`isTrivialWork`), and the live line speaks in Geist Pixel in the presence ink. `ListError` takes `size` (`inline`, `section`, `page`) and `things`, and says Try again. `ResponsiveDialog` is the default dialog: a sheet below `sm` (640px, was 768px) on MOT-16's motion.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **Bubble** drops its `secondary` and `tinted` variants, with no alias: on these tokens both drew
+  the same grey as `muted`. Use `muted` (or `default`) for a person's own message and `ghost` for an
+  agent's plain reply (API-52). 🧩 New **MessageSystemNote**: a note from the system in a
+  conversation is one small muted centred line. **MessageBubble** is always the muted filled bubble
+  and no longer takes `variant`. **MiniStages** fills its finished segments in the current stage's
+  colour: passed segments at 55%, the current one full, the stages ahead a faint track (COL-30).
+  **Chart** tooltip values read in Geist with even digits (`tabular-nums`), never monospace (API-43).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **PropertyList**: `PropertyEmpty` and `PropertyEmptyProps` are removed, with no alias. A
+  property with no value is not drawn — never a "—" row; keep rarely used fields under `MoreDetails`,
+  and give an editable empty value its editor's muted prompt ("Add a group") (API-51).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠ **Deal stages keep their colour everywhere; the Check-in card drops its violet gradient (R17, R14).** `DataGrid` columns take `groupLabel`, so a client-grouped stage header leads with its `StageDot`. `Board`'s phone lane strip and a collapsed lane carry the lane's `icon`, so a stage keeps its dot when the header gives way. `CheckInCard` is a tile on the normal surface tone (`bg-state-tile`) with ink and muted text. **Removed, no alias:** the `bg-check-in` utility, the six `check-in-*` tokens (`check-in-from`, `check-in-via`, `check-in-to`, `check-in-foreground`, `check-in-muted-foreground`, `check-in-border`) in light and dark, and the Flutter `dist/checkin_gradient.dart` (`DesignCheckinGradient`). COL-32 is amended and COL-28 superseded.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 A pipeline stage with no configured hue takes its own ordered list of six clearly distinct stage
+  hues, not the chart series (R17; coordinator 16-12-2026: stage colours clearly distinct, decoupled
+  from the chart series), so stage 1 (blue) and stage 4 no longer look alike, and a won stage is
+  green (coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks).
+
+  - **Tokens** (new): `stage-1` to `stage-6` in both themes, with `bg-stage-*` and `text-stage-*`:
+    blue (`chart-1`'s value), orange, teal (`chart-2`'s value), purple, gold and pink. None is green
+    (won), red (destructive), neutral (lost) or the presence blue-violet (purple sits 38° off it);
+    neighbours sit at least 113° of OKLCH hue apart and every pair at least 33° and ΔE_OK 0.115.
+  - **Tokens** (new): `stage-won`, a green at hue 142 (`bg-stage-won`, `text-stage-won`), 43° and
+    ΔE_OK 0.124 or more from teal and 42° from gold. Each clears the 3:1 non-text floor on background, card,
+    surface and muted in both themes (`contrast-check`), `stage-won` included.
+  - **stage-color:** `STAGE_PALETTE` is `stage-1` … `stage-6`, `StagePaletteHue` names them, and a
+    stage's `color` is `var(--stage-N)`. A won stage's dot, track and glyph are `stage-won` (were
+    `check`); check marks keep `check`. A seventh open stage starts the list again; a configured tag
+    hue still wins. The docs' demo pipelines configure Proposal / Quote pink, clear of every stage hue.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **The polish program's design language, foundations L1–L6** (BRD-14, COL-31, COL-32, TYP-22, MOT-16, LAY-27, API-50). Depth from tone, not lines: three tonal steps per theme, `canvas`, `surface` and `raised` (`bg-canvas`, `bg-surface`, `bg-raised`); `card` takes the `surface` value (light oklch 0.982, dark 0.178) and resting surfaces lose their border, with `data-surface` giving the edge back under forced colours. `surface-grain` is the one static noise texture for canvas-level moments. Type roles: `text-hero` and `text-reading-title` in Geist Serif, `prose-reading` (16/1.65 in 720px) and `font-pixel` for Geist Pixel (`--font-family-pixel`; load `geist/font/pixel/square` and bind it, as you bind the serif). Layout measures `max-w-reading`, `w-panel`, `h-page-bar`. Motion helpers on the motion tokens: `motion-check`, `motion-list-insert`, `motion-list-remove`, `motion-number`, `motion-indicator`, `motion-send`. Agent presence (COL-32): `presence`, `presence-text` (AA ink) and `presence-glow` follow the accent (Black: a warm amber), with `glow-presence` for the focused composer and a working agent.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `KpiGrid` tiles are never narrower than 13.75rem (220px): six tiles too wide for one row take three and three, and one long label, value or change no longer stretches its row. Each row of tiles shares only its own lines. `KpiCard` labels keep one line with the full label in a tooltip, and the `unit` stays on the value's line. New `KpiGrid` `note` says what every tile shares once ("Estimated · as of 7:00 AM"); tiles then drop that `basis` and `asOf`. R8 clarified: every tile carries its metric's hue once — the sparkline's line and fill when it has one, else an 8px squircle swatch before the label, never both; a tile with no `metric` or `series` takes the palette by its place in the grid. `formatUsd` (and so `formatChartValue` and `chartChange`) shows a charge under a cent as "< $0.01"; CSV exports keep the exact figure. `chartChange` reads a change below the display precision (in money, bytes, counts, percents and durations) as "No change", neutral with no arrow, and its no-change text is now "No change" (was "–"); `KpiCard` treats such a delta the same way. ⚠ The categorical chart set is retuned so every pair reads apart in both themes (OKLab ΔE ≥ 0.08; the calm six still apart under deuteranopia and protanopia simulation): `--chart-7` is a violet (hue 315, was olive), `--chart-3` a sky blue in both themes (was dark slate in light, amber in dark), `--chart-8` a rose (hue 350, was a second blue), and the dark `--chart-6` a deeper red.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Motion where work happens, and depth from tone** (MOT-16, BRD-14, API-50). Every duration and easing in the registry reads a motion token: menus, popovers, tooltips and dialogs enter on `quick` (scale .98→1, 4px from the trigger) and leave on `quick-exit`; sheets and drawers enter on `layout` and leave on `state-exit`; toasts enter on `layout` and leave on `quick-exit`; the switch knob moves on `instant`; no `transition-all`, numeric `duration-*`, `ease-in-out` or literal `cubic-bezier` remains. `TabsList` and `RouteTabs` draw one sliding indicator (new `TabsIndicator`, `tabsIndicatorVariants`) — the segmented fill or the line glides to the active tab on `motion-indicator`; triggers no longer paint their own active fill. The checkbox's check scales in on `quick`. ⚠ `Card`'s default variant is a borderless `bg-card` surface with `data-surface` (forced colours draw its edge); `variant="outline"` is the bordered, tone-less card; the footer loses its top border. Block views, plan, for-you, board, media and record cards, chart and data-grid cards, confirm boxes, agent panel sections, run usage, status groups, task and work lists drop their container border. `ThreadRow` shows its people with `MembersStack`; the page bar's ▥ stays on phones; `LoadMore`'s retry reads "Try again"; Home's failed list uses `ListError things`. Menu shortcuts (`DropdownMenuShortcut`, `ContextMenuShortcut`, `MenubarShortcut`) draw `Kbd` chips and take `keys` (a registered binding, through `ShortcutKeys`); `CommandShortcutsGroup` lists `useShortcutList()` in ⌘K (OVL-24). `ShellPage` takes `density` (`comfortable` | `airy`, written as `data-density`). `RequestStatusChip` is the quiet `StatusChip` look — the lifecycle's glyph and its words on a tonal capsule, no filled tones. `RouteTabs`' folded trigger names the current tab by its `aria-label` or its text, so a tab whose label carries an icon still reads ("Connections: Everyone").
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Needs you is never amber** (COL-25 amended 2026-12-15): it is the person's turn, not an error,
+  so every part shows it as a still ✋ in the body ink with the words in weight.
+
+  - **StatusGlyph**: needs-you is `Hand` in `text-foreground`, no longer ⚠ in the warning ink. It is
+    the one needs-you mark the parts below share.
+  - **AgentPanel**: `AgentStateBadge`, the state block and `AgentStateRing`'s corner glyph draw the ✋
+    in ink, and the Needs you word is medium weight; `AgentStateRing` rings in ink, not amber.
+  - **ActivityFeed**: an `agent-needs-you` event's icon is the ✋ in ink.
+  - **ThreadRow**: Needs you is ✋ and words in ink, and sits on the summary line's baseline.
+  - **Comments**: a `question` shows ✋ and "Needs your reply" in ink after the name, with no amber
+    pill and no bar.
+  - **AgentFace**: the needs-you cue (its ticks and glow) and the badge dot are ink, not amber.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Seven canonical parts for the polish program (API-50, one component per job). `ListPageHeader` is a list page's head in its one order: the title, an optional one-line description, `ScopeTabs`, then `ListToolbar` with the page's one primary. `ScopeTabs` is the one segmented control for scope and record tabs: links when every item has an `href`, else in-place state, with a sliding indicator, tabular counts and a fold into one menu when the row does not fit. `NewButton` reads `New {thing}`, becomes a split button or one "New" menu only when the page creates more than one kind, and has a compact pill for phones. `ConfirmDialog` asks `{Verb} {name}?` with the consequence and a confirm that repeats the verb; an async `onConfirm` keeps it open and busy, shows a failure in place, and it is a bottom sheet on phones; `useConfirm()` is its imperative form. `RecordMenu` builds a row's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more, destructive actions confirming first, hover-revealed on fine pointers. `EmptyHero` is the immersive tier-1 empty state: a grain canvas, a dot-matrix mark (`EmptyHeroMark`), a serif headline, one sentence, one action and optional starters. `VegaStackMark` is the canonical V (or the wordmark) in `currentColor`, with an optional one-time arrival.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 Polish Phase A, one component per job (API-50): `StatusPicker` and `StatusChip` (one status look, the group's glyph and the name, picked from a grouped, searchable list with keys 1–9, as a property chip, an inline cell or card value, or the glyph alone), `RecordFiles` (one files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the viewer), `MessageMedia` (an agent message's image grid with a lightbox, frame strips that play from their moment, inline video, file previews and a streaming skeleton) and `RecordCard` (a `data-resource` or created record as a card that opens it, with a quiet unavailable state). `RelativeTime` now reads one ladder by default — now, 5m, 3h, Yesterday, Mon, 15 Dec, 15 Dec 2025 — with `mode="ago"` for sentences and `formatRelativeLadder` for strings.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Designed cards, Create anywhere and airy settings** (polish amendment 1, L12–L14; BRD-14, TYP-22, API-50). `PreviewCard` is the one designed card: a title, one line, a small living preview drawn with real data and one action, on a borderless tonal surface that lifts its tone on hover; the title is its one link (`href`, `linkRender`), `layout="side"` and `size="lg"` make a featured card, `accent` sets a serif title or a pixel eyebrow. `PreviewCardGrid` (2–4 columns by its own width, 16/24px gaps) and `PreviewCardSkeleton` come with it, and seven mini previews fill it: `MiniCalendar`, `MiniList`, `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute` and `MiniFaces` — data in, static, light and dark. `CreateSheet` lists every kind a person can make with its icon and one line plus "Ask an agent": a dialog with type-to-filter and arrow keys from 768px, a bottom sheet with a full-width pill ask on phones. ⚠️ `SettingsCard` and `SettingsMatrix` are resting tonal surfaces now: no border, and `SettingsRow` drops its divider — rows separate by their own spacing (20px side padding); a section's description is 14px.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Scroll, keyboard and density — polish amendment 1 L13, L16, L17** (API-50, MOT-16). `ScrollArea` is the one scroll region: `fade` draws scroll shadows from Base UI's overflow distances (every browser), `overscroll` is `contain` by default, `scrollbars` picks the overlay bars and `snap` adds proximity snapping; `scroll-header` gives a sticky header its edge only once content scrolls under it, and a WebKit build without `scrollbar-color` now gets the same thin themed bar. New `useRovingFocus` (orientation, loop, skip, typeahead, J/K) is the one roving-focus engine. New `shortcuts`: `ShortcutProvider`, `ShortcutLayer`, `useShortcut`, `useShortcutList` and `ShortcutKeys` — one declaration runs a key in the top layer only, never while typing (⌘ chords excepted), lists it in the `?` overlay (which now reads the registry when given no list) and ⌘K, and draws its `Kbd` hint; `CANONICAL_SHORTCUTS` names the shared keys. Densities: `data-density="comfortable" | "airy"` (`pageDensityProps` in `page-layout`) sets `--row-height`, `--row-text`, `--section-gap`, `--card-gap` and `--body-text`, read through `min-h-row`, `h-row`, `text-row`, `gap-section`, `gap-card` and `text-body`; a `ShellPage` with it spaces its sections by the density.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠ Relationship strength is signal bars, and a deal stage keeps its one colour everywhere (polish
+  R16, R17; operator 15-12-2026).
+
+  - **StrengthBars** (new, `strength-bars`): four ascending bars, `level` 0–4 filled in the ink and
+    the rest the new `strength-track` token (the foreground at 22%, gated at 1.5:1 on every surface), sizes `sm` and `default`, one `img` named by the `band` and
+    `lastTouch` ("Very strong · last touch 1d ago"). `strengthLevelFromBand` is the one band mapping
+    for web and phone: none 0, Very weak 1, Weak 2, Moderate 3, Strong 4, Very strong 4.
+  - **Removed, no alias:** `PeopleStripMeter` and `PeopleStripStrength` (the four-dot meter) and
+    `PeopleStrip`'s `strengthLabels`; `StrengthMeter`, `StrengthMeterProps` and the 1–5
+    `StrengthLevel` from `interaction-summary`, with the `strength` and `levels` labels. Migrate:
+    `PeopleStripPerson.strength` and `Connection.strength` now take a `StrengthBand`
+    (`"Strong"`, `"none"` …), drawn as `StrengthBars`; a standalone meter is
+    `<StrengthBars level={strengthLevelFromBand(band)} band={band} />`.
+  - **stage-color** (new lib): `stageColor(stage, { stages, index })` — won is the `stage-won`
+    green, lost muted, a configured tag hue itself, anything else the stage hues
+    `stage-1` … `stage-6` by the stage's place (see the stage-hues entry); it returns the `hue`, a `fill` class, a
+    glyph `ink` class and a CSS `color`. A bare name resolves as the pipeline stores it.
+  - **MiniStages**: `stages` take `StageInput`s (name, `hue`, `outcome`, or a name); passed segments in
+    their stage's colour, the current one strongest, the ones ahead a faint track. `accent` is
+    removed.
+  - **StageDot**, **StatusIcon** and **StatusPicker**'s `StatusOption.hue` take a `StageHue` (tag
+    hues, the palette hues, `won`, `lost`), so board lanes, list cells, chips, the stage picker and
+    the deal header show the stage's colour. **FunnelChart** steps take an optional `color` for a
+    stage's series. **EditableCell**'s `select` options take an optional leading `icon` (a stage's
+    `StageDot`), shown in the list and the trigger.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - ⚠️ **Record anatomy to the operator's Amendment 5** (R2–R6; TYP-22, TYP-21 and API-51 amended). R3: AI text reads as ordinary text — `RecordBrief` is two sentences in Geist Sans body text (`text-sm`, the normal ink), `HomeOpening` reads at the airy body size (`text-base`), a thought for the day is `text-lg`, and `EmptyHero`'s headline is Geist Sans 18/600. Geist Serif keeps only `text-reading-title`, for Library documents; `text-hero`, `text-opening` and `text-quote` (and the Flutter `serifHero`, `serifOpening`, `serifQuote` steps) are retired, so replace them with the stock sizes above. R4: `RecordOverviewSection` takes `empty`, `emptyLabel` and `emptyStarter` — an empty section is one quiet line and one starter, or folds away, never a heading over nothing; `UpNext` takes `emptyStarter` and reads "Nothing scheduled"; `PeopleStrip` takes `emptyLabel` and `emptyStarter`. R5: `RecordHeader` gains `actions`, up to two everyday actions before the primary ("Contact ▾" through `ContactMenu`), wrapping under the title on a narrow header; `MoreDetails` guidance puts the handy facts (phones, emails, website, address, domains, tier, tax id, custom fields) up front and only rare fields under "More details". R6: `PeopleStrip` is now small people cards in a wrapping grid — face, name, role, `lastTouch` (relative) and the strength meter — on the surface step, titled by the section ("People at ABC Contractors"). `ContactValue`'s Call, WhatsApp, Email and Copy now float over the value's end on a raised chip, so a phone reads whole at rest in a 320px panel. R2: the company record preview now sits its side panel flush to the top bar.
+
+  `PreviewCard` gains `meta` (one fact at the end of the title's line, R7) and `inline` (a compact living line under the title for a card with no cover); related deals are compact cards — title and amount, the stage track, when it closes — never an empty preview frame. `PersonAvatar` draws the same two initials at every size (`personInitials`: first and last word, or a one-word name's first two letters); the 16 and 20px steps no longer drop to one letter. `RelativeTime`'s tooltip box aligns a short label to its end, so times in a trailing column share one right edge. `PeopleStrip`'s grid is one, two (from 488px) or three (from 736px) columns with an odd last card spanning the row in two, and past `max` it shows `max - 1` people and the "+n more" card.
+
+  `UpNext` holds the owner's slot on every row, before the date, so its dates end on the row's edge like every other list's times. A ghost button last in `SectionHeader`'s action or `RecordHeader`'s actions is pulled out by its own inline padding, so its label ends on the content's edge (optical alignment).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Polish R-rulings in the parts. Every analytics metric now has its own colour, stable across the app (R8): `metricTone(key)` in chart-tones hashes a metric key onto the calm chart hues, `KpiCard metric`, `StatLabel metric`, the new `MetricSwatch` and `MiniChart metric` take it, and a chart draws each measure in its metric's hue (two that collide in one chart are split). Delta colours still come only from `goodDirection`. Line tabs keep a full-width baseline with the active line on it, and the segmented track is visible on every surface (R9). The work log's status glyphs are neutral (shape, not colour) and every step reads in one size and colour; the live line's words are muted beside the presence bolt (R10, R14). `MultiValueField` puts the kind and the primary state inside the input's end, like the phone field's country (R11): `renderValue(item, end)` hands the host an `end` to pass to `PhoneInput`, `EmailInput` or `DomainInput`, which now take an `end` prop; a host that ignores it shows no kind or Primary. `StatusGroupEditor` drops the indent before each status glyph (the grip hangs in the card's padding) and shows Defaults as a card beside the groups from 42rem. The Elevation foundation now says tone, edge or border, chosen per surface (R1, BRD-14 amended).
+
+  Agent presence is B, periwinkle (operator, "go with B"): one muted blue-violet in every theme and accent — `presence` and `presence-glow` are theme tokens, no longer accent keys, and `presence-text` is removed (agent text is ink or muted).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🗑 **Section title parts move onto `SectionHeader` (no aliases).** `SheetSectionHeader` and `SheetSectionTitle` are gone. Use `SheetSection` with `title`, `count` and `action` instead; it draws `SectionHeader`. `DocumentLayoutSectionHeader`, `DocumentLayoutSectionTitle` and `DocumentLayoutSectionTitleProps` are gone. Use `DocumentLayoutSection` with `title`, `count` and `action` instead (its `title` is now required). Its count shows as "Pages inside 3", no longer "Pages inside · 3".
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Sales pages polish: 6px chips, panel values that never truncate, a form dialog, one id chip and one section header.** A tag, badge or value chip in a form, panel or row is now a 6px rounded rectangle: `--corner-chip` is 0.375rem (BRD-12 amended 2026-12-15). Badge, Chip, Tag, `StatusChip variant="chip"`, RecordChip and combobox chips follow it, and a chip's remove × takes the chip's corner. Counts, reactions, citation markers, the filter row's chips, rail counts and floating labels move to `rounded-capsule` and stay pills. `PropertyList` `inline` and `panel` share one key column down the list (80–128px, sized to the longest key), and a long key wraps to two lines before it truncates. Values wrap and never truncate. `PropertyValue` gains `kind="code"` (breaks anywhere) and `copyValue` (a quiet copy button). An empty editable value is the muted prompt alone, with no dashed pill, and that includes ghost RecordChips. `MetaLineItem` centres a dot, an icon or a 20px avatar on the text's line. `RecordHeader` gains `primary` (the record's one primary on the title row) and draws its id chip with the new `RecordKey`. `ResponsiveDialog` gains `FormDialog`, `FormDialogFields` and `FormDialogOptional` for create forms; its body is the one scroller, ends where the footer starts, and shows a hairline scroll edge while there is more below. `MultiValueField` puts each value on one row: value · kind · ⋯. Primary is a state, not a control: a quiet "Primary" tag on the primary row, none when there is one value, and Make primary in the other rows' ⋯. The new `itemLabel` prop names the menu after its value. Below 20rem the value takes its own line. The new `SectionHeader` puts a section's title, count and create action on one row.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **MembersStack** takes `mode="access" | "viewers"` (operator side-panel ruling, 19-11-2026): pages and tasks show who has looked (`RecordViewers`), other records who has access; both draw 24px faces in the same place, and the tooltip says which. **PageShareButton** takes `access` (`private` lock, `shared` no icon, `public` globe), so a shared page never shows a lock.
+
+### Patch Changes
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Every docs preview now passes the accessibility sweep with no serious or critical finding.
+
+  - **Calendar**: a disabled or booked day's button carries `aria-disabled`, so a screen reader hears
+    that it can't be picked (A11Y-26). react-day-picker passed an explicit `aria-disabled={undefined}`
+    that erased the attribute.
+  - **ConfirmRow**: dismissed, replaced and already-confirmed rows read in the muted ink instead of
+    fading to 60% opacity, so their text and before → after stay readable (AA); the state's word at
+    the end of the row still says how it settled.
+  - **PlanCard**: a removed step's effect and what it touches no longer fade; the step stays struck
+    through and muted.
+  - **ChipInput**: disabled, the chips read in the muted ink instead of the field fading to 50%.
+  - **AskCard**, **ChatRequestCard** and **ThreadRequestCard**: the link inside a refusal or saved
+    line ("Ask an admin ›", "Agent permissions") is underlined at rest, so it reads as a link in both
+    themes.
+  - **ChatComposer**: the attachments row is a tab stop while it overflows, so a keyboard can scroll
+    to attachments past the edge. The composer's resting edge (and `CommentComposer`'s) is
+    `control-boundary`, 3:1 on every surface (FOC-17), stepping up on hover and on focus.
+  - **settings-01**: its field ids come from `useId`, so two copies on one screen never point a label
+    at the other's control.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Accessibility sweep fixes.** `Slider` sends `aria-valuetext` to its thumbs (it was landing on the group, so Audio Player's seek bar read a bare number). `CommandSeparator` is presentational inside the list, and an empty list drops its name with its role. `SearchableSelect` names its listbox. `RecordPanelToggle` points `aria-controls` only at a panel that is mounted. `Respond`'s menu shows its error without an alert inside the menu and announces it beside the trigger. `CodeBlock`, `ChartTableView` and a read-only `TextEdit` code block are a tab stop while they scroll sideways or down, so a keyboard can reach the rest.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 DelegateRow: an ended row's avatar keeps full strength so its initials meet contrast; the muted name already marks the row as ended.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **DatePicker's trigger rests like every other field.** Its outline trigger drops the outline Button's light `bg-background` and dark `border-input`, so at rest it has the same `border` edge (both themes) and the same fill as Input, Select, Combobox, InputGroup and PhoneInput (FOC-17). The Field page gains an "All fields at rest" example showing them side by side.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Parts A to F hold their layout at phone width, and a wrap never strands a separator.
+
+  - **ConfirmRow**: its text keeps at least 12rem; below that Dismiss and Confirm wrap under it at the
+    trailing edge instead of squeezing the title to one word a line. The source's "·" rides with the
+    word or change before it.
+  - **ActivityFeed**: "· 2h" travels with the last word of the sentence, and a short time starts right
+    after its dot.
+  - **AskCard** and **ChangeLine**: a wrapped line never starts (or, on AskCard, ends) with "·".
+  - **Comments**: an author's name keeps about eight characters and ends in an ellipsis; the badge
+    and time wrap to their own line when they don't fit. "Resolved by … · 10m" wraps as one sentence.
+  - **Field**: an invalid field reds only the control's border and the error. The label and typed
+    value keep their ink, and several errors stack as plain lines under the one mark.
+  - **InputGroup**: a button inside an invalid group (Combobox's chevron) draws no second red box.
+  - **Combobox**: the chips field's clear-all × holds a trailing reserve and never wraps alone.
+  - **DataGrid**: an editable column's header, and the merged lines under an editable value on a
+    phone, take the editor's inset, so they line up with the values.
+  - **Calendar**: a dropdown caption sits on the nav buttons' centre line.
+  - **Bubble**: ghost text no longer loses the first glyph of each line to the corner radius.
+  - **DataList**: in compact density a cell under 20rem puts its merged values on a line under the
+    title instead of collapsing them to slivers beside it.
+  - **DatePicker** and **DateTimePicker**: the inline tiers never give their value up to a row's title.
+  - **DocumentLayoutBlockTable**: columns need 8rem and 5rem, so a three-column block fits a phone.
+  - **ForYouCard**: the agent's name keeps 6rem (the deadline wraps under it), and the row menu opens
+    below the title when neither side has room.
+  - **FileCard**: an upload error wraps instead of ending in an ellipsis.
+  - **Chip**: without a remove control both edges carry the label's padding.
+  - **ChatRequestCard**: "Decline ▾" reads as one control.
+  - **AgentPanel**: a provider equal to the agent's name is not repeated under it.
+  - Docs previews: comment margin, price calendar, context menu sides, dropdown menu, work log, data
+    list and empty-state copy fixed for 390px and the copy rules.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Every inline mention leads with one glyph box, centred on its label's cap height.
+
+  - **`inline-glyph`** (new utility): one square for every kind of glyph beside a label in running
+    text — 14px at 12–13px text, 16px at 14–15px, 18px at 16px — centred on the label's cap height,
+    4px to the label. Avatars, agent faces, tiles and site icons fill 87.5% of it, outline icons and
+    status rings all of it, stage and presence dots 37.5%, centred. Avatar initials are half the box
+    at weight 600. `inline-glyph-key` sets a record's key in mono at 0.88em, muted.
+  - **InlineChip** (and every chip built on it: `LinkChip`, `ResourcePill`, mentions in `MarkdownView`,
+    `TextEdit` and `Comments`): avatars, agent faces, tiles and favicons no longer sit low, an agent's
+    face no longer draws at 20px whatever the text, and a tile is never larger than an outline icon.
+    Measured live at 12, 13, 14 and 16px, light and dark, in wrapped text, table cells and on their
+    own: every glyph centre is within 0.01px of its label's cap-height centre.
+  - **InlineChip** `recordKey`: a record's key before its title (`#889 Measure lobby ceiling`).
+  - Docs: the Inline Chip page shows every kind side by side at each text size, and the phone rule.
+  - **`glyph-box`** splits from `inline-glyph`: the box and its fill rule alone, for chips that lay
+    out as a flex row. **ChatChip**, **ComposerChip**, **FileChip**, **RecordChip**, **StatusChip**
+    (and `RequestStatusChip`), **ToolCallChip** and **SourceMark** lead with it, so a FileChip's photo
+    thumbnail (was 20px) and a RecordChip's face (was 20px) are no larger than an icon beside them,
+    and ToolCallChip's icon steps with its text. SourceMark sits on the cap height of its text.
+  - **Comments**: the author's avatar stays level with the name when the badge and time wrap under it.
+  - **Badge** (ICO-10, operator "match the icon box"): a badge's icon, stage dot or avatar takes the
+    glyph box (`glyph-lead`): an icon is 14px at the badge's 12px text (was a fixed 12px), a stage
+    dot 37.5% of the box centred in its width, an avatar 87.5%.
+  - **StrengthBars** — breaking rename: the band `"Moderate"` is now `"Medium"` (`StrengthBand`,
+    `strengthLevelFromBand`, the words), matching the app's `connectionBand`. No alias: pass `"Medium"`.
+  - **FormDialog** `finalFocus`: where focus goes when it closes (Base UI's `finalFocus`, forwarded
+    through `ResponsiveDialogContent`), for a dialog opened without a trigger.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Review fixes for the Phase A foundations.
+
+  - **CommentComposer**: a guest's Send turns the editor read-only while the host asks for a name,
+    and posts the editor's text once the name is given, so nothing typed meanwhile is cleared unsent.
+  - **ShortcutLayer**: when nested layers mount together, the deepest active one takes the keyboard;
+    the parent's shortcuts no longer fire over the inner dialog.
+  - **RecordFiles**: two sections removing the same file keep separate pending removals, so undoing
+    one never drops the other's commit when the page is hidden.
+  - **FileViewer**: a PDF's page scroller is a named tab stop once the document loads, so a keyboard
+    can scroll pages that hold nothing focusable.
+  - **Design tokens**: `type.dart`, `surfaces.dart` and `motion.dart` are exported subpaths, as
+    `charts.dart` is.
+  - **SheetBody, DialogBody** (and `ResponsiveDialogBody` through them): a body of text that
+    overflows is a tab stop with a focus outline, so a keyboard can scroll it; a body with fields
+    gains no extra stop. New hook `useScrollTabStop` in `use-overflow`.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Round 2 polish decisions (operator, 16-12-2026).
+
+  - **Field**: `FieldLegend variant="label"` sits 8px over its group, like every label (FRM-18).
+  - **Select**: an option's leading glyph (a status icon) centres on its label (LAY-31).
+  - **Dialog, Drawer**: every overlay footer reads Cancel first and the action last (OVL-31).
+    `DialogFooter`'s `showCloseButton` close now comes before the footer's actions, and
+    `DrawerFooter` stacks in reverse, so a footer written Cancel then the action shows the action on
+    top, as a stacked `DialogFooter` does.
+  - **Input**: `type="file"` looks like our other fields — the same border, height and corner, never
+    read-only styled — and its chooser is a small secondary button (FRM-19).
+  - **EditableCell**: `align="end"` for numbers compared down a column (an amount): the value, its
+    field and its caret sit at the end in tabular figures, and `flush` hangs the box past its end.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Popups keep an 8px gutter from the window, and lists, menus and tables fade softly where they run past, on their own.
+
+  - **Popup gutter** (OVL-29): every positioner (popover, dropdown and context menus, menubar,
+    select, combobox, tooltip, hover card, navigation menu, anchored toast, comment margin, people
+    picker) keeps `FLOATING.collisionPadding`, 8px, from the viewport edge.
+  - **Built-in fades** (LAY-28): `MessageScrollerViewport` fades both ends, and `ComboboxList` and
+    `CommandList` fade where they run past, so call sites no longer add `scroll-fade-y`.
+    `CommandList` stops its bottom fade above a sticky `CommandActions` footer.
+  - **Menus** (OVL-30): dropdown, context-menu and menubar content scroll in an inner area that
+    fades, so a menu taller than the window keeps its border and shadow.
+  - **Select** (OVL-32): the popup drops its scroll-arrow bars; its list scrolls inside and fades
+    where it runs past.
+  - **Tables** (LAY-29): `Table` fades at the edge it overflows, and `DataGrid` fades its trailing
+    edge (summary row included) in place of its edge shade.
+  - **Slider** (LAY-30): a slider with its own `dir="rtl"` places its thumb on its fill and maps its
+    arrow keys for RTL.
+  - **Edge fade** (MOT-17): `scroll-fade*`, `scroll-area-fade-*` and `sticky-fade-e` ramp on an
+    eased curve, 10% of the box between 12px and 32px, and reach full size within 16px of scroll or
+    half the overflow, whichever is less. New `--scroll-fade-b-inset` keeps a sticky footer solid.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Scroll containers fade at exactly the edges where content runs past, on both ends of their axis, and nowhere else (L17), so a cut row always reads as "more".
+
+  - **ScrollArea**: scroll shadows are on by default (`fade="both"`, read from Base UI's overflow
+    distances, so only an edge with content past it fades); `fade="none"` opts out.
+  - **Transcript**, **StatusPicker** and the **TextEdit** code-language list fade at both ends.
+    `MessageScrollerViewport` takes `className="scroll-fade-y"` for a top fade too.
+  - **Board** lanes fade where their cards run past; **QuickActions**, **RecentStrip** (and its
+    loading skeleton) and board lanes reach the full fade within 16px of scroll, so a short overflow
+    never cuts a tile hard.
+  - **Timeline**: bars that scroll under the sticky label column fade at its edge once the timeline
+    leaves its start, with the new `sticky-fade-e` utility.
+  - **cn**: the `scroll-fade-*` and `scroll-area-fade-*` utilities are one merge group, so a later
+    fade replaces an earlier one instead of the stylesheet order deciding.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 A record's empty values read one way, and the composer's placeholder and idle Send are fixed.
+
+  - **PropertyList**: every editable empty value is one quiet muted "Add …" on the label's edge,
+    whatever editor fills the row (API-51, L21). `PropertyValue` draws an empty date picker, select
+    or `RecordChip` (ghost or bordered, at any depth) as the text editor's prompt: no calendar glyph,
+    no padding-width inset, no dashed chip, and a ▾ only on hover, focus or while open, as on a
+    filled ghost value. A filled date hangs into the gutter like a filled select, so it starts where
+    plain values do.
+  - **EditableCell**: the `date` and `select` editors show `emptyText` while empty (the editor's own
+    `placeholder` still wins), so "Add date" replaces "Pick a date"; an empty select trigger carries
+    `data-empty`.
+  - **ChatComposer**: the open card's placeholder wraps to at most two lines, then ends with an
+    ellipsis, inside the text box, and the box keeps two lines while it is empty — so a long one
+    ("Message Pune flagship showroom fit-out… type @ to give an agent work") shows its whole @ hint
+    on a phone and never spills into the + / @ row. At rest it stays one truncated line. The idle Send is a `muted` button with its edge at full
+    strength, instead of an outline faded to 50%, so it reads as a button in dark mode and its ↑
+    clears 3:1 against its own fill.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Phase A final read: edge fades and quiet fills.** `Board` drops its own overlay fade (a page-white band that, on a phone, sat over the one full-width lane and cut its cards' edge) for the shared `scroll-fade-x` mask, side-by-side lanes only, so an edge fades only while lanes run past it; the phone's lane strip fades at its overflowing edge. COL-24: the `Slider` and `Progress` track, `Skeleton` (and the `Image` placeholder and `Timeline` loading bar that spell its recipe) and the `QuickActions` card fill with translucent `state-tile` instead of opaque `muted`, which melted into the `surface` tone a card is; `contrast-check` now gates a progress status fill on that track over every resting tone.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Polish fixes from the final preview read, pages G to Q.
+
+  - **WorkCard**: on a narrow card, Snooze and ⋯ move to their own row under the open title, so the
+    title keeps the card's width instead of wrapping word by word.
+  - **ListError**: the inline form keeps its title and Try again together beside the icon. When the
+    line is narrow, Try again wraps under the title and lines up with it.
+  - **MarkdownView**: a list that mixes plain items with tasks keeps its bullets. Only an all-task
+    list drops them. Read-only task boxes draw at full ink. They no longer fade as if disabled.
+  - **MediaCard**: when the title and its badge do not fit side by side, the badge wraps under the
+    title. The title is no longer squeezed down to one letter.
+  - **MermaidBlock**: translucent tokens are blended over the page background before mermaid gets
+    them. A dark-theme node border is now the same hairline as in light. It used to be solid white.
+  - **PersonAvatar**: someone who left the workspace (`status: "inactive"`) shows their initials in
+    the muted fallback colour, matching their muted name.
+  - **PlanCard**: the risk line reads as one sentence. Its reason no longer drops to a line of its
+    own.
+  - **PropertyList**: a tag group in a value lines its first row up with the label.
+  - **QuickActions**: a tile's label wraps to two lines before it truncates. Every tile in a row
+    stretches to the tallest, so "Log site visit" shows in full.
+  - **Input**: an invalid ghost title's placeholder uses the destructive text colour.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Chat rows keep their subject readable on a phone, a disabled editor keeps its placeholder, and capped editors fade where text runs past.
+
+  - **ChatRow** (thread-block, and ChatCard's copy): the subject comes first. Meta takes only the room
+    the subject leaves, never under 4rem, and truncates before the duration; the duration never
+    shrinks. At 390px "Couldn't call Slack search" now shows the whole subject.
+  - **TextEdit**: a disabled field (and a disabled ChatComposer) still shows its placeholder, like a
+    disabled input; a read-only document still shows none, and editing hints (toggle titles and
+    bodies) stay off while it can't be edited.
+  - **TextEdit**: a `maxHeight` editor and the composer's capped text area fade only at the edge
+    where content runs past (`scroll-fade-y`, L17).
+  - **PropertyList**: stacked rows (below the `@xs` container width) part by 12px, so each label
+    reads as the start of its pair.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Popup and card fixes from the final #1193 read.
+
+  - **Select**: an item-aligned popup is 6px wider than its trigger, so the trigger no longer peeks past
+    its right edge (BRD-12).
+  - **Command**: `CommandFooter` wraps between hints, never inside one, so a narrow palette keeps each
+    hint on one line (API-18).
+  - **Home**: a work card's hover fill takes the row corner, so it no longer pokes past the list's
+    rounded edge.
+  - **QuickActions**: a tile keeps an 8px gap between its icon and a two-line label with a sublabel.
+  - **SearchableSelect**: a plain-text value in a trigger that draws a face truncates with an ellipsis
+    instead of clipping mid-word.
+  - **SourceList**: the closed row's site icons sit side by side with no plate or ring, so they read
+    the same on a card as on the page.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Shared parts the Phase 8 screen pass found short of the frames.
+
+  - **CommandSearch**: picking a scope from More closes the menu and puts the caret back at the end
+    of the search field, so the next key types instead of being lost. Escape still returns to More.
+  - **InteractionSummary**: First interaction, Last interaction and Next activity are hairline tiles,
+    each led by its icon tile, side by side from 32rem and stacked below. A count in the 90-day strip
+    can read by its type's icon (`byType[].icon`, from `ACTIVITY_TYPE_ICONS`); with none, its name.
+  - **TouchpointItem**: the rolled-up badge carries the host's words, "via Nitin Shah" or
+    "on Hotel Pune – Job 214"; docs and preview show both.
+  - **Switch**: in dark, off is a bare track in a `control-boundary` outline with a muted thumb, so on
+    and off no longer read close in tone. `contrast-check` holds on against off at 5:1 in both themes.
+  - **Native search clear**: a `type="search"` field's clear button is a muted ×, the ink on hover,
+    instead of the browser's accent blue.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Agent presence and a round of craft fixes from the final read (accordion to context menu).
+
+  - **AgentFace**: only a working or thinking agent carries a mark at its face's corner, one 6px dot
+    in the presence colour (R14, R15). Needs you, done and failed faces carry no dot; needs you is
+    the still Hand and its words in the row. The unused `motion-face-ping` utility is gone.
+  - **ChatWorkLog**, **BackgroundWork**: a failed step or partly failed work shows the muted ✗, never
+    the needs-you Hand.
+  - **Comments**: an agent's comment has no bar at its start (its face and "for Manoj" mark it), the
+    agent name reads "Claude Code, for Priya" with no gap before the comma, and a short name no longer
+    leaves a gap before its badge.
+  - **ActivityFeed**: wrapped event rows use a 20px line instead of 24px (the time's 24px target
+    overhangs the line).
+  - **AskCard**: the default answer's fill stands off the chat card in light; a receipt wraps with
+    its who and when together; a settled line with no glyph keeps the glyph's column; the deadline
+    line reads "If nobody answers, it won't send."; inline (inside a ForYouCard) it no longer repeats
+    the agent's face and name, and Why? sits on the title's line.
+  - **Board**: lanes fade from the translucent tile step, so they read on a light page.
+  - **Attachment**: a file name truncates in its middle and keeps its extension ("portrait-ada….png").
+  - **ChatRequestCard**: a settled line with no glyph keeps the glyph's column; bundle rows separate
+    by spacing until each row carries its own buttons.
+  - **BoardCard**: a done card shows no due chip; editable chips sit the row's one gap apart.
+  - **ConfirmRow**: the checkbox and icon stay on the title's line at narrow widths; a box inside a
+    strip is the nested surface; a borderless last action ends on the row's trailing edge.
+  - **ContactValue**: the flag sits on the number's line.
+  - **CodeBlock**: a long line fades at the edge it runs past.
+  - **Chart**: legend labels truncate at 16rem instead of 10rem.
+  - **ChartCard**: the Ask AI sparkle is ink, not tinted.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Fixes from the final read of Data List through Input Group.
+
+  - **DataList**: a status chip on a one-line meta ends in an ellipsis on a tight line ("Suspen…"),
+    never a hard cut, and gives up its width after the text beside it. A row's checkbox sits level
+    with its title: on a one-line row the title no longer rides 1.5px above the row's centre, and on a
+    row of several lines the checkbox joins the title's first line. An empty folded value ("—") is
+    dropped in the stacked layout too, so a folder never shows a lone dash under its name.
+  - **DatePicker** and **DateTimePicker**: the `ghost` and `chip` triggers have no border at rest in
+    dark mode either, as in light mode (`ghost` still shows one on hover).
+  - **EditableCell**: `flush` also lines up the `select` and `date` editors' text with the label above.
+  - **FieldAction**: centres on the label row, so a button that leads with an icon ("+ Add more") no
+    longer sits 2.5px above the label.
+  - **UploadCard**: a failure reason wraps instead of ending in an ellipsis, as FileCard's does.
+  - **ForYouCard**: an urgent deadline is its words in the body ink and weight, never an amber ⚠ on a
+    card that already needs you. A single question that repeats the card's title no longer shows it
+    twice.
+  - **GlobalBarSearch**: the Ask chip is a button in the body ink; the agent's colour stays on its
+    presence marks.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **MultiValueField keeps its kind inside the input at every width (R11).** The narrow-field rule that moved the kind to its own line under the input is gone: the kind stays a compact dropdown at the input's end, tightening in a narrow field where "Primary" becomes a star, and a long value ends in an ellipsis instead of a hard cut.
+
+  **Empty record sections are one quiet line (R4).** A `RecordAsideSection` with `count={0}` shows its muted title and its action only: no "0" and no empty-state line under a heading.
+
+  **Smaller fixes.** Mermaid edge labels back onto the surface the diagram sits on, fully opaque, instead of a box of the page colour. MemberList keeps "(you)" and a member's tag whole and truncates the name with an ellipsis. MediaCard's meta is one line with "·" between its parts ("8 products · 3 sub-families · 2h ago"), wrapping at a word, and its ⋯ shares only the title's line and takes no width until it shows on a fine pointer, so the title and meta keep the card's width. PlanCard's status icon holds the first line beside a wrapping status. RecordFiles puts air between two-line rows. RadioGroup's invalid edge keeps the full destructive colour in dark, so an unchecked radio's sole cue stays at 3:1 (FOC-17).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Status, needs-you and narrow-row fixes from the fresh-capture read.
+
+  - **TaskList**: a waiting item is the person's turn, not a warning: a still hand in the body ink,
+    its action beside it and "Waiting for you · …" in the header. The row's extra "Waiting for you"
+    badge is gone (one mark per row). A stopped list marks its unfinished row and header with a
+    still, neutral stop in muted ink and says "didn't finish"; nothing turns amber. On a narrow
+    column the header wraps instead of cutting the live item mid-phrase, and its count never splits.
+  - **PersonAgentLabel**: the "Agent" label is a neutral outline chip like `PersonBadge`, not violet
+    text on a violet tint (presence colour is never text or a fill).
+  - **BoardCard**: a wrapped title balances its lines, so a lone word ("3") never sits on the last
+    line.
+  - **ShareDialog**: the space-access hint truncates before the level chip instead of running under
+    it.
+  - **ThreadRow**: on a phone the faces stack gives its room to the summary, like the produced and
+    by lines.
+  - **TouchpointItem**: the via badge wraps under the title on a narrow row instead of both cutting
+    short.
+  - **StatusIcon**, **StatusPicker**: the examples draw In review in its default ink, so it is one
+    colour wherever it appears.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Polish fix round 5 (accordion to context-menu).
+
+  - **ChatRequestCard**: a title that asks for you ("William needs your OK", "William needs 4
+    answers") leads with the still ✋ in the body ink (COL-25). A settled "Always allowed" line says
+    its scope once: a title that already names the address no longer repeats it.
+  - **BasisBadge**: "Written by the agent" is the neutral tag in the body ink, never orange (R14).
+  - **ChatComposerAgent**: the agent's name stays beside its face on a phone, truncating only when
+    long; the docs pass an `AgentFace` as its media.
+  - **AvatarPicker**: over initials the hover is a neutral fill with the pencil in ink, so a person's
+    hue never tints it; over a photo it stays the shared scrim.
+  - **ChatRow**: a short outcome ("12 results", "Running") stays whole and the subject truncates
+    instead.
+  - **WorkLog**: the turn's summary wraps at a phone's width instead of cutting its counts.
+  - **AgentPanel**: the section header keeps "Working · 4 min" whole and cuts only the detail; the
+    state word sits on the "Agent" label's baseline. Runs read in the 12px of their View and Undo.
+  - **AskCard**: the action's class joins its title with a dot ("· Delete or send"), and a long
+    title wraps without leaving one word on its last line.
+  - **Board**: on a phone the lane strip lists the hidden lanes too ("Hidden columns 3"); a loading
+    lane shows card placeholders.
+  - **BoardCard**: editable fields that are set come first, so an empty field waiting for hover no
+    longer leaves a gap before the first chip.
+  - **ChangeLine**: items wrap in their own column, under the first item rather than under the lead.
+  - **ActivityFeed**: `ActivityEvent` takes `time="clock"` for an event under a day divider that
+    already names its day; the comment count hides while the filter shows only activity; a folded
+    run's disclosure no longer opens a gap before its time; event sentences wrap without orphans.
+  - **InputGroup**: a disabled or read-only control no longer draws `Input`'s read-only fill inside
+    the group's own (FOC-16), so a locked `ChipInput` is one surface, not a band inside a box.
+  - **CodeBlock**: in light the block is a 5% ink wash, a visible step off a white page or a card.
+  - **ChatComposer**: turned off, its words ("William is paused") stay at full strength in the muted
+    ink; the box's wash says it is off.
+  - **AskCard**: "Allow once" sits one clearer step off the card.
+  - **Checkbox**: an invalid box keeps the full destructive edge in dark too (FOC-17, 3:1).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Round 5 craft fixes: fades only where something is hidden, one Won hue, one-tone grids and threads.
+
+  - **scroll-fade** (all axes): the reveal range is a fixed 16px of scroll, no longer capped at half
+    the overflow, so a fade is in proportion to what is hidden. A 2px spill shows a ~1px fade, a 7px
+    spill about 12px, and 16px or more fades in full, as before; a box that fits shows none.
+  - **ConfirmRow**: the proposed value stays in the ink (a stage's one hue is its icon's, R17), so
+    "Won" is never green text beside a check-ink dot; settled rows stay muted. The text keeps 15rem
+    before the actions wrap under it, so a phone row never squeezes around a status word.
+  - **DataGrid**: every sticky layer (frozen columns, header, footer, gutters) and the range tints
+    paint `--data-grid-bg`, the page by default; a grid on a card sets
+    `[--data-grid-bg:var(--card)]` and reads in one tone. A select cell fills its cell, so every
+    row's chevron sits at the column's end.
+  - **DataList**: in a merged meta line a status keeps its whole word ("En… · ✓ Active · $1,280") and
+    takes the line's small size.
+  - **CommentThread**: a comment inside a thread card or a replies list is a row, not a surface, so it
+    draws no surface edge; the doubled hairlines between replies are gone.
+  - **ComboboxChips**: the chips field takes the `control` corner like the single input (BRD-12); at
+    32px `card` read as a capsule.
+  - **DateRangePicker** and **DateTimePicker**: the trigger rests like every other field (FOC-17), no
+    light fill. The date-time picker's time list fades at the edges it runs past.
+  - **DialogBody**: fades at the edge it runs past, so the field cut by the footer reads as "more".
+  - **DocumentLayoutBlockRow**: without a leading control the text starts on the header's 12px; the
+    section's "Show more" button starts where the page rows' icons do.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Agent presence is one periwinkle dot, and a round of fixes for cards, fields and rows at phone width.
+
+  - **PersonAvatar**, **MembersStack**: an agent never shows a person's green online dot or viewing
+    ring; `indicator` is for people, and an agent's face carries its own state (R14).
+  - **AgentFace**: the Pebble (40px and up) shows the 6px presence dot while working or thinking, like
+    the Mini. Mist and Glass faces take a hairline edge so they hold their shape on a light page.
+  - **CommentWorkingRow**: the answering agent's face shows the row's state (working: its presence dot).
+  - **PreviewCard**: one presence mark per card, `live` or the preview's working faces, never both.
+  - **PlanCard**: a new or changed step says "New" or "Changed" in words instead of a bare dot; a
+    settled plan reads "Priya asked for changes".
+  - **ForYouCard**: the deadline, unread dot and ⋯ wrap together, so the ⋯ never drops alone; the
+    title no longer draws its own fill while its menu is open (and the same for **Inbox** row titles).
+  - **MultiValueField**: in a narrow field the in-input pickers drop their chevrons, a phone shows its flag without the dial code, and the input's
+    padding tightens, so a phone number reads whole; the primary star sits 4px from its kind.
+  - **PropertyList**: inline and panel lists stack label over value below `@2xs` (288px), so an email or a code
+    no longer breaks mid-token.
+  - **MemberList**: a locked role runs to the row's end, so the owner's name stays whole on a phone.
+  - **InputGroup**: a read-only or disabled field is one fill, with no second patch over the input.
+  - **Menubar**: a two-line checkbox or radio row keeps its mark on the title's line.
+  - **GlobalBar**: the search box takes 48% of the bar, so "Search or ask anything…" fits beside Ask.
+  - **FileCard**: a row's thumbnail takes its media box's tile corner (it read as a circle), and the
+    `source` icon follows the name, so every row's name starts at one x.
+  - **MarkdownCitation**: a citation card inside a `RecordBrief` stays inside the brief's text column.
+  - **MiniThread**: Geist Pixel is the running step's voice only; a settled step reads in Geist Sans.
+  - **PropertyValue**: a popover-trigger button hangs like any 28px control, centred on the label.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Fix round 5 (record … utilities) and stacked footers (operator, 16-12-2026).
+
+  - **Dialog, AlertDialog, ConfirmDialog, ResponsiveDialog, Drawer**: a footer stacked on a phone keeps
+    source order, so Cancel sits above and the action last, at the bottom (OVL-31, amended: "action
+    last also when stacked"). `VersionCompare`'s stacked actions follow. A drawer footer written
+    action first now shows the action on top: write Cancel first.
+  - **ResponsiveDialog**: the phone sheet's quiet Cancel stays borderless in dark mode too.
+  - **RecordBrief**: Undo and See changes sit 8px apart and 8px after the summary.
+  - **RecordFiles**: 8px between the toolbar and the first file.
+  - **Respond**: on a phone, the error line starts where the answers' words do.
+  - **ShareDialog**: the Space access hint wraps instead of truncating; on a phone the Share and
+    Publish tabs' rule stops at the sheet's inner edge.
+  - **TaskList**: a wrapped header never starts a line with "·"; rows after a stop no longer each
+    show "not done" (a screen reader still hears it).
+  - **ThreadRequestCard**: the Running spinner hangs in the status glyph's column, so "Running" lines
+    up with the words above it.
+  - **ThreadRow**: a paused automation reads "Paused · Last run …", so a narrow row keeps the state.
+  - **StatusChip**: the chip's baseline is its label's, so in a table cell or a line of text it sits
+    on the neighbours' baseline (was 1.5px high); the glyph stays centred.
+  - **SheetBody**: fades at the edge it scrolls past, as `DialogBody` does.
+  - **ChatRow** (thread-block): a short outcome ("12 results") keeps its width and the subject
+    truncates instead.
+  - **Timeline**: the label column's header cell fades at its end like the rows, so a scrolled
+    calendar heading eases out instead of being cut.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Fix round 6 (final read, 16-12-2026).
+
+  - **CommentItem, CommentThread, CommentList**: a new `time` prop (`"relative"` or `"clock"`) like
+    `ActivityEvent`'s. Under a day divider that names an earlier day, a comment's header reads its
+    clock time ("4:12 PM"), so "Yesterday" is said once. `CommentList` does this itself; a thread's
+    replies stay relative.
+  - **DropdownMenu**: a checkbox or radio item's check sits on the title's line, so a two-line row
+    keeps its mark beside the title (as Menubar's).
+  - **CommentThread**: under a day divider, a reply from the same day as the first comment reads its
+    clock time too; one from a later day stays relative.
+  - **ConfirmRow**: a read-only row with no status no longer leaves an empty line under its text when
+    the row wraps on a phone.
+  - **MultiValueField**: on a phone, only an input with a picker at its start tightens its start
+    padding, so the primary row's text lines up with the rows below.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Fix round 7 (final craft defects, 16-12-2026).
+
+  - **ChartCard**: a provenance group's trigger ("Sources · 3") reads at the card's meta size, not a
+    step above it.
+  - **DataList**: cards in one grid row share the row's height, whatever their meta wraps to.
+  - **Home**: a card's ⋯ menu is as wide as its items, so a one-item menu no longer covers the title.
+  - **MediaCard**: at `lg` with an image badge, the fallback glyph centres above the badge instead of
+    under it.
+  - **PreviewCard (MiniThread)**: a tool step's glyph centres in the agent face's column and its text
+    starts where the reply's does.
+  - **PropertyList**: a date with its absolute-time tooltip hangs its 24px target like a ghost chip, so
+    its text sits on the key's line.
+  - **ThreadRow**: an automation's second line drops whole parts from its end when the row is narrow,
+    never cutting a time or leaving a trailing "·".
+  - **Transcript**: the rename field hangs its padding outside the speaker's name, so the name keeps
+    the read-only turn's column and gap after the dot.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Record pages read cleanly at every width: one Details title on a phone, facts on one baseline, values that wrap instead of cutting.
+
+  - **PropertyList**: a `ContactValue` (phone, email, website) hangs its 24px link over the line, so
+    its row is as tall as a plain one and its text sits on the key's baseline. Inside a
+    `PropertyValue` an email, a link, an address, an `EditableCell` value and a one-line
+    `TruncatedText` wrap instead of truncating; a phone number keeps its one line.
+  - **RecordPanelSection**: on a phone, where the panel is a sheet titled "Details", the Details
+    section drops its own header, so the sheet never says "Details" twice.
+  - **PageShareButton**: `access="shared"` shows a people icon where the bar hides the word "Share",
+    so it is never a blank button. **ShellTopBarShare** is a 28px square there.
+  - **ShellTopBarTitle**: a bar under 320px drops the breadcrumb rather than cut the title to a
+    sliver mid-glyph.
+  - **RecordHeader**: the description line clamps at a word ("with…"), never after a space.
+  - **ContactMenu**: with two or more numbers, a hairline parts each number's group and the email.
+  - **RecordOverviewSection**: an empty section's starter reads at the label's size and, when it
+    wraps, starts where the label does.
+  - **UpNext**: a row's detail wraps to two lines before it clamps, like a touchpoint's.
+  - **MembersStack**: the popover opens from the stack's start edge, flipping to end-aligned at the
+    page bar's end.
+  - **RelativeTime**: a tooltip trigger is as wide as its label (24px tall), so inline after " · " it
+    sits right after the separator.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `KpiCard`: a `tone` (success, warning, danger) now draws a status glyph in the family's ink beside the label (before the notice when there is one) and puts its word in the tile's name ("Error rate, Failing: 12%"); it no longer tints the value or the sparkline, which keeps the metric's hue, so a tile shows its metric colour once and the value stays ink. The API is unchanged. A value never wraps or truncates: a tile too narrow for it grows to hold it, and a `KpiGrid` column is never narrower than its widest value. `MultiValueField`: in a field narrower than 20rem the kind (Mobile, Work…) moves to its own line under the input, so a phone number is never cut. `OptionListEditor`: a row's usage count is never cut; its note truncates instead. `InputGroup`: a read-only field and its addons share one read-only fill (no seam at the addon). `TextEdit`: the empty placeholder takes the field placeholder ink (`muted-foreground`). ⚠ Tokens: `--tag-lime` leaves the olive band for a clean leaf lime in both themes (light oklch(0.63 0.16 128), dark oklch(0.78 0.19 128), with its `-text` and `-subtle` steps), and the dark `--chart-2` is the teal it is in light (hue 185, was an emerald that read as the success green).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 Final-read fixes for parts r to z: `SearchableSelect` lays a rendered value (icon and name) on one line and keeps its ghost trigger borderless in dark; `Chip` pads both ends the same when it has no remove control; `StatGroup` top-aligns its cells; `RunUsage` puts a cache-miss reason on its own line and fades the model-calls table's scroll edge; `ShareDialog` draws the space on a tile and lines its level up with the members'; `SideChat` says "Added to the main chat" in words; `Timeline` list dates wrap instead of truncating; `Transcript`'s search row spans the card and its seek time sits like a plain one; a compact `RecordCard` under 24rem keeps its title whole; `ThreadRequestCard` reads "Decline ▾" as one control; `RecordFiles` sets the time right after the size; `Rail` steps a "99+" badge clear of the rail edge; `VideoPlayer` centres its start button above a showing control bar; `SearchInput` ends a long placeholder in "…"; a ghost `RecordChip` wraps its value like other property values instead of truncating.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Toast**: `ToastArrow` now draws its pointer. An anchored toast points back at the element it
+  grows from with a 10×5 arrow in the toast's own fill, its hairline edge continuing around the tip,
+  on whichever side the toast opens.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Phase A review fixes: keyboard, sharing and async safety.** `ShareDialog` keeps Give access off (and refuses to send) when the chosen people share no access level, saying why (`labels.inviteLevelConflict`); disabled levels never count. Modal `Dialog`, `Sheet`, `Drawer`, `AlertDialog`, `ConfirmDialog` and `FileViewer` popups now carry `aria-modal="true"` (`useModalInert`), so page shortcuts stand down behind them with no `ShortcutLayer`; a sequence begun under a binding that then changes is dropped instead of crashing. `CreateSheet` on phones lists its kinds as native buttons with one tab stop and ↑/↓ (`useResponsiveMobile` is now exported from `responsive-dialog`). `StatusPicker search={false}` focuses a named listbox (`labels.list`) that arrows, Enter and 1–9 work in. A `RecordMenu` item that confirms is a button even with `href`, and opens the page only after the yes. A guest's inline name field stays while they type (`onNameChange` fires on leaving the field or sending), and Send can't post twice while `onRequestName` is pending. `useRovingFocus` keeps its tab stop on a kept item at start, after a shrink and in grid moves (none when every item is skipped). `useConfirm` resolves a displaced ask, and an unmounted owner's ask, with `false`. `UploadCard` shows Try again only with `onRetry` (now optional; RecordFiles passes it only with `onRetryUpload`). `formatRelativeLadder` rounds down: "now" under a minute, never "60m".
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Polish Phase A release blockers from the in-app gate** (TYP-21 and BRD-14 amended). `text-page-title` now carries its weight, 600 (`--text-page-title--font-weight`), so every page title is 26/600 from the one utility: `RecordHeader`'s title rendered at 400 because the step carried no weight, and `PageHeader` drops its now-redundant `font-semibold`. The docked record panel keeps the surface tone and draws one hairline on its inner side only (`border-s`, facing the work), with nothing at the top bar or the frame's edge (R2). A tone step large enough to read alone fails AA in light: 0.968 fails 27 ink gates and 0.979 fails 9. So, per R1, it carries an edge, and `contrast-check` gates it. Floating below its dock width, the panel is a raised layer: `bg-raised`, its hairline and `shadow-lg`. `BreadcrumbTrail compact` shows the parent's name whole or not at all: when its room is too tight for the name, the link drops to ‹ alone, still named "Back to …", never "Projec…". A phone's top bar draws no divider before ▥. `RecordHeader`'s `description` is what the record is for, never a fact the side panel shows (type, place, status, owner, source, dates); the company and lead previews move "Contractor · Pune" and "Inbound from the website" out of the header. Nothing was removed from the API: `meta` and `chips` were already removed in this release.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **SectionHeader** takes `size="lg"` (18/600) for a page-level section that heads a grid of cards, one step above the cards' 16/600 titles; the typography foundation lists the whole scale (page 26, page section 18, record section 16, card 16, panel section 14).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **SideChat** says "Add to main chat" (the UI says chat, never thread), floats on the raised popup surface with its hairline edge, and drops the header rule and the bordered bottom card (BRD-14).
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Add-row actions, form gaps and the phone placeholder.** New `add-row` lib: `addRowButtonProps` (ghost, `sm`, ink, with a leading `Plus`) and `addRowHangClasses` (`-ms-2.5 -my-1.5 self-start`: the + sits on the fields' edge and the 28px target takes 16px of layout). `MultiValueField`, `FormDialogOptional` ("Add address" is ink now, not muted), `OptionListEditor`'s footer (was outline), `MilestoneList` and `DataGrid`'s new row (were muted) and `StatusGroupEditor`'s "Add status" all use it, so a FormDialog's one 20px section gap is no longer doubled after an "Add …". `PhoneInput`'s number shows the selected country's example as it is typed after the code ("98765 43210" for IN; new `phoneExample` in `contact-values`) unless a `placeholder` is passed.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Phase A: status editor padding, lighter field borders, one-line defaults, no repeated pills.** `StatusGroupEditor`: group and Defaults cards have one inline padding (`px-3`) on both sides — no reserved grip slot — so status glyphs, group names and Defaults words start 24px in and the ⋯ and pickers end 16px in (was 38–40px left, 12–13px right). `SortableList` `handle="hover"` takes no handle column: the grip hangs absolutely in the 16px before the row's content, shows on hover or focus (still a tab stop with the focus tint), and a row that can't move shows none; `OptionListEditor` drops its matching spacer. Defaults labels sit in a max-content column (min 4rem) so none wraps at 390; the review binding reads "On review" (hint "Default on review"). A semantic key is said once in the row's hint line — its word, or "System" when the name already says it, or nothing more when a binding tag already does — never as an outline pill beside the name (`OptionListEditor` drops its semantic-key badge; new `system` label in both parts). FOC-17 amended: a field at rest is identified by its fill, content and chevron, so text inputs, textarea, field groups (and `MultiValueField`, `PhoneInput`), OTP slots, select, native-select and combobox triggers, `TextEdit` `boxed`, the template editor, the questionnaire field and choices, choice cards and the chat composer rest on the standard `border`; `input-hover` returns to `oklch(0.145 0 0 / 0.31)` (`/ 0.25` dark) and `input-focus` to `/ 0.46` (`/ 0.37` dark, still ≥3:1); invalid keeps the destructive border. `control-boundary` stays, now only for the sole-cue marks (unchecked checkbox and radio, off switch), still gated at 3:1; `contrast-check` drops the field rest-step floor and keeps the focus floor and rest < hover < focus order.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 Surfaces no longer melt into their parent (BRD-14 amended). `contrast-check` now measures every adjacent tone pair, state fill and ink on them in OKLCH lightness, both themes and all seven accents (`--steps` prints the table). A resting surface with `data-surface` draws a new `--surface-edge` (6% light, 4% dark) as a 1px outline, because light's page-to-card step (ΔL 0.018) cannot grow without status text losing AA. `state-focus` eases to 13% light and 18% dark so every ink holds AA on a focused row. A nested surface is `data-surface="nested"` on `bg-raised`, and nesting stops two deep; design-lint's new `surface-edge` and `surface-depth` rules hold both.
+
+- [#1193](https://github.com/vegastack/vegastack-design/pull/1193) [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Phase A fix wave 2: control boundaries, rows and narrow layouts.** FOC-17: a new `control-boundary` token (3:1 on every surface, both themes, every accent; gated by `contrast-check`) draws the resting edge of text inputs, textarea, field groups, select/native-select/combobox triggers, OTP slots, the bordered `TextEdit` and template editor, the unchecked `Checkbox` and `RadioGroupItem`, the off `Switch` track and an unselected choice card or questionnaire choice (checked steps up to `ink/70`); text entry's `input-hover` and `input-focus` rise with it so the three steps stay in order. `Tabs`: the dark segmented thumb is tone only, and a segmented list now scrolls with an edge fade by default (`overflow="scroll"`). `ThreadRow` puts the time over the status in one right-aligned meta column, the ⋯ after it; on phones a later wait reads "Until Fri". `FileCard` row actions keep their 24px box at rest (opacity only). `DateTimePicker` on a phone caps its popup at the room available and scrolls the time list inside it. `ResponsiveDialogFooter` on a phone: a full-width primary with the close as a quiet text action below it, 12px under the body. `ChatComposer` under 384px keeps every control whole: the agent shows its face, the context ring its ring, the model its name. `MemberList` rows are 40px. `Kbd` sits on `bg-state-tile`; `CardFooter` on `bg-state-tile`; `Sheet` is a raised popup (`surface-popup`, `border-popover-border`). `MiniCalendar` highlights are a tint and a narrow card shows three days.
+
+- Updated dependencies [[`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3), [`9afdf52`](https://github.com/vegastack/vegastack-design/commit/9afdf52b79e0438359be5c2d472b1cb1078fd8e3)]:
+  - @vegastack/design-tokens@0.42.0
+  - @vegastack/design@0.42.0
+
+## 0.173.3
+
+### Patch Changes
+
+- [#1195](https://github.com/vegastack/vegastack-design/pull/1195) [`ec2c2f7`](https://github.com/vegastack/vegastack-design/commit/ec2c2f75255b7713e90f775e0e06b90aa12ab7fa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `formatPhone` shows an Indian mobile number without the trunk 0 (98220 41234); landlines keep their STD code's 0 (020 2612 3456).
+
 ## 0.173.2
 
 ### Patch Changes

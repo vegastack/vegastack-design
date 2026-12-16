@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-MbBySOkG1m8SJrxUYs9wVj/EyJMh4Evo8Lfo9iod9OU=
+// @vegastack dialog@0.176.0 sha256-dOHcBaMKgsDjU6hzcyYb6Hg/Uf1ozh0X/6cBUCC0L5U=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
+import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -149,14 +150,26 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function DialogBody({
+  className,
+  ref,
+  tabIndex,
+  ...props
+}: React.ComponentProps<"div">) {
+  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
+  // body holding fields or controls is reached through them and gains no stop.
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const tabStop = useScrollTabStop(node);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
   return (
     <div
+      ref={mergedRef}
+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
       data-slot="dialog-body"
       className={cn(
         // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
         // footer band reads as "more", not a hard cut.
-        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
+        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
         className,
       )}
       {...props}

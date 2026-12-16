@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw=
+// @vegastack markdown-view@0.176.0 sha256-3aaVkC00sP6KAqoqqA1tBaDaUIXJUlhF7oeYxcF5XFw=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -28,7 +28,9 @@ import { LinkChip } from "@/components/ui/link-chip";
 import type { TaskInlinePerson } from "@/components/ui/task-inline";
 import {
   BOOKMARK_TITLE,
-  RESTRICTED_MENTION_PREFIX,
+  isMentionRestricted,
+  mapMentionLinks,
+  mentionToken,
   CALLOUT_MARKER,
   DEFAULT_LIVE_BLOCK_KINDS,
   MEDIA_BLOCK,
@@ -37,20 +39,26 @@ import {
   boundedTokenizers,
   DEFAULT_HIGHLIGHT_COLOR,
   headingIds,
+  headingPartsText,
+  headingSlugText,
   highlightTokenizer,
   isHighlightColor,
   lexFrame,
   parseCodeFenceInfo,
   parseImageAlt,
   parseMentionLink,
+  refParts,
   isMentionKind,
   liveBlockNames,
   parseLiveBlockRows,
   readLiveBlock,
   trackedLexing,
   type CalloutTone,
+  type HeadingPart,
   type LiveBlockKind,
   type MentionKind,
+  type MentionPart,
+  type MentionToken,
 } from "@/lib/text-edit-grammar";
 import { resolveAnchor } from "@/lib/text-anchor";
 import {
@@ -74,8 +82,11 @@ import {
   MarkdownEmbed,
   MarkdownTaskInline,
   MarkdownBlockView,
+  MarkdownAnnotationName,
   MarkdownHeadingLink,
+  MarkdownAppLink,
   MarkdownLink,
+  MarkdownRef,
   MarkdownSectionMarker,
   MarkdownTableScroll,
   MarkdownViewEffects,
@@ -387,6 +398,37 @@ export interface MarkdownLiveBlockProps extends Omit<
 }
 
 /**
+ * A live-block row's text or status read as text (`LiveBlockRow.parts` / `statusParts`): each
+ * mention is its chip, which asks the provider too, so a restricted one shows its kind — never its
+ * title or id. The row is a snapshot: no live done or struck state.
+ */
+function liveRowParts(
+  parts: readonly MentionPart[],
+  mentionHref: MarkdownLiveBlockProps["mentionHref"],
+): React.ReactNode[] {
+  return parts.map((part, at) =>
+    typeof part === "string" ? (
+      part
+    ) : (
+      <InlineChip
+        key={at}
+        kind={part.kind}
+        targetId={part.id}
+        label={part.label}
+        restricted={part.restricted}
+        href={
+          mentionHref && !part.restricted
+            ? mentionHref(part.kind, part.id)
+            : undefined
+        }
+        done={false}
+        struck={false}
+      />
+    ),
+  );
+}
+
+/**
  * `MarkdownLiveBlock` — a live block's stored snapshot as a quiet, read-only card: the kind's muted
  * heading ("Task list"), then each row — its box when it has one, the record's chip and its status
  * label — or the kind's empty line. Server-safe. `MarkdownView` renders every live block with it,
@@ -453,11 +495,21 @@ export function MarkdownLiveBlock({
                   done={false}
                   struck={false}
                 />
+              ) : row.parts ? (
+                // A row read as text: each mention in it is its chip, which asks the provider too,
+                // so a restricted one shows its kind — never its title or id.
+                <span className="min-w-0">
+                  {liveRowParts(row.parts, mentionHref)}
+                </span>
               ) : (
                 <span className="min-w-0">{row.label}</span>
               )}
               {row.status ? (
-                <span className="text-muted-foreground">{row.status}</span>
+                <span className="text-muted-foreground">
+                  {row.statusParts
+                    ? liveRowParts(row.statusParts, mentionHref)
+                    : row.status}
+                </span>
               ) : null}
             </div>
           ))}
@@ -512,13 +564,10 @@ function inline(tokens: Token[] | undefined): DocNode[] {
           ? parseMentionLink(t.raw)
           : null;
         if (mention) {
-          out.push(
-            el("mention", {
-              kind: mention.kind,
-              id: mention.id,
-              label: mention.label,
-            }),
-          );
+          // Its token (`parseMentionLink`): a restricted target's stored label never reaches the
+          // tree, so no chip, anchor text or attribute can carry it.
+          const { kind, id, label } = mention;
+          out.push(el("mention", { kind, id, label }));
           break;
         }
         out.push(
@@ -1241,7 +1290,7 @@ function anchorTextOf(holder: El): { text: string; pieces: TextPiece[] } {
 function annotate(
   tree: DocNode[],
   annotations: readonly MarkdownAnnotation[],
-): string[] {
+): { drawn: string[]; quotes: Map<string, HeadingPart[]> } {
   const holder = el("root", {}, tree);
   const { text, pieces } = anchorTextOf(holder);
   const ranges: { id: string; start: number; end: number }[] = [];
@@ -1257,7 +1306,23 @@ function annotate(
     if (range && range.end > range.start)
       ranges.push({ id: annotation.id, ...range });
   }
-  if (!ranges.length) return [];
+  // Each highlight's words as this document has them — its mentions as their tokens — never the
+  // quote the host stored (written by a reader who may have seen a name this one may not).
+  const quotes = new Map<string, HeadingPart[]>();
+  for (const range of ranges) {
+    const parts: HeadingPart[] = [];
+    let at = range.start;
+    for (const piece of pieces) {
+      if (!piece.atom || piece.end <= range.start || piece.start >= range.end)
+        continue;
+      if (piece.start > at) parts.push(text.slice(at, piece.start));
+      parts.push(mentionTokenOf(piece.parent.children[piece.index] as El));
+      at = Math.max(at, piece.end);
+    }
+    if (at < range.end) parts.push(text.slice(at, range.end));
+    quotes.set(range.id, squashParts(parts));
+  }
+  if (!ranges.length) return { drawn: [], quotes };
 
   // Each piece's replacement: its text cut at every highlight boundary inside it.
   const replaced = new Map<El, Map<number, DocNode[]>>();
@@ -1350,7 +1415,20 @@ function annotate(
     if (!focused.has(id)) append(holder.attrs, "pillFocus", id);
   }
   tree.splice(0, tree.length, ...holder.children);
-  return drawn;
+  return { drawn, quotes };
+}
+
+/** Parts with their whitespace folded to single spaces and trimmed at both ends, as a quote reads. */
+function squashParts(parts: HeadingPart[]): HeadingPart[] {
+  const out = parts
+    .map((part) =>
+      typeof part === "string" ? part.replace(/\s+/g, " ") : part,
+    )
+    .filter((part) => part !== "");
+  if (typeof out[0] === "string") out[0] = out[0].trimStart();
+  const last = out.length - 1;
+  if (typeof out[last] === "string") out[last] = out[last].trimEnd();
+  return out.filter((part) => part !== "");
 }
 
 function fromMarkdown(
@@ -1617,19 +1695,21 @@ function withSchemaNodes(nodes: DocNode[]): DocNode[] {
     const slot = node.attrs["data-slot"];
     if (node.tag === "span" && node.attrs["data-type"] === "mention") {
       const kind = node.attrs["data-kind"] ?? "";
-      if (isMentionKind(kind))
-        return el("mention", {
+      if (isMentionKind(kind)) {
+        const { id, label } = mentionToken(
           kind,
-          id: node.attrs["data-id"] ?? "",
-          label: node.attrs["data-label"] ?? textOf(node).replace(/^@/, ""),
-        });
+          node.attrs["data-id"] ?? "",
+          node.attrs["data-label"] ?? textOf(node).replace(/^@/, ""),
+        );
+        return el("mention", { kind, id, label });
+      }
     }
     if (node.tag === "div" && node.attrs["data-type"] === "task-query")
       return el("tasks", {
         kind: node.attrs["data-kind"] ?? "tasks",
         id: node.attrs["data-blockid"] ?? node.attrs["data-block-id"] ?? "",
         query: node.attrs["data-query"] ?? "{}",
-        snapshot: node.attrs["data-snapshot"] ?? "",
+        snapshot: mapMentionLinks(node.attrs["data-snapshot"] ?? ""),
       });
     if (node.tag === "div" && node.attrs["data-type"] === "embed") {
       const link = node.children.find(
@@ -1696,11 +1776,33 @@ function textOf(node: DocNode): string {
   return typeof node === "string" ? node : node.children.map(textOf).join("");
 }
 
-/** A heading's words as the outline shows them: a mention reads as `@label`. */
-function headingText(node: DocNode): string {
-  if (typeof node === "string") return node;
-  if (node.tag === "mention") return `@${node.attrs.label ?? ""}`;
-  return node.children.map(headingText).join("");
+/**
+ * Where the n-th mention sits in a highlight's name template (`MarkdownAnnotationName`, which reads
+ * the same private-use marks): `\uE000<n>\uE001`. The host's `annotationLabel` sees the marks in
+ * place of each mention's words, so it never receives a stored name.
+ */
+const ANNOTATION_NAME_MARK = "\uE000";
+const ANNOTATION_NAME_END = "\uE001";
+
+/** A tree's mention as its token (`mentionToken`, the parse boundary). */
+function mentionTokenOf(node: El): MentionToken {
+  return mentionToken(
+    node.attrs.kind ?? "",
+    node.attrs.id ?? "",
+    node.attrs.label ?? "",
+  );
+}
+
+/**
+ * A heading's words and mentions, in order: its id is read from the words alone
+ * (`headingSlugText`), its outline text and copy-link label from both, redacted
+ * (`headingPartsText` here; the client leaves add the provider's restriction).
+ */
+function headingParts(node: DocNode, parts: HeadingPart[] = []): HeadingPart[] {
+  if (typeof node === "string") parts.push(node);
+  else if (node.tag === "mention") parts.push(mentionTokenOf(node));
+  else for (const child of node.children) headingParts(child, parts);
+  return parts;
 }
 
 /**
@@ -1906,6 +2008,11 @@ function imageSourceAllowed(src: string, allowed: ReadonlySet<string>) {
 interface RenderContext {
   /** Rendering inside a line of text (a paragraph, a heading, a cell): no figures there. */
   inText?: boolean;
+  /**
+   * Rendering a code span's or a link's words: they stay exactly as written, never a reference's
+   * chip (`InlineChipResolver.ref`).
+   */
+  literal?: boolean;
   /** This image stands alone in its run (\`loneImages\`): titled, it is a figure. */
   figure?: boolean;
   images: ReadonlySet<string>;
@@ -1935,8 +2042,10 @@ interface RenderContext {
   showCounts: "never" | "auto" | "always";
   annotationLabel: (quote: string, count: number) => string;
   annotationCountLabel: (count: number) => string;
-  /** The words each drawn annotation quotes, for its accessible name. */
-  annotationQuotes: Map<string, string>;
+  /** The words each drawn annotation quotes (its mentions as tokens), for its accessible name. */
+  annotationQuotes: Map<string, HeadingPart[]>;
+  /** The view's id: a highlight's name element is `${viewId}-annotation-<n>`. */
+  viewId: string;
   headingLinkHref?: (anchor: MarkdownHeadingAnchor) => string | null;
   toggleState?: MarkdownToggleState;
   tableLabel?: string;
@@ -2120,7 +2229,7 @@ function renderTop(nodes: DocNode[], ctx: RenderContext): React.ReactNode[] {
  * - `a` — an external link needs `target`/`rel` and an SR-only "opens in new tab" hint.
  * - task items — the system `Checkbox` beside a body box, the shape `TextEdit`'s `TaskItem`
  *   renders, so `prose.taskList` lays both out identically.
- * - `pre` — fenced code delegates to `CodeBlock` (header + copy affordance).
+ * - `pre` — fenced code passes to `CodeBlock` (header + copy affordance).
  * - `table` — the horizontal scroll container the recipe deliberately does not own.
  * - `img` — the remote-origin policy and loading hints.
  *
@@ -2167,7 +2276,23 @@ function renderNode(
   key: number,
   ctx: RenderContext,
 ): React.ReactNode {
-  if (typeof node === "string") return node;
+  if (typeof node === "string") {
+    if (ctx.literal) return node;
+    // A plain reference (`#889`, `P-12`) asks the chip provider for its record (`ref`).
+    const parts = refParts(node);
+    if (parts.length === 1 && typeof parts[0] === "string") return node;
+    return (
+      <React.Fragment key={key}>
+        {parts.map((part, index) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <MarkdownRef key={index} text={part.ref} anchor={ctx.anchorAttrs} />
+          ),
+        )}
+      </React.Fragment>
+    );
+  }
   const { tag, attrs } = node;
   // Inside a line of text or inline markup, an image is never a figure.
   const textual = TEXT_BLOCKS.has(tag) || INLINE_TAGS.has(tag);
@@ -2217,7 +2342,8 @@ function renderNode(
         <MarkdownHeadingLink
           key="heading-link"
           href={href}
-          heading={headingText(node)}
+          heading={headingPartsText(headingParts(node))}
+          parts={headingParts(node)}
         />
       ) : null,
     );
@@ -2245,11 +2371,52 @@ function renderNode(
         ctx.activeAnnotationId != null && ids.includes(ctx.activeAnnotationId);
       const open = ctx.onAnnotationClick;
       const focus = open !== undefined && attrs.focus !== undefined;
-      const label = (thread: string) =>
-        ctx.annotationLabel(
-          ctx.annotationQuotes.get(thread) ?? "",
-          Math.max(1, ctx.annotationCounts.get(thread) ?? 1),
+      // A highlight's name is the host's words around its quote, the quote taken from this
+      // document (`annotate`). A quote with a mention is named by a client leaf
+      // (`MarkdownAnnotationName`) that reads each mention through `mentionDisplay`, the
+      // provider's restriction applied — this render may be on the server, where it can't ask.
+      const named = (thread: string) => {
+        const parts = ctx.annotationQuotes.get(thread) ?? [];
+        const count = Math.max(1, ctx.annotationCounts.get(thread) ?? 1);
+        const mentions = parts.filter(
+          (part): part is MentionToken => typeof part !== "string",
         );
+        if (!mentions.length)
+          return {
+            attrs: {
+              "aria-label": ctx.annotationLabel(headingPartsText(parts), count),
+            },
+            element: null,
+          };
+        const nameId = `${ctx.viewId}-annotation-${[...ctx.annotationQuotes.keys()].indexOf(thread)}`;
+        let at = 0;
+        const template = ctx.annotationLabel(
+          parts
+            .map((part) =>
+              typeof part === "string"
+                ? part
+                : `${ANNOTATION_NAME_MARK}${at++}${ANNOTATION_NAME_END}`,
+            )
+            .join(""),
+          count,
+        );
+        return {
+          attrs: { "aria-labelledby": nameId },
+          element: (
+            <MarkdownAnnotationName
+              key={`name:${thread}`}
+              id={nameId}
+              template={template}
+              mentions={mentions}
+            />
+          ),
+        };
+      };
+      const own = named(id);
+      // The name elements this segment and its pills point at (one per thread, where its tab stop is).
+      const names: React.ReactNode[] = [];
+      if (tag !== "annotation-pills" && open && focus && own.element)
+        names.push(own.element);
       // A click opens this segment's own thread and goes no further (no outer handler, no second
       // thread).
       const activate = (event: React.SyntheticEvent) => {
@@ -2279,7 +2446,7 @@ function renderNode(
                 ? {
                     role: "button",
                     tabIndex: 0,
-                    "aria-label": label(id),
+                    ...own.attrs,
                     onClick: activate,
                     onKeyDown: (event: React.KeyboardEvent) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
@@ -2296,6 +2463,11 @@ function renderNode(
           </span>
         );
       const pillFocus = new Set((attrs.pillFocus ?? "").split(" "));
+      const pillName = (thread: string) => {
+        const { attrs: nameAttrs, element } = named(thread);
+        if (element) names.push(element);
+        return nameAttrs;
+      };
       const pills = (attrs.last ?? "")
         .split(" ")
         .filter(Boolean)
@@ -2326,7 +2498,7 @@ function renderNode(
                     role: "button",
                     // Not a tab stop when the highlight is one: the highlight is the keyboard path.
                     tabIndex: tabStop ? 0 : -1,
-                    ...(tabStop ? { "aria-label": label(thread) } : {}),
+                    ...(tabStop ? pillName(thread) : {}),
                     onClick: (event: React.MouseEvent) => {
                       event.stopPropagation();
                       open(thread);
@@ -2354,12 +2526,12 @@ function renderNode(
             </span>
           );
         });
-      if (!pills.length) return span;
-      if (!span) return <React.Fragment key={key}>{pills}</React.Fragment>;
+      if (!pills.length && !names.length) return span;
       return (
         <React.Fragment key={key}>
           {span}
           {pills}
+          {names}
         </React.Fragment>
       );
     }
@@ -2431,7 +2603,7 @@ function renderNode(
       if (
         ctx.leadingTask === node &&
         ctx.onTaskOpen &&
-        !(attrs.id ?? "").startsWith(RESTRICTED_MENTION_PREFIX)
+        !isMentionRestricted(attrs.id ?? "")
       ) {
         const open = ctx.onTaskOpen;
         const id = attrs.id ?? "";
@@ -2439,7 +2611,7 @@ function renderNode(
           <MarkdownTaskInline
             key={key}
             id={id}
-            label={attrs.label ?? ""}
+            label={mentionTokenOf(node).label}
             done={attrs["data-line-checked"] === "true"}
             state={closed ?? null}
             href={ctx.mentionHref ? ctx.mentionHref(kind, id) : undefined}
@@ -2521,13 +2693,29 @@ function renderNode(
         (href !== raw ? ctx.linkResource?.(href) : null);
       if (resource) return <ResourcePill key={key} data={resource} />;
       const target = urlTarget(href);
+      // A link that may be the app's own (a path, or any full web address: the client knows the
+      // app's origins) asks the chip provider for its record (`appLink`); else it draws as below.
+      const appLink = (link: React.ReactElement) =>
+        (href.startsWith("/") && !href.startsWith("//")) ||
+        /^https?:\/\//i.test(href) ? (
+          <MarkdownAppLink
+            key={key}
+            href={href}
+            linkOrigin={ctx.linkOrigin}
+            {...(ctx.anchorAttrs ? { anchorText: textOf(node) } : {})}
+          >
+            {link}
+          </MarkdownAppLink>
+        ) : (
+          link
+        );
       if (ctx.linkChips && target && wordsAreAddress(textOf(node), href)) {
-        return (
+        return appLink(
           <LinkChip
             key={key}
             href={href}
             title={ctx.linkTitle?.(href) ?? null}
-          />
+          />,
         );
       }
       // A `mailto:` has no host, and its words can say anything too.
@@ -2543,7 +2731,7 @@ function renderNode(
             : null;
       // The client leaf decides in-app or external with the `LinkProvider`'s origin and router
       // (a plain click on an in-app link opens it in place; a modified one stays the browser's).
-      return (
+      return appLink(
         <MarkdownLink
           key={key}
           href={href}
@@ -2553,8 +2741,8 @@ function renderNode(
           linkOrigin={ctx.linkOrigin}
           onNavigate={ctx.onNavigate}
         >
-          {children()}
-        </MarkdownLink>
+          {render(node.children, { ...ctx, inText: true, literal: true })}
+        </MarkdownLink>,
       );
     }
     case "img": {
@@ -2784,7 +2972,11 @@ function renderNode(
       );
     }
     case "code":
-      return <code key={key}>{children()}</code>;
+      return (
+        <code key={key}>
+          {render(node.children, { ...ctx, inText: true, literal: true })}
+        </code>
+      );
     case "citation-run":
       return (
         <span
@@ -3506,9 +3698,11 @@ export function MarkdownView({
     node.attrs["data-toggle"] = String(index);
   });
   const outline: MarkdownOutlineItem[] = [];
+  const outlineParts: HeadingPart[][] = [];
   if (withHeadingIds || headingAnchors || headingLinkHref || onOutlineChange) {
-    const texts = headings.map(headingText);
-    headingIds(texts).forEach((id, index) => {
+    const parts = headings.map((heading) => headingParts(heading));
+    const texts = parts.map((words) => headingPartsText(words));
+    headingIds(parts.map(headingSlugText)).forEach((id, index) => {
       const node = headings[index]!;
       const anchor = headingAnchors?.[index];
       // The host's entry holds only while it is still this heading (same slug at the same place).
@@ -3516,7 +3710,7 @@ export function MarkdownView({
       if (anchor && anchor.slug === id && anchor.id)
         node.attrs["data-anchor-id"] = anchor.id;
       const level = Number(node.tag[1]);
-      if (level <= 4)
+      if (level <= 4) {
         outline.push({
           id,
           level: level as MarkdownOutlineItem["level"],
@@ -3525,6 +3719,8 @@ export function MarkdownView({
             ? { anchorId: node.attrs["data-anchor-id"] }
             : {}),
         });
+        outlineParts.push(parts[index]!);
+      }
     });
   }
 
@@ -3533,14 +3729,11 @@ export function MarkdownView({
   const anchorText = onCreateAnnotation
     ? anchorTextOf(el("root", {}, tree)).text
     : undefined;
-  // Comment highlights, cut into the tree's text before it renders.
-  if (annotations?.length) annotate(tree, annotations);
-  const annotationQuotes = new Map<string, string>();
-  for (const annotation of annotations ?? [])
-    annotationQuotes.set(
-      annotation.id,
-      annotation.anchor.quote.replace(/\s+/g, " ").trim(),
-    );
+  // Comment highlights, cut into the tree's text before it renders; each one's words as this
+  // document has them, for its accessible name.
+  const annotationQuotes = annotations?.length
+    ? annotate(tree, annotations).quotes
+    : new Map<string, HeadingPart[]>();
 
   const effects =
     onOutlineChange !== undefined ||
@@ -3598,6 +3791,7 @@ export function MarkdownView({
         annotationLabel,
         annotationCountLabel,
         annotationQuotes,
+        viewId,
         headingLinkHref,
         toggleState,
         tableLabel,
@@ -3633,6 +3827,7 @@ export function MarkdownView({
       <MarkdownViewEffects
         viewId={viewId}
         outline={onOutlineChange ? outline : undefined}
+        outlineParts={onOutlineChange ? outlineParts : undefined}
         onOutlineChange={onOutlineChange}
         onAnnotationsLayout={onAnnotationsLayout}
         annotationIds={annotations?.map((annotation) => annotation.id)}

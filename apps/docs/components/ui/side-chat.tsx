@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.173.1 sha256-ERmqsqLc46hT9UtyMZkGyLkXImpAyC9x+3dlaKRNJUQ=
+// @vegastack side-chat@0.176.0 sha256-Af+XNme5D5Mx1haLWrq/IwbBa9L9pHCw7E6+6n0lyF0=
 
 "use client";
 
@@ -38,12 +38,12 @@ import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ------------------------------------------------------------------------------------------------
  * SideChat — a short aside with the agent about the thread, over the thread while the work carries
- * on. An agent reply's words can be added to the thread. Closed, it leaves one line ("Side chat · 3
- * messages") that reopens it. Three ways in: SideChatButton beside the composer, Start side chat
+ * on. An agent reply's words can be added to the thread. Closed, it leaves one line ("Side thread · 3
+ * messages") that reopens it. Three ways in: SideChatButton beside the composer, Start side thread
  * on the agent's AgentPromptLine, and Reply on a question.
  * ----------------------------------------------------------------------------------------------*/
 
-/** One message in a side chat. */
+/** One message in a side thread. */
 export interface SideChatMessage {
   id: string;
   /** `user` — the person, on the right; `agent` — the agent's reply, as plain text. */
@@ -73,7 +73,7 @@ export interface SideChatProps extends Omit<
   open: boolean;
   /** Opens or closes it (the close button, Esc). */
   onOpenChange: (open: boolean) => void;
-  /** The side chat's messages, oldest first. */
+  /** The side thread's messages, oldest first. */
   messages: readonly SideChatMessage[];
   /** Sends a message; a rejection puts the text back. */
   onSend: (text: string) => void | boolean | Promise<unknown>;
@@ -89,7 +89,7 @@ export interface SideChatProps extends Omit<
 
 /**
  * A floating panel over the thread, anchored to the thread view's bottom-right (put it in the
- * thread view's `relative` box): "Side chat" and close, the messages — the person's as
+ * thread view's `relative` box): "Side thread" and close, the messages — the person's as
  * `ThreadMessage`, the agent's as plain text with Add to main chat on hover — and a compact composer.
  * 384px wide and at most 480px (70% of the viewport) tall; on a phone it spans the width less the
  * margins. Non-modal: the thread keeps working under it. Esc closes it.
@@ -115,8 +115,8 @@ function SideChat({
 }: SideChatProps) {
   const titleId = React.useId();
   const endRef = React.useRef<HTMLDivElement>(null);
-  // Focus goes back where it came from when the side chat closes: the button or line that opened
-  // it, or, when that is gone, the closed side chat's line in the same thread.
+  // Focus goes back where it came from when the side thread closes: the button or line that opened
+  // it, or, when that is gone, the closed side thread's line in the same thread.
   const wasOpen = React.useRef(false);
   const opener = React.useRef<HTMLElement | null>(null);
   const host = React.useRef<HTMLElement | null>(null);
@@ -161,12 +161,12 @@ function SideChat({
     >
       <div className="flex h-11 shrink-0 items-center gap-2 ps-4 pe-2">
         <h2 id={titleId} className="flex-1 text-sm font-semibold">
-          Side chat
+          Side thread
         </h2>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Close side chat"
+          aria-label="Close side thread"
           onClick={() => onOpenChange(false)}
         >
           <X aria-hidden="true" strokeWidth={1.5} />
@@ -356,12 +356,12 @@ export interface SideChatLineProps extends Omit<
   React.ComponentProps<"button">,
   "children"
 > {
-  /** How many messages the side chat holds. */
+  /** How many messages the side thread holds. */
   count: number;
 }
 
 /**
- * The closed side chat's line in the thread: "Side chat · 3 messages". A click reopens it.
+ * The closed side thread's line in the thread: "Side thread · 3 messages". A click reopens it.
  *
  * @example
  * <SideChatLine count={3} onClick={() => setOpen(true)} />
@@ -379,14 +379,14 @@ function SideChatLine({ count, className, ...props }: SideChatLineProps) {
     >
       <MessagesSquare aria-hidden="true" strokeWidth={1.5} />
       <span className="truncate">
-        Side chat · {count === 1 ? "1 message" : `${count} messages`}
+        Side thread · {count === 1 ? "1 message" : `${count} messages`}
       </span>
     </Button>
   );
 }
 
 /**
- * The composer's Side chat button, in `ChatComposerActionsStart`: ghost, 32px, with its icon.
+ * The composer's Side thread button, in `ChatComposerActionsStart`: ghost, 32px, with its icon.
  *
  * @example
  * <ChatComposerActionsStart><SideChatButton onClick={() => setOpen(true)} /></ChatComposerActionsStart>
@@ -403,7 +403,7 @@ function SideChatButton({
       {...props}
     >
       <MessagesSquare aria-hidden="true" strokeWidth={1.5} />
-      Side chat
+      Side thread
     </Button>
   );
 }
@@ -416,17 +416,17 @@ export interface AgentPromptLineProps extends Omit<
   /** The agent's one sentence ("I read this as the Pune site — say if you meant Mumbai."). */
   text: React.ReactNode;
   /**
-   * Starts a side chat about it. Without it the line draws no Start side chat: the sentence alone,
+   * Starts a side thread about it. Without it the line draws no Start side thread: the sentence alone,
    * for a reader who can't write in the thread.
    * @default undefined
    */
   onStart?: () => void;
-  /** The reading it went with, once settled without a side chat: "Went with: <reading>". @default undefined */
+  /** The reading it went with, once settled without a side thread: "Went with: <reading>". @default undefined */
   wentWith?: React.ReactNode;
 }
 
 /**
- * The agent's prompt in the thread: its one sentence and Start side chat, on a hairline line. When
+ * The agent's prompt in the thread: its one sentence and Start side thread, on a hairline line. When
  * the person didn't start one it settles to "Went with: <best reading>". With no `onStart` (a reader
  * who can't write) it is the sentence alone.
  *
@@ -467,7 +467,7 @@ function AgentPromptLine({
       <p className="min-w-0 flex-1 text-foreground">{text}</p>
       {onStart ? (
         <Button variant="outline" size="sm" onClick={onStart}>
-          Start side chat
+          Start side thread
         </Button>
       ) : null}
     </div>

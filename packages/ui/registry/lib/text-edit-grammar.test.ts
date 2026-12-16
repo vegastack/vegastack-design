@@ -13,6 +13,7 @@ import {
   imageMarkdown,
   isMentionKind,
   isRecordMentionKind,
+  kindEntry,
   liveBlockMarkdown,
   markdownDestination,
   mediaMarkdown,
@@ -25,8 +26,13 @@ import {
   readLiveBlock,
   DEFAULT_LIVE_BLOCK_KINDS,
   liveBlockNames,
+  mentionKindNoun,
   mentionLabels,
+  mentionStateLabel,
+  mentionToken,
+  mentionParts,
   typedFirstLine,
+  typedFirstLineParts,
 } from "./text-edit-grammar";
 
 test("mentionMarkdown writes what parseMentionLink reads, escapes and all", () => {
@@ -38,6 +44,7 @@ test("mentionMarkdown writes what parseMentionLink reads, escapes and all", () =
       kind,
       id: "x1",
       label: "Plan [draft] \\ v2 next",
+      restricted: false,
     });
   }
   expect(parseMentionLink("see [@a](mention://user/1)")).toBeNull();
@@ -51,6 +58,7 @@ test("any well-formed kind is a mention; an uppercase, empty or one-letter kind 
     kind: "subfamily",
     id: "sf1",
     label: "Linear 2",
+    restricted: false,
   });
   expect(mentionMarkdown("subfamily", "sf1", "Linear 2")).toBe(md);
   expect(isMentionKind("subfamily")).toBe(true);
@@ -270,13 +278,23 @@ test("parseLiveBlockRows reads each row's box, record, label and status", () => 
     ),
   ).toEqual([
     { checked: false, id: "t1", label: "Order [glass]", status: "To do" },
-    { checked: true, id: "restricted:t2", label: "Hidden", status: "Done" },
+    // A row the reader may not open reads as its kind, never its stored title.
+    {
+      checked: true,
+      id: "restricted:t2",
+      label: "Restricted item",
+      status: "Done",
+    },
     { checked: true, id: "t3", label: "No status", status: "" },
     {
       checked: false,
       id: null,
-      label: "[@A page](mention://page/p1) — Draft",
+      label: "A page — Draft",
       status: "",
+      parts: [
+        { kind: "page", id: "p1", label: "A page", restricted: false },
+        " — Draft",
+      ],
     },
   ]);
   expect(parseLiveBlockRows("", "task")).toEqual([]);
@@ -290,10 +308,32 @@ test("parseLiveBlockRows reads each row's box, record, label and status", () => 
     {
       checked: false,
       id: null,
-      label: "[@A](mention://task/t1) important details",
+      label: "A important details",
       status: "",
+      parts: [
+        { kind: "task", id: "t1", label: "A", restricted: false },
+        " important details",
+      ],
     },
   ]);
+  // A restricted mention in a row read as text gives away neither its stored title nor its id.
+  const [row] = parseLiveBlockRows(
+    "- [ ] [@Secret](mention://task/restricted:t9) extra",
+    "task",
+  );
+  expect(row!.label).toBe("Restricted item extra");
+  expect(row!.label).not.toMatch(/Secret|t9/);
+});
+
+test("a kind named like an object built-in is an unknown kind, never the inherited function", () => {
+  expect(kindEntry({ task: 1 }, "constructor")).toBeUndefined();
+  expect(mentionKindNoun("constructor")).toBe("Item");
+  expect(mentionStateLabel("constructor", "restricted")).toBe(
+    "Restricted item",
+  );
+  expect(mentionStateLabel("toString", "deleted", "Google Doc")).toBe(
+    "Deleted Google Doc",
+  );
 });
 
 test("a live block's rows may have no box: they read, round-trip and parse with `checked: null`", () => {
@@ -361,6 +401,37 @@ test("typedFirstLine: a long text's first line as typed — the line-start escap
   expect(typedFirstLine("ends in \\\\\nnext")).toBe("ends in \\\\");
   // With no next line there is no break to drop.
   expect(typedFirstLine("only line \\")).toBe("only line \\");
+});
+
+test("the mention tokenizer: a restricted mention yields its kind's words and its opaque token, never its stored label", () => {
+  const link = "[@Board plan](mention://page/restricted:p9)";
+  const line = `See ${link} now`;
+  // Every reader of a mention link goes through it: the link parser, the part splitter, the text
+  // extractors and a live block's rows.
+  const read = [
+    parseMentionLink(link),
+    mentionParts(line),
+    typedFirstLine(line),
+    mentionLabels(line),
+    typedFirstLineParts(line),
+    parseLiveBlockRows(`- [ ] ${link} — ${link}\n- [ ] ${link} extra`, "page"),
+    mentionToken("page", "restricted:p9", "Board plan"),
+    mentionToken("task", "t1", "Hidden", { restricted: true, noun: "Task" }),
+  ];
+  // `raw` is the source span a Markdown tokenizer consumes, not a value anything draws.
+  expect(
+    JSON.stringify(read, (key, value: unknown) =>
+      key === "raw" ? undefined : value,
+    ),
+  ).not.toMatch(/Board plan|Hidden/);
+  expect(parseMentionLink(link)).toEqual({
+    raw: link,
+    kind: "page",
+    id: "restricted:p9",
+    label: "Restricted item",
+    restricted: true,
+  });
+  expect(read[7]).toMatchObject({ label: "Restricted task", restricted: true });
 });
 
 test("mentionLabels: every mention link reads as its label; other text is untouched", () => {

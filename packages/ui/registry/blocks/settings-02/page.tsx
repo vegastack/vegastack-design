@@ -1,4 +1,4 @@
-// @vegastack settings-02@0.166.1 sha256-LrJZ6ap3HkM4FLBXNWImnP6UB4f6TzKNb4kQzfSubrw=
+// @vegastack settings-02@0.176.0 sha256-bu8a5jD5byjEbUAu6M2s/hIZexML6uMvHk/UNb7Lq0k=
 
 import { ChevronRight } from "lucide-react";
 
@@ -71,7 +71,7 @@ const AREAS: SettingsArea[] = [
       {
         id: "billing",
         title: "Billing",
-        fact: "Team plan · renews 1 Oct",
+        fact: "Business plan · renews 1 Oct",
         href: "/settings/billing",
       },
     ],

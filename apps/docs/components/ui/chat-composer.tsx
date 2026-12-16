@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-Q3axaQ+5VI1Q6I6CAJ47f4A1yilfchL6GlzF3P/I3A8=
+// @vegastack chat-composer@0.176.0 sha256-AT4ShW1Iurt1DB1UdycSGgzK8VnTKUNBSL9YMenUBfM=
 
 "use client";
 
@@ -20,8 +20,8 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { cva } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
+import { composerSurfaceVariants } from "@/lib/composer-surface";
 
 import { Button } from "@/components/ui/button";
 import { ChatMenu } from "@/components/ui/chat-menu";
@@ -31,7 +31,9 @@ import {
   type TextEditProps,
 } from "@/components/ui/text-edit";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
+import { useShownText } from "@/components/ui/inline-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
+import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 import {
   Tooltip,
   TooltipContent,
@@ -278,19 +280,6 @@ export interface ChatComposerSent {
    */
   rect: DOMRect;
 }
-
-/**
- * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard
- * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which
- * steps up on hover and again while the text has focus; while anything in it has focus it
- * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.
- *
- * @example
- * <div className={composerSurfaceVariants()}>…</div>
- */
-export const composerSurfaceVariants = cva(
-  "border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus",
-);
 
 /** Props accepted by `ChatComposer`, the root: the card, and the turn it owns. */
 export interface ChatComposerProps extends Omit<
@@ -1336,6 +1325,78 @@ export function ChatComposerAttachments({
  * Input
  * ----------------------------------------------------------------------------------------------*/
 
+/**
+ * MOT-18 (Regent operator 2026-12-16, Round 4 via coordinator, idea 2): a prompt's placeholder
+ * types itself out once, the first time a surface is seen in this browser session, then is still.
+ * The surfaces already typed live in `sessionStorage` (memory when storage is unavailable), so a
+ * remount, a route back or a second composer on the surface never types it again: it never loops.
+ */
+const TYPED_SURFACES_KEY = "vegastack:typed-placeholders";
+const typedSurfaces = new Set<string>();
+
+/** Claim a surface's one typing: `true` only the first time it is seen this session. */
+function claimFirstView(surface: string): boolean {
+  if (typedSurfaces.has(surface)) return false;
+  typedSurfaces.add(surface);
+  try {
+    const raw = window.sessionStorage.getItem(TYPED_SURFACES_KEY);
+    const stored: unknown = raw ? JSON.parse(raw) : [];
+    const seen = new Set(Array.isArray(stored) ? stored : []);
+    if (seen.has(surface)) return false;
+    seen.add(surface);
+    window.sessionStorage.setItem(
+      TYPED_SURFACES_KEY,
+      JSON.stringify([...seen]),
+    );
+  } catch {
+    /* Storage is optional: memory alone keeps it to once per page load. */
+  }
+  return true;
+}
+
+/** A beat before the first letter, then an even, unhurried hand. */
+const TYPE_START_MS = 320;
+const TYPE_CHAR_MS = 30;
+
+/**
+ * The placeholder as it is shown: whole, or — on a surface's first view, with motion allowed — the
+ * part typed so far. It claims the surface before the first paint, so the placeholder never shows
+ * whole and then restarts; under reduced motion it is whole and still from the start (MOT-5).
+ */
+function useTypedOnce(
+  text: string | undefined,
+  surface: string | undefined,
+): string | undefined {
+  const reduced = usePrefersReducedMotion();
+  const [typed, setTyped] = React.useState<number | null>(null);
+  const textRef = React.useRef(text);
+  textRef.current = text;
+  // The first mount only: a placeholder that changes later (rest to open) is never typed again.
+  React.useLayoutEffect(() => {
+    if (surface && textRef.current && claimFirstView(surface)) setTyped(0);
+  }, [surface]);
+  const typing = typed !== null;
+  React.useEffect(() => {
+    if (!typing) return;
+    if (reduced) {
+      setTyped(null);
+      return;
+    }
+    let count = 0;
+    let timer = window.setTimeout(function step() {
+      count += 1;
+      if (count >= (textRef.current?.length ?? 0)) {
+        setTyped(null);
+        return;
+      }
+      setTyped(count);
+      timer = window.setTimeout(step, TYPE_CHAR_MS);
+    }, TYPE_START_MS);
+    return () => window.clearTimeout(timer);
+  }, [typing, reduced]);
+  return typing && text ? text.slice(0, typed ?? undefined) : text;
+}
+
 /** Markdown's escapable punctuation: `\\*` is a literal `*`. */
 const ESCAPED = /\\([!-/:-@[-`{-~])/gu;
 
@@ -1350,6 +1411,15 @@ export interface ChatComposerInputProps {
    * William…". Words only, no colour. @default placeholder
    */
   workingPlaceholder?: string;
+  /**
+   * Type the placeholder out once, on this surface's first view: name the surface (`"home"`,
+   * `"new-notebook"`). The first time it mounts in a browser session the placeholder types itself
+   * out letter by letter, then stays still; it never types again on that surface and never loops.
+   * Under reduced motion it is whole from the start (MOT-18). For a prompt on a start page, not a
+   * thread's reply box.
+   * @default undefined
+   */
+  typePlaceholder?: string;
   /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
   minRows?: number;
   /** Lines it grows to before it scrolls inside. @default 8 */
@@ -1374,11 +1444,15 @@ export interface ChatComposerInputProps {
  *
  * @example
  * <ChatComposerInput placeholder="Ask William anything…" maxRows={10} mentions={mentions} />
+ *
+ * @example
+ * <ChatComposerInput placeholder="What are you working on?" typePlaceholder="home" />
  */
 export function ChatComposerInput({
   placeholder,
   restPlaceholder,
   workingPlaceholder,
+  typePlaceholder,
   minRows: minRowsProp,
   maxRows = 8,
   mentions,
@@ -1389,6 +1463,14 @@ export function ChatComposerInput({
 }: ChatComposerInputProps) {
   const composer = useComposer("ChatComposerInput");
   const minRows = minRowsProp ?? (composer.variant === "hero" ? 3 : 2);
+  const shownPlaceholder = useTypedOnce(
+    composer.resting
+      ? (restPlaceholder ?? placeholder)
+      : composer.working
+        ? (workingPlaceholder ?? placeholder)
+        : placeholder,
+    typePlaceholder,
+  );
   return (
     <div
       data-slot="chat-composer-input"
@@ -1407,13 +1489,7 @@ export function ChatComposerInput({
           variant="document"
           framed
           defaultValue={composer.draft.value}
-          placeholder={
-            composer.resting
-              ? (restPlaceholder ?? placeholder)
-              : composer.working
-                ? (workingPlaceholder ?? placeholder)
-                : placeholder
-          }
+          placeholder={shownPlaceholder}
           aria-label={composer.labels?.message ?? "Message"}
           aria-describedby={composer.errorId}
           onValueChange={composer.onEditorChange}
@@ -1436,9 +1512,17 @@ export function ChatComposerInput({
           maxHeight={`var(--chat-composer-max-h, ${Math.max(minRows, maxRows)}lh)`}
           className={cn(
             "px-3.5 pt-2.5 pb-0.5 text-sm",
+            // The placeholder wraps to at most two lines, then ends with an ellipsis, laid over the
+            // empty first line (not a zero-height float, which spilled a wrapped placeholder past
+            // the box into the + / @ row on a phone), so the caret stays at the line's start. The
+            // box keeps two lines of height while it is empty, whatever `minRows`, so the
+            // placeholder always sits inside the text's own padding box; typed text uses the same
+            // box. At rest the card is one line and the placeholder truncates (below).
+            "[&_p.is-editor-empty:first-child]:relative [&_p.is-editor-empty:first-child]:before:absolute [&_p.is-editor-empty:first-child]:before:inset-x-0 [&_p.is-editor-empty:first-child]:before:top-0 [&_p.is-editor-empty:first-child]:before:float-none [&_p.is-editor-empty:first-child]:before:h-auto [&_p.is-editor-empty:first-child]:before:line-clamp-2",
+            "not-group-data-rest/composer:[&_[role=textbox]:has(>p.is-editor-empty:only-child)]:min-h-[2lh]",
             // At rest (always empty): 4px + the 24px field (a 20px line, 2px above and below) + 4px
             // matches the 32px controls, so the placeholder sits on their centre line.
-            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
+            "group-data-rest/composer:px-[7px] group-data-rest/composer:py-1 group-data-rest/composer:[&_[role=textbox]>p:first-child]:truncate group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:float-none group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:static group-data-rest/composer:[&_[role=textbox]>p:first-child]:before:inline group-data-rest/composer:[&_[role=textbox]>p:first-child]:static group-data-rest/composer:[&_[role=textbox]]:h-6 group-data-rest/composer:[&_[role=textbox]]:overflow-hidden group-data-rest/composer:[&_[role=textbox]]:py-0.5 group-data-rest/composer:[&_[data-slot=text-edit-content]]:overflow-hidden",
             // Turned off, its words say why ("William is paused"): the box's muted wash carries the
             // state, and the words stay in the muted ink at full strength, never faded (C24).
             composer.disabled && "opacity-100",
@@ -1539,9 +1623,10 @@ export function ChatComposerActionsEnd({
       className={cn(
         "ms-auto flex min-w-0 items-center gap-1",
         // A card under 384px (a phone) keeps every control whole and apart: the context ring
-        // drops its percentage (the ring stays, its name carries the number) and the model its
-        // effort word, so the agent's name, the model and Send never run into each other.
-        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
+        // drops its percentage (the ring stays, its name carries the number) and the model menu
+        // its words, so the agent's face and name stay whole beside Send; the model is one tap
+        // away and the trigger's name still says it (operator 16-12-2026, MK26).
+        "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
         // At rest: Send or Stop only.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
         className,
@@ -1842,9 +1927,13 @@ function ActionButton({
             onClick={onClick}
             className={cn(
               "relative shrink-0 overflow-hidden",
-              // An empty box's Send is a quiet outline, not a faded primary.
+              // An empty box's Send is a quiet filled button, not a faded primary: the `muted` fill
+              // inside the `control-boundary` edge (3:1 on every surface, FOC-17) reads as a button
+              // on the card in both themes, and the ↑ is `muted-foreground` on `muted` at full
+              // strength (a gated AA pair, well past the 3:1 a non-text part needs). Button's own
+              // disabled fade is turned off here.
               !primary &&
-                "border-chat-hairline text-muted-foreground data-disabled:opacity-100",
+                "border-control-boundary bg-muted text-muted-foreground data-disabled:not-data-loading:opacity-100 dark:border-control-boundary dark:bg-muted",
             )}
           />
         }
@@ -1945,6 +2034,9 @@ function SteerRow({
   labels?: ChatComposerLabels;
 }) {
   const queued = steer.state === "queued";
+  // A steer is the person's Markdown: its mentions read as shown (a restricted one as
+  // "Restricted <noun>"), never their stored labels or ids (Text Edit › Restricted mentions).
+  const shown = useShownText()(steer.text);
   return (
     <li
       data-slot="chat-composer-steer"
@@ -1955,7 +2047,7 @@ function SteerRow({
         aria-hidden
         className="size-3.5 shrink-0 rtl:-scale-x-100"
       />
-      <span className="min-w-0 truncate text-foreground">“{steer.text}”</span>
+      <span className="min-w-0 truncate text-foreground">“{shown}”</span>
       <span aria-hidden className="shrink-0">
         ·
       </span>
@@ -1968,7 +2060,7 @@ function SteerRow({
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${steer.text}`}
+          aria-label={`${labels?.cancelSteer ?? "Take back"}: ${shown}`}
           disabled={disabled}
           onClick={() => onCancel(steer.id)}
           className="ms-auto size-6 text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3.5"

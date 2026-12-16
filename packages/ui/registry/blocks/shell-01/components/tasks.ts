@@ -1,4 +1,4 @@
-// @vegastack shell-01@0.166.1 sha256-wjEqARMxLfV60eHclXJVlmsakDzXIlZd5O4TvNxaoqc=
+// @vegastack shell-01@0.176.0 sha256-uxu936G36h8jyvqD7GhlYwlJXQhgXL3mwE22OMXwqCw=
 
 /** A task row for the `shell-01` reference page. */
 export interface Task {
@@ -51,7 +51,7 @@ export const TASKS: Task[] = [
   },
   {
     id: "t5",
-    title: "Draft the customer email for the price change",
+    title: "Draft the company email for the price change",
     status: "todo",
     assignee: "Asha Chen",
     due: "18 Nov",

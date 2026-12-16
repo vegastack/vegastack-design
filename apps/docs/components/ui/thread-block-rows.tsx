@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.166.1 sha256-DDlBppHdOTg/I+TOAHeMGdQ/nId616DJe7CRkLdy6Fw=
+// @vegastack thread-block@0.176.0 sha256-5TKBdgDAu0iCZmTuqrgw0uU00pPEcst8K1fyrC16Jyg=
 
 "use client";
 
@@ -344,7 +344,9 @@ export interface ThreadApproval {
 
 /**
  * Where a thread stands, as one value every surface reads. `words` are the server's, always: the
- * part never invents a step, a verb or a reason.
+ * part never invents a step, a verb or a reason. `words`, `meta` and a choice's `label` are plain
+ * text the host prepares for this reader, not Markdown: a question an agent wrote has its mentions
+ * resolved first (Text Edit › Restricted mentions, rule (f)).
  */
 export type ThreadState =
   | {
@@ -829,7 +831,10 @@ export interface ThreadLineProps extends Omit<
   React.ComponentProps<"div">,
   "title" | "children"
 > {
-  /** The thread's title. */
+  /**
+   * The thread's title: plain text the host prepares for this reader, not Markdown; a title an
+   * agent wrote has its mentions resolved first (Text Edit › Restricted mentions, rule (f)).
+   */
   title: React.ReactNode;
   /** Its time, already formatted: "4m" elapsed, "waiting 12m", "8:51", "Resolved 9 Dec". */
   time?: React.ReactNode;
@@ -842,7 +847,11 @@ export interface ThreadLineProps extends Omit<
    * @default undefined
    */
   agentLabel?: string;
-  /** Where the thread stands in one sentence: the line when there is no state line. @default undefined */
+  /**
+   * Where the thread stands in one sentence: the line when there is no state line. Plain text the
+   * host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   summary?: string;
   /**
    * What a message forwarded from the conversation did, above the line: "Sent. It'll use this

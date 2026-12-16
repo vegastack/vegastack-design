@@ -30,7 +30,7 @@ import { StageDot } from "@/components/ui/stage-dot";
 import { stageColor, type StageInput } from "@/lib/stage-color";
 import { StatusIcon } from "@/components/ui/status-icon";
 
-/** The pipeline the deal rows move through: "Won" takes the check ink, as in every grid and list (R17). */
+/** The pipeline the deal rows move through: "Won" takes the `stage-won` green, as in every grid and list (R17). */
 const STAGES: StageInput[] = [
   { name: "Proposal" },
   { name: "Won", outcome: "won" },

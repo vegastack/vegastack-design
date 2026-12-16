@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-2BwOZNHDEYyIcTzdhNMyrabRav3kKkcOzQ0vhQsEmgM=
+// @vegastack comments@0.176.0 sha256-4imVqlcUF5b40gCjBWCYJM5szzDVBHKMDhphP5BW6gI=
 
 "use client";
 
@@ -24,8 +24,12 @@ import {
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { composerSurfaceVariants } from "@/components/ui/chat-composer";
+import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { Input } from "@/components/ui/input";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
@@ -58,6 +62,7 @@ import {
   type ReactionData,
 } from "@/components/ui/reactions";
 import {
+  DateTime,
   RelativeTime,
   useDateFormat,
   useDateTimeNow,
@@ -238,7 +243,11 @@ export interface CommentItemProps {
   onDelete?: MaybeAsync<[id: string]>;
   /** Copy a link to the comment; the menu shows Copy link when set. @default undefined */
   onCopyLink?: (id: string) => void;
-  /** Copy the comment's Markdown; the menu shows Copy text when set. @default undefined */
+  /**
+   * Copy the comment's Markdown; the menu shows Copy text when set. `body` is the Markdown as this
+   * reader may see it (`markdownAsShown`): a restricted mention reads "Restricted <noun>" with an
+   * opaque id, never its stored label or real id. @default undefined
+   */
   onCopyText?: (id: string, body: string) => void;
   /**
    * Start a reply (focus the thread's reply box); the menu shows Reply on a touch screen, where
@@ -303,6 +312,12 @@ export interface CommentItemProps {
   replies?: React.ReactNode;
   /** Pin the relative time's clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * How the header time reads: `relative` ("2h", "Yesterday") or `clock` ("4:12 PM") under a day
+   * divider that already names its day, so the day isn't said twice (like `ActivityEvent`).
+   * @default "relative"
+   */
+  time?: "relative" | "clock";
   /**
    * Under the body — the comment's files, e.g. an `AttachmentGroup layout="list"`.
    * @default undefined
@@ -379,6 +394,7 @@ export function CommentItem({
   maxLengthMessage,
   replies,
   now,
+  time = "relative",
   attachments,
   mentions,
   mentionHref,
@@ -509,6 +525,8 @@ export function CommentItem({
     !!onReply && !replyAction && coarse && !comment.deleted && !guest;
   const canCopy = !!onCopyLink && !comment.deleted;
   const canCopyText = !!onCopyText && !comment.deleted && !!comment.body.trim();
+  // Copy text is a copy, not a save: the body as this reader may see it (Text Edit › Restricted mentions).
+  const chipResolver = useInlineChipResolver();
   const canDeleteThis = !!onDelete && !!comment.canDelete && !comment.deleted;
   const hasShare = canReply || canCopy || canCopyText;
   const hasMenu = (hasShare || canEditThis || canDeleteThis) && !editing;
@@ -579,7 +597,15 @@ export function CommentItem({
               <PersonBadge badge={author.badge} />
             )}
             <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-              <RelativeTime date={comment.createdAt} now={now} />
+              {time === "clock" ? (
+                <DateTime
+                  date={comment.createdAt}
+                  variant="time"
+                  options={now !== undefined ? { now } : undefined}
+                />
+              ) : (
+                <RelativeTime date={comment.createdAt} now={now} />
+              )}
               {comment.editedAt && !comment.deleted ? (
                 <Tooltip>
                   <TooltipTrigger
@@ -743,7 +769,12 @@ export function CommentItem({
                     ) : null}
                     {canCopyText ? (
                       <DropdownMenuItem
-                        onClick={() => onCopyText?.(comment.id, comment.body)}
+                        onClick={() =>
+                          onCopyText?.(
+                            comment.id,
+                            markdownAsShown(comment.body, chipResolver),
+                          )
+                        }
                       >
                         <Copy aria-hidden />
                         Copy text
@@ -837,6 +868,8 @@ export function CommentItem({
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
                 fileContentType={fileContentType}
+                // A pasted address shows as its site's chip, as in chat and every other surface.
+                linkChips
                 // An agent's words may not match where its links go, and its Markdown must not
                 // fetch anything for the reader on its own.
                 {...(agentWritten
@@ -1495,7 +1528,7 @@ export interface CommentComposerProps {
    * press elsewhere, focus moving on, Escape, or a comment sent. For a page's own comments under
    * its text, where an open card would weigh more than the text. The line is the same card, one
    * line tall, so a page's comments and a task's read as one composer — use it on every record's
-   * comments (a page's, a task's, a customer's); leave it off where the composer is the point (a
+   * comments (a page's, a task's, a company's); leave it off where the composer is the point (a
    * new thread in a comment margin). `autoFocus` or a restored draft starts it open. @default false
    */
   compact?: boolean;
@@ -1651,8 +1684,13 @@ export function CommentComposer({
     return () => document.removeEventListener("pointerdown", onDown, true);
   }, [folding, folded, idle, fold]);
 
+  // The editor's text as of its last change: a guest's post reads it once the name question
+  // resolves, never the snapshot from the press.
+  const latest = React.useRef(body);
   const submit = async (raw: string) => {
-    const value = guest ? plainText(postable(raw)) : postable(raw);
+    const toPost = (text: string) =>
+      guest ? plainText(postable(text)) : postable(text);
+    let value = toPost(raw);
     if (
       submitting.current ||
       nameMissing ||
@@ -1665,19 +1703,18 @@ export function CommentComposer({
       return;
     submitting.current = true;
     setErrorState(null);
+    // Read-only from the press: nothing typed while the host asks for a name is lost.
+    setPending(true);
     try {
       commitName();
-      if (
-        guest &&
-        !guest.name?.trim() &&
-        !askName &&
-        guest.onRequestName &&
-        !(await guest.onRequestName())
-      )
-        return;
-      setPending(true);
+      if (guest && !guest.name?.trim() && !askName && guest.onRequestName) {
+        if (!(await guest.onRequestName())) return;
+        value = toPost(latest.current);
+        if (!value.trim() && !hasFiles) return;
+      }
       await onSubmit(value);
       setGeneration((g) => g + 1);
+      latest.current = "";
       setBody("");
       onValueChange?.("");
       if (compact) fold(true);
@@ -1797,6 +1834,7 @@ export function CommentComposer({
         onEscape={replyingTo ? onCancelReply : undefined}
         autoFocus={autoFocus || generation > 0 || openedHere}
         onValueChange={(next) => {
+          latest.current = next;
           setBody(next);
           onValueChange?.(next);
         }}
@@ -2071,7 +2109,10 @@ function RepliesToggle({
 export interface CommentThreadData {
   /** Stable id — the thread's root comment id, or the host's own. */
   id: string;
-  /** The words the thread is about (an inline comment's anchor quote). @default undefined */
+  /**
+   * The words the thread is about (an inline comment's anchor quote). Plain text the host prepares for this reader, not Markdown (Text Edit › Restricted mentions, rule (f)).
+   * @default undefined
+   */
   quote?: string | null;
   /**
    * Set once the thread is resolved: who (their `badge`, such as "Inactive", follows the name) and
@@ -2153,7 +2194,7 @@ export interface CommentThreadProps {
   onReactionToggle?: CommentItemProps["onReactionToggle"];
   /** Copy a comment's link. @default undefined */
   onCopyLink?: CommentItemProps["onCopyLink"];
-  /** Copy a comment's Markdown. @default undefined */
+  /** Copy a comment's Markdown, as this reader may see it (`CommentItem`). @default undefined */
   onCopyText?: CommentItemProps["onCopyText"];
   /** Answer an agent's question with one of its choices (see `CommentItem`). @default undefined */
   onChoose?: CommentItemProps["onChoose"];
@@ -2225,6 +2266,13 @@ export interface CommentThreadProps {
   working?: React.ReactNode;
   /** Pin the relative times' clock (docs, tests). @default undefined */
   now?: number;
+  /**
+   * How the first comment's time reads: `clock` under a day divider that already names its day
+   * (see `CommentItem`'s `time`). Replies from that same day read their clock too; replies from a
+   * later day stay relative.
+   * @default "relative"
+   */
+  time?: "relative" | "clock";
   /** Classes for the thread. @default undefined */
   className?: string;
 }
@@ -2282,6 +2330,7 @@ export function CommentThread({
   composer,
   working,
   now,
+  time = "relative",
   className,
 }: CommentThreadProps) {
   const editingProps = editingPropsFor(
@@ -2308,6 +2357,17 @@ export function CommentThread({
   const [uploading, setUploading] = React.useState(0);
   const box = React.useRef<TextEditHandle>(null);
   const { resolved, orphaned, quote, root } = thread;
+  // Under a day divider (`time="clock"`), a reply posted the same day as the first comment reads
+  // its clock time too; one from a later day stays relative, since the divider doesn't name it.
+  const dayClock = useDayClock(now);
+  const timeOf = (comment: CommentData, isRoot: boolean) =>
+    time === "clock" &&
+    (isRoot ||
+      (dayClock !== null &&
+        dayKey(comment.createdAt, dayClock.now, dayClock.timeZone) ===
+          dayKey(root.createdAt, dayClock.now, dayClock.timeZone)))
+      ? "clock"
+      : "relative";
   // A resolved thread that folds starts folded; a reopened one shows in full.
   const foldable = foldResolved && !!resolved;
   const [unfolded, setUnfolded] = React.useState(false);
@@ -2432,6 +2492,7 @@ export function CommentThread({
       agentMarkdown={agentMarkdown}
       editHint={editHint}
       now={now}
+      time={timeOf(comment, isRoot)}
       // A reply is a row of the card, over a hairline.
       // Under the first comment the hairline spans the card; between replies it starts at the
       // text (16px padding + 20px avatar + 8px), Linear style.
@@ -2885,7 +2946,7 @@ export interface CommentListProps {
   onDelete?: CommentItemProps["onDelete"];
   /** Copy a comment's link. @default undefined */
   onCopyLink?: CommentItemProps["onCopyLink"];
-  /** Copy a comment's Markdown. @default undefined */
+  /** Copy a comment's Markdown, as this reader may see it (`CommentItem`). @default undefined */
   onCopyText?: CommentItemProps["onCopyText"];
   /** Answer an agent's question with one of its choices (see `CommentItem`). @default undefined */
   onChoose?: CommentItemProps["onChoose"];
@@ -3013,6 +3074,14 @@ export function CommentList({
     shown.map((c) => c.createdAt),
     now,
   );
+  // Under a divider naming an earlier day, a comment reads its clock time ("Yesterday" is said once).
+  const dayClock = useDayClock(now);
+  const timeOf = (createdAt: CommentData["createdAt"]) =>
+    dayDividers &&
+    dayClock &&
+    dayKey(createdAt, dayClock.now, dayClock.timeZone) !== 0
+      ? "clock"
+      : "relative";
 
   React.useEffect(() => {
     if (!highlightedId || loading) return;
@@ -3106,6 +3175,7 @@ export function CommentList({
                           agentMarkdown={agentMarkdown}
                           editHint={editHint}
                           now={now}
+                          time={timeOf(comment.createdAt)}
                         />
                       </React.Fragment>
                     ))}

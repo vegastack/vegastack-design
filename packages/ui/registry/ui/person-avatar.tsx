@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-fFDr4+KizuCFWWMuwJDg9ZOlfct33oLP+KwsEmoH3No=
+// @vegastack person-avatar@0.176.0 sha256-ho1keRtK8AJVR+20kBfBwI8Q3M3N/MoJpXVhmuk32ow=
 
 "use client";
 
@@ -16,12 +16,14 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, RecordAside, SearchableSelect's person
  * rows, AvatarPicker) composes it, so a person reads the same everywhere. Initials follow the one
  * rule in `personInitials`, exported here for anything else that shows a person's initials.
- * A team (`kind: "team"`) is drawn as a rounded-square tile with the team icon on its hue — never
- * initials — so a team reads as a group wherever people and teams are listed together.
+ * A group (`kind: "team"`) is drawn as a rounded-square tile with the group icon on its hue — never
+ * initials — so a group reads as a group wherever people and groups are listed together.
  * A workspace (`kind: "workspace"`) is a rounded-square tile too: its logo contained whole on a
  * plain tile (a company logo is never cropped into a circle), else its initials on its hue.
- * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the team's
+ * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the group's
  * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
+ * Both tiles are `IdentityTile`, exported here: the one icon-on-hue tile (L33), which
+ * `IdentityMark` also draws for a space's or project's own mark.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -112,7 +114,7 @@ export interface Person {
   /** A status after the name in a card or picker row, such as "Guest" — a string is a small muted outline badge. @default undefined */
   badge?: React.ReactNode;
   /**
-   * A person, a team of people (a rounded-square tile with the team icon on its hue), a workspace
+   * A person, a group of people (a rounded-square tile with the group icon on its hue), a workspace
    * (a rounded-square tile with its whole logo, else its initials), a project whose members are
    * shared with as a group (a rounded-square tile with the project icon on its hue), or an agent
    * working for a member (its face; named "Claude Code, for Manoj").
@@ -152,7 +154,7 @@ export interface PersonAway {
 }
 
 /**
- * What a `Person` is: a person, a team of people, a workspace, a project (its members, as a
+ * What a `Person` is: a person, a group of people, a workspace, a project (its members, as a
  * group), or an agent working for a member.
  */
 export type PersonKind = "person" | "team" | "workspace" | "project" | "agent";
@@ -194,48 +196,48 @@ const STEP: Record<
     icon: string;
     initials: string;
     indicator: string;
-    /** The rounded square of a team or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
+    /** The rounded square of a group or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
     square: string;
   }
 > = {
   "2xs": {
     box: "size-4",
-    icon: "size-2.5",
+    icon: "[&_svg]:size-2.5",
     initials: "",
     indicator: "size-1.5",
     square: "rounded-tile after:rounded-tile",
   },
   xs: {
     box: "size-5",
-    icon: "size-3",
+    icon: "[&_svg]:size-3",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   sm: {
     box: "",
-    icon: "size-3.5",
+    icon: "[&_svg]:size-3.5",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
   default: {
     box: "",
-    icon: "size-4.5",
+    icon: "[&_svg]:size-4.5",
     initials: "",
     indicator: "size-2.5",
     square: "rounded-tile after:rounded-tile",
   },
   lg: {
     box: "",
-    icon: "size-6",
+    icon: "[&_svg]:size-6",
     initials: "",
     indicator: "size-3",
     square: "rounded-tile after:rounded-tile",
   },
   xl: {
     box: "size-16",
-    icon: "size-9",
+    icon: "[&_svg]:size-9",
     initials: "text-lg",
     indicator: "size-4",
     square: "rounded-tile after:rounded-tile",
@@ -358,7 +360,7 @@ export interface PersonAvatarProps extends Omit<
    * @default "sm"
    */
   size?: PersonAvatarSize;
-  /** Draw a person, a team, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
+  /** Draw a person, a group, a workspace, a project or an agent; overrides `person.kind`. @default person.kind ?? "person" */
   kind?: PersonKind;
   /**
    * What an agent's face shows (`FaceState`). Ignored for anyone who is not an agent.
@@ -399,7 +401,7 @@ export interface PersonAvatarProps extends Omit<
  * `<img>` only after a JS loader reports it loaded, which is what made every photo start as
  * initials.) The initials stay underneath until the photo has loaded, and come back if it fails.
  *
- * A team (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
+ * A group (`kind="team"`, or `person.kind`) is a rounded-square tile with the `UsersRound` icon on
  * its hue, and no photo or initials; a project (`kind="project"`) is the same tile with the `Flag`
  * icon. A workspace (`kind="workspace"`) is the same rounded square
  * with its logo scaled to fit whole (`object-contain`) on the plain background, else its initials
@@ -429,7 +431,7 @@ export function PersonAvatar({
   ...props
 }: PersonAvatarProps) {
   const resolvedKind = kind ?? person.kind ?? "person";
-  const team = resolvedKind === "team";
+  const group = resolvedKind === "team";
   const project = resolvedKind === "project";
   const agent = resolvedKind === "agent";
   const workspace = resolvedKind === "workspace";
@@ -441,7 +443,7 @@ export function PersonAvatar({
       ? AVATAR_TIER[size as keyof typeof AVATAR_TIER]
       : "default";
 
-  const src = team || project || agent ? undefined : person.image || undefined;
+  const src = group || project || agent ? undefined : person.image || undefined;
   const contextState = React.useContext(FaceStateContext);
 
   const image = useImageStatus(src);
@@ -491,23 +493,20 @@ export function PersonAvatar({
     ...props,
   } as React.ComponentProps<typeof Avatar>;
 
-  if (team || project) {
+  if (group || project) {
     const TileIcon = project ? Flag : UsersRound;
     return (
-      <Avatar
+      <IdentityTile
         {...rootProps}
         data-kind={project ? "project" : "team"}
         style={style}
-        className={cn(step.square, step.box, className)}
+        hue={person.hue}
+        step={size}
+        icon={<TileIcon aria-hidden data-icon-tone="" />}
+        className={className}
       >
-        <AvatarFallback
-          hue={person.hue ?? undefined}
-          className="rounded-[inherit]"
-        >
-          <TileIcon aria-hidden className={step.icon} />
-        </AvatarFallback>
         {indicatorNode}
-      </Avatar>
+      </IdentityTile>
     );
   }
 
@@ -586,6 +585,65 @@ export function PersonAvatar({
         />
       ) : null}
       {indicatorNode}
+    </Avatar>
+  );
+}
+
+/** Props for `IdentityTile`. */
+export interface IdentityTileProps extends Omit<
+  React.ComponentProps<typeof Avatar>,
+  "size"
+> {
+  /** The icon drawn on the tile, sized to the step. */
+  icon: React.ReactNode;
+  /** The tile's hue — one of the ten tag hues; none is the muted tile. @default undefined */
+  hue?: AvatarHue | null;
+  /** The size step, the same steps as `PersonAvatar` (`2xs` 16px … `xl` 64px). @default "sm" */
+  step?: PersonAvatarSize;
+}
+
+/**
+ * `IdentityTile` — THE identity tile (L33): an icon on a tonal rounded-square tile in the item's
+ * hue, at the avatar steps. A team, a project, a space all draw it — `PersonAvatar` for a team or
+ * a project shared with as a group, `IdentityMark` for a space or a project's own mark — so a
+ * group never reads as a person and every tile matches. Children (a corner indicator) sit over it.
+ *
+ * @example <IdentityTile hue="green" step="default" icon={<UsersRound />} />
+ */
+export function IdentityTile({
+  icon,
+  hue,
+  step = "sm",
+  className,
+  children,
+  ...props
+}: IdentityTileProps) {
+  const s = STEP[step];
+  const tier =
+    step in AVATAR_TIER
+      ? AVATAR_TIER[step as keyof typeof AVATAR_TIER]
+      : "default";
+  return (
+    <Avatar
+      data-size={step}
+      {...props}
+      size={tier}
+      // The surface edge, not the avatar's border hairline: in light a tile's tone sits under the
+      // 0.03 step a fill needs to read on a surface (muted ΔL 0.012, a hue ≈0.027; BRD-14).
+      className={cn(
+        s.square,
+        s.box,
+        "after:border-surface-edge after:mix-blend-normal",
+        className,
+      )}
+    >
+      <AvatarFallback
+        hue={hue ?? undefined}
+        className={cn("rounded-[inherit]", s.icon)}
+      >
+        {icon}
+      </AvatarFallback>
+      {children}
     </Avatar>
   );
 }
