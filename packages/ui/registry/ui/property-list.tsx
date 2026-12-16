@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-B02IlH6WQPzA2hlFEzIYHnDMwPYtfqOJtwfU11XmRFk=
+// @vegastack property-list@0.166.1 sha256-ami2ks0APohpwQ++PwtLoPelmt6CITZTOS255YNzUDE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -244,6 +244,9 @@ export function PropertyValue({
         // 2px above and below the line, so its text sits on the key's baseline and the row is as
         // tall as a plain one; it wraps here rather than truncating (see ContactValue).
         "[&>[data-slot=contact-value]]:-my-0.5",
+        // A date with its absolute-time tooltip owns a 24px target box: hung the same 2px, so its
+        // text sits on the key's line.
+        "[&>time[data-slot]]:-my-0.5",
         // An inline EditableCell gets the same compact box as a ghost chip, in every state: 6px and
         // 2px of padding hung outside the value by equal negative margins, so its text starts, sits
         // and wraps exactly where a read-only value's does, and the hover/focus tint extends just

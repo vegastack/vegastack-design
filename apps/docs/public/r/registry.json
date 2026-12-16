@@ -2137,7 +2137,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.169.0",
-        "integrity": "sha256-L77QQB38Hu3LZENSTkMvTpNFR0gkiw0xYaW4wywZ2q0="
+        "integrity": "sha256-gdbzPcvFy6FVRAZAFN7hvALa7AbmRWk5kt04ZfSYGLU="
       }
     },
     {
@@ -2261,7 +2261,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.166.1",
-        "integrity": "sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA="
+        "integrity": "sha256-mfQqgUByiMQainkqxuLbI7OgNDHhryGHCWdU2ozJSKI="
       }
     },
     {
@@ -17735,7 +17735,7 @@
         "whenToUse": "The text of a recording - a meeting, call or interview - read alongside its player: timestamped speaker lines that follow playback, seek on click, and can be searched.",
         "whenNotToUse": "A live chat or AI thread that pins to the newest message (MessageScroller with Message), or a chronological record of events rather than speech (ActivityFeed).",
         "version": "0.166.1",
-        "integrity": "sha256-iW5WXqDM9mwSRr7lWBSabzxdSWZeapBx12PAxpHR0M0="
+        "integrity": "sha256-3BeF6MdORyKF/pmlB0W1MJA3lobdL8NxpxZBZPtUuic="
       }
     },
     {
@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-B02IlH6WQPzA2hlFEzIYHnDMwPYtfqOJtwfU11XmRFk="
+        "integrity": "sha256-ami2ks0APohpwQ++PwtLoPelmt6CITZTOS255YNzUDE="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -19509,7 +19509,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.173.0",
-        "integrity": "sha256-hI9faeGEK/+wDCZ1nCpyPeho6VbLOf4Buu2Aa7U8e6g="
+        "integrity": "sha256-ujt3cyf4TvGM03gD+KhnWhb+gcNExD56Vf6+VC1LcH4="
       }
     },
     {
@@ -20025,7 +20025,7 @@
         "version": "0.166.1",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-MfV1IREppuF0p+APt14m0O8zVmUzy7mRojFIU3IyQS4="
+        "integrity": "sha256-PQVXvObD0gxzqCzHOVT57NHQlikH9UwH2jiHCtsXfuQ="
       }
     },
     {
@@ -22142,7 +22142,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxItem).",
         "version": "0.170.0",
-        "integrity": "sha256-qvFSNA/j+Hrz2Kj2rEiBVipHWq3jN5dmz/XyNeNuQfI="
+        "integrity": "sha256-PHOQo7FNrdvC/Tot7VXCcAjnHpT4FvEFqqWNeVMDPh0="
       }
     },
     {
@@ -26934,7 +26934,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.166.1",
-        "integrity": "sha256-xyKfuvgpGFRH+/cNj4A/G/DRMjN74C7YDQWtw253ybQ="
+        "integrity": "sha256-riaUEv7NhMNABEVhAV2pegu1Izmouhu/Bhk7tlNzDAs="
       }
     },
     {

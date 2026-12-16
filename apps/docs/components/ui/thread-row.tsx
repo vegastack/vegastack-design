@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-qvFSNA/j+Hrz2Kj2rEiBVipHWq3jN5dmz/XyNeNuQfI=
+// @vegastack thread-row@0.170.0 sha256-PHOQo7FNrdvC/Tot7VXCcAjnHpT4FvEFqqWNeVMDPh0=
 
 "use client";
 
@@ -201,16 +201,23 @@ export function automationLine(
   origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
   options: DateTimeOptions = {},
 ): string {
+  return automationParts(origin, options).join(" · ");
+}
+
+function automationParts(
+  origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
+  options: DateTimeOptions,
+): string[] {
   const last = origin.lastRunAt
     ? `Last run ${when(origin.lastRunAt, options)}`
     : "Not run yet";
-  // A paused automation says so first: on a narrow row the line truncates from its end, and
+  // A paused automation says so first: on a narrow row the line drops parts from its end, and
   // the state matters more than when it last ran.
-  if (origin.paused) return `Paused · ${last}`;
+  if (origin.paused) return ["Paused", last];
   const next = origin.nextRunAt
     ? `Next ${when(origin.nextRunAt, options)}`
     : "Not scheduled";
-  return `${last} · ${next}`;
+  return [last, next];
 }
 
 function StatusSlot({
@@ -362,7 +369,8 @@ function ThreadRow({
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
-  const second = automation ? automationLine(automation, options) : summary;
+  const parts = automation ? automationParts(automation, options) : null;
+  const second = parts ? parts.join(" · ") : summary;
   const producedWords = automation ? null : producedLine(produced);
   const ordered = actions
     ? ACTION_ORDER.flatMap((id) => actions.filter((a) => a.id === id))
@@ -407,7 +415,30 @@ function ThreadRow({
         {/* One text line high, like the status beside it: a taller faces stack hangs over the
             line instead of pushing the summary below the status's baseline. */}
         <div className="flex h-5 min-w-0 items-center gap-2 text-sm text-muted-foreground">
-          {second ? (
+          {parts ? (
+            // An automation's parts drop whole from the end when the row is narrow (a wrapped part
+            // falls onto a clipped second line), never cut mid-time; only a first part that is
+            // alone too long for the row truncates.
+            <span
+              data-slot="thread-row-summary"
+              title={second}
+              className="flex h-5 min-w-0 flex-1 flex-wrap overflow-hidden"
+            >
+              {parts.map((part, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "whitespace-nowrap",
+                    index === 0
+                      ? "min-w-0 truncate"
+                      : "before:mx-1 before:content-['·']",
+                  )}
+                >
+                  {part}
+                </span>
+              ))}
+            </span>
+          ) : second ? (
             <span
               data-slot="thread-row-summary"
               title={second}

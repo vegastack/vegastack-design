@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.166.1 sha256-MfV1IREppuF0p+APt14m0O8zVmUzy7mRojFIU3IyQS4=
+// @vegastack chart-card@0.166.1 sha256-PQVXvObD0gxzqCzHOVT57NHQlikH9UwH2jiHCtsXfuQ=
 
 "use client";
 
@@ -728,7 +728,10 @@ export function ChartFullScreen({
               </section>
             ) : null}
             {ready && provenance ? (
-              <div data-slot="chart-card-provenance" className="min-w-0">
+              <div
+                data-slot="chart-card-provenance"
+                className="min-w-0 [&_[data-slot=chat-group-trigger]]:text-xs"
+              >
                 {provenance}
               </div>
             ) : null}
@@ -1048,7 +1051,10 @@ export function ChartCard({
       </div>
 
       {provenance && ready ? (
-        <div data-slot="chart-card-provenance" className="min-w-0">
+        <div
+          data-slot="chart-card-provenance"
+          className="min-w-0 [&_[data-slot=chat-group-trigger]]:text-xs"
+        >
           {provenance}
         </div>
       ) : null}

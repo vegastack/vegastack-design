@@ -1,4 +1,4 @@
-// @vegastack media-card@0.166.1 sha256-Y7Ej0LQaioiGjcqIzasJBfpfwQz51N+OOK6hwmjgDbA=
+// @vegastack media-card@0.166.1 sha256-mfQqgUByiMQainkqxuLbI7OgNDHhryGHCWdU2ozJSKI=
 
 "use client";
 
@@ -217,6 +217,9 @@ export function MediaCard({
       fallback={fallback}
       className={cn(
         lg && "aspect-video h-auto w-full rounded-none [&_svg]:size-8",
+        // The fallback glyph centres in the space above the image badge, so a short tile never
+        // lays the badge over it.
+        lg && imageBadge != null && "*:data-[slot=thumbnail-fallback]:pb-6",
       )}
     />
   ) : null;
@@ -273,7 +276,9 @@ export function MediaCard({
       ) : null}
       <div
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-2",
+          "flex min-w-0 flex-1 gap-2",
+          // A large card stretched to its grid row's height keeps its title at the top.
+          lg ? "items-start" : "items-center",
           lg && surface && "p-3",
           lg && !surface && "pt-3",
         )}
