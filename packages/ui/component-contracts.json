@@ -17937,7 +17937,10 @@
       "since": "0.7.0",
       "family": "data",
       "wave": "Shared internals",
-      "sourceFiles": ["packages/ui/registry/ui/data-table-parts.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/data-table-parts.tsx",
+        "packages/ui/registry/ui/row-actions.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "alignClass",
@@ -18050,7 +18053,7 @@
         {
           "name": "defaultActionsLabel",
           "kind": "component-constant",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "component-constant symbols do not expose a rendered DOM instance or ref contract."
@@ -18142,7 +18145,7 @@
         {
           "name": "isRowActionItem",
           "kind": "function",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "A type guard; renders nothing."
@@ -18214,7 +18217,7 @@
         {
           "name": "pickShortcut",
           "kind": "function",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
@@ -18232,7 +18235,7 @@
         {
           "name": "RowAction",
           "kind": "type",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -18241,7 +18244,7 @@
         {
           "name": "RowActionItem",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -18250,7 +18253,7 @@
         {
           "name": "RowActionMenuItems",
           "kind": "component",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Renders a composed part and takes no ref."
@@ -18259,7 +18262,7 @@
         {
           "name": "RowActionSeparator",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "source": "packages/ui/registry/ui/row-actions.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -18702,15 +18705,6 @@
           ],
           "cssVariables": []
         },
-        "RowActionMenuItems": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["row-action-submenu-trigger"]
-            }
-          ],
-          "cssVariables": []
-        },
         "RowActionsMenu": {
           "attributes": [
             {
@@ -18792,6 +18786,15 @@
             {
               "name": "data-slot",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RowActionMenuItems": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["row-action-submenu-trigger"]
             }
           ],
           "cssVariables": []
@@ -31919,7 +31922,10 @@
       "since": "0.25.100",
       "family": "data",
       "wave": "Data display",
-      "sourceFiles": ["packages/ui/registry/ui/list-toolbar.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/list-toolbar-context.tsx",
+        "packages/ui/registry/ui/list-toolbar.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "ListToolbar",
@@ -32077,10 +32083,37 @@
         {
           "name": "useListToolbar",
           "kind": "hook",
-          "source": "packages/ui/registry/ui/list-toolbar.tsx",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "ListToolbarContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarContextValue",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ListToolbarTip",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/list-toolbar-context.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
