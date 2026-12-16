@@ -6814,6 +6814,7 @@ const SWEEP = [
   "",
   "- [ ] [@Board plan](mention://task/t9)",
   "- [ ] plain",
+  "- [ ] Call [@Board plan](mention://task/t9)",
   "",
   ':::tasks{id="a"}',
   "- [ ] [@Public](mention://task/t1) — [@Secret plan](mention://task/restricted:t8)",
@@ -6875,6 +6876,7 @@ test("a restricted mention — by its id or by the provider — is never named o
         headingLinkHref={(anchor) => `#${anchor.slug}`}
         onOutlineChange={record}
         onTaskOpen={record}
+        onMakeTask={(items) => record(items)}
         onValueChange={onValueChange}
         annotations={[
           {
@@ -6913,6 +6915,27 @@ test("a restricted mention — by its id or by the provider — is never named o
   const items = box.querySelectorAll("li[data-type=taskItem]");
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
+  // Make task on the line with a restricted mention: its name and the title handed over.
+  await userEvent.hover(items[2]!.querySelector("p")!);
+  const make = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>(
+      '[data-slot="text-edit-make-task"]',
+    );
+    expect(found).not.toBeNull();
+    return found!;
+  });
+  record(make.getAttribute("aria-label"));
+  await userEvent.click(make);
+  // Copy as Markdown on the heading.
+  const write = vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockResolvedValue(undefined);
+  onTestFinished(() => write.mockRestore());
+  await userEvent.click(box.querySelector("h2")!);
+  await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+  await editor.getByRole("menuitem", { name: /Copy as Markdown/ }).click();
+  await vi.waitFor(() => expect(write).toHaveBeenCalled());
+  record(write.mock.calls);
   // A selection's comment anchor, and the clipboard's text and HTML.
   await userEvent.click(box.querySelector("p")!);
   await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");

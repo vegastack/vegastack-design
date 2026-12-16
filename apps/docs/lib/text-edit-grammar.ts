@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.175.0 sha256-CvtubL+N5B/HpkESSk3GVdwcMEDgA+18Rrc/AcmbhJQ=
+// @vegastack text-edit-grammar@0.175.0 sha256-qvn8LK7XDMlPFg6TYDyluilW1IMcTOc1JFMCoMan3GU=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -178,7 +178,15 @@ export interface MentionToken {
 /**
  * The parse boundary for a mention: every reader of a mention (`parseMentionLink`, `mentionParts`,
  * the editor's mention node, `MarkdownView`'s HTML reader) builds its token here, so a restricted
- * one never carries its stored label.
+ * one never carries its stored label. *
+ * The restricted-mention policy (reviews judge against it): (a) a `restricted:` mention is redacted
+ * when it is read, here, on every render, copy and export path; (b) a mention the provider
+ * restricts is redacted on every rendered or copied surface through `mentionDisplay`; (c) host
+ * callbacks (href, status, image, avatar, task open and toggle lookups) and host-supplied live-block
+ * renderers are the host's own code: they receive the document's ids as the host stored them, and
+ * the host applies its own access rules; (d) value, commit and save callbacks return the document
+ * as stored, and a reader without access round-trips the opaque `restricted:` token; (e) the email
+ * kit restates rule (a) locally because it imports nothing.
  *
  * @example
  * mentionToken("page", "restricted:p9", "Board plan");

@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.175.0 sha256-0kz0oeraTjm1/twrX46kvJB9fFeLwbtm1fmifOej/pw=
+// @vegastack inline-chip@0.175.0 sha256-WbAQjCTbO/l67LQ4/P++YIoe3piOSaCDjVEuHeurtn0=
 
 "use client";
 
@@ -17,8 +17,10 @@ import {
   headingPartsText,
   isMentionRestricted,
   kindEntry,
+  mapMentionLinks,
   mentionKindNoun,
   mentionStateLabel,
+  RESTRICTED_MENTION_PREFIX,
   trustedDisplayLabel,
   withoutIdentifying,
   type DisplayLabel,
@@ -322,7 +324,15 @@ export interface MentionDisplay {
  * What a mention shows this reader: the one display path every part reads a mention through when a
  * provider is present (an editor chip, an outline entry, a copy-link label, a comment anchor, the
  * clipboard). A target the reader may not open (`inlineChipRestricted`: the token's restricted
- * id, or the provider's state) gives "Restricted <noun>" and nothing else — no href, status or id.
+ * id, or the provider's state) gives "Restricted <noun>" and nothing else — no href, status or id. *
+ * The restricted-mention policy (reviews judge against it): (a) a `restricted:` mention is redacted
+ * when it is read, at parse (`mentionToken`), on every render, copy and export path; (b) a mention the provider
+ * restricts is redacted on every rendered or copied surface through `mentionDisplay`; (c) host
+ * callbacks (href, status, image, avatar, task open and toggle lookups) and host-supplied live-block
+ * renderers are the host's own code: they receive the document's ids as the host stored them, and
+ * the host applies its own access rules; (d) value, commit and save callbacks return the document
+ * as stored, and a reader without access round-trips the opaque `restricted:` token; (e) the email
+ * kit restates rule (a) locally because it imports nothing.
  *
  * @example
  * mentionDisplay(mentionToken("task", "t9", "Board plan"), resolver);
@@ -348,6 +358,43 @@ export function mentionDisplay(
     href: resolver?.href?.(token.kind, token.id) ?? null,
     ...(state?.status ? { status: state.status } : {}),
   };
+}
+
+/**
+ * A token as it may leave this reader — a copy, an export: one the reader may not open
+ * (`mentionDisplay`) reads "Restricted <noun>" and carries only an opaque id (its own `restricted:`
+ * token, or the bare prefix for one only the provider restricts), never a real id.
+ *
+ * @example
+ * mentionAsShown(mentionToken("task", "t9", "Board plan"), resolver); // id "restricted:" when restricted
+ */
+export function mentionAsShown(
+  token: MentionToken,
+  resolver: InlineChipResolver | null,
+): MentionToken {
+  const display = mentionDisplay(token, resolver);
+  return display.restricted
+    ? {
+        ...token,
+        label: display.label,
+        id: token.restricted ? token.id : RESTRICTED_MENTION_PREFIX,
+        restricted: true,
+      }
+    : token;
+}
+
+/**
+ * Markdown as it may leave this reader (a Copy button, "Copy as Markdown"): every mention link
+ * through the tokenizer (`mapMentionLinks`) and the provider's restriction (`mentionAsShown`).
+ *
+ * @example
+ * <CopyButton value={markdownAsShown(message.text, resolver)} />
+ */
+export function markdownAsShown(
+  markdown: string,
+  resolver: InlineChipResolver | null,
+): string {
+  return mapMentionLinks(markdown, (token) => mentionAsShown(token, resolver));
 }
 
 /**

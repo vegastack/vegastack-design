@@ -21,7 +21,8 @@
   `mentionToken`, `MentionToken`, `DisplayLabel`, `trustedDisplayLabel`, `mapMentionLinks`,
   `mentionStateLabel`, `mentionKindNoun`, `kindEntry`, `withoutIdentifying`, `headingSlugText`,
   `headingPartsText`, `HeadingPart` (`text-edit-grammar`), `displayAnchor`, `mentionNodeToken`
-  (`text-anchor-doc`), `inlineChipRestricted`, `inlineChipHeadingText`, `mentionDisplay`
+  (`text-anchor-doc`), `inlineChipRestricted`, `inlineChipHeadingText`, `mentionDisplay`, `mentionAsShown`,
+  `markdownAsShown`
   (`inline-chip`) and `MarkdownAnnotationName` (`markdown-view`).
 - **One boundary for restricted mentions**: the mention tokenizer (`mentionToken`, and through it
   `parseMentionLink`, `mentionParts`, `mapMentionLinks`, the editor's mention node and its HTML
@@ -36,6 +37,12 @@
   (`displayAnchor`) and copies text and HTML with each mention as this reader may see it; a
   live-block row's status reads its mentions through the tokenizer. A save by a reader without
   access writes the opaque token back unchanged. `redactMention` is replaced by `mentionToken`.
+- **Copies and quotes**: `UserBubble`'s and `ThreadMessage`'s Copy, `ThreadReplyActions`' Copy and
+  `TextEdit`'s Copy as Markdown give their Markdown through `markdownAsShown` (the tokenizer and
+  the provider, via `mentionAsShown`); `QuotedReplyChip` shows and titles its quote with each
+  mention by the words the reader may see. Make task names its line and hands over its title
+  with each mention through `mentionDisplay`. The policy is written down in the Text Edit and
+  Markdown View docs ("Restricted mentions") and on `mentionToken` and `mentionDisplay`.
 - **InlineChip**: a restricted or deleted chip shows no status tag, its own or the provider's.
 - **BrandLogo**: a comment records that the px minimums assume the 16px root.
 - **Every render surface**: a heading's id is read from its words alone (`headingSlugText`), so it

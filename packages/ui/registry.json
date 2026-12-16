@@ -17997,7 +17997,8 @@
         "@vegastack/button",
         "@vegastack/chat-chip",
         "@vegastack/copy-button",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -18349,7 +18350,9 @@
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {

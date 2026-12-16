@@ -1,4 +1,4 @@
-// @vegastack chat-user-bubble@0.174.0 sha256-dOGG9pTUuw5KnMq1eORbCTqfLSJvEepPHI5ch087AeY=
+// @vegastack chat-user-bubble@0.174.0 sha256-SsMqHw7+uEj8FITtO4ZNpS2nDDHwobyXrG7wdBQ0McA=
 
 "use client";
 
@@ -9,6 +9,10 @@ import { FileText, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatChip } from "@/components/ui/chat-chip";
 import { CopyButton } from "@/components/ui/copy-button";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 
 /** A file the person attached: the AI SDK's `file` part, structurally. */
@@ -68,6 +72,7 @@ function UserBubble({
   const [open, setOpen] = React.useState(false);
   const [fullHeight, setFullHeight] = React.useState<number | null>(null);
   const bodyId = React.useId();
+  const chipResolver = useInlineChipResolver();
 
   React.useLayoutEffect(() => {
     const body = bodyRef.current;
@@ -197,7 +202,8 @@ function UserBubble({
         ) : null}
         {text.trim() ? (
           <CopyButton
-            value={text}
+            // As it may leave this reader: mentions through the tokenizer and the provider.
+            value={markdownAsShown(text, chipResolver)}
             variant="ghost"
             size="icon-xs"
             copyLabel="Copy message"

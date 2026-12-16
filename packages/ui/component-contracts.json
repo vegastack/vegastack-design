@@ -10874,16 +10874,22 @@
         "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/inline-chip",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.42.0",
         "@vegastack/design-tokens@^0.42.0"
       ],
+      "invariants": [
+        "Copy, and a quote's text and tooltip, give a restricted mention (id prefix or the provider's state) only as its kind and opaque token"
+      ],
+      "testFiles": ["packages/ui/registry/ui/chat-user-bubble.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -12479,7 +12485,8 @@
         "@vegastack/button",
         "@vegastack/chat-chip",
         "@vegastack/copy-button",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.42.0",
@@ -12488,7 +12495,8 @@
       ],
       "invariants": [
         "Edit and file callbacks fire for the right targets",
-        "A link below the fold opens the message when it takes keyboard focus"
+        "A link below the fold opens the message when it takes keyboard focus",
+        "Copy gives a restricted mention (id prefix or the provider's state) only as its kind and opaque token"
       ],
       "testFiles": ["packages/ui/registry/ui/chat-user-bubble.test.tsx"],
       "coverage": {
@@ -30141,6 +30149,24 @@
         {
           "name": "MentionDisplay",
           "kind": "interface",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "markdownAsShown",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/inline-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "mentionAsShown",
+          "kind": "function",
           "source": "packages/ui/registry/ui/inline-chip.tsx",
           "ref": {
             "status": "not-applicable",

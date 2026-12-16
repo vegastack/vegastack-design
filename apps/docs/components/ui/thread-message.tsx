@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.174.0 sha256-+bFK5rePyMkToyfLko8avYmlunYPhBhenVyijmbQ2vY=
+// @vegastack thread-message@0.174.0 sha256-A6dO383K0BAwQu+ID11rCFQcONZIzRPBTX9d1s7pzMs=
 
 "use client";
 
@@ -14,6 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { ChatChip } from "@/components/ui/chat-chip";
 import { CopyButton } from "@/components/ui/copy-button";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+} from "@/components/ui/inline-chip";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { MessageScrollerButton } from "@/components/ui/message-scroller";
 import type { Person } from "@/components/ui/person-avatar";
@@ -29,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
+import { mentionLabels } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadMessage — a person's message in a thread. Your own sit on the right, other people's on the
@@ -106,6 +111,7 @@ function ThreadMessage({
   const [open, setOpen] = React.useState(false);
   const [fullHeight, setFullHeight] = React.useState<number | null>(null);
   const bodyId = React.useId();
+  const chipResolver = useInlineChipResolver();
   const own = side === "own";
 
   React.useLayoutEffect(() => {
@@ -273,7 +279,7 @@ function ThreadMessage({
         ) : null}
         {text.trim() ? (
           <CopyButton
-            value={text}
+            value={markdownAsShown(text, chipResolver)}
             variant="ghost"
             size="icon-xs"
             copyLabel="Copy message"
@@ -325,6 +331,7 @@ function ThreadReplyActions({
   className,
   ...props
 }: ThreadReplyActionsProps) {
+  const chipResolver = useInlineChipResolver();
   return (
     <div
       data-slot="thread-reply-actions"
@@ -338,7 +345,7 @@ function ThreadReplyActions({
     >
       {onReact ? <ReactionAdd onSelect={onReact} label="React" /> : null}
       <CopyButton
-        value={text}
+        value={markdownAsShown(text, chipResolver)}
         variant="ghost"
         size="icon-xs"
         copyLabel="Copy reply"
@@ -415,7 +422,11 @@ function QuotedReplyChip({
   ) : (
     <PersonName person={author} variant="compact" />
   );
-  const line = text.replace(/\s+/g, " ").trim();
+  // Read through the tokenizer and the provider: each mention by the words this reader may see,
+  // in the line and its tooltip alike.
+  const chipResolver = useInlineChipResolver();
+  const shown = mentionLabels(markdownAsShown(text, chipResolver));
+  const line = shown.replace(/\s+/g, " ").trim();
   return (
     <div
       data-slot="quoted-reply-chip"
@@ -437,7 +448,7 @@ function QuotedReplyChip({
         <Button
           variant="link"
           size="xs"
-          title={text}
+          title={shown}
           onClick={onOpen}
           data-slot="quoted-reply-text"
           className="h-6 min-w-0 flex-1 justify-start px-0 font-normal text-muted-foreground hover:text-foreground"
@@ -447,7 +458,7 @@ function QuotedReplyChip({
       ) : (
         <span
           data-slot="quoted-reply-text"
-          title={text}
+          title={shown}
           className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
         >
           {line}
