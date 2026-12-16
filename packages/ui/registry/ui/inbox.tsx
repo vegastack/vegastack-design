@@ -1277,6 +1277,7 @@ export function InboxRow({
               <RelativeTime
                 date={at}
                 focusable={false}
+                format="minimal"
                 className="whitespace-nowrap"
               />
             ) : null}
@@ -1435,6 +1436,7 @@ export function InboxUpdateGroup({
             <RelativeTime
               date={latest.at}
               focusable={false}
+              format="minimal"
               className="text-xs leading-5 whitespace-nowrap text-muted-foreground"
             />
           </span>
@@ -1560,6 +1562,7 @@ export function InboxUpdateLine({
           <RelativeTime
             date={at}
             focusable={false}
+            format="minimal"
             className="shrink-0 whitespace-nowrap"
           />
         </p>
