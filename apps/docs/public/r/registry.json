@@ -1312,8 +1312,8 @@
       "meta": {
         "whenToUse": "A file browser's trail: drop rows onto a parent folder's crumb, or jump to a sibling folder from a segment's menu.",
         "whenNotToUse": "A plain location trail (Breadcrumb alone), or primary navigation.",
-        "version": "0.174.0",
-        "integrity": "sha256-R1oEo2XdO40bMs6hr0vBUwQTl4Oz5f65Aavv5gT86oc="
+        "version": "0.175.2",
+        "integrity": "sha256-14H9je7AAMNJluu13GFSBzkU2dPk4oG6/QM1mjzKtL4="
       }
     },
     {
@@ -19595,8 +19595,8 @@
       "meta": {
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
-        "version": "0.175.0",
-        "integrity": "sha256-nqyo9dX1kfWGXfhOsdbcQKJv/jBz5NyrTcTCJn0l3u4="
+        "version": "0.175.2",
+        "integrity": "sha256-GD8AY79jJ71X1NGBnL7t/c9EJBEQjdm4JM7wL64+VPI="
       }
     },
     {
@@ -27182,8 +27182,8 @@
       "meta": {
         "whenToUse": "Showing a record's phones, emails, domains, website or address, and a table's phone, email, URL and address values.",
         "whenNotToUse": "Editing them (PhoneInput, EmailInput, DomainInput, AddressInput).",
-        "version": "0.174.0",
-        "integrity": "sha256-lwbDHXGgCbRQXp3PB9oJ9kpO9nEEUSCeDGZgl+IqZyg="
+        "version": "0.175.2",
+        "integrity": "sha256-3D7gV8c1N38QetdGBwSGmius83n/GXhMIjIiP6h5GtA="
       }
     },
     {
