@@ -63,6 +63,9 @@ async function requestUntil(
       );
       await response.body?.cancel();
     } catch (error) {
+      // Only cosign's own "did not verify" (it ran and exited non-zero) can be a stale edge copy;
+      // a missing binary or a filesystem error won't change by waiting.
+      if (typeof error?.status !== "number") throw error;
       lastError = error;
       if (attempt === MAX_ATTEMPTS) break;
     }
@@ -672,6 +675,9 @@ try {
       verifiedDir = verify(signatureText);
       break;
     } catch (error) {
+      // Only cosign's own "did not verify" (it ran and exited non-zero) can be a stale edge copy;
+      // a missing binary or a filesystem error won't change by waiting.
+      if (typeof error?.status !== "number") throw error;
       lastError = error;
       if (attempt === MAX_ATTEMPTS) break;
       console.log(
