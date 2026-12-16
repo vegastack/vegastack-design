@@ -119,6 +119,9 @@ test("a read-only draft and a version diff show a restricted mention only as its
         kind="slack"
         value={{ to: "sales", text }}
         onChange={() => {}}
+        onSend={() => {}}
+        onSaveDraft={() => {}}
+        onDiscard={() => {}}
         state="read-only"
       />
       <DiffView before={text} after={`${text}\nThen send it.`} />
