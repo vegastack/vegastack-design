@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-4NUVSbDN2mm8BZliGIgfn7ati9+/RHZLQq3PVcyVyjk=
+// @vegastack chat-work-log@0.174.0 sha256-8F/3H/w4T7V9taxCCiRSHVEKphfBgEUjkPsrchX2tik=
 
 "use client";
 
@@ -680,45 +680,36 @@ const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
 };
 
 /**
- * A call's input as this reader may see it: every string in it (a message body, a note, a
- * description) through `markdownAsShown`, so a restricted mention reads "Restricted <noun>" with
- * an opaque id. Display only: the host's operations keep `part.input` as it was.
+ * A call's input as this reader may see it: first its plain JSON form (one `JSON.parse(
+ * JSON.stringify(…))`, so every `toJSON`, getter, function and odd prototype is settled once and a
+ * cycle is refused), then every string and every key in that plain data through
+ * `markdownAsShown`, so a restricted mention reads "Restricted <noun>" with an opaque id. Display
+ * only: the host's operations keep `part.input` as it was.
  */
 function shownInput(
   value: unknown,
   resolver: InlineChipResolver | null,
-  seen: WeakSet<object> = new WeakSet(),
 ): unknown {
   if (typeof value === "string") return markdownAsShown(value, resolver);
-  if (value == null || typeof value !== "object") return value;
-  // A cycle can't be printed: refused here, so nothing of the original (nor its own `toJSON`)
-  // ever reaches `JSON.stringify`. `seen` holds only the objects being walked now (the
-  // ancestors): the same object reached twice side by side is no cycle, and each copy is shown
-  // redacted.
-  if (seen.has(value))
-    throw new TypeError("A cyclic tool input can't be shown");
-  seen.add(value);
-  try {
-    // A value with its own JSON form (a Date, an array or object that defines `toJSON`) shows as
-    // that form, redacted like any other: what `JSON.stringify` would print is what gets checked.
-    // A `toJSON` that hands back the value itself walks its own fields below.
-    const toJSON = (value as { toJSON?: unknown }).toJSON;
-    if (typeof toJSON === "function") {
-      const json: unknown = toJSON.call(value);
-      if (json !== value) return shownInput(json, resolver, seen);
-    }
-    if (Array.isArray(value))
-      return value.map((item) => shownInput(item, resolver, seen));
-    // Functions print nothing in JSON, and a copied `toJSON` could print the original again: the
-    // shown copy holds data only.
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([, item]) => typeof item !== "function")
-        .map(([key, item]) => [key, shownInput(item, resolver, seen)]),
-    );
-  } finally {
-    seen.delete(value);
+  if (Array.isArray(value)) {
+    const out: unknown[] = [];
+    for (let index = 0; index < value.length; index++)
+      out.push(shownInput(value[index], resolver));
+    return out;
   }
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    // Own data properties only: a "__proto__" key from the JSON stays a key, never a prototype.
+    for (const key of Object.keys(value))
+      Object.defineProperty(out, markdownAsShown(key, resolver), {
+        value: shownInput((value as Record<string, unknown>)[key], resolver),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    return out;
+  }
+  return value;
 }
 
 function inputText(
@@ -726,12 +717,15 @@ function inputText(
   resolver: InlineChipResolver | null,
 ): string | null {
   if (input == null) return null;
+  if (typeof input === "string") return markdownAsShown(input, resolver);
   try {
-    // The shown copy carries no `toJSON` of its own, so what prints is what was checked.
-    const shown = shownInput(input, resolver);
+    // Plain data only from here on: what prints is what was checked.
+    const plain: unknown = JSON.parse(JSON.stringify(input) ?? "null");
+    const shown = shownInput(plain, resolver);
     if (typeof shown === "string") return shown;
     return JSON.stringify(shown, null, 2);
   } catch {
+    // A cycle (or a value JSON can't print) shows no input.
     return null;
   }
 }

@@ -208,6 +208,14 @@ test("every part that shows a person's or an agent's Markdown as plain text show
                   return this;
                 },
               },
+              // A mention as a key, a function with its own toJSON, an array whose map lies.
+              [text]: 1,
+              fns: [Object.assign(() => {}, { toJSON: () => text })],
+              liar: Object.assign([text], {
+                map() {
+                  return this;
+                },
+              }),
             },
           },
           {
