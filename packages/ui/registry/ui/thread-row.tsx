@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-PHOQo7FNrdvC/Tot7VXCcAjnHpT4FvEFqqWNeVMDPh0=
+// @vegastack thread-row@0.170.0 sha256-Uz3eb6DAaMKyPURFyYsv9NcYDIKH4kT1bt6zWfO6ZcQ=
 
 "use client";
 
@@ -6,6 +6,8 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
 
+import { AgentActivity } from "@/components/ui/agent-activity";
+import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { AppLink } from "@/components/ui/link-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +34,6 @@ import {
   useTimeZone,
 } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusGlyph } from "@/components/ui/status-glyph";
-import { TextSpinner } from "@/components/ui/text-spinner";
 import {
   dayDelta,
   formatDate,
@@ -51,7 +51,16 @@ import {
 
 /** The one status a row shows, at the far right; the first in this order wins: needs-you, working, waiting, unread. */
 export type ThreadRowStatus =
-  | { kind: "working" }
+  | {
+      kind: "working";
+      /**
+       * The real step, as the server words it ("Reading 3 files"); without it, "Working".
+       * @default undefined
+       */
+      label?: string;
+      /** Before the first step: the bolt pulses and the row says "Thinking". @default false */
+      thinking?: boolean;
+    }
   | { kind: "needs-you" }
   | { kind: "waiting"; until: string }
   | { kind: "unread" };
@@ -68,6 +77,11 @@ export type ThreadRowOrigin =
       nextRunAt: string | null;
       /** It is paused: "Paused" in place of the next run. @default false */
       paused?: boolean;
+      /**
+       * The agent that runs it: its face, asleep until the next run (or paused), stands in for
+       * the repeat icon. @default undefined
+       */
+      agent?: { name: string; face?: AgentFaceSpec | null };
     }
   | { kind: "slack" }
   | { kind: "check_in" }
@@ -142,6 +156,12 @@ export interface ThreadRowProps extends Omit<
   pinned?: boolean;
   /** The open thread. @default false */
   selected?: boolean;
+  /**
+   * Its status changed since the person last looked (a run finished, or it started waiting on
+   * them): the status arrives once on this view — the dot pops in, "Needs you" arrives. Pass it on
+   * the first view after the change only. @default false
+   */
+  fresh?: boolean;
   /** The ⋯ menu's actions; empty draws no menu. @default undefined */
   actions?: readonly ThreadRowAction[];
 }
@@ -220,36 +240,51 @@ function automationParts(
   return [last, next];
 }
 
+/** The repeat icon of an automation's row. */
+function AutomationIcon() {
+  return (
+    <Repeat
+      aria-hidden="true"
+      strokeWidth={1.5}
+      className="size-3.5 shrink-0 self-center text-muted-foreground"
+    />
+  );
+}
+
+/** The face, loaded on demand: a list of plain threads never pulls its drawing in. */
+const AgentFace = React.lazy(() =>
+  import("@/components/ui/agent-face").then((m) => ({ default: m.AgentFace })),
+);
+
 function StatusSlot({
   status,
   options,
+  fresh,
 }: {
   status: ThreadRowStatus;
   options: DateTimeOptions;
+  fresh: boolean;
 }) {
   switch (status.kind) {
     case "needs-you":
-      // COL-25: the person's turn is a ✋ and words in the body ink, never amber.
-      return (
-        <span
-          data-slot="thread-row-status"
-          data-status="needs-you"
-          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
-        >
-          <StatusGlyph status="needs-you" size={14} label={null} />
-          Needs you
-        </span>
-      );
     case "working":
+      // R15: the agent's state is the one `AgentActivity` everywhere — the bolt in the presence
+      // colour with the real step while it works, a still ✋ and "Needs you" when it waits.
       return (
-        <span
+        <AgentActivity
+          arrived={fresh}
           data-slot="thread-row-status"
-          data-status="working"
-          className="flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground"
-        >
-          <TextSpinner label="" />
-          Working
-        </span>
+          data-status={status.kind}
+          state={
+            status.kind === "needs-you"
+              ? "needs-you"
+              : status.thinking
+                ? "thinking"
+                : "working"
+          }
+          label={status.kind === "working" ? status.label : undefined}
+          className="max-w-40 text-xs whitespace-nowrap"
+        />
       );
     case "waiting":
       return (
@@ -284,7 +319,13 @@ function StatusSlot({
           aria-label="Unread"
           className="flex size-4 items-center justify-center"
         >
-          <span className="size-2 rounded-full bg-unread" />
+          {/* A run that finished while the person was away: the dot arrives once on first view. */}
+          <span
+            className={cn(
+              "size-2 rounded-full bg-unread",
+              fresh && "motion-pop-in",
+            )}
+          />
         </span>
       );
   }
@@ -356,6 +397,7 @@ function ThreadRow({
   produced,
   pinned = false,
   selected = false,
+  fresh = false,
   actions,
   className,
   ...props
@@ -394,11 +436,21 @@ function ThreadRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-baseline gap-2">
           {automation ? (
-            <Repeat
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-3.5 shrink-0 self-center text-muted-foreground"
-            />
+            automation.agent ? (
+              // The agent asleep until its next run: personality from its face, not a new glyph.
+              <React.Suspense fallback={<AutomationIcon />}>
+                <AgentFace
+                  face={automation.agent.face}
+                  name={automation.agent.name}
+                  size={14}
+                  state={automation.paused ? "paused" : "scheduled"}
+                  label=""
+                  className="self-center"
+                />
+              </React.Suspense>
+            ) : (
+              <AutomationIcon />
+            )
           ) : null}
           <AppLink
             href={href}
@@ -506,7 +558,7 @@ function ThreadRow({
         </span>
         {shown ? (
           <div className="flex h-5 max-w-full min-w-0 items-center">
-            <StatusSlot status={shown} options={options} />
+            <StatusSlot status={shown} options={options} fresh={fresh} />
           </div>
         ) : null}
       </div>

@@ -1699,6 +1699,12 @@
       "family": "internal",
       "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\"",
       "rationale": "Upstream ships no stage track. A PreviewCard mini: one segment per stage filled to the current one in quiet ink, one accent at most (L12, L22); no patch."
+    },
+    "agent-activity": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 15-12-2026, polish R15 (\"when an agent is working in the thread, you can show that it is working through an animation … thinking, working\")",
+      "rationale": "Upstream ships no agent-state part. One vocabulary on the bolt loader (TextSpinner Strike and Pulse, MOT-14) in the presence colour (COL-32), with StatusGlyph's still marks and AgentFace for the ring; no patch."
     }
   }
 }

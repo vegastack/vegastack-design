@@ -1,0 +1,261 @@
+---
+title: Agent Activity
+description: What an agent is doing, one way everywhere — Pulse while it thinks, Strike and the real step while it works, one settle when done.
+audience: public
+registry: agent-activity
+status: preview
+since: 0.174.0
+a11y: decorative mark; words visible or screen-reader only
+preview: agentActivity
+---
+
+## Install
+
+<InstallSteps name="agent-activity" />
+
+## Usage
+
+```tsx
+import { AgentActivity } from "@/components/ui/agent-activity";
+
+<AgentActivity state="working" label="Reading 3 files" />;
+```
+
+Every place an agent can be active shows it with this one part: a chat row's status, a run's
+header, a card's corner, the agent's face in a list or the sidebar. It is the bolt loader
+([Text Spinner](/docs/components/text-spinner)) in the agent-presence colour, with words. The
+words are the real step as the server says it ("Reading 3 files", "Searching the web") and change
+only when the step changes; there is no "Thinking…" loop with nothing behind it.
+
+Press Send below: the message lifts into the thread, the agent thinks, works through four real
+steps and settles once when the answer arrives.
+
+<ComponentPreview
+  name="agentActivity"
+  file="components/preview/agent-activity.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="agent-activity" />
+
+## Examples
+
+### States
+
+| State       | Mark                                      | Words                             |
+| ----------- | ----------------------------------------- | --------------------------------- |
+| `idle`      | nothing (a face shows on its own)         | none                              |
+| `thinking`  | the bolt's Pulse, in the presence colour  | "Thinking", muted                 |
+| `working`   | the bolt's Strike, in the presence colour | the real step, muted              |
+| `needs-you` | a still ✋ in the body ink                | "Needs you", in the body ink, 500 |
+| `done`      | a muted ✓ that settles once               | "Done", muted                     |
+| `failed`    | a still muted ✗                           | "Couldn't finish", muted          |
+
+"Needs you" is the person's turn: not an error, so not ⚠ or amber, and not the agent's presence.
+It is a still ✋ in the body ink, its emphasis in the words' weight (COL-25, amended 2026-12-15);
+the agent's face draws the same turn in ink. Done and failed are neutral (R10). The words are
+Geist Sans everywhere; Geist Pixel is only for a chat turn's live step line.
+
+<ComponentPreview
+  name="agentActivityStates"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### Done settles once
+
+The ✓ settles (`motion-check`) only on the render where thinking or working turned into done. A
+page that opens on a finished run shows a still ✓.
+
+<ComponentPreview
+  name="agentActivitySettle"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### Sizes
+
+`inline` is the mark and its words at the size of the line it sits in. `dot` is a 6px presence dot
+for the tightest places (a sidebar item, a card's corner), its words read to screen readers. `face`
+draws the agent's face (`agent`) itself at work: while it thinks or works the face breathes — its
+own gentle 3% swell, 2.4s while it works and on Pulse's 1.8s while it thinks — and carries one 6px
+presence dot where its own silhouette meets the lower-right (each preset's spot is generated
+with the shapes, so the dot is in the server HTML), cut out of the surface by a 2px gap
+(`surface`), like an online-status dot. A custom face takes the corner. The dot is the face's only presence colour and the same at every size, a 24px row
+included. The face's pose badge says what kind of work (a gear in neutral ink while it works, a
+thought cloud while it thinks). Idle, done, needs you and failed are still, with no dot. Never a
+ring, a halo or any background behind a face (R15, operator 15-12-2026).
+
+<ComponentPreview
+  name="agentActivitySizes"
+  file="components/preview/agent-activity.tsx"
+/>
+
+The face at work: an "Agents at work" card at 40px, an agent's header at 48px, and a dense 24px
+row — the same dot at every size.
+
+<ComponentPreview
+  name="agentActivityFace"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### In a chat list
+
+`ThreadRow` shows it at the far right: `{ kind: "working", label }` carries the real step,
+`thinking: true` the moments before the first one.
+
+<ComponentPreview
+  name="agentActivityInRows"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### An agent with nothing yet
+
+An agent's empty panel shows the still dot-matrix agent (`EmptyHeroMark mark="agents"`), one
+sentence and one action. It does not move: idle is still.
+
+<ComponentPreview
+  name="agentActivityIdle"
+  file="components/preview/agent-activity.tsx"
+/>
+
+### Character
+
+Personality is in timing and words, never more colour (R15). Every piece below moves only on a real
+change, once, or for as long as the state lasts, and is still under reduced motion.
+
+#### In the sidebar
+
+A chat's 16px face (`size="face"`, `faceSize={16}`, as a `NavTreeItem` icon) breathes and
+carries the presence dot at its corner while its run is live.
+
+<ComponentPreview
+  name="characterSidebar"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The live line moves on with the work
+
+`LiveLine`'s words fade in when the step changes (never per token), and `steps` rises once as each
+step lands (`motion-number`). `AgentActivity` does the same with its `label`.
+
+<ComponentPreview
+  name="characterLiveLine"
+  file="components/preview/agent-activity.tsx"
+/>
+
+After 45 seconds with no news, the second line says who waits on what: "Scout is waiting on Xero".
+
+<ComponentPreview
+  name="characterWaiting"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### What happened while you were away
+
+A row whose run finished, or started waiting on you, since you last looked arrives once on the
+first view (`ThreadRow fresh`, `AgentActivity arrived`): "Needs you" pops in, the unread dot pops
+in. An automation's row shows its agent's face asleep until the next run, in place of the repeat
+icon.
+
+<ComponentPreview
+  name="characterArrived"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### An agent's card
+
+While an agent has live work, its card's second line is its activity ("Working on 2 chats"); the
+avatar stays still. Idle shows the place again.
+
+<ComponentPreview
+  name="characterAgentCard"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### A record with a run
+
+While the agent is still changing the record, the brief's change line leads with the working bolt
+(`changes.live`); the face returns when it is done. The brief's loading and writing states use the
+same marks: Pulse while it reads, Strike while it writes.
+
+<ComponentPreview
+  name="characterRecordRun"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The composer
+
+While the agent works, the box invites a steer (`workingPlaceholder="Steer Scout…"`), and
+reconnecting leads with the agent's Pulse — the mark the person already reads as "waiting".
+
+<ComponentPreview
+  name="characterComposer"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### The empty directory
+
+The dot-matrix agent draws itself in, row by row in about 300ms, on the person's first view ever
+(`EmptyHero drawIn`, read and written through the app's per-person store), then is still on every
+visit after.
+
+<ComponentPreview
+  name="characterEmptyDraw"
+  file="components/preview/agent-activity.tsx"
+/>
+
+#### A background tab
+
+`useAgentActivityTitle(state)` adds a word to the tab title while the page is hidden and its agent
+thinks, works or needs you ("Weekly sales summary · Needs you"). Words only, never an animated
+favicon; the title returns when the tab is shown.
+
+```tsx
+useAgentActivityTitle(turn.state);
+```
+
+#### On the phone
+
+The phone app draws the same vocabulary with its own motion tokens: the bolt's Strike and Pulse,
+the ✋ for Needs you, a still mark with the same words under reduced motion, and one light haptic
+on done only when that chat is open in the foreground.
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/agent-activity.tsx"
+  name="AgentActivityProps"
+/>
+
+`AgentActivityMark` draws the mark alone, decorative, for a host that writes its own words in its
+own layout (a badge, a gutter):
+
+<ApiTable
+  path="../../packages/ui/registry/ui/agent-activity.tsx"
+  name="AgentActivityMarkProps"
+/>
+
+## Accessibility
+
+- The mark is decorative (`aria-hidden`). At `inline` the words are visible text; at `dot` they are
+  visually hidden text; at `face` the part is an image named "Scout, Thinking".
+- It is not a live region: a list of rows would talk over itself. The host announces the change that
+  matters once (a chat turn's live line already does).
+- Under reduced motion every mark is still — Strike and Pulse end on the full bolt and the loader
+  tokens read 0ms; the done settle collapses — and the words stay the same.
+- Colour is never the only cue: each state has its own words and, except thinking and working, its
+  own glyph shape.
+
+<StatesTested name="agent-activity" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the real step as the label and change it only when the step changes."
+  dont="Cycle made-up words (Thinking… Pondering… Almost there…) or keep a mark moving after the run ends."
+/>
+
+<DoDont
+  do="Show one activity per row, in the status slot or on the face."
+  dont="Put a moving face, a moving face and a moving bolt in the same row, or tint the row, its title or its button in the presence colour."
+/>

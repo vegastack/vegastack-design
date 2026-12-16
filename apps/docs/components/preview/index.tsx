@@ -57,6 +57,7 @@ export * from "./task-list";
 export * from "./context-ring";
 export * from "./context-panel";
 export * from "./model-effort-menu";
+export * from "./agent-activity";
 export * from "./text-spinner";
 export * from "./agent-face";
 export * from "./status-glyph";

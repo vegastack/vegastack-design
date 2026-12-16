@@ -1,4 +1,6 @@
-// @vegastack empty-hero@0.166.1 sha256-LIG9JcRkN/7Llpg78kohPyKv+gKdG8x0MMcAWhv7WI8=
+// @vegastack empty-hero@0.166.1 sha256-PDeResZAYBVXf+qp1tizk3U18t3i8h1Qn6oIgMiljZc=
+
+"use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -124,6 +126,12 @@ export interface EmptyHeroMarkProps extends Omit<
 > {
   /** Which mark to draw. */
   mark: EmptyHeroMarkName;
+  /**
+   * The lit dots draw themselves in once, row by row (about 300ms), as the mark mounts. Pair it
+   * with a first-view-ever check (`EmptyHero`'s `drawIn`); never on every visit. Reduced motion
+   * shows the mark at rest. @default false
+   */
+  draw?: boolean;
 }
 
 /**
@@ -135,6 +143,7 @@ export interface EmptyHeroMarkProps extends Omit<
  */
 export function EmptyHeroMark({
   mark,
+  draw = false,
   className,
   ...props
 }: EmptyHeroMarkProps) {
@@ -144,6 +153,7 @@ export function EmptyHeroMark({
       aria-hidden
       data-slot="empty-hero-mark"
       data-mark={mark}
+      data-draw={draw ? "" : undefined}
       className={cn("grid w-fit grid-cols-11 gap-1", className)}
       {...props}
     >
@@ -152,7 +162,20 @@ export function EmptyHeroMark({
           <span
             key={`${y}-${x}`}
             data-lit={dot === "#" ? "" : undefined}
-            className="size-1.5 rounded-full bg-foreground/8 data-lit:bg-foreground/85"
+            className={cn(
+              "size-1.5 rounded-full bg-foreground/8 data-lit:bg-foreground/85",
+              draw &&
+                dot === "#" &&
+                "animate-in duration-quick ease-enter fill-mode-both fade-in-0 zoom-in-50",
+            )}
+            // Row by row, a third of a loader frame apart: the whole mark in about 300ms.
+            style={
+              draw && dot === "#"
+                ? {
+                    animationDelay: `calc(var(--duration-loader-frame) * ${y} / 3)`,
+                  }
+                : undefined
+            }
           />
         )),
       )}
@@ -213,6 +236,47 @@ export interface EmptyHeroProps extends Omit<
    * @default "h2"
    */
   headingLevel?: "h1" | "h2" | "h3";
+  /**
+   * The built-in mark draws itself in on the person's first view ever, and never again: `seen`
+   * reads, and `markSeen` writes, the app's per-person store under `storageKey` (a user
+   * preference, not this browser). Until it has read, the mark waits hidden; seen, it is simply
+   * there. @default undefined
+   */
+  drawIn?: {
+    storageKey: string;
+    seen: (storageKey: string) => boolean;
+    markSeen: (storageKey: string) => void;
+  };
+}
+
+/** The built-in mark, drawn in on the first view ever (see `EmptyHero`'s `drawIn`). */
+function FirstViewMark({
+  mark,
+  drawIn,
+}: {
+  mark: EmptyHeroMarkName;
+  drawIn: NonNullable<EmptyHeroProps["drawIn"]>;
+}) {
+  const [phase, setPhase] = React.useState<"reading" | "draw" | "rest">(
+    "reading",
+  );
+  const { storageKey, seen, markSeen } = drawIn;
+  React.useEffect(() => {
+    if (seen(storageKey)) setPhase("rest");
+    else {
+      setPhase("draw");
+      markSeen(storageKey);
+    }
+    // Once per mount: the store is read on arrival only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+  return (
+    <EmptyHeroMark
+      mark={mark}
+      draw={phase === "draw"}
+      className={cn("mb-2", phase === "reading" && "invisible")}
+    />
+  );
 }
 
 /**
@@ -236,12 +300,17 @@ export function EmptyHero({
   starters,
   startersLabel = "Start with",
   headingLevel: Heading = "h2",
+  drawIn,
   className,
   ...props
 }: EmptyHeroProps) {
   const markNode =
     typeof mark === "string" && mark in MARKS ? (
-      <EmptyHeroMark mark={mark as EmptyHeroMarkName} className="mb-2" />
+      drawIn ? (
+        <FirstViewMark mark={mark as EmptyHeroMarkName} drawIn={drawIn} />
+      ) : (
+        <EmptyHeroMark mark={mark as EmptyHeroMarkName} className="mb-2" />
+      )
     ) : (
       (mark as React.ReactNode)
     );

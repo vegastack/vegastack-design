@@ -77,7 +77,8 @@ and moving with its head: a thought cloud while it thinks, a turning gear while 
 bubble while it writes, ink ticks when it needs you, sparkles when it replied, a red alert when it
 failed, z's when it is scheduled and a pause sign when it is paused. Every face, Pebble and Mini,
 marks a working or thinking agent with one 6px presence dot at its bottom corner, and only then:
-an agent never wears a person's green online dot. A state change blinks,
+an agent never wears a person's green online dot. `AgentActivity` passes `presence={false}` and
+places that dot itself, so it is in the server HTML before the face loads. A state change blinks,
 squashes once and springs the new cue.
 
 | State     | Eyes and mouth                                         | Body                               | Cue           |

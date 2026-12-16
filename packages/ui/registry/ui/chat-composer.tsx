@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.166.1 sha256-pviDRJZIUK+NTyg0bnYJK6VETW5KeIKwKdBoeNdR5gU=
+// @vegastack chat-composer@0.166.1 sha256-N5KkFGSBTj6hfGek3uX+ubQSD6Xihy/jLXRtWSchDHw=
 
 "use client";
 
@@ -30,6 +30,7 @@ import {
   type TextEditHandle,
   type TextEditProps,
 } from "@/components/ui/text-edit";
+import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import {
   Tooltip,
@@ -890,7 +891,8 @@ export interface ChatComposerNoticeProps extends Omit<
 const NOTICE_LEAD = {
   info: <Info aria-hidden className="text-muted-foreground" />,
   warning: <TriangleAlert aria-hidden className="text-warning-text" />,
-  progress: <TextSpinner variant="waiting" label="" />,
+  // R15: waiting on the connection is the agent's Pulse, the same mark the person reads as "waiting".
+  progress: <AgentActivityMark state="thinking" />,
 } as const;
 
 /**
@@ -1334,6 +1336,11 @@ export interface ChatComposerInputProps {
   placeholder?: string;
   /** Shown instead while the card rests: "Reply to William…". @default placeholder */
   restPlaceholder?: string;
+  /**
+   * Shown instead while the agent works (`state="running"`): an invitation to steer, "Steer
+   * William…". Words only, no colour. @default placeholder
+   */
+  workingPlaceholder?: string;
   /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
   minRows?: number;
   /** Lines it grows to before it scrolls inside. @default 8 */
@@ -1362,6 +1369,7 @@ export interface ChatComposerInputProps {
 export function ChatComposerInput({
   placeholder,
   restPlaceholder,
+  workingPlaceholder,
   minRows: minRowsProp,
   maxRows = 8,
   mentions,
@@ -1391,7 +1399,11 @@ export function ChatComposerInput({
           framed
           defaultValue={composer.draft.value}
           placeholder={
-            composer.resting ? (restPlaceholder ?? placeholder) : placeholder
+            composer.resting
+              ? (restPlaceholder ?? placeholder)
+              : composer.working
+                ? (workingPlaceholder ?? placeholder)
+                : placeholder
           }
           aria-label={composer.labels?.message ?? "Message"}
           aria-describedby={composer.errorId}

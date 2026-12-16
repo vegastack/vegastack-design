@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "5d79fecdf980f18cf2874e054826f9d795735499e6014d2434b4bd9290d1fb24",
+  "contractSha256": "9a71ae9efb0b99dec100ee3d1941bdbf39a6778f28c92fd6d96f34453e3f5ad0",
   "expectedCounts": {
-    "totalRegistryItems": 909,
-    "components": 304,
+    "totalRegistryItems": 911,
+    "components": 305,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
-    "libs": 39,
+    "libs": 40,
     "chartBlocks": 68
   },
   "records": [
@@ -2742,6 +2742,17 @@
         "packages/ui/registry/ui/text-edit-editor.tsx"
       ],
       "docsSlug": "/docs/components/text-edit",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-activity",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/agent-activity.tsx"
+      ],
+      "docsSlug": "/docs/components/agent-activity",
       "contractStatus": "reconciled"
     },
     {
@@ -9654,6 +9665,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/agent-face-spec.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-face-anchor",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/agent-face-anchor.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

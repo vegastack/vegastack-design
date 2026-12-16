@@ -55,7 +55,7 @@ agent's owner. With no agent there is no state and nothing to render — the Del
 empty state.
 
 An agent on a record is in one of **four states**, and nothing else: **Queued** (◷, muted: it waits
-its turn), **Working** (the bolt loader, `TextSpinner variant="working"`, in the text colour),
+its turn), **Working** (the bolt loader, `TextSpinner variant="working"`, in the presence colour, `AgentActivityMark`),
 **Needs you** (✋ in the body ink: it can't go on without someone, and its sentence says why) and **Done**
 (✓, the check ink). Where several agents share a record, `mostUrgentAgentState(states)` picks the
 one to show — Needs you, then Working, then Queued, then Done.

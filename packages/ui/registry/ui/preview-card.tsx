@@ -1,8 +1,9 @@
-// @vegastack preview-card@0.173.0 sha256-ujt3cyf4TvGM03gD+KhnWhb+gcNExD56Vf6+VC1LcH4=
+// @vegastack preview-card@0.173.0 sha256-5s+TaVJP/Ajg3SllfwONGmjKmmyKX9sqlL/snO9rdn4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
+import { AgentActivity } from "@/components/ui/agent-activity";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ------------------------------------------------------------------------------------------------
@@ -65,7 +66,7 @@ export interface PreviewCardProps extends Omit<
    */
   accent?: "none" | "serif";
   /**
-   * An agent is at work on this card's thing: a presence dot (`bg-presence`, COL-32) beside the
+   * An agent is at work on this card's thing: a presence dot (`AgentActivity`'s dot, COL-32) beside the
    * title, with `liveLabel` for a screen reader. Every card keeps one anatomy — preview · title ·
    * one line — so an agent's state goes here or into the preview (`MiniThread`, working faces),
    * never both (one presence mark per card) and never a line of its own. @default false
@@ -277,12 +278,13 @@ function PreviewCardTitle({
     >
       {titleNode}
       {live ? (
-        <span
+        // R15: an agent at work on this card's thing is the presence dot on Strike's beat.
+        <AgentActivity
           data-slot="preview-card-live"
-          className="size-2 shrink-0 rounded-full bg-presence"
-        >
-          <span className="sr-only">{liveLabel}</span>
-        </span>
+          size="dot"
+          state="working"
+          label={liveLabel}
+        />
       ) : null}
     </TitleTag>
   );
