@@ -1,4 +1,4 @@
-// @vegastack coverage-banner@0.174.0 sha256-SkVV62b9S99iwabc0FtgsAlMowQ9YH4VFU3lZvpzmlA=
+// @vegastack coverage-banner@0.174.0 sha256-kOmHbOYeHRQn9oMoFZUlUEZebKbdbkZiODF4fRs6hNA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -73,25 +73,28 @@ export function CoverageBanner({
       data-slot="coverage-banner"
       data-variant="banner"
       data-tone={tone}
-      // One row that wraps: the words take the room, the action keeps the strip's end.
-      className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
+      className={className}
     >
-      <AlertDescription className="flex min-w-0 flex-1 basis-60 items-center gap-2 text-sm text-current">
-        <span aria-hidden className="inline-flex shrink-0">
-          {person.avatar}
-        </span>
-        <span className="min-w-0 wrap-anywhere">{text}</span>
+      {/* The delegate's face holds the icon column, on the first line. */}
+      <span
+        aria-hidden
+        className="col-start-1 row-span-2 me-2.5 inline-flex h-5 items-center"
+      >
+        {person.avatar}
+      </span>
+      <AlertDescription className="wrap-anywhere text-foreground">
+        {text}
         {tone === "warning" ? (
           <TriangleAlert
             role="img"
             aria-label="Urgent"
-            className="size-4 shrink-0 text-warning-text"
+            className="ms-1.5 inline size-4 align-text-bottom text-warning-text"
           />
         ) : null}
       </AlertDescription>
       {action ? (
-        <AlertAction className="ms-auto mt-0">
-          <Button size="sm" variant="outline" onClick={action.onClick}>
+        <AlertAction>
+          <Button variant="ghost" onClick={action.onClick}>
             {action.label}
           </Button>
         </AlertAction>

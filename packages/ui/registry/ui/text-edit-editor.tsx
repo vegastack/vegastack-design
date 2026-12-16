@@ -1,10 +1,11 @@
-// @vegastack text-edit@0.174.0 sha256-h1j4hlTATrOvlFxLsiqrOKJMqoP1WKDoQAJjikG8LAk=
+// @vegastack text-edit@0.174.0 sha256-s5vxgKUJ5k1DOWFG2OK2UxlFr3jLEI1SxNzLV1KENuw=
 
 "use client";
 
 import * as React from "react";
 import { useOverflow } from "@/components/ui/use-overflow";
 import {
+  appOrigins,
   inAppPath,
   isPlainClick,
   useLinkProvider,
@@ -13963,7 +13964,10 @@ export function TextEditEditor({
           "a[href]",
         );
         if (!anchor || anchor.closest("[data-slot=inline-chip]")) return false;
-        const path = inAppPath(anchor.getAttribute("href") ?? "", links.origin);
+        const path = inAppPath(
+          anchor.getAttribute("href") ?? "",
+          appOrigins(links),
+        );
         if (path === null || !links.navigate) return false;
         event.preventDefault();
         links.navigate(path);

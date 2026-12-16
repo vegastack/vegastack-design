@@ -302,6 +302,50 @@ export function responsiveDialogForm(): ReactNode {
 }
 
 /**
+ * The same form in the side drawer (`layout="drawer"`, OVL-33): inset on the right, the header and
+ * footer sticky, the body its own scroll; a bottom drawer with a handle on a phone.
+ */
+export function responsiveDialogFormDrawer(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Wrapper>
+      <FormDialog
+        layout="drawer"
+        open={open}
+        onOpenChange={setOpen}
+        title="Edit company"
+        description="Brightline Hotels"
+        trigger={<Button variant="outline" />}
+        triggerChildren="Edit company"
+        submitLabel="Save"
+        onSubmit={() => setOpen(false)}
+      >
+        <FormDialogFields>
+          <FormInput
+            label="Name"
+            defaultValue="Brightline Hotels"
+            className="sm:col-span-2"
+          />
+          <FormSelect
+            label="Type"
+            items={COMPANY_TYPES}
+            defaultValue="customer"
+          />
+          <FormInput label="Industry" defaultValue="Hospitality" />
+        </FormDialogFields>
+        <FormDialogOptional label="Add address" title="Address">
+          <FormDialogFields>
+            <FormInput label="Address line 1" className="sm:col-span-2" />
+            <FormInput label="City" />
+            <FormSelect label="Country" items={COUNTRIES} defaultValue="IN" />
+          </FormDialogFields>
+        </FormDialogOptional>
+      </FormDialog>
+    </Wrapper>
+  );
+}
+
+/**
  * Opened without a trigger: a toolbar's "New contact" sets `open`, and `finalFocus` returns focus
  * to that button when the dialog closes.
  */

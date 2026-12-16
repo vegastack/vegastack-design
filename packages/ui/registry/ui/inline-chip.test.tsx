@@ -1,7 +1,7 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { InlineChip } from "./inline-chip";
+import { InlineChip, InlineChipProvider } from "./inline-chip";
 
 test("a linked chip is an anchor; onOpen takes a plain click and Enter, not a ⌘-click", async () => {
   const onOpen = vi.fn(() => undefined);
@@ -47,18 +47,37 @@ test("an unlinked chip with onOpen is a keyboard button", async () => {
   expect(onOpen).toHaveBeenCalledTimes(1);
 });
 
-test("a restricted chip is muted and never links", async () => {
+test("a restricted or deleted chip never links or names its target, by prop or by the provider's state", async () => {
   const screen = await render(
-    <InlineChip
-      kind="page"
-      targetId="restricted:p9"
-      label="Private"
-      href="#p9"
-    />,
+    <InlineChipProvider
+      value={{
+        href: (kind, id) => `/${kind}s/${id}`,
+        onOpen: () => undefined,
+        state: (_kind, id) =>
+          id === "p2"
+            ? { restricted: true, label: "Board plan" }
+            : id === "p3"
+              ? { deleted: true }
+              : null,
+      }}
+    >
+      <InlineChip
+        kind="page"
+        targetId="restricted:p9"
+        label="Private"
+        href="#p9"
+      />
+      <InlineChip kind="page" targetId="p2" label="Board plan" />
+      <InlineChip kind="page" targetId="p3" label="Old plan" href="#p3" />
+      <InlineChip kind="page" targetId="p4" label="Q3" deleted href="#p4" />
+    </InlineChipProvider>,
   );
-  const chip = screen.container.querySelector("[data-slot=inline-chip]");
-  expect(chip).toHaveAttribute("data-restricted", "");
-  expect(screen.container.querySelector("a")).toBeNull();
+  const chips = screen.container.querySelectorAll("[data-slot=inline-chip]");
+  expect(chips).toHaveLength(4);
+  expect(screen.container.querySelector("a, [role=button]")).toBeNull();
+  expect(screen.container.textContent).not.toMatch(/Private|Board|Old|Q3/);
+  expect(chips[1]).toHaveAttribute("data-restricted", "");
+  expect(chips[2]).toHaveAttribute("data-deleted", "");
 });
 
 test("a key typed anywhere closes a chip's card, so it never covers what is being typed", async () => {

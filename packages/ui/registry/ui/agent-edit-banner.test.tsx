@@ -85,7 +85,7 @@ test("approve: Approve sits beside Undo in the actions and calls onApprove", asy
   expect(names).toEqual([VIEW, APPROVE, UNDO]);
   const approve = screen.getByRole("button", { name: APPROVE });
   expect(approve.element().textContent).toBe("Approve");
-  expect(approve.element().getAttribute("data-variant")).toBe("outline");
+  expect(approve.element().getAttribute("data-variant")).toBe("ghost");
   await approve.click();
   expect(onApprove).toHaveBeenCalledTimes(1);
   expect(onUndo).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-// @vegastack snooze-menu@0.174.0 sha256-Ammf8hNHyXrb3VTIhLKHprd1l9f1X5dz1mDbbciO8Uc=
+// @vegastack snooze-menu@0.174.0 sha256-ToGU0FFlmFScjxkU0M2ZUWXlT3RHYZNhmz3K91I3wLI=
 
 "use client";
 
@@ -204,7 +204,7 @@ export function SnoozeMenu({
   );
   const rowText = (choice: SnoozeChoice) => (
     <>
-      <span className="min-w-0 flex-1 truncate">{choice.label}</span>
+      <span className="min-w-0 flex-1 truncate text-start">{choice.label}</span>
       {choice.timeLabel ? (
         <span className="shrink-0 text-xs text-muted-foreground">
           {choice.timeLabel}

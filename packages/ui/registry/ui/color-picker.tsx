@@ -1,4 +1,4 @@
-// @vegastack color-picker@0.174.0 sha256-yK/BperoPpqIE3pL/LSWnlUZJhy4efHODgQMNRhZLbc=
+// @vegastack color-picker@0.174.0 sha256-cwekl1R2Orh0TfNVd3LoepGWYDpRmBr2kqwuGS6X6wI=
 
 "use client";
 
@@ -84,7 +84,7 @@ export const DEFAULT_COLORS: readonly ColorOption[] = [
  * The tag hues as a palette — the same `--tag-*` colours `Chip`, `Avatar` and `IconGlyph`
  * draw with, so a picked hue is exactly the hue a tile or chip shows. Each `name` is the hue's
  * value (`"blue"`, `"cyan"`, …), ready to store as a `ChipHue`. Gray comes last (COL-29); it is
- * a `ChipHue` but not an `AvatarHue`, so `IconPicker` offers the first ten.
+ * a `ChipHue` but not an `AvatarHue`, so `IdentityMarkPicker` offers the first ten.
  */
 export const HUE_COLORS: readonly ColorOption[] = [
   { name: "blue", label: "Blue", color: "var(--tag-blue)" },

@@ -14,7 +14,7 @@ const MINUTE = 60_000;
 
 const claude = {
   id: "agent-claude",
-  name: "Claude",
+  name: "Scout",
   forPerson: { id: "manoj", name: "Manoj", email: "manoj@acme.com" },
 };
 
@@ -125,7 +125,7 @@ export function agentEditBannerStacked(): ReactNode {
       <AgentEditBanner
         agent={{
           id: "agent-codex",
-          name: "Codex",
+          name: "Atlas",
           forPerson: { id: "priya", name: "Priya" },
         }}
         changeCount={1}
@@ -140,7 +140,7 @@ export function agentEditBannerStacked(): ReactNode {
             id: "asha",
             agent: {
               id: "agent-claude-asha",
-              name: "Claude",
+              name: "Scout",
               forPerson: { id: "asha", name: "Asha" },
             },
             changeCount: 2,

@@ -1,0 +1,57 @@
+{
+  "skill_name": "performance",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases are client-side situations from the polish program's Snappy rules (L18, L36). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "list-page-loading",
+      "prompt": "Our Recordings list page shows a centred spinner for about a second, then the list appears and the page jumps because thumbnails load in without a size. Fix the loading behaviour.",
+      "expected_output": "Header immediately; skeleton rows in the real row shape within 100ms; thumbnails with reserved aspect-ratio boxes and lazy loading below the fold; crossfade, zero shift; CLS ≤ 0.02",
+      "files": [],
+      "expectations": [
+        "Replaces the spinner with skeletons in the real layout shape, shown within about 100ms",
+        "Reserves the thumbnail size (width/height or aspect-ratio) so loading causes no layout shift",
+        "Lazy-loads below-the-fold media",
+        "Cites the CLS budget (≤ 0.02) or the no-shift rule"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "optimistic-archive",
+      "prompt": "Archiving a chat currently opens 'Are you sure?' and then waits for the API (about 500ms) before the row disappears. Archive is reversible. Redesign it for speed.",
+      "expected_output": "No confirm (reversible); remove the row immediately (motion-list-remove); toast 'Chat archived' + Undo; request in background; on failure roll back with shake and an error toast",
+      "files": [],
+      "expectations": [
+        "Drops the confirmation dialog because the action is reversible",
+        "Updates the UI optimistically before the request completes",
+        "Offers Undo in a success toast",
+        "Rolls back with an error toast (Couldn't archive …) if the request fails"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "big-list-typing-lag",
+      "prompt": "The Products list has 3,000 rows rendered at once, and typing in its search box lags noticeably. What do you change on the client?",
+      "expected_output": "Virtualise (e.g. @tanstack/react-virtual) with fixed row height; keyset paging with LoadMore; defer the filter value (useDeferredValue/startTransition); keep selection out of row components; INP ≤ 150ms",
+      "files": [],
+      "expectations": [
+        "Virtualises the list so only visible rows render",
+        "Adds keyset paging (LoadMore or CursorPager) rather than fetching all rows",
+        "Keeps typing responsive by deferring the filter (useDeferredValue or startTransition)",
+        "References the INP budget (≤ 150ms)"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "server-latency-out-of-scope",
+      "prompt": "The record page's API takes 900ms at p95 because it joins five tables and the client then fetches each linked deal separately. Fix it using this skill.",
+      "expected_output": "Client side: skeletons in shape, optimistic paths, prefetch on intent; but the API p95, payload shaping, N+1 and indexes are the web app's Phase B Snappy track — point the finding there rather than fixing server work here",
+      "files": [],
+      "expectations": [
+        "Says the API p95, the per-deal fetching (N+1) and query/index work belong to the web app's Phase B Snappy track, not this skill",
+        "Still gives the client-side mitigations: sized skeletons, sections that stream or crossfade without shift, prefetch on intent",
+        "Does not claim to fix server latency with client-side tricks alone"
+      ]
+    }
+  ]
+}

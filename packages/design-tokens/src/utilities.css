@@ -1467,6 +1467,121 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * MOT-19 — the live sweep (operator 16-12-2026: "add shimmer also on words in a clean way. even
+ * for skeleton loaders a subtle shimmer will look elegant"). Two utilities, one light:
+ *
+ *   shimmer-live    the words of a live agent state (the live line, a row's step, a running
+ *                   subagent, a composer sending). Muted ink with a soft band of
+ *                   `shimmer-highlight` passing through it, 2.1s a pass (seven loader-dot frames).
+ *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
+ *                   readable at every point. Remove the class the moment the state ends: the
+ *                   words settle to plain muted ink. Never on headings or body text, one per row.
+ *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
+ *                   `skeleton-highlight` band. The band is laid in viewport space
+ *                   (`background-attachment: fixed`) and its position is one clock on the root
+ *                   (`--vs-sweep-x`), so every skeleton on the page shows one light crossing the
+ *                   page together, however late it mounted.
+ *
+ * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
+ * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
+ * and the band is dropped outright).
+ * ------------------------------------------------------------------------- */
+@keyframes vs-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The skeletons' one clock: a registered position animated on the root while any skeleton is on
+ * the page. Every skeleton reads it, so one mounted 700ms after the rest sweeps in phase with them;
+ * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
+ * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
+@property --vs-sweep-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+:where(:has(.skeleton-sweep), .skeleton-sweep) {
+  --vs-sweep-x: inherit;
+}
+
+@keyframes vs-sweep-clock {
+  from {
+    --vs-sweep-x: 100%;
+  }
+  to {
+    --vs-sweep-x: 0%;
+  }
+}
+
+/* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
+ * style work. Reduced motion keeps no timer at all. */
+:root:has(.skeleton-sweep) {
+  animation: vs-sweep-clock calc(var(--duration-loader-dots) * 8) linear
+    infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.skeleton-sweep) {
+    animation: none;
+  }
+}
+
+@utility shimmer-live {
+  --_spread: calc(3ch + 32px);
+  color: var(--muted-foreground);
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) calc(50% - var(--_spread)),
+    var(--shimmer-highlight) 50%,
+    var(--muted-foreground) calc(50% + var(--_spread))
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: vs-sweep calc(var(--duration-loader-dots) * 7) linear infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@utility skeleton-sweep {
+  background-color: var(--state-tile);
+  background-image: linear-gradient(
+    100deg,
+    var(--state-tile) 40%,
+    var(--skeleton-highlight) 50%,
+    var(--state-tile) 60%
+  );
+  background-repeat: no-repeat;
+  background-size: 300vw 100%;
+  background-attachment: fixed;
+  background-position: var(--vs-sweep-x) 0;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    background-position: calc(100% - var(--vs-sweep-x)) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * scrollbar-* — minimal native scrollbar helpers (VegaStack addition; not in
  * upstream shadcn tailwind.css). Used by message-scroller's viewport.
  * ------------------------------------------------------------------------- */
@@ -1738,6 +1853,33 @@
 
 @utility motion-pulse {
   animation: vs-pulse calc(var(--duration-loader-dots) * 6) step-end infinite;
+}
+
+/* motion-breathe — an agent face breathing while it works or thinks (R15 v3, Regent operator
+ * 2026-12-15: no background behind faces; "the face moves"). A gentle 3% swell from the bottom of the
+ * face, smooth: eight loader-dot frames (2.4s) while it works; `motion-breathe-think` on Pulse's
+ * six (1.8s) while it thinks. Both end on the resting scale, so reduced motion (the 0ms loader token)
+ * is a still face. */
+@keyframes vs-breathe {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.03;
+  }
+}
+
+@utility motion-breathe {
+  transform-origin: 50% 100%;
+  animation: vs-breathe calc(var(--duration-loader-dots) * 8)
+    var(--motion-ease-standard) infinite;
+}
+
+@utility motion-breathe-think {
+  transform-origin: 50% 100%;
+  animation: vs-breathe calc(var(--duration-loader-dots) * 6)
+    var(--motion-ease-standard) infinite;
 }
 
 /* ---------------------------------------------------------------------------
@@ -2692,6 +2834,164 @@
 
   @media (forced-colors: active) {
     box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * FOC-18 (ours, Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+ * typing (Recommended)"): a text field lifts one soft shadow step while it holds the caret, laid
+ * beside its `input-focus` border (FOC-14), never instead of it. At rest a field is its border
+ * alone (FOC-17). A drop shadow below the field, not a ring around it: FOC-13 still has no focus
+ * ring, and the shadow is not the cue (the border is). Dark mode needs a deeper shadow to read on
+ * its near-black page. Forced colours drop it; the field's transition carries `box-shadow`, so it
+ * eases in on `duration-quick` and is instant under reduced motion (MOT-5).
+ * ------------------------------------------------------------------------------------------- */
+@utility field-shadow {
+  box-shadow:
+    0 1px 2px 0 oklch(0 0 0 / 0.04),
+    0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+      calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.08);
+
+  :where(.dark) & {
+    box-shadow:
+      0 1px 2px 0 oklch(0 0 0 / 0.32),
+      0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+        calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.48);
+  }
+
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * MOT-20 (ours, Regent operator 2026-12-16, Round 4 via coordinator: "approved the 5 artifacts";
+ * the constraint: "dont grow vertically, just horizontally a bit"): the hover lift. A card's
+ * surface is its own `::before` layer — the fill, the surface edge and the shadow — and on hover
+ * (or keyboard focus inside the card) only that layer's inline insets move out 6px each side,
+ * with one soft shadow step (a raised tone in dark, where a shadow cannot be seen). The card's
+ * box, its content, its height and its neighbours never move: no scale, no reflow. Overview and
+ * template cards only, never rows or dense lists. `hover-lift` rests on `surface` with its edge;
+ * `hover-lift-fill` is borderless at rest and takes the fill on hover (template cards). The
+ * transition is `duration-state`, instant under reduced motion (MOT-5); forced colours keep the
+ * edge and drop the shadow.
+ * ------------------------------------------------------------------------------------------- */
+@utility hover-lift {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  outline-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--surface);
+    outline: 1px solid var(--surface-edge);
+    outline-offset: -1px;
+    pointer-events: none;
+    transition-property: inset, box-shadow, background-color;
+    transition-duration: var(--duration-state);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  &:has(:focus-visible)::before {
+    inset-inline: calc(var(--spacing) * -1.5);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      inset-inline: calc(var(--spacing) * -1.5);
+      box-shadow:
+        0 calc(var(--spacing) * 3) calc(var(--spacing) * 7)
+          calc(var(--spacing) * -4) oklch(0 0 0 / 0.3),
+        0 2px 6px -3px oklch(0 0 0 / 0.08);
+    }
+
+    :where(.dark) &:hover::before {
+      background-color: var(--raised);
+      box-shadow: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      box-shadow: none;
+    }
+  }
+}
+
+@utility hover-lift-fill {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: transparent;
+    pointer-events: none;
+    transition-property: inset, background-color;
+    transition-duration: var(--duration-state);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  &:has(:focus-visible)::before {
+    inset-inline: calc(var(--spacing) * -1.5);
+    background-color: var(--surface);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      inset-inline: calc(var(--spacing) * -1.5);
+      background-color: var(--surface);
+    }
+
+    :where(.dark) &:hover::before {
+      background-color: var(--raised);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * API-53 to API-56 (ours, Regent operator 2026-12-16, Round 4 via coordinator: "approved the 5
+ * artifacts"): the stage. A toned ground that real UI fragments sit on — template scenes, the
+ * hero, the feature intro's preview, the download page's cards. `stage-tone` is `muted` lifted
+ * by a faint brand light from the top (neutral, never violet); pair it with `surface-grain`.
+ * `stage-glow` is the ink hero's clean, faint brand light rising from the bottom edge.
+ * `thread-line` is the download page's one connecting line, a brand stroke drawn as a mask so it
+ * takes the token colour; the block lays one span across its three stages. All decorative.
+ * ------------------------------------------------------------------------------------------- */
+@utility stage-tone {
+  background-color: var(--muted);
+  background-image: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in oklch, var(--brand) 10%, var(--muted)),
+    var(--muted) 70%
+  );
+}
+
+@utility stage-glow {
+  background-image: radial-gradient(
+    70% 60% at 50% 115%,
+    color-mix(in oklch, var(--brand) 22%, transparent),
+    transparent
+  );
+}
+
+@utility thread-line {
+  background-color: color-mix(in oklch, var(--brand) 45%, transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200' preserveAspectRatio='none'%3E%3Cpath d='M-10 140 C 80 90, 160 170, 260 120 S 380 60, 450 110 C 500 150, 540 70, 500 60 C 460 50, 470 130, 560 125 S 760 70, 910 100' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    display: none;
   }
 }
 

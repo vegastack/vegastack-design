@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.174.0 sha256-li49N0t8rUmTPtqwd0JbUU7WcxKIM5zykbZTBFHC4Dw=
+// @vegastack agent-face@0.174.0 sha256-i6ykOacH68g0Iax0SuOPV12eofcraV1m4yxIRzz19tw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,6 +11,7 @@ import {
   type FacePreset,
   type FacePresetDef,
 } from "@/lib/agent-face-spec";
+import { faceNameHash } from "@/lib/agent-face-anchor";
 
 /**
  * What an agent is doing, as its face shows it. `idle` ready · `thinking` working out a plan ·
@@ -74,6 +75,12 @@ export interface AgentFaceProps extends Omit<
    * @default undefined
    */
   label?: string;
+  /**
+   * Whether a working or thinking face draws its own presence dot. `AgentActivity` passes `false`:
+   * it places the dot itself, outside the lazily loaded face, so the dot is in the server HTML.
+   * @default true
+   */
+  presence?: boolean;
 }
 
 /**
@@ -87,8 +94,7 @@ export function agentFaceFor(person: {
   face?: AgentFaceSpec | null;
 }): AgentFaceSpec {
   if (person.face) return person.face;
-  let h = 0;
-  for (const c of person.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const h = faceNameHash(person.name);
   return {
     v: 1,
     preset: FACE_PRESET_IDS[h % FACE_PRESET_IDS.length]!,
@@ -1130,7 +1136,7 @@ function Cue({
       );
     }
     case "working": {
-      // A gear of its own material turning on its shoulder: it is doing something.
+      // A gear in neutral ink on its shoulder: it is doing something.
       const teeth = 8;
       const ro = R * 0.28;
       const ri = R * 0.21;
@@ -1175,7 +1181,13 @@ function Cue({
               strokeWidth={n2(hw)}
               strokeLinejoin="round"
             />
-            <path d={d + holeD} fill={lit} fillRule="evenodd" />
+            {/* Neutral ink (R15 v3): the gear says what kind of work, never presence or the
+                palette's bright hue; the corner dot is the face's one presence mark. */}
+            <path
+              d={d + holeD}
+              fill="var(--muted-foreground)"
+              fillRule="evenodd"
+            />
           </g>
         </g>
       );
@@ -1384,13 +1396,15 @@ function Badge({
   size,
   ring,
   box = [0, 0, 100],
+  presence = true,
 }: {
   state: FaceState;
   size: number;
   ring: string;
   box?: readonly [number, number, number];
+  presence?: boolean;
 }) {
-  if (state !== "working" && state !== "thinking") return null;
+  if (!presence || (state !== "working" && state !== "thinking")) return null;
   const [x0, y0, side] = box;
   const k = side / size;
   const rpx = Math.min(3, size * 0.12);
@@ -1711,6 +1725,7 @@ function Mini({
   motion,
   ring,
   uid,
+  presence,
 }: {
   def: FacePresetDef;
   pal: (typeof FACE_PALETTES)[number];
@@ -1719,6 +1734,7 @@ function Mini({
   motion: boolean;
   ring: string;
   uid: string;
+  presence: boolean;
 }) {
   // Below 40px: the same character, its own silhouette and its own eyes and mouth, drawn bolder.
   // While it is busy it keeps the Pebble's body rhythm, smaller (only where `motion` is on).
@@ -1765,7 +1781,7 @@ function Mini({
           </g>
         </g>
       </g>
-      <Badge state={state} size={size} ring={ring} />
+      <Badge state={state} size={size} ring={ring} presence={presence} />
     </>
   );
 }
@@ -1774,8 +1790,8 @@ function Mini({
  * An agent's face (operator, 27-11-2026): one of 18 preset characters in one of 9 palettes, the
  * one way every surface draws an agent — agents are no longer hexagons. From 40px it is the
  * **Pebble**, a soft character with eyes, a mouth and a cue beside its head; below 40px it is the
- * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder,
- * and a badge for the states that need a person. The face shows nine states (`FaceState`): motion means busy, the cue's
+ * **Mini**, the same character in its own silhouette with its own eyes and mouth drawn bolder
+ * and no badge (a working agent's presence dot is `AgentActivity`'s). The face shows nine states (`FaceState`): motion means busy, the cue's
  * colour says who acts next (the agent's colour: it's busy; ink: you — COL-25 amended, never amber; blue: something new;
  * red: it's stuck; grey: not running), and grey means it can't act.
  *
@@ -1798,6 +1814,7 @@ function AgentFace({
   ring = "var(--background)",
   halo,
   label,
+  presence = true,
   className,
   style,
   ...props
@@ -1851,6 +1868,7 @@ function AgentFace({
           motion={motion}
           ring={ring}
           uid={uid}
+          presence={presence}
         />
       ) : (
         <>
@@ -1863,7 +1881,13 @@ function AgentFace({
             ring={ring}
             uid={uid}
           />
-          <Badge state={state} size={size} ring={ring} box={PEBBLE_FRAME} />
+          <Badge
+            state={state}
+            size={size}
+            ring={ring}
+            box={PEBBLE_FRAME}
+            presence={presence}
+          />
         </>
       )}
     </svg>

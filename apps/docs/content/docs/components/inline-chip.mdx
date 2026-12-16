@@ -1,6 +1,6 @@
 ---
 title: Inline Chip
-description: The one inline reference in running text, on its baseline — a person in blue, every record neutral with its kind's icon.
+description: The one inline reference in running text, on its baseline — every kind on one neutral chip told apart by its glyph, you in blue.
 audience: public
 registry: inline-chip
 status: stable
@@ -102,7 +102,7 @@ A person chip leads with their avatar: the photo, else their initials on their h
 photo fails to load). The avatar fills the glyph box like every solid mark, so it stays inside the
 chip in a heading, a table cell or a comment alike. A person marked `inactive` shows the "Inactive" badge after the name and carries
 `data-inactive`. An id starting with `restricted:` (or `restricted`) is a target the reader may not
-open: muted, never a link.
+open: a muted lock chip, "Restricted task" for a task, never a link (see Record states).
 
 <ComponentPreview
   name="inlineChipStates"
@@ -118,12 +118,62 @@ open: muted, never a link.
   file="components/preview/inline-chip.tsx"
 />
 
+### Record states
+
+Every state keeps the one anatomy (the same glyph box, centred on the cap height, 4px to the
+label); only the glyph, the words and the tone change. The muted states wear the muted ink on the
+muted ground (4.5:1 or more in both modes).
+
+| State        | Glyph            | Words                      | Link | Attribute         |
+| ------------ | ---------------- | -------------------------- | ---- | ----------------- |
+| `restricted` | lock             | "Restricted task"          | no   | `data-restricted` |
+| `deleted`    | the kind's glyph | "Deleted chat"             | no   | `data-deleted`    |
+| `trashed`    | trash            | the title, "In Trash" tag  | no   | `data-trashed`    |
+| `former`     | unchanged        | the name, muted            | yes  | `data-former`     |
+| `loading`    | the kind's glyph | the stored label, pulsing  | no   | `data-loading`    |
+| `self`       | unchanged        | the name, on the soft blue | yes  | `data-self`       |
+
+A restricted or deleted chip never shows the label stored in the text, its key, photo, card or
+preview: the access boundary is the chip's, whatever the surface passes. A trashed one with
+`canRestore` shows Restore in place of its tag on hover or focus; it is a tab stop and calls
+`onRestore`. `label` in the state is the record's current name and wins over the stored one. Each
+is a prop on the chip and a field of the provider's `state(kind, id)`; a chip's own prop wins, and
+the provider's answer applies everywhere else, so a mention in an editor, a rendered body, a
+comment or a table cell reads alike.
+
+<ComponentPreview
+  name="inlineChipRecordStates"
+  file="components/preview/inline-chip.tsx"
+/>
+
+Your own mention is the one coloured chip: beside another person and an agent, both neutral.
+
+<ComponentPreview
+  name="inlineChipYou"
+  file="components/preview/inline-chip.tsx"
+/>
+
+### References and app links
+
+The provider's `ref(text)` names the record a plain reference stands for (`#889`, `P-12`, `R-12`),
+and `appLink(href)` the record an app link opens (a path, or a full address on one of
+`LinkProvider`'s `origins`). `MarkdownView` — and so `TextEdit`'s read view and `Comments` — asks
+each for the references and links in its text and draws the answer as this chip, linked to the
+same address. A reference in a code span or in a link's words is never asked; one the hook
+doesn't name stays text, and a link stays a link. The chips redraw when the provider changes.
+
+<ComponentPreview
+  name="inlineChipReferences"
+  file="components/preview/inline-chip.tsx"
+/>
+
 ### Kinds
 
-A person is the one coloured chip, on the tag blue every person surface uses. Every record wears
-the same neutral page chip and is told apart by its icon alone, so a paragraph of references
-reads as text rather than a legend; state still shows (a done task's check, a closed task struck
-through, a restricted target muted).
+Every chip — a person, an agent, a file, any record — wears the same neutral page chip and is
+told apart by its glyph alone, so a paragraph of references reads as text rather than a legend;
+state still shows (a done task's check, a closed task struck through, a restricted target muted).
+The one coloured chip is the reader themselves (`self`): the soft tag blue, as Slack and Linear
+tint your own name.
 
 The design system knows three kinds; every other kind is the app's. The provider's
 `kinds: { [id]: { icon?, noun } }` gives each app kind its glyph (set in the glyph box) and
@@ -136,7 +186,8 @@ or a comment — shows it. A restricted chip never shows one.
 
 | Kind     | Icon             | Ground              | Ink               | Click                     |
 | -------- | ---------------- | ------------------- | ----------------- | ------------------------- |
-| `user`   | photo, else user | `--tag-blue-subtle` | `--tag-blue-text` | none; hover card          |
+| `user`   | photo, else user | `--muted`           | `--foreground`    | none; hover card          |
+| `self`   | as its kind      | `--tag-blue-subtle` | `--tag-blue-text` | as its kind               |
 | `agent`  | bot              | `--muted`           | `--foreground`    | none                      |
 | `file`   | the file's type  | `--muted`           | `--foreground`    | `onOpen` (viewer), `href` |
 | app kind | `kinds[id].icon` | `--muted`           | `--foreground`    | `onOpen`, else `href`     |
@@ -208,6 +259,9 @@ records); a done target's check still wins.
 - ⌘/Ctrl-click (and middle-click) on a linked chip opens it in a new tab. Inside an editor
   (`openOn="modifier"`) a plain click places the caret and only ⌘/Ctrl-click opens.
 - The hit area reaches 24px tall without changing the line's height.
+- A restricted, deleted, trashed or loading chip is plain text: no link, no button, no card. A
+  loading chip is `aria-busy`. Restore on a trashed chip is a real button, reachable with
+  <kbd>Tab</kbd> and named "Restore" and the title.
 
 | Key                                 | Action                         |
 | ----------------------------------- | ------------------------------ |

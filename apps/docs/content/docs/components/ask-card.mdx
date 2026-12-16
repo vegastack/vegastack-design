@@ -38,7 +38,7 @@ import { AskCard } from "@/components/ui/ask-card";
 ```
 
 One card for every place an agent waits on a person: a chat (`density="card"`, its own surface),
-For you (`density="inline"`, inside `ForYouCard`) and a phone's push preview. The card never builds
+For you (`density="inline"`, inside a host card) and a phone's push preview. The card never builds
 a choice. Map the server's offer one to one — `once`, any number of `always:<scope>`, `never`,
 `decline` — and every `id` comes back to `onAnswer` unchanged, so nothing on the card can be
 something the server won't accept.
@@ -101,7 +101,7 @@ state and answered line, and is answered on its own. The "Answer all" row draws 
 
 ### Inside a For you card
 
-`density="inline"` drops the card's own surface, for a host card such as `ForYouCard` in the 26rem
+`density="inline"` drops the card's own surface, for a host card, such as an Inbox row in the 26rem
 Inbox panel.
 
 <ComponentPreview name="askCardInline" file="components/preview/ask-card.tsx" />

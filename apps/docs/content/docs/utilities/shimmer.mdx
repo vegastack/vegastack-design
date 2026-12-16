@@ -1,14 +1,23 @@
 ---
 title: Shimmer
-description: An animated text-highlight sweep for streaming or loading copy — pure CSS, dark-mode aware, and reduced-motion safe.
+description: The live sweep — a soft light through the words of a live agent state and one faint band across every skeleton; AA throughout.
 audience: public
 preview: shimmer
 ---
 
-`shimmer` is a Tailwind `@utility` that animates a highlight across text — ideal
-for "Generating response…" streaming states. It is pure CSS (no JavaScript), the
-highlight is derived from the text colour (so it adapts automatically), it
-brightens in dark mode, and it stops under `prefers-reduced-motion`.
+A sweep says "this is happening now". The system has one, in two forms (MOT-19, operator
+16-12-2026):
+
+- **`shimmer-live`** — the words of a live agent state: muted ink with a soft band of
+  `shimmer-highlight` passing through every 2.1s. It runs only while the state is live and stops the
+  moment it ends, when the words settle to plain muted ink.
+- **`skeleton-sweep`** — every skeleton: the `state-tile` fill with a low-contrast
+  `skeleton-highlight` band laid in viewport space, so all the skeletons on a page sweep together
+  as one light.
+
+Both are pure CSS and paint-only (`background-position`, no layout, no JavaScript), and both are
+still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
+stays for non-agent copy; agent states use `shimmer-live`.
 
 ## Install
 
@@ -26,11 +35,58 @@ get `shimmer` (and [`scroll-fade`](/docs/utilities/scroll-fade)) automatically.
 ## Usage
 
 ```tsx
-<p className="shimmer text-muted-foreground">Generating response…</p>
+<span className="shimmer-live">Searching the web</span>
+<div className="skeleton-sweep h-4 w-48 rounded-inline" />
 ```
 
-The highlight derives from the current text colour — set the text colour with a
-semantic token and the sweep follows.
+Most hosts never write either class: `LiveLine`, `AgentActivity`, `SubagentsBlock`,
+`MessageStatus`, `AgentPanel`, `RecordBrief`, the composer's progress notice and `Skeleton` apply
+them for you. Hand-write `shimmer-live` only on the words of a state you own, on their own span, and
+only while that state is live.
+
+<ComponentPreview name="shimmerLive" file="components/preview/utilities.tsx" />
+
+### Where it goes
+
+| Place                                                | Words that sweep                    |
+| ---------------------------------------------------- | ----------------------------------- |
+| A turn's live line (`LiveLine`)                      | "Thinking", then each step's verb   |
+| A chat row's step (`ThreadRow`, via `AgentActivity`) | "Reading 3 files"                   |
+| A running Subagent's row (`SubagentsBlock`)          | its verb ("Researching")            |
+| A grouped step summary while it runs                 | the summary                         |
+| The Assistant's status line (`MessageStatus`)        | "Reading 2 meeting notes…"          |
+| A run on a record (`AgentPanel`, `RecordBrief`)      | the live step, "Reading the record" |
+| The composer's progress notice                       | "Reconnecting", "Sending"           |
+
+Never on headings, titles, body text, buttons or chips; never on words with no live state behind
+them; at most one per row. Agent text keeps its font: Geist Pixel on the live line, Geist Sans
+everywhere else.
+
+### Contrast
+
+`shimmer-highlight` is a step from `muted-foreground` toward the body ink (light `oklch(0.38 0 0)`,
+dark `oklch(0.88 0 0)`), so the words gain ink as the light passes and never lose it.
+`contrast-check` gates both ends and nine points between on every neutral surface, every row state
+and all seven accents at the AA text floor. Light `muted-foreground` already sits near the floor on
+`muted`, which is why the band is never lighter than the words.
+
+### Skeletons
+
+<ComponentPreview
+  name="skeletonSweep"
+  file="components/preview/utilities.tsx"
+/>
+
+`Skeleton` (and `SkeletonText`, `Image`'s placeholder and `Timeline`'s loading rows) carry
+`skeleton-sweep`. The band is laid in viewport space and its position is one clock on the root
+(`--vs-sweep-x`, animated while any skeleton is on the page), so every skeleton shows the same
+light at the same moment, including one that mounts later than the rest.
+
+### The general utility
+
+`shimmer` is upstream's text sweep, kept for upstream's own examples (Marker, Message). Its
+light-theme band is the text at 20% alpha, which falls below AA on muted ink, so product parts use
+`shimmer-live` instead — `Attachment`'s uploading title included.
 
 <ComponentPreview name="shimmer" file="components/preview/utilities.tsx" />
 
@@ -101,6 +157,8 @@ The sweep follows reading direction automatically in `dir="rtl"`.
 
 | Class                | Effect                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `shimmer-live`       | The live agent words' sweep (MOT-19): muted ink, `shimmer-highlight` band, 2.1s; AA at every point.   |
+| `skeleton-sweep`     | A skeleton's fill and its page-wide, barely-there band (MOT-19).                                      |
 | `shimmer`            | Animate the highlight sweep (loops by default).                                                       |
 | `shimmer-once`       | Run the sweep a single time.                                                                          |
 | `shimmer-reverse`    | Reverse the sweep direction.                                                                          |
@@ -112,14 +170,16 @@ The sweep follows reading direction automatically in `dir="rtl"`.
 
 ## Accessibility
 
-- The sweep is purely decorative; it never conveys meaning on its own. Pair it
-  with a real status (a spinner, `aria-busy`, or visible text).
-- Under `prefers-reduced-motion: reduce` the animation is removed and the text
-  renders in its normal colour.
+- The sweep never carries meaning on its own: the words, a live region (`LiveLine` announces its
+  step) or `aria-busy` on the loading region say what is happening.
+- Under `prefers-reduced-motion: reduce` the loader tokens are 0ms and the band is dropped: the words
+  are plain muted ink and the skeletons are still. Forced colours drop the band too, so the text
+  takes the system colour.
+- `shimmer-live` holds WCAG AA at every point of the sweep (gated by `contrast-check`).
 
 ## Do / Don't
 
 <DoDont
-  do="Use shimmer on short, transient status copy like 'Generating…' and let the text colour drive the highlight."
-  dont="Shimmer large blocks of body text or use it as the only signal that something is loading."
+  do="Put shimmer-live on the words of a live agent state and remove it the moment the state ends."
+  dont="Shimmer a heading, a title, body text or a button label, or keep it on words whose state has ended."
 />

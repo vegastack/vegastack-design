@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.174.0 sha256-dYN5bi4bOPydAFfF1JiH1bsjWxeyQRPbaVTaiyCo6CM=
+// @vegastack thread-message@0.174.0 sha256-+bFK5rePyMkToyfLko8avYmlunYPhBhenVyijmbQ2vY=
 
 "use client";
 
@@ -480,6 +480,11 @@ export interface ThreadDayDividerProps extends Omit<
 > {
   /** Any moment of the day it heads. */
   date: DateInput;
+  /**
+   * The colour of the surface the thread scrolls over (`"var(--card)"` on a card). The stuck band
+   * paints it and fades it out below, so messages pass cleanly under the day. @default "var(--background)"
+   */
+  surface?: string;
 }
 
 /**
@@ -496,6 +501,8 @@ export interface ThreadDayDividerProps extends Omit<
 function ThreadDayDivider({
   date,
   className,
+  surface = "var(--background)",
+  style,
   ...props
 }: ThreadDayDividerProps) {
   const timeZone = useTimeZone();
@@ -515,9 +522,18 @@ function ThreadDayDivider({
       aria-label={label}
       data-slot="thread-day-divider"
       className={cn(
-        "sticky top-0 z-10 flex justify-center bg-background py-1.5 text-xs font-medium text-muted-foreground",
+        // Stuck, the band is the surface the thread scrolls over, never the page's own ground (a
+        // dark band on a card), and a short fade below it lets the messages pass cleanly under.
+        "sticky top-0 z-10 flex justify-center bg-(--thread-day-surface) py-1.5 text-xs font-medium text-muted-foreground",
+        "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--thread-day-surface) after:to-transparent",
         className,
       )}
+      style={
+        {
+          "--thread-day-surface": surface,
+          ...style,
+        } as React.CSSProperties
+      }
       {...props}
     >
       <span aria-hidden="true">{label}</span>

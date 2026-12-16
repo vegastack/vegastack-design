@@ -10,11 +10,16 @@ packages/design/skills/   OUTPUT of this repo. Authored here and shipped inside 
 
 ## Internal — maintainers of this repo
 
-| Skill                                      | Use when                                                                                            |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| [`component`](internal/component/SKILL.md) | Adding a new component/hook/block, or changing an existing one                                      |
-| [`review`](internal/review/SKILL.md)       | Reviewing or auditing this repo — gates, rule triage, adversarial hunting, visual review discipline |
-| [`ship`](internal/ship/SKILL.md)           | Releasing: merge, watch the automatic release, recover, hand off to apps                            |
+| Skill                                              | Use when                                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [`component`](internal/component/SKILL.md)         | Adding a new component/hook/block, or changing an existing one                                               |
+| [`review`](internal/review/SKILL.md)               | Reviewing or auditing this repo — gates, rule triage, adversarial hunting, visual review discipline          |
+| [`ship`](internal/ship/SKILL.md)                   | Releasing: merge, watch the automatic release, recover, hand off to apps                                     |
+| [`ui-copy`](internal/ui-copy/SKILL.md)             | Writing or reviewing any string a person sees: voice, words, templates, the Never list                       |
+| [`craft-review`](internal/craft-review/SKILL.md)   | Judging UI captures: the design language L1–L31, the micro-craft checklist, capture method, report           |
+| [`page-patterns`](internal/page-patterns/SKILL.md) | Laying out a page: records, lists, forms, empty tiers, densities, action placement, stable navigation        |
+| [`motion-craft`](internal/motion-craft/SKILL.md)   | Any transition or animation: MOT-16 tokens per interaction, never-animate list, reduced motion, choreography |
+| [`performance`](internal/performance/SKILL.md)     | Client-side snappiness: budgets, skeletons, optimistic updates, virtualisation, media sizing, prefetch       |
 
 ## Public — downstream consumers
 

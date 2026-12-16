@@ -3,6 +3,8 @@ import { userEvent } from "vitest/browser";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { getHTMLFromFragment } from "@tiptap/core";
 import { MarkdownView } from "./markdown-view";
+import { InlineChipProvider } from "./inline-chip";
+import { LinkProvider } from "./link-provider";
 import { markdownToDoc } from "../lib/text-edit-markdown";
 import { textEditSchema } from "../lib/text-edit-schema";
 import { anchorText } from "../lib/text-anchor-doc";
@@ -176,11 +178,69 @@ test("mentions render as chips: a page links through mentionHref, a person and a
       chip.querySelector('[data-slot="inline-chip-avatar"]')?.textContent
         ?.length ?? 0,
     );
-  expect(chips.map(labelOf)).toEqual(["Asha Rao", "Q3 plan", "Private page"]);
+  // A restricted target says only its kind (the host names none here), never its stored label.
+  expect(chips.map(labelOf)).toEqual([
+    "Asha Rao",
+    "Q3 plan",
+    "Restricted item",
+  ]);
   expect(chips.map((chip) => chip.tagName)).toEqual(["SPAN", "A", "SPAN"]);
   expect(chips[1]).toHaveAttribute("href", "/go/page/p1");
   expect(chips[2]).toHaveAttribute("data-restricted", "");
   expect(screen.container.textContent).not.toContain("mention://");
+});
+
+test("references and app links become chips only outside code spans and link words; unknown ones stay as written", async () => {
+  const asked: string[] = [];
+  const screen = await render(
+    <LinkProvider origins={["https://app.example.com"]}>
+      <InlineChipProvider
+        value={{
+          ref: (text) => {
+            asked.push(text);
+            return text === "#9999"
+              ? null
+              : { kind: "task", id: text.slice(1), label: "Measure ceiling" };
+          },
+          appLink: (href) =>
+            href.includes("/tasks/")
+              ? { kind: "task", id: "t1", label: "Order glass" }
+              : null,
+        }}
+      >
+        <MarkdownView>
+          {
+            "See #889, not `#123` nor [#456](https://example.org/x), and #9999. Open https://app.example.com/tasks/t1, [the plan](/pages/p1) or https://example.org/tasks/t2."
+          }
+        </MarkdownView>
+      </InlineChipProvider>
+    </LinkProvider>,
+  );
+  const chips = [
+    ...screen.container.querySelectorAll<HTMLElement>(
+      '[data-slot="inline-chip"]',
+    ),
+  ];
+  expect(chips.map((chip) => chip.textContent)).toEqual([
+    "#889Measure ceiling",
+    "Order glass",
+  ]);
+  expect(chips[1]).toHaveAttribute("href", "/tasks/t1");
+  // Code and link words are never asked about; an unknown reference and a link the app doesn't
+  // own stay as written.
+  expect(asked).toEqual(["#889", "#9999"]);
+  expect(screen.container.querySelector("code")?.textContent).toBe("#123");
+  expect(
+    screen.container.querySelector('a[href="https://example.org/x"]')
+      ?.textContent,
+  ).toMatch(/^#456\b/);
+  expect(screen.container.textContent).toContain("#9999");
+  expect(
+    screen.container.querySelector('a[href="https://example.org/tasks/t2"]'),
+  ).not.toBeNull();
+  expect(
+    screen.container.querySelector('a[href="/pages/p1"]')?.textContent,
+  ).toBe("the plan");
 });
 
 test("a mention label keeps escaped brackets, and mentionMarkdown writes what parseMentionLink reads", async () => {

@@ -1,4 +1,4 @@
-// @vegastack link-provider@0.61.0 sha256-eId3dqxt0tj2NPLljx3CWkDPvapIOAPesO8VzgrudWU=
+// @vegastack link-provider@0.61.0 sha256-Rkk56q0Num2J6nTIUWGpvNM2CZfa8N1rGmR9j1jNB4I=
 
 "use client";
 
@@ -15,7 +15,8 @@ opened a new tab. `LinkProvider` is set once, at the app root, with the host rou
 component below reads it by default, and its own props still win.
 
 The rule, in one place (`linkAction`):
-- A plain click on an in-app link — a path, or a full address on the app's `origin` — is the
+- A plain click on an in-app link — a path, or a full address on the app's `origin` or any of its
+  `origins` — is the
   router's: only the page changes, in the same tab.
 - ⌘/Ctrl/Shift/Alt-click and middle-click stay the browser's (a new tab or window).
 - Any other origin is external: a new tab, `rel="noopener noreferrer"`.
@@ -35,6 +36,13 @@ export interface LinkProviderValue {
    * the same value on the server and the client so server-rendered links hydrate unchanged.
    */
   origin?: string;
+  /**
+   * Every address the workspace's app answers on (its configured app addresses, such as a custom
+   * domain beside the default one): a full address on any of them is an in-app link too, so a click
+   * on it stays in the app. Additive to `origin`. `LinkProvider` defaults it to the current page's
+   * origin once hydrated.
+   */
+  origins?: readonly string[];
 }
 
 const LinkContext = React.createContext<LinkProviderValue>({});
@@ -60,10 +68,33 @@ export interface LinkProviderProps extends LinkProviderValue {
 export function LinkProvider({
   navigate,
   origin,
+  origins,
   children,
 }: LinkProviderProps) {
-  const value = React.useMemo(() => ({ navigate, origin }), [navigate, origin]);
+  // The page's own origin, read after hydration (the server has none), so server-rendered links
+  // and the first client render agree.
+  const current = React.useSyncExternalStore(
+    subscribeNever,
+    () => window.location.origin,
+    () => undefined,
+  );
+  const own = origins ?? (current ? [current] : undefined);
+  const key = own?.join(" ");
+  const value = React.useMemo(
+    () => ({ navigate, origin, origins: key ? key.split(" ") : undefined }),
+    [navigate, origin, key],
+  );
   return <LinkContext.Provider value={value}>{children}</LinkContext.Provider>;
+}
+
+const subscribeNever = () => () => {};
+
+/** Every origin `links` counts as the app's own: `origin`, then each of `origins`. */
+export function appOrigins(links: LinkProviderValue): string[] {
+  const all = [links.origin, ...(links.origins ?? [])].filter(
+    (each): each is string => Boolean(each),
+  );
+  return [...new Set(all)];
 }
 
 /** The nearest `LinkProvider`'s value, or `{}` outside one. */
@@ -73,14 +104,29 @@ export function useLinkProvider(): LinkProviderValue {
 
 /**
  * The in-app path of `href` — itself when it is a path (`/tasks/1`, not `//host`), its path, query
- * and hash when it is a full address on `origin` — else `null` (another origin, `mailto:`, a bare
- * `#anchor`, an address carrying a user name).
+ * and hash when it is a full address on `origin` (or on any one of several, `appOrigins(links)`) —
+ * else `null` (another origin, `mailto:`, a bare `#anchor`, an address carrying a user name).
  *
  * @example
  * inAppPath("https://app.example.com/tasks/1?x=1#c", "https://app.example.com"); // "/tasks/1?x=1#c"
  * inAppPath("https://example.org/a", "https://app.example.com"); // null
  */
-export function inAppPath(href: string, origin?: string): string | null {
+export function inAppPath(
+  href: string,
+  origin?: string | readonly string[],
+): string | null {
+  if (Array.isArray(origin)) {
+    if (origin.length === 0) return inAppPath(href, undefined);
+    for (const each of origin as readonly string[]) {
+      const path = inAppPath(href, each);
+      if (path !== null) return path;
+    }
+    return null;
+  }
+  return inAppPathOn(href, origin as string | undefined);
+}
+
+function inAppPathOn(href: string, origin?: string): string | null {
   const path = href.startsWith("/") && !href.startsWith("//");
   if (!path && (!origin || !/^https?:\/\//i.test(href))) return null;
   const base = new URL(origin ?? "https://app.invalid");
@@ -127,7 +173,7 @@ export type LinkAction =
  * for a web address on another origin.
  */
 export function linkAction(href: string, links: LinkProviderValue): LinkAction {
-  const path = inAppPath(href, links.origin);
+  const path = inAppPath(href, appOrigins(links));
   if (path !== null)
     return links.navigate
       ? { kind: "navigate", path }

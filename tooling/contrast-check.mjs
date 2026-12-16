@@ -46,6 +46,7 @@ const AA_NORMAL = 4.5; // WCAG 2.2 AA, normal text
 const AA_NONTEXT = 3; // WCAG 1.4.11, non-text UI parts
 const SWITCH_STATE_STEP = 5; // a switch's on fill against its off track (Phase 8 T3)
 const STRENGTH_TRACK_FLOOR = 1.5; // R16: the empty signal bar, decoration that carries the scale
+const DRAWER_HANDLE_FLOOR = 1.5; // OVL-33: the drawer grab handle, non-text decoration
 
 // Every neutral surface a control or a piece of copy can be mounted on. `muted`, `accent` and
 // `secondary` share one value in shadcn's neutral base, and they are all listed anyway: the gate
@@ -287,6 +288,8 @@ const STATE_FILLS = [
 const SURFACE_TEXT_INKS = [
   "foreground",
   "muted-foreground",
+  // MOT-19: the brightest point of the live-words sweep is read as text, so it is gated as one.
+  "shimmer-highlight",
   "destructive-text",
   "success-text",
   "warning-text",
@@ -644,6 +647,32 @@ export function checkTheme(css) {
       }
     }
 
+    // 2b. MOT-19: the live-words sweep (`shimmer-live`) mixes `muted-foreground` and
+    //     `shimmer-highlight` in OKLCH. Every point of the sweep — both ends and nine steps between —
+    //     holds AA on every neutral surface, so the words never dip below the floor mid-pass.
+    {
+      const base = need(theme, vars, "muted-foreground", "the MOT-19 sweep");
+      const peak = need(theme, vars, "shimmer-highlight", "the MOT-19 sweep");
+      if (base && peak)
+        for (let step = 0; step <= 10; step++) {
+          const t = step / 10;
+          const ink = base.map((v, i) =>
+            i === 2 ? v : v + ((peak[i] ?? 1) - v) * t,
+          );
+          for (const name of NEUTRAL_SURFACES) {
+            const surface = need(theme, vars, name, "the MOT-19 sweep");
+            if (surface)
+              gate(
+                theme,
+                ink,
+                surface,
+                AA_NORMAL,
+                `shimmer-live sweep at ${Math.round(t * 100)}% on ${name}`,
+              );
+          }
+        }
+    }
+
     // 3. Status families: fill as page text, foreground on the fill.
     for (const family of STATUS_FAMILIES) {
       const fill = need(theme, vars, family, "a status family fill");
@@ -701,7 +730,11 @@ export function checkTheme(css) {
           continue;
         const surface = need(theme, vars, name, layer);
         if (!surface) continue;
-        for (const inkName of ["foreground", "muted-foreground"]) {
+        for (const inkName of [
+          "foreground",
+          "muted-foreground",
+          "shimmer-highlight",
+        ]) {
           const ink = need(theme, vars, inkName, layer);
           if (!ink) continue;
           checked++;
@@ -918,6 +951,26 @@ export function checkTheme(css) {
       }
     }
 
+    // 6c. OVL-33: the drawer's grab handle is non-text decoration that says "drag me", so
+    //     `drawer-handle`, composited at its own alpha, clears 1.5:1 on the drawer's surface
+    //     (`popover`) and on the raised popup fill, in both themes.
+    {
+      const handle = need(theme, vars, "drawer-handle", "OVL-33 drawer handle");
+      if (handle) {
+        for (const name of ["popover", "popover-raised"]) {
+          const surface = need(theme, vars, name, "drawer-handle");
+          if (!surface) continue;
+          checked += 1;
+          const ground = compositeLinear(handle, handle[3] ?? 1, surface);
+          const onSurface = contrastCompositeBg(surface, ground);
+          if (onSurface < DRAWER_HANDLE_FLOOR)
+            fail(
+              `${theme}: drawer-handle on ${name} = ${onSurface.toFixed(2)}:1 (needs ${DRAWER_HANDLE_FLOOR}:1, OVL-33)`,
+            );
+        }
+      }
+    }
+
     // 7. The tag palette: text on its own subtle fill and as page text, base as a non-text accent.
     for (const hue of TAG_HUES) {
       const base = need(theme, vars, `tag-${hue}`, "a tag base");
@@ -1111,6 +1164,9 @@ export function checkTheme(css) {
         gate(theme, vars.primary, surface, AA_NONTEXT, `primary on ${name}`);
         gate(theme, vars.unread, surface, AA_NONTEXT, `unread on ${name}`);
         gate(theme, vars.presence, surface, AA_NONTEXT, `presence on ${name}`);
+        // MOT-19: the live words' sweep, both ends, under every accent.
+        for (const ink of ["muted-foreground", "shimmer-highlight"])
+          gate(theme, vars[ink], surface, AA_NORMAL, `${ink} on ${name}`);
         checked++;
         const hovered = relLum(over(vars["link-hover"], surface)) + 0.05;
         const ground = relLum(oklchToLinearSrgb(...surface)) + 0.05;
@@ -1200,6 +1256,10 @@ function selfTest(themePath) {
   claim(
     "secondary ink lightened past AA on `muted` is rejected",
     failsWith(swap("muted-foreground", "oklch(0.62 0 0)")),
+  );
+  claim(
+    "a live-words sweep that lightens past AA on `muted` is rejected (MOT-19)",
+    failsWith(swap("shimmer-highlight", "oklch(0.62 0 0)")),
   );
   claim(
     "body ink dimmed past AA on the page is rejected",

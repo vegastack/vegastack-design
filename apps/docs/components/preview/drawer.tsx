@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { ShoppingBag } from "lucide-react";
+import { Building2, IdCard, ShoppingBag } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -35,6 +36,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 
 /*
@@ -622,6 +626,249 @@ function DrawerResponsive(): ReactNode {
           <ProfileForm className="p-4" />
         </DrawerContent>
       </Drawer>
+    </Wrapper>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * The side drawer (OVL-33, L26): every side panel over a page. The three Sales cases — a form, a
+ * read view and a draft to check — each a trigger in its record's row, closed at rest.
+ * ----------------------------------------------------------------------------------------------*/
+
+const ACTIVITY_TYPES = ["Call", "Meeting", "Email", "Visit"] as const;
+
+/** Sizes: `sm` 24rem, `md` 32rem (the default), `lg` 40rem; on a phone each is a bottom drawer. */
+export function drawerSide(): ReactNode {
+  return (
+    <Wrapper>
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Drawer key={size} swipeDirection="right">
+          <DrawerTrigger render={<Button variant="outline" />}>
+            Open {size}
+          </DrawerTrigger>
+          <DrawerContent size={size}>
+            <DrawerHeader>
+              <DrawerTitle>Side drawer · {size}</DrawerTitle>
+              <DrawerDescription>
+                Inset from the frame, its own scroll, the header and footer stay
+                put.
+              </DrawerDescription>
+            </DrawerHeader>
+            <DrawerBody className="flex flex-col gap-4">
+              <Field>
+                <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
+                <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
+              </Field>
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+              <DrawerClose render={<Button />}>Save</DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      ))}
+    </Wrapper>
+  );
+}
+
+/** Sales case 1, a form: Log activity on a company, `md`, Cancel first and Log last. */
+export function drawerLogActivity(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  const [type, setType] = React.useState<string[]>(["Call"]);
+  return (
+    <Wrapper>
+      <ContextRow
+        icon={<Building2 />}
+        title="Brightline Hotels"
+        meta="Customer · Pune · last call 3 days ago"
+      >
+        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Log activity
+          </DrawerTrigger>
+          <DrawerContent size="md">
+            <DrawerHeader>
+              <DrawerTitle>Log activity</DrawerTitle>
+              <DrawerDescription>Brightline Hotels</DrawerDescription>
+            </DrawerHeader>
+            <DrawerBody className="flex flex-col gap-4">
+              <ToggleGroup
+                aria-label="Activity type"
+                value={type}
+                onValueChange={(next) => next.length && setType(next)}
+              >
+                {ACTIVITY_TYPES.map((item) => (
+                  <ToggleGroupItem key={item} value={item}>
+                    {item}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <Field>
+                <FieldLabel htmlFor="log-summary">What happened</FieldLabel>
+                <Textarea
+                  id="log-summary"
+                  rows={5}
+                  placeholder="Walked the lobby retrofit with Priya; she wants a quote for 40 downlights by Friday."
+                />
+              </Field>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="log-when">When</FieldLabel>
+                  <Input id="log-when" defaultValue="Today, 11:30" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="log-who">With</FieldLabel>
+                  <Input id="log-who" defaultValue="Priya Nair" />
+                </Field>
+              </div>
+              <Field>
+                <FieldLabel htmlFor="log-next">Next step</FieldLabel>
+                <Input id="log-next" placeholder="Send the quote by Friday" />
+              </Field>
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+              <Button onClick={() => setOpen(false)}>Log activity</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
+    </Wrapper>
+  );
+}
+
+const RESEARCH = [
+  {
+    title: "What they do",
+    body: "A mid-size hotel group with 14 properties across Maharashtra and Goa, mostly business hotels near IT parks. Two new properties open in 2027.",
+  },
+  {
+    title: "Recent news",
+    body: "Announced a group-wide energy retrofit in October: lighting, HVAC controls and solar on six roofs, funded from this year's capex.",
+  },
+  {
+    title: "Who to talk to",
+    body: "Priya Nair runs projects and owns the retrofit; procurement signs off above ₹25 lakh. The CFO joined from a hospitality fund in March.",
+  },
+  {
+    title: "Where we fit",
+    body: "The retrofit starts with lobbies and corridors, where our downlights and the controls bundle replace halogen. A pilot at the Hinjewadi property is the natural first order.",
+  },
+  {
+    title: "Watch for",
+    body: "They tendered lighting in 2024 and chose on price; lead with running cost and the five-year warranty, not the unit price.",
+  },
+];
+
+/** Sales case 2, a read view: Research on a company, `lg`, the body scrolling with its edge fade. */
+export function drawerResearch(): ReactNode {
+  return (
+    <Wrapper>
+      <ContextRow
+        icon={<Building2 />}
+        title="Brightline Hotels"
+        meta="Researched 2 hours ago · 6 sources"
+      >
+        <Drawer swipeDirection="right">
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Research
+          </DrawerTrigger>
+          <DrawerContent size="lg">
+            <DrawerHeader>
+              <DrawerTitle>Research · Brightline Hotels</DrawerTitle>
+              <DrawerDescription>
+                From their site, the news and LinkedIn. Updated 2 hours ago.
+              </DrawerDescription>
+            </DrawerHeader>
+            <DrawerBody className="flex flex-col gap-6">
+              {RESEARCH.map((section) => (
+                <section key={section.title} className="flex flex-col gap-2">
+                  <SectionHeader
+                    size="sm"
+                    headingLevel="h3"
+                    title={section.title}
+                  />
+                  <p className="text-sm text-pretty text-foreground">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Close
+              </DrawerClose>
+              <Button>Run again</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
+    </Wrapper>
+  );
+}
+
+/** Sales case 3, a draft to check: a scanned business card, `md`, Discard first and Save last. */
+export function drawerCardDraft(): ReactNode {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Wrapper>
+      <ContextRow
+        icon={<IdCard />}
+        title="Scanned card"
+        meta="Today, 10:12 · from the phone"
+      >
+        <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Review card
+          </DrawerTrigger>
+          <DrawerContent size="md">
+            <DrawerHeader>
+              <DrawerTitle>Review card</DrawerTitle>
+              <DrawerDescription>
+                Check the scanned details before saving.
+              </DrawerDescription>
+            </DrawerHeader>
+            <DrawerBody className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor="card-name">Name</FieldLabel>
+                  <Input id="card-name" defaultValue="Rohan Mehta" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="card-title">Title</FieldLabel>
+                  <Input id="card-title" defaultValue="Head of Facilities" />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="card-company">Company</FieldLabel>
+                  <Input id="card-company" defaultValue="Brightline Hotels" />
+                </Field>
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor="card-email">Email</FieldLabel>
+                  <Input
+                    id="card-email"
+                    type="email"
+                    defaultValue="rohan.mehta@brightline.in"
+                  />
+                </Field>
+                <Field className="sm:col-span-2">
+                  <FieldLabel htmlFor="card-phone">Phone</FieldLabel>
+                  <Input id="card-phone" defaultValue="+91 98200 41733" />
+                </Field>
+              </div>
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Discard
+              </DrawerClose>
+              <Button onClick={() => setOpen(false)}>Save contact</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
     </Wrapper>
   );
 }

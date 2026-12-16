@@ -1,6 +1,10 @@
 # component: input-group
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, FOC-16, BRD-12, MOT-16, FOC-17
+# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, FOC-16, BRD-12, MOT-16, FOC-17, FOC-18
 # hunks:
+#   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
+#     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
+#     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
+#     it is the border alone.
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
 #     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
@@ -51,7 +55,7 @@
 #     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
 #     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..be640af 100644
+index 2e3e7cd..d7369fe 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
 @@ -1,36 +1,51 @@
@@ -95,7 +99,7 @@ index 2e3e7cd..be640af 100644
        className={cn(
 -        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
 -        className
-+        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border transition-[color,background-color,border-color] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
++        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-[input:focus,textarea:focus]:not-has-aria-invalid:field-shadow has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
 +        shape === "pill" && "rounded-capsule capsule-scope",
 +        className,
        )}

@@ -301,6 +301,7 @@
       "switch",
       "textarea"
     ],
+    "FOC-18": ["combobox", "input", "input-group", "questionnaire", "textarea"],
     "OVL-24": [
       "kbd",
       "tooltip",
@@ -422,7 +423,8 @@
     "LAY-28": ["combobox", "command", "message-scroller"],
     "LAY-29": ["table"],
     "LAY-30": ["slider"],
-    "OVL-32": ["select"]
+    "OVL-32": ["select"],
+    "OVL-33": ["drawer", "sheet"]
   },
   "advisory": {
     "A11Y-2": [

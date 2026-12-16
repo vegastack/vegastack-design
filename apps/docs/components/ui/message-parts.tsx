@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.174.0 sha256-b6deuTqbvF1zNu5QfDycb2q5GbJjeWwiGqQn36uAtH8=
+// @vegastack message-parts@0.174.0 sha256-UTWgmPSwGBW4llUZeLeTz4ahxxX0Rc+yFt/9yEKr7Ac=
 
 "use client";
 
@@ -314,6 +314,7 @@ export function MessagePlan({
 export function MessageStatus({
   status = "progress",
   live = false,
+  children,
   ...props
 }: StatusLineProps) {
   return (
@@ -322,7 +323,15 @@ export function MessageStatus({
       status={status}
       live={live}
       {...props}
-    />
+    >
+      {/* MOT-19: what the agent is doing now ("Reading 2 meeting notes…") carries the live sweep;
+          an error or a notice is plain ink. */}
+      {status === "progress" ? (
+        <span className="shimmer-live">{children}</span>
+      ) : (
+        children
+      )}
+    </StatusLine>
   );
 }
 
@@ -993,7 +1002,8 @@ export function MessageActivity({
           data-slot="message-activity-summary"
           className={cn(
             "min-w-0 truncate",
-            running && "shimmer motion-reduce:shimmer-none",
+            // MOT-19: the live sweep while it works; plain muted ink once it ends.
+            running && "shimmer-live",
           )}
         >
           {summary}

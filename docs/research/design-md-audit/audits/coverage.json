@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e169dfee293f2951d831421e0a3f13f8640021ccaaad86fce4626755457963c8",
+  "contractSha256": "14a5678be4bd1177c13135206deb168ff56f65441cd43feea0cd2ce0ca67e50e",
   "inventory": {
-    "expected": 909,
-    "actual": 909,
-    "unique": 909
+    "expected": 917,
+    "actual": 917,
+    "unique": 917
   },
   "classes": {
-    "components": 304,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
-    "blocks": 15,
+    "blocks": 18,
     "chartBlocks": 68,
-    "libs": 39
+    "libs": 40
   },
   "waves": {
     "Core controls": {
@@ -155,7 +155,7 @@
         "emoji-picker",
         "file-viewer",
         "hover-card",
-        "icon-picker",
+        "identity-mark-picker",
         "info-hint",
         "option-merge-dialog",
         "peek",
@@ -175,8 +175,8 @@
       ]
     },
     "Data display": {
-      "expected": 83,
-      "actual": 83,
+      "expected": 86,
+      "actual": 86,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -218,6 +218,7 @@
         "heatmap",
         "home",
         "icon-glyph",
+        "identity-mark",
         "inbox",
         "interaction-summary",
         "kpi-card",
@@ -233,6 +234,7 @@
         "meta-line",
         "meter",
         "milestone-list",
+        "overview-grid",
         "permission-table",
         "person-hover-card",
         "preview-card",
@@ -253,6 +255,7 @@
         "stat",
         "streak-count",
         "table",
+        "template-card",
         "thumbnail",
         "timeline",
         "touchpoint-item",
@@ -264,13 +267,14 @@
       ]
     },
     "Content/marketing": {
-      "expected": 14,
-      "actual": 14,
+      "expected": 15,
+      "actual": 15,
       "members": [
         "alert",
         "audio-player",
         "code-block",
         "empty",
+        "hero-panel",
         "image",
         "inline-chip",
         "item",
@@ -300,6 +304,7 @@
       "expected": 66,
       "actual": 66,
       "members": [
+        "agent-activity",
         "agent-directory-card",
         "agent-edit-banner",
         "agent-face",
@@ -334,7 +339,6 @@
         "draft-block",
         "effect-pill",
         "file-preview",
-        "for-you-card",
         "marker",
         "memory-group",
         "message",
@@ -391,8 +395,8 @@
       ]
     },
     "Block": {
-      "expected": 15,
-      "actual": 83,
+      "expected": 18,
+      "actual": 86,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -465,10 +469,13 @@
         "chart-tooltip-label-none",
         "command-search-01",
         "email-kit",
+        "feature-intro-01",
+        "get-app-01",
         "issue-detail-01",
         "library-01",
         "list-page-01",
         "login-01",
+        "make-01",
         "notifications-01",
         "page-editor-01",
         "review-split-01",
@@ -953,7 +960,7 @@
       ]
     }
   },
-  "componentRoutes": 297,
-  "blockRoutes": 22,
+  "componentRoutes": 301,
+  "blockRoutes": 25,
   "modeledExemptions": 3
 }

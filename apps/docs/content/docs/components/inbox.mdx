@@ -247,7 +247,7 @@ dropdown only when they do not fit the row.
 
 ### Rows drawn by another component
 
-A component that draws its own row inside an Inbox (`ForYouCard`) takes the row's behaviour from
+A component that draws its own row inside an Inbox takes the row's behaviour from
 `useInboxRow` rather than restating it: spread its `rowProps` on the row's `li` for J / K, the active
 row, a click or Enter that opens it and a touch's long press; put the title in `InboxRowTitle` (the
 row's button when the Inbox opens rows) and the ⋯ in `InboxRowMenu`. `InboxItem` is built on the

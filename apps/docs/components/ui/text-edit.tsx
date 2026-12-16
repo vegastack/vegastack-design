@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.174.0 sha256-h1j4hlTATrOvlFxLsiqrOKJMqoP1WKDoQAJjikG8LAk=
+// @vegastack text-edit@0.174.0 sha256-s5vxgKUJ5k1DOWFG2OK2UxlFr3jLEI1SxNzLV1KENuw=
 
 "use client";
 
@@ -2732,7 +2732,7 @@ export function TextEdit(props: TextEditProps) {
         // `boxed`: text entry's border cue (FOC-3) — a subtle darker border that eases in while
         // the editor holds focus, never a fill; an invalid box keeps its destructive border.
         boxed &&
-          "rounded-card border border-border transition-[color,background-color,border-color] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
+          "rounded-card border border-border transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard has-[[contenteditable=true]:focus]:not-data-invalid:border-input-focus has-[[contenteditable=true]:focus]:not-data-invalid:field-shadow data-invalid:border-destructive dark:bg-input/30 dark:data-invalid:border-destructive/50",
         boxed && !composer && "px-2.5 py-2",
         composer && COMPOSER_ROOT,
         composer &&

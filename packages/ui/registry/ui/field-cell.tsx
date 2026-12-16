@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.174.0 sha256-aZ+9r5IQmWE47ZEDsib7LjCkNwivm0/TGp7X6je04NY=
+// @vegastack field-cell@0.174.0 sha256-2uwk9vQxvU2Y6uqiJXlqt9R0OwODFFU+13PyVo5hiD8=
 
 "use client";
 
@@ -38,7 +38,12 @@ import {
   EditableCell,
   type EditableCellMove,
 } from "@/components/ui/editable-cell";
-import { InlineChip, useInlineChipResolver } from "@/components/ui/inline-chip";
+import {
+  InlineChip,
+  inlineChipStateLabel,
+  useInlineChipResolver,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
 import { Input } from "@/components/ui/input";
 import { NumberField } from "@/components/ui/number-field";
 import {
@@ -100,7 +105,7 @@ import {
 } from "@/lib/date-time";
 import type { AddressValue, CountryCode } from "@/lib/contact-values";
 import { FileKindTile } from "@/lib/file-kind";
-import { typedFirstLine } from "@/lib/text-edit-grammar";
+import { typedFirstLine, typedFirstLineParts } from "@/lib/text-edit-grammar";
 
 /* ---
 `field-cell` is one display and one editor per field type, so a table cell, a row panel and a
@@ -255,11 +260,13 @@ export interface FieldLinkTarget {
   /** Where it opens. @default undefined */
   href?: string | null;
   /**
-   * `ok`, or a target the reader can't reach: `restricted` (exists, not theirs to open — shown
-   * muted, never named by the host), `unavailable` (its module is off) or `deleted`.
+   * `ok`, or a target the reader can't reach: `restricted` (exists, not theirs to open — a muted
+   * lock chip, "Restricted <noun>", never named by the host), `unavailable` (its module is off: not
+   * theirs to open either, so it draws as restricted), `deleted` ("Deleted <noun>") or `trashed`
+   * (its name, muted, with an "In Trash" tag). The chip draws each (`InlineChip`'s states).
    * @default "ok"
    */
-  state?: "ok" | "restricted" | "unavailable" | "deleted";
+  state?: "ok" | "restricted" | "unavailable" | "deleted" | "trashed";
 }
 
 /** A file a file field holds. */
@@ -678,16 +685,20 @@ function ContactInputLoading({ className }: { className?: string }) {
   );
 }
 
-/** What a link target may show: its name when the reader can reach it, else only its state. */
-function linkLabel(target: FieldLinkTarget): string {
+/**
+ * What a hidden link target is called (a cell's "+N" list): its name, or for one the reader can't
+ * open or that is gone, its chip's words ("Restricted task").
+ */
+function linkLabel(
+  target: FieldLinkTarget,
+  resolver: InlineChipResolver | null,
+): string {
   const state = target.state ?? "ok";
-  return state === "ok"
-    ? target.label
-    : state === "restricted"
-      ? "Restricted"
-      : state === "unavailable"
-        ? "Unavailable"
-        : "Deleted";
+  return state === "restricted" || state === "unavailable"
+    ? inlineChipStateLabel(target.kind, "restricted", resolver)
+    : state === "deleted"
+      ? inlineChipStateLabel(target.kind, "deleted", resolver)
+      : target.label;
 }
 
 function Overflow({
@@ -838,6 +849,130 @@ function LinkNameDisclosure({
   );
 }
 
+/**
+ * A long text's first line in a grid cell, each mention its chip, clipped at whole-chip
+ * boundaries: a run of text ends in an ellipsis where it meets the edge, a chip that doesn't fully
+ * fit is left out with everything after it, so no part of a chip or its glyph ever shows. When
+ * anything is left out, the whole line shows on hover and on keyboard focus.
+ */
+function MentionLine({
+  parts,
+  tabIndex,
+}: {
+  parts: ReturnType<typeof typedFirstLineParts>;
+  tabIndex: number | undefined;
+}) {
+  const ref = React.useRef<HTMLSpanElement | null>(null);
+  const [cut, setCut] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const line = ref.current;
+    if (!line) return;
+    const fit = () => {
+      const items = [...line.children] as HTMLElement[];
+      const more = items.pop()!;
+      for (const item of items) {
+        item.hidden = false;
+        item.removeAttribute("data-cut");
+      }
+      more.hidden = true;
+      const edge = line.getBoundingClientRect().right;
+      // Room for the ellipsis after a left-out chip.
+      const room = 16;
+      let at = -1;
+      for (let index = 0; index < items.length; index++) {
+        const right = items[index]!.getBoundingClientRect().right;
+        if (right > edge + 0.5) {
+          at = index;
+          break;
+        }
+      }
+      if (at === -1) {
+        setCut(false);
+        return;
+      }
+      for (let index = at + 1; index < items.length; index++)
+        items[index]!.hidden = true;
+      const item = items[at]!;
+      if (item.dataset.part === "text") {
+        // Text shrinks to the edge and ends in its own ellipsis.
+        item.setAttribute("data-cut", "");
+      } else {
+        // A chip that doesn't fit goes, with an ellipsis in its place; so does the one before it
+        // when the ellipsis itself would not fit.
+        item.hidden = true;
+        more.hidden = false;
+        const previous = items[at - 1];
+        if (
+          previous &&
+          previous.dataset.part === "chip" &&
+          previous.getBoundingClientRect().right + room > edge
+        )
+          previous.hidden = true;
+      }
+      setCut(true);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [parts]);
+  const content = parts.map((part, index) =>
+    typeof part === "string" ? (
+      <span
+        key={index}
+        data-part="text"
+        className="shrink-0 whitespace-pre data-cut:min-w-0 data-cut:shrink data-cut:truncate"
+      >
+        {part}
+      </span>
+    ) : (
+      <span key={index} data-part="chip" className="shrink-0">
+        <InlineChip kind={part.kind} targetId={part.id} label={part.label} />
+      </span>
+    ),
+  );
+  const line = (
+    <span
+      ref={ref}
+      data-slot="field-cell-mentions"
+      className="flex min-w-0 items-baseline overflow-clip whitespace-nowrap"
+    >
+      {content}
+      <span aria-hidden data-part="more" className="shrink-0" hidden>
+        …
+      </span>
+    </span>
+  );
+  return (
+    <Tooltip disabled={!cut}>
+      <TooltipTrigger
+        render={
+          <span
+            tabIndex={cut ? (tabIndex ?? 0) : undefined}
+            className="flex min-w-0"
+          />
+        }
+      >
+        {line}
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs break-words">
+        {parts.map((part, index) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <InlineChip
+              key={index}
+              kind={part.kind}
+              targetId={part.id}
+              label={part.label}
+            />
+          ),
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 /** A small adornment on a displayed value: who filled it, where it came from. */
 export interface FieldCellMark {
   /** What it draws (an avatar, an icon), in a 12px box. */
@@ -938,6 +1073,7 @@ export function FieldCellDisplay({
   mark,
   className,
 }: FieldCellDisplayProps) {
+  const resolver = useInlineChipResolver();
   const timeZone = useTimeZone();
   const dateFormat = useDateFormat();
   const contact = useContactKit(CONTACT_TYPES.has(type));
@@ -1001,7 +1137,14 @@ export function FieldCellDisplay({
     case "text":
     case "long_text": {
       if (typeof value !== "string" || value === "") return empty;
-      // A long text is Markdown: its first line shows as it was typed, mentions as their names.
+      // A long text is Markdown: its first line shows as it was typed. In a grid cell each mention
+      // is its chip, the line clips at the cell's edge and the whole line shows on hover; anywhere
+      // else mentions read as their names.
+      if (type === "long_text" && cell) {
+        const parts = typedFirstLineParts(value);
+        if (parts.some((part) => typeof part !== "string"))
+          return root(<MentionLine parts={parts} tabIndex={tabIndex} />);
+      }
       const firstLine =
         type === "long_text" ? typedFirstLine(value) : value.split("\n")[0]!;
       return root(<TruncatedText>{firstLine}</TruncatedText>);
@@ -1158,15 +1301,21 @@ export function FieldCellDisplay({
         <>
           {targets.slice(0, SHOWN).map((target) => {
             // A target the reader can't reach carries no name: not as text, a title or a label.
-            const reachable = (target.state ?? "ok") === "ok";
-            const label = linkLabel(target);
+            // The chip draws its state (a lock, "Deleted task", "In Trash") and never links it.
+            const state = target.state ?? "ok";
+            const reachable = state === "ok";
+            // A module that is off is not the reader's to open either: it draws as restricted.
+            const restricted =
+              state === "restricted" || state === "unavailable";
             const chip = (
               <InlineChip
                 kind={target.kind}
-                label={label}
-                targetId={reachable ? target.id : `restricted:${target.id}`}
+                label={restricted || state === "deleted" ? "" : target.label}
+                targetId={restricted ? `restricted:${target.id}` : target.id}
                 href={reachable ? target.href : null}
-                struck={target.state === "deleted"}
+                restricted={restricted}
+                deleted={state === "deleted"}
+                trashed={state === "trashed"}
               />
             );
             if (!reachable)
@@ -1187,7 +1336,9 @@ export function FieldCellDisplay({
           })}
           <Overflow
             count={targets.length - SHOWN}
-            labels={targets.slice(SHOWN).map(linkLabel)}
+            labels={targets
+              .slice(SHOWN)
+              .map((target) => linkLabel(target, resolver))}
             tabIndex={tabIndex}
           />
         </>,
@@ -1391,6 +1542,7 @@ function RecordLinkEditor({
   "aria-describedby"?: string;
   disabled?: boolean;
 }) {
+  const resolver = useInlineChipResolver();
   const loader = React.useCallback<AsyncSearchLoader<FieldLinkTarget>>(
     (query, context) =>
       config.searchRecords
@@ -1413,9 +1565,9 @@ function RecordLinkEditor({
       onValueChange={(next) => onChange(next)}
       itemToKey={(target) => target.id}
       // The same rule as the display: an unreachable target never shows its name here either.
-      itemToStringLabel={linkLabel}
+      itemToStringLabel={(target) => linkLabel(target, resolver)}
       renderItem={(target) => (
-        <span className="min-w-0 truncate">{linkLabel(target)}</span>
+        <span className="min-w-0 truncate">{linkLabel(target, resolver)}</span>
       )}
       placeholder={config.placeholder ?? "Link a record…"}
       searchLabel="Search records"

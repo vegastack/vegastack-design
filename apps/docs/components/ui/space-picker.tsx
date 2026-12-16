@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.174.0 sha256-RwQ+4OSX5VW7zzDTreGhiMRwIJPrbSaY+1OBbGFhZ8s=
+// @vegastack space-picker@0.174.0 sha256-eiKK2iopht3HsVbbXePhzqniS4/grG+VRSO7MUMRiTw=
 
 "use client";
 
@@ -20,12 +20,17 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Layers, LockIcon, UserLock } from "lucide-react";
-import { IconGlyph } from "@/components/ui/icon-glyph";
+import { IdentityMark } from "@/components/ui/identity-mark";
+import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 /** A space presentation supplied to existing space controls. */
 export interface Space {
   /** Name shown beside the glyph. */ name: string;
-  /** Resolved glyph content. */ icon?: React.ReactNode;
+  /**
+   * Its chosen icon, drawn as an `IdentityMark` on its hue; a stored emoji draws as its nearest
+   * icon, none as the spaces icon. @default undefined
+   */
+  icon?: IconValue | null;
   /** Identity hue. */ hue?: AvatarHue | null;
   /** Existing access kind. */ access: "open" | "private" | "personal";
 }
@@ -116,24 +121,27 @@ export function SpaceChip({
 }: SpaceChipProps) {
   const ghost = variant === "ghost";
   const tile = space ? (
-    <IconGlyph
-      fallback={
-        space.access === "personal" ? (
-          <UserLock aria-hidden />
-        ) : (
-          (space.icon ?? Array.from(space.name.trim())[0]?.toUpperCase())
-        )
-      }
+    <IdentityMark
+      kind="space"
+      icon={space.icon}
       hue={space.hue}
-      size="xs"
+      access={space.access}
+      size="2xs"
     />
   ) : hint ? (
-    <IconGlyph
-      fallback={hint.kind === "personal" ? <UserLock /> : <LockIcon />}
-      aria-hidden
-      data-slot="space-chip-icon"
-      className="text-muted-foreground"
-    />
+    hint.kind === "personal" ? (
+      <UserLock
+        aria-hidden
+        data-slot="space-chip-icon"
+        className="text-muted-foreground"
+      />
+    ) : (
+      <LockIcon
+        aria-hidden
+        data-slot="space-chip-icon"
+        className="text-muted-foreground"
+      />
+    )
   ) : ghost ? null : (
     // A ghost chip's empty state is the dashed pill alone, like every other empty property.
     <Layers
@@ -267,7 +275,7 @@ export function SpaceChip({
 export interface SpacePickerItem {
   /** The space's id — what `value` and `onValueChange` carry. */
   id: string;
-  /** The space, drawn with `IconGlyph`. `access: "personal"` lists it under "My space". */
+  /** The space, drawn with `IdentityMark`. `access: "personal"` lists it under "My space". */
   space: Space;
   /**
    * Shown but not choosable. A string says why, muted at the row's end: "You can't add here".
@@ -358,16 +366,12 @@ export function SpacePicker({
           setOpen(false);
         }}
       >
-        <IconGlyph
-          fallback={
-            item.space.access === "personal" ? (
-              <UserLock />
-            ) : (
-              (item.space.icon ??
-              Array.from(item.space.name.trim())[0]?.toUpperCase())
-            )
-          }
+        <IdentityMark
+          kind="space"
+          icon={item.space.icon}
           hue={item.space.hue}
+          access={item.space.access}
+          size="2xs"
         />
         <span className="min-w-0 flex-1 truncate">{item.space.name}</span>
         {reason ? (

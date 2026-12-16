@@ -1,4 +1,4 @@
-// @vegastack emoji-picker@0.174.0 sha256-l1a8dYYYuyLDGDakVy2Hv2qu9DvQ/kon48+RRgNbKPY=
+// @vegastack emoji-picker@0.174.0 sha256-VHx9uzAOssoYErf9sfNslPdPCUZ9/n9R75fL7eeLsg0=
 
 "use client";
 
@@ -252,7 +252,7 @@ export function EmojiPicker({
         sideOffset={FLOATING.sideOffsetAttached}
         className={cn(
           "max-w-[calc(100vw-var(--spacing)*8)] max-h-(--available-height) overflow-hidden gap-0 p-0",
-          // Sized to the shared picker grid, the same width as the IconPicker.
+          // Sized to the shared picker grid, the same width as the IdentityMarkPicker.
           small ? "w-62.5" : "w-79",
           className,
         )}

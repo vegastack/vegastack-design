@@ -71,7 +71,7 @@ extra work.
 ### States
 
 Rest, filled, invalid and disabled in one frame. Click or Tab into a textarea to see the focus state:
-the border darkens subtly (`border-input-focus`) over 150ms and no fill is painted; the invalid one keeps
+the border darkens subtly (`border-input-focus`) over 150ms with one soft shadow step under it (FOC-18), and no fill is painted; the invalid one keeps
 its destructive border while focused.
 
 <ComponentPreview
@@ -139,3 +139,7 @@ focus-visible:ring-ring/50` becomes `outline-hidden`, with no ring and no glow. 
   border alone (no ring or glow; an invalid field keeps only its destructive border), and read-only
   as a faint `readonly` fill on a transparent border. Operator, Regent, 2026-10-31; halo removed
   2026-11-01.
+- **FOC-18** — while the field holds the caret it adds the `field-shadow` utility, one soft drop
+  shadow below it, beside the `input-focus` border (never instead of it, never a ring), and its
+  transition carries `box-shadow`; at rest it is the border alone. Regent operator, 2026-12-16,
+  Round 4: "Only while typing (Recommended)".

@@ -41,7 +41,7 @@ export function threadRow(): ReactNode {
           summary="Pulling last week's orders from the sheet"
           time="5m"
           href="#"
-          status={{ kind: "working" }}
+          status={{ kind: "working", label: "Reading 2 sheets" }}
           origin={{ kind: "slack" }}
           sharedBy={simran}
           actions={ACTIONS}

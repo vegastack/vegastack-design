@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.174.0 sha256-SsM8ZQMKo2o4BdaqRJzPaswWUB/CIxj/YAKS8G9gUuM=
+// @vegastack markdown-view@0.174.0 sha256-ETG+saUCmsWs5UCmVTXh2LQK4/Rp7NN1Kwqke2CRqGs=
 
 "use client";
 
@@ -21,10 +21,12 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import {
+  InlineChip,
   useInlineChipResolver,
   type InlineChipLinkPreview,
 } from "@/components/ui/inline-chip";
 import {
+  appOrigins,
   inAppPath,
   isPlainClick,
   useLinkProvider,
@@ -1336,7 +1338,10 @@ export function MarkdownLink({
   children,
 }: MarkdownLinkProps) {
   const links = useLinkProvider();
-  const path = inAppPath(href, linkOrigin ?? links.origin);
+  const path = inAppPath(href, [
+    ...(linkOrigin ? [linkOrigin] : []),
+    ...appOrigins(links),
+  ]);
   const navigate =
     onNavigate ??
     (links.navigate ? (to: string) => links.navigate?.(to) : undefined);
@@ -1378,6 +1383,87 @@ export function MarkdownLink({
           tech (register P2-37). */}
       {external ? <span className="sr-only"> (opens in new tab)</span> : null}
     </a>
+  );
+}
+
+/** Props accepted by `MarkdownRef`. */
+export interface MarkdownRefProps {
+  /** The reference as written (`#889`, `P-12`). */
+  text: string;
+  /** Mark the chip's anchor text (`data-anchor-text`): selections can be commented on. @default false */
+  anchor?: boolean;
+}
+
+/**
+ * `MarkdownRef` — a plain reference in rendered text (`#889`, `P-12`, `R-12`): the record's chip
+ * when the nearest `InlineChipProvider`'s `ref` names one, else the text as written. It reads the
+ * provider, so it redraws when the provider's answer changes.
+ *
+ * @example
+ * <MarkdownRef text="#889" />
+ */
+export function MarkdownRef({ text, anchor }: MarkdownRefProps) {
+  const target = useInlineChipResolver()?.ref?.(text);
+  if (!target) return text;
+  return (
+    <InlineChip
+      kind={target.kind}
+      targetId={target.id}
+      label={target.label}
+      // The key as written leads the name (`#889 Measure lobby ceiling`), unless the name has it.
+      recordKey={target.label.startsWith(text) ? undefined : text}
+      {...(anchor ? { "data-anchor-text": text } : {})}
+    />
+  );
+}
+
+/** Props accepted by `MarkdownAppLink`. */
+export interface MarkdownAppLinkProps {
+  /** The link's address, already made safe. */
+  href: string;
+  /** `MarkdownView`'s `linkOrigin`. @default undefined */
+  linkOrigin?: string;
+  /**
+   * The link's words as the anchor text reads them (`data-anchor-text`), when anchoring.
+   * @default undefined
+   */
+  anchorText?: string;
+  /** The link as it draws when the address is not a record's: a `MarkdownLink` or `LinkChip`. */
+  children: React.ReactNode;
+}
+
+/**
+ * `MarkdownAppLink` — an in-app link (a path, or a full address on `LinkProvider`'s origins) as the
+ * record's chip when the nearest `InlineChipProvider`'s `appLink` names one, linked to the same
+ * address; any other link, or one the provider doesn't name, draws as `children`.
+ *
+ * @example
+ * <MarkdownAppLink href="/tasks/t1"><MarkdownLink href="/tasks/t1" domain={null} external={false}>/tasks/t1</MarkdownLink></MarkdownAppLink>
+ */
+export function MarkdownAppLink({
+  href,
+  linkOrigin,
+  anchorText,
+  children,
+}: MarkdownAppLinkProps) {
+  const resolver = useInlineChipResolver();
+  const links = useLinkProvider();
+  const path = resolver?.appLink
+    ? inAppPath(href, [
+        ...(linkOrigin ? [linkOrigin] : []),
+        ...appOrigins(links),
+      ])
+    : null;
+  const target = path !== null ? resolver?.appLink?.(href) : null;
+  if (!target) return children;
+  return (
+    <InlineChip
+      kind={target.kind}
+      targetId={target.id}
+      label={target.label}
+      href={path}
+      {...(anchorText !== undefined ? { "data-anchor-text": anchorText } : {})}
+    />
   );
 }
 

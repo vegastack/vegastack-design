@@ -1,4 +1,4 @@
-// @vegastack inbox@0.174.0 sha256-LsYwCZud/tUE1x1UUyxHz1Ex8TL/7AWPIbByP5rwqwM=
+// @vegastack inbox@0.174.0 sha256-0BqrNwzg34x6teVmebhRmpZY7VcSS49prGKxzK78zXI=
 
 "use client";
 
@@ -1173,7 +1173,7 @@ export interface InboxRowState {
 
 /**
  * The one implementation of an Inbox row's behaviour, shared by {@link InboxItem} and any row a
- * component draws itself (`ForYouCard`): its place in J / K (`data-slot="inbox-item"`,
+ * component draws itself: its place in J / K (`data-slot="inbox-item"`,
  * `data-value`), the active row from the {@link Inbox}, a click anywhere but its controls opening
  * it, Enter on a self-focused row, and a touch's long press opening its ⋯ menu.
  *
