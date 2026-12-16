@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "1f50c842eb55c23a29e969c3d3ebd388853b865626bdd809ada22338162e43ea",
+  "contractSha256": "59f09990a766eb94dcc4688e28bc8faefab35036b7b71d18fb685ca3123361e8",
   "expectedCounts": {
     "totalRegistryItems": 914,
     "components": 305,
@@ -443,7 +443,8 @@
       "wave": "AI/chat",
       "family": "chat",
       "sourceFiles": [
-        "packages/ui/registry/ui/chat-composer.tsx"
+        "packages/ui/registry/ui/chat-composer.tsx",
+        "packages/ui/registry/ui/composer-surface.ts"
       ],
       "docsSlug": "/docs/components/chat-composer",
       "contractStatus": "reconciled"
@@ -2430,6 +2431,7 @@
       "wave": "Overlays",
       "family": "overlay",
       "sourceFiles": [
+        "packages/ui/registry/ui/shortcut-keys.tsx",
         "packages/ui/registry/ui/shortcuts.tsx"
       ],
       "docsSlug": "/docs/components/shortcuts",

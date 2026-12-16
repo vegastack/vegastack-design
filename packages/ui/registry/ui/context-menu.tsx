@@ -1,4 +1,4 @@
-// @vegastack context-menu@0.174.0 sha256-3hJhYODVVMZEdcHBpWzLmy5LY8dL/4VcEt+QP/+gAM8=
+// @vegastack context-menu@0.175.1 sha256-VzI20PEKiB6+XcTxkM5fMY9uRbe9CeIB6bLus1QWzJg=
 
 "use client";
 
@@ -8,7 +8,7 @@ import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { ShortcutKeys } from "@/components/ui/shortcuts";
+import { ShortcutKeys } from "@/components/ui/shortcut-keys";
 
 import {
   ItemDescriptionContext,

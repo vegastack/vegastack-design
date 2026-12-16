@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.175.1
+
+### Patch Changes
+
+- [#1200](https://github.com/vegastack/vegastack-design/pull/1200) [`0e9e632`](https://github.com/vegastack/vegastack-design/commit/0e9e63287ef3f5ffb1878e93a865431c92905ecb) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Menus and comments ship less code.** `shortcuts` gains a light half, `shortcut-keys.tsx` (`ShortcutKeys`, `shortcutTokens`, `useShortcutList`, `toShortcutGroups`), which `DropdownMenu`, `ContextMenu`, `Command` and `ShortcutOverlay` now import, so a page that draws a menu hint no longer ships the shortcut registry (`ShortcutProvider`, `ShortcutLayer`, `useShortcut`). `chat-composer` gains `composer-surface.ts` (`composerSurfaceVariants`), so `CommentComposer` no longer ships `ChatComposer`. Both old import paths still export everything; nothing changes on screen.
+
 ## 0.175.0
 
 ### Minor Changes

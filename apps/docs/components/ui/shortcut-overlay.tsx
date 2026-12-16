@@ -1,4 +1,4 @@
-// @vegastack shortcut-overlay@0.175.0 sha256-vAx3elTuZs2BcS/xrjATARLCzFrAj/MLJiVUweqBLsM=
+// @vegastack shortcut-overlay@0.175.1 sha256-O/zHrnsHBNbgAMVxOoEXvLqlzaCmkLFKYvpl8REHilg=
 
 "use client";
 
@@ -16,7 +16,10 @@ import { Label } from "@/components/ui/label";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { toShortcutGroups, useShortcutList } from "@/components/ui/shortcuts";
+import {
+  toShortcutGroups,
+  useShortcutList,
+} from "@/components/ui/shortcut-keys";
 import {
   formatShortcutKey,
   isEditableTarget,

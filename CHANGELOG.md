@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.175.1] — December 16, 2026
+
+<!-- assembled from 1 changeset: 523ebb54cdc6 -->
+
+### 🔧 Changed components
+
+- **Menus and comments ship less code.** `shortcuts` gains a light half, `shortcut-keys.tsx` (`ShortcutKeys`, `shortcutTokens`, `useShortcutList`, `toShortcutGroups`), which `DropdownMenu`, `ContextMenu`, `Command` and `ShortcutOverlay` now import, so a page that draws a menu hint no longer ships the shortcut registry (`ShortcutProvider`, `ShortcutLayer`, `useShortcut`). `chat-composer` gains `composer-surface.ts` (`composerSurfaceVariants`), so `CommentComposer` no longer ships `ChatComposer`. Both old import paths still export everything; nothing changes on screen.
+  [`0e9e632`](https://github.com/VegaStack/vegastack-design/commit/0e9e632)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.0 → 0.175.1.
+
 ## [0.175.0] — December 16, 2026
 
 <!-- assembled from 3 changesets: d6f22aecdd18 -->

@@ -70,7 +70,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..cb38853 100644
+index 13d14a6..55d976d 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,37 @@
@@ -87,7 +87,7 @@ index 13d14a6..cb38853 100644
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { ChevronRightIcon, CheckIcon } from "lucide-react";
 +import { Kbd, KbdGroup } from "@/components/ui/kbd";
-+import { ShortcutKeys } from "@/components/ui/shortcuts";
++import { ShortcutKeys } from "@/components/ui/shortcut-keys";
 +
 +import {
 +  ItemDescriptionContext,

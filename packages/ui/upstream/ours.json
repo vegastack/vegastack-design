@@ -524,6 +524,16 @@
       "source": "internal shared part; not listed in extras.md. Polish amendment 1 (L14/L16, API-50): the one keyboard-shortcut registry.",
       "rationale": "Upstream ships no shortcut registry. A provider, a layer stack and one keydown listener with top-layer scoping and typing safety, plus ShortcutKeys over our kbd and use-platform; no patch."
     },
+    "shortcut-keys": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of shortcuts (its display half: key parsing, ShortcutKeys, useShortcutList, toShortcutGroups) apart so menus, Command and ShortcutOverlay don't ship the registry. Polish Phase B bundle trim after the 0.42 pull."
+    },
+    "composer-surface": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of chat-composer (composerSurfaceVariants) apart so CommentComposer doesn't ship ChatComposer. Polish Phase B bundle trim after the 0.42 pull."
+    },
     "sortable-list": {
       "disposition": "keep",
       "family": "data",

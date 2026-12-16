@@ -306,6 +306,8 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/template-editor.tsx",
   // ChatComposer's card is a `data-field-group` framing a `framed` TextEdit, which draws no border.
   "ui/chat-composer.tsx",
+  // The same card's surface, split out so CommentComposer can share it without ChatComposer.
+  "ui/composer-surface.ts",
 ];
 const TEXT_ENTRY_FOCUS_BORDER = /:border-input-focus$/;
 const isTextEntryFocusBorderFile = (file) => {
