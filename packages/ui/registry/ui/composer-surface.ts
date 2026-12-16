@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.174.0 sha256-zpvTGK+CAJXKljEiebwOcIJJmGI+PbeDqth4jNTWXEM=
+// @vegastack chat-composer@0.175.1 sha256-H+EpGjhmSYpen752xWpI7Icuh4KncqurVpc7BRfdxyA=
 
 import { cva } from "class-variance-authority";
 

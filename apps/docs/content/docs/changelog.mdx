@@ -10,6 +10,17 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.175.1] — December 16, 2026
+
+### 🔧 Changed components
+
+- **Menus and comments ship less code.** `shortcuts` gains a light half, `shortcut-keys.tsx` (`ShortcutKeys`, `shortcutTokens`, `useShortcutList`, `toShortcutGroups`), which `DropdownMenu`, `ContextMenu`, `Command` and `ShortcutOverlay` now import, so a page that draws a menu hint no longer ships the shortcut registry (`ShortcutProvider`, `ShortcutLayer`, `useShortcut`). `chat-composer` gains `composer-surface.ts` (`composerSurfaceVariants`), so `CommentComposer` no longer ships `ChatComposer`. Both old import paths still export everything; nothing changes on screen.
+  [`0e9e632`](https://github.com/VegaStack/vegastack-design/commit/0e9e632)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.0 → 0.175.1.
+
 ## [0.175.0] — December 16, 2026
 
 ### 🔧 Changed components
