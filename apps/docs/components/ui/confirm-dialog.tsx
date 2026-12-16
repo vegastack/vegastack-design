@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.176.0 sha256-bg8tFOTDt8XMRlyI1Hlijr/L4L38xL6+c86TyW5nOEE=
+// @vegastack confirm-dialog@0.176.0 sha256-MDTrS+U1kcMiJCxRKN2KmUsQuFDew11MgmSCp/OOVek=
 
 "use client";
 
@@ -154,11 +154,18 @@ export function ConfirmDialog({
   // The run guard: a second press in the same frame (before `pending` renders) still runs nothing.
   const running = React.useRef(false);
   const [error, setError] = React.useState<React.ReactNode>(null);
+  // Each opening starts clean, however it opens: the host's `open` turning true clears a failure
+  // left from the last time (its own trigger and Cancel go through `setOpen`, which clears too).
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setError(null);
+  }
   const popupRef = useModalInert<HTMLDivElement>();
 
   const setOpen = (next: boolean) => {
     if (!next && running.current) return;
-    if (next) setError(null);
+    setError(null);
     setOpenState(next);
     onOpenChange?.(next);
   };
