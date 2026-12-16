@@ -1736,6 +1736,18 @@
       "family": "display",
       "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
       "rationale": "Upstream ships no hero. A start page's headline, prompt slot and real artifacts rising from the edge; no patch."
+    },
+    "deck-preview": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
+      "rationale": "Upstream ships no deck part. A chat card with the cover and slide thumbnails, a 16:9 slide face that steps its type with its width, and a full-screen presenter, all from slides the host read (API-63); no patch."
+    },
+    "frame-strip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
+      "rationale": "Upstream ships no recording-stills strip. A chat card with a snap strip of 16:9 Thumbnails and moment badges that play from that moment (API-62); no patch."
     }
   }
 }

@@ -226,3 +226,31 @@ test("API-60: a part joined by the hook pages with the tiles, and a file whose p
   await expect.poll(viewer).toContain("2 of 2");
   expect(viewer()).not.toContain("secret.zip");
 });
+
+test("API-60 + OVL-34: the scope's \"In this chat\" rail lists the scope's files, and a file whose part leaves the page leaves the list", async () => {
+  function Chat({ shared }: { shared: boolean }) {
+    return (
+      <AttachmentPreview
+        viewer={{
+          rail: { files: true },
+          railSide: "start",
+          defaultRailOpen: true,
+        }}
+      >
+        <FileTile name="one.zip" />
+        {shared ? <JoinedPart name="secret.zip" /> : null}
+        <JoinedPart name="three.zip" />
+      </AttachmentPreview>
+    );
+  }
+  const screen = await render(<Chat shared />);
+  await screen.getByRole("button", { name: "Show three.zip" }).click();
+  const list = () =>
+    document.querySelector('[data-slot="file-viewer-files"]')?.textContent ??
+    "";
+  await expect.poll(list).toContain("secret.zip");
+  expect(list()).toContain("one.zip");
+  await screen.rerender(<Chat shared={false} />);
+  await expect.poll(list).not.toContain("secret.zip");
+  expect(list()).toContain("three.zip");
+});

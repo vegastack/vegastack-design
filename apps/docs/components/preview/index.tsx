@@ -117,6 +117,8 @@ export * from "./route-tabs";
 export * from "./help-menu";
 export * from "./image";
 export * from "./file-viewer";
+export * from "./deck-preview";
+export * from "./frame-strip";
 export * from "./folder-tree";
 export * from "./table-of-contents";
 export * from "./audio-player";

@@ -1,0 +1,68 @@
+import * as React from "react";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import { expect, test } from "vitest";
+import { DeckPresenter, type DeckSlide } from "./deck-preview";
+
+const SLIDES: DeckSlide[] = [
+  { title: "Cover", lines: ["Subtitle"] },
+  { title: "Two", lines: ["a"] },
+  { title: "Three", lines: ["b"] },
+  { title: "Four", lines: ["c"] },
+];
+
+function Harness() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Present
+      </button>
+      <DeckPresenter
+        slides={SLIDES}
+        name="deck.pptx"
+        open={open}
+        onOpenChange={setOpen}
+        startAt={1}
+      />
+    </>
+  );
+}
+
+const shown = () =>
+  document.querySelector('[data-slot="deck-presenter-count"]')?.textContent;
+
+test("Present: the keys move through the deck, Esc ends it and focus returns", async () => {
+  const screen = await render(<Harness />);
+  const opener = screen.getByRole("button", { name: "Present" });
+  await opener.click();
+  await expect
+    .element(page.getByRole("dialog", { name: "Presenting deck.pptx" }))
+    .toBeVisible();
+  // It starts where it was asked to.
+  await expect.poll(shown).toBe("2 / 4");
+
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.poll(shown).toBe("3 / 4");
+  await userEvent.keyboard(" ");
+  await expect.poll(shown).toBe("4 / 4");
+  // The last slide holds.
+  await userEvent.keyboard("{PageDown}");
+  await expect.poll(shown).toBe("4 / 4");
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.poll(shown).toBe("3 / 4");
+  await userEvent.keyboard("{Home}");
+  await expect.poll(shown).toBe("1 / 4");
+  await userEvent.keyboard("{PageUp}");
+  await expect.poll(shown).toBe("1 / 4");
+  await userEvent.keyboard("{End}");
+  await expect.poll(shown).toBe("4 / 4");
+  await userEvent.keyboard("{Backspace}");
+  await expect.poll(shown).toBe("3 / 4");
+
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() => document.querySelector('[data-slot="deck-presenter"]'))
+    .toBeNull();
+  expect(document.activeElement).toBe(opener.element());
+});

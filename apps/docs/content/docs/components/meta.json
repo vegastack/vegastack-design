@@ -260,6 +260,8 @@
     "agent-face",
     "status-glyph",
     "chat-card",
+    "frame-strip",
+    "deck-preview",
     "chat-chip",
     "chat-menu",
     "chat-request-card",

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a3ffeef709386ae498a3863906ff08445e58230d1200b3df23f5b9c338c33b42",
+  "contractSha256": "dd119ee47e621af649f863f117484066236464e9afbaf2f39ab5f9db8c54ab13",
   "expectedCounts": {
-    "totalRegistryItems": 916,
-    "components": 306,
+    "totalRegistryItems": 918,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3419,6 +3419,28 @@
         "packages/ui/registry/ui/hero-panel.tsx"
       ],
       "docsSlug": "/docs/components/hero-panel",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "deck-preview",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/deck-preview.tsx"
+      ],
+      "docsSlug": "/docs/components/deck-preview",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "frame-strip",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/frame-strip.tsx"
+      ],
+      "docsSlug": "/docs/components/frame-strip",
       "contractStatus": "reconciled"
     },
     {

@@ -353,7 +353,9 @@ A preview scope: every tile with a `file` inside it opens one `FileViewer` that 
 them in document order. `loadPreview` is the viewer's — and the one `FilePreview` cards inside read
 their spreadsheet and document previews through — for a host that parses Office files in a worker.
 A file whose part leaves the page (the reader lost access, it was deleted) leaves the open viewer
-too, and the viewer closes if it was the one on screen.
+too, and the viewer closes if it was the one on screen. `viewer` passes the viewer's own options
+through: a chat opens with its "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
+and on a phone as a bottom drawer (`phoneLayout: "drawer"`).
 
 <ApiTable path="lib/api-props.ts" name="AttachmentPreviewProps" />
 

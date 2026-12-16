@@ -1,0 +1,148 @@
+---
+title: Deck Preview
+description: A slide deck in a chat — the cover, the other slides as thumbnails, Present first — drawn from slides the host read, with a full-screen presenter.
+audience: public
+registry: deck-preview
+status: stable
+since: 0.177.0
+a11y: one name per target; Present keys; focus returns
+preview: deckPreview
+---
+
+## Install
+
+<InstallSteps name="deck-preview" />
+
+## Usage
+
+```tsx
+import { DeckPreview, type DeckSlide } from "@/components/ui/deck-preview";
+
+<DeckPreview
+  name="Lobby lighting refresh.pptx"
+  slides={slides} // null while the host reads the deck
+  downloadHref={file.downloadHref}
+  onOpen={(slide) => openViewer(file.id, slide)}
+/>;
+```
+
+A deck an agent made shows as a chat card: the header line (glyph · name · how many slides ·
+Download), the cover slide, the other slides as a row of thumbnails, then **Present** first and
+**Open**. The cover and each thumbnail open the viewer at that slide; Present shows the deck full
+screen. Without `onPresent` the card presents its own slides; pass it to read the deck afresh
+first.
+
+The design system never opens a .pptx. The host reads the deck — its slides' words, inside its own
+caps and off the page's thread — and passes `DeckSlide`s: a `title` and `lines`, or an `image` of a
+page it rendered. While it reads, pass `slides={null}`: the cover is a skeleton and Present waits. A
+deck the host can't read is not a deck here: show `FilePreview`'s file card instead.
+
+A slide's words are an agent's or a person's, so they render through `useShownText`: a mention of
+something the reader may not open shows as restricted, never its name.
+
+<ComponentPreview
+  name="deckPreview"
+  file="components/preview/deck-preview.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="deck-preview" />
+
+## Examples
+
+### Loading
+
+<ComponentPreview
+  name="deckPreviewLoading"
+  file="components/preview/deck-preview.tsx"
+/>
+
+### Rendered pages
+
+A slide with an `image` is that picture; its title is the text alternative. Slides with words and
+slides with pictures mix in one deck.
+
+<ComponentPreview
+  name="deckPreviewPictures"
+  file="components/preview/deck-preview.tsx"
+/>
+
+### The slide face
+
+`DeckSlideFace` draws one slide in its 16:9 box, in the page's ink. Its type steps with its own
+width, so a 112px thumbnail, a card's cover and a full-screen slide read the same; a thumbnail too
+small for its lines shows only the title. `whole` shows every word and scrolls a slide with more
+than fits.
+
+<ComponentPreview
+  name="deckPreviewFaces"
+  file="components/preview/deck-preview.tsx"
+/>
+
+### Present
+
+`DeckPresenter` shows a deck full screen, a slide at a time, on a dark stage, from `startAt`. It
+asks the browser for full screen and ends when the reader leaves it; the stage covers the window
+either way. `FileViewer` mounts it for a deck's Present.
+
+<ComponentPreview
+  name="deckPreviewPresent"
+  file="components/preview/deck-preview.tsx"
+/>
+
+## API Reference
+
+### DeckPreview
+
+<ApiTable
+  path="../../packages/ui/registry/ui/deck-preview.tsx"
+  name="DeckPreviewProps"
+/>
+
+### DeckPresenter
+
+<ApiTable
+  path="../../packages/ui/registry/ui/deck-preview.tsx"
+  name="DeckPresenterProps"
+/>
+
+### DeckSlideFace
+
+<ApiTable
+  path="../../packages/ui/registry/ui/deck-preview.tsx"
+  name="DeckSlideFaceProps"
+/>
+
+### DeckSlide
+
+| Field   | Type                                                     | Notes                                                 |
+| ------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| `title` | `string`                                                 | The slide's first text.                               |
+| `lines` | `readonly string[]`                                      | The slide's other lines, in order.                    |
+| `image` | `{ src: string; srcSet?: string; alt?: string } \| null` | A page the host rendered; when given it is the slide. |
+
+## Accessibility
+
+- The card is a `section` named `Deck {name}`. The cover is a button named `Open {name}`, each
+  thumbnail "Open slide N"; Download is a link named `Download {name}`.
+- The presenter is a modal dialog named `Presenting {name}`. Focus moves to it when it opens and
+  returns to whatever started it when it ends. Each slide is a group named "Slide N of M", and
+  moving announces the destination through a polite live region.
+- A slide with more words than fit takes focus, so it scrolls from the keyboard.
+
+| Key                                                                                      | Action               |
+| ---------------------------------------------------------------------------------------- | -------------------- |
+| <kbd>→</kbd> / <kbd>↓</kbd> / <kbd>Page Down</kbd> / <kbd>Space</kbd> / <kbd>Enter</kbd> | Next slide           |
+| <kbd>←</kbd> / <kbd>↑</kbd> / <kbd>Page Up</kbd> / <kbd>Backspace</kbd>                  | Previous slide       |
+| <kbd>Home</kbd> / <kbd>End</kbd>                                                         | First / last slide   |
+| <kbd>Esc</kbd>                                                                           | End the presentation |
+
+<StatesTested name="deck-preview" />
+
+## Do / Don't
+
+<DoDont
+  do="Hand it the slides the host read, and show FilePreview's file card for a deck it couldn't read."
+  dont="Parse a .pptx in the browser to feed it, or show a half-read deck as if it were whole."
+/>

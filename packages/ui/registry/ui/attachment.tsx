@@ -1,4 +1,4 @@
-// @vegastack attachment@0.176.0 sha256-PHoZz6OoktRIWOTkL65bYlatBGErJOWlpGtLRMBU5B0=
+// @vegastack attachment@0.176.0 sha256-WHMZw5x4raICAgBhS1r9C11oKYWj8NzaHjRwGxnZWno=
 
 "use client";
 
@@ -51,6 +51,12 @@ const AttachmentPreviewContext = React.createContext<{
   loadPreview?: FileViewerProps["loadPreview"];
 } | null>(null);
 
+/** What `AttachmentPreview` passes through to its viewer: everything but the files and paging. */
+type AttachmentPreviewViewerOptions = Omit<
+  FileViewerProps,
+  "items" | "index" | "onIndexChange" | "onOpenChange" | "loadPreview"
+>;
+
 /** Document order, so the viewer pages through the tiles the way they read. */
 function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
   if (!a || !b || a === b) return 0;
@@ -69,7 +75,9 @@ function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
  * Any other part joins the same viewer through `useAttachmentPreviewItem` — `FilePreview` and
  * `MediaGroup` do, and a `VideoPlayer` or `AudioPlayer` the host wraps — so one scope around a
  * chat is one viewer for every file in it (API-60). A file whose part leaves the page (the reader
- * lost access, it was deleted) leaves the open viewer too.
+ * lost access, it was deleted) leaves the open viewer too. `viewer` passes the viewer's own
+ * options through — a chat's "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
+ * the phone drawer (`phoneLayout: "drawer"`), a View Transition hook.
  *
  * @example
  * <AttachmentPreview>
@@ -81,6 +89,7 @@ function AttachmentPreview({
   children,
   disabled = false,
   loadPreview,
+  viewer: viewerOptions,
 }: {
   children?: React.ReactNode;
   /**
@@ -94,6 +103,13 @@ function AttachmentPreview({
    * @default the built-in capped readers
    */
   loadPreview?: FileViewerProps["loadPreview"];
+  /**
+   * The scope's `FileViewer` options beyond the files it pages through: the rail (`files` for
+   * "In this chat"), `railSide`, `phoneLayout` and `detents`, `mode`, header slots, `className`
+   * and `ref`.
+   * @default undefined
+   */
+  viewer?: AttachmentPreviewViewerOptions;
 }) {
   const entries = React.useRef(new Map<string, PreviewEntry>());
   const [viewer, setViewer] = React.useState<{
@@ -133,6 +149,7 @@ function AttachmentPreview({
         // Stays mounted once used, so closing plays the viewer's own exit.
         <React.Suspense fallback={null}>
           <LazyFileViewer
+            {...viewerOptions}
             loadPreview={loadPreview}
             items={viewer.items}
             index={viewer.index}
