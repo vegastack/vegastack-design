@@ -1,4 +1,4 @@
-// @vegastack stage-color@0.173.2 sha256-v38T+3nUiOirQJqV01LoawYJfP3kVLL/HjK9sGMO+L4=
+// @vegastack stage-color@0.173.2 sha256-WPUoyXlxpYfep1WiKlIlWhHm/qU/cZlO3O54nTbFFN0=
 
 import type { ChipHue } from "@/components/ui/chip";
 
@@ -9,11 +9,14 @@ import type { ChipHue } from "@/components/ui/chip";
  * list cells, the stage picker, the deal header and Analytics series. Never neutral for a stage.
  *
  * The rule, in order:
- * 1. A won stage is the `check` ink (COL-25): near-black in light, near-white in dark.
+ * 1. A won stage is the success green `stage-won` (coordinator 16-12-2026: Won takes the success
+ *    green; COL-27's ink stays for check marks, so a check mark is still `check`).
  * 2. A lost stage is muted (`muted-foreground`).
  * 3. A stage with a configured colour (a tag hue, gray included per COL-29) is that hue.
- * 4. Otherwise the calm categorical chart palette by the stage's position in its pipeline, in the
- *    order `chart-tones` gives series (1, 2, 7, 3, 8, 4), so neighbours stay apart in both themes.
+ * 4. Otherwise the stage's own ordered hues by its position in its pipeline (`STAGE_PALETTE`:
+ *    blue, orange, teal, purple, gold, pink): six families, none green, red, neutral or the
+ *    presence blue-violet, so no two open stages look alike (coordinator 16-12-2026). Its own
+ *    list, not the chart series.
  *
  * The colour lives on the track, the dot or the glyph; the stage's NAME stays in the ink.
  * Deterministic: the same stage in the same pipeline is always the same colour.
@@ -33,17 +36,17 @@ export type StageInput =
       id?: string;
       /** The stage's name. */
       name: string;
-      /** The stage's configured colour; `neutral` or none falls back to the palette. @default undefined */
+      /** The stage's configured colour; `neutral` or none falls back to the stage hues. @default undefined */
       hue?: ChipHue | null;
       /** A won or lost stage. @default "open" */
       outcome?: StageOutcome;
     };
 
-/** A categorical chart hue a stage falls back to. */
+/** A stage hue a stage falls back to: `--stage-1` to `--stage-6`. */
 export type StagePaletteHue =
-  "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-7" | "chart-8";
+  "stage-1" | "stage-2" | "stage-3" | "stage-4" | "stage-5" | "stage-6";
 
-/** Every colour a stage can take: a tag hue, a palette hue, or the won and lost inks. */
+/** Every colour a stage can take: a tag hue, a stage hue, won's green or lost's muted ink. */
 export type StageHue = ChipHue | StagePaletteHue | "won" | "lost";
 
 /** A stage's resolved colour. */
@@ -54,18 +57,24 @@ export interface StageColor {
   fill: string;
   /** The glyph class (an icon drawn with `currentColor`). Never for words: a stage's name is ink. */
   ink: string;
-  /** The CSS colour for a chart series or a style (`var(--chart-2)`). */
+  /** The CSS colour for a chart series or a style (`var(--stage-2)`). */
   color: string;
 }
 
-/** The calm categorical order, as `chart-tones`' `SERIES_ORDER` (a test keeps the two equal). */
+/**
+ * The stage hues in pipeline order: blue, orange, teal, purple, gold, pink. Neighbours sit at least
+ * 84° apart in OKLCH hue (113° before the list wraps), every pair at least 33° and ΔE_OK 0.115
+ * apart in both themes, purple at least 35° from the presence blue-violet, and none is green (won),
+ * red (destructive) or neutral (lost). A test
+ * measures all of it on the built tokens.
+ */
 export const STAGE_PALETTE = [
-  "chart-1",
-  "chart-2",
-  "chart-7",
-  "chart-3",
-  "chart-8",
-  "chart-4",
+  "stage-1",
+  "stage-2",
+  "stage-3",
+  "stage-4",
+  "stage-5",
+  "stage-6",
 ] as const satisfies readonly StagePaletteHue[];
 
 /** The fill of each stage hue. Static literals, so the Tailwind scanner sees every string. */
@@ -82,17 +91,17 @@ export const STAGE_FILL: Record<StageHue, string> = {
   magenta: "bg-tag-magenta",
   purple: "bg-tag-purple",
   gray: "bg-tag-gray",
-  "chart-1": "bg-chart-1",
-  "chart-2": "bg-chart-2",
-  "chart-3": "bg-chart-3",
-  "chart-4": "bg-chart-4",
-  "chart-7": "bg-chart-7",
-  "chart-8": "bg-chart-8",
-  won: "bg-check",
+  "stage-1": "bg-stage-1",
+  "stage-2": "bg-stage-2",
+  "stage-3": "bg-stage-3",
+  "stage-4": "bg-stage-4",
+  "stage-5": "bg-stage-5",
+  "stage-6": "bg-stage-6",
+  won: "bg-stage-won",
   lost: "bg-muted-foreground",
 };
 
-/** The glyph ink of each stage hue: the tag's `-text` ink, a palette hue itself. */
+/** The glyph ink of each stage hue: the tag's `-text` ink, a stage hue itself. */
 export const STAGE_INK: Record<StageHue, string> = {
   neutral: "text-muted-foreground",
   blue: "text-tag-blue-text",
@@ -106,13 +115,13 @@ export const STAGE_INK: Record<StageHue, string> = {
   magenta: "text-tag-magenta-text",
   purple: "text-tag-purple-text",
   gray: "text-tag-gray-text",
-  "chart-1": "text-chart-1",
-  "chart-2": "text-chart-2",
-  "chart-3": "text-chart-3",
-  "chart-4": "text-chart-4",
-  "chart-7": "text-chart-7",
-  "chart-8": "text-chart-8",
-  won: "text-check",
+  "stage-1": "text-stage-1",
+  "stage-2": "text-stage-2",
+  "stage-3": "text-stage-3",
+  "stage-4": "text-stage-4",
+  "stage-5": "text-stage-5",
+  "stage-6": "text-stage-6",
+  won: "text-stage-won",
   lost: "text-muted-foreground",
 };
 
@@ -122,13 +131,13 @@ const STAGE_VAR: Record<StageHue, string> = {
     Object.keys(STAGE_FILL).map((hue) => [hue, `var(--tag-${hue})`]),
   ) as Record<StageHue, string>),
   neutral: "var(--muted-foreground)",
-  "chart-1": "var(--chart-1)",
-  "chart-2": "var(--chart-2)",
-  "chart-3": "var(--chart-3)",
-  "chart-4": "var(--chart-4)",
-  "chart-7": "var(--chart-7)",
-  "chart-8": "var(--chart-8)",
-  won: "var(--check)",
+  "stage-1": "var(--stage-1)",
+  "stage-2": "var(--stage-2)",
+  "stage-3": "var(--stage-3)",
+  "stage-4": "var(--stage-4)",
+  "stage-5": "var(--stage-5)",
+  "stage-6": "var(--stage-6)",
+  won: "var(--stage-won)",
   lost: "var(--muted-foreground)",
 };
 
@@ -158,14 +167,14 @@ function positionOf(stage: StageInput, stages: readonly StageInput[]) {
 }
 
 /**
- * A stage's one colour: won is `check`, lost is muted, a configured hue is itself, and anything
- * else takes the categorical palette by the stage's place in `stages` (or `index`).
+ * A stage's one colour: won is `stage-won` green, lost is muted, a configured hue is itself, and
+ * anything else takes the stage hues by the stage's place in `stages` (or `index`).
  *
  * @example
  * const pipeline = [{ name: "Lead" }, { name: "Quote", hue: "purple" }, { name: "Won", outcome: "won" }];
- * stageColor(pipeline[0], { stages: pipeline }).hue; // "chart-1"
+ * stageColor(pipeline[0], { stages: pipeline }).hue; // "stage-1"
  * stageColor(pipeline[1], { stages: pipeline }).fill; // "bg-tag-purple"
- * stageColor(pipeline[2], { stages: pipeline }).color; // "var(--check)"
+ * stageColor(pipeline[2], { stages: pipeline }).color; // "var(--stage-won)"
  */
 export function stageColor(
   stage: StageInput,

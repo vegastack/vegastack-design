@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.170.0 sha256-BSGoifoOiVU1w2uUzI8rRpER5vscSyyUjQ+O34gVUPQ=
+// @vegastack confirm-row@0.170.0 sha256-6pKVGq+Vokjfdjb1O9VEAiVnLbvvPCSzHkt8tGEWp2M=
 
 "use client";
 
@@ -380,7 +380,7 @@ export function ConfirmRow({
         depth > 0 && "ms-7",
         onOpen && "state-layer",
         // The proposed value is a value, not an outcome: it stays in the ink (a stage's one hue is
-        // its icon's, R17), so "Won" is never green text beside a check-ink dot.
+        // its icon's, R17), so "Won" is ink text beside its green dot, never green text.
         SETTLED.has(state)
           ? "text-muted-foreground [&_[data-slot=value-change-after]]:text-muted-foreground [&_[data-slot=value-change-before]]:text-muted-foreground"
           : "[&_[data-slot=value-change-after]]:text-foreground",

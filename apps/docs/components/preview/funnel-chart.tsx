@@ -25,7 +25,7 @@ export function funnelChart(): ReactNode {
 const PIPELINE = [
   { name: "Lead" },
   { name: "Qualified" },
-  { name: "Quote", hue: "purple" },
+  { name: "Quote", hue: "pink" },
   { name: "Negotiation" },
   { name: "Won", outcome: "won" },
 ] satisfies StageInput[];

@@ -3051,7 +3051,7 @@
       "name": "stage-color",
       "type": "registry:lib",
       "title": "Stage Color",
-      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the check ink, lost muted, a configured tag hue itself, and anything else the calm categorical chart palette by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
+      "description": "A pipeline stage's one colour (R17): stageColor(stage, { stages, index }) gives won the stage-won green, lost muted, a configured tag hue itself, and anything else its own six distinct stage hues (stage-1 to stage-6, not the chart series) by the stage's place, as a hue for StageDot and StatusIcon, a fill class for a track, a glyph ink and a CSS colour for a chart series.",
       "categories": [
         "data"
       ],
@@ -3070,7 +3070,7 @@
         "version": "0.173.2",
         "whenToUse": "Colouring a deal or pipeline stage anywhere: track, dot, chip, board column, list cell, picker, header or chart series.",
         "whenNotToUse": "A status with no pipeline (StatusIcon with the option hue), or a chart category that is not a stage (chart-tones seriesTone).",
-        "integrity": "sha256-v38T+3nUiOirQJqV01LoawYJfP3kVLL/HjK9sGMO+L4="
+        "integrity": "sha256-WPUoyXlxpYfep1WiKlIlWhHm/qU/cZlO3O54nTbFFN0="
       }
     },
     {
@@ -3673,7 +3673,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k="
+        "integrity": "sha256-a2yLtxcnBjV0eTlNaLXWbsal8VzCM/XvxnuHZ0MRrC0="
       }
     },
     {
@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-ami2ks0APohpwQ++PwtLoPelmt6CITZTOS255YNzUDE="
+        "integrity": "sha256-AtH2lf6CdogZ6dTgTxA2epz7ORj9vwiMf+d3Gy/P1fY="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -20360,7 +20360,7 @@
         "whenToUse": "Show a status beside its name — in rows, menus, boards and pickers — by its group, in its colour.",
         "whenNotToUse": "Measurable progress (Progress), generic loading (Spinner), priority (PriorityIcon), a chat step's state (StatusGlyph), a deal stage's colour alone (StageDot).",
         "version": "0.166.1",
-        "integrity": "sha256-F/MQdgYHlUE78gVzK0zRIvwxviQTMKL+En/2+tOh3xk="
+        "integrity": "sha256-ktxgPxyeSB8RMgOAmZ+TEsIYoGRk3GqILKMheebSooI="
       }
     },
     {
@@ -22538,7 +22538,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-zSwQVpHwPPVBVpP3YfeGcJ/HoKa68hZ9tDY+rbSaxhU="
+        "integrity": "sha256-pviDRJZIUK+NTyg0bnYJK6VETW5KeIKwKdBoeNdR5gU="
       }
     },
     {
@@ -27445,7 +27445,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.170.0",
-        "integrity": "sha256-BSGoifoOiVU1w2uUzI8rRpER5vscSyyUjQ+O34gVUPQ="
+        "integrity": "sha256-6pKVGq+Vokjfdjb1O9VEAiVnLbvvPCSzHkt8tGEWp2M="
       }
     },
     {

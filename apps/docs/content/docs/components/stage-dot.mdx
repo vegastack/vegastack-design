@@ -26,7 +26,7 @@ import { stageColor } from "@/lib/stage-color";
 ```
 
 A stage — a deal's place in its pipeline, or any option's colour — is a `StageDot` beside its name.
-It takes the tag hues (gray included), the stage palette hues, `won`, `lost` and `neutral`.
+It takes the tag hues (gray included), the stage hues, `won`, `lost` and `neutral`.
 
 ### Stage colour
 
@@ -37,11 +37,15 @@ headers, list cells, the stage picker (`StatusPicker`, through `StatusIcon`'s `h
 and Analytics series (`FunnelChart` steps, chart configs). `stageColor(stage, { stages, index })` in
 `@/lib/stage-color` is the one source:
 
-1. A won stage (`outcome: "won"`) is the `check` ink (COL-25).
+1. A won stage (`outcome: "won"`) is the success green `stage-won` (coordinator 16-12-2026: Won
+   takes the success green; COL-27's ink stays for check marks).
 2. A lost stage (`outcome: "lost"`) is muted.
 3. A stage with a configured colour is that tag hue (COL-29, COL-30).
-4. Otherwise the calm categorical chart palette by the stage's place in the pipeline (1, 2, 7, 3, 8,
-   4, as `chart-tones` orders series), so neighbours stay apart in both themes.
+4. Otherwise the stage hues by the stage's place in the pipeline: `stage-1` to `stage-6`, blue,
+   orange, teal, purple, gold and pink. They are their own list, not the chart series: six families
+   with none green (won), red (destructive), neutral (lost) or the presence blue-violet, neighbours
+   at least 113° of OKLCH hue apart and every pair at least 33°, so no two open stages look alike. A seventh stage starts the
+   list again.
 
 It returns the `hue` (for `StageDot` and `StatusIcon`), a `fill` class (a track segment), an `ink`
 class (a glyph) and a CSS `color` (a chart series). The colour lives on the dot, track or glyph; the
@@ -77,7 +81,7 @@ The stage badge is `Badge variant="outline"` with a `StageDot` inside — not a 
 
 - Beside its name the dot is `aria-hidden`: the name says the stage.
 - Alone, pass `label`: it becomes `role="img"` with that name.
-- The tag base colours and the chart palette clear the 3:1 non-text floor on the page, card, muted
+- The tag base colours and the stage hues clear the 3:1 non-text floor on the page, card, muted
   and surface steps in both themes (`contrast-check`).
 
 <StatesTested name="stage-dot" />

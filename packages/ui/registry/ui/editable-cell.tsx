@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.166.1 sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k=
+// @vegastack editable-cell@0.166.1 sha256-a2yLtxcnBjV0eTlNaLXWbsal8VzCM/XvxnuHZ0MRrC0=
 
 "use client";
 
@@ -435,9 +435,11 @@ export interface EditableCellProps {
    */
   align?: "start" | "end";
   /**
-   * What an EMPTY value shows at rest (text, number and `custom` editors). `""` shows nothing — a
+   * What an EMPTY value shows at rest, for every editor (text, number, `custom`, and the `date` and
+   * `select` triggers, where the editor's own `placeholder` still wins). `""` shows nothing — a
    * grid's empty cells stay blank and the editor's placeholder appears only once the cell edits.
-   * @default the editor's `placeholder`, else "Edit value"
+   * In a `PropertyValue` it is the one quiet "Add …" prompt on the label's edge (L21).
+   * @default the editor's `placeholder`, else "Edit value" (text) or the trigger's own"
    */
   emptyText?: string;
   /** Extra classes merged onto the cell root.
@@ -1228,6 +1230,8 @@ export function EditableCell({
           variant="ghost"
           aria-label={label}
           tabIndex={managed ? -1 : undefined}
+          // Empty: the trigger says so, so a `PropertyValue` draws it as the one quiet prompt.
+          data-empty={displayValue ? undefined : ""}
           className={cn(
             INLINE_EDIT_TINT,
             variant === "cell" ? "w-full" : "w-fit",
@@ -1235,25 +1239,29 @@ export function EditableCell({
             flush && FLUSH_TRIGGER,
           )}
         >
-          <SelectValue placeholder={editor.placeholder}>
-            {renderValue
-              ? (selected: unknown) =>
-                  typeof selected === "string" && selected
-                    ? renderValue(selected)
-                    : null
-              : selectHasIcons
-                ? (selected: unknown) => {
-                    const option = editor.options.find(
-                      (o) => o.value === selected,
-                    );
-                    return option ? (
-                      <span className="flex min-w-0 items-center gap-2">
-                        {option.icon}
-                        <span className="min-w-0 truncate">{option.label}</span>
-                      </span>
-                    ) : null;
-                  }
-                : undefined}
+          <SelectValue placeholder={editor.placeholder ?? emptyText}>
+            {!displayValue && (editor.placeholder ?? emptyText)
+              ? () => editor.placeholder ?? emptyText
+              : renderValue
+                ? (selected: unknown) =>
+                    typeof selected === "string" && selected
+                      ? renderValue(selected)
+                      : null
+                : selectHasIcons
+                  ? (selected: unknown) => {
+                      const option = editor.options.find(
+                        (o) => o.value === selected,
+                      );
+                      return option ? (
+                        <span className="flex min-w-0 items-center gap-2">
+                          {option.icon}
+                          <span className="min-w-0 truncate">
+                            {option.label}
+                          </span>
+                        </span>
+                      ) : null;
+                    }
+                  : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -1282,7 +1290,7 @@ export function EditableCell({
         variant="ghost"
         value={parseCalendarDay(displayValue)}
         onValueChange={(date) => handleCommit(date ? toCalendarDay(date) : "")}
-        placeholder={editor.placeholder}
+        placeholder={editor.placeholder ?? emptyText}
         formatOptions={editor.formatOptions}
         locale={editor.locale}
         clearable={editor.clearable}
