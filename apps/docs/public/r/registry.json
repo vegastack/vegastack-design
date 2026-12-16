@@ -2067,7 +2067,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.176.0",
-        "integrity": "sha256-1MxbsorVRu5lcvUPoZsLAPheNSDIyv22Z6h0YbZKDLU="
+        "integrity": "sha256-p+Fbm/25pkTPbXs8SNHWZN+YjqU2LbjZtRCfhfWdOug="
       }
     },
     {

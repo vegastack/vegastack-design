@@ -62027,6 +62027,7 @@
             {
               "name": "data-slot",
               "values": [
+                "status-group-caption",
                 "status-group-editor",
                 "status-group-editor-binding",
                 "status-group-editor-defaults",

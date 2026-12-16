@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.176.0 sha256-1MxbsorVRu5lcvUPoZsLAPheNSDIyv22Z6h0YbZKDLU=
+// @vegastack status-group-editor@0.176.0 sha256-p+Fbm/25pkTPbXs8SNHWZN+YjqU2LbjZtRCfhfWdOug=
 
 "use client";
 
@@ -69,6 +69,12 @@ export interface StatusGroupEditorGroup {
   key: StatusGroup;
   /** Its name, as the host words it. */
   label: string;
+  /**
+   * A muted few words after the name saying what the group does ("Exactly one status", "Closes
+   * the task").
+   * @default undefined
+   */
+  caption?: string;
   /** Its statuses, in order. `semanticKey` refines the glyph (`in_review`, `duplicate`, `paused`). */
   statuses: readonly OptionListOption[];
   /**
@@ -321,9 +327,22 @@ export function StatusGroupEditor({
                 {/* The name starts on the status glyphs' edge (inside their colour buttons); Add
                     status ends where the rows' ⋯ does. */}
                 <div className="flex min-h-8 items-center justify-between gap-2 ps-3 pe-1">
-                  <h3 id={headingId} className="text-sm font-semibold">
-                    {group.label}
-                  </h3>
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                    <h3
+                      id={headingId}
+                      className="min-w-0 text-sm font-semibold"
+                    >
+                      {group.label}
+                    </h3>
+                    {group.caption ? (
+                      <span
+                        data-slot="status-group-caption"
+                        className="text-xs text-muted-foreground"
+                      >
+                        {group.caption}
+                      </span>
+                    ) : null}
+                  </div>
                   {group.single || disabled ? null : (
                     <Button
                       type="button"
