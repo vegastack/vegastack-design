@@ -1,4 +1,4 @@
-// @vegastack contact-values@0.164.0 sha256-G11VgR7QodN2dYiJem0WaB6yROyRVEwwmGW5urS/cG8=
+// @vegastack contact-values@0.173.3 sha256-hVq7KNW+3yQwGnbZ0Yc3L2dNjVJcoVPpOdnlV0ZBHu8=
 
 import {
   AsYouType,
