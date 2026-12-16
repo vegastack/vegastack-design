@@ -53,8 +53,8 @@ test("plain keys never fire while typing; chords do", async () => {
   expect(next).toHaveBeenCalledTimes(1);
 });
 
-// Invariant: only the top layer fires — the deepest, even when nested layers mount together;
-// `global` bindings fire over it.
+// Invariant: only the top layer fires — the most recently opened, a child above the parent it
+// mounts with, and a later unrelated layer above both; `global` bindings fire over it.
 test("an active layer silences the page's bindings except global ones", async () => {
   const page = vi.fn();
   const sheet = vi.fn();
@@ -79,7 +79,7 @@ test("an active layer silences the page's bindings except global ones", async ()
   await screen.unmount();
   const inner = vi.fn();
   sheet.mockClear();
-  await render(
+  const nested = await render(
     <ShortcutProvider>
       <ShortcutLayer>
         <Binding keys="e" label="Edit in sheet" handler={sheet} />
@@ -92,6 +92,29 @@ test("an active layer silences the page's bindings except global ones", async ()
   await userEvent.keyboard("e");
   expect(inner).toHaveBeenCalledTimes(1);
   expect(sheet).not.toHaveBeenCalled();
+  // …and an unrelated, shallower layer opened LATER takes the keyboard from that nested one.
+  await nested.unmount();
+  const confirm = vi.fn();
+  const tree = (open: boolean) => (
+    <ShortcutProvider>
+      <ShortcutLayer>
+        <ShortcutLayer>
+          <Binding keys="x" label="Inner" handler={inner} />
+        </ShortcutLayer>
+      </ShortcutLayer>
+      <ShortcutLayer active={open}>
+        <Binding keys="x" label="Confirm" handler={confirm} />
+      </ShortcutLayer>
+    </ShortcutProvider>
+  );
+  inner.mockClear();
+  const later = await render(tree(false));
+  await userEvent.keyboard("x");
+  expect(inner).toHaveBeenCalledTimes(1);
+  await later.rerender(tree(true));
+  await userEvent.keyboard("x");
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(inner).toHaveBeenCalledTimes(1);
 });
 
 test("sequences and display tokens", async () => {
