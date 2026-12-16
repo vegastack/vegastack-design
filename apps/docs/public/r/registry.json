@@ -22507,7 +22507,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.175.1",
-        "integrity": "sha256-tJbIA398H5JklzJ/pKkVdjtLV1WilbGn+6syJWCKcUU="
+        "integrity": "sha256-6vGCt74GcoUHSp+ofbLl0NRYsiBPYyHq6jEvftEX5vk="
       }
     },
     {
