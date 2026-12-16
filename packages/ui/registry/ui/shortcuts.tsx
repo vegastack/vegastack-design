@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.1.0 sha256-Dw94WzprdoVG9z0nus2p5tM+BrsDyPGrrM7UQMcnios=
+// @vegastack shortcuts@0.1.0 sha256-6m6dhDVCqHKtJ6qWqsD2M3z3/zEOgxDcvyezDAgj1hE=
 
 "use client";
 
@@ -194,9 +194,13 @@ const ROOT = "root";
 
 class ShortcutStore {
   private registrations = new Map<string, Registration>();
-  // Ordered by nesting depth, then by push order: a parent and its child mounting together push
-  // child-first (React runs the child's effect first), and the child still ends up on top.
-  private layers: { id: string; depth: number }[] = [{ id: ROOT, depth: 0 }];
+  // In activation order, the most recent on top — except that a layer never sits above its own
+  // descendant: a parent and its child mounting in one commit push child-first (React runs the
+  // child's effect first), so the parent goes in beneath it. An unrelated layer opened later goes
+  // on top whatever its nesting.
+  private layers: { id: string }[] = [{ id: ROOT }];
+  // Each layer's enclosing layer, for the ancestry check above.
+  private parents = new Map<string, string>();
   private listeners = new Set<() => void>();
   private snapshot: RegisteredShortcut[] = [];
   private pending: {
@@ -252,13 +256,20 @@ class ShortcutStore {
     };
   }
 
-  pushLayer(id: string, depth: number) {
-    let at = this.layers.length;
-    while (this.layers[at - 1]!.depth > depth) at -= 1;
-    this.layers.splice(at, 0, { id, depth });
+  private descends(layer: string, ancestor: string) {
+    for (let at = this.parents.get(layer); at; at = this.parents.get(at))
+      if (at === ancestor) return true;
+    return false;
+  }
+
+  pushLayer(id: string, parent: string) {
+    this.parents.set(id, parent);
+    const below = this.layers.findIndex((layer) => this.descends(layer.id, id));
+    this.layers.splice(below === -1 ? this.layers.length : below, 0, { id });
     this.emit();
     return () => {
       this.layers = this.layers.filter((layer) => layer.id !== id);
+      this.parents.delete(id);
       this.emit();
     };
   }
@@ -365,8 +376,6 @@ const defaultStore = new ShortcutStore();
 
 const StoreContext = React.createContext<ShortcutStore>(defaultStore);
 const LayerContext = React.createContext<string>(ROOT);
-/** How many `ShortcutLayer`s enclose this point: the deepest active one takes the keyboard. */
-const DepthContext = React.createContext(0);
 
 /** Props accepted by `ShortcutProvider`. */
 export interface ShortcutProviderProps {
@@ -425,17 +434,13 @@ export interface ShortcutLayerProps {
  */
 export function ShortcutLayer({ active = true, children }: ShortcutLayerProps) {
   const store = React.useContext(StoreContext);
-  const depth = React.useContext(DepthContext) + 1;
+  const parent = React.useContext(LayerContext);
   const id = React.useId();
   React.useEffect(
-    () => (active ? store.pushLayer(id, depth) : undefined),
-    [active, depth, id, store],
+    () => (active ? store.pushLayer(id, parent) : undefined),
+    [active, parent, id, store],
   );
-  return (
-    <DepthContext.Provider value={depth}>
-      <LayerContext.Provider value={id}>{children}</LayerContext.Provider>
-    </DepthContext.Provider>
-  );
+  return <LayerContext.Provider value={id}>{children}</LayerContext.Provider>;
 }
 
 /**
