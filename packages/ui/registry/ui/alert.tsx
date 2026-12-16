@@ -1,26 +1,52 @@
-// @vegastack alert@0.166.1 sha256-O98kGeRv+Lo84lZCQMZtIawSbHfy5fLkm+21jvfVxZw=
+// @vegastack alert@0.166.1 sha256-KgnrTF/c4L61TcSgCF12BzGqZnNHx334l4P40cDV4WE=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { XIcon } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import { Button } from "@/components/ui/button";
+
 const alertVariants = cva(
-  "group/alert @container/alert relative outline-none grid w-full gap-0.5 rounded-block border px-3 py-2.5 text-start text-sm has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 @md/alert:has-data-[slot=alert-action]:grid-cols-[1fr_auto] @md/alert:has-data-[slot=alert-action]:gap-x-3 @md/alert:has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_1fr_auto] *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current @md/alert:has-data-[slot=alert-action]:not-has-data-[slot=alert-title]:*:data-[slot=alert-description]:min-h-8 @md/alert:has-data-[slot=alert-action]:not-has-data-[slot=alert-title]:*:data-[slot=alert-description]:content-center @md/alert:has-data-[slot=alert-action]:not-has-data-[slot=alert-title]:*:[svg]:translate-y-2 *:[svg:not([class*='size-'])]:size-4",
+  [
+    // One anatomy in every form: icon · title · text · actions · dismiss, five tracks (a banner puts
+    // the title and the description on one line). An empty `auto`
+    // track takes no room because the spacing lives on the parts, not in a column gap.
+    "group/alert @container/alert relative outline-none grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-start px-4 py-3 text-start text-sm",
+    "bg-(--alert-tint) text-foreground",
+    // The icon sits on the first text line (a 16px glyph on a 20px line), never centred on the block.
+    // Actions stay neutral ink with the neutral hover (R10): only the icon carries the variant.
+    "*:[svg]:col-start-1 *:[svg]:row-span-2 *:[svg]:me-2.5 *:[svg]:translate-y-0.5 *:[svg]:text-(--alert-icon) *:[svg:not([class*='size-'])]:size-4",
+  ],
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
+        default:
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
         destructive:
-          "border-destructive/30 bg-destructive/5 dark:bg-destructive/10 text-destructive-text [&_[data-slot=button][data-variant=outline]]:border-destructive/40 [&_[data-slot=button][data-variant=outline]]:text-destructive-text *:data-[slot=alert-description]:text-destructive-text/90 *:[svg]:text-current [&_[data-slot=button]:not([data-variant=default]):hover]:bg-destructive/10 [&_[data-slot=button]:not([data-variant=default]):hover]:text-destructive-text [&_[data-slot=button]:not([data-variant=default]):hover]:**:[svg]:text-destructive-text [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:bg-destructive/10 [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:text-destructive-text",
+          "[--alert-tint:color-mix(in_oklab,var(--destructive)_8%,transparent)] [--alert-icon:var(--destructive-text)] [--alert-accent:var(--destructive)] dark:[--alert-tint:color-mix(in_oklab,var(--destructive)_12%,transparent)]",
         success:
-          "border-success/30 bg-success/5 dark:bg-success/10 text-success-text [&_[data-slot=button][data-variant=outline]]:border-success/40 [&_[data-slot=button][data-variant=outline]]:text-success-text *:data-[slot=alert-description]:text-success-text/90 *:[svg]:text-current [&_[data-slot=button]:not([data-variant=default]):hover]:bg-success/10 [&_[data-slot=button]:not([data-variant=default]):hover]:text-success-text [&_[data-slot=button]:not([data-variant=default]):hover]:**:[svg]:text-success-text [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:bg-success/10 [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:text-success-text",
+          "[--alert-tint:color-mix(in_oklab,var(--success)_8%,transparent)] [--alert-icon:var(--check)] [--alert-accent:var(--success)] dark:[--alert-tint:color-mix(in_oklab,var(--success)_12%,transparent)]",
         warning:
-          "border-warning/30 bg-warning/5 dark:bg-warning/10 text-warning-text [&_[data-slot=button][data-variant=outline]]:border-warning/40 [&_[data-slot=button][data-variant=outline]]:text-warning-text *:data-[slot=alert-description]:text-warning-text/90 *:[svg]:text-current [&_[data-slot=button]:not([data-variant=default]):hover]:bg-warning/10 [&_[data-slot=button]:not([data-variant=default]):hover]:text-warning-text [&_[data-slot=button]:not([data-variant=default]):hover]:**:[svg]:text-warning-text [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:bg-warning/10 [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:text-warning-text",
-        info: "border-info/30 bg-info/5 dark:bg-info/10 text-info-text [&_[data-slot=button][data-variant=outline]]:border-info/40 [&_[data-slot=button][data-variant=outline]]:text-info-text *:data-[slot=alert-description]:text-info-text/90 *:[svg]:text-current [&_[data-slot=button]:not([data-variant=default]):hover]:bg-info/10 [&_[data-slot=button]:not([data-variant=default]):hover]:text-info-text [&_[data-slot=button]:not([data-variant=default]):hover]:**:[svg]:text-info-text [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:bg-info/10 [&_[data-slot=button]:not([data-variant=default])[aria-expanded=true]]:text-info-text",
+          "[--alert-tint:color-mix(in_oklab,var(--warning)_8%,transparent)] [--alert-icon:var(--warning-text)] [--alert-accent:var(--warning)] dark:[--alert-tint:color-mix(in_oklab,var(--warning)_12%,transparent)]",
+        info: "[--alert-tint:color-mix(in_oklab,var(--info)_8%,transparent)] [--alert-icon:var(--info-text)] [--alert-accent:var(--info)] dark:[--alert-tint:color-mix(in_oklab,var(--info)_12%,transparent)]",
+        // An agent speaking: the neutral ground and ink; its one presence mark is the face's presence
+        // ring (COL-32, R14). Never a tinted glyph, never presence-coloured text.
+        agent:
+          "[--alert-tint:color-mix(in_oklab,var(--foreground)_4%,transparent)] [--alert-icon:var(--muted-foreground)] *:[svg]:rounded-full *:[svg]:outline-1 *:[svg]:outline-offset-1 *:[svg]:outline-presence dark:[--alert-tint:color-mix(in_oklab,var(--foreground)_6%,transparent)]",
+      },
+      layout: {
+        // In the reading flow: a block corner.
+        inline: "rounded-block",
+        // Across the top of a region, edge to edge: square, one line where it fits, and a 2px leading
+        // accent in the family so a row of banners scans by tone.
+        banner:
+          "rounded-none before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-(--alert-accent,transparent)",
       },
     },
     defaultVariants: {
       variant: "default",
+      layout: "inline",
     },
   },
 );
@@ -28,6 +54,7 @@ const alertVariants = cva(
 function Alert({
   className,
   variant,
+  layout,
   live = false,
   ...props
 }: React.ComponentProps<"div"> &
@@ -37,12 +64,14 @@ function Alert({
   return (
     <div
       data-slot="alert"
+      data-variant={variant ?? "default"}
+      data-layout={layout ?? "inline"}
       role={
         live && (variant === "destructive" || variant === "warning")
           ? "alert"
           : "status"
       }
-      className={cn(alertVariants({ variant }), className)}
+      className={cn(alertVariants({ variant, layout }), className)}
       {...props}
     />
   );
@@ -53,7 +82,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="alert-title"
       className={cn(
-        "col-start-1 font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+        "col-start-2 col-end-4 font-medium text-foreground @2xl/alert:group-data-[layout=banner]/alert:col-end-3 @2xl/alert:group-data-[layout=banner]/alert:me-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
         className,
       )}
       {...props}
@@ -69,7 +98,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "col-start-1 text-sm text-balance text-muted-foreground group-has-[>svg]/alert:col-start-2 md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "col-start-2 col-end-4 text-sm text-pretty text-muted-foreground group-has-data-[slot=alert-title]/alert:mt-0.5 @2xl/alert:group-data-[layout=banner]/alert:col-start-3 @2xl/alert:group-data-[layout=banner]/alert:row-start-1 @2xl/alert:group-data-[layout=banner]/alert:mt-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
         className,
       )}
       {...props}
@@ -84,7 +113,11 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
       // A filled button on a status ground is ink, whatever the page's accent (COL-27).
       data-accent="black"
       className={cn(
-        "col-start-1 mt-1.5 flex flex-wrap items-center gap-2 group-has-[>svg]/alert:col-start-2 @md/alert:col-start-2 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:mt-0 @md/alert:self-start @md/alert:group-has-[>svg]/alert:col-start-3",
+        // Narrow: a row under the text, the first ghost label on the text column.
+        "col-start-2 col-end-4 mt-2 -ms-2.5 flex flex-wrap items-center gap-1",
+        // Wide: its own column, centred on the first text line (a 32px button on a 20px line, its
+        // 14px label on the text's baseline).
+        "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:-mt-1.5 @md/alert:-mb-1.5 @md/alert:ms-4 @md/alert:flex-nowrap",
         className,
       )}
       {...props}
@@ -92,4 +125,28 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction };
+function AlertDismiss({
+  className,
+  children,
+  "aria-label": ariaLabel = "Dismiss",
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      data-slot="alert-dismiss"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={ariaLabel}
+      className={cn(
+        // The corner of the first line: centred on it, the glyph on the padding edge.
+        "col-start-5 row-start-1 -my-1 ms-2 -me-1.5",
+        className,
+      )}
+      {...props}
+    >
+      {children ?? <XIcon aria-hidden="true" />}
+    </Button>
+  );
+}
+
+export { Alert, AlertTitle, AlertDescription, AlertAction, AlertDismiss };

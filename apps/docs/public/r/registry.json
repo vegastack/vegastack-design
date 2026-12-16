@@ -74,10 +74,13 @@
       ],
       "dependencies": [
         "class-variance-authority@^0.7.1",
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/button"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/alert.tsx",
@@ -89,7 +92,7 @@
         "whenToUse": "Persistent, in-page status messages — info, success, warning, or error context tied to surrounding content.",
         "whenNotToUse": "Transient feedback after a user action — use a toast instead.",
         "version": "0.166.1",
-        "integrity": "sha256-O98kGeRv+Lo84lZCQMZtIawSbHfy5fLkm+21jvfVxZw="
+        "integrity": "sha256-KgnrTF/c4L61TcSgCF12BzGqZnNHx334l4P40cDV4WE="
       }
     },
     {
@@ -20852,7 +20855,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.166.1",
-        "integrity": "sha256-EHyPBbbbL0H81jr8LxZRPXte4cIZLV89YtbDvSaOuHE="
+        "integrity": "sha256-n9EU+2Jl2c2swMHQKHTrEU/IQr2ARlFL9j9mh6RDjXg="
       }
     },
     {
@@ -21313,7 +21316,7 @@
         "whenToUse": "Saying that a delegate covers a step: on an approval page, under a name in a picker.",
         "whenNotToUse": "A list of delegates (DelegateRow), or a general notice (Alert).",
         "version": "0.166.1",
-        "integrity": "sha256-UKqM2+svPohJKA1wRxxnKwRGKS8EGWPUl7gbaDDSMuw="
+        "integrity": "sha256-4S+zEG6zDwQfRqBEwyhSaQABc2TOZvODhdro+3iQqCE="
       }
     },
     {
@@ -26380,7 +26383,6 @@
         "chat"
       ],
       "dependencies": [
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.41.0",
         "@vegastack/design-tokens@^0.41.0"
       ],
@@ -26404,7 +26406,7 @@
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
         "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.167.0",
-        "integrity": "sha256-0a7ZUlDgMQxbioeYuBlWJIrazZzm69fzvm89tQODrzU="
+        "integrity": "sha256-LEkhgYn9JEAo1kVlML/vF9XLRzEy6cWnLdc/x1m43G8="
       }
     },
     {
@@ -27730,7 +27732,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.166.1",
-        "integrity": "sha256-PDeResZAYBVXf+qp1tizk3U18t3i8h1Qn6oIgMiljZc="
+        "integrity": "sha256-XAqHnYt0pGcL3eA09SnHxD02rmG6L+r+6SCgdMO62tw="
       }
     },
     {
