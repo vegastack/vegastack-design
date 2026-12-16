@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "20086a3d2531c20b6e514ffc320f8b455f21d1369d1482ee605d624a7641a041",
+  "contractSha256": "07ebc198420780ffdc1068ac45649c5311ff4c749880ba4383668bb23461bbcf",
   "inventory": {
     "expected": 913,
     "actual": 913,
@@ -155,7 +155,7 @@
         "emoji-picker",
         "file-viewer",
         "hover-card",
-        "icon-picker",
+        "identity-mark-picker",
         "info-hint",
         "option-merge-dialog",
         "peek",

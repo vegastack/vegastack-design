@@ -249,12 +249,6 @@
       "source": "Operator-approved icon picker implementation plan, 6 October 2026",
       "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
     },
-    "icon-picker": {
-      "disposition": "keep",
-      "family": "overlay",
-      "source": "Operator-approved icon picker implementation plan, 6 October 2026",
-      "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
-    },
     "image": {
       "disposition": "keep",
       "family": "media",
@@ -1722,6 +1716,12 @@
       "disposition": "keep",
       "family": "internal",
       "source": "part of overview-grid (the compact Join row, the client leaf). Regent polish program Phase A.2, amendment 4 (L32, L36) — operator 15-12-2026"
+    },
+    "identity-mark-picker": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Operator-approved icon picker implementation plan, 6 October 2026; identity marks, L33 (operator, 15-12-2026: \"Map to icons\")",
+      "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live IdentityMark preview; no emoji; no patch."
     }
   }
 }

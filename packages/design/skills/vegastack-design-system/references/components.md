@@ -185,7 +185,7 @@ starts with `icon-` is a component and never an icon.
 - **`dropdown-menu`** — An anchored action menu — items, submenus, checkboxes, radio groups, shortcuts and a destructive variant.
 - **`dropdown-menu-form`** — The parts a DropdownMenu needs to hold a small form — a text input that keeps its keys, a switch row with a hint, and a menu that opens at a point.
 - **`hover-card`** — A preview surface that opens on hover or focus, with configurable delays and sides.
-- **`icon-picker`** — Modes offered by the generic identity picker.
+- **`identity-mark-picker`** — Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.
 - **`info-hint`** — A small muted info button that opens one sentence of explanation and an optional new-tab link in a popover; keyboard and touch accessible, named by its label.
 - **`option-merge-dialog`** — Merges one option into another of the same list: pick the target, see what moves per kind of record, confirm.
 - **`panel-search`** — The sticky, box-free search row a filtering popup puts at the top of its panel (decision OVL-11) — shared by EmojiPicker and ShortcutOverlay — plus the scrolling PanelList under it and the PanelActions footer for a searchable menu's static actions.

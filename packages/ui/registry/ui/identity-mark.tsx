@@ -1,4 +1,4 @@
-// @vegastack identity-mark@0.174.0 sha256-/rlUKAkscAQL+W39nY0rjw2T6Fzk9lc57NiRY1DQbUo=
+// @vegastack identity-mark@0.174.0 sha256-QX5SVRfRTMpjFsBa7RTevHdx4wdxxCFEaZJRwCkeqfo=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
@@ -358,11 +358,185 @@ export function markFromLegacyEmoji(
   const key = strip(emoji);
   const entry = emojiToIcon[key];
   if (entry) return { icon: entry[0], hue: entry[1] };
-  let sum = 0;
-  for (const ch of key) sum = (sum * 31 + ch.codePointAt(0)!) % 9973;
-  const hue = key ? HUES[sum % HUES.length]! : null;
+  const hue = key ? hueOf(key) : null;
   if (/^\p{Regional_Indicator}{2}$/u.test(key)) return { icon: "globe", hue };
   return { icon: IDENTITY_DEFAULT_ICON[kind], hue };
+}
+
+/**
+ * Name words → the icon they suggest. Words are matched whole, lowercased, and by their stem
+ * ("designers" → "design"); the first word in the name that matches wins.
+ */
+const NAME_WORDS: Readonly<Record<string, IconName>> = {
+  finance: "wallet",
+  accounts: "wallet",
+  accounting: "calculator",
+  billing: "receipt",
+  invoice: "receipt",
+  invoices: "receipt",
+  payroll: "banknote",
+  payments: "credit-card",
+  budget: "banknote",
+  purchase: "shopping-cart",
+  purchasing: "shopping-cart",
+  procurement: "shopping-cart",
+  sales: "handshake",
+  deals: "handshake",
+  clients: "briefcase-business",
+  customers: "users-round",
+  partners: "heart-handshake",
+  marketing: "megaphone",
+  brand: "sparkles",
+  campaign: "megaphone",
+  events: "calendar-days",
+  design: "palette",
+  creative: "palette",
+  product: "rocket",
+  launch: "rocket",
+  roadmap: "route",
+  strategy: "target",
+  goals: "target",
+  growth: "trending-up",
+  analytics: "chart-no-axes-combined",
+  reports: "chart-no-axes-combined",
+  data: "database",
+  engineering: "code-xml",
+  dev: "code-xml",
+  development: "code-xml",
+  platform: "layers",
+  infra: "server",
+  infrastructure: "server",
+  cloud: "cloud",
+  security: "shield-check",
+  it: "monitor",
+  support: "headphones",
+  help: "headphones",
+  service: "wrench",
+  field: "hard-hat",
+  operations: "settings-2",
+  ops: "settings-2",
+  logistics: "package",
+  shipping: "package",
+  warehouse: "warehouse",
+  inventory: "package",
+  manufacturing: "factory",
+  factory: "factory",
+  production: "factory",
+  quality: "badge-check",
+  legal: "scale",
+  compliance: "scale",
+  hr: "users-round",
+  people: "users-round",
+  hiring: "id-card",
+  recruiting: "id-card",
+  team: "users-round",
+  everyone: "building-complex",
+  company: "building-complex",
+  office: "building-complex",
+  research: "lightbulb",
+  ideas: "lightbulb",
+  innovation: "lightbulb",
+  learning: "graduation-cap",
+  training: "graduation-cap",
+  docs: "book-open",
+  documentation: "book-open",
+  library: "library-big",
+  knowledge: "library-big",
+  wiki: "book-open",
+  content: "file-text",
+  writing: "notebook-pen",
+  news: "newspaper",
+  social: "messages-square",
+  community: "messages-square",
+  communications: "message-circle",
+  pr: "megaphone",
+  travel: "plane",
+  health: "stethoscope",
+  wellness: "heart",
+  culture: "heart",
+  fun: "sparkles",
+  random: "sparkles",
+  lighting: "lightbulb",
+  energy: "zap",
+  electrical: "plug-zap",
+  construction: "hard-hat",
+  projects: "kanban",
+  planning: "list-todo",
+  tasks: "list-todo",
+  meetings: "video",
+  calls: "phone",
+  email: "mail",
+  inbox: "inbox",
+  admin: "key-round",
+  leadership: "trophy",
+  management: "trophy",
+  executive: "trophy",
+  board: "presentation",
+  investors: "trending-up",
+  qa: "bug",
+  testing: "bug",
+  mobile: "smartphone",
+  web: "globe",
+  international: "globe",
+  global: "globe",
+  store: "store",
+  retail: "store",
+  ecommerce: "shopping-bag",
+  photo: "camera",
+  video: "film",
+  music: "music",
+  audio: "headphones",
+};
+
+/** What `suggestMark` proposes: an icon, a hue, and how sure the guess is (0 to 1). */
+export interface MarkSuggestion extends IdentityMarkValue {
+  /**
+   * 1 when a whole word of the name names the icon, 0.6 when a word's stem does, 0 for the
+   * kind's default icon (nothing in the name matched).
+   */
+  confidence: number;
+}
+
+function stemOf(word: string): string {
+  return word.replace(/(ers|ing|ment|s)$/u, "");
+}
+
+/** A hue from a string's code points: the same string always lands on the same hue. */
+function hueOf(text: string): AvatarHue {
+  let sum = 0;
+  for (const ch of text) sum = (sum * 31 + ch.codePointAt(0)!) % 9973;
+  return HUES[sum % HUES.length]!;
+}
+
+/**
+ * `suggestMark` — the deterministic mark for a new item from its name (R13), the fallback when no
+ * AI suggestion is available: the icon its words name (`NAME_WORDS`, whole words first, then
+ * stems), else the kind's default icon; and a hue picked from the name, so the same name always
+ * gets the same mark.
+ *
+ * @example
+ * suggestMark("Finance team", "space"); // { icon: "wallet", hue: <stable pick>, confidence: 1 }
+ * suggestMark("Tower B", "project"); // { icon: "flag", hue: <stable pick>, confidence: 0 }
+ */
+export function suggestMark(
+  name: string,
+  kind: IdentityMarkKind = "space",
+): MarkSuggestion {
+  const clean = name.trim().toLowerCase();
+  const words = clean.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const hue = clean ? hueOf(clean) : null;
+  for (const word of words) {
+    const icon = NAME_WORDS[word];
+    if (icon) return { icon, hue, confidence: 1 };
+  }
+  for (const word of words) {
+    const stem = stemOf(word);
+    const hit = Object.entries(NAME_WORDS).find(
+      ([key]) => stem.length > 2 && stemOf(key) === stem,
+    );
+    if (hit) return { icon: hit[1], hue, confidence: 0.6 };
+  }
+  return { icon: IDENTITY_DEFAULT_ICON[kind], hue, confidence: 0 };
 }
 
 /**
@@ -437,7 +611,8 @@ export function IdentityMark({
       {...props}
       hue={personal ? null : mark.hue}
       step={size}
-      icon={<Glyph aria-hidden />}
+      // `data-icon-tone` keeps a host (a ghost button) from recolouring the hue's ink.
+      icon={<Glyph aria-hidden data-icon-tone="" />}
     />
   );
 }

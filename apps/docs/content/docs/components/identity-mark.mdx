@@ -78,6 +78,20 @@ markFromLegacyEmoji("❤️"); // { icon: "heart", hue: "red" }
   file="components/preview/identity-mark.tsx"
 />
 
+### From a name
+
+`suggestMark(name, kind)` is the deterministic mark for a new item, the fallback when the app's AI
+is unavailable (R13): the icon a word of the name names ("Finance" → wallet, "Design" → palette),
+else the kind's default, on a hue picked from the name, with a `confidence` (1 for a whole word, 0.6
+for a stem, 0 for the default). `IdentityMarkPicker` shows it as a suggestion until it is kept or
+changed.
+
+```ts
+import { suggestMark } from "@/components/ui/identity-mark";
+
+suggestMark("Finance team", "space"); // { icon: "wallet", hue: …, confidence: 1 }
+```
+
 ### The mapping table
 
 `emojiToIcon` covers every emoji the space icon picker offered (`EMOJI` in `emoji-data`), each

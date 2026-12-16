@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-L8CCYEB4uT0wNURtu59BKAxBZTGiX7ksFvvj1MpDdf4=
+// @vegastack person-avatar@0.168.0 sha256-oA9C2A7/1yu/BTqjd4X8wHWg/pSxHTzAGvNd86tKJT0=
 
 "use client";
 
@@ -502,7 +502,7 @@ export function PersonAvatar({
         style={style}
         hue={person.hue}
         step={size}
-        icon={<TileIcon aria-hidden />}
+        icon={<TileIcon aria-hidden data-icon-tone="" />}
         className={className}
       >
         {indicatorNode}
@@ -628,8 +628,14 @@ export function IdentityTile({
       data-size={step}
       {...props}
       size={tier}
-      // No hairline: the tile's tone carries it (L1).
-      className={cn(s.square, s.box, "after:hidden", className)}
+      // The surface edge, not the avatar's border hairline: in light a tile's tone sits under the
+      // 0.03 step a fill needs to read on a surface (muted ΔL 0.012, a hue ≈0.027; BRD-14).
+      className={cn(
+        s.square,
+        s.box,
+        "after:border-surface-edge after:mix-blend-normal",
+        className,
+      )}
     >
       <AvatarFallback
         hue={hue ?? undefined}

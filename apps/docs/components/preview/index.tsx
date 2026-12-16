@@ -274,7 +274,7 @@ export * from "./charts-radar";
 export * from "./charts-radial";
 export * from "./charts-tooltip";
 
-export * from "./icon-picker";
+export * from "./identity-mark-picker";
 export * from "./icon-glyph";
 export * from "./identity-mark";
 export * from "./record-header";

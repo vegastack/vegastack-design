@@ -108,7 +108,7 @@ Use `side` to place the panel relative to the trigger, and `triggerLabel` /
 
 `className` is forwarded to the popover panel, so you can override its width (or other layout)
 without touching the trigger. The default panel is sized to its grid (`w-79`, `w-62.5` when
-small, the same widths as `IconPicker`); here it is widened to `w-96`.
+small, the same widths as `IdentityMarkPicker`); here it is widened to `w-96`.
 
 ```tsx
 <EmojiPicker className="w-96" onValueChange={insert} />
@@ -148,7 +148,7 @@ passes 👍 ❤️ 😄 🎉 👀 🙏.
 ### Footer
 
 `footer` adds a row at the bottom of the panel, under a divider, for an action that belongs with
-the picker — "Remove icon" on a space or page icon. Its controls are yours: close the picker from
+the picker — "Remove" on an emoji the person placed in content. Its controls are yours: close the picker from
 them with `open` / `onOpenChange`.
 
 <ComponentPreview
@@ -217,6 +217,6 @@ One emoji in the `emoji-data` set — the character, its accessible name and sea
 ## Do / Don't
 
 <DoDont
-  do="Use it for lightweight emoji insertion — reactions, comments, status, icon selection. Keep ownership of the value in the parent via onValueChange."
-  dont="Rely on it as a complete Unicode emoji browser — it ships a curated subset. Use a dedicated library if you need full coverage."
+  do="Use it where emoji are content — reactions, comments, a status, text. Keep ownership of the value in the parent via onValueChange."
+  dont="Use it to pick an identity: a space, project or team takes an icon and a hue (IdentityMarkPicker). Nor rely on it as a complete Unicode browser — it ships a curated subset."
 />

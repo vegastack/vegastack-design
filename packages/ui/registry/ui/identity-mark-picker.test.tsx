@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog";
-import { IconPicker } from "./icon-picker";
+import { IdentityMarkPicker } from "./identity-mark-picker";
 import {
   InputGroup,
   InputGroupAddon,
@@ -12,10 +12,13 @@ import {
   InputGroupInput,
 } from "./input-group";
 
-test("single-mode picker hides tabs and emits a canonical icon", async () => {
+test("picking emits a canonical icon, never an emoji, even over a stored emoji", async () => {
   const picked = vi.fn();
   const screen = await render(
-    <IconPicker modes={["icon"]} onValueChange={picked} />,
+    <IdentityMarkPicker
+      value={{ kind: "emoji", char: "🚀" }}
+      onValueChange={picked}
+    />,
   );
   await screen.getByRole("button", { name: "Choose an icon" }).click();
   await screen
@@ -37,7 +40,7 @@ test("footer swatches set the hue inline and Remove sits beside them", async () 
         <DialogHeader>
           <DialogTitle>Identity</DialogTitle>
         </DialogHeader>
-        <IconPicker
+        <IdentityMarkPicker
           onValueChange={() => {}}
           onHueChange={hue}
           onRemove={removed}
@@ -47,7 +50,7 @@ test("footer swatches set the hue inline and Remove sits beside them", async () 
     </Dialog>,
   );
   await screen.getByRole("button", { name: "Choose an icon" }).click();
-  const group = screen.getByRole("radiogroup", { name: "Icon colour" });
+  const group = screen.getByRole("radiogroup", { name: "Colour" });
   const radios = group.element().querySelectorAll('[role="radio"]');
   expect(radios[0]?.getAttribute("aria-label")).toBe("No colour");
   await group.getByRole("radio", { name: "Blue", exact: true }).click();
@@ -65,13 +68,6 @@ test("footer swatches set the hue inline and Remove sits beside them", async () 
     .element(group.getByRole("radio", { name: "Purple" }))
     .toHaveAttribute("aria-checked", "true");
   expect(hue).toHaveBeenLastCalledWith("purple");
-  await expect
-    .element(screen.getByRole("button", { name: "Icon colour" }))
-    .not.toBeInTheDocument();
-  await screen.getByRole("tab", { name: "Emoji" }).click();
-  await expect
-    .element(screen.getByRole("radiogroup", { name: "Icon colour" }))
-    .not.toBeInTheDocument();
   await screen.getByRole("button", { name: "Remove icon" }).click();
   expect(removed).toHaveBeenCalled();
 });
@@ -79,7 +75,7 @@ test("explicit No colour wins over a remembered hue and opening emits no changes
   localStorage.setItem("picker-test:hue", JSON.stringify("blue"));
   const changed = vi.fn();
   const screen = await render(
-    <IconPicker
+    <IdentityMarkPicker
       preferenceKey="picker-test"
       hue={null}
       onHueChange={changed}
@@ -97,7 +93,7 @@ test("inside an InputGroup addon the search keeps focus and typing never reaches
   const screen = await render(
     <InputGroup>
       <InputGroupAddon>
-        <IconPicker
+        <IdentityMarkPicker
           onValueChange={() => {}}
           trigger={
             <InputGroupButton size="icon-xs" aria-label="Choose an icon" />
@@ -119,8 +115,12 @@ test("inside an InputGroup addon the search keeps focus and typing never reaches
   await expect
     .element(screen.getByRole("textbox", { name: "Name" }))
     .toHaveValue("Sales");
-  // A click on the popup's chrome (the tab bar) does not hand focus to the field either.
-  await screen.getByRole("tab", { name: "Emoji" }).click();
+  // A click on the popup's chrome (the preview) does not hand focus to the field either.
+  (
+    document.querySelector(
+      '[data-slot="identity-mark-picker-preview"]',
+    ) as HTMLElement
+  ).click();
   await expect
     .element(screen.getByRole("textbox", { name: "Name" }))
     .not.toHaveFocus();

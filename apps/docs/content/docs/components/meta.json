@@ -308,8 +308,8 @@
     "model-effort-menu",
     "transcript",
     "questionnaire",
-    "icon-picker",
     "icon-glyph",
-    "identity-mark"
+    "identity-mark",
+    "identity-mark-picker"
   ]
 }

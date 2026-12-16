@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "20086a3d2531c20b6e514ffc320f8b455f21d1369d1482ee605d624a7641a041",
+  "contractSha256": "07ebc198420780ffdc1068ac45649c5311ff4c749880ba4383668bb23461bbcf",
   "expectedCounts": {
     "totalRegistryItems": 913,
     "components": 307,
@@ -1434,17 +1434,6 @@
         "packages/ui/registry/ui/icon-glyph.tsx"
       ],
       "docsSlug": "/docs/components/icon-glyph",
-      "contractStatus": "reconciled"
-    },
-    {
-      "name": "icon-picker",
-      "inventoryClass": "component",
-      "wave": "Overlays",
-      "family": "overlay",
-      "sourceFiles": [
-        "packages/ui/registry/ui/icon-picker.tsx"
-      ],
-      "docsSlug": "/docs/components/icon-picker",
       "contractStatus": "reconciled"
     },
     {
@@ -3426,6 +3415,17 @@
         "packages/ui/registry/ui/join-row.tsx"
       ],
       "docsSlug": "/docs/components/overview-grid",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "identity-mark-picker",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/identity-mark-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/identity-mark-picker",
       "contractStatus": "reconciled"
     },
     {
