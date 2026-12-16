@@ -291,8 +291,8 @@ export interface DocumentLayoutIconProps extends React.ComponentPropsWithRef<"di
 }
 
 /**
- * `DocumentLayoutIcon` — the page's icon above its title, in a 32px row: an emoji at the title's
- * own size (30px), or the control that changes it. A `Button` inside fits the row: an icon button
+ * `DocumentLayoutIcon` — the page's icon above its title, in a 32px row: an emoji at 30px, or
+ * the control that changes it. A `Button` inside fits the row: an icon button
  * hugs the emoji, a small text button ("Add icon") sits in it, flush with the title's text.
  *
  * @example

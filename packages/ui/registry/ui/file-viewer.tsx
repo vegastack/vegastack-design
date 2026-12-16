@@ -1192,11 +1192,22 @@ function SheetStage({
 }
 
 /**
- * A cell that is a number as a sheet shows one: an optional sign or currency mark, digits with
- * group separators and decimals, then an optional percent or unit suffix ("1,840", "-3.5", "₹2,350",
- * "12%").
+ * A cell that is an amount as a sheet shows one: an optional sign, currency mark and accounting
+ * parentheses (balanced), digits plain or grouped in threes or the Indian lakh pattern, decimals,
+ * then an optional percent ("1,840", "-3.5", "₹2,350", "1,00,000", "(1,234.50)", "12%", ".5").
+ * Phone numbers and ids stay text: a leading zero or "+", or ten digits or more ungrouped.
  */
-const NUMBER_CELL = /^[-+(]?[₹$€£¥]?\s?\d[\d,]*(\.\d+)?\)?\s?%?$/;
+const AMOUNT =
+  /^[-]?[₹$€£¥]?\s?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)?(?:\.\d+)?%?$/;
+function isAmount(raw: string): boolean {
+  const paren = raw.startsWith("(") && raw.endsWith(")");
+  const cell = paren ? raw.slice(1, -1).trim() : raw;
+  if (!/\d/.test(cell) || /[()]/.test(cell) || cell.startsWith("+")) return false;
+  const digits = cell.replace(/^[-]?[₹$€£¥]?\s?/, "");
+  if (/^0\d/.test(digits)) return false;
+  if (/^\d{10,}$/.test(digits)) return false;
+  return AMOUNT.test(cell);
+}
 
 /** Rows of a table preview: the first is the header; at most `TABLE_ROWS` data rows show. */
 function TableStage({
@@ -1228,7 +1239,7 @@ function TableStage({
     const filled = rows
       .map((row) => (row[index] ?? "").trim())
       .filter((cell) => cell !== "");
-    return filled.length > 0 && filled.every((cell) => NUMBER_CELL.test(cell));
+    return filled.length > 0 && filled.every(isAmount);
   });
   const more =
     preview.truncated ||
