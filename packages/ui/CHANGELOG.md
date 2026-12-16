@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.173.3
+
+### Patch Changes
+
+- [#1195](https://github.com/vegastack/vegastack-design/pull/1195) [`ec2c2f7`](https://github.com/vegastack/vegastack-design/commit/ec2c2f75255b7713e90f775e0e06b90aa12ab7fa) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `formatPhone` shows an Indian mobile number without the trunk 0 (98220 41234); landlines keep their STD code's 0 (020 2612 3456).
+
 ## 0.173.2
 
 ### Patch Changes
