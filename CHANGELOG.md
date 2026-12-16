@@ -9,6 +9,38 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.177.1] — December 16, 2026
+
+<!-- assembled from 5 changesets: 434088005926 -->
+
+### 🧩 New components
+
+- **A status group can say what it does.** `StatusGroupEditor` groups take an optional `caption`, a muted few words after the group's name ("Triage · Exactly one status", "Completed · Closes the task"), as the F5/F6 frames draw them.
+  [`0d976c0`](https://github.com/VegaStack/vegastack-design/commit/0d976c0)
+
+### 🔧 Changed components
+
+- **A `ConfirmDialog` reopened by its host starts clean.** A failed confirm left its error line in place, and a dialog the host opens through `open` (not its own trigger) showed that old error again the next time. Each opening now clears it, as do Cancel and closing.
+  [`0d976c0`](https://github.com/VegaStack/vegastack-design/commit/0d976c0)
+- **Inbox rows say their time the list way** (polish Phase B, sweep 05 #15). `InboxRow`, `InboxUpdateGroup` and `InboxUpdateLine` draw their time with `RelativeTime format="minimal"` ("10m", "1h", "2d"), as every list row does; the long form stays in detail views and tooltips.
+  [`0d976c0`](https://github.com/VegaStack/vegastack-design/commit/0d976c0)
+- **File viewer: numbers line up in sheet previews** (polish B, micro-craft 5). A CSV or workbook column whose filled cells are all numbers ("1,840", "-3.5", "₹2,350", "12%") reads right-aligned in tabular figures, with its header over its values. Text and code columns ("A-03", "DRV-36") stay left-aligned.
+
+  **Document titles in Geist Serif** (polish B, L3/R3). `DocumentLayoutTitle` — a Library page's title — reads in the reading role, Geist Serif 32/40 (`text-reading-title`), in place of 30/36 semibold sans; its skeleton reserves the 40px line. The text column stays the 720px measure. `cn()` keeps `text-reading-title` beside a text colour (it was dropped by `text-foreground`, on Home's opening line too).
+  [`0d976c0`](https://github.com/VegaStack/vegastack-design/commit/0d976c0)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.43.1`** (was `0.43.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.177.0 → 0.177.1.
+
+### 🐛 Fixed
+
+- A deleted or former mention leaves a copy or a Markdown export with no real id, like a restricted
+  one: deleted reads "Deleted `<noun>`", a former one keeps the words the reader already sees, and
+  the id is the opaque `restricted:` token (`mentionAsShown`, `markdownAsShown`).
+  [`0d976c0`](https://github.com/VegaStack/vegastack-design/commit/0d976c0)
+
 ## [0.177.0] — December 16, 2026
 
 <!-- assembled from 1 changeset: be0223700c1e -->
