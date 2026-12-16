@@ -1,4 +1,4 @@
-// @vegastack confirm-dialog@0.176.0 sha256-MDTrS+U1kcMiJCxRKN2KmUsQuFDew11MgmSCp/OOVek=
+// @vegastack confirm-dialog@0.176.0 sha256-FJykrfmEwHWlZB51G31szuVWAg4A5Q2/iPe7QsvXaJw=
 
 "use client";
 
@@ -154,18 +154,24 @@ export function ConfirmDialog({
   // The run guard: a second press in the same frame (before `pending` renders) still runs nothing.
   const running = React.useRef(false);
   const [error, setError] = React.useState<React.ReactNode>(null);
-  // Each opening starts clean, however it opens: the host's `open` turning true clears a failure
-  // left from the last time (its own trigger and Cancel go through `setOpen`, which clears too).
+  // Each opening is its own: when it actually opens or closes (its trigger, Cancel, or the host's
+  // `open`), the last error and a busy confirm are dropped, and a confirm still running from an
+  // earlier opening no longer touches this one (`opening` below).
   const [wasOpen, setWasOpen] = React.useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setError(null);
+    setError(null);
+    setPending(false);
   }
+  const opening = React.useRef(0);
+  React.useEffect(() => {
+    opening.current += 1;
+    running.current = false;
+  }, [open]);
   const popupRef = useModalInert<HTMLDivElement>();
 
   const setOpen = (next: boolean) => {
     if (!next && running.current) return;
-    setError(null);
     setOpenState(next);
     onOpenChange?.(next);
   };
@@ -179,13 +185,17 @@ export function ConfirmDialog({
     }
     running.current = true;
     setPending(true);
+    const mine = opening.current;
     try {
       await onConfirm();
+      // Closed (and maybe reopened) while it ran: that opening is gone, leave the new one alone.
+      if (mine !== opening.current) return;
       running.current = false;
       setPending(false);
       setOpenState(false);
       onOpenChange?.(false);
     } catch (caught) {
+      if (mine !== opening.current) return;
       running.current = false;
       setPending(false);
       setError((errorMessage ?? defaultError(verb, name))(caught));
