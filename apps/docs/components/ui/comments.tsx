@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-UJbDos716qEODVAfoj9X1VZgFhS68CsskxWhmVQUCXE=
+// @vegastack comments@0.166.1 sha256-hEMcEg1z35Gcn4FZ383lrsSpLNVyj+ACpRqbF8f49VU=
 
 "use client";
 
@@ -1667,8 +1667,13 @@ export function CommentComposer({
     return () => document.removeEventListener("pointerdown", onDown, true);
   }, [folding, folded, idle, fold]);
 
+  // The editor's text as of its last change: a guest's post reads it once the name question
+  // resolves, never the snapshot from the press.
+  const latest = React.useRef(body);
   const submit = async (raw: string) => {
-    const value = guest ? plainText(postable(raw)) : postable(raw);
+    const toPost = (text: string) =>
+      guest ? plainText(postable(text)) : postable(text);
+    let value = toPost(raw);
     if (
       submitting.current ||
       nameMissing ||
@@ -1681,19 +1686,18 @@ export function CommentComposer({
       return;
     submitting.current = true;
     setErrorState(null);
+    // Read-only from the press: nothing typed while the host asks for a name is lost.
+    setPending(true);
     try {
       commitName();
-      if (
-        guest &&
-        !guest.name?.trim() &&
-        !askName &&
-        guest.onRequestName &&
-        !(await guest.onRequestName())
-      )
-        return;
-      setPending(true);
+      if (guest && !guest.name?.trim() && !askName && guest.onRequestName) {
+        if (!(await guest.onRequestName())) return;
+        value = toPost(latest.current);
+        if (!value.trim() && !hasFiles) return;
+      }
       await onSubmit(value);
       setGeneration((g) => g + 1);
+      latest.current = "";
       setBody("");
       onValueChange?.("");
       if (compact) fold(true);
@@ -1813,6 +1817,7 @@ export function CommentComposer({
         onEscape={replyingTo ? onCancelReply : undefined}
         autoFocus={autoFocus || generation > 0 || openedHere}
         onValueChange={(next) => {
+          latest.current = next;
           setBody(next);
           onValueChange?.(next);
         }}
