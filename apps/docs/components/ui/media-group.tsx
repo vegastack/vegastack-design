@@ -1,4 +1,4 @@
-// @vegastack media-group@0.176.0 sha256-KvdK81osj3sPH6UgDAgaTBGJF5yI7w9VsuAXB4vr4sE=
+// @vegastack media-group@0.176.0 sha256-MuTMdB+W2HGY1SJAph51HDjheokOGzv3L0yOei/3w5M=
 
 "use client";
 
@@ -260,7 +260,7 @@ function MediaCarousel({
         aria-label={labels.previous}
         className={cn(
           tileOverlayButtonClasses,
-          "start-2 opacity-0 transition-opacity duration-quick ease-standard group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 disabled:invisible pointer-coarse:hidden",
+          "start-2 opacity-0 transition-opacity duration-quick ease-standard group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 data-disabled:invisible pointer-coarse:hidden",
         )}
       />
       <CarouselNext
@@ -268,7 +268,7 @@ function MediaCarousel({
         aria-label={labels.next}
         className={cn(
           tileOverlayButtonClasses,
-          "end-2 opacity-0 transition-opacity duration-quick ease-standard group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 disabled:invisible pointer-coarse:hidden",
+          "end-2 opacity-0 transition-opacity duration-quick ease-standard group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 data-disabled:invisible pointer-coarse:hidden",
         )}
       />
     </Carousel>

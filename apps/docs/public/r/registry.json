@@ -19272,7 +19272,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
         "version": "0.176.0",
-        "integrity": "sha256-KvdK81osj3sPH6UgDAgaTBGJF5yI7w9VsuAXB4vr4sE="
+        "integrity": "sha256-MuTMdB+W2HGY1SJAph51HDjheokOGzv3L0yOei/3w5M="
       }
     },
     {
