@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.174.0 sha256-5/tfvpq4ABKQuq+/0Xpg4Lzzv3oX6mUGJcHGDz5c2cc=
+// @vegastack chat-work-log@0.174.0 sha256-8Vpk4hBr+051Dho5U3YME/WeAsqAnd2QqQydQp9YHY8=
 
 "use client";
 
@@ -695,11 +695,16 @@ function shownInput(
   // being walked now (the ancestors): the same object reached twice side by side is no cycle, and
   // each copy is shown redacted.
   if (seen.has(value)) return value;
-  // A value with its own JSON form (a Date) serializes as itself.
-  if (typeof (value as { toJSON?: unknown }).toJSON === "function")
-    return value;
   seen.add(value);
   try {
+    // A value with its own JSON form (a Date, an array or object that defines `toJSON`) shows as
+    // that form, redacted like any other: what `JSON.stringify` would print is what gets checked.
+    // A `toJSON` that hands back the value itself walks its own fields below.
+    const toJSON = (value as { toJSON?: unknown }).toJSON;
+    if (typeof toJSON === "function") {
+      const json: unknown = toJSON.call(value);
+      if (json !== value) return shownInput(json, resolver, seen);
+    }
     if (Array.isArray(value))
       return value.map((item) => shownInput(item, resolver, seen));
     return Object.fromEntries(
@@ -718,9 +723,10 @@ function inputText(
   resolver: InlineChipResolver | null,
 ): string | null {
   if (input == null) return null;
-  const shown = shownInput(input, resolver);
-  if (typeof shown === "string") return shown;
   try {
+    // The shown copy carries no `toJSON` of its own, so what prints is what was checked.
+    const shown = shownInput(input, resolver);
+    if (typeof shown === "string") return shown;
     return JSON.stringify(shown, null, 2);
   } catch {
     return null;

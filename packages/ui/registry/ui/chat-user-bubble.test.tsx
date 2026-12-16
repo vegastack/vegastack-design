@@ -190,6 +190,26 @@ test("every part that shows a person's or an agent's Markdown as plain text show
               return [note, note];
             })(),
           },
+          {
+            // A value with its own JSON form (an array's, an object returning itself) is checked too.
+            type: "dynamic-tool",
+            toolName: "slack_send",
+            toolCallId: "c3",
+            state: "output-available",
+            input: {
+              list: Object.assign([text], {
+                toJSON(this: string[]) {
+                  return [...this];
+                },
+              }),
+              self: {
+                text,
+                toJSON() {
+                  return this;
+                },
+              },
+            },
+          },
         ]}
       />
       <ul>
