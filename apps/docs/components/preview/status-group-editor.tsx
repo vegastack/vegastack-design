@@ -24,6 +24,7 @@ const TASK_GROUPS: StatusGroupEditorGroup[] = [
   {
     key: "triage",
     label: "Triage",
+    caption: "Exactly one status",
     single: true,
     statuses: [{ id: "triage", label: "Triage", locked: true, usage: "3" }],
   },
@@ -55,11 +56,13 @@ const TASK_GROUPS: StatusGroupEditorGroup[] = [
   {
     key: "completed",
     label: "Completed",
+    caption: "Closes the task",
     statuses: [{ id: "done", label: "Done", locked: true, usage: "212" }],
   },
   {
     key: "canceled",
     label: "Canceled",
+    caption: "Closes the task",
     statuses: [
       { id: "canceled", label: "Canceled", locked: true, usage: "17" },
       {
