@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.175.5
+
+### Patch Changes
+
+- [#1204](https://github.com/vegastack/vegastack-design/pull/1204) [`ada4020`](https://github.com/vegastack/vegastack-design/commit/ada4020664990f901c48f272ad135edff185d922) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **Two initials always clear the next face in a `MembersStack`.** Faces now overlap by 4px instead of 6px, so the part of a face left showing is 18px wide and "WO", "WM" or "MM" read whole (at 6px the next face's ring cut the last letter: "WO" read "WC"). Sizes, rings, the "+N" pill and the order are unchanged.
+
 ## 0.175.4
 
 ### Patch Changes

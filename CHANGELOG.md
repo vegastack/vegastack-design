@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.175.5] — December 16, 2026
+
+<!-- assembled from 1 changeset: 7b9944b36c3e -->
+
+### 🔧 Changed components
+
+- **Two initials always clear the next face in a `MembersStack`.** Faces now overlap by 4px instead of 6px, so the part of a face left showing is 18px wide and "WO", "WM" or "MM" read whole (at 6px the next face's ring cut the last letter: "WO" read "WC"). Sizes, rings, the "+N" pill and the order are unchanged.
+  [`ada4020`](https://github.com/VegaStack/vegastack-design/commit/ada4020)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.4 → 0.175.5.
+
 ## [0.175.4] — December 16, 2026
 
 <!-- assembled from 1 changeset: 532afb4d9f91 -->

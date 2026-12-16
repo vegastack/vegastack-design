@@ -18485,8 +18485,8 @@
       "meta": {
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
-        "version": "0.175.0",
-        "integrity": "sha256-dSFpTv58st3AnXuURvOh6GLYoLzuX9/B8nUhoio+Om4="
+        "version": "0.175.5",
+        "integrity": "sha256-4oK0D0ob/2VuQ6LkfS4ql26lXeORHP/L8BoFgb1fwC8="
       }
     },
     {
