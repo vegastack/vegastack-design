@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   RecordPicker,
   RecordPickerDialog,
@@ -46,7 +45,6 @@ test("searches the host's records, grouped by kind, and picks one", async () => 
     .toBeVisible();
   await userEvent.click(screen.getByRole("option", { name: /Price list/ }));
   expect(onPick).toHaveBeenCalledWith(ALL[1]);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("the kind filter narrows the search", async () => {
@@ -303,7 +301,6 @@ test("browse opens folders, the breadcrumb climbs back, and typing searches ever
   await expect
     .element(screen.getByRole("option", { name: /Price list/ }))
     .toBeVisible();
-  await expectNoA11yViolations(screen.container);
   const path = screen.getByRole("navigation", { name: "Folder path" });
   await expect.poll(() => path.element().textContent).toBe("LibrarySales");
   await userEvent.click(screen.getByRole("option", { name: /Contracts/ }));

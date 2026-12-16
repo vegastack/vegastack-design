@@ -118,8 +118,8 @@ changes the box.
 default), `default` 32px and `lg` 40px, which are Avatar's own tiers; and `xl` 64px for a profile or
 an agent's header. The initials, the group icon (about 60% of the shape) and an agent's
 face all scale with the step, so never resize an avatar with a `className`. That override is what
-left a 16px glyph filling a 16px circle. The two row steps show one initial, because two letters
-crowd a 16 or 20px circle. Initials stay `text-xs`. `data-size` names the step that is drawn.
+left a 16px glyph filling a 16px circle. Every step shows the same two initials (one rule,
+`personInitials`); on the 16 and 20px row steps they step down in size to fit the circle. `data-size` names the step that is drawn.
 
 <ComponentPreview
   name="personHoverCardSizes"
@@ -174,9 +174,10 @@ hexagon. A raw `AvatarGroup` gets the same treatment.
 
 ### Indicators and agent state
 
-`indicator` puts a small presence dot or state icon at the bottom-end corner, sized to the step
-with a background-coloured gap, on a circle or a hexagon. `AgentStateRing` follows the hexagon
-around an agent. In a narrow row, `AgentStateBadge` gives way before the agent's name: its word
+`indicator` puts a small presence dot or state icon at a person's bottom-end corner, sized to the
+step with a background-coloured gap. An agent ignores it: its face draws its own state, and only a
+working or thinking face shows the one presence dot (`faceState`), never a person's green online
+dot. `AgentStateRing` sets the state for the faces inside it. In a narrow row, `AgentStateBadge` gives way before the agent's name: its word
 truncates, then drops out, leaving the icon. The name truncates only after that. For the densest
 rows, `iconOnly` keeps only the state's icon, with the word in a tooltip and for screen readers.
 
@@ -213,6 +214,20 @@ a small muted outline badge, in `PersonCard`, the hover card and the `MembersSta
 
 <ComponentPreview
   name="personHoverCardInactive"
+  file="components/preview/person-hover-card.tsx"
+/>
+
+### Lazy names and the inactive forms
+
+`lazy` on `PersonName` or `AgentName` keeps the name plain, focusable text until someone hovers or
+focuses it; then its card resolves, open, and keeps focus — for lists and feeds full of names. The
+inactive badge is the same everywhere: a person who left reads **Inactive**, a removed agent
+**Removed**, an agent archived by its maintainers (`status: "archived"`) **Archived**. One part per
+kind (API-49): an app keeps no name copies of its own. `LazyPersonName` and `LazyAgentName`
+(`agent-name-lazy`) split the names module out of a route's first load.
+
+<ComponentPreview
+  name="personHoverCardLazy"
   file="components/preview/person-hover-card.tsx"
 />
 

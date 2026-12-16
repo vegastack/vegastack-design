@@ -41,18 +41,22 @@ than a face. Past 99 it reads "99+".
 
 ### Every combination
 
-| Who               | Drawn as                                   |
-| ----------------- | ------------------------------------------ |
-| Only you          | A lock and "Only you", with no button      |
-| You and one other | Both faces                                 |
-| Two or three      | Every face                                 |
-| Four or more      | Three faces and "+N"                       |
-| A whole space     | The space's tile and "Everyone in General" |
-| A group           | The group's tile and "Sales · 8"           |
-| Nobody (a draft)  | Nothing                                    |
+| Who               | Drawn as                                    |
+| ----------------- | ------------------------------------------- |
+| Only you          | A lock and "Only you", with no button       |
+| You and one other | Both faces                                  |
+| Two or three      | Every face                                  |
+| Four or more      | Three faces and "+N"                        |
+| A whole space     | The space's tile and "Everyone in General"  |
+| Open to everyone  | The workspace's tile and "Everyone in Acme" |
+| A group           | The group's tile and "Sales · 8"            |
+| Nobody (a draft)  | Nothing                                     |
 
-`audience` picks the form (`people`, `only-you`, `everyone`, `team`); `group` is the space,
-workspace or group drawn as its tile.
+The stack derives the form from its props (M3): pass `everyone` (the space or workspace) for a
+place everyone in it can open — an Open project, a workspace-wide space — and it is that tile and
+"Everyone in …", never "Only you", however few explicit members there are; the popover still lists
+`people`. A list holding only the viewer (`you: true`) is the lock and "Only you". `audience`
+names a form outright (`people`, `only-you`, `everyone`, `team`), with `group` the tile.
 
 <ComponentPreview
   name="membersStackCases"
@@ -83,9 +87,12 @@ or "Manage members". The popover is the same everywhere: a click on any stack op
 
 ### Viewers
 
-`variant="viewers"` is the page bar's compact stack of who has seen a record: 22px faces overlapped
-by 8px, at most three, then "+N". Someone viewing now (`active`) leads, ringed with a thin 1.5px ring
-in their own hue instead of a dot. A click opens the popover grouped "Viewing now", then "Viewed",
+On a page or a task the page bar shows who has **looked**, not who has access (operator side-panel
+ruling, 19-11-2026): `RecordViewers`, which is `MembersStack` with `mode="viewers"`. Every other
+record (project, space, company, deal, table, skill) shows access, `mode="access"` (the default).
+Both draw 24px faces at the same place and size, at most three, then "+N"; the tooltip says which
+("Viewed by …" or "Who has access: …"). Someone viewing now (`active`) leads, ringed with a thin
+1.5px ring in their own hue instead of a dot. A click opens the popover grouped "Viewing now", then "Viewed",
 each with when they last looked (`viewedAt`, "2h ago"), and ends in the `footer` ("Manage access").
 `audience` and `count` don't apply.
 

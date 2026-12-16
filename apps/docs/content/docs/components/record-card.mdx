@@ -1,0 +1,91 @@
+---
+title: Record Card
+description: A record a chat points at or an agent made — kind icon, title, one meta line and status — opening it; a deleted one shows a quiet unavailable state.
+audience: public
+registry: record-card
+status: stable
+since: 0.174.0
+a11y: one link named by the title; the card is its hit area
+preview: recordCard
+---
+
+## Install
+
+<InstallSteps name="record-card" />
+
+## Usage
+
+```tsx
+import { RecordCard } from "@/components/ui/record-card";
+
+<RecordCard
+  kind="Task"
+  icon={<CircleCheck />}
+  title="Send the Q3 pricing to Acme"
+  meta="J-142 · Due Fri"
+  status={{ group: "unstarted", label: "Todo" }}
+  href="/tasks/J-142"
+  render={<Link href="/tasks/J-142" />}
+/>;
+```
+
+An agent's answer shows the records it touched as records, not as verbs: an AI SDK `data-resource`
+part and every record the agent created draw one card — the kind's icon on a tile, the title, one
+meta line led by the kind's word, and the status as a `StatusChip`. The whole card opens the record
+through your router's link (`render`), or in a peek with `onOpen`. It sits on the resting surface
+tone with no border (BRD-14), and its hover lifts it one step.
+
+<ComponentPreview name="recordCard" file="components/preview/record-card.tsx" />
+
+## Scope
+
+- Owns: the card, its link, its sizes and its loading and unavailable states.
+- Does not own: which records a turn shows or how a kind is named — pass `kind`, `icon`, `meta`.
+- Compose with: `StatusChip` (the status), your router's `Link` (`render`), the app's peek
+  (`onOpen`).
+
+## Examples
+
+### Compact
+
+<ComponentPreview
+  name="recordCardCompact"
+  file="components/preview/record-card.tsx"
+/>
+
+### Loading and unavailable
+
+It never renders nothing. A record that was deleted, that the reader cannot see, or whose part came
+without a title shows "No longer available" with the kind's word and no link, so a turn never drops
+a line silently.
+
+<ComponentPreview
+  name="recordCardStates"
+  file="components/preview/record-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-card.tsx"
+  name="RecordCardProps"
+/>
+
+## Accessibility
+
+- The title is the card's one link (or button, with `onOpen` alone); its box covers the card, so
+  a click anywhere opens it and a screen reader hears the title once.
+- Focus tints the whole card. The icon is decorative; the kind's word is in the meta line.
+
+| Key              | Action          |
+| ---------------- | --------------- |
+| <kbd>Enter</kbd> | Open the record |
+
+<StatesTested name="record-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Show a created task as its card, with its status."
+  dont="Write 'Created a task' with nothing to open."
+/>

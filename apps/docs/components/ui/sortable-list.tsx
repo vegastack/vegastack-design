@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.169.0 sha256-M3HKHVNwDkamokRH7eEmaaBz9qlkN/5XBniY4ZgPVRU=
+// @vegastack sortable-list@0.174.0 sha256-OtQQZt1ZVvt5kkuETvqwD2Q6Y0fGFzFNzaWn3N8Z13A=
 
 "use client";
 
@@ -243,11 +243,13 @@ export interface SortableListProps<
    * reorder — with fewer than two movable rows there is no handle column at all, so a one-key
    * `SortBuilder` or a one-level `GroupByPicker` starts at the menu's inset like every other row
    * (MK 2026-10-30, list-toolbar T15); the column appears with the second movable row.
-   * `hover` (list layout; a tile's grip already shows on hover): the handle column is always
-   * kept, so the rows line up with a sibling list's (a
-   * status group with one status beside one with five). A row that can move shows its grip on
-   * hover or while focus is in it, and always on a touch screen; a row that can't (locked, the
-   * list's only row, or a `disabled` list) keeps an invisible handle-sized spacer.
+   * `hover` (list layout; a tile's grip already shows on hover): there is no handle column. The
+   * grip hangs in the 16px before the row's content (absolutely placed, taking no layout space),
+   * so the host's container keeps that much start padding and its inline padding stays equal; a
+   * row's content starts where a sibling list's does whatever the row count (a status group of
+   * one beside a group of five). A row that can move shows its grip on hover, while focus is in
+   * it (the grip is a tab stop with the focus tint), and always on a touch screen; a row that
+   * can't (locked, the list's only row, or a `disabled` list) shows none.
    * @default "always"
    */
   handle?: "always" | "fine" | "auto" | "hover";
@@ -343,8 +345,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   );
   const grid = layout === "grid";
   const bare = grid && tile === "bare";
-  // `handle="hover"`: the handle column stays on every list row. A lone row has nowhere to go, so
-  // it keeps a spacer there and no drag engine runs (a row with no handle would drag whole).
+  // `handle="hover"`: no handle column; the grip hangs in the row's start gutter. A lone row has
+  // nowhere to go, so it shows no grip and no drag engine runs (a row with no handle would drag
+  // whole).
   const hoverHandles = handle === "hover" && !grid;
   const still = disabled || (hoverHandles && items.length < 2);
   // A finger drives the long-press path below; the native drag stays off until a mouse or pen
@@ -451,7 +454,8 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   // row there is no handle column either, so the rows' content starts at the list's edge.
   const movableCount = items.filter((item) => item.disabled !== true).length;
   const noHandles = handle === "auto" && movableCount < 2;
-  const handleColumn = hoverHandles || (!disabled && !noHandles);
+  // A hanging (`hover`) grip takes no column, so nothing is reserved for it in the rows or footer.
+  const handleColumn = !hoverHandles && !disabled && !noHandles;
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
 
@@ -562,10 +566,37 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                           "flex-nowrap gap-2 px-1 py-1 state-layer",
                       // Start: the handle and actions keep to the first line of a tall row.
                       align === "start" && "items-start",
+                      // The hanging grip is placed against the row.
+                      hoverHandles && "relative",
                     ),
               )}
             >
-              {!handleColumn ? null : locked || (hoverHandles && still) ? (
+              {hoverHandles ? (
+                locked || still ? null : (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Reorder ${label}`}
+                    data-slot="sortable-list-handle"
+                    data-handle={handle}
+                    data-drag-surface=""
+                    ref={handleProps.ref as React.Ref<HTMLButtonElement>}
+                    onKeyDown={handleProps.onKeyDown}
+                    onBlur={handleProps.onBlur}
+                    aria-pressed={handleProps["aria-pressed"]}
+                    className={cn(
+                      // Hangs in the 16px before the content (the row's 4px padding and 12px of
+                      // the host's), 16px wide, so it never moves the content.
+                      "absolute w-4 cursor-grab touch-none active:not-aria-[haspopup]:translate-y-0",
+                      flush ? "-start-4" : "-start-3",
+                      align === "start" ? "top-1" : "inset-y-0 my-auto",
+                      "opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-dragging/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
+                    )}
+                  >
+                    <GripVertical />
+                  </Button>
+                )
+              ) : !handleColumn ? null : locked ? (
                 // Same footprint as the handle, so locked and movable rows align.
                 grid ? null : (
                   <span
@@ -599,10 +630,6 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                     // the handle has keyboard focus.
                     handle === "fine" &&
                       "pointer-coarse:not-focus-visible:sr-only",
-                    // `handle="hover"`: the grip shows with the row's hover or focus (and while
-                    // it drags); it keeps its place, so the row's content never moves.
-                    hoverHandles &&
-                      "opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-dragging/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
                   )}
                 >
                   <GripVertical />

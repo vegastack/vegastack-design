@@ -1,4 +1,4 @@
-// @vegastack version-compare@0.166.1 sha256-JILrJkMQJ8Luwtb79K1+GAIApUKNUh+slBGMSY1O6PE=
+// @vegastack version-compare@0.174.0 sha256-QgTRDVetTF686jppn9x8TT0stCe7ooQ0DjAdspaPe8M=
 
 "use client";
 
@@ -373,7 +373,7 @@ export function VersionCompare({
       {actions && (wide || phonePreview) ? (
         <div
           data-slot="version-compare-actions"
-          className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+          className="flex shrink-0 flex-col gap-2 sm:flex-row sm:justify-end"
         >
           {actions}
         </div>

@@ -1,4 +1,4 @@
-// @vegastack email-kit@0.165.0 sha256-mK7xdXyE5LQqF6dL8NbYDC8FmE0wuoJ403yxvipkHvU=
+// @vegastack email-kit@0.174.0 sha256-BNeD1cnZ6Fy1NBuqpbsNJTBVm6BtVXjhxblGggtSewU=
 
 import type { ReactElement } from "react";
 import { render, toPlainText } from "react-email";

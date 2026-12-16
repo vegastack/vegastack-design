@@ -24,7 +24,7 @@ import { ChangeLine } from "@/components/ui/change-line";
     {
       value: "9",
       label: "people active",
-      change: { text: "↓ 2", tone: "negative" },
+      change: { text: "↓ 2", direction: "down", goodDirection: "up" },
     },
     { value: "+64 MB", label: "stored" },
   ]}
@@ -36,7 +36,11 @@ import { ChangeLine } from "@/components/ui/change-line";
 />;
 ```
 
-The figures are worked out from the numbers, not written by a model. No card and no border: it
+The figures are worked out from the numbers, not written by a model. Each change is coloured by
+its metric's `goodDirection` (`deltaTone`, as `StatDelta` and `KpiCard` read it): the good way is
+success, the other way destructive, and a metric with no better way, or no change, stays neutral.
+The `lead` names the range the figures count; when it differs from the page's filter it says so
+("Last 7 days" under a "Last 30 days" filter is labelled, never implied). No card and no border: it
 reads as a sentence above a page's tiles. Under 36rem of width it stacks: the lead, one figure per
 line, then the action at full width.
 

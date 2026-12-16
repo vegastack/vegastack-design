@@ -1,0 +1,53 @@
+---
+title: Density
+description: Two densities, comfortable and airy — a page picks one, and rows, sections and cards read it through variables.
+audience: public
+preview: density
+---
+
+A page has one density (L13), never two in one region:
+
+- **Comfortable** — lists, tables, Inbox: 40px rows, 14px text, 24px between sections.
+- **Airy** — home, overviews, empty states, onboarding, a settings landing: 48px rows, 16px body
+  text at 1.65 leading, 32px between sections, 24px card gaps.
+
+## Install
+
+The variables and utilities ship with **`@vegastack/design-tokens`**; `pageDensityProps` is in
+`@/lib/page-layout`, which `ShellPage`'s components already install.
+
+```css
+@import "@vegastack/design-tokens/utilities.css";
+```
+
+## Usage
+
+```tsx
+import { pageDensityProps } from "@/lib/page-layout";
+
+<ShellPage size="default" {...pageDensityProps("airy")}>
+  …
+</ShellPage>;
+```
+
+`data-density` sets the variables for everything inside; a `ShellPage` that carries it spaces its
+own sections by `--section-gap`. A part reads them through the utilities, never a size of its own:
+
+| Variable                        | Comfortable | Airy        | Utility              |
+| ------------------------------- | ----------- | ----------- | -------------------- |
+| `--row-height`                  | 40px        | 48px        | `min-h-row`, `h-row` |
+| `--row-text`                    | 14px        | 16px        | `text-row`           |
+| `--section-gap`                 | 24px        | 32px        | `gap-section`        |
+| `--card-gap`                    | 16px        | 24px        | `gap-card`           |
+| `--body-text`, `--body-leading` | 14px / 1.5  | 16px / 1.65 | `text-body`          |
+
+Outside any density the utilities fall back to the comfortable values. Unclassed text in an airy
+region reads at 16px, the same body-level mechanism as the 14px default, so an explicit `text-*`
+class is never overridden.
+
+<ComponentPreview name="density" file="components/preview/utilities.tsx" />
+
+<DoDont
+  do="Set one density per page or region with pageDensityProps, and size rows, sections and card grids with min-h-row, gap-section and gap-card."
+  dont="Mix comfortable rows into an airy overview, or hard-code a row height or section gap that a density should decide."
+/>

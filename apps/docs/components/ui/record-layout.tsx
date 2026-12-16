@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.166.1 sha256-oLtQrOfA1c7U9MVjMdedJkHp9b28LcSDh9EUkic9Hzw=
+// @vegastack record-layout@0.174.0 sha256-4gOoTOg9YonxP/O45SiQWsPH5m6kqYSnAekzUd0Pl5U=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,17 +6,29 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 // The side panel is the one client part; it lives in its own file so this one stays server-safe.
 export {
+  PageActions,
+  PageCopyLinkButton,
+  PageFavoriteToggle,
+  PageShareButton,
+  PageWatchToggle,
+  RECORD_PANEL_DEFAULT_OPEN,
   RecordPanel,
   RecordPanelAction,
+  RecordPanelDetails,
   RecordPanelEmpty,
   RecordPanelItem,
   RecordPanelList,
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
+  recordPanelStorageKey,
   useRecordPanel,
+  type PageActionsProps,
+  type PageCopyLinkButtonProps,
+  type PageShareButtonProps,
+  type PageToggleProps,
   type RecordPanelActionProps,
+  type RecordPanelDetailsProps,
   type RecordPanelControls,
   type RecordPanelDock,
   type RecordPanelEmptyProps,
@@ -26,7 +38,6 @@ export {
   type RecordPanelProviderProps,
   type RecordPanelSectionProps,
   type RecordPanelToggleProps,
-  type RecordPanelTriggerProps,
 } from "@/components/ui/record-layout-side";
 
 /* ------------------------------------------------------------------------------------------------
@@ -41,7 +52,7 @@ export {
  *   record width     side panel                                    content
  *   ≥ dockAt         docks beside the main column (open on load)  keeps its width, re-centred
  *   below it         ▥ floats it over the page, edge to edge      stays where it was
- *   < 640px window   a bottom sheet from the "Details" button     full width
+ *   < 640px window   a bottom sheet from ▥ in the page bar          full width
  *
  * `RecordPanelProvider`'s `dockAt` (69rem by default; 74, 75 or 95 for wider pages) is the record
  * width the main column's measure and the panel need side by side.
@@ -64,7 +75,6 @@ export type RecordLayoutProps = React.ComponentPropsWithRef<"div">;
  * <RecordLayout>
  *   <RecordLayoutMain>
  *     <PageHeader title="Weekly sync" />
- *     <RecordPanelTrigger />
  *   </RecordLayoutMain>
  *   <RecordPanel>…</RecordPanel>
  * </RecordLayout>

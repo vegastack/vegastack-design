@@ -12,7 +12,7 @@ import {
   Table2,
   Type,
 } from "lucide-react";
-import { Wrapper } from "./wrapper";
+import { DOCKED_BAR_FRAME, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/data-grid` (dogfoods the registry) → auto-scanned.
 import {
   DataGrid,
@@ -24,6 +24,7 @@ import { ActionBarButton } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 import {
   BlockHeader,
   BlockHeaderButton,
@@ -31,6 +32,32 @@ import {
 } from "@/components/ui/block-header";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
+
+/** A stage as a list cell: the outline chip with its `StageDot`; the name stays ink. */
+function StageCell({ stage }: { stage: string }) {
+  return (
+    <Badge variant="outline">
+      <StageDot hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue} />
+      {stage}
+    </Badge>
+  );
+}
+
+/** A stage as a group header shows it: its `StageDot`, then the name. */
+function StageLabel({ stage }: { stage: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <StageDot hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue} />
+      {stage}
+    </span>
+  );
+}
+
+const stageCell = (deal: { stage: string }) => <StageCell stage={deal.stage} />;
+const stageLabel = (stage: string) => <StageLabel stage={stage} />;
 
 interface Deal {
   id: string;
@@ -103,7 +130,7 @@ export function dataGrid(): ReactNode {
       header: "Stage",
       sortable: true,
       minWidth: 110,
-      render: (deal) => <Badge variant="secondary">{deal.stage}</Badge>,
+      render: (deal) => <StageCell stage={deal.stage} />,
     },
     {
       key: "owner",
@@ -147,7 +174,14 @@ export function dataGridGrouped(): ReactNode {
       minWidth: 160,
       mobile: "visible",
     },
-    { key: "stage", header: "Stage", minWidth: 110, group: true },
+    {
+      key: "stage",
+      header: "Stage",
+      minWidth: 110,
+      group: true,
+      groupLabel: stageLabel,
+      render: stageCell,
+    },
     {
       key: "amount",
       header: "Amount",
@@ -183,18 +217,22 @@ export function dataGridEditable(): ReactNode {
       key: "stage",
       header: "Stage",
       minWidth: 130,
+      render: stageCell,
       editable: {
         type: "select",
         options: ["Qualified", "Proposal", "Won"].map((value) => ({
           value,
           label: value,
+          icon: (
+            <StageDot hue={stageColor(value, { stages: DEMO_PIPELINE }).hue} />
+          ),
         })),
       },
     },
   ];
   return (
     <Wrapper className="block">
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-3">
         <DataGrid<Deal>
           aria-label="Editable deals"
           columns={columns}
@@ -214,8 +252,8 @@ export function dataGridEditable(): ReactNode {
           }
         />
         <p className="text-xs text-muted-foreground">
-          Focus a cell, press Enter or F2 to edit; Escape restores grid
-          navigation. Commits are async — watch the cell status.
+          Focus a cell and press Enter or F2 to edit it; Escape leaves the edit.
+          Each change saves in the background, and the cell shows when it has.
         </p>
       </div>
     </Wrapper>
@@ -232,7 +270,7 @@ export function dataGridLoadMore(): ReactNode {
         aria-label="Paged deals"
         columns={[
           { key: "name", header: "Name", minWidth: 160, mobile: "visible" },
-          { key: "stage", header: "Stage", minWidth: 110 },
+          { key: "stage", header: "Stage", minWidth: 110, render: stageCell },
         ]}
         data={rows}
         getRowId={(deal) => deal.id}
@@ -260,7 +298,7 @@ export function dataGridNarrow(): ReactNode {
   // toolbar instead.
   const columns: DataGridColumn<Deal>[] = [
     { key: "name", header: "Deal", minWidth: 160, mobile: "visible" },
-    { key: "stage", header: "Stage", minWidth: 140 },
+    { key: "stage", header: "Stage", minWidth: 140, render: stageCell },
     {
       key: "amount",
       header: "Amount",
@@ -296,6 +334,25 @@ interface SheetRow {
 const SHEET_COLUMNS = 150;
 const SHEET_ROWS = 50_000;
 const SHEET_STATUSES = ["Requested", "Sent", "Received", "Closed"];
+
+/**
+ * A sample request's status, one hue each wherever it shows (R17): the same hues as the field-cell
+ * options, the glyph in the hue and the name in ink.
+ */
+const SAMPLE_STATUS: Record<
+  string,
+  Pick<StatusOption, "group" | "hue" | "label">
+> = {
+  Requested: { group: "unstarted", hue: "blue", label: "Requested" },
+  Sent: { group: "started", hue: "green", label: "Sent" },
+  Received: { group: "completed", hue: "orange", label: "Received" },
+  Closed: { group: "completed", hue: "neutral", label: "Closed" },
+};
+
+function SampleStatus({ value }: { value: string }) {
+  const status = SAMPLE_STATUS[value];
+  return status ? <StatusChip status={status} /> : value;
+}
 
 /** Rows built once, on first use; every other value is computed by its column's `render`. */
 let sheetRows: SheetRow[] | null = null;
@@ -338,9 +395,11 @@ export function dataGridSpreadsheet(): ReactNode {
         align: numeric ? ("end" as const) : undefined,
         numeric,
         render: (row: SheetRow) =>
-          numeric
-            ? String(((row.index + 1) * (index + 8)) % 1000)
-            : SHEET_STATUSES[(row.index + index) % 4],
+          numeric ? (
+            String(((row.index + 1) * (index + 8)) % 1000)
+          ) : (
+            <SampleStatus value={SHEET_STATUSES[(row.index + index) % 4]!} />
+          ),
         summaryOptions: numeric
           ? [
               { value: "sum", label: "Sum" },
@@ -427,7 +486,7 @@ export function dataGridServerGroups(): ReactNode {
         maxHeight="360px"
         sections={GROUP_STAGES.map((stage) => ({
           id: stage,
-          label: stage,
+          label: <StageLabel stage={stage} />,
           count: 200,
           rowIds: rows
             .filter((row) => row.stage === stage)
@@ -465,7 +524,7 @@ export function dataGridPaged(): ReactNode {
         aria-label="Deals, paged"
         columns={[
           { key: "name", header: "Name" },
-          { key: "stage", header: "Stage" },
+          { key: "stage", header: "Stage", render: stageCell },
           {
             key: "amount",
             header: "Amount",
@@ -527,8 +586,9 @@ export function dataGridCells(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
-      width: 140,
+      width: 160,
       editable: {
         type: "select",
         options: ["Requested", "Sent", "Received", "Closed"].map((value) => ({
@@ -651,9 +711,10 @@ export function dataGridRecords(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
       icon: <CircleDot />,
-      width: 140,
+      width: 160,
       editable: {
         type: "select",
         options: ["Requested", "Sent", "Received", "Closed"].map((value) => ({
@@ -685,7 +746,7 @@ export function dataGridRecords(): ReactNode {
     : rows;
   const openRow = open ? rows.find((row) => row.id === open) : undefined;
   return (
-    <Wrapper className="block space-y-3">
+    <Wrapper className={`block space-y-3 ${DOCKED_BAR_FRAME}`}>
       <DataGrid<Sample>
         aria-label="Sample requests"
         columns={columns}
@@ -791,6 +852,7 @@ export function dataGridEmbedded(): ReactNode {
     },
     {
       key: "status",
+      render: (row) => <SampleStatus value={row.status} />,
       header: "Status",
       icon: <CircleDot />,
       editable: {
@@ -872,6 +934,101 @@ export function dataGridEmbedded(): ReactNode {
           total,
         }}
       />
+    </Wrapper>
+  );
+}
+
+interface Account {
+  id: string;
+  name: string;
+  region: string;
+  owner: string;
+  seats: number;
+  revenue: number;
+  renewal: string;
+}
+
+const ACCOUNTS: Account[] = [
+  ["Acme Lighting", "West", "Priya", 48, 124000, "12 Mar"],
+  ["Globex Retail", "North", "Mel", 12, 38000, "2 Apr"],
+  ["Initech Projects", "South", "Ada", 120, 412500, "19 Jun"],
+  ["Umbrella Homes", "East", "Priya", 7, 9800, "28 Jan"],
+  ["Northwind Hotels", "West", "Dev", 64, 210300, "5 Sep"],
+  ["Soylent Offices", "North", "Ada", 22, 56400, "14 Nov"],
+].map(([name, region, owner, seats, revenue, renewal], index) => ({
+  id: `a${index}`,
+  name: name as string,
+  region: region as string,
+  owner: owner as string,
+  seats: seats as number,
+  revenue: revenue as number,
+  renewal: renewal as string,
+}));
+
+/**
+ * The table defaults: 32px rows, the first column frozen (a shadow edge only while scrolled
+ * sideways), numeric columns at the end in tabular figures, row hairlines only, a double-click
+ * to edit, and the row's open icon.
+ */
+export function dataGridTable(): ReactNode {
+  const [rows, setRows] = useState(ACCOUNTS);
+  const [lines, setLines] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const columns: DataGridColumn<Account>[] = [
+    { key: "name", header: "Account", width: 220, editable: { type: "text" } },
+    { key: "region", header: "Region", width: 140 },
+    { key: "owner", header: "Owner", width: 160, editable: { type: "text" } },
+    {
+      key: "seats",
+      header: "Seats",
+      width: 120,
+      numeric: true,
+      editable: { type: "number" },
+    },
+    {
+      key: "revenue",
+      header: "Revenue",
+      width: 160,
+      numeric: true,
+      render: (row) => money(row.revenue),
+    },
+    { key: "renewal", header: "Renewal", width: 140, numeric: true },
+  ];
+  return (
+    <Wrapper className="block">
+      <div className="mb-3 flex items-center gap-2">
+        <Switch id="grid-lines" checked={lines} onCheckedChange={setLines} />
+        <Label htmlFor="grid-lines">Column lines</Label>
+        {open ? (
+          <span className="ms-auto text-xs text-muted-foreground">
+            Opened {rows.find((row) => row.id === open)?.name}
+          </span>
+        ) : null}
+      </div>
+      <div className="max-w-xl">
+        <DataGrid<Account>
+          aria-label="Accounts"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.id}
+          rowHeight="compact"
+          frozenColumns={1}
+          editOn="doubleClick"
+          columnLines={lines}
+          maxHeight="16rem"
+          onRowOpen={(id) => setOpen(id)}
+          activeRowId={open}
+          onCellCommit={(edited, key, value) =>
+            setRows((all) =>
+              all.map((row) =>
+                row.id === edited.id
+                  ? { ...row, [key]: key === "seats" ? Number(value) : value }
+                  : row,
+              ),
+            )
+          }
+        />
+      </div>
     </Wrapper>
   );
 }

@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import type { PhoneResult } from "@/lib/contact-values";
 import { PhoneInput, type PhoneInputValue } from "./phone-input";
 
@@ -39,7 +38,6 @@ test("a national number is read in the default country and formatted on blur", a
   await expect
     .element(screen.getByRole("button", { name: "Country: India +91" }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });
 
 test("a typed + code picks the country; a refusal shows its words and marks the field", async () => {
@@ -62,7 +60,6 @@ test("a typed + code picks the country; a refusal shows its words and marks the 
     )
     .toBeInTheDocument();
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(screen.container, ["color-contrast"]);
 });
 
 test("the country list searches by dial code", async () => {

@@ -1,6 +1,10 @@
 # component: calendar
-# decisions: A11Y-2, A11Y-25, DOC-1, DOC-2, FOC-1, FOC-6, TYP-18, BRD-12
+# decisions: A11Y-2, A11Y-25, A11Y-26, DOC-1, DOC-2, FOC-1, FOC-6, TYP-18, BRD-12
 # hunks:
+#   A11Y-26 (Regent coordinator ruling 2026-12-15, polish Phase A a11y sweep): the day button sets
+#     `aria-disabled={modifiers.disabled || undefined}` after the spread props. react-day-picker passes
+#     an explicit `aria-disabled={undefined}`, which erased the `aria-disabled` Base UI sets on our
+#     focusable-when-disabled `Button`, so a disabled or booked day said nothing.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FOC-1, FOC-6: the focused day's `group-data-[focused=true]/day:border-ring`, `:ring-[3px]` and
@@ -11,6 +15,8 @@
 #     `<select>` is `absolute inset-0` of that root, which upstream sizes from the caption's 20px
 #     line box — a 20px-tall pointer target. The dropdowns row is already `h-(--cell-size)`, so
 #     filling it costs no layout. This is the A11Y-2 audit the exception map asks for on `calendar`.
+#     The root is a flex row that centres its label, so the caption text sits on the nav buttons'
+#     centre line rather than at the top of the taller target.
 #   TYP-18: the weekday and week-number labels' `text-[0.8rem]` becomes `text-xs` (12px). These
 #     are dense grid labels, not a control tier, so they go DOWN to the ramp's small step rather
 #     than up to `text-sm` as Button's and Toggle's `sm` tier does (MK, 2026-09-22).
@@ -26,7 +32,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/calendar.tsx b/calendar.tsx
-index ebd9871..6e4d8ca 100644
+index ebd9871..b45b80b 100644
 --- a/calendar.tsx
 +++ b/calendar.tsx
 @@ -1,16 +1,20 @@
@@ -117,7 +123,7 @@ index ebd9871..6e4d8ca 100644
          dropdown_root: cn(
 -          "relative rounded-(--cell-radius)",
 -          defaultClassNames.dropdown_root
-+          "relative h-full min-h-6 rounded-control",
++          "relative flex h-full min-h-6 items-center rounded-control",
 +          defaultClassNames.dropdown_root,
          ),
          dropdown: cn(
@@ -266,7 +272,7 @@ index ebd9871..6e4d8ca 100644
  
    return (
      <Button
-@@ -208,14 +218,15 @@ function CalendarDayButton({
+@@ -208,14 +218,16 @@ function CalendarDayButton({
        data-range-start={modifiers.range_start}
        data-range-end={modifiers.range_end}
        data-range-middle={modifiers.range_middle}
@@ -279,6 +285,7 @@ index ebd9871..6e4d8ca 100644
 +        className,
        )}
        {...props}
++      aria-disabled={modifiers.disabled || undefined}
      />
 -  )
 +  );

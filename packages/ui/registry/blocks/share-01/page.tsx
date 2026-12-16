@@ -1,4 +1,4 @@
-// @vegastack share-01@0.166.1 sha256-Wdp53/nNe57Uu3EaHKEC6dNp9jcH/LCPUR9JKKNbcAQ=
+// @vegastack share-01@0.174.0 sha256-tAD6k2N1OE1vqVLgqyN2LdoHUE8XRHiDz2iqDekQ31s=
 
 import { ShareDemo } from "./components/share-demo";
 

@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.169.0 sha256-eLbR/XYTVFQ3qR0fmI/zuzLTJ89c5dJrhPnPYOffvM8=
+// @vegastack data-table-parts@0.174.0 sha256-+I5+OMUn1nZ2ICdvi+2n3OIjiE2aSRepFFnMXbbiYLA=
 
 "use client";
 
@@ -137,6 +137,17 @@ export interface DataTableColumnLayout {
 }
 
 /**
+ * A column's alignment as every part draws it: its own `align`, else `end` for a `numeric`
+ * column (a count, an amount, a date lines its figures up — and its header — at the end), else
+ * `start`. `DataList`, `DataGrid` and every shared part read alignment through this one rule.
+ */
+export function columnAlignOf(
+  column: Pick<DataTableColumnLayout, "align" | "numeric">,
+): NonNullable<DataTableColumnLayout["align"]> {
+  return column.align ?? (column.numeric ? "end" : "start");
+}
+
+/**
  * Text alignment utility for a column. Exported because header cells, body
  * cells and skeleton cells must all agree.
  */
@@ -159,7 +170,8 @@ export function isNowrapColumn(
   fill = false,
 ): boolean {
   return (
-    column.nowrap ?? (!fill || column.align === "end" || column.mono === true)
+    column.nowrap ??
+    (!fill || columnAlignOf(column) === "end" || column.mono === true)
   );
 }
 
@@ -291,7 +303,7 @@ export function columnCellClass(
 ): string {
   const nowrap = isNowrapColumn(column, fill);
   return cn(
-    alignClass(column.align),
+    alignClass(columnAlignOf(column)),
     // Both directions are spelled out, not just the nowrap one. Batch 5 of the shadcn reset put
     // `Table` back on upstream's file, whose `TableCell` is `whitespace-nowrap` by default
     // (LAY-6 resolves as **shadcn**), so a column that wants to wrap has to say so or `cn`'s
@@ -839,7 +851,7 @@ export function headerCellClass(
   { fill = false }: DataTableColumnRole = {},
 ): string {
   return cn(
-    alignClass(column.align),
+    alignClass(columnAlignOf(column)),
     !fill && isNowrapColumn(column) && "w-0 in-data-strained:w-auto",
     // On the last rung a header may wrap BETWEEN words, never inside one.
     "whitespace-nowrap in-data-strained:whitespace-normal",
@@ -898,7 +910,7 @@ export function SortableHead({
           direction={direction}
           order={order}
           onSort={onSort}
-          align={column.align}
+          align={columnAlignOf(column)}
           label={typeof column.header === "string" ? column.header : undefined}
         >
           {column.header}
@@ -910,11 +922,11 @@ export function SortableHead({
         // Inline, not flex: the label's own text keeps the baseline (an icon-first flex row takes
         // its baseline from the svg and lifts the label — the SortHeaderButton regression).
         <span data-slot="data-table-sort-indicator">
-          {column.align === "end" ? (
+          {columnAlignOf(column) === "end" ? (
             <SortGlyph direction={direction} order={order} className="me-1" />
           ) : null}
           {column.header}
-          {column.align === "end" ? null : (
+          {columnAlignOf(column) === "end" ? null : (
             <SortGlyph direction={direction} order={order} className="ms-1" />
           )}
         </span>
@@ -1180,9 +1192,9 @@ export function SkeletonRows({
                 <Skeleton
                   className={cn(
                     bar.className,
-                    column.align === "end"
+                    columnAlignOf(column) === "end"
                       ? "ms-auto"
-                      : column.align === "center" && "mx-auto",
+                      : columnAlignOf(column) === "center" && "mx-auto",
                   )}
                   style={bar.style}
                 />

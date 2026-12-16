@@ -1,4 +1,4 @@
-// @vegastack respond@0.166.1 sha256-WoiPy+kmfVTGtT1Ig22HO0Js7lmzx44miUvkCjTzyN0=
+// @vegastack respond@0.174.0 sha256-qtkt2dA1IcnCw75B42yEewtzIcyQM84pYTKYuP3+p7A=
 
 "use client";
 
@@ -751,9 +751,13 @@ export function RespondMenu({
 
   const errorLine =
     !step && answering.message ? (
+      // Starts where the answers' words do: a menu item's 8px, a sheet row's 12px.
       <p
         role="alert"
-        className="px-2 pt-1 pb-1.5 text-xs text-destructive-text"
+        className={cn(
+          "pt-1 pb-1.5 text-xs text-destructive-text",
+          phone ? "px-3" : "px-2",
+        )}
       >
         {answering.message}
       </p>
@@ -851,8 +855,18 @@ export function RespondMenu({
                 ) : null}
               </DropdownMenuItem>
             ))}
-        {errorLine}
+        {/* A menu owns items, groups and separators only (axe `aria-required-children`, critical),
+            so the line shows here without a role and is announced by the alert beside the
+            trigger. */}
+        {!step && answering.message ? (
+          <p className="px-2 pt-1 pb-1.5 text-xs text-destructive-text">
+            {answering.message}
+          </p>
+        ) : null}
       </DropdownMenuContent>
+      <span role="alert" className="sr-only">
+        {!step && answering.message ? answering.message : null}
+      </span>
     </DropdownMenu>
   );
 }

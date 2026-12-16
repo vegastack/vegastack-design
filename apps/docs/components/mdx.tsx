@@ -1,3 +1,4 @@
+import type * as React from "react";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import * as TabsComponents from "fumadocs-ui/components/tabs";
 import { Steps, Step } from "fumadocs-ui/components/steps";
@@ -62,9 +63,26 @@ const INHERITED_MDX_KEYS = new Set([
   ...Object.keys(Twoslash),
 ]);
 
+/**
+ * A prose (markdown) table. Fumadocs' own wrapper scrolls sideways but shows no sign of it, so a
+ * phone saw a column cut at the edge. Here the scroller fades the edge that has more (L17), and
+ * `vs-prose-table` keeps each cell wide enough to read rather than crushing it to a few letters.
+ */
+function ProseTable(props: React.ComponentProps<"table">) {
+  return (
+    <div
+      className="vs-prose-table relative my-6 overflow-x-auto overscroll-x-contain scroll-fade-x prose-no-margin"
+      tabIndex={0}
+    >
+      <table {...props} />
+    </div>
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    table: ProseTable,
     ...TabsComponents,
     ...Twoslash,
     Steps,

@@ -51,7 +51,7 @@ dialog. Every string is in `labels`.
 The [`share-01`](/docs/blocks/share-01) block is this dialog wired to sample state, with a page to
 try it on.
 
-`messageMaxLength` limits the invite message without cutting it: a count shows from 80% of the limit and, past it, `messageMaxLengthMessage` shows under the box and Invite waits.
+`messageMaxLength` limits the invite message without cutting it: a count shows from 80% of the limit and, past it, `messageMaxLengthMessage` shows under the box and Give access waits.
 
 ## Scope
 
@@ -94,6 +94,25 @@ different: a built-in row with a lock and no ⋯ at all.
 
 <ComponentPreview
   name="shareDialogProject"
+  file="components/preview/share-dialog.tsx"
+/>
+
+### A project, open to the workspace
+
+The general-access row is one row for every kind of place. `generalAccess.scope: "workspace"`
+words it for a place the whole workspace may open (a project): "Workspace access", **Everyone in
+Acme** or **Only members**, with the footer and the People heading ("Members") to match — the
+same row a space's or page's access uses, never a pair of loose toggles. With `agents` the invite
+row reads "Add people, groups or agents…"; `levelsFor` holds one principal to fewer levels (an
+agent never gets Full access), in its row's menu and in the batch's menu while it is among the
+invitees. A row's `tag` ("Lead") follows its name, and `onLeave` puts "Leave …" (`labels.leave`) in
+your own row's ⋯, whether or not you manage the item.
+
+The invite button is a verb and a noun, "Give access" (C2), and the picker says "groups", the
+app's word for a set of people.
+
+<ComponentPreview
+  name="shareDialogWorkspace"
   file="components/preview/share-dialog.tsx"
 />
 
@@ -144,7 +163,7 @@ switching tabs never resizes the dialog.
   and has no ⋯ menu.
 - Turning publishing off, by the switch or Stop publishing, asks for confirmation in an
   `AlertDialog` first; turning it on asks `onPublishRequest` when the host passes one.
-- "Who can see this" is a disclosure button (`aria-expanded`) whose name carries the head count.
+- "Who can see this" is a summary row whose Show button (`aria-expanded`) is named with the heading and head count ("Show Who can see this · 31 people").
 
 | Key                                          | Action                                      |
 | -------------------------------------------- | ------------------------------------------- |

@@ -114,17 +114,6 @@ const BROWSER_STEPS = [
     ],
   },
   {
-    name: "docs generated sources the geometry fixtures import",
-    argv: [
-      "pnpm",
-      "exec",
-      "turbo",
-      "run",
-      "prepare:content",
-      "--filter=@vegastack/docs",
-    ],
-  },
-  {
     name: "affected Chromium tests",
     argv: [
       "node",
@@ -162,6 +151,18 @@ const DOCS_STEPS = [
   },
 ];
 
+// DOC-13: accessibility is one axe sweep over every preview of the built export, light and dark, at
+// rest and with each preview's layers opened; serious and critical fail. Its own lane (16-12-2026):
+// CI runs it as three shards over the export the Docs build job uploads (`verify.mjs a11y --shard
+// i/3`), because one sweep outlasted that job's 20 minutes. Arguments after the mode pass through.
+const A11Y_STEPS = [
+  {
+    name: "accessibility sweep over every preview",
+    argv: ["node", "tooling/a11y-sweep.mjs", ...forwarded],
+    env: { SITE_VISIBILITY: "public" },
+  },
+];
+
 const CONSUME_STEPS = [
   {
     name: "public packages the consume proof packs",
@@ -182,6 +183,7 @@ const MODES = {
   static: STATIC_STEPS,
   browser: BROWSER_STEPS,
   docs: DOCS_STEPS,
+  a11y: A11Y_STEPS,
   consume: CONSUME_STEPS,
   affected: [
     ...STATIC_STEPS,

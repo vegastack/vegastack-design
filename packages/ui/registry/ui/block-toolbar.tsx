@@ -1,4 +1,4 @@
-// @vegastack block-toolbar@0.169.0 sha256-etSdqB9BfKyeSi+HKwju5YFaKGAM2PH92tTEKK5TScQ=
+// @vegastack block-toolbar@0.174.0 sha256-zOimc6Jvpag+r8WyRQPMLcNhbX9Tlx/i9Pwm9kNtBjA=
 
 "use client";
 
@@ -89,7 +89,7 @@ export function BlockToolbar({
         "z-10 flex items-center gap-0.5 print:hidden",
         placement === "corner" && "absolute end-1.5 top-1.5",
         reveal === "hover" &&
-          "opacity-0 transition-opacity duration-150 group-hover/block:opacity-100 group-focus-within/block:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
+          "opacity-0 transition-opacity duration-quick ease-standard group-hover/block:opacity-100 group-focus-within/block:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
         className,
       )}
       {...props}

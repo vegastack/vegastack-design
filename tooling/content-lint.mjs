@@ -39,11 +39,10 @@ const DOCS_GLOBAL_CSS = join(ROOT, "apps/docs/app/global.css");
 const COMPONENT_PAGES_DIR = join(ROOT, "apps/docs/content/docs/components");
 const CONTRACTS = join(ROOT, "packages/ui/component-contracts.json");
 
-// Deferred-visual-coverage rot (Codex R14). The geometry contracts in
-// `packages/ui/test/geometry.browser.test.tsx` are the blocking visual-surface gate and derive their
-// fixtures from the preview barrel, so a skipped visual `describe` — in a test, or in an authoring
-// skill that teaches the workflow — leaves a component with NO active behaviour coverage while
-// reading as covered. Reject it, scoped to the browser tests plus the skill markdown.
+// Deferred-coverage rot (Codex R14). A browser test exists only to hold a declared invariant
+// (DOC-13), so a skipped `describe` — in a test, or in an authoring skill that teaches the workflow
+// — leaves that invariant unheld while reading as covered. Reject it, scoped to the browser tests
+// plus the skill markdown.
 const VISUAL_SCAN_DIRS = [join(ROOT, "packages/ui/test"), ...SKILL_DIRS];
 const VISUAL_EXT = /\.(md|mdx|ts|tsx|mts|cts|js|mjs|cjs|jsx)$/;
 // A SKIPPED visual describe — `describe.skip(`, `test.describe.skip(`, `it.skip(` style calls.
@@ -643,12 +642,12 @@ for (const dir of VISUAL_SCAN_DIRS) {
         {
           re: SKIPPED_DESCRIBE_RE,
           label: "visual-skip",
-          msg: "a skipped visual `describe.skip(` leaves a component with no active behaviour coverage — the geometry contracts derive their fixtures from the preview barrel, so add the preview and the component contract instead of skipping.",
+          msg: "a skipped `describe.skip(` leaves a declared invariant unheld (DOC-13) — fix the test, or delete it and its `invariants` line if the invariant is gone.",
         },
         {
           re: COMMITTED_BASELINE_RE,
           label: "committed-baseline",
-          msg: "committed screenshot baselines were removed on 2026-07-25 and no capture lane replaced them — the blocking visual-surface gate is the geometry contract suite, which takes no screenshots. Rewrite this guidance.",
+          msg: "committed screenshot baselines were removed on 2026-07-25 — the visual check is the Sonnet preview pass, whose captures are never committed (DOC-13). Rewrite this guidance.",
         },
       ]) {
         re.lastIndex = 0;

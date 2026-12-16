@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -71,6 +72,14 @@ assert.equal(
   7,
   "@vegastack/design-tokens/accents CommonJS export is not executable",
 );
+
+// Every Dart file the token build emits is pulled by subpath: each must be exported.
+for (const file of readdirSync(join(root, "packages/design-tokens/dist")))
+  if (file.endsWith(".dart"))
+    assert.doesNotThrow(
+      () => requireTokens.resolve(`@vegastack/design-tokens/${file}`),
+      `@vegastack/design-tokens/${file} is built but not exported`,
+    );
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {

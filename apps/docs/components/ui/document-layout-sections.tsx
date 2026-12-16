@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.166.1 sha256-QiuvdMx0bfC4Rr9+dQ5XAGmWEHWpYtpJiJCizl8Hqmc=
+// @vegastack document-layout@0.174.0 sha256-MNN+wIyRt56eac58ICAKsU7eV8MvwbLoAFUL8sdMVDA=
 
 "use client";
 
@@ -13,6 +13,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOverflow } from "@/components/ui/use-overflow";
 
@@ -23,103 +24,60 @@ import { useOverflow } from "@/components/ui/use-overflow";
  * of `document-layout`.
  * ----------------------------------------------------------------------------------------------*/
 
-const SectionContext = React.createContext<string | null>(null);
-
 /** Props accepted by `DocumentLayoutSection`. */
-export type DocumentLayoutSectionProps = React.ComponentPropsWithRef<"section">;
+export interface DocumentLayoutSectionProps extends Omit<
+  React.ComponentPropsWithRef<"section">,
+  "title"
+> {
+  /** The section's title ("Pages inside"); it names the section. */
+  title: React.ReactNode;
+  /**
+   * How many the section holds, after the title in the muted ink and tabular figures.
+   * @default undefined
+   */
+  count?: React.ReactNode;
+  /**
+   * The section's action at the end of its title row (`Button variant="ghost" size="sm"`).
+   * @default undefined
+   */
+  action?: React.ReactNode;
+}
 
 /**
- * `DocumentLayoutSection` — one section at the document's foot ("Pages inside"): a `section`
- * named by its `DocumentLayoutSectionTitle`, its parts 8px apart. Always give it a title.
+ * `DocumentLayoutSection` — one section at the document's foot ("Pages inside"): its title row is
+ * the shared `SectionHeader` (`sm`, an `h2` naming the section) with a `count` and an `action`,
+ * then its parts, 8px apart.
  *
  * @example
- * <DocumentLayoutSection>
- *   <DocumentLayoutSectionHeader>
- *     <DocumentLayoutSectionTitle count={3}>Pages inside</DocumentLayoutSectionTitle>
- *   </DocumentLayoutSectionHeader>
+ * <DocumentLayoutSection title="Pages inside" count={3} action={<Button variant="ghost" size="sm">Add page</Button>}>
  *   <DocumentLayoutPageList>{rows}</DocumentLayoutPageList>
  * </DocumentLayoutSection>
  */
 export function DocumentLayoutSection({
+  title,
+  count,
+  action,
   className,
+  children,
   ...props
 }: DocumentLayoutSectionProps) {
   const id = React.useId();
   return (
-    <SectionContext value={id}>
-      <section
-        data-slot="document-layout-section"
-        aria-labelledby={id}
-        className={cn("flex min-w-0 flex-col gap-2", className)}
-        {...props}
-      />
-    </SectionContext>
-  );
-}
-
-/**
- * `DocumentLayoutSectionHeader` — the section's title row: the title at the start, an action
- * (`Button variant="ghost" size="sm"`) at the end.
- *
- * @example
- * <DocumentLayoutSectionHeader>
- *   <DocumentLayoutSectionTitle>Pages inside</DocumentLayoutSectionTitle>
- *   <Button variant="ghost" size="sm">Add page</Button>
- * </DocumentLayoutSectionHeader>
- */
-export function DocumentLayoutSectionHeader({
-  className,
-  ...props
-}: React.ComponentPropsWithRef<"div">) {
-  return (
-    <div
-      data-slot="document-layout-section-header"
-      className={cn(
-        "flex min-w-0 items-center justify-between gap-2",
-        className,
-      )}
+    <section
+      data-slot="document-layout-section"
+      aria-labelledby={id}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
       {...props}
-    />
-  );
-}
-
-/** Props accepted by `DocumentLayoutSectionTitle`. */
-export interface DocumentLayoutSectionTitleProps
-  // No `id`: the title's id is its section's, which names the section.
-  extends Omit<React.ComponentPropsWithRef<"h2">, "id"> {
-  /**
-   * How many the section holds, after the title in the muted ink ("Pages inside · 3").
-   * @default undefined
-   */
-  count?: React.ReactNode;
-}
-
-/**
- * `DocumentLayoutSectionTitle` — the section's heading (`h2`, 14px medium), naming its section;
- * `count` follows it in the muted ink.
- *
- * @example
- * <DocumentLayoutSectionTitle count="50+">Pages inside</DocumentLayoutSectionTitle>
- */
-export function DocumentLayoutSectionTitle({
-  count,
-  className,
-  children,
-  ...props
-}: DocumentLayoutSectionTitleProps) {
-  const id = React.useContext(SectionContext);
-  return (
-    <h2
-      data-slot="document-layout-section-title"
-      className={cn("text-sm font-medium", className)}
-      {...props}
-      id={id ?? undefined}
     >
+      <SectionHeader
+        size="sm"
+        titleId={id}
+        title={title}
+        count={count}
+        action={action}
+      />
       {children}
-      {count == null ? null : (
-        <span className="text-muted-foreground"> · {count}</span>
-      )}
-    </h2>
+    </section>
   );
 }
 
@@ -156,8 +114,10 @@ export function DocumentLayoutSectionButton({
       data-look={look}
       className={cn(
         "text-muted-foreground",
+        // `more` hangs 4px of its padding, so its words start where the page rows' icons do
+        // (the link's 4px inset), not one button padding in.
         look === "more"
-          ? "self-start"
+          ? "-ms-1 self-start"
           : "h-8 justify-start px-0 hover:not-focus-visible:bg-none hover:text-foreground",
         className,
       )}
@@ -346,9 +306,10 @@ export function DocumentLayoutBlock({
   return (
     <div
       data-slot="document-layout-block"
+      data-surface=""
       contentEditable={false}
       className={cn(
-        "my-2 rounded-block border border-border bg-card text-card-foreground",
+        "my-2 rounded-block bg-card text-card-foreground",
         className,
       )}
       {...props}
@@ -499,6 +460,8 @@ export function DocumentLayoutBlockRow({
       data-slot="document-layout-block-row"
       className={cn(
         "flex min-h-11 flex-wrap items-center gap-x-2 gap-y-0.5 px-2 py-1.5 sm:flex-nowrap",
+        // Without a leading control the text starts on the block header's 12px, not 8px in.
+        "has-[>[data-slot=document-layout-block-row-main]:first-child]:ps-3",
         className,
       )}
       {...props}
@@ -581,7 +544,7 @@ export interface DocumentLayoutBlockTableProps extends React.ComponentPropsWithR
  * `DocumentLayoutBlockTable` — a block's rows as a quiet read-only table (a live view of a table's
  * records): a `role="table"` with a `DocumentLayoutBlockTableHead` and a
  * `DocumentLayoutBlockTableBody`. The first of its `columns` is the rows' name column, twice as
- * wide as the others and at least 10rem; the others are at least 7rem, and the table scrolls
+ * wide as the others and at least 8rem; the others are at least 5rem, and the table scrolls
  * sideways when they don't fit. Not a `table` element, so a host editor's table styles never
  * reach it. Nothing in it is editable.
  *
@@ -626,8 +589,9 @@ export function DocumentLayoutBlockTable({
       className={cn("relative grid w-full overflow-x-auto text-sm", className)}
       style={{
         gridTemplateColumns: [
-          "minmax(10rem, 2fr)",
-          ...Array.from({ length: rest }, () => "minmax(7rem, 1fr)"),
+          // Narrow enough that a three-column block fits a phone (18rem) before it scrolls.
+          "minmax(8rem, 2fr)",
+          ...Array.from({ length: rest }, () => "minmax(5rem, 1fr)"),
         ].join(" "),
         ...style,
       }}

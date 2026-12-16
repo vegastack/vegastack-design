@@ -4,8 +4,9 @@ description: The corner roles — the shape says what a thing is, one radius per
 audience: public
 ---
 
-Corners are **roles**, not a ramp. The shape says **what a thing is**: a token or state is a pill,
-the app's frame and anything floating is a capsule, an action or input in the page is a rounded
+Corners are **roles**, not a ramp. The shape says **what a thing is**: a tag, badge or value chip
+in a form, panel or row is a 6px rounded rectangle, a count or standalone token is a pill, the
+app's frame and anything floating is a capsule, an action or input in the page is a rounded
 rectangle, a row follows its list, and anything inside anything is concentric. The role names that
 corner on every platform (web `rounded-*`, mobile `AppRadii`), and nothing picks a value because it
 looks close (BRD-12).
@@ -14,8 +15,11 @@ looks close (BRD-12).
 
 Ask in this order; the first yes decides.
 
-1. **Is it a token or a state?** A chip, badge, tag, count, reaction, filter chip, quick-filter
-   toggle, switch, avatar → **pill** (`rounded-chip`, `ToggleGroup shape="pill"`).
+1. **Is it a tag or a value in a form, a panel or a row?** A badge, a tag, a Type ("Company"),
+   "Primary", a status or record chip → **chip**, a 6px rounded rectangle (`rounded-chip`), the
+   same family as the controls beside it. **Is it a count or a standalone token?** A count, a
+   reaction, a filter chip, a quick-filter toggle, a switch, an avatar → **pill**
+   (`rounded-capsule`, `ToggleGroup shape="pill"`).
 2. **Is it the app's frame, or does it float?** The top bar and everything in it, a floating action
    bar or toolbar, controls over media → **capsule** (`rounded-capsule capsule-scope`); its icon
    buttons are circles.
@@ -28,19 +32,21 @@ Ask in this order; the first yes decides.
 5. **Is it inside something?** → **concentric**: inner = outer − (border + padding); when it falls
    between roles it errs one step round, never sharper.
 
-| Shape                    | For                                                           | Examples                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pill (`chip`, `capsule`) | tokens and states                                             | chips, badges, tags, counts, reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars           |
-| Pill (`capsule-scope`)   | the app's frame and anything floating                         | the top bar (search field, its Ask button, Help, History), floating action bars and toolbars and their circle buttons, controls over media      |
-| Rounded rectangle, 10px  | actions and inputs in the page content                        | buttons in toolbars, the page bar, Settings rows and dialog footers; inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯ |
-| `segment`, 8px           | a control nested in a control, and every 24px compact control | a tab inside its track, a Menubar item, a button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                              |
-| `item`, 10px inset       | rows in a list without dividers                               | menus, select and combobox options, sidebar, nav tree, settings nav                                                                             |
-| Square, full width       | rows in a table with hairline dividers                        | Table, DataList, DataGrid (`row-fill`)                                                                                                          |
-| Concentric               | anything inside anything                                      | inner = outer − (border + padding)                                                                                                              |
+| Shape                   | For                                                           | Examples                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chip, 6px (`chip`)      | tags and values in forms, panels and rows                     | badges, tags, a Type ("Company"), "Primary", status and record chips, combobox chips, a chip's remove ×                                         |
+| Pill (`capsule`)        | counts and standalone tokens                                  | counts, reactions, filter chips and the filter row's + Filter and Clear, quick-filter toggles, switches, avatars                                |
+| Pill (`capsule-scope`)  | the app's frame and anything floating                         | the top bar (search field, its Ask button, Help, History), floating action bars and toolbars and their circle buttons, controls over media      |
+| Rounded rectangle, 10px | actions and inputs in the page content                        | buttons in toolbars, the page bar, Settings rows and dialog footers; inputs, selects, in-page search, segmented tracks, cell editors, a row's ⋯ |
+| `segment`, 8px          | a control nested in a control, and every 24px compact control | a tab inside its track, a Menubar item, a button inside an InputGroup; Button `xs`, `icon-xs`, inline cell editors                              |
+| `item`, 10px inset      | rows in a list without dividers                               | menus, select and combobox options, sidebar, nav tree, settings nav                                                                             |
+| Square, full width      | rows in a table with hairline dividers                        | Table, DataList, DataGrid (`row-fill`)                                                                                                          |
+| Concentric              | anything inside anything                                      | inner = outer − (border + padding)                                                                                                              |
 
 ### Each shape, live
 
-**Tokens and states are pills** — chips, badges, a switch, a person.
+**Tags and values are 6px chips; counts and standalone tokens are pills** — a tag, a Type badge
+and a status beside a count, a switch and a person.
 
 <ComponentPreview name="shapeTokens" file="components/preview/chip.tsx" />
 
@@ -93,21 +99,21 @@ registry source) and `floating-capsule` (a `fixed`, `sticky` or shadowed `absolu
 
 <RadiusScale />
 
-| Role    | Value       | Utility           | Used by                                                                                                                                                                                                                     |
-| ------- | ----------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| control | 10px        | `rounded-control` | Every action or input in the page: Button (`default`, `sm`, `lg`), Input, Select, NativeSelect, Combobox trigger, single-line InputGroup, in-page search fields, Toggle, ToggleGroup, TabsList, Menubar, table-cell editors |
-| segment | 8px         | `rounded-segment` | A control nested in a control: TabsList triggers, Menubar items, buttons inside an InputGroup; and the 24px compact tier: Button `xs` and `icon-xs`, inline cell editors                                                    |
-| icon    | 10px        | `rounded-icon`    | Every icon-only button in the page: toolbar and row actions (a row's ⋯), sheet and toast close, nav arrows; at 24px it takes `segment`                                                                                      |
-| capsule | pill        | `rounded-capsule` | The app's frame and what floats: the top bar (`GlobalBar` is a `capsule-scope`), the selection action bar, the sticky audio bar, hover and floating toolbars, controls over video — and every button inside them            |
-| chip    | pill        | `rounded-chip`    | Tokens and states: chips, badges, tags, counts, reactions, filter chips and the filter row's + Filter and Clear, tiny numeric citation markers                                                                              |
-| inline  | 6px         | `rounded-inline`  | A token inside running text: mentions, record and file links, template and due tokens, Kbd, inline code                                                                                                                     |
-| mark    | 4px         | `rounded-mark`    | Highlights, find matches, diff marks, the checkbox, chart swatches, the grid fill handle                                                                                                                                    |
-| item    | 10px        | `rounded-item`    | Every row with a fill in a list without dividers — menu, select, combobox, sidebar, tree, list, settings nav, question options, version list — and tooltips. Not table rows (square, `row-fill`)                            |
-| block   | 12px        | `rounded-block`   | Blocks in the reading flow: code, alerts, callouts, embeds, bookmarks, notes, previews, images in content; a card nested in a card (board cards)                                                                            |
-| card    | 16px        | `rounded-card`    | Card, chat cards, popovers, hover cards, menus, toasts, floating panels, multi-line fields (Textarea, multi-line InputGroup)                                                                                                |
-| bubble  | 20px        | `rounded-bubble`  | User and chat bubbles, the command palette                                                                                                                                                                                  |
-| overlay | 24px        | `rounded-overlay` | Dialogs, alert dialogs, drawers, sheets (top corners), the grown multi-line composer, floating desktop windows                                                                                                              |
-| tile    | 25% of size | `rounded-tile`    | Square media tiles: icon tiles, thumbnails, logos, group and workspace avatars                                                                                                                                              |
+| Role    | Value       | Utility           | Used by                                                                                                                                                                                                                                                                                                |
+| ------- | ----------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| control | 10px        | `rounded-control` | Every action or input in the page: Button (`default`, `sm`, `lg`), Input, Select, NativeSelect, Combobox trigger, single-line InputGroup, in-page search fields, Toggle, ToggleGroup, TabsList, Menubar, table-cell editors                                                                            |
+| segment | 8px         | `rounded-segment` | A control nested in a control: TabsList triggers, Menubar items, buttons inside an InputGroup; and the 24px compact tier: Button `xs` and `icon-xs`, inline cell editors                                                                                                                               |
+| icon    | 10px        | `rounded-icon`    | Every icon-only button in the page: toolbar and row actions (a row's ⋯), sheet and toast close, nav arrows; at 24px it takes `segment`                                                                                                                                                                 |
+| capsule | pill        | `rounded-capsule` | The app's frame and what floats: the top bar (`GlobalBar` is a `capsule-scope`), the selection action bar, the sticky audio bar, hover and floating toolbars, controls over video — and every button inside them; counts, reactions, citation markers, the filter row's chips and quick-filter toggles |
+| chip    | 6px         | `rounded-chip`    | Tags and values in forms, panels and rows: Badge (but `default`, a count), Chip, Tag, StatusChip `chip`, RecordChip, combobox chips, a chip's remove × (amended 2026-12-15)                                                                                                                            |
+| inline  | 6px         | `rounded-inline`  | A token inside running text: mentions, record and file links, template and due tokens, Kbd, inline code                                                                                                                                                                                                |
+| mark    | 4px         | `rounded-mark`    | Highlights, find matches, diff marks, the checkbox, chart swatches, the grid fill handle                                                                                                                                                                                                               |
+| item    | 10px        | `rounded-item`    | Every row with a fill in a list without dividers — menu, select, combobox, sidebar, tree, list, settings nav, question options, version list — and tooltips. Not table rows (square, `row-fill`)                                                                                                       |
+| block   | 12px        | `rounded-block`   | Blocks in the reading flow: code, alerts, callouts, embeds, bookmarks, notes, previews, images in content; a card nested in a card (board cards)                                                                                                                                                       |
+| card    | 16px        | `rounded-card`    | Card, chat cards, popovers, hover cards, menus, toasts, floating panels, multi-line fields (Textarea, multi-line InputGroup)                                                                                                                                                                           |
+| bubble  | 20px        | `rounded-bubble`  | User and chat bubbles, the command palette                                                                                                                                                                                                                                                             |
+| overlay | 24px        | `rounded-overlay` | Dialogs, alert dialogs, drawers, sheets (top corners), the grown multi-line composer, floating desktop windows                                                                                                                                                                                         |
+| tile    | 25% of size | `rounded-tile`    | Square media tiles: icon tiles, thumbnails, logos, group and workspace avatars                                                                                                                                                                                                                         |
 
 Directional forms work the same way: `rounded-t-overlay` for a sheet's top corners,
 `rounded-s-item` / `rounded-e-item` for the ends of a row, `rounded-e-control` for the last segment
@@ -151,8 +157,9 @@ pills. **Enforced by:** design-lint `no-radius-ramp` and `floating-capsule` on r
    32px button), everything is a capsule too, via `capsule-scope`.
 4. **One shape per row.** A field and the button beside it share a shape; a button in a row of chips
    is a pill. Never a capsule button next to a rectangular field, or a rectangle beside pills.
-5. **Tokens and states are pills** (`chip`). **Tokens inside running text stay medium** (`inline`,
-   6px), so a mention never reads as a button. Highlights and marks are smaller still (`mark`, 4px).
+5. **Tags and values in forms, panels and rows are 6px chips** (`chip`, amended 2026-12-15:
+   "generally we use squircles"); **counts and standalone tokens are pills** (`capsule`). **Tokens
+   inside running text stay medium** (`inline`, 6px), so a mention never reads as a button. Highlights and marks are smaller still (`mark`, 4px).
 6. **Rows follow their list.** In a list without dividers a row's fill is `item` (10px), inset from
    the container edge so its corners show. The inset is measured from the container's **outer**
    edge, border included: a menu is `card` (16px) with a 1px border and `p-1.25` (5px), 16 − (1 + 5) = 10. In a table the fill is a square band edge to edge (see Table rows).
@@ -179,8 +186,8 @@ pills. **Enforced by:** design-lint `no-radius-ramp` and `floating-capsule` on r
 | `segment` | 8px             | 8pt   | A control inside a control (a send button 4pt inside a field, a segmented thumb) and any control 28pt or shorter         |
 | `capsule` | pill            | pill  | The frame (back button, header cluster, the Search screen's box), the tab bar and everything floating (FAB, mic, Latest) |
 
-A field and the button beside it share one shape, as on the web. Chips, badges, switches and avatars
-stay pills; rows follow rule 6 (an inset `item` fill in an undivided list, a square band between
+A field and the button beside it share one shape, as on the web. Tags and badges are 6pt chips;
+counts, switches and avatars stay pills; rows follow rule 6 (an inset `item` fill in an undivided list, a square band between
 dividers — grouped Settings cards included).
 
 **Squircles.** A squircle is how a rounded corner is drawn (a continuous curve), not a different
@@ -255,6 +262,6 @@ upstream snippets compile, but VegaStack components never use them: design-lint'
 `--radius` arithmetic in registry source.
 
 <DoDont
-  do="Let the shape say what the thing is: rounded-control for an action or field in the page, a pill for a chip and for the + Filter beside it, rounded-capsule capsule-scope for the top bar or a floating bar, rounded-item for a menu row, row-fill for a table row."
+  do="Let the shape say what the thing is: rounded-control for an action or field in the page, a 6px chip for a tag or a value in a form or panel, a pill for a filter chip and the + Filter beside it, rounded-capsule capsule-scope for the top bar or a floating bar, rounded-item for a menu row, row-fill for a table row."
   dont="Pick a shape by where it sits or how tall it is, mix rectangles and pills in one row, or add rounded-* in app code to change a control's shape."
 />

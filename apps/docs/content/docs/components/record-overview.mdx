@@ -1,0 +1,222 @@
+---
+title: Record Overview
+description: A record's Overview in one reading column — Brief, Up next, related records, People, Recent — with UpNext, PeopleStrip and MoreDetails.
+audience: public
+registry: record-overview
+status: stable
+since: 0.174.0
+a11y: named sections; the strength bars are named in words
+preview: recordOverviewCompany
+---
+
+## Install
+
+<InstallSteps name="record-overview" />
+
+## Usage
+
+```tsx
+import { RecordBrief } from "@/components/ui/record-brief";
+import { MoreDetails } from "@/components/ui/more-details";
+import { PeopleStrip } from "@/components/ui/people-strip";
+import { RecordOverview, RecordOverviewSection } from "@/components/ui/record-overview";
+import { UpNext } from "@/components/ui/up-next";
+
+<RecordLayout>
+  <RecordLayoutMain>
+    <RecordHeader title={company.name} actions={<ContactMenu … />} primary={logActivity} tabs={<ScopeTabs … />} />
+    <RecordOverview settle={firstVisit}>
+      <RecordBrief state="ready" text={brief.text} updatedAt={brief.at} />
+      <RecordOverviewSection
+        title="Up next"
+        action={newTask}
+        empty={next.length === 0}
+        emptyLabel="Nothing scheduled"
+        emptyStarter={planFollowUp}
+      >
+        <UpNext items={next} seeAllHref="#work" />
+      </RecordOverviewSection>
+      <RecordOverviewSection
+        title="Deals"
+        count={deals.length}
+        action={newDeal}
+        empty={deals.length === 0}
+        emptyLabel="No deals yet"
+        emptyStarter={newDeal}
+      >
+        <PreviewCardGrid columns={2}>…</PreviewCardGrid>
+      </RecordOverviewSection>
+      <RecordOverviewSection
+        title={`People at ${company.name}`}
+        count={people.length}
+        empty={people.length === 0}
+        emptyLabel="No people yet"
+        emptyStarter={addPerson}
+      >
+        <PeopleStrip people={people} />
+      </RecordOverviewSection>
+      <RecordOverviewSection title="Recent" action={seeAllActivity}>…</RecordOverviewSection>
+    </RecordOverview>
+  </RecordLayoutMain>
+  <RecordPanel>
+    <RecordPanelDetails>
+      <MoreDetails fields={fields} />
+    </RecordPanelDetails>
+  </RecordPanel>
+</RecordLayout>;
+```
+
+Every record type has one anatomy (L21): a header with a title, one line and at most four tabs; an
+Overview in the reading width that runs Brief → Up next → related records → People → Recent; and a
+side panel with only the essentials, the rest under "More details". Sections part by space, never
+by lines or boxes, and a section with nothing in it never draws its heading over nothing (R4):
+`empty` makes it one quiet line and one starter, or folds it away. On a first visit the sections settle in once; pass `settle={false}` on a revisit
+or a back navigation.
+
+<ComponentPreview
+  name="recordOverviewCompany"
+  file="components/preview/record-overview.tsx"
+/>
+
+## Scope
+
+The column and three parts. `RecordBrief` is its own item, and the related records are
+`PreviewCard`s; the header is `RecordHeader` and the frame is `RecordLayout`.
+
+## Anatomy
+
+<Anatomy name="record-overview" />
+
+## Examples
+
+### Overview column
+
+<ComponentPreview
+  name="recordOverview"
+  file="components/preview/record-overview.tsx"
+/>
+
+### A new record: every section empty
+
+A company added today. There is no brief yet, and each section is one quiet line with its starter
+("Nothing scheduled · Plan a follow-up"); Recent, which has no starter, is the line alone.
+
+<ComponentPreview
+  name="recordOverviewEmpty"
+  file="components/preview/record-overview.tsx"
+/>
+
+### Up next
+
+The next activity and open work as one short timeline, soonest first: a quiet rail, the title,
+one muted line, and the relative date on the title's line. Overdue work reads in the destructive
+ink; nothing else is coloured. Past `max` (5), "See all". Empty, it is "Nothing scheduled" and
+an `emptyStarter`.
+
+<ComponentPreview name="upNext" file="components/preview/record-overview.tsx" />
+
+<ComponentPreview
+  name="upNextEmpty"
+  file="components/preview/record-overview.tsx"
+/>
+
+### People
+
+People are a group (R6): small cards in a grid that wraps, each with the face, the name, the role,
+the last touch on the name's line (`lastTouch`, relative) and the strength as `StrengthBars`
+(R16) — four signal bars in the ink from the person's band (`strength: "Strong"`), never a printed
+word and never a traffic-light colour. The section is titled by whose
+people they are ("People at ABC Contractors"). The cards sit on the surface step with its edge, as
+the record's other cards do. Past `max`, a "+n more" card.
+Related deals are compact `PreviewCard`s with no cover: title and amount on one line (`meta`), the
+stage track (`inline`) and when it closes.
+
+<ComponentPreview
+  name="peopleStrip"
+  file="components/preview/record-overview.tsx"
+/>
+
+The grid reads its own width: one column, two from 488px (two 240px cards), three from 736px. In
+two columns an odd last card spans the row, so no card stands alone; past `max` (6) it shows five
+people and a "+n more" card, so the count stays even. The three strips above hold four, five and
+seven people.
+
+With nobody, it is one quiet line and a starter, never a heading over nothing.
+
+<ComponentPreview
+  name="peopleStripEmpty"
+  file="components/preview/record-overview.tsx"
+/>
+
+### More details
+
+The facts people use show up front, as many as fit cleanly (R5): owner, status, tier, phones,
+email, website, address, domains, tax id, the workspace's own fields. Only the rarely used wait
+under "More details", with how many. A field with no value is
+left out everywhere, never drawn as "—".
+
+<ComponentPreview
+  name="moreDetails"
+  file="components/preview/record-overview.tsx"
+/>
+
+## API Reference
+
+### RecordOverview
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-overview.tsx"
+  name="RecordOverviewProps"
+/>
+
+### RecordOverviewSection
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-overview.tsx"
+  name="RecordOverviewSectionProps"
+/>
+
+### UpNext
+
+<ApiTable path="../../packages/ui/registry/ui/up-next.tsx" name="UpNextProps" />
+
+### PeopleStrip
+
+<ApiTable
+  path="../../packages/ui/registry/ui/people-strip.tsx"
+  name="PeopleStripProps"
+/>
+
+### MoreDetails
+
+<ApiTable
+  path="../../packages/ui/registry/ui/more-details.tsx"
+  name="MoreDetailsProps"
+/>
+
+## Accessibility
+
+- Each section is a `section` named by its heading (`h2` by default), so heading navigation lists
+  Up next, Deals, People and Recent.
+- Up next is an ordered list; a row with an `href` is one link. Dates carry their full date and time
+  in the tooltip and the `time` element.
+- An empty section is a `section` named by its title, holding its line and starter.
+- A person's last touch reads "Last touch" before the time for a screen reader.
+- The strength bars are one `img` named by the band ("Strong"); the bars are decorative.
+- "More details" is a disclosure button; its rows are a second definition list named
+  "More details".
+- The settle-in is a stagger of fades; reduced motion shows the column at rest.
+
+| Key              | Action                                     |
+| ---------------- | ------------------------------------------ |
+| <kbd>Tab</kbd>   | Move through the rows, faces and the fold  |
+| <kbd>Enter</kbd> | Open a row or a face, or open More details |
+
+<StatesTested name="record-overview" />
+
+## Do / Don't
+
+<DoDont
+  do="Answer the record's question first, then show what is next, who matters and what happened, each once."
+  dont="Stack counter strips, summary boxes, bars with words, and a panel of empty fields marked —."
+/>

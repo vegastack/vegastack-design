@@ -1,4 +1,4 @@
-// @vegastack color-picker@0.166.1 sha256-Hf61pGOzEkHMuc7BWapEkjXZbbU3sVKnOAUhMkIxJio=
+// @vegastack color-picker@0.174.0 sha256-yK/BperoPpqIE3pL/LSWnlUZJhy4efHODgQMNRhZLbc=
 
 "use client";
 
@@ -11,7 +11,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 
 /* ------------------------------------------------------------------------------------------------
  * ColorPicker — a swatch-triggered popover that presents a grid of preset colors. The trigger shows
@@ -229,7 +229,7 @@ export function ColorPicker({
   const offset = 0;
   const count = colors.length + offset;
 
-  // Roving tabindex via the shared `useListNav` hook: exactly one swatch is in the tab order
+  // Roving tabindex via the shared `useRovingFocus` hook: exactly one swatch is in the tab order
   // (`tabIndex 0`) at a time — the rest are `-1` — so Tab only stops once on the swatch group.
   // Arrow keys move the "active" index (and DOM focus) around the grid, RTL-aware; click
   // selection is unchanged. The active index STARTS on the color selected at mount (falling back
@@ -239,7 +239,8 @@ export function ColorPicker({
     setActiveIndex,
     handleKeyDown: handleGridKeyDown,
     getItemProps,
-  } = useListNav({
+  } = useRovingFocus({
+    orientation: "both",
     count,
     columns: columnCount,
     defaultActiveIndex: selectedIndex,

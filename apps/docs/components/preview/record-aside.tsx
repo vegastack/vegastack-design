@@ -29,7 +29,6 @@ import {
 import {
   ActionList,
   ActionListChips,
-  ActionListEmpty,
   ActionListItem,
   ActionListSkeleton,
   PropertyClamp,
@@ -45,15 +44,16 @@ import { MembersStack } from "@/components/ui/members-stack";
 import { RecordChip } from "@/components/ui/record-chip";
 import { StatusIcon } from "@/components/ui/status-icon";
 
+// One person, one hue: Asha is blue wherever she appears (Created by, Participants).
 const PEOPLE = [
-  { name: "Asha Rao", email: "asha@acme.com" },
-  { name: "Dev Menon", email: "dev@acme.com" },
-  { name: "Lena Ortiz", email: "lena@acme.com" },
-  { name: "Northwind FM leads" },
-  { name: "Yuki Tan", email: "yuki@acme.com" },
-  { name: "Omar Haddad", email: "omar@acme.com" },
-  { name: "Ines Costa" },
-];
+  { name: "Asha Rao", email: "asha@acme.com", hue: "blue" },
+  { name: "Dev Menon", email: "dev@acme.com", hue: "green" },
+  { name: "Lena Ortiz", email: "lena@acme.com", hue: "orange" },
+  { name: "Northwind FM leads", hue: "purple" },
+  { name: "Yuki Tan", email: "yuki@acme.com", hue: "pink" },
+  { name: "Omar Haddad", email: "omar@acme.com", hue: "cyan" },
+  { name: "Ines Costa", hue: "red" },
+] as const;
 
 function Details() {
   return (
@@ -217,12 +217,13 @@ export function recordAsideEmpty(): ReactNode {
     <Wrapper>
       <div className="w-80">
         <RecordAsideCard>
-          <RecordAsideSection title="Tasks from this meeting" count={0}>
-            <ActionListEmpty>No tasks yet</ActionListEmpty>
-          </RecordAsideSection>
-          <RecordAsideSection title="Action items" count={0}>
-            <ActionListEmpty>No suggestions</ActionListEmpty>
-          </RecordAsideSection>
+          {/* Nothing in a section: one quiet line, its title and its action (R4). */}
+          <RecordAsideSection
+            title="Tasks from this meeting"
+            count={0}
+            action={<RecordAsideAction label="Add task" icon={<Plus />} />}
+          />
+          <RecordAsideSection title="Action items" count={0} />
         </RecordAsideCard>
       </div>
     </Wrapper>
@@ -232,8 +233,8 @@ export function recordAsideEmpty(): ReactNode {
 /** Sections that fold from their title; the empty one is its header alone. */
 export function recordAsideCollapsible(): ReactNode {
   return (
-    <Wrapper className="block max-w-sm">
-      <div className="flex flex-col gap-4">
+    <Wrapper className="block">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
         <RecordAsideSection
           collapsible
           headingLevel="h3"

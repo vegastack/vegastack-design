@@ -1,4 +1,4 @@
-// @vegastack transcript@0.166.1 sha256-Ce7qFPZnUJEtyrccrJnVZr2kxNaYHjOcZ4EyrrywCQE=
+// @vegastack transcript@0.174.0 sha256-WIbs+cyrFj3Of5H7oJO8mxWgN42j+WEWYVgQ8wUAku8=
 
 "use client";
 
@@ -1077,7 +1077,7 @@ const TranscriptRow = React.memo(function TranscriptRow({
               variant="ghost"
               size="xs"
               aria-label={seekName}
-              className="-ms-1.5 text-muted-foreground tabular-nums"
+              className="-mx-1.5 text-muted-foreground tabular-nums"
               onClick={() => seek(segment.start)}
             >
               {time}
@@ -1088,7 +1088,15 @@ const TranscriptRow = React.memo(function TranscriptRow({
             </span>
           )}
           <SpeakerDot className={dot} />
-          <ItemTitle className="min-w-0">
+          <ItemTitle
+            className={cn(
+              "min-w-0",
+              // The rename field's box hangs its padding outside the name (as in PropertyValue), so
+              // the name keeps the read-only turn's column and its 8px gap after the dot.
+              onRename &&
+                "[&_[data-slot=editable-cell-display]]:-mx-1.5 [&_[data-slot=editable-cell-display]]:-my-0.5 [&_[data-slot=editable-cell-display]]:max-w-[calc(100%+0.75rem)] [&_[data-slot=editable-cell-display]]:px-1.5 [&_[data-slot=editable-cell-display]]:py-0.5 [&_[data-slot=editable-cell-input]]:px-1.5 [&_[data-slot=editable-cell-input]]:py-0.5",
+            )}
+          >
             {onRename ? (
               // Click the name to rename; Enter or blur saves, Escape cancels. The rename is by
               // speaker id, so every turn with this speaker takes the new name.
@@ -1266,7 +1274,7 @@ function TranscriptBack() {
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
       className={cn(
-        "absolute bottom-3 inset-s-1/2 -translate-x-1/2 rounded-capsule border-border shadow-md transition-[opacity,translate] duration-200 ease-out rtl:translate-x-1/2",
+        "absolute bottom-3 inset-s-1/2 -translate-x-1/2 rounded-capsule border-border shadow-md transition-[opacity,translate] duration-state ease-enter rtl:translate-x-1/2",
         shown ? "opacity-100" : "pointer-events-none translate-y-1 opacity-0",
       )}
       onPointerEnter={() => setEngaged(true)}
@@ -1588,10 +1596,7 @@ export function TranscriptSearch({
   return (
     <PanelSearch
       data-slot="transcript-search"
-      className={cn(
-        "static z-auto h-9 w-full max-w-sm bg-transparent pe-1",
-        className,
-      )}
+      className={cn("static z-auto h-9 w-full bg-transparent pe-1", className)}
     >
       <PanelSearchField
         aria-label={label}

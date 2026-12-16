@@ -56,7 +56,11 @@ Registry credentials (`CF_ACCESS_CLIENT_ID`/`_SECRET`) are needed only to consum
 1. Load the `component` skill. Its first question is whether upstream shadcn ships the component.
 2. Edit the canonical source `packages/ui/registry/ui/<name>.tsx`. For an upstream component the change is
    a patch hunk that names an **ours** decision ID; author it with `pnpm upstream:diff <name>`.
-3. Update the component's test and its MDX page (`apps/docs/content/docs/components/<name>.mdx`).
+3. Update its preview (`apps/docs/components/preview/<name>.tsx`) and its MDX page
+   (`apps/docs/content/docs/components/<name>.mdx`). Tests hold invariants only (DOC-13): touch a test
+   only when the component's contract record declares an `invariants` line that the change affects,
+   and add one only for a new behaviour invariant (async once-per-press, data loss, security, keyboard
+   or focus contracts), listing it in `invariants` and `testFiles`. Never add a render or styling test.
 4. Run `pnpm gen` (~5 s). It runs every generator and also writes the contract fields the source determines
    (exports, dependencies, data attributes, wave rosters). The pre-commit hook runs it when you stage an
    authority.
@@ -70,21 +74,26 @@ Registry credentials (`CF_ACCESS_CLIENT_ID`/`_SECRET`) are needed only to consum
 7. Open the PR. Commit subjects use a conventional prefix (`feat(ui):`, `fix(ui):`, `chore(ci):`, `docs:`)
    and stay under 100 characters.
 
-For UI changes, look at the affected previews in light and dark, at 320px and wide, with their states.
-Never commit screenshots.
+For UI changes, the Sonnet preview pass looks at the affected previews (`pnpm check:affected` lists
+them) in light and dark, at 320px and wide, with their states. Never commit screenshots. The same pass
+runs the accessibility sweep against its running docs server, `pnpm a11y:sweep --base
+http://localhost:<port> [--only <slug,…>]`: axe over every preview frame, light and dark, at rest and
+with each preview's layers opened; serious and critical findings fail (DOC-13). Without `--base` it
+serves `apps/docs/out`, building the export first if there is none.
 
 ## 4. What CI runs
 
-`ci.yml` runs four jobs in parallel on GitHub-hosted runners (§ 9), in the pinned Playwright container.
+`ci.yml` runs four jobs in parallel, then three accessibility shards after the Docs build, on GitHub-hosted runners (§ 9), in the pinned Playwright container.
 `tooling/ci-scope.mjs` decides, per job, whether the change affects it; a job with nothing to prove ends in
-seconds. The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
+seconds. The ruleset requires one check, `PR quality`, which passes only when all of them succeeded.
 
-| Job              | Runs                                                                                                                                                                                                                                                      | When                                                                                                                                                                                               |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static           | `verify.mjs static`: typecheck, lint (formatting, skills, changesets, upstream parity, tooling tests, package and docs lints), design invariants (`gen --check`, contracts, tokens, RSC safety, registry integrity); workflow lint, changeset, clean tree | always; `pnpm selftest` (every checker's `--self-test`) only when `tooling/`, `apps/docs/scripts/` or dependencies change                                                                          |
-| Browser tests    | `verify.mjs browser`: tests for the changed items, their reverse dependents and their geometry fixtures                                                                                                                                                   | always                                                                                                                                                                                             |
-| Docs build       | `verify.mjs docs`: the public `next build` with its metadata, export, emitted-CSS and docs-shell contracts                                                                                                                                                | the docs, the packages or registry they render, build tooling or dependencies change                                                                                                               |
-| Registry consume | `verify.mjs consume`: the real `shadcn add` round-trip                                                                                                                                                                                                    | the registry's shape (items, type, dependencies, registryDependencies, file targets), the CLI, the public packages, the lockfile or the consume tooling change; not titles, descriptions or `meta` |
+| Job                 | Runs                                                                                                                                                                                                                                                      | When                                                                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static              | `verify.mjs static`: typecheck, lint (formatting, skills, changesets, upstream parity, tooling tests, package and docs lints), design invariants (`gen --check`, contracts, tokens, RSC safety, registry integrity); workflow lint, changeset, clean tree | always; `pnpm selftest` (every checker's `--self-test`) only when `tooling/`, `apps/docs/scripts/` or dependencies change                                                                          |
+| Browser tests       | `verify.mjs browser`: the declared invariant tests of the changed items and their reverse dependents                                                                                                                                                      | always                                                                                                                                                                                             |
+| Docs build          | `verify.mjs docs`: the public `next build` with its metadata, export, emitted-CSS and docs-shell contracts, then uploads the export for the accessibility shards                                                                                          | the docs, the packages or registry they render, build tooling or dependencies change                                                                                                               |
+| Accessibility sweep | `verify.mjs a11y --shard i/3`, three matrix shards after the Docs build: the axe sweep (`tooling/a11y-sweep.mjs`, DOC-13) over the uploaded export, every third page each, light and dark, at rest and opened                                             | whenever the Docs build runs                                                                                                                                                                       |
+| Registry consume    | `verify.mjs consume`: the real `shadcn add` round-trip                                                                                                                                                                                                    | the registry's shape (items, type, dependencies, registryDependencies, file targets), the CLI, the public packages, the lockfile or the consume tooling change; not titles, descriptions or `meta` |
 
 `pnpm verify` runs static, browser and (when affected) consume locally, on a runner. The nightly
 `full-suite.yml` runs everything uncached: static, every self-test, every component test and the consume

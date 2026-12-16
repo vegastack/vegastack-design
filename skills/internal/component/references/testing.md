@@ -1,6 +1,21 @@
 # Test conventions
 
-Vitest browser mode (real Chromium), `vitest-browser-react`, `axe-core` via `vitest-axe`.
+Vitest browser mode (real Chromium), `vitest-browser-react`.
+
+## What earns a test (DOC-13)
+
+Tests hold invariants only (Regent operator 2026-12-15: "no unit tests its a waste of time … focus on
+sonnet tests"). The look — renders, classes, data attributes, styling, geometry, per-variant smoke —
+is the Sonnet preview pass's job over the docs previews, so none of it is a test. Accessibility is
+checked by one sweep over every preview, not per component: `tooling/a11y-sweep.mjs` runs axe on each
+preview frame in light and dark, at rest and with its layers opened, and serious and critical
+findings fail. CI runs it in the docs job after the export; the Sonnet capture pass runs
+`pnpm a11y:sweep --base http://localhost:<port>` against its running dev server. A test exists
+only for a behaviour invariant that can break silently: an async confirm runs once per press, data
+is never lost (Undo, drafts, round-trips), sanitisation and URL safety, shortcuts never fire while
+typing, roving focus and list navigation, focus return, Escape closes the top layer. Name it in the
+contract record's `invariants` (one short line each) and list the file in `testFiles`;
+`verify-component-contracts` requires both or neither.
 
 ## Contents
 
@@ -10,7 +25,6 @@ Vitest browser mode (real Chromium), `vitest-browser-react`, `axe-core` via `vit
 - [Style-mirror technique](#style-mirror-technique)
 - [elementFromPoint boundary probes](#elementfrompoint-boundary-probes)
 - [Compiled-CSS exception files](#compiled-css-exception-files)
-- [Accessibility assertions](#accessibility-assertions)
 - [Running tests](#running-tests)
 - [Cross-browser](#cross-browser)
 
@@ -67,8 +81,9 @@ role instead of restating a moving target.
 
 ## The CSS-less harness
 
-This harness compiles NO Tailwind CSS for most files (only `test/contrast.css` is compiled, for the
-real-color contrast gate). Layout classes like `size-4` therefore collapse to zero size.
+This harness compiles NO Tailwind CSS for most files (`test/geometry.css` and `test/stacking.css`
+are compiled for the tests that import them). Layout classes like `size-4` therefore collapse to
+zero size elsewhere.
 
 Consequence: prefer a native `.click()`/`dispatchEvent` on `element()` over a Playwright-style
 pointer click that depends on real visible geometry.
@@ -79,10 +94,6 @@ For anything that needs a REAL computed-style or hit-area assertion, inject a li
 that is a 1:1 hand-transcription of what the exact Tailwind utility values you shipped compile to.
 Key it off `data-slot`/`data-size`, which are real regardless of compiled CSS. Then assert against
 `getComputedStyle` for real.
-
-Canonical example: `injectCheckboxHitAreaMirror` in `packages/ui/registry/ui/checkbox.test.tsx`.
-Also used by `radio-group`, `slider`, `sidebar`, `filter-bar`, `data-list`, and
-`auto-save-input` tests.
 
 ## elementFromPoint boundary probes
 
@@ -96,28 +107,14 @@ real hit-test did not match it. `getComputedStyle` can lie; a boundary probe can
 
 ## Compiled-CSS exception files
 
-Color-contrast and cross-overlay z-stacking assertions live in the small set of `*.browser.test.tsx`
-files that DO import compiled CSS: `test/contrast.browser.test.tsx`, `test/stacking.browser.test.tsx`.
-
-Do not duplicate that setup per-component. If you introduce a new overlay/portal interaction, add a
-case to those files rather than creating a new one.
-
-## Accessibility assertions
-
-`expectNoA11yViolations(el, disableRules?)` from `../../test/a11y` runs real `axe-core` (WCAG 2.1 AA
-rule tags).
-
-Write one assertion per meaningfully-different UI STATE the component implements — default, open,
-loading, disabled, checked/selected, error/invalid, collapsed — not a single smoke test at rest.
-
-Pass `disableRules` only for checks that literally cannot evaluate in the CSS-less harness (e.g.
-`color-contrast`, since semantic tokens do not resolve to real colors here) and document why at the
-call site. The compiled-CSS contrast gate covers real contrast separately.
+Cross-overlay z-stacking assertions live in `test/stacking.browser.test.tsx`, which imports
+compiled CSS. If you introduce a new overlay/portal interaction, add a case there rather than
+creating a new file.
 
 ## Running tests
 
 ```bash
-pnpm check:component <name>      # component + transitive reverse dependents + geometry fixtures
+pnpm check:component <name>      # invariant tests of the component + transitive reverse dependents
 pnpm check:affected              # derive the same scope from local changes
 ```
 
@@ -129,6 +126,5 @@ pnpm test:full --engines all      # manual Chromium + WebKit + Firefox audit
 ```
 
 Pull-request CI runs full static verification once, then Chromium tests selected from
-`component-contracts.json`: changed registry items, transitive reverse dependents, owned
-cross-cutting suites and exact preview fixtures. Broad inputs run dedicated contracts plus fixed
-canaries. The complete component suite is manual-only and never part of ordinary release/deploy.
+`component-contracts.json`: the invariant tests of changed registry items and their transitive
+reverse dependents, plus the owned cross-cutting suites. The complete component suite is manual-only and never part of ordinary release/deploy.

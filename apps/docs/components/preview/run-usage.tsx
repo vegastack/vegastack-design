@@ -181,7 +181,6 @@ export function runUsageStates(): ReactNode {
         error="The usage service timed out."
         onRetry={() => {}}
       />
-      <RunUsageTable calls={[]} />
     </Column>
   );
 }

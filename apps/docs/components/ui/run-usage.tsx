@@ -1,4 +1,4 @@
-// @vegastack run-usage@0.166.1 sha256-Up0W/fVc87EgUAjrFJCzTaNv0Y5/9s6IrYzO1KtYG7w=
+// @vegastack run-usage@0.174.0 sha256-Nw3OMlzZDQnd/zv6sIgNVldojLS9NANAQ6VSZaIcXoc=
 
 "use client";
 
@@ -599,7 +599,8 @@ export function RunUsagePanel({
                   <li
                     key={entry.model}
                     data-slot="run-usage-model"
-                    className="flex min-w-0 flex-col gap-2 rounded-card border border-border p-3"
+                    data-surface=""
+                    className="flex min-w-0 flex-col gap-2 rounded-card bg-card p-3"
                   >
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       <span className="min-w-0 truncate text-foreground">
@@ -695,8 +696,9 @@ export function RunUsagePanel({
                         {call.model}
                       </span>
                       {call.cacheReason ? (
-                        <span className="text-muted-foreground">
-                          · {call.cacheReason}
+                        // Its own line under the step, so a wrap never strands a separator.
+                        <span className="basis-full text-muted-foreground">
+                          {call.cacheReason}
                         </span>
                       ) : null}
                     </li>
@@ -858,7 +860,7 @@ export function RunUsageTable({
         role="region"
         aria-label={name}
         tabIndex={scrollable ? 0 : undefined}
-        className="relative w-full overflow-x-auto focus-visible:-outline-offset-2"
+        className="relative w-full scroll-fade-x overflow-x-auto focus-visible:-outline-offset-2"
       >
         <table className="w-full caption-top text-sm">
           <TableCaption className="mt-0 mb-2 text-start">{name}</TableCaption>

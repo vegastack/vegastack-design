@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d2265808736c5b483ad293fb83af1c4734a686435df5b457ee02c7c65a5dc72a",
+  "contractSha256": "b2b16701f9958a4839e83b599ad38f2666c11a29c2538565d443f9573ed3a2e8",
   "inventory": {
-    "expected": 886,
-    "actual": 886,
-    "unique": 886
+    "expected": 906,
+    "actual": 906,
+    "unique": 906
   },
   "classes": {
-    "components": 283,
+    "components": 301,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 15,
     "chartBlocks": 68,
-    "libs": 37
+    "libs": 39
   },
   "waves": {
     "Core controls": {
-      "expected": 24,
-      "actual": 24,
+      "expected": 26,
+      "actual": 26,
       "members": [
         "avatar",
         "badge",
@@ -29,6 +29,7 @@
         "input",
         "kbd",
         "label",
+        "new-button",
         "notification-dot",
         "priority-icon",
         "progress",
@@ -40,6 +41,7 @@
         "spinner",
         "stage-dot",
         "status-icon",
+        "strength-bars",
         "switch",
         "textarea",
         "toggle",
@@ -47,8 +49,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 48,
-      "actual": 48,
+      "expected": 49,
+      "actual": 49,
       "members": [
         "accent",
         "activity-type-chips",
@@ -91,6 +93,7 @@
         "sortable-list",
         "space-picker",
         "status-group-editor",
+        "status-picker",
         "suggestion-chip",
         "tag-group",
         "task-inline",
@@ -101,8 +104,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 29,
+      "actual": 29,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -117,6 +120,7 @@
         "global-bar",
         "help-menu",
         "link-provider",
+        "list-page-header",
         "menubar",
         "multi-step-form",
         "nav-tree",
@@ -126,6 +130,7 @@
         "record-layout",
         "resizable",
         "route-tabs",
+        "scope-tabs",
         "scroll-area",
         "shell",
         "stepper",
@@ -134,13 +139,15 @@
       ]
     },
     "Overlays": {
-      "expected": 26,
-      "actual": 26,
+      "expected": 30,
+      "actual": 30,
       "members": [
         "action-bar",
         "alert-dialog",
         "command-search",
+        "confirm-dialog",
         "context-menu",
+        "create-sheet",
         "dialog",
         "drawer",
         "dropdown-menu",
@@ -155,19 +162,21 @@
         "permission-menu",
         "popover",
         "provider",
+        "record-menu",
         "respond",
         "responsive-dialog",
         "share-dialog",
         "sheet",
         "shortcut-overlay",
+        "shortcuts",
         "snooze-menu",
         "toast",
         "tooltip"
       ]
     },
     "Data display": {
-      "expected": 77,
-      "actual": 77,
+      "expected": 83,
+      "actual": 83,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -198,6 +207,7 @@
         "data-list-pager",
         "diff-view",
         "display-menu",
+        "empty-hero",
         "entry-list",
         "file-card",
         "file-chip",
@@ -225,14 +235,18 @@
         "milestone-list",
         "permission-table",
         "person-hover-card",
+        "preview-card",
         "property-list",
         "qr-code",
         "quick-actions",
         "reactions",
         "recent-strip",
         "record-aside",
+        "record-files",
         "record-header",
         "record-list",
+        "record-overview",
+        "section-header",
         "sort-menu",
         "source-mark",
         "stack-bar",
@@ -243,6 +257,7 @@
         "timeline",
         "touchpoint-item",
         "value-change",
+        "vegastack-mark",
         "version-compare",
         "version-list",
         "view-tabs"
@@ -282,8 +297,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 60,
-      "actual": 60,
+      "expected": 63,
+      "actual": 63,
       "members": [
         "agent-directory-card",
         "agent-edit-banner",
@@ -320,11 +335,14 @@
         "marker",
         "memory-group",
         "message",
+        "message-media",
         "message-parts",
         "message-scroller",
         "model-effort-menu",
         "plan-card",
         "questionnaire",
+        "record-brief",
+        "record-card",
         "request-status-chip",
         "resource-pill",
         "review-block",
@@ -357,13 +375,13 @@
         "use-file-drop",
         "use-grid-selection",
         "use-inline-edit",
-        "use-list-nav",
         "use-media-query",
         "use-mobile",
         "use-modal-inert",
         "use-overflow",
         "use-overflow-fold",
         "use-platform",
+        "use-roving-focus",
         "use-stick-to-bottom",
         "use-tabs-swipe",
         "use-view-transition"
@@ -932,7 +950,7 @@
       ]
     }
   },
-  "componentRoutes": 276,
+  "componentRoutes": 294,
   "blockRoutes": 22,
   "modeledExemptions": 3
 }

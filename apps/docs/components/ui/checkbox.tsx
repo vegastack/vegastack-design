@@ -1,4 +1,4 @@
-// @vegastack checkbox@0.166.1 sha256-q9AjAPxq2/wQ6RQKErwi7cltO2df7Dfr+JTcMKVvyao=
+// @vegastack checkbox@0.174.0 sha256-PfkYxd7sRr+kTvBh5PfpahmyxNkH5AipjYNUwc++lsU=
 
 "use client";
 
@@ -19,7 +19,7 @@ function Checkbox({
       data-slot="checkbox"
       data-shape={shape}
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-mark border border-input transition-colors group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-mark border border-control-boundary transition-colors duration-instant ease-standard group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 pointer-coarse:after:-inset-3.5 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
         shape === "circle" && "rounded-full",
         className,
       )}
@@ -27,7 +27,7 @@ function Checkbox({
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        className="grid place-content-center text-current transition-[opacity,scale] duration-quick ease-enter data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-quick-exit data-ending-style:ease-exit [&>svg]:size-3.5"
         render={(props, state) => (
           <span {...props}>
             {state.indeterminate ? <MinusIcon /> : <CheckIcon />}

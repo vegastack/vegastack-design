@@ -1,4 +1,4 @@
-// @vegastack contact-menu@0.173.3 sha256-Q7bxSPoeD4sMK3jQw3139yUxtSrorNjoubh9U5/yVyA=
+// @vegastack contact-menu@0.174.0 sha256-nReEyTfFVU7SCQX3HO4Q1/d5/5TgdTMy/RDiT43DxUo=
 
 "use client";
 
@@ -224,15 +224,23 @@ export function ContactMenu({
         {reach && phones.length === 1 ? phoneItems(phones[0]!) : null}
         {reach && phones.length > 1
           ? phones.map((phone, index) => (
-              <DropdownMenuGroup key={`${phone.e164}-${index}`}>
-                <DropdownMenuLabel>
-                  {phone.label ? `${phone.label} · ` : null}
-                  {format(phone)}
-                </DropdownMenuLabel>
-                {phoneItems(phone)}
-              </DropdownMenuGroup>
+              // A hairline between numbers, so each number's Call and WhatsApp read as its own.
+              <React.Fragment key={`${phone.e164}-${index}`}>
+                {index > 0 ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    {phone.label ? `${phone.label} · ` : null}
+                    {format(phone)}
+                  </DropdownMenuLabel>
+                  {phoneItems(phone)}
+                </DropdownMenuGroup>
+              </React.Fragment>
             ))
           : null}
+        {/* After labelled numbers, email starts its own group: it is no number's action. */}
+        {reach && phones.length > 1 && emails.length > 0 ? (
+          <DropdownMenuSeparator />
+        ) : null}
         {reach
           ? emails.map((email) => (
               <DropdownMenuItem

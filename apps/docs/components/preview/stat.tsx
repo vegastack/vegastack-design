@@ -19,19 +19,21 @@ import {
 export function stat(): ReactNode {
   // Record-highlights voice: 12/500 muted labels over 14/500 values, honest empties.
   return (
-    <Wrapper className="items-start gap-8">
-      <Stat>
-        <StatLabel>Estimated ARR</StatLabel>
-        <StatValue>$1M–$10M</StatValue>
-      </Stat>
-      <Stat>
-        <StatLabel>Employee range</StatLabel>
-        <StatValue>11–50</StatValue>
-      </Stat>
-      <Stat>
-        <StatLabel>Connection strength</StatLabel>
-        <StatEmpty>No connection</StatEmpty>
-      </Stat>
+    <Wrapper>
+      <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
+        <Stat>
+          <StatLabel>Estimated ARR</StatLabel>
+          <StatValue>$1M–$10M</StatValue>
+        </Stat>
+        <Stat>
+          <StatLabel>Employee range</StatLabel>
+          <StatValue>11–50</StatValue>
+        </Stat>
+        <Stat>
+          <StatLabel>Connection strength</StatLabel>
+          <StatEmpty>No connection</StatEmpty>
+        </Stat>
+      </div>
     </Wrapper>
   );
 }
@@ -39,22 +41,28 @@ export function stat(): ReactNode {
 export function statTiles(): ReactNode {
   // Dashboard-tile voice: lg values on the type-scale cap + delta lines.
   return (
-    <Wrapper className="items-start gap-10">
-      <Stat size="lg">
-        <StatLabel>Active companies</StatLabel>
-        <StatValue>1,284</StatValue>
-        <StatDelta intent="up">↑ 12% this month</StatDelta>
-      </Stat>
-      <Stat size="lg">
-        <StatLabel>Churned</StatLabel>
-        <StatValue>17</StatValue>
-        <StatDelta intent="down">↓ 3 vs last month</StatDelta>
-      </Stat>
-      <Stat size="lg">
-        <StatLabel>Open deals</StatLabel>
-        <StatValue>62</StatValue>
-        <StatDelta>No change</StatDelta>
-      </Stat>
+    <Wrapper>
+      <div className="grid grid-cols-2 gap-x-10 gap-y-6 sm:grid-cols-3">
+        <Stat size="lg">
+          <StatLabel metric="active-companies">Active companies</StatLabel>
+          <StatValue>1,284</StatValue>
+          <StatDelta intent="up" goodDirection="up">
+            ↑ 12% this month
+          </StatDelta>
+        </Stat>
+        <Stat size="lg">
+          <StatLabel metric="churned">Churned</StatLabel>
+          <StatValue>17</StatValue>
+          <StatDelta intent="down" goodDirection="down">
+            ↓ 3 vs last month
+          </StatDelta>
+        </Stat>
+        <Stat size="lg">
+          <StatLabel metric="open-deals">Open deals</StatLabel>
+          <StatValue>62</StatValue>
+          <StatDelta>No change</StatDelta>
+        </Stat>
+      </div>
     </Wrapper>
   );
 }
@@ -77,7 +85,7 @@ export function statLinkedTiles(): ReactNode {
 function StatLinkedTilesDemo(): ReactNode {
   const [loading, setLoading] = useState(false);
   return (
-    <Wrapper className="flex-col items-stretch gap-4">
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-4">
       <div className="@container w-full">
         <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
           {LINKED_TILES.map((tile) => (
@@ -136,7 +144,7 @@ export function statSkeleton(): ReactNode {
  */
 export function statGroup(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch gap-4">
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-4">
       <StatGroup
         items={[
           { label: "Overdue", value: 1, href: "#overdue" },

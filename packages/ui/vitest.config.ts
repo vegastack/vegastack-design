@@ -6,18 +6,9 @@ import { fileURLToPath } from "node:url";
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
-  // The affected runner passes an explicit geometry fixture allowlist. Define it at config time so
-  // browser-mode tests never depend on a Node `process` global that does not exist in the page.
-  define: {
-    "import.meta.env.VEGASTACK_GEOMETRY_FIXTURES": JSON.stringify(
-      process.env.VEGASTACK_GEOMETRY_FIXTURES ?? "",
-    ),
-  },
-  // Tailwind v4 compiles the three CSS entries in the suite — `test/contrast.css` (rendered
-  // color-contrast gate), `test/geometry.css` (the behaviour contracts) and `test/stacking.css`
-  // (the z-band contract, added by G1-b) — so each runs against REAL token colors and REAL
-  // compiled dimensions. Other test files import no CSS, so they stay fast structural a11y
-  // checks, unaffected by this plugin.
+  // Tailwind v4 compiles the two CSS entries in the suite — `test/geometry.css` (tests that read
+  // real layout) and `test/stacking.css` (the z-band contract) — so each runs against REAL token
+  // colors and REAL compiled dimensions. Other test files import no CSS.
   plugins: [tailwindcss()],
   resolve: {
     // Single React instance — Base UI subpaths (e.g. `@base-ui/react/dialog`) get
@@ -27,13 +18,8 @@ export default defineConfig({
     // Order matters: Vite takes the first matching alias prefix, so every more-specific entry
     // must precede the shorter one it would otherwise be swallowed by.
     alias: {
-      // The next three entries exist for `geometry.browser.test.tsx`, which mounts the docs
-      // preview fixtures. Those fixtures import components as `@/components/ui/<name>` — inside
-      // the docs app that means the generated copy-in. Point them at the CANONICAL registry
-      // instead: the copy-in is byte-identical (asserted by `registry:build` idempotency) and is
-      // proven as a distribution surface by `verify-shadcn-consume`, so this lane never needs to
-      // reach into the docs app for component source at all.
-      "@/components/preview": r("../../apps/docs/components/preview"),
+      // Registry sources import each other as `@/components/ui/<name>` (the consumer alias); point
+      // it at the CANONICAL registry. Order matters: more specific prefixes first.
       "@/components/ui": r("./registry/ui"),
       "@/components": r("./registry"),
       // The docs app's `@/lib/cn` re-exports `cn` from `@vegastack/design`; the registry's own
@@ -41,9 +27,6 @@ export default defineConfig({
       "@/lib/cn": r("./registry/lib/utils"),
       "@/lib": r("./registry/lib"),
       "@/hooks": r("./registry/hooks"),
-      // One fixture uses `next/dynamic` for a bundler reason that does not exist here.
-      // See `test/next-dynamic-stub.tsx`.
-      "next/dynamic": r("./test/next-dynamic-stub.tsx"),
     },
   },
   optimizeDeps: {
@@ -224,16 +207,8 @@ export default defineConfig({
       // Intl.DateTimeFormat then renders "1 Jun 2026" instead of "Jun 1, 2026", and every
       // test that asserts a US-formatted date times out on the cross-engine lane only.
       //
-      // `reducedMotion: "reduce"` is deliberately NOT set here, even though the geometry
-      // contracts want it. `contextOptions` apply to every file in the run, and measured
-      // 2026-09-08 it turns `contrast.browser.test.tsx` red in both themes ("expected >=1px
-      // outline offset, got 0px"): the token base stylesheet's sanctioned
-      // `prefers-reduced-motion` override starts matching and the focus ring is read
-      // mid-transition. The geometry lane neutralises motion in its own stylesheet instead —
-      // see the block at the end of `test/geometry.css`.
-      //
-      // `colorScheme` is likewise left at Playwright's default (light), which is the single
-      // scheme the geometry lane asserts; nothing there applies the `.dark` class.
+      // `reducedMotion` and `colorScheme` stay at Playwright's defaults: a test that needs motion
+      // neutralised imports `test/geometry.css`, whose last block does it.
       provider: playwright({
         // The pinned headless-shell renderer reproducibly SIGSEGVs after passing tests on
         // Linux. Use Playwright's supported full Chromium headless channel instead; the

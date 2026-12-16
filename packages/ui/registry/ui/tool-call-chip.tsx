@@ -1,4 +1,4 @@
-// @vegastack tool-call-chip@0.166.1 sha256-tslYVUiKZGpOFwMpxhTwRnUWANICKDVCmgdr81qw8ik=
+// @vegastack tool-call-chip@0.174.0 sha256-AG0/E0TiaKI/U0ijhRqLg1A9+DDnf57NdmKkMQEG9vE=
 
 "use client";
 
@@ -77,7 +77,12 @@ export function ToolCallChip({
       )}
       {...props}
     >
-      {children}
+      {children != null ? (
+        // The one glyph box (`glyph-box`), out of the badge's own 12px icon rule.
+        <span data-slot="tool-call-chip-glyph" className="glyph-box">
+          {children}
+        </span>
+      ) : null}
       <span className="min-w-0 truncate">{label}</span>
       {/* NO A11Y-5 separator here, deliberately, although `design.md`'s roster has listed this
           chip as a call site since 2026-09-09. The separator exists for name parts a browser

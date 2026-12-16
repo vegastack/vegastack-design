@@ -1,4 +1,4 @@
-// @vegastack shell@0.166.1 sha256-3n1Vn9Unrs5qOVK1GffP0KD0hWP0zeC8g7pJ6SBEVfo=
+// @vegastack shell@0.174.0 sha256-VAH+HD0mYMubmDtBVJa1cAxVzSWgRpy73882vmrOplQ=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/shell-client";
 import { RailBadge, railBadgeText } from "@/components/ui/rail";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { PageWidth } from "@/lib/page-layout";
+import type { PageDensity, PageWidth } from "@/lib/page-layout";
 import { clampColumnWidth } from "@/lib/shell-layout";
 
 export {
@@ -661,7 +661,12 @@ export function ShellTopBarTitle({
       {...props}
     >
       {crumbs.length ? (
-        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-none">
+        // A bar under 320px (a record in a narrow column) drops the way back rather than cut the
+        // title to a sliver mid-glyph: the title is what the bar is for.
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 flex-none @max-xs/shell-topbar:hidden"
+        >
           <ol className="flex items-center gap-1">
             {crumbs.map((crumb, i) => (
               <li
@@ -771,7 +776,13 @@ export const ShellTopBarMembers = topBarSlot(
 export const ShellTopBarShare = topBarSlot(
   "shell-topbar-share",
   "order-3",
-  cn(BUTTON_SHAPE, CONTROL_TYPE),
+  // Narrow, where `ShellTopBarLabel` hides the word, Share is the same 28px square as its
+  // neighbours: its text padding would otherwise leave a gap the title could use.
+  cn(
+    BUTTON_SHAPE,
+    CONTROL_TYPE,
+    "@max-xl/shell-topbar:*:size-7 @max-xl/shell-topbar:*:min-w-7 @max-xl/shell-topbar:*:px-0",
+  ),
 );
 
 /**
@@ -812,8 +823,19 @@ export const ShellTopBarMore = topBarSlot(
 );
 
 /**
+ * The hairline before ▥ is structural (micro-craft 6): it is drawn only between two present groups,
+ * when the bar holds a control in a slot before ▥ and the panel slot holds ▥ itself. A slot that is
+ * empty, or whose portal target holds nothing, draws no divider, so no bar ends in an orphan "|".
+ * A phone's bar draws none: its 9px goes to the way back, so a short back label ("‹ Projects")
+ * keeps its whole name beside ▥, Help and the avatar.
+ */
+const PANEL_DIVIDER =
+  "before:mx-1 before:h-4.5 before:w-px before:bg-border before:content-none [[data-slot=shell-topbar]:has(>:is([data-slot=shell-topbar-members],[data-slot=shell-topbar-share],[data-slot=shell-topbar-watch],[data-slot=shell-topbar-favorite],[data-slot=shell-topbar-more])_:is(button,a[href],[role=button]))>&:has(:is(button,[role=button]))]:@min-[40rem]/shell:before:content-['']";
+
+/**
  * `ShellTopBarPanel` — a record page's ▥ (`RecordPanelToggle`), after ⋯ and a hairline divider:
- * the one control that follows the record's menu (record side panel R2). Empty, it takes no room.
+ * the one control that follows the record's menu (record side panel R2). Empty, it takes no room;
+ * the divider shows only when a control stands before ▥.
  *
  * @example
  * <ShellTopBarPanel><RecordPanelToggle /></ShellTopBarPanel>
@@ -821,12 +843,8 @@ export const ShellTopBarMore = topBarSlot(
 export const ShellTopBarPanel = topBarSlot(
   "shell-topbar-panel",
   "order-7",
-  cn(
-    // A phone's bar has no ▥ (the page's Details button opens the panel), so no divider either.
-    "gap-1 max-sm:hidden before:mx-1 before:h-4.5 before:w-px before:bg-border",
-    BUTTON_SHAPE,
-    CONTROL_TYPE,
-  ),
+  // ▥ stays on a phone, where it opens the Details sheet.
+  cn("gap-1", PANEL_DIVIDER, BUTTON_SHAPE, CONTROL_TYPE),
 );
 
 /**
@@ -931,6 +949,13 @@ export interface ShellPageProps extends React.ComponentProps<"div"> {
    * @default 'default'
    */
   size?: ShellPageSize;
+  /**
+   * L13: `comfortable` (lists, tables, the Inbox) or `airy` (Home, overviews, empty states,
+   * onboarding, a settings landing), written as `data-density`; parts read the density's
+   * `--row-height`, `--section-gap`, `--card-gap` and `--body-text`. Never mix the two in a region.
+   * @default undefined
+   */
+  density?: PageDensity;
 }
 
 /**
@@ -939,9 +964,12 @@ export interface ShellPageProps extends React.ComponentProps<"div"> {
  *
  * @example
  * <ShellPage size="form"><PageHeader title="Profile" />…</ShellPage>
+ * @example
+ * <ShellPage density="airy"><HomeOpening /></ShellPage>
  */
 export function ShellPage({
   size = "default",
+  density,
   className,
   ...props
 }: ShellPageProps) {
@@ -949,6 +977,7 @@ export function ShellPage({
     <div
       data-slot="shell-page"
       data-size={size}
+      data-density={density}
       className={cn(
         "mx-auto flex w-full min-w-0 flex-1 flex-col gap-6 p-(--page-gutter)",
         shellGutterClasses,
@@ -1114,7 +1143,7 @@ export function ShellBottomBarItem({
       <>
         <span
           aria-hidden="true"
-          className="relative grid h-6.5 w-11 place-items-center rounded-chip transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
+          className="relative grid h-6.5 w-11 place-items-center rounded-capsule transition-colors duration-instant group-focus-visible/bottom-item:bg-state-hover group-data-active/bottom-item:bg-state-selected [&_svg:not([class*='size-'])]:size-5"
         >
           <span className="relative grid size-5 place-items-center">
             {icon}

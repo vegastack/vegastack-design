@@ -106,8 +106,10 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   2026-11-16, amended 2026-11-18 and 2026-11-19, round 2: "we have to get it right now, one last
   time … consistently throughout"; on 10px: "rectangles are okay, but i think 8px is very sharp …
   10px, same as rows"; table rows: "Square, full width"). Round 1's "where it sits decides" is
-  replaced: tokens and states are pills (`-chip`: chips, badges, reactions, filter chips and the
-  filter row's + Filter and Clear, quick-filter toggles, switches); the app frame and anything
+  replaced: tokens and states are pills (`-capsule`: counts, reactions, filter chips and the
+  filter row's + Filter and Clear, quick-filter toggles, switches), and since 2026-12-15 (polish
+  Sales feedback: "generally we use squircles") a tag, badge or value chip inside a form, panel or
+  row is a 6px rounded rectangle (`-chip`); the app frame and anything
   floating are capsules (`-capsule` + `capsule-scope`: the top bar, floating bars and their circle
   buttons, controls over media); actions and inputs in page content are `rounded-control` (10px);
   `-segment` (8px) is a control in a control and every 24px compact control; `-icon` (10px); list
@@ -141,8 +143,8 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   that proves the ordering; a second `z-60` anywhere is a new MK decision, not a precedent to copy.
 - **Type SIZES are Tailwind's stock scale; the METRICS on top of them are ours and global** — a
   `text-sm` is 14px and `text-base` 16px everywhere, including the docs shell (three named steps on
-  top: `text-page-title`, 26/32, a page's title only, and the two Geist Serif steps `text-opening`
-  and `text-quote`, Home's opening and the thought for the day only, TYP-21), and the role
+  top: `text-page-title`, 26/32 and weight 600 (the one step that carries its weight), a page's
+  title only, TYP-21; the serif's `text-reading-title`, Library documents only, TYP-22), and the role
   utilities (`text-h1`…`h4`, `text-label*`, `text-code*`, `text-mono-label`, `text-display-*`) and
   the 400/500 weight ladder are gone, so `font-semibold` and `text-4xl` are ordinary utilities.
   **`tracking-tight` is NOT** (TYP-15, MK 2026-09-22): the `@theme` bridge declares per-size
@@ -191,10 +193,11 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
   `'use client'` throws on import in an RSC. Which hooks, and why `@vegastack/design/theme-scope` is a
   separate subpath: `component` skill § 3.
 - **Accessibility** — WCAG 2.2 AA while preserving every existing 2.1 assertion; visible
-  `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), enforced per control by the
-  geometry lane, which rejects the user agent's own ring (`outline-style: auto`) by name; must pass
-  `axe`; every applicable state implemented — default, hover, focus, loading, empty, error, success,
-  disabled.
+  `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), checked
+  in the Sonnet preview pass; every applicable state implemented and shown in the preview — default,
+  hover, focus, loading, empty, error, success, disabled.
+- **Tests** — invariants only (DOC-13): no render, styling, geometry or per-variant tests. A browser
+  test exists only for a behaviour invariant the contract record declares in `invariants`.
 
 ## Docs authoring
 

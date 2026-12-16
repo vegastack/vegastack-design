@@ -22,9 +22,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Four parallel jobs (12-12-2026, lean CI plan § P12; PR p50 was 643 s as one serial job). Each
-  # decides its own scope with `tooling/ci-scope.mjs`, so a job with nothing to prove ends in seconds.
-  # The ruleset requires one check, `PR quality`, which passes only when all four succeeded.
+  # Four parallel jobs (12-12-2026, lean CI plan § P12; PR p50 was 643 s as one serial job), plus the
+  # accessibility sweep's three shards after the Docs build (16-12-2026). Each decides its own scope
+  # with `tooling/ci-scope.mjs` (the shards follow the Docs build's), so a job with nothing to prove
+  # ends in seconds. The ruleset requires one check, `PR quality`, which passes only when all succeeded.
   static:
     name: Static
     # Never run fork-authored code with this repo's caches and tokens.
@@ -137,6 +138,8 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    outputs:
+      docs: ${{ steps.scope.outputs.docs }}
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -178,11 +181,72 @@ jobs:
         env:
           TURBO_CACHE_DIR: /turbo-cache/turbo
         run: node tooling/verify.mjs docs
+      # The export the accessibility shards sweep: built once here, never per shard.
+      - name: Upload the docs export for the accessibility sweep
+        if: steps.scope.outputs.docs == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-export
+          path: apps/docs/out
+          retention-days: 1
+          if-no-files-found: error
       - name: Docs-shell negative self-test (tooling changed)
         if: steps.scope.outputs.docs == 'true' && steps.scope.outputs.tooling == 'true'
         env:
           SITE_VISIBILITY: public
         run: node tooling/verify-docs-shell.mjs --self-test
+
+  # DOC-13's axe sweep over the export the Docs build job uploaded, in three fixed shards (every
+  # third page of the sorted list): one sweep outlasted that job's 20 minutes (16-12-2026). The
+  # matrix's one result is a failure when any shard fails, and `PR quality` requires it.
+  a11y:
+    name: Accessibility sweep
+    needs: [docs]
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      volumes:
+        - /opt/vsk-runner/pnpm-store:/pnpm-store
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: needs.docs.outputs.docs == 'true'
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Trust the checkout inside the container
+        if: needs.docs.outputs.docs == 'true'
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Enable corepack
+        if: needs.docs.outputs.docs == 'true'
+        run: |
+          set -euo pipefail
+          corepack enable
+          node -v
+          pnpm -v
+      - name: Install
+        if: needs.docs.outputs.docs == 'true'
+        run: tooling/runner/pnpm-install.sh --frozen-lockfile --store-dir /pnpm-store
+      - name: Download the docs export
+        if: needs.docs.outputs.docs == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-export
+          path: apps/docs/out
+      # Four pages at once on the 4-vCPU runner: axe is CPU-bound once the waits overlap.
+      - name: Accessibility sweep, shard ${{ matrix.shard }} of 3
+        if: needs.docs.outputs.docs == 'true'
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: node tooling/verify.mjs a11y --shard "$SHARD/3" --concurrency 4
 
   consume:
     name: Registry consume
@@ -230,7 +294,7 @@ jobs:
 
   quality:
     name: PR quality
-    needs: [static, browser, docs, consume]
+    needs: [static, browser, docs, a11y, consume]
     if: always() && github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 5
     runs-on: ubuntu-latest

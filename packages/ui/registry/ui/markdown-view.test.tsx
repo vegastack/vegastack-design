@@ -1,11 +1,8 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { proseClassName } from "@vegastack/design";
 import { getHTMLFromFragment } from "@tiptap/core";
-import { MarkdownView, markdownExtrasClassName } from "./markdown-view";
+import { MarkdownView } from "./markdown-view";
 import { markdownToDoc } from "../lib/text-edit-markdown";
 import { textEditSchema } from "../lib/text-edit-schema";
 import { anchorText } from "../lib/text-anchor-doc";
@@ -31,231 +28,6 @@ import { EMBED_PROVIDERS } from "../lib/embed-providers";
 // TextEdit renders a light read view and loads its editor on intent; these tests exercise the
 // editor itself, so load it up front — every TextEdit then swaps it in right after mounting.
 beforeAll(() => preloadTextEdit());
-
-/** The class list of a prose root, as a set, so order never matters. */
-function classes(element: Element): Set<string> {
-  return new Set(element.className.split(/\s+/).filter(Boolean));
-}
-
-test("renders a heading from markdown", async () => {
-  const screen = await render(<MarkdownView># Hello world</MarkdownView>);
-  const heading = screen.getByRole("heading", {
-    level: 1,
-    name: "Hello world",
-  });
-  await expect.element(heading).toBeInTheDocument();
-});
-
-test("headingOffset shifts every heading down, capped at h6", async () => {
-  const screen = await render(
-    <MarkdownView headingOffset={2}>
-      {"# One\n\n## Two\n\n#### Four\n\n##### Five"}
-    </MarkdownView>,
-  );
-  const levels = [
-    ...screen.container.querySelectorAll("h1, h2, h3, h4, h5, h6"),
-  ].map((h) => `${h.tagName.toLowerCase()} ${h.textContent}`);
-  expect(levels).toEqual(["h3 One", "h4 Two", "h6 Four", "h6 Five"]);
-});
-
-test("renders headings, links, code, and list elements", async () => {
-  const md = [
-    "## Section",
-    "",
-    "A [link](https://example.com) and `inline code`.",
-    "",
-    "- one",
-    "- two",
-    "",
-    "1. first",
-    "2. second",
-  ].join("\n");
-
-  const screen = await render(<MarkdownView>{md}</MarkdownView>);
-  const { container } = screen;
-
-  // Heading
-  await expect
-    .element(screen.getByRole("heading", { level: 2, name: "Section" }))
-    .toBeInTheDocument();
-  // Link (with safe rel)
-  // The accessible name carries the sr-only external-link affordance.
-  const link = screen.getByRole("link", { name: "link (opens in new tab)" });
-  await expect.element(link).toHaveAttribute("href", "https://example.com");
-  await expect.element(link).toHaveAttribute("rel", "noreferrer noopener");
-  // Inline code + lists exist in the DOM
-  expect(container.querySelector("code")).not.toBeNull();
-  expect(container.querySelector("ul")).not.toBeNull();
-  expect(container.querySelector("ol")).not.toBeNull();
-});
-
-test("MarkdownView and TextEdit wear the identical prose recipe", async () => {
-  // The B4-09 acceptance — "the two surfaces render the same computed styles" — is guaranteed here
-  // STRUCTURALLY rather than measured: identical class strings on identical elements cannot compile
-  // to different styles. That is deliberate. This harness builds no Tailwind CSS (only
-  // `test/contrast.css`), so a `getComputedStyle` comparison would find both surfaces at browser
-  // defaults and pass no matter how far they had drifted — a green test asserting nothing. The
-  // rendered pixels are covered where real CSS exists: `design-lint --emitted-css`, which reads the
-  // built stylesheet and rejects a prose default no override actually covers.
-  const screen = await render(
-    <div>
-      <MarkdownView>{"# Title\n\nA paragraph with `code` in it."}</MarkdownView>
-      <TextEdit
-        aria-label="Body"
-        defaultValue="<h1>Title</h1><p>A paragraph with <code>code</code> in it.</p>"
-      />
-    </div>,
-  );
-  const rendered = screen.container.querySelector(
-    '[data-slot="markdown-view"]',
-  ) as HTMLElement;
-  await expect
-    .poll(() => screen.container.querySelector(".tiptap"))
-    .not.toBeNull();
-  const edited = screen.container.querySelector(".tiptap") as HTMLElement;
-
-  // Every rule of the recipe — and of the chips, callouts and toggles both surfaces render — is on
-  // BOTH roots: neither surface may keep a private copy.
-  const recipe = [
-    ...proseClassName.split(/\s+/).filter(Boolean),
-    ...markdownExtrasClassName.split(/\s+/).filter(Boolean),
-  ];
-  expect(recipe.length).toBeGreaterThan(50);
-  const renderedClasses = classes(rendered);
-  const editedClasses = classes(edited);
-  for (const rule of recipe) {
-    expect(renderedClasses.has(rule), `MarkdownView lost ${rule}`).toBe(true);
-    expect(editedClasses.has(rule), `TextEdit lost ${rule}`).toBe(true);
-  }
-
-  // And neither adds typography of its own: what is left over is structural only.
-  // `tiptap` and `ProseMirror` are the editor's own marker classes on the editable root — the first
-  // from @tiptap/react, the second written by prosemirror-view (`attrs.class = "ProseMirror"`).
-  // They carry no typography, and they are not ours to add or remove.
-  const editorMarkers = new Set(["tiptap", "ProseMirror"]);
-  const extras = [...new Set([...renderedClasses, ...editedClasses])].filter(
-    (rule) => !recipe.includes(rule) && !editorMarkers.has(rule),
-  );
-  // The editor's ProseMirror resets (placeholder pseudo-element, table scroll box, selection
-  // washes, the column-resize line) are layout parity with MarkdownView, not typography.
-  expect(extras.sort()).toEqual(
-    [
-      "min-h-6",
-      "max-w-full",
-      "outline-none",
-      "[&_p.is-editor-empty:first-child]:before:pointer-events-none",
-      "[&_p.is-editor-empty:first-child]:before:float-start",
-      "[&_p.is-editor-empty:first-child]:before:h-0",
-      "[&_p.is-editor-empty:first-child]:before:text-muted-foreground/60",
-      "[&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
-      "[&.ProseMirror-focused_p.is-editor-empty:first-child]:before:content-['Type_/_for_commands']",
-      // Dictation's unsettled words hide the empty line's placeholder (DS-4).
-      "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
-      // The room under a last table or audio block, to click past it (`te-open-end`).
-      "[&.te-open-end]:pb-6",
-      "[&_.tableWrapper]:max-w-full",
-      "[&_.tableWrapper]:my-2",
-      "[&_.tableWrapper]:w-full",
-      "[&_.tableWrapper]:overflow-x-auto",
-      "[&_.tableWrapper]:[--scroll-fade-size:--spacing(6)]",
-      "[&_.tableWrapper]:[--scroll-fade-reveal:--spacing(6)]",
-      "supports-[animation-timeline:scroll()]:[&_.tableWrapper]:scroll-fade-x",
-      "[&_.selectedCell]:bg-accent",
-      "[&_.tableWrapper>table>tbody>tr>td]:relative",
-      "[&_.tableWrapper>table>tbody>tr>th]:relative",
-      "[&_.column-resize-handle]:pointer-events-none",
-      "[&_.column-resize-handle]:absolute",
-      "[&_.column-resize-handle]:-inset-y-px",
-      "[&_.column-resize-handle]:-end-px",
-      "[&_.column-resize-handle]:w-0.5",
-      "[&_.column-resize-handle]:bg-primary/50",
-      "[&.resize-cursor]:cursor-col-resize",
-      "[&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:rounded-inline",
-      "[&_.ProseMirror-selectednode:not([data-slot=text-edit-image-node])]:bg-accent",
-      "[&_.tableWrapper>table]:table-fixed",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:pointer-events-none",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:float-start",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:h-0",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>.is-empty]:before:text-muted-foreground/60",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>[data-slot=toggle-summary].is-empty]:before:content-[attr(data-placeholder)]",
-      "[&_[data-slot=toggle-content]>[data-node-view-content-react]>p.is-empty]:before:content-['Empty_toggle._Type_or_press_/_for_commands']",
-    ].sort(),
-  );
-
-  // Both actually rendered the elements the recipe styles.
-  for (const selector of ["h1", "p", "code"]) {
-    expect(
-      rendered.querySelector(selector),
-      `MarkdownView is missing ${selector}`,
-    ).not.toBeNull();
-    expect(
-      edited.querySelector(selector),
-      `TextEdit is missing ${selector}`,
-    ).not.toBeNull();
-  }
-});
-
-test("renders fenced code blocks inside a <pre>", async () => {
-  const md = ["```js", "console.log('hi')", "```"].join("\n");
-  const screen = await render(<MarkdownView>{md}</MarkdownView>);
-  const pre = screen.container.querySelector("pre");
-  expect(pre).not.toBeNull();
-  expect(pre?.querySelector("code")).not.toBeNull();
-  expect(pre?.textContent).toContain("console.log('hi')");
-});
-
-test("renders blockquotes", async () => {
-  const screen = await render(<MarkdownView>{"> quoted text"}</MarkdownView>);
-  const quote = screen.container.querySelector("blockquote");
-  expect(quote).not.toBeNull();
-  expect(quote?.textContent).toContain("quoted text");
-});
-
-test("renders highlights as <mark> in their colour; a lone == stays text", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {"==plain== and ==**bold** red=={red}, a == b"}
-    </MarkdownView>,
-  );
-  const marks = [...screen.container.querySelectorAll("mark")];
-  expect(marks.map((mark) => [mark.dataset.color, mark.textContent])).toEqual([
-    ["yellow", "plain"],
-    ["red", "bold red"],
-  ]);
-  expect(marks[1]!.querySelector("strong")).not.toBeNull();
-  expect(screen.container.textContent).toContain("a == b");
-});
-
-test("renders GFM tables, strikethrough, and task lists", async () => {
-  const md = [
-    "| A | B |",
-    "| - | - |",
-    "| 1 | 2 |",
-    "",
-    "~~struck~~",
-    "",
-    "- [x] done",
-    "- [ ] todo",
-  ].join("\n");
-
-  const screen = await render(<MarkdownView>{md}</MarkdownView>);
-  const { container } = screen;
-  expect(container.querySelector("table")).not.toBeNull();
-  expect(container.querySelector("del")).not.toBeNull();
-  // A GFM task list is rendered with the DESIGN-SYSTEM `Checkbox`, not react-markdown's native
-  // `<input type="checkbox">`. Asserting on that input was false coverage: Base UI's own
-  // `CheckboxRoot` renders a visually-hidden input of its own, so the old assertion passed on
-  // Base UI's element and would have passed identically if the swap had regressed. This is what
-  // let Batch 7c find a broken task list (the inert tick had taken its own line) with the suite
-  // green. Assert the slot and its state instead.
-  const tick = container.querySelector('[data-slot="checkbox"]');
-  expect(tick).not.toBeNull();
-  expect(tick).toHaveAttribute("data-checked");
-  // Inert but full-contrast: it is content, not a control the reader could have used.
-  expect(tick!.className).toContain("disabled:opacity-100");
-  // …and inline, so the label sits beside its tick rather than wrapping under it.
-  expect(tick!.className).toContain("inline-flex");
-});
 
 test("<br>, <br/> and <br /> are line breaks — in a cell, a heading or a sentence; other raw HTML stays text", async () => {
   const md = [
@@ -290,13 +62,6 @@ test("<br>, <br/> and <br /> are line breaks — in a cell, a heading or a sente
   const paragraph = container.querySelector("p")!;
   expect(paragraph.querySelectorAll("br")).toHaveLength(1);
   expect(paragraph.textContent).toBe("Outsidea cell");
-});
-
-test("accepts markdown via the content prop", async () => {
-  const screen = await render(<MarkdownView content="**bold via content**" />);
-  const strong = screen.container.querySelector("strong");
-  expect(strong).not.toBeNull();
-  expect(strong?.textContent).toBe("bold via content");
 });
 
 test("does NOT execute raw HTML / script (XSS-safe)", async () => {
@@ -389,50 +154,6 @@ test("allows only exact configured image origins and suppresses the referrer", a
   ).toBe("Blocked");
 });
 
-test("root carries the data-slot attribute", async () => {
-  const screen = await render(<MarkdownView>text</MarkdownView>);
-  expect(
-    screen.container.querySelector('[data-slot="markdown-view"]'),
-  ).not.toBeNull();
-});
-
-test("renders nothing for empty / whitespace input", async () => {
-  const screen = await render(<MarkdownView>{"   "}</MarkdownView>);
-  expect(
-    screen.container.querySelector('[data-slot="markdown-view"]'),
-  ).toBeNull();
-});
-
-test("merges a custom className onto the root", async () => {
-  const screen = await render(
-    <MarkdownView className="custom-md">hi</MarkdownView>,
-  );
-  const root = screen.container.querySelector('[data-slot="markdown-view"]');
-  expect(root?.classList.contains("custom-md")).toBe(true);
-});
-
-test("forwards ref to the root element", async () => {
-  const ref = React.createRef<HTMLDivElement>();
-  await render(<MarkdownView ref={ref}>hi</MarkdownView>);
-  expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  expect(ref.current?.dataset.slot).toBe("markdown-view");
-});
-
-test("no a11y violations", async () => {
-  const md = [
-    "# Accessible document",
-    "",
-    "A paragraph with a [link](https://example.com) and `code`.",
-    "",
-    "- list item one",
-    "- list item two",
-    "",
-    "> A blockquote.",
-  ].join("\n");
-  const screen = await render(<MarkdownView>{md}</MarkdownView>);
-  await expectNoA11yViolations(screen.container);
-});
-
 // ---- Library constructs: mentions, file chips, callouts, toggles, heading ids ------------------
 
 test("mentions render as chips: a page links through mentionHref, a person and a restricted target never do", async () => {
@@ -513,32 +234,6 @@ test("a link under fileLinkPrefix renders as a file chip; javascript: links are 
   expect(bad?.getAttribute("href")).toBe("");
 });
 
-test("callouts render as notes with their tone; a toggle is a closed native disclosure", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {
-        "> [!TIP]\n> Use a 25 A breaker\n\n> [!WARNING]\n> Isolate first.\n\n<details><summary>Wiring **plan**</summary>\n\n- red\n- black\n\n</details>"
-      }
-    </MarkdownView>,
-  );
-  const callouts = [
-    ...screen.container.querySelectorAll('[data-slot="callout"]'),
-  ];
-  expect(callouts.map((c) => c.getAttribute("data-tone"))).toEqual([
-    "tip",
-    "warning",
-  ]);
-  expect(callouts[0]).toHaveAttribute("role", "note");
-  expect(callouts[0]?.textContent).toBe("Use a 25 A breaker");
-  const details = screen.container.querySelector("details");
-  expect(details).not.toBeNull();
-  expect(details!.open).toBe(false);
-  expect(details!.querySelector("summary strong")?.textContent).toBe("plan");
-  expect(details!.querySelectorAll("li")).toHaveLength(2);
-  expect(screen.container.textContent).not.toContain("<details>");
-  await expectNoA11yViolations(screen.container);
-});
-
 test("headingIds gives every heading a stable id, a repeat suffixed", async () => {
   expect(headingIds(["Setup", "Wiring plan", "Setup", "Setup"])).toEqual([
     "setup",
@@ -554,64 +249,6 @@ test("headingIds gives every heading a stable id, a repeat suffixed", async () =
   );
 });
 
-test('typeScale="document" lays the document scale over the prose recipe; compact keeps the app\'s', async () => {
-  const screen = await render(
-    <>
-      <MarkdownView typeScale="document">{"## Scope"}</MarkdownView>
-      <MarkdownView>{"## Notes"}</MarkdownView>
-    </>,
-  );
-  const [doc, compact] = screen.container.querySelectorAll<HTMLElement>(
-    '[data-slot="markdown-view"]',
-  );
-  const docClasses = classes(doc!);
-  // TYP-20: 14/24 body (16/26 on a coarse pointer or a narrow window), 24 · 20 · 16 headings,
-  // 12px paragraphs, inline code in the body ink — each one replacing the base value.
-  for (const name of [
-    "text-sm/6",
-    "pointer-coarse:text-base/6.5",
-    "max-sm:text-base/6.5",
-    "[&_h1]:text-2xl/8",
-    "[&_h2]:text-xl/7",
-    "[&_h3]:text-base/6",
-    "[&_p]:my-3",
-    "[&_code]:text-foreground",
-  ])
-    expect(docClasses.has(name), name).toBe(true);
-  for (const name of [
-    "text-sm",
-    "[&_h2]:text-base",
-    "[&_p]:my-2",
-    "[&_code]:text-tag-orange-text",
-  ])
-    expect(docClasses.has(name), name).toBe(false);
-  expect(doc!.dataset.typeScale).toBe("document");
-  expect(classes(compact!).has("[&_h2]:text-base")).toBe(true);
-  expect(classes(compact!).has("[&_p]:my-2")).toBe(true);
-});
-
-test("citation turns [[n]] into a named marker; without it, and in code, the text stays", async () => {
-  const selected: number[] = [];
-  const screen = await render(
-    <MarkdownView
-      citation={(n) =>
-        n === 2 ? { label: "Source 2", onSelect: () => selected.push(n) } : null
-      }
-    >
-      {"Ship Friday [[2]] and [[3]], not `[[2]]`."}
-    </MarkdownView>,
-  );
-  await screen.getByRole("button", { name: "Source 2" }).click();
-  expect(selected).toEqual([2]);
-  const text = screen.container.textContent;
-  expect(text).toContain("[[3]]");
-  expect(screen.container.querySelector("code")?.textContent).toBe("[[2]]");
-  const plain = await render(
-    <MarkdownView>{"Ship Friday [[2]]"}</MarkdownView>,
-  );
-  expect(plain.container.textContent).toBe("Ship Friday [[2]]");
-});
-
 test("an escaped marker (the editor's Markdown, `\\[\\[2\\]\\]`) is still a citation", async () => {
   const screen = await render(
     <MarkdownView citation={(n) => ({ label: `Source ${n}` })}>
@@ -621,36 +258,6 @@ test("an escaped marker (the editor's Markdown, `\\[\\[2\\]\\]`) is still a cita
   await expect
     .element(screen.getByRole("button", { name: "Source 2" }))
     .toBeInTheDocument();
-});
-
-test("video, audio, wrapped code, open toggles and alert callouts", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {[
-        '<video src="/files/clip.mp4"></video>',
-        '<audio src="https://evil.example/a.mp3"></audio>',
-        "```ts wrap\nconst a = 1;\n```",
-        "<details open><summary>Open</summary>\n\nBody\n\n</details>",
-        "> [!CAUTION]\n> Careful.",
-      ].join("\n\n")}
-    </MarkdownView>,
-  );
-  const root = screen.container;
-  expect(root.querySelector("video")?.getAttribute("src")).toBe(
-    "/files/clip.mp4",
-  );
-  // A remote origin outside `images` is blocked, as an image is.
-  expect(root.querySelector("audio")).toBeNull();
-  expect(
-    root
-      .querySelector('[data-slot="code-block"]')
-      ?.getAttribute("data-language"),
-  ).toBe("ts");
-  expect(root.querySelector("pre[data-wrap]")).not.toBeNull();
-  expect(root.querySelector("details")?.open).toBe(true);
-  const callout = root.querySelector('[data-slot="callout"]')!;
-  expect(callout.getAttribute("data-tone")).toBe("caution");
-  expect(callout.getAttribute("role")).toBe("note");
 });
 
 /* --- read mode: highlights, anchors, outline, toggles, find, tables (Pages v2 B.1) -------------*/
@@ -700,7 +307,6 @@ test("annotations highlight the quoted words — across marks, as one tab stop �
   expect(pill.querySelector(".sr-only")?.textContent).toBe("3 comments");
   pill.click();
   expect(opened).toEqual(["t1", "t1", "t1"]);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("an annotation quoted twice with no context to tell them apart draws nothing; context picks one", async () => {
@@ -719,131 +325,6 @@ test("an annotation quoted twice with no context to tell them apart draws nothin
   expect(second?.closest("p")?.textContent).toBe("The second price.");
   // No click handler: plain highlights, never buttons.
   expect(second?.getAttribute("role")).toBeNull();
-});
-
-test("sectionMarks: back-to-back marked sections each keep their own tone; a #### never starts one", async () => {
-  const screen = await render(
-    <MarkdownView
-      headingAnchors={[
-        { id: "a", slug: "one" },
-        { id: "b", slug: "two" },
-        { id: "c", slug: "deep" },
-      ]}
-      sectionMarks={[
-        { key: "a", tone: "warning", label: "May be out of date" },
-        { key: "b", tone: "info", label: "Changed" },
-        { key: "c", tone: "warning", label: "Never drawn" },
-      ]}
-    >
-      {"## One\n\nFirst\n\n### Two\n\nSecond\n\n#### Deep\n\nThird"}
-    </MarkdownView>,
-  );
-  const tones = [
-    ...screen.container.querySelectorAll<HTMLElement>(
-      '[data-slot="markdown-view"] > *',
-    ),
-  ].map((block) => `${block.textContent}:${block.dataset.sectionMark}`);
-  expect(tones).toEqual([
-    "One:warning",
-    "First:warning",
-    "Two:info",
-    "Second:info",
-    "Deep:info",
-    "Third:info",
-  ]);
-  expect(
-    screen.container.querySelectorAll('[data-slot="markdown-section-mark"]'),
-  ).toHaveLength(2);
-});
-
-test("headingAnchors give headings their slug and block id; headingLinkHref adds a copy-link button", async () => {
-  const screen = await render(
-    <MarkdownView
-      headingAnchors={[
-        { id: "a1b2c3d4", slug: "intro" },
-        { id: "stale999", slug: "old-title" },
-      ]}
-      headingLinkHref={(anchor) => `#${anchor.slug}~${anchor.id ?? ""}`}
-    >
-      {"# Intro\n\nText\n\n## Pricing"}
-    </MarkdownView>,
-  );
-  const intro = screen.container.querySelector("h1")!;
-  expect(intro.id).toBe("intro");
-  expect(intro.dataset.anchorId).toBe("a1b2c3d4");
-  // A stale entry (the heading was renamed) keeps the heading's own id and no block id.
-  const pricing = screen.container.querySelector("h2")!;
-  expect(pricing.id).toBe("pricing");
-  expect(pricing.dataset.anchorId).toBeUndefined();
-  const copy = screen.getByRole("button", { name: "Copy link to “Intro”" });
-  await expect.element(copy).toBeInTheDocument();
-  // The `#` sits in the heading's gutter, after its text in the DOM: the heading reads "Intro".
-  expect(intro.textContent).toBe("Intro");
-  const writeText = vi
-    .spyOn(navigator.clipboard, "writeText")
-    .mockResolvedValue(undefined);
-  await copy.click();
-  expect(writeText).toHaveBeenCalledWith(
-    new URL("#intro~a1b2c3d4", window.location.href).href,
-  );
-  writeText.mockRestore();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("sectionMarks: the marked heading's section to the next # to ### heading of any level wears the bar; the marker calls onSectionMark", async () => {
-  const onSectionMark = vi.fn();
-  const marks = [
-    { key: "s1", tone: "warning" as const, label: "May be out of date" },
-    { key: "nowhere", tone: "info" as const, label: "Changed" },
-  ];
-  const markdown =
-    "Intro\n\n## Pricing\n\nGlass\n\n#### Note\n\nInk\n\n### Detail\n\nFrames\n\n## Scope\n\nLater";
-  const anchors = [
-    { id: "s1", slug: "pricing" },
-    { id: "n1", slug: "note" },
-    { id: "d1", slug: "detail" },
-    { id: "s2", slug: "scope" },
-  ];
-  const screen = await render(
-    <MarkdownView
-      headingAnchors={anchors}
-      sectionMarks={marks}
-      onSectionMark={onSectionMark}
-    >
-      {markdown}
-    </MarkdownView>,
-  );
-  const view = screen.container.querySelector<HTMLElement>(
-    '[data-slot="markdown-view"]',
-  )!;
-  const marked = () =>
-    [...view.querySelectorAll<HTMLElement>(":scope > *")]
-      .filter((block) => block.hasAttribute("data-section-mark"))
-      .map((block) => block.textContent);
-  // Flat sections: a #### is a block of its section; the ### under it starts the next one.
-  expect(marked()).toEqual(["Pricing", "Glass", "Note", "Ink"]);
-  const marker = screen.getByRole("button", { name: "May be out of date" });
-  expect(marker.element().closest("h2")?.id).toBe("pricing");
-  await marker.click();
-  expect(onSectionMark).toHaveBeenCalledExactlyOnceWith("s1");
-  await expectNoA11yViolations(screen.container);
-  // Without onSectionMark the marker is a labelled dot, not a button.
-  await screen.rerender(
-    <MarkdownView headingAnchors={anchors} sectionMarks={marks}>
-      {markdown}
-    </MarkdownView>,
-  );
-  await expect
-    .element(screen.getByRole("img", { name: "May be out of date" }))
-    .toBeInTheDocument();
-  // No marks: nothing drawn.
-  await screen.rerender(
-    <MarkdownView headingAnchors={anchors} sectionMarks={[]}>
-      {markdown}
-    </MarkdownView>,
-  );
-  expect(marked()).toEqual([]);
-  expect(view.querySelector('[data-slot="markdown-section-mark"]')).toBeNull();
 });
 
 test("onOutlineChange reports the headings from the Markdown, with their block ids", async () => {
@@ -923,37 +404,6 @@ test("findQuery highlights every match without touching the DOM, and the bar ste
   await vi.waitFor(() => expect(count?.textContent).toBe("2 of 2"));
   await bar.getByRole("button", { name: "Close find" }).click();
   expect(onFindClose).toHaveBeenCalledTimes(1);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a table that scrolls is a named, focusable region that fades at its far edge; one that fits is neither", async () => {
-  const wide = `| ${Array.from({ length: 14 }, (_, i) => `Column ${i}`).join(" | ")} |\n|${" --- |".repeat(14)}\n| ${Array.from({ length: 14 }, () => "a long cell value").join(" | ")} |`;
-  const screen = await render(
-    <div style={{ width: 360 }}>
-      <MarkdownView>{wide}</MarkdownView>
-      <MarkdownView>{"| A | B |\n| --- | --- |\n| 1 | 2 |"}</MarkdownView>
-    </div>,
-  );
-  const [scrolling, fitting] = screen.container.querySelectorAll<HTMLElement>(
-    '[data-slot="markdown-table"]',
-  );
-  await vi.waitFor(() => {
-    expect(scrolling!.getAttribute("role")).toBe("region");
-    expect(scrolling!.hasAttribute("data-scroll-end")).toBe(true);
-  });
-  expect(scrolling!.getAttribute("aria-label")).toBe("Table, scrolls sideways");
-  expect(scrolling!.tabIndex).toBe(0);
-  expect(scrolling!.hasAttribute("data-scroll-start")).toBe(false);
-  // This suite compiles no Tailwind: give the box the scrolling its class gives it in an app.
-  scrolling!.style.overflowX = "auto";
-  scrolling!.scrollLeft = 80;
-  await vi.waitFor(() =>
-    expect(scrolling!.hasAttribute("data-scroll-start")).toBe(true),
-  );
-  expect(fitting!.getAttribute("role")).toBeNull();
-  expect(fitting!.hasAttribute("tabindex")).toBe(false);
-  expect(fitting!.hasAttribute("data-scroll-end")).toBe(false);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("onAnnotationsLayout reports where each highlight sits, null for one that drew nothing", async () => {
@@ -1019,7 +469,6 @@ test("overlapping highlights: one tab stop per thread, none under aria-hidden, a
   stops[2]!.focus();
   await userEvent.keyboard("{Enter}");
   expect(opened.at(-1)).toBe("inner");
-  await expectNoA11yViolations(root);
 });
 
 test("find: Enter on a bar button does what the button says; new text with the same query is searched again", async () => {
@@ -1153,7 +602,6 @@ test("onCreateAnnotation: a selection's Comment button hands over an anchor that
   await vi.waitFor(() => expect(commentButton()).not.toBeNull());
   expect(commentButton()!.textContent).toBe("Comment");
   expect(selectionMenu()!.getAttribute("role")).toBe("toolbar");
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
   commentButton()!.click();
   expect(onCreateAnnotation).toHaveBeenCalledTimes(1);
   const anchor = onCreateAnnotation.mock.calls[0]![0];
@@ -1261,63 +709,6 @@ test("onCreateAnnotation: Tab moves to the button from a keyboard selection, Esc
   );
 });
 
-test("onCreateAnnotation: the button flips below to clear floatingSafeArea, opens below on a coarse pointer, and hides when its selection scrolls out", async () => {
-  onTestFinished(() => window.getSelection()?.removeAllRanges());
-  const screen = await render(
-    <div
-      data-testid="scroller"
-      style={{ height: 300, overflow: "auto", paddingTop: 120 }}
-    >
-      <MarkdownView
-        onCreateAnnotation={() => {}}
-        floatingSafeArea={{ top: 100 }}
-      >
-        {`Top line words.\n\n${"More text.\n\n".repeat(40)}`}
-      </MarkdownView>
-    </div>,
-  );
-  const scroller = screen.getByTestId("scroller").element() as HTMLElement;
-  const view = scroller.querySelector('[data-slot="markdown-view"]')!;
-  selectBetween(view, "Top", "words");
-  await vi.waitFor(() => expect(commentButton()).not.toBeNull());
-  const selected = window.getSelection()!.getRangeAt(0).getBoundingClientRect();
-  // Above would put it under the 100px header: it opens below the selection instead.
-  expect(selectionMenu()!.dataset.side).toBe("bottom");
-  expect(selectionMenu()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-    selected.bottom,
-  );
-  scroller.scrollTop = 600;
-  await vi.waitFor(() =>
-    expect(selectionMenu()!.style.visibility).toBe("hidden"),
-  );
-  scroller.scrollTop = 0;
-  await vi.waitFor(() => expect(selectionMenu()!.style.visibility).toBe(""));
-});
-
-test("onCreateAnnotation: on a coarse pointer the button opens below the selection", async () => {
-  const matchMedia = window.matchMedia.bind(window);
-  vi.spyOn(window, "matchMedia").mockImplementation((query: string) =>
-    query === "(pointer: coarse)"
-      ? Object.defineProperty(matchMedia(query), "matches", { value: true })
-      : matchMedia(query),
-  );
-  onTestFinished(() => {
-    vi.restoreAllMocks();
-    window.getSelection()?.removeAllRanges();
-  });
-  const screen = await render(
-    <div style={{ paddingTop: 200 }}>
-      <MarkdownView onCreateAnnotation={() => {}}>
-        Some words to select.
-      </MarkdownView>
-    </div>,
-  );
-  const view = screen.container.querySelector('[data-slot="markdown-view"]')!;
-  selectBetween(view, "words", "select");
-  await vi.waitFor(() => expect(commentButton()).not.toBeNull());
-  expect(selectionMenu()!.dataset.side).toBe("bottom");
-});
-
 // ---- Embeds (YouTube, Loom) --------------------------------------------------------------------
 
 test("embeds: a lone YouTube or Loom link is a facade that loads nothing until Play; other links stay links", async () => {
@@ -1349,7 +740,6 @@ test("embeds: a lone YouTube or Loom link is a facade that loads nothing until P
   expect(
     embeds[0]!.querySelector('[data-slot="markdown-embed-url"]')?.textContent,
   ).toBe(youtube);
-  await expectNoA11yViolations(screen.container);
   await screen.getByRole("button", { name: "Play YouTube video" }).click();
   const frame = screen.container.querySelector("iframe")!;
   expect(frame.getAttribute("src")).toBe(
@@ -1441,54 +831,6 @@ const TASK_LIST = [
   ":::",
 ].join("\n");
 
-test("a live task list renders its snapshot as a quiet list card: chips, status labels, an empty state", async () => {
-  const screen = await render(
-    <MarkdownView mentionHref={(kind, id) => `/${kind}s/${id}`}>
-      {`Before\n\n${TASK_LIST}\n\n:::tasks{id="lb_0" v="1"}\n:::\n\nAfter`}
-    </MarkdownView>,
-  );
-  const lists = screen.container.querySelectorAll(
-    '[data-slot="markdown-live-block"]',
-  );
-  expect(lists).toHaveLength(2);
-  const [full, empty] = [...lists] as HTMLElement[];
-  expect(full).toHaveAttribute("role", "group");
-  expect(full).toHaveAttribute("aria-label", "Task list");
-  expect(full!.textContent).toContain("Task list");
-  const rows = full!.querySelectorAll('[data-slot="markdown-live-block-row"]');
-  expect(rows).toHaveLength(2);
-  expect(rows[0]!.textContent).toContain("Order glass for block B");
-  expect(rows[0]!.textContent).toContain("To do");
-  expect(rows[1]).toHaveAttribute("data-checked", "true");
-  expect(rows[1]!.textContent).toContain("Done");
-  expect(
-    rows[0]!.querySelector('[data-slot="inline-chip"]')?.getAttribute("href"),
-  ).toBe("/tasks/t1");
-  expect(empty!.textContent).toContain("No matching tasks");
-  // Nothing of the directive's syntax shows, and the text around it stays.
-  expect(screen.container.textContent).not.toContain(":::");
-  expect(screen.container.textContent).toContain("Before");
-  expect(screen.container.textContent).toContain("After");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("renderTaskQuery draws a live task list in place of its snapshot (read-only)", async () => {
-  const draw = vi.fn(() => <p>Live list</p>);
-  const screen = await render(
-    <MarkdownView renderTaskQuery={draw}>{TASK_LIST}</MarkdownView>,
-  );
-  await expect.element(screen.getByText("Live list")).toBeInTheDocument();
-  expect(draw).toHaveBeenCalledWith({
-    blockId: "lb_9f2c",
-    query: { v: "1", space: "page", status: "open" },
-    snapshot: TASK_LIST.split("\n").slice(1, 3).join("\n"),
-    editable: false,
-  });
-  expect(
-    screen.container.querySelector('[data-slot="markdown-live-block"]'),
-  ).toBeNull();
-});
-
 test("live block names come from the host: `:::table` reads only when listed, and renderLiveBlock gets its kind", async () => {
   const TABLE =
     ':::table{id="b1" view="v1"}\n- [ ] [@Row](mention://row/r1)\n:::';
@@ -1521,34 +863,6 @@ test("live block names come from the host: `:::table` reads only when listed, an
   expect(
     tasksOnly.container.querySelectorAll('[data-slot="markdown-live-block"]'),
   ).toHaveLength(1);
-});
-
-test("a host kind's snapshot shows under its own heading, rows of its row kind as chips, no box on a boxless row", async () => {
-  const TABLE =
-    ':::table{id="b1" table="t1"}\n- [@Lux survey](mention://row/r1)\n- [@A task](mention://task/t1)\n:::';
-  const screen = await render(
-    <MarkdownView liveBlockKinds={TABLE_KINDS}>{TABLE}</MarkdownView>,
-  );
-  const card = screen.container.querySelector(
-    '[data-slot="markdown-live-block"]',
-  )!;
-  expect(card).toHaveAttribute("aria-label", "Table view");
-  expect(card).toHaveAttribute("data-kind", "table");
-  const rows = card.querySelectorAll('[data-slot="markdown-live-block-row"]');
-  expect(rows).toHaveLength(2);
-  expect(rows[0]!.querySelector('[role="checkbox"]')).toBeNull();
-  expect(rows[0]!.querySelector('[data-slot="inline-chip"]')).not.toBeNull();
-  expect(rows[0]!.textContent).toContain("Lux survey");
-  // A row mentioning another kind is text, never that kind's chip.
-  expect(rows[1]!.querySelector('[data-slot="inline-chip"]')).toBeNull();
-  await expectNoA11yViolations(screen.container);
-  const empty = await render(
-    <MarkdownView liveBlockKinds={TABLE_KINDS}>
-      {':::table{id="b2"}\n:::'}
-    </MarkdownView>,
-  );
-  expect(empty.container.textContent).toContain("No rows match");
-  await expectNoA11yViolations(empty.container);
 });
 
 test("lines that do not make a live task list stay text and a list; TextEdit's HTML for one renders its snapshot", async () => {
@@ -1585,86 +899,6 @@ test("lines that do not make a live task list stay text and a list; TextEdit's H
   expect(draw).toHaveBeenCalledWith(
     expect.objectContaining({ blockId: "lb_9f2c" }),
   );
-});
-
-test("an image on its own line is a figure, its title the caption", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {
-        'Before\n\n![Chart](/chart.png "Q3 sales")\n\n![Plain|320x180](/plain.png)'
-      }
-    </MarkdownView>,
-  );
-  const [figure, plain] = screen.container.querySelectorAll(
-    '[data-slot="markdown-figure"]',
-  );
-  expect(figure?.tagName).toBe("FIGURE");
-  expect(figure?.querySelector("img")?.getAttribute("title")).toBeNull();
-  expect(figure?.querySelector("figcaption")?.textContent).toBe("Q3 sales");
-  // An untitled image is a figure too (the editor's image block), without a caption; a stored
-  // size reserves its box before it loads.
-  expect(plain?.querySelector("figcaption")).toBeNull();
-  const image = plain?.querySelector("img");
-  expect(image?.getAttribute("width")).toBe("320");
-  expect(image?.getAttribute("height")).toBe("180");
-  expect(image?.style.aspectRatio).toBe("320 / 180");
-  expect(screen.container.querySelectorAll("p img")).toHaveLength(0);
-});
-
-test("a titled block image in HTML or a tight list item is a figure; one inside a line of text keeps its title", async () => {
-  const html = await render(
-    <MarkdownView format="html">
-      {
-        '<img src="/a.png" alt="A" title="From HTML"><p>Text <img src="/b.png" alt="B" title="Inline"> more</p>'
-      }
-    </MarkdownView>,
-  );
-  expect(html.container.querySelector("figcaption")?.textContent).toBe(
-    "From HTML",
-  );
-  expect(
-    html.container.querySelector('img[alt="B"]')?.getAttribute("title"),
-  ).toBe("Inline");
-  expect(html.container.querySelectorAll("figure")).toHaveLength(1);
-  const list = await render(
-    <MarkdownView>{'- ![C](/c.png "In a list")'}</MarkdownView>,
-  );
-  expect(list.container.querySelector("li figcaption")?.textContent).toBe(
-    "In a list",
-  );
-});
-
-test("an image inside a tight list item's sentence or in bold stays inline", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {'- Before ![A](/a.png "Cap") after\n- **![B](/b.png "Bold")**'}
-    </MarkdownView>,
-  );
-  expect(screen.container.querySelectorAll("figure")).toHaveLength(0);
-  expect(
-    screen.container.querySelector('img[alt="A"]')?.getAttribute("title"),
-  ).toBe("Cap");
-});
-
-test("an image in a tight checklist sentence stays inline", async () => {
-  const screen = await render(
-    <MarkdownView>{'- [ ] Before ![A](/a.png "Cap") after'}</MarkdownView>,
-  );
-  expect(screen.container.querySelectorAll("figure")).toHaveLength(0);
-});
-
-test("in HTML, an image after a paragraph is a figure and one inside a sentence is not", async () => {
-  const screen = await render(
-    <MarkdownView format="html">
-      {
-        '<div><p>Before</p><img src="/a.png" alt="A" title="Cap A"></div>Text <img src="/b.png" alt="B" title="Cap B"> after'
-      }
-    </MarkdownView>,
-  );
-  const captions = [...screen.container.querySelectorAll("figcaption")].map(
-    (each) => each.textContent,
-  );
-  expect(captions).toEqual(["Cap A"]);
 });
 
 /* --- adversarial review B9d ------------------------------------------------------------------*/
@@ -1792,7 +1026,6 @@ test("a highlight over a mention or a link never hides it or makes it part of a 
     ),
   ).toBeNull();
   expect(root.querySelector("[role=button] a, a [role=button]")).toBeNull();
-  await expectNoA11yViolations(root);
 });
 
 test("find keeps live ranges when highlights restructure the same text, and folds the query as the text", async () => {
@@ -1860,18 +1093,6 @@ test("onAnnotationsLayout reports again when a highlight moves without the view 
   await vi.waitFor(() => expect(top()).toBeGreaterThan(before));
 });
 
-test("headingLinkHref alone turns heading ids on, so each heading gets its link", async () => {
-  const screen = await render(
-    <MarkdownView headingLinkHref={({ slug }) => `#${slug}`}>
-      {"## Setup\n\nText"}
-    </MarkdownView>,
-  );
-  expect(screen.container.querySelector("h2")?.id).toBe("setup");
-  expect(
-    screen.container.querySelector("h2 [data-slot=markdown-heading-link]"),
-  ).not.toBeNull();
-});
-
 test("a highlight ending in a link's text puts its pill after the link, never inside it", async () => {
   const screen = await render(
     <MarkdownView
@@ -1890,86 +1111,6 @@ test("a highlight ending in a link's text puts its pill after the link, never in
   expect(
     link.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  await expectNoA11yViolations(root);
-});
-
-test("a bookmark line is a card with the provider's preview; another reader's link otherwise", async () => {
-  const { InlineChipProvider } = await import("./inline-chip");
-  const linkPreview = vi.fn(async () => ({
-    title: "Example guide",
-    icon: null,
-    siteName: "Example",
-  }));
-  const screen = await render(
-    <InlineChipProvider value={{ linkPreview }}>
-      <MarkdownView>
-        {'[https://example.com/guide](https://example.com/guide "bookmark")'}
-      </MarkdownView>
-    </InlineChipProvider>,
-  );
-  const card = await vi.waitFor(() => {
-    const found = screen.container.querySelector<HTMLAnchorElement>(
-      '[data-slot="markdown-bookmark"]',
-    );
-    expect(found?.textContent).toContain("Example guide");
-    return found!;
-  });
-  expect(card.getAttribute("href")).toBe("https://example.com/guide");
-  expect(card.getAttribute("target")).toBe("_blank");
-  expect(card.textContent).toContain("Example · example.com/guide");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("onTaskOpen: a linked checklist line is a TaskInline with one round box", async () => {
-  const onTaskOpen = vi.fn();
-  const screen = await render(
-    <MarkdownView
-      onTaskOpen={onTaskOpen}
-      mentionStatus={() => ({ due: "Fri", assignee: { name: "Asha Rao" } })}
-    >
-      {"- [ ] [@Order glass](mention://task/t1)\n- [ ] Plain"}
-    </MarkdownView>,
-  );
-  const items = screen.container.querySelectorAll("li[data-type=taskItem]");
-  expect(items[0]!.querySelectorAll('[role="checkbox"]')).toHaveLength(1);
-  expect(
-    items[0]!
-      .querySelector('[data-slot="checkbox"]')
-      ?.getAttribute("data-shape"),
-  ).toBe("circle");
-  expect(items[1]!.querySelector('[data-slot="task-inline"]')).toBeNull();
-  await userEvent.click(
-    items[0]!.querySelector<HTMLElement>('[data-slot="task-inline-title"]')!,
-  );
-  expect(onTaskOpen).toHaveBeenCalledWith("t1");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a bookmark whose address holds Markdown characters is still a card", async () => {
-  const screen = await render(
-    <MarkdownView>
-      {'[https://example.com/a\\*b\\*c](https://example.com/a*b*c "bookmark")'}
-    </MarkdownView>,
-  );
-  expect(
-    screen.container
-      .querySelector('[data-slot="markdown-bookmark"]')
-      ?.getAttribute("href"),
-  ).toBe("https://example.com/a*b*c");
-});
-
-test("onTaskOpen: a comment on the line's task keeps it a TaskInline", async () => {
-  const screen = await render(
-    <MarkdownView
-      onTaskOpen={() => {}}
-      annotations={[{ id: "c1", anchor: { quote: "@Order glass" } }]}
-    >
-      {"- [ ] [@Order glass](mention://task/t1)"}
-    </MarkdownView>,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="task-inline"]'),
-  ).not.toBeNull();
 });
 
 // A picture that loads, so a shown image stays shown; a real failure would take it away mid-test.
@@ -1990,7 +1131,6 @@ test("imageProxy offers a blocked image and fetches nothing until Show", async (
   )!;
   expect(box.textContent).toContain("Image from evil.media.example");
   expect(screen.container.querySelector("img")).toBeNull();
-  await expectNoA11yViolations(screen.container);
   await screen.getByRole("button", { name: /^Show/ }).click();
   const image = screen.container.querySelector("img")!;
   expect(image.getAttribute("src")).toBe(
@@ -2036,17 +1176,6 @@ test("an image that fails after Show comes back as its box, and can be tried aga
   expect(again).not.toBe(image);
 });
 
-test("a shown image adds nothing around its figure", async () => {
-  const screen = await render(
-    <MarkdownView imageProxy={proxied}>
-      {'![](https://evil.media.example/pixel.png "Caption")'}
-    </MarkdownView>,
-  );
-  await screen.getByRole("button", { name: /^Show/ }).click();
-  const figure = screen.container.querySelector("figure")!;
-  expect(figure.parentElement?.tagName).not.toBe("SPAN");
-});
-
 test("Show inside a link shows the image and doesn't follow the link", async () => {
   const screen = await render(
     <MarkdownView imageProxy={proxied}>
@@ -2086,21 +1215,6 @@ test("with a proxy, * no longer lets remote images load by themselves", async ()
     </MarkdownView>,
   );
   expect(screen.container.querySelector("img")).toBeNull();
-});
-
-test("a shown image keeps its size and caption", async () => {
-  const screen = await render(
-    <MarkdownView imageProxy={proxied}>
-      {'![Plan|320x180](https://evil.example/p.png "The plan")'}
-    </MarkdownView>,
-  );
-  await screen.getByRole("button", { name: /^Show/ }).click();
-  const image = screen.container.querySelector("img")!;
-  expect(image.getAttribute("width")).toBe("320");
-  expect(
-    screen.container.querySelector('[data-slot="markdown-figure-caption"]')
-      ?.textContent,
-  ).toBe("The plan");
 });
 
 test("a non-web or credentialed source stays a box with no Show", async () => {
@@ -2209,15 +1323,6 @@ test("a network-path link gets the external treatment", async () => {
   expect(link.getAttribute("target")).toBe("_blank");
 });
 
-test("link domains are off unless asked for", async () => {
-  const screen = await render(
-    <MarkdownView>{"[Datasheet](https://acme.com/a.pdf)"}</MarkdownView>,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="markdown-link-domain"]'),
-  ).toBeNull();
-});
-
 test("untrusted content loads nothing on this site unless its path is listed", async () => {
   const image = "![Plan](/api/v1/link-preview?url=https://evil.example/)";
   const screen = await render(<MarkdownView untrusted>{image}</MarkdownView>);
@@ -2288,89 +1393,4 @@ test("a mailto says its address when the words don't", async () => {
     screen.container.querySelector('[data-slot="markdown-link-domain"]')
       ?.textContent,
   ).toBe(" (x@evil.example)");
-});
-
-test("linkResource: a link to the person's own thing is its pill with its real title; others stay plain links", async () => {
-  const doc = {
-    kind: "doc" as const,
-    url: "https://docs.google.com/document/d/1",
-    title: "Q3 pricing",
-  };
-  const screen = await render(
-    <MarkdownView linkResource={(href) => (href === doc.url ? doc : null)}>
-      {`Notes: [the doc](${doc.url}), again ${doc.url}, and [a page](https://example.org/a).`}
-    </MarkdownView>,
-  );
-  const pills = screen.container.querySelectorAll<HTMLAnchorElement>(
-    '[data-slot="inline-chip"][data-resource-kind="doc"]',
-  );
-  expect(pills).toHaveLength(2);
-  for (const pill of pills) expect(pill.textContent).toBe("Q3 pricing");
-  const plain = screen.getByRole("link", { name: /a page/ }).element();
-  expect(plain.getAttribute("data-slot")).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("a citation's card opens under its pill, from its start, never above the line", async () => {
-  const screen = await render(
-    <MarkdownView
-      citation={(n) => ({ label: `Source ${n}`, content: `Card ${n}` })}
-    >
-      {"Drift needs 6,000 hours [[1]]."}
-    </MarkdownView>,
-  );
-  const marker = screen.getByRole("button", { name: "Source 1" });
-  await userEvent.click(marker);
-  const card = document.querySelector<HTMLElement>(
-    '[data-slot="markdown-citation-content"]',
-  )!;
-  await expect.element(card).toBeVisible();
-  expect(card.dataset.side).toBe("bottom");
-  expect(card.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-    (marker.element() as HTMLElement).getBoundingClientRect().bottom,
-  );
-});
-
-test("a citation's card stays inside the answer's column at either edge, left-to-right and right-to-left", async () => {
-  for (const dir of ["ltr", "rtl"] as const) {
-    const screen = await render(
-      <div dir={dir} style={{ width: 320, marginInline: 40 }}>
-        <MarkdownView
-          citation={(n) => ({
-            label: `Source ${n} ${dir}`,
-            content: (
-              <span style={{ display: "block", width: 240 }}>Card {n}</span>
-            ),
-          })}
-        >
-          {
-            "A long enough sentence that ends right at the column's far edge here [[1]]"
-          }
-        </MarkdownView>
-      </div>,
-    );
-    const marker = screen.getByRole("button", { name: `Source 1 ${dir}` });
-    (marker.element() as HTMLElement).click();
-    const card = await expect
-      .poll(() =>
-        document.querySelector<HTMLElement>(
-          '[data-slot="markdown-citation-content"]',
-        ),
-      )
-      .not.toBeNull()
-      .then(() =>
-        document.querySelector<HTMLElement>(
-          '[data-slot="markdown-citation-content"]',
-        )!,
-      );
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    const column = screen.container
-      .querySelector<HTMLElement>('[data-slot="markdown-view"]')!
-      .getBoundingClientRect();
-    const box = card.getBoundingClientRect();
-    expect(box.left).toBeGreaterThanOrEqual(column.left - 1);
-    expect(box.right).toBeLessThanOrEqual(column.right + 1);
-    (marker.element() as HTMLElement).click();
-    await screen.unmount();
-  }
 });

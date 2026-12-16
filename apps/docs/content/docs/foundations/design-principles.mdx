@@ -1,14 +1,56 @@
 ---
 title: Design Principles
-description: Neutral ink, semantic color, disciplined typography, bordered surfaces, and shadow only where something floats.
+description: Calm, precise, alive — neutral ink, depth from tone, type with a voice, and motion where work happens.
 audience: public
 ---
 
-VegaStack's look is **restraint, with color spent only where it carries meaning**. The product reads as
-calm, dense, and typographic; color and elevation are spent sparingly so the few places that use them
-actually mean something. The system is shadcn `base-nova` used as-is, so the shape of every component
-is upstream's; what follows is the judgement layered on top, and the parts a script can check are
-enforced by `design-lint` and the design-audit skill.
+VegaStack is the operating system a business runs its work on, with AI agents as teammates. The
+interface should feel **calm, precise and alive**: calm because people spend their day in it;
+precise because it holds a company's facts; alive because agents are working inside it. The system is
+shadcn `base-nova` used as-is, so the shape of every component is upstream's; what follows is the
+judgement layered on top, and the parts a script can check are enforced by `design-lint` and the
+design-audit skill.
+
+## The genesis
+
+Three moves carry the look (polish program, 15-12-2026):
+
+1. **Depth from tone, not lines.** Surfaces separate by shade and space. Borders survive only where
+   they draw structure a person scans: inputs, table grids, the edge of a floating surface
+   (BRD-14; [Elevation](/docs/foundations/elevation)).
+2. **Type with a voice.** Geist Sans does the work, AI text and greetings included; Geist Serif is
+   for Library documents only, a page's title and its reading view (R3); Geist
+   Mono carries ids and code; Geist Pixel draws the machine — agents thinking, a dot-matrix empty
+   state, the bolt loader (TYP-22; [Typography](/docs/foundations/typography)).
+3. **Motion where work happens.** Things move only when something real changes: a message leaves
+   the composer, an agent's step settles, a row is done, a sheet arrives. Everything else is still
+   (MOT-16; [Motion](/docs/foundations/motion)).
+
+## Personality
+
+VegaStack's voice in pixels: neutral ink, one warm accent used sparingly for agent presence, Geist
+Serif for Library documents, Geist Pixel for the machine, grain on canvas-level moments
+([Grain](/docs/foundations/grain)), generous space. Every module has one signature visual so the app
+is recognisable at a glance — and every one is drawn from the same parts. A card that introduces,
+summarises or launches something shows a small living preview of its content with real data, never a
+list of fields.
+
+## Two densities
+
+A page picks one density, never mixed in one region (`ShellPage density` or `pageDensityProps`,
+written as `data-density`; see [Page layout](/docs/foundations/page-layout#densities)):
+
+- **Comfortable** — lists, tables, the Inbox: 40px rows, 14px text, 24px between sections.
+- **Airy** — Home, overviews, empty states, onboarding, a settings landing: 48px rows, 16px body
+  at 1.65, 32px sections, 24px card gaps.
+
+## Progressive disclosure
+
+Show the next step; reveal the rest on intent. The composer opens its model, agent and attachment
+pickers on click, not as a row of controls; filters appear as chips only once one is set; row
+actions show on hover and focus (always visible on touch); advanced settings sit behind "More
+options". Any common task is three clicks or taps from where you are, and nothing important is more
+than one level deep.
 
 ## Neutral ink, minimal color
 
@@ -47,20 +89,23 @@ theme, so a heading is correctly spaced without anyone reaching for `tracking-*`
 <TypeScaleSizes />
 
 Use `font-sans` for everything textual, with `tabular-nums` for numbers and currency, and `font-mono`
-for code and identifiers; the serif
-face is a rationed display accent (emphasis words, pull-quotes), never running text.
+for code and identifiers. The serif speaks only in Library documents (`text-reading-title` and the
+reading view), and `font-pixel` only for the machine;
+neither is ever a control, navigation, a table, a tab, a badge or a setting.
 
 <DoDont
   do="Let size, weight and color carry hierarchy — font-medium for titles, font-semibold where a heading earns it."
   dont="Stack three weights in one view, or hand-set font-size and line-height instead of using the scale."
 />
 
-## Bordered surfaces, shadow where something floats
+## Depth from tone, shadow where something floats
 
-Resting surfaces are defined by **borders, not elevation**. Cards, inputs, panels and rows use
-`border-border` with no drop shadow. Shadow means a surface genuinely floats above the page, and it
-is Tailwind's own step at the weight upstream gives that component — `shadow-sm`, `shadow-md` or
-`shadow-lg`.
+Resting surfaces are defined by **tone, not lines** (BRD-14). The page is `canvas`; a card, panel,
+list container or section box is one step off it on `surface` (`bg-card`) with no border; a dialog,
+sheet, menu or popover is `raised`, with a hairline edge under its shadow. Rows separate by spacing
+and their hover fill, not dividers. Borders stay on inputs, table row hairlines, floating surfaces
+and a sticky bar once content scrolls under it. Shadow means a surface genuinely floats above the
+page, at Tailwind's own step — `shadow-sm`, `shadow-md` or `shadow-lg`.
 
 <ShadowScale />
 
@@ -77,8 +122,8 @@ part in a corner is the container's corner minus the inset from its outer edge (
 <RadiusScale />
 
 <DoDont
-  do="Separate resting surfaces with border-border, and reserve shadow for surfaces that genuinely float."
-  dont="Give a card, a row or a resting control a drop shadow, or nest equal-elevation cards."
+  do="Separate resting surfaces by tone (bg-card on the canvas) and space, and reserve shadow and a hairline for surfaces that genuinely float."
+  dont="Draw a border around a resting card or panel, divide rows for decoration, or give a resting control a drop shadow."
 />
 
 ## Semantic tokens only
@@ -113,13 +158,15 @@ arbitrary spacing values.
 
 <SpacingScale />
 
-## Motion is quiet and CSS-first
+## Motion where work happens
 
-Motion uses three duration tokens (`--duration-fast` 150ms, `--duration-base` 200ms,
-`--duration-slow` 300ms) and four easings (`--ease-standard`, `--ease-emphasized`, `--ease-exit`,
-`--ease-spring`). Transitions are subtle and CSS-first; the JS `motion` library is installed by the
-registry items that render Motion-driven behavior, including animated icons. `prefers-reduced-motion: reduce` is enforced globally in
-`@vegastack/design-tokens/base.css`, so reduced-motion is honored without per-component work.
+Every duration and easing reads a motion token (MOT-14/MOT-16): `duration-instant` 100,
+`quick` 160 / `quick-exit` 120, `state` 220 / `state-exit` 160, `layout` 280, on `ease-standard`,
+`ease-enter`, `ease-exit`, `ease-emphasized` and `ease-spring`. No numeric duration, no literal
+`cubic-bezier`, no `transition-all`. Transform and opacity only; exits are faster than entries.
+Motion is CSS-first; `prefers-reduced-motion: reduce` is enforced globally in
+`@vegastack/design-tokens/base.css`, so reduced motion is honoured without per-component work. The
+full spec is on [Motion](/docs/foundations/motion).
 
 <MotionSpecimen />
 

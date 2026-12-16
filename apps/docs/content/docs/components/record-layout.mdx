@@ -32,33 +32,43 @@ import {
   RecordPanelProvider,
   RecordPanelSection,
   RecordPanelToggle,
-  RecordPanelTrigger,
+  RecordPanelDetails,
+  PageActions,
+  PageShareButton,
+  PageWatchToggle,
+  PageFavoriteToggle,
+  recordPanelStorageKey,
 } from "@/components/ui/record-layout";
 
 <RecordPanelProvider
-  open={open}
-  onOpenChange={rememberOpen}
+  storageKey={recordPanelStorageKey("task")}
+  open={prefs.open ?? true}
+  onOpenChange={remember}
   sections={folds}
   onSectionOpenChange={rememberFold}
 >
-  <ShellTopBarPanel>
-    <RecordPanelToggle />
-  </ShellTopBarPanel>
+  <PageActions
+    members={<MembersStack people={members} />}
+    share={<PageShareButton access="shared" onClick={openShare} />}
+    watch={<PageWatchToggle pressed={watching} onPressedChange={watch} />}
+    favorite={<PageFavoriteToggle pressed={starred} onPressedChange={star} />}
+    menu={<RecordMenu … />}
+    panelToggle={<RecordPanelToggle />}
+  />
   <RecordLayout>
     <RecordLayoutMain>
-      <PageHeader title="Technical Datasheet design format" />
-      <RecordPanelTrigger />
+      <RecordHeader title="Technical Datasheet design format" />
       {/* description, subtasks, activity and comments, in reading order */}
     </RecordLayoutMain>
     <RecordPanel>
-      <RecordPanelSection value="details" title="Details">
+      <RecordPanelDetails>
         <PropertyList variant="panel" aria-label="Task details">
           <PropertyRow>
             <PropertyLabel>Status</PropertyLabel>
             <PropertyValue>…</PropertyValue>
           </PropertyRow>
         </PropertyList>
-      </RecordPanelSection>
+      </RecordPanelDetails>
       <RecordPanelSection
         value="files"
         title="Files"
@@ -97,14 +107,14 @@ bottom. There is no strip of icons. Never on a list page: a list's rows open in
 
 ### Open and closed
 
-The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and a divider
+The page bar's panel toggle (`RecordPanelToggle`) is its last control, after ⋯ and a divider
 (`ShellTopBarPanel`), and **⌘.** (Ctrl+. elsewhere) does the same from anywhere on the page.
 
-| Record width      | Panel                                                                                 | On load                 |
-| ----------------- | ------------------------------------------------------------------------------------- | ----------------------- |
-| from `dockAt`     | docks beside the main column, which re-centres its content in the room left           | `open` (the app's call) |
-| 640px to `dockAt` | ▥ floats it over the page, edge to edge under the bar, with a shadow on its left      | closed                  |
-| under 640px       | the "Details" button (`RecordPanelTrigger`) opens the same sections as a bottom sheet | closed                  |
+| Record width      | Panel                                                                                                                                   | On load                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| from `dockAt`     | docks beside the main column, which re-centres its content in the room left                                                             | `open` (the app's call) |
+| 640px to `dockAt` | The panel toggle floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow               | closed                  |
+| under 640px       | The panel toggle in the page bar opens the same sections as a bottom sheet titled "Details"; its Details section shows no second header | closed                  |
 
 - `dockAt` on `RecordPanelProvider` is the record width, in rem, from which the panel docks, set
   per page type so the main column never shrinks below its measure: `69` (1104px, the default) for
@@ -113,7 +123,7 @@ The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and 
   `95` for a document with its comment margin. The panel writes it as `data-dock`; the container
   queries and the measured mode both read it, so the server and the client agree.
 - The app owns the open state (`open`, `onOpenChange` on `RecordPanelProvider`): pass `open` true
-  on load to show it wherever it docks, and keep `onOpenChange` for ▥ within the visit. A
+  on load to show it wherever it docks, and keep `onOpenChange` for the toggle within the visit. A
   floating panel and a phone sheet are never reported and never open on their own.
 - A docked panel that is open on load is drawn by the server, so nothing moves when the page
   hydrates. A person's open plays the motion once (`duration-panel`): docked, the panel grows
@@ -131,6 +141,42 @@ The page bar's **▥** (`RecordPanelToggle`) is its last control, after ⋯ and 
   name="recordLayoutWidths"
   file="components/preview/record-layout.tsx"
 />
+
+### Page bar actions
+
+`PageActions` is the page bar's right cluster as typed slots — `members`, `share`, `watch`,
+`favorite`, `menu`, `panelToggle` — rendered in one order whatever a page has (P1, R2): a page names
+what it has and can't pass a free-form cluster or reorder it. `PageShareButton`,
+`PageWatchToggle` and `PageFavoriteToggle` are the bar's own 28px ghost shapes; `members` takes one
+`MembersStack`, `menu` the record's ⋯ (two or more actions, P3) and `panelToggle` the
+`RecordPanelToggle`, which on a phone stays in the bar and opens the Details sheet.
+
+<ComponentPreview
+  name="recordLayoutPageActions"
+  file="components/preview/record-layout.tsx"
+/>
+
+### Share or Copy link
+
+"Share" always opens the Share dialog (`ShareDialog`): who has access, invite, the link and its
+access. A page with nothing to share but its address (a settings page, a report) uses
+`PageCopyLinkButton` in the same slot instead: a 28px icon button named and tooltipped "Copy link"
+that copies the address and says so. Never give a button the "Share" label when all it does is copy.
+
+<ComponentPreview
+  name="recordLayoutCopyLink"
+  file="components/preview/record-layout.tsx"
+/>
+
+### Remembered, open by default
+
+Every record type opens with its panel open (`RECORD_PANEL_DEFAULT_OPEN`), and the person's
+choice is the app's to keep: give the provider `storageKey={recordPanelStorageKey(type)}` and it
+hands the key back to `onOpenChange` and `onSectionOpenChange`, so one persist callback serves every
+type. The design system stores nothing. The panel's first section is always `RecordPanelDetails`
+("Details"). It sits on the surface step with one hairline on its inner side, facing the work, and
+none at the top bar or the frame's edge (BRD-14 amended, R1, R2): light's surface step alone melts
+into the page, and a tone large enough to read alone fails AA. Its sections part by space.
 
 ### Sections and rows
 
@@ -156,8 +202,9 @@ Two row shapes, the same everywhere:
   and always shows on touch: no row reserves an empty column for a hidden button.
   `RecordPanelEmpty` is a section's one-line empty state.
 
-The panel shares the page's ground (`bg-background`, COL-26), set off from the work by its
-start-edge hairline, which meets the top bar's hairline without a second border.
+Docked, the panel sits on the surface step (`bg-surface`), set off from the work by its start-edge
+hairline, which meets the top bar's hairline without a second border. Floating, it is `bg-raised`
+with the same hairline and `shadow-lg`, so it reads as a layer over the work it covers.
 
 ## Anatomy
 
@@ -217,6 +264,20 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
   name="RecordPanelProps"
 />
 
+### PageActions
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-layout-side.tsx"
+  name="PageActionsProps"
+/>
+
+### PageCopyLinkButton
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-layout-side.tsx"
+  name="PageCopyLinkButtonProps"
+/>
+
 ### RecordPanelSection
 
 <ApiTable
@@ -238,25 +299,24 @@ panels under the tab row (spread `useTabsSwipe()` onto it), `RecordTabCount` put
   name="RecordPanelItemProps"
 />
 
-`RecordPanelToggle` and `RecordPanelTrigger` take a `Button`'s props, less the variant and size
-they fix; `RecordPanelList` and `RecordPanelEmpty` take their element's.
+`RecordPanelToggle` takes a `Button`'s props, less the variant and size it fixes; `RecordPanelList` and `RecordPanelEmpty` take their element's.
 
 ## Accessibility
 
 - The panel is an `aside` (a complementary landmark) named by the provider's `label` ("Details").
   Each section is a `section` named by its title; the title is an `h3` holding the fold button,
   which carries `aria-expanded` and reads the count after the title ("Files 1").
-- ▥ is a button named "Hide details" or "Show details", with `aria-expanded` and, while the panel
-  shows, `aria-controls`; its tooltip names ⌘. too. The phone's Details button opens a modal bottom
+- The panel toggle is a button named "Hide details" or "Show details", with `aria-expanded` and, while the panel
+  shows, `aria-controls`; its tooltip names ⌘. too. On a phone the toggle opens a modal bottom
   sheet named "Details", with its own close button.
 - Docked beside the page, the panel stays put on Escape. Floating over the page, it takes focus
-  when it opens; Escape or a click on the page closes it, and focus returns to ▥.
+  when it opens; Escape or a click on the page closes it, and focus returns to the toggle.
 
-| Key          | Action                                                             |
-| ------------ | ------------------------------------------------------------------ |
-| ⌘. / Ctrl+.  | Shows or hides the panel (the sheet on a phone).                   |
-| Enter, Space | On ▥: the same. On a section's header: folds or opens the section. |
-| Escape       | Closes a floating panel (not a docked one); focus returns to ▥.    |
+| Key          | Action                                                                      |
+| ------------ | --------------------------------------------------------------------------- |
+| ⌘. / Ctrl+.  | Shows or hides the panel (the sheet on a phone).                            |
+| Enter, Space | On the toggle: the same. On a section's header: folds or opens the section. |
+| Escape       | Closes a floating panel (not a docked one); focus returns to the toggle.    |
 
 <StatesTested name="record-layout" />
 

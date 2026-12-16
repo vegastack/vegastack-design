@@ -1,4 +1,4 @@
-// @vegastack search-input@0.166.1 sha256-4uQGfRGfr0s9GRgCTkrI2KAvrhNILydHbBp0JbRXooQ=
+// @vegastack search-input@0.174.0 sha256-HioGHQM/GFqD6+c//1895K9w4geX44rGacgmmFD0fdQ=
 
 "use client";
 
@@ -243,7 +243,8 @@ function SearchInput({
         value={currentValue}
         disabled={disabled}
         readOnly={readOnly}
-        className="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+        // A placeholder longer than the field ends in "…" rather than a cut glyph.
+        className="text-ellipsis [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
         onChange={(event) => {
           updateValue(event.currentTarget.value);
           scheduleCommit(event.currentTarget.value);

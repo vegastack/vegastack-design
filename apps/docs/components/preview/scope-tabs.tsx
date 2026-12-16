@@ -1,0 +1,119 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { FileText, ListChecks, Users } from "lucide-react";
+import { Wrapper } from "./wrapper";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
+import { TabsContent } from "@/components/ui/tabs";
+
+/** State mode: the list below re-filters in place; counts in tabular figures. */
+export function scopeTabs(): ReactNode {
+  const [scope, setScope] = useState("mine");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        value={scope}
+        onValueChange={setScope}
+        items={[
+          { value: "mine", label: "My tasks", count: 12 },
+          { value: "created", label: "Created by me", count: 4 },
+          { value: "reports", label: "My reports" },
+          { value: "overdue", label: "Overdue", count: 2 },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** Link mode: each tab is a page; the current one follows the pathname. */
+export function scopeTabsLinks(): ReactNode {
+  const [path, setPath] = useState("/projects/12/tasks");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Project tabs"
+        currentHref={path}
+        linkRender={
+          <a
+            onClick={(event) => {
+              event.preventDefault();
+              setPath(event.currentTarget.getAttribute("href") ?? path);
+            }}
+          />
+        }
+        items={[
+          { value: "overview", label: "Overview", href: "/projects/12" },
+          {
+            value: "tasks",
+            label: "Tasks",
+            href: "/projects/12/tasks",
+            count: 8,
+          },
+          { value: "files", label: "Files", href: "/projects/12/files" },
+          {
+            value: "activity",
+            label: "Activity",
+            href: "/projects/12/activity",
+          },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** With icons and panels: a record's tabs that switch content in place. */
+export function scopeTabsPanels(): ReactNode {
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Record tabs"
+        defaultValue="details"
+        items={[
+          {
+            value: "details",
+            label: "Details",
+            icon: <FileText aria-hidden />,
+          },
+          {
+            value: "tasks",
+            label: "Tasks",
+            icon: <ListChecks aria-hidden />,
+            count: 3,
+          },
+          { value: "people", label: "People", icon: <Users aria-hidden /> },
+        ]}
+      >
+        <TabsContent value="details" className="pt-3 text-muted-foreground">
+          The record's details.
+        </TabsContent>
+        <TabsContent value="tasks" className="pt-3 text-muted-foreground">
+          Three open tasks.
+        </TabsContent>
+        <TabsContent value="people" className="pt-3 text-muted-foreground">
+          Who works on it.
+        </TabsContent>
+      </ScopeTabs>
+    </Wrapper>
+  );
+}
+
+/** Narrow room: the row folds into one menu — never clipped, never scrolled. */
+export function scopeTabsFolded(): ReactNode {
+  const [scope, setScope] = useState("mine");
+  return (
+    <Wrapper className="justify-start">
+      <div className="w-56">
+        <ScopeTabs
+          value={scope}
+          onValueChange={setScope}
+          items={[
+            { value: "mine", label: "My tasks", count: 12 },
+            { value: "created", label: "Created by me" },
+            { value: "reports", label: "My reports" },
+            { value: "overdue", label: "Overdue", count: 2 },
+          ]}
+        />
+      </div>
+    </Wrapper>
+  );
+}

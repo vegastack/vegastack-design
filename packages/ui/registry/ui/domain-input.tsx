@@ -1,10 +1,11 @@
-// @vegastack domain-input@0.166.1 sha256-TgtFSdfxcP7P0wTL+VC0OigbOZXyT+32RP77fXnvnbE=
+// @vegastack domain-input@0.174.0 sha256-8965zf7PTcey93JleBppBTaDvj64XreiSL0e5uHvkts=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import {
   CONTACT_VALUE_MESSAGES,
   contactValueMessage,
@@ -40,6 +41,11 @@ export interface DomainInputProps extends Omit<
    * @default undefined
    */
   error?: string | null;
+  /**
+   * Content inside the field at its end, as an `InputGroupAddon align="inline-end"` (a
+   * `MultiValueField` row's kind and primary state). @default undefined
+   */
+  end?: React.ReactNode;
 }
 
 /**
@@ -54,6 +60,7 @@ export function DomainInput({
   onCommit,
   company = true,
   error,
+  end,
   className,
   onKeyDown,
   "aria-describedby": describedBy,
@@ -82,6 +89,16 @@ export function DomainInput({
     onCommit?.(result);
   };
   const message = error === undefined ? refusal : error;
+  const Control = end ? InputGroupInput : Input;
+  const wrap = (control: React.ReactNode) =>
+    end ? (
+      <InputGroup>
+        {control}
+        {end}
+      </InputGroup>
+    ) : (
+      control
+    );
   const invalid =
     Boolean(ariaInvalid) || Boolean(error) || refusal != null || undefined;
   return (
@@ -89,29 +106,33 @@ export function DomainInput({
       data-slot="domain-input"
       className={cn("flex min-w-0 flex-col gap-1", className)}
     >
-      <Input
-        inputMode="url"
-        autoComplete="url"
-        autoCapitalize="none"
-        spellCheck={false}
-        {...props}
-        value={value}
-        aria-invalid={invalid}
-        aria-describedby={
-          [describedBy, message ? messageId : undefined]
-            .filter(Boolean)
-            .join(" ") || undefined
-        }
-        onChange={(event) => {
-          setRefusal(null);
-          onChange(event.target.value);
-        }}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) commit();
-        }}
-      />
+      {/* With `end` (a MultiValueField row's kind, R11) the field is an InputGroup with it inside. */}
+      {wrap(
+        <Control
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          {...props}
+          value={value}
+          aria-invalid={invalid}
+          aria-describedby={
+            [describedBy, message ? messageId : undefined]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          onChange={(event) => {
+            setRefusal(null);
+            onChange(event.target.value);
+          }}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (event.key === "Enter" && !event.nativeEvent.isComposing)
+              commit();
+          }}
+        />,
+      )}
       {message ? (
         <p id={messageId} className="text-xs text-destructive-text">
           {message}

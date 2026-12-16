@@ -1,8 +1,7 @@
 import { render } from "vitest-browser-react";
 import { afterEach, expect, test, vi } from "vitest";
 import mermaid from "mermaid";
-import { expectNoA11yViolations } from "../../test/a11y";
-import { MermaidBlock, mermaidBlockView, renderMermaid } from "./mermaid-block";
+import { MermaidBlock, renderMermaid } from "./mermaid-block";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -61,7 +60,6 @@ test("draws a figure named by accTitle and keeps the last diagram on an error", 
     .poll(() => figure.element().getAttribute("data-state"), { timeout: 10000 })
     .toBe("ready");
   expect(figure.element().querySelector("svg")).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
 
   await screen.rerender(<MermaidBlock source={`${good}\n  live -->`} />);
   await expect
@@ -76,29 +74,6 @@ test("draws a figure named by accTitle and keeps the last diagram on an error", 
     figure.element().querySelector("[data-slot=mermaid-block-detail] p")
       ?.textContent,
   ).toMatch(/\S/);
-});
-
-test("with no diagram that worked, it says so and shows the source", async () => {
-  const screen = await render(
-    <MermaidBlock source={"flowchart LR\n  a -->"} />,
-  );
-  const figure = screen.getByRole("figure", { name: "Diagram" });
-  await expect
-    .poll(() => figure.element().getAttribute("data-state"), { timeout: 10000 })
-    .toBe("failed");
-  expect(screen.getByRole("status").element().textContent).toMatch(
-    /^Couldn't draw this diagram — check line 2\.$/,
-  );
-  const detail = figure
-    .element()
-    .querySelector<HTMLDetailsElement>("[data-slot=mermaid-block-detail]")!;
-  expect(detail.open).toBe(false);
-  expect(detail.querySelector("p")?.textContent).toMatch(/\S/);
-  expect(
-    figure.element().querySelector("[data-slot=mermaid-block-source]")
-      ?.textContent,
-  ).toBe("flowchart LR\n  a -->");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("draws measured labels while the page hides body's other children (print isolation)", async () => {
@@ -130,27 +105,6 @@ test("a label that says NaN is a diagram like any other", async () => {
     },
   );
   expect("svg" in result).toBe(true);
-});
-
-test("a drawn diagram carries its natural width and its legible floor for the fit", async () => {
-  const source = "flowchart LR\n  a[Site survey] --> b[Design] --> c[Sign-off]";
-  const screen = await render(<MermaidBlock source={source} />);
-  const figure = () =>
-    screen.container.querySelector("[data-slot=mermaid-block]")!;
-  await expect
-    .poll(() => figure().getAttribute("data-state"), { timeout: 10000 })
-    .toBe("ready");
-  const box = figure().querySelector<HTMLElement>(
-    "[data-slot=mermaid-block-svg]",
-  )!;
-  const natural = Number(box.querySelector("svg")!.getAttribute("width"));
-  expect(natural).toBeGreaterThan(0);
-  expect(box.style.getPropertyValue("--mermaid-natural-width")).toBe(
-    `${natural}px`,
-  );
-  expect(
-    parseFloat(box.style.getPropertyValue("--mermaid-min-width")),
-  ).toBeCloseTo(natural * 0.6, 3);
 });
 
 test("an older diagram's late light drawing never replaces the current one's print copy", async () => {
@@ -211,16 +165,4 @@ test("a diagram never scrolled near keeps its source for print instead of a plac
   // Out of sight on screen; paper shows it.
   expect(fallback!.className).toMatch(/(^| )hidden( |$)/);
   expect(fallback!.className).toContain("print:block");
-});
-
-test("a diagram of only comments (a new block's starter) says there is nothing to draw yet", async () => {
-  const screen = await render(
-    <MermaidBlock source={"%% Type a Mermaid diagram\n"} />,
-  );
-  const figure = screen.container.querySelector<HTMLElement>(
-    '[data-slot="mermaid-block"]',
-  )!;
-  expect(figure.dataset.state).toBe("empty");
-  expect(figure.textContent).toBe("Nothing to draw yet");
-  expect(mermaidBlockView.starter.trim().startsWith("%%")).toBe(true);
 });

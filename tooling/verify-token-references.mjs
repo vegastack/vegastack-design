@@ -169,6 +169,20 @@ function contractTokens() {
   ]);
 }
 
+/**
+ * Comments are prose ABOUT tokens, not references to or declarations of them — `sheet.tsx`'s doc
+ * block explains the arbitrary-value contract by naming a placeholder `var(--token)`. Blanked
+ * rather than removed so every reported line number still matches the file.
+ */
+function withoutComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "))
+    .replace(
+      /(^|[^:])\/\/[^\n]*/g,
+      (line, lead) => lead + " ".repeat(line.length - lead.length),
+    );
+}
+
 /** Custom properties a source file declares for itself. */
 function localTokens(source) {
   const local = new Set();
@@ -181,6 +195,12 @@ function localTokens(source) {
   // the arbitrary-property utility form: `[--x:value]`
   for (const match of source.matchAll(/\[(--[a-z0-9-]+):/g))
     local.add(match[1]);
+  // a runtime assignment with a literal name: `el.style.setProperty("--x", value)` — in code only,
+  // never in a comment, and only on an element's `style`.
+  for (const match of withoutComments(source).matchAll(
+    /\.style\s*\.\s*setProperty\(\s*(['"`])(--[a-z0-9-]+)\1\s*,/g,
+  ))
+    local.add(match[2]);
   return local;
 }
 
@@ -191,15 +211,7 @@ function localTokens(source) {
  * `/(--token)`), and `var(--token)` inside an arbitrary value or an inline style.
  */
 function referencedTokens(rawSource) {
-  // Comments are prose ABOUT tokens, not references to them — `sheet.tsx`'s doc block explains the
-  // arbitrary-value contract by naming a placeholder `var(--token)`. Blanked rather than removed so
-  // every reported line number still matches the file.
-  const source = rawSource
-    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "))
-    .replace(
-      /(^|[^:])\/\/[^\n]*/g,
-      (line, lead) => lead + " ".repeat(line.length - lead.length),
-    );
+  const source = withoutComments(rawSource);
   const referenced = new Map(); // token -> first line
   const lineOf = (index) => source.slice(0, index).split("\n").length;
   const dynamic = (token) => token.endsWith("-");
@@ -339,6 +351,34 @@ if (process.argv.includes("--self-test")) {
       );
       process.exit(1);
     }
+    const assigned = `el.style.setProperty(\n  "--label-surface",\n  bg,\n);\nexport const ok = "fill:var(--label-surface)";`;
+    if (fileProblems("specimen.tsx", assigned, contract).length !== 0) {
+      console.error(
+        "✗ verify-token-references --self-test: a custom property the file assigns with a " +
+          "literal `style.setProperty` was rejected",
+      );
+      process.exit(1);
+    }
+    for (const [what, specimen] of [
+      [
+        "a commented-out setProperty",
+        `// el.style.setProperty("--ghost", bg);\nexport const bad = "fill:var(--ghost)";`,
+      ],
+      [
+        "a setProperty for a different name",
+        `el.style.setProperty("--other", bg);\nexport const bad = "fill:var(--ghost)";`,
+      ],
+      [
+        "a setProperty that is not an element's style",
+        `map.setProperty("--ghost", bg);\nexport const bad = "fill:var(--ghost)";`,
+      ],
+    ])
+      if (fileProblems("specimen.tsx", specimen, contract).length !== 1) {
+        console.error(
+          `✗ verify-token-references --self-test: ${what} was taken as declaring --ghost`,
+        );
+        process.exit(1);
+      }
     const runtime = `export const ok = "max-h-(--available-height)";`;
     if (fileProblems("specimen.tsx", runtime, contract).length !== 0) {
       console.error(
@@ -380,8 +420,8 @@ if (process.argv.includes("--self-test")) {
     }
     console.log(
       "✓ verify-token-references --self-test: two undefined tokens rejected; a file-local " +
-        "custom property, a Base UI runtime variable and a block sibling's declaration accepted, " +
-        "and an undeclared variable inside a block still rejected",
+        "custom property (style object or a literal style.setProperty in code), a Base UI runtime variable and a block sibling's declaration accepted, " +
+        "and an undeclared variable inside a block, or one only a comment or another name's setProperty assigns, still rejected",
     );
   } finally {
     rmSync(scratch, { recursive: true, force: true });

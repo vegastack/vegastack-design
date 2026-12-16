@@ -1,6 +1,13 @@
 # component: input-otp
-# decisions: DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, BRD-12
+# decisions: DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, BRD-12, MOT-16, FOC-17
 # hunks:
+#   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
+#     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
+#     1.4.11 asks for a 3:1 boundary only where the boundary is the sole cue; hover steps up to
+#     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the slot's colour/border transition is
+#     `duration-quick ease-standard` (upstream's `duration-150 ease-out`); the caret's dead
+#     `duration-1000` (its blink keyframe sets its own length) is dropped.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   FOC-1, FOC-3, FOC-6: the active slot's `data-[active=true]:border-ring` plus
@@ -23,7 +30,7 @@
 #     with `transition-[color,background-color,border-color] duration-150 ease-out`. The
 #     `not-…invalid` guard keeps an invalid field's destructive border in every state.
 diff --git a/input-otp.tsx b/input-otp.tsx
-index 401d035..67256e8 100644
+index 401d035..8c7a77b 100644
 --- a/input-otp.tsx
 +++ b/input-otp.tsx
 @@ -1,29 +1,29 @@
@@ -80,7 +87,7 @@ index 401d035..67256e8 100644
  }
  
  function InputOTPSlot({
-@@ -44,18 +44,18 @@ function InputOTPSlot({
+@@ -44,29 +44,29 @@ function InputOTPSlot({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -99,12 +106,16 @@ index 401d035..67256e8 100644
        className={cn(
 -        "relative flex size-8 items-center justify-center border-y border-e border-input text-sm transition-all outline-none first:rounded-s-lg first:border-s last:rounded-e-lg aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-3 data-[active=true]:ring-ring/50 data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40",
 -        className
-+        "relative flex size-8 items-center justify-center border-y border-e border-input text-sm transition-[color,background-color,border-color] duration-150 ease-out outline-none first:rounded-s-control first:border-s last:rounded-e-control aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:not-aria-invalid:border-input-focus dark:bg-input/30",
++        "relative flex size-8 items-center justify-center border-y border-e border-border text-sm transition-[color,background-color,border-color] duration-quick ease-standard outline-none first:rounded-s-control first:border-s last:rounded-e-control aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:not-aria-invalid:border-input-focus dark:bg-input/30",
 +        className,
        )}
        {...props}
      >
-@@ -66,7 +66,7 @@ function InputOTPSlot({
+       {char}
+       {hasFakeCaret && (
+         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />
++          <div className="h-4 w-px animate-caret-blink bg-foreground" />
          </div>
        )}
      </div>

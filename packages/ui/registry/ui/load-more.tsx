@@ -1,4 +1,4 @@
-// @vegastack load-more@0.166.1 sha256-nvB8YiyrfPX72SY4rftY9EHJR2Gzep2zGhk7q1qlthM=
+// @vegastack load-more@0.174.0 sha256-7+uEWNrWCl97fkPuN5h2Y8a2M5+NcTgUtivHTSjy0RI=
 
 "use client";
 
@@ -28,7 +28,7 @@ return it as one value.
   promise it returned to settle, or `loading` to rise and fall, or, for a host
   that reports neither, the rows to land (the sentinel moves) — before it can
   fire again. Pass `loading` or return a promise; the last is a heuristic.
-- No button and no spinner while paging. The one control is the "Retry"
+- No button and no spinner while paging. The one control is the "Try again"
   a failed page shows, because retrying a failure automatically on scroll
   would hammer a broken endpoint; rows already loaded stay.
 - Appending below the reader never moves the scroll position, and nothing
@@ -51,7 +51,7 @@ export interface LoadMoreState {
    */
   loading?: boolean;
   /**
-   * The last fetch failed. Shown as a message above a "Retry" button; rows already loaded stay
+   * The last fetch failed. Shown as a message above a "Try again" button; rows already loaded stay
    * and loading pauses until the retry.
    * @default undefined
    */
@@ -62,7 +62,7 @@ export interface LoadMoreState {
 export interface LoadMoreProps extends LoadMoreState {
   /**
    * The button's label after an `error`.
-   * @default "Retry"
+   * @default "Try again"
    */
   retryLabel?: string;
   /**
@@ -134,7 +134,7 @@ export function LoadMore({
   onLoadMore,
   loading = false,
   error,
-  retryLabel = "Retry",
+  retryLabel = "Try again",
   endLabel,
   skeleton,
   rootMargin = "0px 0px 320px 0px",

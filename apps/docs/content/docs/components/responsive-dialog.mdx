@@ -1,6 +1,6 @@
 ---
 title: Responsive Dialog
-description: One overlay API — a centred Dialog from 768px up, a bottom sheet with a drag handle below it.
+description: The default dialog — a centred Dialog from sm (640px) up, a bottom sheet with a drag handle on phones.
 audience: public
 registry: responsive-dialog
 status: stable
@@ -38,7 +38,12 @@ import {
 </ResponsiveDialog>;
 ```
 
-Write the dialog once. From 768px up it is a `Dialog` of the `size` you pass (`md` for share,
+**This is the dialog to use.** Every dialog a person can open on a phone — create, move, rename,
+share, members, settings — is a `ResponsiveDialog`, so the phone always gets a sheet it can reach
+with a thumb (API-50, one component per job). A plain `Dialog` is for the rare surface no phone can
+open; a confirmation is `ConfirmDialog`.
+
+Write the dialog once. From `sm` (640px) up it is a `Dialog` of the `size` you pass (`md` for share,
 members and settings dialogs); below that it is a bottom `Sheet`: full width, as tall as its content
 up to 85% of the screen, a drag handle at the top, the same header and body, and a footer that stays
 at the bottom and clears the home indicator. The consumer writes no `useIsMobile` branch and no
@@ -54,8 +59,12 @@ form applies the next time it opens.
 ## Scope
 
 - Owns: the switch between `Dialog` and a bottom `Sheet`, the handle and the safe-area footer.
-- Does not own: the dialog's content, its sizes (they are `Dialog`'s) or the sheet's motion (it is
-  `Sheet`'s).
+- Does not own: the dialog's content or its sizes (they are `Dialog`'s).
+- `FormDialog`, `FormDialogFields` and `FormDialogOptional` own a form's anatomy on top of it: the
+  `form` element, the width, the two-column grid, folded optional groups and the sticky footer.
+- Motion (MOT-16): the dialog form scales in on `duration-quick` with `ease-enter` and leaves on
+  `duration-quick-exit` with `ease-exit`; the sheet form rises on `duration-layout` and drops on
+  `duration-state-exit`. Exits are faster than entries; reduced motion keeps no movement.
 - Compose with: anything a `Dialog` holds — `share-01` uses it for Share.
 
 ## Anatomy
@@ -73,11 +82,69 @@ form applies the next time it opens.
   file="components/preview/responsive-dialog.tsx"
 />
 
+### Form dialog
+
+A create or edit form is a `FormDialog`, the form's anatomy on this dialog: **`lg` wide** (672px),
+**two columns from 640px** (`FormDialogFields`; a name or an address line takes
+`className="sm:col-span-2"`), **one row per repeating value** (`MultiValueField`: value · kind ·
+Primary · ⋯), **optional groups folded** behind one quiet line until opened (`FormDialogOptional`,
+"+ Add address"), and a **sticky footer** with Cancel and the primary on the right. A common create
+needs no body scroll: whatever isn't needed to create the record belongs on the record page.
+
+```tsx
+<FormDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="New company"
+  onSubmit={create}
+>
+  <FormDialogFields>…Name (sm:col-span-2) · Type · Industry…</FormDialogFields>
+  <FormDialogOptional label="Add address" title="Address">
+    …
+  </FormDialogOptional>
+</FormDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogForm"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
+### Opened without a trigger
+
+When something else opens the dialog — a toolbar's "New" button that sets `open`, or a shortcut —
+the dialog has no trigger to return focus to. Pass that button as `finalFocus`, and focus goes back
+to it when the dialog closes.
+
+```tsx
+const newButton = React.useRef<HTMLButtonElement>(null);
+
+<Button ref={newButton} onClick={() => setOpen(true)}>New contact</Button>
+<FormDialog open={open} onOpenChange={setOpen} finalFocus={newButton} title="New contact" onSubmit={create}>
+  …
+</FormDialog>
+```
+
+<ComponentPreview
+  name="responsiveDialogFinalFocus"
+  file="components/preview/responsive-dialog.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
   path="../../packages/ui/registry/ui/responsive-dialog.tsx"
   name="ResponsiveDialogProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/responsive-dialog.tsx"
+  name="FormDialogProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/responsive-dialog.tsx"
+  name="FormDialogOptionalProps"
 />
 
 `ResponsiveDialogContent` takes `DialogContent`'s props (`size`, `showCloseButton`, `closeLabel`).
@@ -103,4 +170,9 @@ form applies the next time it opens.
 <DoDont
   do="Use it for any dialog a phone user can open: share, members, move, create."
   dont="Branch on useIsMobile to mount a Dialog or a Sheet yourself."
+/>
+
+<DoDont
+  do="Start every new dialog as a ResponsiveDialog; pass breakpoint only when a layout truly needs a wider sheet range."
+  dont="Reach for a plain Dialog that stays a small centred box on a phone."
 />

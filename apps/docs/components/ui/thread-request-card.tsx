@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.166.1 sha256-Pdi6cfCU1qhbe49LE0VJHLFCqS4N170/+yw1SFLqHLQ=
+// @vegastack thread-request-card@0.174.0 sha256-Qi8vsw1MY069I9AxyUJp2sznozojJ4imJebT7Kp6j3A=
 
 "use client";
 
@@ -125,7 +125,7 @@ function RequestLine({
               {" "}
               <AppLink
                 href={savedHref}
-                className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+                className="whitespace-nowrap text-foreground underline underline-offset-2"
               >
                 Agent permissions
               </AppLink>
@@ -136,11 +136,18 @@ function RequestLine({
       {result ? (
         <p
           data-slot="request-line-result"
-          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ps-6 text-xs"
+          className={cn(
+            "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+            // The spinner hangs in the status glyph's 16px column, so "Running" starts on the
+            // words' edge like every other line of the request.
+            result === "running" ? "ps-0" : "ps-6",
+          )}
         >
           {result === "running" ? (
             <>
-              <TextSpinner label="" />
+              <span className="flex w-4 shrink-0 justify-center">
+                <TextSpinner label="" />
+              </span>
               Running
             </>
           ) : result === "done" ? (
@@ -417,7 +424,8 @@ function ThreadRequestCard({
               data-answer="decline"
               variant="ghost"
               disabled={busy}
-              className="text-muted-foreground"
+              // The word and its arrow read as one "Decline ▾": no end padding between them.
+              className="pe-1 text-muted-foreground"
               onClick={() => void answer("decline")}
             >
               {decline.label}
@@ -433,7 +441,7 @@ function ThreadRequestCard({
                 variant="ghost"
                 disabled={busy}
                 aria-label="More ways to decline"
-                className="text-muted-foreground"
+                className="w-6 text-muted-foreground"
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.5} />
               </Button>

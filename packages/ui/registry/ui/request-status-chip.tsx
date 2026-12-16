@@ -1,13 +1,14 @@
-// @vegastack request-status-chip@0.166.1 sha256-l09s1Jci+fERmFEEnPxE9aLFmNfa49ZMBExgfhuqbAw=
+// @vegastack request-status-chip@0.174.0 sha256-UMNqy5Ejut6B6yILng7CikoGfq8UIj99d7QS8F+fpZ0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
 
 /* ------------------------------------------------------------------------------------------------
- * RequestStatusChip — where a request stands, as one chip. Its tone always follows the lifecycle
- * `state`; its words are the state's own, or the table's renamed Status label, or the name of a
+ * RequestStatusChip — where a request stands, as one quiet chip: the lifecycle's glyph in its ink,
+ * then its words, on `StatusChip`'s tonal capsule — the one status look, never a filled pill
+ * (API-50). The glyph always follows the lifecycle `state`; its words are the state's own, or the table's renamed Status label, or the name of a
  * stage inside In progress ("Awaiting receipt"). The chip shows the status only: the request's ID
  * sits beside it in the caller's row.
  * ----------------------------------------------------------------------------------------------*/
@@ -51,21 +52,29 @@ export const REQUEST_STATE_LABEL: Record<RequestState, string> = {
   cancelled: "Cancelled",
 };
 
-/** Each state's tone: a status family's ink on its tint (A11Y-13), or a neutral chip. */
-const TONE: Record<RequestState, BadgeVariant> = {
-  draft: "outline",
-  open: "secondary",
-  in_progress: "info",
-  awaiting_approval: "warning",
-  approved: "success",
-  declined: "destructive",
-  completed: "success",
-  cancelled: "outline",
+/** Each state as the one status look: its glyph group, a semantic key where the glyph is its own, and
+ * a hue only where the state needs one beyond its group's ink. */
+const STATUS: Record<
+  RequestState,
+  Pick<StatusOption, "group" | "semanticKey" | "hue">
+> = {
+  draft: { group: "backlog" },
+  open: { group: "unstarted" },
+  in_progress: { group: "started" },
+  awaiting_approval: {
+    group: "started",
+    semanticKey: "in_review",
+    hue: "yellow",
+  },
+  approved: { group: "completed" },
+  declined: { group: "lost", hue: "red" },
+  completed: { group: "completed" },
+  cancelled: { group: "canceled" },
 };
 
 /**
- * `RequestStatusChip` — a request's status as one chip: the tone from `state`, the words from
- * `label` or the state.
+ * `RequestStatusChip` — a request's status as one quiet chip: the glyph from `state`, the words
+ * from `label` or the state.
  *
  * @example
  * <RequestStatusChip state="in_progress" label="Awaiting receipt" />
@@ -78,20 +87,14 @@ export function RequestStatusChip({
   ...props
 }: RequestStatusChipProps) {
   return (
-    <Badge
-      variant={TONE[state]}
+    <StatusChip
+      variant="chip"
+      size={size === "sm" ? "sm" : "default"}
+      status={{ ...STATUS[state], label: label ?? REQUEST_STATE_LABEL[state] }}
       data-slot="request-status-chip"
       data-state={state}
-      data-size={size}
-      className={cn(
-        "max-w-full min-w-0",
-        size === "sm" && "h-4 px-1.5",
-        state === "cancelled" && "text-muted-foreground",
-        className,
-      )}
+      className={cn("max-w-full min-w-0", className)}
       {...props}
-    >
-      <span className="truncate">{label ?? REQUEST_STATE_LABEL[state]}</span>
-    </Badge>
+    />
   );
 }

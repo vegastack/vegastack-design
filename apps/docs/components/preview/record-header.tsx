@@ -1,95 +1,156 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  Bell,
-  Calendar,
-  Circle,
-  CircleCheck,
-  Clock,
-  Ellipsis,
-  FileText,
-  Plus,
-  Share2,
-} from "lucide-react";
+import { Circle, CircleCheck, Plus } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   RecordHeader,
   RecordHeaderSkeleton,
+  RecordKey,
 } from "@/components/ui/record-header";
-import { MetaLine, MetaLineItem } from "@/components/ui/meta-line";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MembersStack } from "@/components/ui/members-stack";
 import { ContactMenu } from "@/components/ui/contact-menu";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatusPicker, type StatusOption } from "@/components/ui/status-picker";
+import { stageColor, type StageInput } from "@/lib/stage-color";
 
-const PEOPLE = [
-  { name: "Asha Kumar", hue: "blue" as const },
-  { name: "Ravi Menon", hue: "green" as const },
-];
+/** A deal pipeline; every stage in its one colour (R17). */
+const PIPELINE = [
+  { id: "lead", name: "Lead" },
+  { id: "qualified", name: "Qualified" },
+  { id: "quote", name: "Quote", hue: "pink" },
+  { id: "negotiation", name: "Negotiation" },
+  { id: "won", name: "Won", outcome: "won" },
+  { id: "lost", name: "Lost", outcome: "lost" },
+] satisfies StageInput[];
 
-/** A record's full-page head: where it lives, its key, the title renamed in place, status, meta. */
+const DEAL_STAGES: StatusOption[] = PIPELINE.map((stage) => ({
+  id: stage.id,
+  label: stage.name,
+  group: ("outcome" in stage && stage.outcome) || "open",
+  hue: stageColor(stage, { stages: PIPELINE }).hue,
+}));
+
+/** A stand-in for the record's `ScopeTabs`. */
+function Views() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="tasks">Tasks</TabsTrigger>
+        <TabsTrigger value="files">Files</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
+
+/** A record's title block: id chip, the title renamed in place, one description line, the tabs. */
 export function recordHeader(): ReactNode {
-  const [title, setTitle] = useState("Pricing note for the Q4 range");
+  const [title, setTitle] = useState("Q4 range launch");
   return (
     <Wrapper className="block">
       <RecordHeader
-        eyebrow={<span className="truncate">Sales · Pricing</span>}
-        keyBadge="DOC-31"
-        icon={<FileText />}
+        keyBadge="J-4"
         title={title}
         onRename={setTitle}
-        status={<Badge variant="secondary">In review</Badge>}
-        presence={<MembersStack people={PEOPLE} label="Viewing now" />}
-        actions={
-          <>
-            <Button variant="outline" size="sm">
-              <Share2 />
-              Share
-            </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Watch">
-              <Bell />
-            </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Page actions">
-              <Ellipsis />
-            </Button>
-          </>
-        }
-        meta={
-          <MetaLine>
-            <MetaLineItem icon={<Calendar />}>Created 12 Oct</MetaLineItem>
-            <MetaLineItem icon={<Clock />}>Updated 2h ago</MetaLineItem>
-          </MetaLine>
-        }
+        description="Launch the Strada and Linea ranges with pricing, samples and the dealer kit."
+        tabs={<Views />}
       />
     </Wrapper>
   );
 }
 
-/** A Sales record's head: Log activity (the one primary), Contact ▾ (the one menu), then ⋯. */
-export function recordHeaderSales(): ReactNode {
+/** A lead's one primary on the title row: right-aligned, centred on the title's first line. */
+export function recordHeaderPrimary(): ReactNode {
   return (
     <Wrapper className="block">
       <RecordHeader
-        eyebrow={<span className="truncate">Sales · Companies</span>}
-        title="ABC Lighting"
-        actions={
-          <>
-            <Button size="sm">
-              <Plus />
-              Log activity
-            </Button>
-            <ContactMenu
-              className="h-7 px-2.5 text-xs"
-              phones={[{ e164: "+919876543210", homeCountry: "IN" }]}
-              emails={[{ address: "purchase@abclighting.in" }]}
-            />
-            <Button variant="ghost" size="icon-sm" aria-label="More actions">
-              <Ellipsis />
-            </Button>
-          </>
-        }
+        keyBadge="LEAD-31"
+        title="Maple & Hearth Furniture — showroom lighting"
+        primary={<Button>Convert</Button>}
+        tabs={<Views />}
       />
+    </Wrapper>
+  );
+}
+
+/**
+ * A company's everyday actions one click away (R5): Contact ▾ and Log activity on the title row,
+ * wrapping under the title on a phone.
+ */
+export function recordHeaderActions(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        title="ABC Contractors"
+        actions={
+          <ContactMenu
+            phones={[
+              { e164: "+912026123456", label: "Office", homeCountry: "IN" },
+              { e164: "+919822041234", label: "Mobile", homeCountry: "IN" },
+            ]}
+            emails={[{ address: "purchase@abc.in" }]}
+          />
+        }
+        primary={
+          <Button>
+            <Plus />
+            Log activity
+          </Button>
+        }
+        tabs={<Views />}
+      />
+    </Wrapper>
+  );
+}
+
+/** A deal's header: the stage picker on the title row, its glyph in the stage's one colour (R17). */
+export function recordHeaderDeal(): ReactNode {
+  const [stage, setStage] = useState<string | null>("negotiation");
+  return (
+    <Wrapper className="block">
+      <RecordHeader
+        keyBadge="DEAL-MHF"
+        title="ABC – Metro Depot"
+        description="₹8,40,000 · closes 30 Dec"
+        actions={
+          <StatusPicker
+            options={DEAL_STAGES}
+            value={stage}
+            onValueChange={setStage}
+            recordLabel="ABC – Metro Depot"
+            variant="outline"
+          />
+        }
+        primary={
+          <Button>
+            <Plus />
+            Log activity
+          </Button>
+        }
+        tabs={<Views />}
+      />
+    </Wrapper>
+  );
+}
+
+/** The one id chip, wherever an id shows: a header, a peek's path, a row. */
+export function recordHeaderKey(): ReactNode {
+  return (
+    <Wrapper className="gap-3">
+      <RecordKey>DEAL-MHF</RecordKey>
+      <RecordKey>J-3</RecordKey>
+      <RecordKey render={<a href="#task-42" />}>TASK-42</RecordKey>
+    </Wrapper>
+  );
+}
+
+/** A Library page in its reading view: the title in Geist Serif. */
+export function recordHeaderReading(): ReactNode {
+  const [title, setTitle] = useState("Pricing note for the Q4 range");
+  return (
+    <Wrapper className="block">
+      <RecordHeader variant="reading" title={title} onRename={setTitle} />
     </Wrapper>
   );
 }
@@ -97,12 +158,14 @@ export function recordHeaderSales(): ReactNode {
 /** The level-2 head a peek uses, with only a key and a title. */
 export function recordHeaderPeek(): ReactNode {
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeader
-        level={2}
-        keyBadge="TASK-12"
-        title="Draft the Q4 pricing note"
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeader
+          level={2}
+          keyBadge="TASK-12"
+          title="Draft the Q4 pricing note"
+        />
+      </div>
     </Wrapper>
   );
 }
@@ -111,22 +174,24 @@ export function recordHeaderPeek(): ReactNode {
 export function recordHeaderLeading(): ReactNode {
   const [done, setDone] = useState(false);
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeader
-        level={2}
-        keyBadge="TASK-12"
-        leading={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={done ? "Status: Done" : "Status: Todo"}
-            onClick={() => setDone((d) => !d)}
-          >
-            {done ? <CircleCheck /> : <Circle />}
-          </Button>
-        }
-        title="Draft the Q4 pricing note"
-      />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeader
+          level={2}
+          keyBadge="TASK-12"
+          leading={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={done ? "Status: Done" : "Status: Todo"}
+              onClick={() => setDone((d) => !d)}
+            >
+              {done ? <CircleCheck /> : <Circle />}
+            </Button>
+          }
+          title="Draft the Q4 pricing note"
+        />
+      </div>
     </Wrapper>
   );
 }
@@ -134,8 +199,10 @@ export function recordHeaderLeading(): ReactNode {
 /** The loading shape at the same heights. */
 export function recordHeaderSkeleton(): ReactNode {
   return (
-    <Wrapper className="block max-w-md">
-      <RecordHeaderSkeleton level={2} />
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-md">
+        <RecordHeaderSkeleton tabs />
+      </div>
     </Wrapper>
   );
 }

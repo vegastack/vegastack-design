@@ -1,12 +1,14 @@
-// @vegastack context-menu@0.166.1 sha256-nX8dLQUjNZJgqeKiiEvzST6APSlfCnaWS87R+J7Cg68=
+// @vegastack context-menu@0.174.0 sha256-3hJhYODVVMZEdcHBpWzLmy5LY8dL/4VcEt+QP/+gAM8=
 
 "use client";
 
 import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
-import { cn } from "@vegastack/design";
+import { cn, FLOATING } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutKeys } from "@/components/ui/shortcuts";
 
 import {
   ItemDescriptionContext,
@@ -49,6 +51,7 @@ function ContextMenuContent({
   alignOffset = 4,
   side = "inline-end",
   sideOffset = 0,
+  children,
   ...props
 }: ContextMenuPrimitive.Popup.Props &
   Pick<
@@ -60,6 +63,7 @@ function ContextMenuContent({
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Positioner
+        collisionPadding={FLOATING.collisionPadding}
         className={cn("isolate z-50 outline-none", themeScope)}
         align={align}
         alignOffset={alignOffset}
@@ -69,11 +73,18 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
           className={cn(
-            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-36 origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
-        />
+        >
+          <div
+            data-slot="context-menu-scroller"
+            className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6"
+          >
+            {children}
+          </div>
+        </ContextMenuPrimitive.Popup>
       </ContextMenuPrimitive.Positioner>
     </ContextMenuPrimitive.Portal>
   );
@@ -265,19 +276,47 @@ function ContextMenuSeparator({
   );
 }
 
+/**
+ * OVL-24: the item's keyboard shortcut as `Kbd` chips, the same hint the tooltip draws. Pass
+ * `keys` (a binding such as `"mod+k"`, shown in the reader's platform glyphs through
+ * `ShortcutKeys`), or the glyphs as text (`"⌘P"`, `"Ctrl+P"`): one chip per key.
+ */
 function ContextMenuShortcut({
   className,
+  keys,
+  children,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & {
+  /** A registered binding (`"mod+k"`), drawn in the reader's platform glyphs. @default undefined */
+  keys?: string | readonly string[];
+}) {
+  const glyphs =
+    typeof children === "string"
+      ? children.includes("+")
+        ? children.split("+")
+        : Array.from(children)
+      : null;
   return (
     <span
       data-slot="context-menu-shortcut"
       className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/context-menu-item:text-accent-foreground",
+        "ms-auto flex shrink-0 items-center text-xs text-muted-foreground group-focus/context-menu-item:text-accent-foreground",
         className,
       )}
       {...props}
-    />
+    >
+      {keys !== undefined ? (
+        <ShortcutKeys keys={keys} />
+      ) : glyphs ? (
+        <KbdGroup>
+          {glyphs.map((glyph, index) => (
+            <Kbd key={index}>{glyph}</Kbd>
+          ))}
+        </KbdGroup>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 

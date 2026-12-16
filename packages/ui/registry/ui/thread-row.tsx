@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.170.0 sha256-MdYpaUWCnszK8CVgkeIYPJGbWAoHMmMWvVse2NDWLt4=
+// @vegastack thread-row@0.174.0 sha256-YZxImJxTNtY+y1htZVxMEFkgPrPGAxBx0m2GNhF3rxE=
 
 "use client";
 
@@ -7,9 +7,9 @@ import { cn } from "@vegastack/design";
 import { MessagesSquare, MoreHorizontal, Repeat } from "lucide-react";
 
 import { AppLink } from "@/components/ui/link-provider";
-import { AvatarGroup } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MembersStack } from "@/components/ui/members-stack";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
 import {
   DropdownMenu,
@@ -24,11 +24,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  PERSON_AVATAR_STACK_RING,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { type Person } from "@/components/ui/person-avatar";
 import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 import {
   useDateFormat,
@@ -40,6 +36,7 @@ import { StatusGlyph } from "@/components/ui/status-glyph";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import {
   dayDelta,
+  formatDate,
   formatDateTime,
   formatTimeOfDay,
   type DateTimeOptions,
@@ -198,21 +195,29 @@ function when(at: string, options: DateTimeOptions): string {
 
 /**
  * An automation's second line: "Last run <time> · Next <time>", "Not run yet · Next <time>",
- * "Last run <time> · Not scheduled" or "Last run <time> · Paused".
+ * "Last run <time> · Not scheduled" or, paused, "Paused · Last run <time>".
  */
 export function automationLine(
   origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
   options: DateTimeOptions = {},
 ): string {
+  return automationParts(origin, options).join(" · ");
+}
+
+function automationParts(
+  origin: Extract<ThreadRowOrigin, { kind: "automation" }>,
+  options: DateTimeOptions,
+): string[] {
   const last = origin.lastRunAt
     ? `Last run ${when(origin.lastRunAt, options)}`
     : "Not run yet";
-  const next = origin.paused
-    ? "Paused"
-    : origin.nextRunAt
-      ? `Next ${when(origin.nextRunAt, options)}`
-      : "Not scheduled";
-  return `${last} · ${next}`;
+  // A paused automation says so first: on a narrow row the line drops parts from its end, and
+  // the state matters more than when it last ran.
+  if (origin.paused) return ["Paused", last];
+  const next = origin.nextRunAt
+    ? `Next ${when(origin.nextRunAt, options)}`
+    : "Not scheduled";
+  return [last, next];
 }
 
 function StatusSlot({
@@ -224,12 +229,12 @@ function StatusSlot({
 }) {
   switch (status.kind) {
     case "needs-you":
-      // COL-25: a status hue is a glyph and words, never a fill.
+      // COL-25: the person's turn is a ✋ and words in the body ink, never amber.
       return (
         <span
           data-slot="thread-row-status"
           data-status="needs-you"
-          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-warning-text"
+          className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-foreground"
         >
           <StatusGlyph status="needs-you" size={14} label={null} />
           Needs you
@@ -253,10 +258,21 @@ function StatusSlot({
           data-status="waiting"
           className="min-w-0 truncate text-xs text-muted-foreground tabular-nums"
         >
-          Waiting until{" "}
-          {dayDelta(status.until, options) === 0
-            ? formatTimeOfDay(status.until, options)
-            : when(status.until, options)}
+          {/* A phone drops the time from a later day ("Until Dec 18"); the words stay whole. */}
+          <span className="max-sm:hidden">Waiting until </span>
+          <span className="sm:hidden">Until </span>
+          {dayDelta(status.until, options) === 0 ? (
+            formatTimeOfDay(status.until, options)
+          ) : (
+            <>
+              <span className="max-sm:hidden">
+                {when(status.until, options)}
+              </span>
+              <span className="sm:hidden">
+                {formatDate(status.until, options)}
+              </span>
+            </>
+          )}
         </span>
       );
     case "unread":
@@ -353,7 +369,8 @@ function ThreadRow({
   const unread = statusList(status).some((s) => s.kind === "unread");
   const automation = origin?.kind === "automation" ? origin : null;
   const name = automation ? automation.name : title;
-  const second = automation ? automationLine(automation, options) : summary;
+  const parts = automation ? automationParts(automation, options) : null;
+  const second = parts ? parts.join(" · ") : summary;
   const producedWords = automation ? null : producedLine(produced);
   const ordered = actions
     ? ACTION_ORDER.flatMap((id) => actions.filter((a) => a.id === id))
@@ -394,15 +411,34 @@ function ThreadRow({
               <span className="sr-only">, unread</span>
             ) : null}
           </AppLink>
-          <span
-            data-slot="thread-row-time"
-            className="shrink-0 text-xs text-muted-foreground tabular-nums"
-          >
-            {time}
-          </span>
         </div>
-        <div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-          {second ? (
+        {/* One text line high, like the status beside it: a taller faces stack hangs over the
+            line instead of pushing the summary below the status's baseline. */}
+        <div className="flex h-5 min-w-0 items-center gap-2 text-sm text-muted-foreground">
+          {parts ? (
+            // An automation's parts drop whole from the end when the row is narrow (a wrapped part
+            // falls onto a clipped second line), never cut mid-time; only a first part that is
+            // alone too long for the row truncates.
+            <span
+              data-slot="thread-row-summary"
+              title={second}
+              className="flex h-5 min-w-0 flex-1 flex-wrap overflow-hidden"
+            >
+              {parts.map((part, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "whitespace-nowrap",
+                    index === 0
+                      ? "min-w-0 truncate"
+                      : "before:mx-1 before:content-['·']",
+                  )}
+                >
+                  {part}
+                </span>
+              ))}
+            </span>
+          ) : second ? (
             <span
               data-slot="thread-row-summary"
               title={second}
@@ -425,21 +461,14 @@ function ThreadRow({
             </span>
           ) : null}
           {faces ? (
-            <AvatarGroup
-              data-slot="thread-row-people"
-              max={3}
+            // API-50: the one members stack; `relative` lifts it over the row's stretched link. On a
+            // phone it gives its room to the summary, like the produced and by lines.
+            <MembersStack
+              people={faces}
               total={peopleCount}
-              className="shrink-0 -space-x-1.5"
-            >
-              {faces.map((person, index) => (
-                <PersonAvatar
-                  key={person.id ?? index}
-                  person={person}
-                  size="sm"
-                  className={PERSON_AVATAR_STACK_RING}
-                />
-              ))}
-            </AvatarGroup>
+              label="People"
+              className="relative shrink-0 max-sm:hidden"
+            />
           ) : null}
           {sharedBy || startedBy ? (
             // Inside the row's link area: the names read as text, never their own card.
@@ -465,50 +494,60 @@ function ThreadRow({
           ) : null}
         </div>
       </div>
-      {shown || ordered.length ? (
-        <div className="flex h-5 max-w-[45%] min-w-0 shrink-0 items-center gap-1 self-center">
-          {shown ? <StatusSlot status={shown} options={options} /> : null}
-          {ordered.length ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Actions for ${name}`}
-                    data-slot="thread-row-menu"
-                    className="relative z-10 opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-                  />
+      {/* One meta column at the row's end: the time over the status, both on the right edge, so
+          every row's meta lines up (it used to sit after a summary of any length). Each line is
+          the height of the text line beside it. */}
+      <div className="flex max-w-[45%] min-w-0 shrink-0 flex-col items-end gap-0.5">
+        <span
+          data-slot="thread-row-time"
+          className="flex h-5 shrink-0 items-center text-xs text-muted-foreground tabular-nums"
+        >
+          {time}
+        </span>
+        {shown ? (
+          <div className="flex h-5 max-w-full min-w-0 items-center">
+            <StatusSlot status={shown} options={options} />
+          </div>
+        ) : null}
+      </div>
+      {/* The ⋯ is its own column after the meta, so the time and the status share one edge. */}
+      {ordered.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Actions for ${name}`}
+                data-slot="thread-row-menu"
+                className="relative z-10 self-center opacity-0 transition-opacity duration-quick group-focus-within/thread-row:opacity-100 group-hover/thread-row:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+              />
+            }
+          >
+            <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-44">
+            {ordered.map((action) => (
+              <DropdownMenuItem
+                key={action.id}
+                data-action={action.id}
+                variant={action.id === "delete" ? "destructive" : "default"}
+                disabled={action.disabled}
+                aria-keyshortcuts={
+                  action.id === "delete" ? "Backspace" : ACTION_KEY[action.id]
                 }
+                onClick={action.onSelect}
               >
-                <MoreHorizontal aria-hidden="true" strokeWidth={1.5} />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
-                {ordered.map((action) => (
-                  <DropdownMenuItem
-                    key={action.id}
-                    data-action={action.id}
-                    variant={action.id === "delete" ? "destructive" : "default"}
-                    disabled={action.disabled}
-                    aria-keyshortcuts={
-                      action.id === "delete"
-                        ? "Backspace"
-                        : ACTION_KEY[action.id]
-                    }
-                    onClick={action.onSelect}
-                  >
-                    {ACTION_LABEL[action.id]({ pinned, unread })}
-                    {ACTION_KEY[action.id] ? (
-                      <DropdownMenuShortcut aria-hidden="true">
-                        {ACTION_KEY[action.id]}
-                      </DropdownMenuShortcut>
-                    ) : null}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-        </div>
+                {ACTION_LABEL[action.id]({ pinned, unread })}
+                {ACTION_KEY[action.id] ? (
+                  <DropdownMenuShortcut aria-hidden="true">
+                    {ACTION_KEY[action.id]}
+                  </DropdownMenuShortcut>
+                ) : null}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
     </div>
   );

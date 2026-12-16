@@ -1,4 +1,4 @@
-// @vegastack field@0.166.1 sha256-W+NndHsEeIilyxByAloWKe8d/zNgOvag9S4vkvSHpGU=
+// @vegastack field@0.174.0 sha256-yROD+74GQghNu7v7X1Q6sYs5qajx7MW9PIBS25s2AIk=
 
 "use client";
 
@@ -67,7 +67,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "mb-1.5 font-medium data-[variant=label]:mb-2 data-[variant=label]:text-sm data-[variant=legend]:text-base",
         className,
       )}
       {...props}
@@ -88,23 +88,20 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive-text",
-  {
-    variants: {
-      orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      },
-    },
-    defaultVariants: {
-      orientation: "vertical",
+const fieldVariants = cva("group/field flex w-full gap-2", {
+  variants: {
+    orientation: {
+      vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+      horizontal:
+        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+      responsive:
+        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
     },
   },
-);
+  defaultVariants: {
+    orientation: "vertical",
+  },
+});
 
 function Field({
   className,
@@ -155,7 +152,7 @@ function FieldLabel({
     <Root
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/30 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/20",
+        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/70 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-data-checked:border-border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/60",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className,
       )}
@@ -193,14 +190,16 @@ function FieldHeader({ className, ...props }: React.ComponentProps<"div">) {
 /**
  * The trailing action of a `FieldHeader` — a small button or link that acts on the whole field.
  * Its negative block margin lets a `size="sm"` button sit on the label row without making the
- * row taller than the label.
+ * row taller than the label. It centres on that row rather than sharing the label's baseline: a
+ * button that leads with an icon takes its baseline from the icon's bottom edge, which lifted
+ * "+ Add more" 2.5px above the label.
  */
 function FieldAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-action"
       className={cn(
-        "-my-1 ms-auto flex shrink-0 items-center gap-2",
+        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
         className,
       )}
       {...props}
@@ -424,7 +423,7 @@ function FieldError({
     }
 
     return (
-      <ul className="ms-4 flex list-disc flex-col gap-1">
+      <ul className="flex flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
             error?.message && <li key={index}>{error.message}</li>,

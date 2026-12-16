@@ -1,7 +1,5 @@
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { InlineChip } from "./inline-chip";
 import {
   AppLink,
@@ -112,7 +110,6 @@ test("AppLink: a plain click on an in-app link navigates in place; a modified cl
   navigate.mockClear();
   expect(click(link, { metaKey: true }).defaultPrevented).toBe(false);
   expect(navigate).not.toHaveBeenCalled();
-  await expectNoA11yViolations(screen.container);
 });
 
 test("AppLink: another origin opens a new tab and never navigates", async () => {

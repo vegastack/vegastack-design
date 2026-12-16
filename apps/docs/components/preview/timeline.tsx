@@ -211,7 +211,7 @@ function many(from: number, count: number): TimelineRow[] {
 export function timelinePaged(): ReactNode {
   return (
     <Frame>
-      <div className="max-h-96 overflow-y-auto relative">
+      <div className="relative max-h-96 scroll-fade-y overflow-y-auto">
         <PagedDemo />
       </div>
     </Frame>

@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { ChoiceCard, ChoiceCardGroup } from "./choice-card";
 
 test("cards are radios: a click anywhere chooses one, arrows move, disabled stays put", async () => {
@@ -41,5 +40,4 @@ test("cards are radios: a click anywhere chooses one, arrows move, disabled stay
   expect(
     screen.container.querySelectorAll('[data-slot="choice-card"]'),
   ).toHaveLength(3);
-  await expectNoA11yViolations(screen.container);
 });

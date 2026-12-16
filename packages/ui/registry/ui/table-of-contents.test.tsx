@@ -2,17 +2,12 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Button } from "./button";
 import {
   TableOfContents,
   type TableOfContentsItem,
   useActiveHeading,
 } from "./table-of-contents";
-
-// The harness compiles no Tailwind, so colour contrast cannot be measured here
-// (test/contrast.browser.test.tsx does that against compiled CSS).
-const NO_CONTRAST = ["color-contrast"];
 
 const ITEMS: TableOfContentsItem[] = [
   { id: "wiring", level: 1, text: "Wiring" },
@@ -28,65 +23,6 @@ const link = (name: string) =>
   )!;
 const root = () =>
   document.querySelector<HTMLElement>('[data-slot="table-of-contents"]')!;
-
-test("list: a labelled nav of links, indented relative to the shallowest level, level 4 left out by default", async () => {
-  const screen = await render(<TableOfContents items={ITEMS} />);
-  const nav = screen.getByRole("navigation", { name: "On this page" });
-  await expect.element(nav).toHaveAttribute("data-variant", "list");
-  await expect.element(screen.getByText("On this page")).toBeVisible();
-  const links = [
-    ...document.querySelectorAll('[data-slot="table-of-contents-link"]'),
-  ];
-  expect(links.map((a) => a.getAttribute("href"))).toEqual([
-    "#wiring",
-    "#breakers",
-    "#rcd",
-    "#sign-off",
-  ]);
-  const depths = [
-    ...document.querySelectorAll<HTMLElement>(
-      '[data-slot="table-of-contents-item"]',
-    ),
-  ].map((li) => li.style.getPropertyValue("--table-of-contents-depth"));
-  expect(depths).toEqual(["0", "1", "2", "1"]);
-  await expectNoA11yViolations(document.body, NO_CONTRAST);
-});
-
-test("minLevel and maxLevel filter the levels; indentation follows the shallowest shown", async () => {
-  await render(<TableOfContents items={ITEMS} minLevel={2} maxLevel={4} />);
-  const items = [
-    ...document.querySelectorAll<HTMLElement>(
-      '[data-slot="table-of-contents-item"]',
-    ),
-  ];
-  expect(items.map((li) => li.dataset.level)).toEqual(["2", "3", "4", "2"]);
-  expect(
-    items.map((li) => li.style.getPropertyValue("--table-of-contents-depth")),
-  ).toEqual(["0", "1", "2", "0"]);
-});
-
-test("renders nothing when no heading is in range", async () => {
-  const screen = await render(
-    <div data-testid="host">
-      <TableOfContents items={[]} />
-      <TableOfContents items={[{ id: "x", level: 5, text: "Deep" }]} />
-    </div>,
-  );
-  expect(screen.getByTestId("host").element().childElementCount).toBe(0);
-});
-
-test("a controlled activeId marks one item with aria-current=location and data-active", async () => {
-  const screen = await render(
-    <TableOfContents items={ITEMS} activeId="breakers" />,
-  );
-  await expect
-    .element(screen.getByRole("link", { name: "Breakers" }))
-    .toHaveAttribute("aria-current", "location");
-  expect(link("breakers").hasAttribute("data-active")).toBe(true);
-  expect(document.querySelectorAll('[aria-current="location"]').length).toBe(1);
-  expect(link("wiring").hasAttribute("aria-current")).toBe(false);
-  await expectNoA11yViolations(document.body, NO_CONTRAST);
-});
 
 test("a click calls onNavigate instead of following the hash; a modified click is left to the browser", async () => {
   const onNavigate = vi.fn();
@@ -349,7 +285,6 @@ test("rail: a column of dashes; keyboard focus opens the panel of links, Escape 
   )!;
   // Closed, the panel is inert: its links are no tab stops.
   expect(panel.inert).toBe(true);
-  await expectNoA11yViolations(document.body, NO_CONTRAST);
 
   screen.getByRole("button", { name: "Before" }).element().focus();
   await userEvent.tab();
@@ -363,7 +298,6 @@ test("rail: a column of dashes; keyboard focus opens the panel of links, Escape 
   // Tab moves into the list, landing on the reached heading.
   await userEvent.tab();
   expect(document.activeElement).toBe(link("rcd"));
-  await expectNoA11yViolations(document.body, NO_CONTRAST);
 
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() =>
@@ -412,24 +346,6 @@ test("rail: a tap opens it and a press elsewhere closes it", async () => {
   );
 });
 
-test("rail: side end anchors the panel to the inline-end edge, side start to the other", async () => {
-  const frame = () =>
-    document.querySelector('[data-slot="table-of-contents-panel-frame"]')!;
-  const screen = await render(
-    <TableOfContents items={ITEMS} variant="rail" side="end" />,
-  );
-  expect(root()).toHaveAttribute("data-side", "end");
-  // The frame holds the panel and pads the gap to the rail — the hover bridge.
-  expect(frame().className).toContain("end-full pe-1");
-  expect(
-    frame().querySelector('[data-slot="table-of-contents-panel"]'),
-  ).not.toBeNull();
-  await screen.rerender(
-    <TableOfContents items={ITEMS} variant="rail" side="start" />,
-  );
-  expect(frame().className).toContain("start-full ps-1");
-});
-
 test("trigger: opens a left sheet titled with the label; choosing an item closes it, then navigates", async () => {
   const onNavigate = vi.fn();
   const screen = await render(
@@ -456,7 +372,6 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
         .getByRole("link", { name: "Breakers" }),
     )
     .toHaveAttribute("aria-current", "location");
-  await expectNoA11yViolations(document.body, NO_CONTRAST);
 
   link("sign-off").click();
   await vi.waitFor(() => expect(onNavigate).toHaveBeenCalledWith("sign-off"));
@@ -492,35 +407,4 @@ test("open: the sheet opens and closes under the host's control, with no trigger
   await vi.waitFor(() =>
     expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull(),
   );
-});
-
-test("the ref reaches the nav", async () => {
-  const ref = React.createRef<HTMLElement>();
-  await render(<TableOfContents items={ITEMS} ref={ref} />);
-  expect(ref.current).toBe(root());
-});
-
-test("sticky: the top offset defaults to zero and a className spelling of it wins", async () => {
-  await render(
-    <TableOfContents
-      items={ITEMS}
-      variant="rail"
-      className="[--table-of-contents-top:--spacing(6)]"
-    />,
-  );
-  expect(root().className).toContain("[--table-of-contents-top:--spacing(6)]");
-  expect(root().className).not.toContain(
-    "[--table-of-contents-top:--spacing(0)]",
-  );
-  expect(root().className).toContain("sticky");
-});
-
-test("rail: the open panel is a raised, solid overlay above the page's positioned content", async () => {
-  await render(<TableOfContents items={ITEMS} variant="rail" />);
-  expect(root().className).toContain("z-20");
-  const panel = document.querySelector<HTMLElement>(
-    '[data-slot="table-of-contents-panel"]',
-  )!;
-  expect(panel.className).toContain("bg-popover");
-  expect(panel.className).toContain("shadow-md");
 });

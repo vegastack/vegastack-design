@@ -14,6 +14,8 @@
 //   - structure: no Omit<…,'render'> (§7.6), no React.forwardRef, no hand-rolled ref merge, native
 //     controls only under a counted exemption, no presentational `'use client'`
 //   - hygiene: class-glue, class-whitespace, descendant-override density, flex+truncate
+//   - polish guards (warn until Phase B sets DESIGN_LINT_POLISH=fail): raw motion (MOT-16),
+//     AvatarGroup outside MembersStack, hand-made confirm and share dialogs (API-50)
 //
 // Arbitrary values (`h-[18.4px]`) and inline `style={…}` are NOT banned any more (DOC-10 = shadcn):
 // upstream ships both in its own source. What is still banned inside them is a hex colour, a raw
@@ -401,7 +403,6 @@ const MEMBERS_COUNT_TEXT_FILE = /\/ui\/members-stack\.tsx$/;
 const IMPORTANT_MODIFIER_EXEMPTIONS = new Map([
   ["/ui/command.tsx", { count: 6, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/menubar.tsx", { count: 1, rationale: UPSTREAM_IMPORTANT }],
-  ["/ui/badge.tsx", { count: 1, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/button-group.tsx", { count: 2, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/pagination.tsx", { count: 2, rationale: UPSTREAM_IMPORTANT }],
   ["/ui/attachment.tsx", { count: 1, rationale: UPSTREAM_IMPORTANT }],
@@ -705,6 +706,37 @@ const STATUS_FILL = /^bg-(?:success|warning|destructive)(?:\/\d+)?$/;
 const RAW_CHAT_MOTION =
   /^(?:duration-(?:\d+|_)|ease-(?:_|linear|in-out|in|out))$/;
 const VENDOR_UI = "vendor/shadcn/4.21.0/ui";
+
+// Polish guards (Phase A step 3): reported in "warn" mode; Phase B sets "fail" (or
+// `DESIGN_LINT_POLISH=fail` for one run) and they count as violations.
+const POLISH_MODE = process.env.DESIGN_LINT_POLISH ?? "warn";
+let polishWarnings = 0;
+const polish = (line) => {
+  if (POLISH_MODE === "fail") {
+    console.log(line);
+    violations++;
+  } else {
+    console.log(`⚠ ${line}`);
+    polishWarnings++;
+  }
+};
+const POLISH_RAW_MOTION =
+  /^(?:duration-(?:[1-9]\d*|_)|ease-(?:_|linear|in-out|in|out)|transition-all|delay-_)$/;
+/** Where each canonical part lives (path tail after `registry/`): its own internals may compose. */
+const POLISH_AVATAR_GROUP_HOME = new Set([
+  "ui/avatar.tsx",
+  "ui/members-stack.tsx",
+]);
+const POLISH_CONFIRM_HOME = new Set([
+  "ui/alert-dialog.tsx",
+  "ui/confirm-dialog.tsx",
+]);
+const POLISH_SHARE_HOME = new Set([
+  "ui/share-dialog.tsx",
+  "ui/member-list.tsx",
+  "ui/people-picker.tsx",
+  "ui/permission-menu.tsx",
+]);
 
 // §7.6 Base UI render contract — a wrapper over a SINGLE Base UI root MUST keep Base UI's
 // polymorphic `render` prop in its public API.
@@ -1996,6 +2028,195 @@ for (const root of tokenCssRoots) {
           };
           visitLiterals(sf);
         }
+
+        // ── Surface levels (BRD-14, amended 2026-12-15) ────────────────────────────────────────
+        //
+        //   surface-edge  — an element painted a resting tone (`bg-card`, `bg-surface`) on a
+        //                   surface corner (`rounded-card`, `rounded-block`) with no border of its
+        //                   own must declare `data-surface`: that is what draws its
+        //                   edge (`--surface-edge`, base.css) where the tone alone is too small to
+        //                   read, and its CanvasText edge under forced colours. Without it the
+        //                   surface melts into its parent in light (ΔL 0.018).
+        //   surface-depth — nesting shifts one step and stops two deep: a tonal surface inside a
+        //                   tonal surface is `data-surface="nested"` on `bg-raised`, and nothing
+        //                   tonal goes inside a nested one. Panels with their own structural border
+        //                   (`docked`, `overlay`, `sheet`, `side`) are not levels.
+        {
+          const PANEL_SURFACES = new Set([
+            "docked",
+            "overlay",
+            "sheet",
+            "side",
+          ]);
+          const RESTING_TONE = /^bg-(?:card|surface)$/;
+          const SURFACE_CORNER = /^rounded-(?:card|block)$/;
+          const OWN_BORDER =
+            /^border(?:-[xytblrse])?(?:$|-(?:[1-9]\d*|px|\[(?!0))|-(?!0$|none$|transparent$|(?:[1-9]\d*|px)$)[a-z])/;
+          const attrOf = (opening, name) =>
+            opening.attributes.properties.find(
+              (a) => ts.isJsxAttribute(a) && a.name.getText(sf) === name,
+            );
+          const levelOf = (opening) => {
+            const attr = attrOf(opening, "data-surface");
+            if (!attr) return null;
+            const values = attr.initializer
+              ? stringsIn(attr.initializer)
+              : [""];
+            const value = values.find((v) => v === "nested") ?? values[0] ?? "";
+            return PANEL_SURFACES.has(value)
+              ? null
+              : value === "nested"
+                ? 2
+                : 1;
+          };
+          const classTokens = (opening) => {
+            const attr = attrOf(opening, "className");
+            if (!attr?.initializer) return [];
+            return stringsIn(attr.initializer)
+              .flatMap((t) => t.split(/\s+/))
+              .filter(Boolean);
+          };
+          const visitSurfaces = (node, depth) => {
+            const opening = ts.isJsxElement(node)
+              ? node.openingElement
+              : ts.isJsxSelfClosingElement(node)
+                ? node
+                : null;
+            let next = depth;
+            if (opening) {
+              const tokens = classTokens(opening);
+              const level = levelOf(opening);
+              // A resting surface: the tone, on a surface corner (a mark, chip or tile painted the
+              // card tone is not a surface), and no other fill laid over it by a later class.
+              const toned =
+                tokens.some((t) => RESTING_TONE.test(t)) &&
+                tokens.some((t) => SURFACE_CORNER.test(t)) &&
+                !tokens.some((t) => /^bg-/.test(t) && !RESTING_TONE.test(t));
+              const bordered = tokens.some((t) => OWN_BORDER.test(t));
+              if (toned && !bordered && !attrOf(opening, "data-surface")) {
+                console.log(
+                  `${file}:${lineOf(opening)} [surface-edge] a borderless resting surface (bg-card / bg-surface) without \`data-surface\` (BRD-14): the attribute draws its edge (\`--surface-edge\`) where the tone alone cannot separate it, and its forced-colours edge`,
+                );
+                violations++;
+              }
+              if (level !== null) {
+                if (depth >= 2 || (level === 1 && depth === 1)) {
+                  console.log(
+                    `${file}:${lineOf(opening)} [surface-depth] ${depth >= 2 ? "a third tonal level inside a nested surface" : "a surface inside a surface at the same level"} (BRD-14): nesting shifts one step — \`data-surface="nested"\` on \`bg-raised\` — and stops two deep; group anything deeper with space`,
+                  );
+                  violations++;
+                }
+                if (level === 2 && (toned || !tokens.includes("bg-raised"))) {
+                  console.log(
+                    `${file}:${lineOf(opening)} [surface-depth] a nested surface paints \`bg-raised\` (BRD-14): one step on from its parent surface, never the parent's own tone`,
+                  );
+                  violations++;
+                }
+                next = Math.max(depth, level);
+              }
+            }
+            ts.forEachChild(node, (child) => visitSurfaces(child, next));
+          };
+          visitSurfaces(sf, 0);
+        }
+
+        // ── Polish guards (polish plan 07-component-map.md, Phase A step 3) ──────────────────────
+        //
+        // Warn mode in Phase A (reported, no failure); Phase B flips `POLISH_MODE` to "fail" once
+        // the motion agent and the canonical parts have cleared them. Over every registry file:
+        //
+        //   polish-raw-motion  — MOT-16: a numeric or arbitrary duration, an arbitrary, stock or
+        //                        linear ease, `transition-all`, an arbitrary delay, or a literal
+        //                        `cubic-bezier(`; use `duration-instant|quick|…` and
+        //                        `ease-standard|enter|exit|emphasized|spring`. (`duration-0` is
+        //                        "no motion" and passes.) Agent files that are ours already fail
+        //                        `chat-motion-tokens` for the same token, so they aren't counted twice.
+        //   polish-avatar-group — M1/API-50: `AvatarGroup` only inside the avatar itself and
+        //                        `MembersStack`; a stack of faces anywhere else is a MembersStack.
+        //   polish-confirm-fork — API-50: an `AlertDialog` composed outside alert-dialog.tsx and
+        //                        ConfirmDialog is a hand-made confirm.
+        //   polish-share-fork  — API-50: a dialog with a people picker and an access level or
+        //                        member list, outside the ShareDialog family, is a share fork.
+        {
+          const polishTag = (node) =>
+            (ts.isJsxElement(node)
+              ? node.openingElement.tagName
+              : ts.isJsxSelfClosingElement(node)
+                ? node.tagName
+                : null
+            )?.getText(sf) ?? null;
+          const tags = new Map();
+          const visitPolish = (node) => {
+            const tag = polishTag(node);
+            if (tag && !tags.has(tag)) tags.set(tag, node);
+            const texts = ts.isStringLiteralLike(node)
+              ? [node.text]
+              : ts.isTemplateExpression(node)
+                ? [
+                    node.head.text,
+                    ...node.templateSpans.map((span) => span.literal.text),
+                  ]
+                : [];
+            for (const text of texts) {
+              for (const token of text.split(/\s+/)) {
+                if (!token) continue;
+                const utility = utilityOf(token);
+                if (!POLISH_RAW_MOTION.test(utility)) continue;
+                if (
+                  agentFile &&
+                  !upstreamBacked &&
+                  RAW_CHAT_MOTION.test(utility)
+                )
+                  continue;
+                polish(
+                  `${file}:${lineOf(node)} [polish-raw-motion] "${token}" (MOT-16): motion comes from the tokens — \`duration-instant|quick|quick-exit|state|state-exit|layout\`, \`ease-standard|enter|exit|emphasized|spring\`, and a named \`transition-*\` property list`,
+                );
+              }
+              // A literal `cubic-bezier(` outside an `ease-[…]` class (already reported above).
+              if (
+                /cubic-bezier\(/.test(text) &&
+                !text
+                  .split(/\s+/)
+                  .some(
+                    (token) =>
+                      token.includes("cubic-bezier(") &&
+                      POLISH_RAW_MOTION.test(utilityOf(token)),
+                  )
+              )
+                polish(
+                  `${file}:${lineOf(node)} [polish-raw-motion] a literal cubic-bezier( (MOT-16): use an \`ease-standard|enter|exit|emphasized|spring\` token or var(--ease-…)`,
+                );
+            }
+            ts.forEachChild(node, visitPolish);
+          };
+          visitPolish(sf);
+          const tail = file
+            .replaceAll("\\", "/")
+            .replace(/^.*\/registry\//, "");
+          if (tags.has("AvatarGroup") && !POLISH_AVATAR_GROUP_HOME.has(tail))
+            polish(
+              `${file}:${lineOf(tags.get("AvatarGroup"))} [polish-avatar-group] AvatarGroup outside the avatar and MembersStack (M1, API-50): a stack of faces is the one MembersStack`,
+            );
+          if (tags.has("AlertDialog") && !POLISH_CONFIRM_HOME.has(tail))
+            polish(
+              `${file}:${lineOf(tags.get("AlertDialog"))} [polish-confirm-fork] an AlertDialog composed by hand (API-50): a confirmation is ConfirmDialog`,
+            );
+          const dialog = [
+            "Dialog",
+            "ResponsiveDialog",
+            "Sheet",
+            "Popover",
+          ].find((t) => tags.has(t));
+          if (
+            dialog &&
+            !POLISH_SHARE_HOME.has(tail) &&
+            ["PeoplePicker", "MemberListAdd"].some((t) => tags.has(t)) &&
+            ["PermissionMenu", "MemberList"].some((t) => tags.has(t))
+          )
+            polish(
+              `${file}:${lineOf(tags.get(dialog))} [polish-share-fork] a dialog with a people picker and access levels (API-50): sharing is the one ShareDialog + MemberList`,
+            );
+        }
       }
 
       // (i) hand-rolled ref merge. `mergeRefs` (`@vegastack/design`) is the ONE implementation of
@@ -2173,6 +2394,10 @@ for (const root of tokenCssRoots) {
  * has nothing to police in a system rebuilt on it, and the one place it still could fire — our own
  * extras — is a Batch 7 judgement, not a lint. */
 
+if (polishWarnings)
+  console.log(
+    `\n⚠ design-lint: ${polishWarnings} polish warning(s) (warn mode; Phase B sets DESIGN_LINT_POLISH=fail)`,
+  );
 if (violations) {
   console.error(`\n✗ design-lint: ${violations} violation(s)`);
   process.exit(1);

@@ -1,4 +1,4 @@
-// @vegastack video-player@0.166.1 sha256-dmITxW645GjdaAoEyS2B/y6BXAbkhXAph9+M7TnDUyY=
+// @vegastack video-player@0.174.0 sha256-11HOsxtBZAaGt6e4Q90EtAqV7Aqho7QAubCKyAjENms=
 
 "use client";
 
@@ -1484,7 +1484,12 @@ export function VideoPlayer({
               attachOnInteraction();
               void playMedia().catch(() => {});
             }}
-            className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-3 p-4"
+            // While the control bar shows, `pb-16` keeps its band clear: the button centres in the
+            // picture above it, so on a short (phone-width) player it never sits on the progress bar.
+            className={cn(
+              "absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-3 p-4",
+              controlsRendered && controlsVisible && "pb-16",
+            )}
           >
             <span className="flex size-14 items-center justify-center rounded-capsule bg-media-scrim-strong text-media-foreground">
               <PlayIcon className="size-6 fill-current" />

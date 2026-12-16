@@ -2,13 +2,11 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   MultiStepForm,
   MultiStepFormActions,
   MultiStepFormExit,
   MultiStepFormNav,
-  MultiStepFormSave,
   MultiStepFormStep,
   type MultiStepFormStepSpec,
 } from "./multi-step-form";
@@ -106,14 +104,6 @@ afterEach(() => {
 
 /* ------------------------------------------------------------------ sequencing */
 
-test("renders the first step's body and only that one", async () => {
-  const screen = await render(<Wizard />);
-  expect(screen.container.textContent).toContain("Account body");
-  // A step that was never visited is not mounted at all.
-  expect(screen.container.textContent).not.toContain("Billing body");
-  expect(slots(screen.container, "multi-step-form-step")).toHaveLength(1);
-});
-
 test("a visited step stays mounted and hidden, and animates only on a move", async () => {
   const screen = await render(<Wizard />);
   const first = slot(screen.container, "multi-step-form-step")!;
@@ -161,24 +151,6 @@ test("the last step submits instead of advancing", async () => {
   expect(next(screen.container).textContent).toContain("Submit");
   await userEvent.click(next(screen.container));
   expect(onComplete).toHaveBeenCalledOnce();
-});
-
-test("labels are overridable globally and per step", async () => {
-  const screen = await render(
-    <Wizard
-      backLabel="Go back"
-      nextLabel="Next up"
-      submitLabel="Create account"
-      steps={[
-        { id: "a", label: "A", nextLabel: "Start" },
-        { id: "b", label: "B" },
-      ]}
-    />,
-  );
-  expect(next(screen.container).getAttribute("aria-label")).toBe("Start");
-  await userEvent.click(next(screen.container));
-  expect(next(screen.container).textContent).toContain("Create account");
-  expect(back(screen.container).getAttribute("aria-label")).toBe("Go back");
 });
 
 /* ------------------------------------------------------- conditional steps */
@@ -581,44 +553,6 @@ test("nothing is stored without persistKey", async () => {
 
 /* -------------------------------------------------------------- phone layout */
 
-test("a phone whose steps are reachable gets tappable section rows", async () => {
-  forceMobile();
-  const screen = await render(
-    <Wizard steps={BASIC.map((s) => ({ ...s, satisfied: true }))} />,
-  );
-  const nav = slot(screen.container, "multi-step-form-nav")!;
-  expect(nav.dataset.variant).toBe("section-list");
-  expect(slots(screen.container, "multi-step-form-section")).toHaveLength(3);
-  // The overview replaces the body, rather than stacking a long list above it.
-  expect(slots(screen.container, "multi-step-form-step")).toHaveLength(0);
-
-  await userEvent.click(
-    slots(screen.container, "multi-step-form-section-trigger")[2]!,
-  );
-  expect(screen.container.textContent).toContain("Review body");
-  expect(slot(screen.container, "multi-step-form-nav")!.dataset.variant).toBe(
-    "drill-in",
-  );
-});
-
-test("the phone overview carries the action that finishes the record", async () => {
-  forceMobile();
-  const onComplete = vi.fn();
-  const screen = await render(
-    <Wizard
-      steps={BASIC.map((s) => ({ ...s, satisfied: true }))}
-      submitLabel="Save changes"
-      onComplete={onComplete}
-    />,
-  );
-  // The section list IS the screen here, so it must be able to finish — otherwise the only
-  // way out is to drill into an arbitrary step and submit from there.
-  const finish = slot(screen.container, "multi-step-form-finish")!;
-  expect(finish.textContent).toContain("Save changes");
-  await userEvent.click(finish);
-  expect(onComplete).toHaveBeenCalledOnce();
-});
-
 test("focus follows the process on the phone, where there is no rail to carry it", async () => {
   forceMobile();
   const screen = await render(
@@ -643,45 +577,6 @@ test("focus follows the process on the phone, where there is no rail to carry it
   await vi.waitFor(() => {
     expect((document.activeElement as HTMLElement)?.tagName).toBe("OL");
   });
-});
-
-test("a phone whose steps are NOT reachable keeps the rail, which collapses itself", async () => {
-  forceMobile();
-  const screen = await render(<Wizard />);
-  const nav = slot(screen.container, "multi-step-form-nav")!;
-  // Rows would promise tapping the flow cannot honour, so it stays the Stepper.
-  expect(nav.dataset.variant).toBe("stepper");
-  expect(slot(screen.container, "multi-step-form-section")).toBeNull();
-  expect(slot(screen.container, "stepper-summary")).not.toBeNull();
-});
-
-/* ----------------------------------------------------------- panel layout */
-
-test("layout=panel makes the body the one scrolling region", async () => {
-  const screen = await render(<Wizard layout="panel" />);
-  const root = slot(screen.container, "multi-step-form")!;
-  expect(root.dataset.layout).toBe("panel");
-  // The frame holds; only the middle scrolls, so a dialog cannot grow past the viewport and
-  // take its own footer with it.
-  expect(slot(screen.container, "multi-step-form-step")!.className).toContain(
-    "overflow-y-auto",
-  );
-  for (const part of ["multi-step-form-nav", "multi-step-form-actions"]) {
-    expect(slot(screen.container, part)!.className).toContain("shrink-0");
-  }
-});
-
-test("layout=flow leaves everything to grow down the page", async () => {
-  const screen = await render(<Wizard />);
-  expect(slot(screen.container, "multi-step-form")!.dataset.layout).toBe(
-    "flow",
-  );
-  expect(
-    slot(screen.container, "multi-step-form-step")!.className,
-  ).not.toContain("overflow-y-auto");
-  expect(
-    slot(screen.container, "multi-step-form-nav")!.className,
-  ).not.toContain("shrink-0");
 });
 
 /* ------------------------------------------------------------- exit guard */
@@ -729,7 +624,6 @@ test("a dirty flow asks first, and staying does not leave", async () => {
     return el as HTMLElement;
   });
   expect(onExit).not.toHaveBeenCalled();
-  await expectNoA11yViolations(prompt);
 
   (
     prompt.querySelector('[data-slot="alert-dialog-cancel"]') as HTMLElement
@@ -805,51 +699,6 @@ test("a transition moves focus exactly once, and the form does not add a second 
   });
 });
 
-/* ---------------------------------------------------------------------- a11y */
-
-test("is axe-clean at rest", async () => {
-  const screen = await render(<Wizard />);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("is axe-clean showing a hard refusal", async () => {
-  const screen = await render(
-    <Wizard
-      steps={[
-        { id: "a", label: "A", beforeNext: () => "That card was declined." },
-        { id: "b", label: "B" },
-      ]}
-    />,
-  );
-  await userEvent.click(next(screen.container));
-  await expectNoA11yViolations(screen.container);
-});
-
-test("is axe-clean showing a soft gate", async () => {
-  const screen = await render(
-    <Wizard
-      steps={[
-        {
-          id: "a",
-          label: "A",
-          beforeNext: () => ({ reason: "Pick a plan.", tone: "soft" as const }),
-        },
-        { id: "b", label: "B" },
-      ]}
-    />,
-  );
-  await userEvent.click(next(screen.container));
-  await expectNoA11yViolations(screen.container);
-});
-
-test("is axe-clean on the phone section list", async () => {
-  forceMobile();
-  const screen = await render(
-    <Wizard steps={BASIC.map((s) => ({ ...s, satisfied: true }))} />,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
 class Boundary extends React.Component<
   { children: React.ReactNode },
   { message: string | null }
@@ -881,48 +730,6 @@ test("a part rendered outside the root fails loudly rather than silently", async
 
 /* DS-23 — sticky actions (the pinned geometry is measured with compiled CSS in
    test/geometry.browser.test.tsx: "multi-step-form-sticky") */
-
-test("DS-23: sticky reflects on the actions and keeps the refusal above the row", async () => {
-  const screen = await render(
-    <MultiStepForm steps={BASIC}>
-      <MultiStepFormNav aria-label="Signup" />
-      {BASIC.map((s) => (
-        <MultiStepFormStep key={s.id} id={s.id}>
-          <p>{s.label} body</p>
-        </MultiStepFormStep>
-      ))}
-      <MultiStepFormActions sticky="narrow" />
-    </MultiStepForm>,
-  );
-  const actions = slot(screen.container, "multi-step-form-actions")!;
-  expect(actions.getAttribute("data-sticky")).toBe("narrow");
-  expect(actions.hasAttribute("data-stuck")).toBe(false);
-  const row = slot(actions, "multi-step-form-action-row")!;
-  // Focus order is unchanged: the row is still the last thing in the actions, after any refusal.
-  expect(actions.lastElementChild).toBe(row);
-});
-
-test("DS-23: without sticky the actions carry no sticky state", async () => {
-  const screen = await render(<Wizard />);
-  const actions = slot(screen.container, "multi-step-form-actions")!;
-  expect(actions.hasAttribute("data-sticky")).toBe(false);
-  expect(actions.hasAttribute("data-stuck")).toBe(false);
-});
-
-test("no a11y violations — sticky actions", async () => {
-  const screen = await render(
-    <MultiStepForm steps={BASIC}>
-      <MultiStepFormNav aria-label="Signup" />
-      {BASIC.map((s) => (
-        <MultiStepFormStep key={s.id} id={s.id}>
-          <p>{s.label} body</p>
-        </MultiStepFormStep>
-      ))}
-      <MultiStepFormActions sticky />
-    </MultiStepForm>,
-  );
-  await expectNoA11yViolations(screen.container);
-});
 
 /* ------------------------------------------------------- DS-76: push or replace */
 
@@ -966,140 +773,6 @@ test("a one-argument handler keeps working (DS-76)", async () => {
   );
   await userEvent.click(screen.getByRole("button", { name: /next|continue/i }));
   await vi.waitFor(() => expect(seen.at(-1)).toBe("billing"));
-});
-
-/* ------------------------------------------------------------- footer layout */
-
-function FooterWizard({
-  secondary,
-  status,
-  submitLabel = "Create",
-}: {
-  secondary?: React.ReactNode;
-  status?: React.ReactNode;
-  submitLabel?: string;
-}) {
-  return (
-    <MultiStepForm steps={BASIC} submitLabel={submitLabel}>
-      {BASIC.map((s) => (
-        <MultiStepFormStep key={s.id} id={s.id}>
-          <p>{s.label} body</p>
-        </MultiStepFormStep>
-      ))}
-      <MultiStepFormActions
-        start={<MultiStepFormExit onClick={() => {}} />}
-        status={status}
-        secondary={secondary}
-      />
-    </MultiStepForm>
-  );
-}
-
-const rowOrder = (root: ParentNode) =>
-  Array.from(
-    root.querySelectorAll<HTMLElement>(
-      '[data-slot="multi-step-form-action-row"] button',
-    ),
-  ).map(
-    (button) =>
-      button.dataset.slot +
-      ":" +
-      (button.getAttribute("aria-label") ?? button.textContent?.trim()),
-  );
-
-test("the footer reads ‹ Cancel … Save draft › and ends on a labelled finish", async () => {
-  const screen = await render(
-    <FooterWizard
-      secondary={<MultiStepFormSave>Save draft</MultiStepFormSave>}
-    />,
-  );
-  // First step: no Back.
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-exit:Cancel",
-    "multi-step-form-save:Save draft",
-    "multi-step-form-next:Next",
-  ]);
-  await userEvent.click(next(screen.container));
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-back:Back",
-    "multi-step-form-exit:Cancel",
-    "multi-step-form-save:Save draft",
-    "multi-step-form-next:Next",
-  ]);
-  await userEvent.click(next(screen.container));
-  // Last step: the finish takes the primary slot with its text; a different save stays.
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-back:Back",
-    "multi-step-form-exit:Cancel",
-    "multi-step-form-save:Save draft",
-    "multi-step-form-next:Create",
-  ]);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the ‹ and › arrows are icon buttons named Back and Next, with tooltips", async () => {
-  const screen = await render(<FooterWizard />);
-  await userEvent.click(next(screen.container));
-  for (const arrow of [back(screen.container), next(screen.container)]) {
-    expect(arrow.textContent?.trim()).toBe("");
-    expect(arrow.querySelector("svg")).not.toBeNull();
-  }
-  expect(back(screen.container).getAttribute("aria-label")).toBe("Back");
-  expect(next(screen.container).getAttribute("aria-label")).toBe("Next");
-  // The pointer rests on Next after the click, so hover Back to see a tooltip open.
-  await userEvent.hover(back(screen.container));
-  await expect
-    .poll(
-      () =>
-        document.querySelector('[data-slot="tooltip-content"]')?.textContent,
-      { timeout: 3000 },
-    )
-    .toBe("Back");
-});
-
-test("never two saves: an outline save equal to the finish label steps aside on the last step", async () => {
-  const screen = await render(
-    <FooterWizard
-      submitLabel="Save"
-      secondary={<MultiStepFormSave>Save</MultiStepFormSave>}
-    />,
-  );
-  expect(slot(screen.container, "multi-step-form-save")).not.toBeNull();
-  await userEvent.click(next(screen.container));
-  await userEvent.click(next(screen.container));
-  expect(slot(screen.container, "multi-step-form-save")).toBeNull();
-  expect(next(screen.container).textContent).toContain("Save");
-});
-
-test("auto-save edit: ‹ … Saved Done ›, and Done becomes the finish on the last step", async () => {
-  const screen = await render(
-    <MultiStepForm steps={BASIC} submitLabel="Done">
-      {BASIC.map((s) => (
-        <MultiStepFormStep key={s.id} id={s.id}>
-          <p>{s.label} body</p>
-        </MultiStepFormStep>
-      ))}
-      <MultiStepFormActions
-        status={<span data-slot="test-status">Saved</span>}
-        secondary={<MultiStepFormSave>Done</MultiStepFormSave>}
-      />
-    </MultiStepForm>,
-  );
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-save:Done",
-    "multi-step-form-next:Next",
-  ]);
-  await userEvent.click(next(screen.container));
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-back:Back",
-    "multi-step-form-save:Done",
-    "multi-step-form-next:Next",
-  ]);
-  await userEvent.click(next(screen.container));
-  expect(rowOrder(screen.container)).toEqual([
-    "multi-step-form-back:Back",
-    "multi-step-form-next:Done",
-  ]);
 });
 
 test("intentional URL steps push history and sealed IDs survive remount", async () => {

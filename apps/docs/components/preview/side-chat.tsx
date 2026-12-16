@@ -86,7 +86,7 @@ export function sideChatEntry(): ReactNode {
         onStart={() => {}}
         wentWith="the Pune site"
       />
-      <AgentPromptLine text="I read this as the Pune site — say if you meant Mumbai." />
+      <AgentPromptLine text="I used the June price list — say if you meant May's." />
     </Wrapper>
   );
 }
@@ -117,7 +117,7 @@ export function sideChatContent(): ReactNode {
                   </>
                 }
               >
-                Hi Priya, the BOQ covers the Pune site only; Mumbai follows once
+                Hi Priya, the BOQ covers the Pune site only. Mumbai follows once
                 its plan is in.
               </ThreadBlock>
             ),

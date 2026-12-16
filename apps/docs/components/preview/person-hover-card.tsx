@@ -143,6 +143,44 @@ export function personHoverCardInactive(): ReactNode {
 }
 
 /**
+ * `lazy`: names are plain text until hovered or focused; then the card resolves. With the inactive
+ * forms: a person who left (Inactive), a removed agent (Removed) and an archived one (Archived).
+ */
+export function personHoverCardLazy(): ReactNode {
+  const names: { person?: Person; agent?: Agent }[] = [
+    {
+      person: {
+        id: "u1",
+        name: "Asha Rao",
+        email: "asha@acme.com",
+        hue: "blue",
+      },
+    },
+    {
+      person: { id: "u4", name: "Ravi Kumar", hue: "red", status: "inactive" },
+    },
+    { agent: { id: "a1", name: "Scout", face: null, status: "active" } },
+    { agent: { id: "a2", name: "Ledger", face: null, status: "archived" } },
+    { agent: { id: "a3", name: "Courier", face: null, status: "removed" } },
+  ];
+  return (
+    <Wrapper>
+      <ul className="flex flex-col gap-2 text-sm">
+        {names.map((row, i) => (
+          <li key={i}>
+            {row.person ? (
+              <PersonName person={row.person} variant="compact" lazy />
+            ) : (
+              <AgentName agent={row.agent!} variant="compact" lazy />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Wrapper>
+  );
+}
+
+/**
  * `card` draws a body of the caller's own behind this trigger: here an agent's `AgentCard` with
  * what this record knows about its work.
  */
@@ -169,6 +207,7 @@ export function personHoverCardCardProp(): ReactNode {
               canOpen: true,
             }}
             onOpenAgent={close}
+            faceState="working"
           >
             <p className="text-xs text-muted-foreground">
               Working on this task since 10:40
@@ -176,7 +215,7 @@ export function personHoverCardCardProp(): ReactNode {
           </AgentCard>
         )}
       >
-        <PersonAvatar person={scout} />
+        <PersonAvatar person={scout} faceState="working" />
       </PersonHoverCard>
     </Wrapper>
   );
@@ -408,7 +447,9 @@ export function personHoverCardMixed(): ReactNode {
 }
 
 /**
- * `indicator` puts a presence dot or a state icon at the corner, sized to the step; an
+ * `indicator` puts a presence dot or a state icon at a person's corner, sized to the step; an
+ * agent never takes it — its face draws its own state, the one presence dot only while working
+ * or thinking (R14); an
  * `AgentStateRing` follows the hexagon. In a dense row, `AgentStateBadge iconOnly` keeps the state
  * as an icon with its word in a tooltip, and a long state word truncates.
  */
@@ -424,7 +465,7 @@ export function personHoverCardIndicators(): ReactNode {
               person={{ name: "Asha Rao", hue: "blue" }}
               indicator={dot}
             />
-            <PersonAvatar size={size} person={AGENTS[1]!} indicator={dot} />
+            <PersonAvatar size={size} person={AGENTS[1]!} faceState="working" />
           </span>
         ))}
       </div>
@@ -443,13 +484,13 @@ export function personHoverCardIndicators(): ReactNode {
         </AgentStateRing>
       </div>
       <div className="flex w-full max-w-sm flex-col gap-1 text-xs">
-        <div className="flex h-5 min-w-0 items-center gap-1.5">
-          <PersonAvatar size="2xs" person={AGENTS[1]!} />
+        <div className="flex h-6 min-w-0 items-center gap-1.5">
+          <PersonAvatar size="xs" person={AGENTS[1]!} />
           <PersonName person={AGENTS[1]!} className="min-w-0 truncate" />
           <AgentStateBadge state="working" iconOnly />
         </div>
-        <div className="flex h-5 min-w-0 items-center gap-1.5">
-          <PersonAvatar size="2xs" person={AGENTS[0]!} />
+        <div className="flex h-6 min-w-0 items-center gap-1.5">
+          <PersonAvatar size="xs" person={AGENTS[0]!} />
           <PersonName person={AGENTS[0]!} className="min-w-0 truncate" />
           <AgentStateBadge state="needs-you" iconOnly />
         </div>

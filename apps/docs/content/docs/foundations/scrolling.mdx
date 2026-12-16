@@ -33,6 +33,23 @@ visible reason are bugs, not styles (BRD-SCR).
    was the task page's double scroll. `shell-content` and RecordLayout's main are positioned.
 5. **Sideways scrollers always show something.** A horizontal strip shows an edge fade
    (`scroll-fade-x`) or arrows where it has more; never a hidden bar with nothing in its place.
+   It snaps (`snap="x"` on a `ScrollArea`, `snap-x snap-proximity` natively, `snap-start` on the
+   items) so a flick lands on a card, not between two.
+6. **Scroll shadows, not borders** (L17). A header above a list has no border at rest. The list
+   fades at whichever edge has more past it — `ScrollArea fade="y"`, or `scroll-fade-y` on a native
+   scroller — so the edge under the header appears only once content is there. A sticky header
+   _inside_ the scroller takes `scroll-header`: flat at rest, a hairline and a soft shadow once
+   content scrolls under it. The fade is soft (an eased ramp, 12–32px) and arrives within 16px of
+   scroll. Message lists, combobox and command lists, menus and tables fade on their own; don't add
+   the class to them.
+7. **Panels contain their scroll.** A `ScrollArea` is `overscroll-behavior: contain` by default, so
+   a panel, sheet or menu that reaches its end never scrolls the page behind; `overscroll="auto"`
+   lets it chain. A native scroller in a panel adds `overscroll-contain`.
+8. **Theme-aware in every browser.** Chromium and Firefox take `scrollbar-width` /
+   `scrollbar-color`; a WebKit build without `scrollbar-color` gets the same thin pill thumb through
+   `::-webkit-scrollbar`, from the same `--scrollbar-thumb`. A `ScrollArea` thumb is a real element,
+   so it is identical everywhere. Phones keep native momentum: the overlay bar shows only while
+   scrolling.
 
 ### Live
 
@@ -59,20 +76,48 @@ inside each row stays inside it (rule 4).
   file="components/preview/scroll-area.tsx"
 />
 
+**Scroll shadows** — no border under the header; the list fades at the top once it has scrolled,
+and at the bottom while there is more (rule 6).
+
+<ComponentPreview
+  name="scrollShadows"
+  file="components/preview/scroll-area.tsx"
+/>
+
+**A sticky header inside the scroller** — `scroll-header` gains its edge once content is under it
+(rule 6).
+
+<ComponentPreview
+  name="scrollStickyHeader"
+  file="components/preview/scroll-area.tsx"
+/>
+
+**A snapping strip on the overlay bar** — `scrollbars="horizontal" fade="x" snap="x"` (rules 5, 7).
+
+<ComponentPreview
+  name="scrollSnapStrip"
+  file="components/preview/scroll-area.tsx"
+/>
+
 | Need                                       | Use                                                      |
 | ------------------------------------------ | -------------------------------------------------------- |
 | A page's content                           | The shell's content area — nothing of your own           |
 | A shell column, a bounded list or log      | `ScrollArea` (overlay bar)                               |
 | Any other native scroller                  | `relative overflow-y-auto` — the global thin bar applies |
 | A sideways strip of chips, tabs or lanes   | `relative overflow-x-auto scroll-fade-x scrollbar-none`  |
+| A strip of cards that should snap          | `ScrollArea scrollbars="horizontal" fade="x" snap="x"`   |
+| A list under a header, no border           | `ScrollArea fade="y"` (native: `scroll-fade-y`)          |
+| A sticky header inside the scroller        | `sticky top-0 scroll-header`                             |
 | A view that fills what is left of the page | `RecordLayout`, `Board height="fill"` — they measure it  |
 | Content that must not shift as a bar shows | `scrollbar-gutter-stable`                                |
 
 **Enforced by:** `base.css` (rule 1, one place, zero specificity); `ScrollArea` and `ShellColumn`
 (rule 2); `shell-content`, `RecordLayout` and `Board height="fill"` (rule 3); design-lint
-`scroller-positioned` on registry source (rule 4); `scroll-fade-x` (rule 5).
+`scroller-positioned` on registry source (rule 4); `scroll-fade-x` and `ScrollArea`'s `snap` (rule 5);
+`ScrollArea fade`, `scroll-fade-y` and `scroll-header` (rule 6); `ScrollArea overscroll` (rule 7);
+the WebKit fallback in `utilities.css` (rule 8).
 
 <DoDont
   do="Let the page scroll in the shell's content area, give every scroller relative, and fade the edges of a sideways strip."
-  dont="Style a scrollbar per component ([scrollbar-width:thin], ::-webkit-scrollbar), nest a vertical scroller in a page that also scrolls, or hide a sideways bar with nothing in its place."
+  dont="Style a scrollbar per component ([scrollbar-width:thin], ::-webkit-scrollbar), nest a vertical scroller in a page that also scrolls, draw a border under a header to mark scrolled content, or hide a sideways bar with nothing in its place."
 />

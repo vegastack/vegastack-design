@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.123.5 sha256-Ey++uf5mFeiDouPblaTsL+JnLBcdccWAh1bpERvPuPc=
+// @vegastack use-drag-reorder@0.174.0 sha256-FjzHbJMjallpcvZBArASBCIKUW9AgKT3A3iwUOi6zak=
 
 "use client";
 
@@ -260,14 +260,14 @@ function renderItemPreview(element: HTMLElement, container: HTMLElement) {
 /**
  * The native drag image for a drag that is better named than pictured — several selected items
  * ("3 items"), or a table row, whose copy would lose its table. A small flat pill
- * (`rounded-chip`) in the popover's own surface; every class is a literal so a consumer's Tailwind
+ * (`rounded-capsule`) in the popover's own surface; every class is a literal so a consumer's Tailwind
  * scanner sees it.
  */
 function renderLabelPreview(label: string, container: HTMLElement) {
   const pill = document.createElement("div");
   pill.setAttribute("data-slot", "drag-preview");
   pill.className =
-    "max-w-64 truncate rounded-chip border border-popover-border surface-popup bg-popover px-2 py-1 text-sm text-popover-foreground";
+    "max-w-64 truncate rounded-capsule border border-popover-border surface-popup bg-popover px-2 py-1 text-sm text-popover-foreground";
   pill.textContent = label;
   container.append(pill);
   return () => pill.remove();

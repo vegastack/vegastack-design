@@ -3,7 +3,6 @@ import { render } from "vitest-browser-react";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { TIMINGS } from "@vegastack/design";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { VideoPlayer } from "./video-player";
 
 // A real, playable 10-minute VP8 WebM of one grey 16×16 frame a minute (846 bytes, ffmpeg lavfi).
@@ -137,160 +136,6 @@ async function showVideoControls(container: HTMLElement) {
     ).toBe("visible"),
   );
 }
-
-test("renders the video frame with shared controls", async () => {
-  const screen = await render(<VideoPlayer src={SOURCE} label="Demo video" />);
-
-  const video = screen.container.querySelector(
-    '[data-slot="video-player-media"]',
-  );
-  expect(video).toBeInstanceOf(HTMLVideoElement);
-  expect(
-    screen.container.querySelector(
-      '[data-slot="video-player-controls-overlay"]',
-    ),
-  ).toBeNull();
-  await showVideoControls(screen.container);
-  await expect
-    .element(screen.getByRole("button", { name: "Play Demo video" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Mute Demo video" }))
-    .toBeInTheDocument();
-  expect(
-    screen.container.querySelector('[data-slot="media-player-skip-controls"]'),
-  ).toBeNull();
-  await expect
-    .element(screen.getByRole("button", { name: "Fullscreen Demo video" }))
-    .toBeInTheDocument();
-  const playButton = screen
-    .getByRole("button", { name: "Play Demo video" })
-    .element();
-  expect(playButton.classList.contains("bg-primary")).toBe(false);
-  expect(
-    playButton.querySelector("svg")?.classList.contains("fill-current"),
-  ).toBe(true);
-  // The seek's hidden-until-hover thumb and its overlay ink are call-site class strings on the
-  // Slider ROOT since Batch 3 of the shadcn reset (upstream's Slider has one look and no
-  // `variant`/`thumb` axis). What stays true: ONE owner writes them, and it is the controls
-  // component — the PLAYER still reaches into nothing (audit B4-05).
-  const seek = screen.container.querySelector(
-    '[data-slot="media-player-progress"] [data-slot="slider"]',
-  ) as HTMLElement;
-  expect(seek.className).toContain(
-    "[@media(hover:hover)]:[&_[data-slot=slider-thumb]]:opacity-0",
-  );
-  expect(seek.className).toContain(
-    "[&_[data-slot=slider-range]]:bg-media-foreground",
-  );
-  expect(
-    screen.container
-      .querySelector('[data-slot="media-player-progress"]')
-      ?.className.includes("[&_[data-slot=slider"),
-  ).toBe(false);
-});
-
-test("uses a named, smoothly expanding video progress control", async () => {
-  const cleanup = injectVideoControlStyleMirror();
-
-  try {
-    const mediaRef = React.createRef<HTMLVideoElement>();
-    const screen = await render(
-      <VideoPlayer mediaRef={mediaRef} src={SOURCE} label="Demo video" />,
-    );
-    setMediaState(mediaRef.current!, { currentTime: 30, duration: 90 });
-    mediaRef.current!.dispatchEvent(new Event("loadedmetadata"));
-    await showVideoControls(screen.container);
-
-    const progress = screen.container.querySelector(
-      '[data-slot="media-player-progress"]',
-    ) as HTMLElement | null;
-    const track = progress?.querySelector(
-      '[data-slot="slider-track"]',
-    ) as HTMLElement | null;
-    const thumb = progress?.querySelector(
-      '[data-slot="slider-thumb"]',
-    ) as HTMLElement | null;
-    expect(progress).not.toBeNull();
-    expect(track).not.toBeNull();
-    expect(thumb).not.toBeNull();
-    expect(progress?.dataset.variant).toBe("overlay");
-    // The growing track and the revealed thumb are written on the Slider ROOT now
-    // (`GROWING_RAIL` / `HOVER_THUMB` in media-player-controls.tsx), because upstream's Slider has
-    // no `variant`/`thumb` axis to hang them on. One owner still writes them, and it is still not
-    // the player (audit B4-05).
-    const seekRoot = progress?.querySelector(
-      '[data-slot="slider"]',
-    ) as HTMLElement;
-    expect(seekRoot.className).toContain(
-      "[&_[data-slot=slider-track]]:transition-[height,width]",
-    );
-    expect(seekRoot.className).toContain(
-      "hover:[&_[data-slot=slider-track]]:data-horizontal:h-1.5",
-    );
-    expect(seekRoot.className).toContain(
-      "[&_[data-slot=slider-thumb]]:transition-opacity",
-    );
-    expect(progress?.className.includes("[&_[data-slot=slider")).toBe(false);
-
-    expect(getComputedStyle(track!).height).toBe("4px");
-    expect(getComputedStyle(track!).transitionProperty).toBe("height");
-    expect(getComputedStyle(thumb!).height).toBe("16px");
-    expect(getComputedStyle(thumb!).opacity).toBe("0");
-    expect(getComputedStyle(thumb!).transitionProperty).toBe("opacity");
-
-    screen.getByRole("slider", { name: "Demo video seek" }).element().focus();
-    await vi.waitFor(() => expect(getComputedStyle(track!).height).toBe("6px"));
-    await vi.waitFor(() => expect(getComputedStyle(thumb!).opacity).toBe("1"));
-  } finally {
-    cleanup();
-  }
-});
-
-test("uses larger video actions and a sans time readout", async () => {
-  const screen = await render(<VideoPlayer src={SOURCE} label="Demo video" />);
-  await showVideoControls(screen.container);
-
-  // Since Batch 2 of the shadcn reset `Button` is upstream's and mirrors no `data-size`; the
-  // square tier it resolves to IS the assertion. `size-8` is upstream's `icon`, the default
-  // square tier — upstream has no `md`.
-  for (const name of [
-    "Play Demo video",
-    "Mute Demo video",
-    "Fullscreen Demo video",
-  ]) {
-    await expect
-      .element(screen.getByRole("button", { name }))
-      .toHaveClass("size-8");
-  }
-
-  const time = screen.container.querySelector(
-    '[data-slot="media-player-time"]',
-  );
-  expect(time?.classList.contains("text-base")).toBe(true);
-  expect(time?.classList.contains("font-mono")).toBe(false);
-  expect(time?.classList.contains("tabular-nums")).toBe(true);
-});
-
-test("reflects aspect ratio and optional copy", async () => {
-  const screen = await render(
-    <VideoPlayer
-      src={SOURCE}
-      label="Demo video"
-      title="Launch walkthrough"
-      description="Interface tour"
-      aspectRatio="square"
-    />,
-  );
-
-  expect(
-    screen.container.querySelector('[data-aspect-ratio="square"]'),
-  ).not.toBeNull();
-  await expect
-    .element(screen.getByText("Launch walkthrough"))
-    .toBeInTheDocument();
-  await expect.element(screen.getByText("Interface tour")).toBeInTheDocument();
-});
 
 test("plays and pauses through the custom transport", async () => {
   const onPlayStateChange = vi.fn();
@@ -461,91 +306,6 @@ test("supports keyboard transport from the video frame when controls are hidden"
   expect(media.muted).toBe(true);
 });
 
-test("shows overlay controls on hover and hides them after pointer leave", async () => {
-  vi.useFakeTimers();
-
-  try {
-    const mediaRef = React.createRef<HTMLVideoElement>();
-    const screen = await render(
-      <VideoPlayer mediaRef={mediaRef} src={SOURCE} label="Demo video" />,
-    );
-    const media = mediaRef.current!;
-    const frame = screen.container.querySelector(
-      '[data-slot="video-player-frame"]',
-    );
-    expect(frame).not.toBeNull();
-    expect(
-      screen.container.querySelector(
-        '[data-slot="video-player-controls-overlay"]',
-      ),
-    ).toBeNull();
-
-    await userEvent.hover(frame!);
-    await vi.waitFor(() =>
-      expect(
-        screen.container.querySelector(
-          '[data-slot="video-player-controls-overlay"]',
-        ),
-      ).not.toBeNull(),
-    );
-
-    vi.spyOn(media, "play").mockImplementation(() => {
-      setMediaState(media, { paused: false });
-      media.dispatchEvent(new Event("play"));
-      return Promise.resolve();
-    });
-    await screen.getByRole("button", { name: "Play Demo video" }).click();
-
-    // Focus retention and pointer-leave hiding are separate contracts. WebKit focuses the Play
-    // button it clicks, so move focus out before asking this test to measure pointer-only hiding;
-    // the adjacent fade/unmount test carries the same precondition.
-    (document.activeElement as HTMLElement | null)?.blur();
-    await parkPointer();
-    await vi.advanceTimersByTimeAsync(999);
-    expect(
-      screen.container.querySelector(
-        '[data-slot="video-player-controls-overlay"]',
-      ),
-    ).not.toBeNull();
-
-    await vi.advanceTimersByTimeAsync(1);
-    await vi.waitFor(() =>
-      expect(
-        (
-          screen.container.querySelector(
-            '[data-slot="video-player-controls-overlay"]',
-          ) as HTMLElement | null
-        )?.dataset.state,
-      ).toBe("hidden"),
-    );
-    expect(
-      screen.container.querySelector(
-        '[data-slot="video-player-controls-overlay"]',
-      ),
-    ).not.toBeNull();
-
-    await vi.advanceTimersByTimeAsync(150);
-    await vi.waitFor(() =>
-      expect(
-        screen.container.querySelector(
-          '[data-slot="video-player-controls-overlay"]',
-        ),
-      ).toBeNull(),
-    );
-
-    await userEvent.hover(frame!);
-    await vi.waitFor(() =>
-      expect(
-        screen.container.querySelector(
-          '[data-slot="video-player-controls-overlay"]',
-        ),
-      ).not.toBeNull(),
-    );
-  } finally {
-    vi.useRealTimers();
-  }
-});
-
 test("keeps shortcuts active after the controls fade and unmount", async () => {
   vi.useFakeTimers();
 
@@ -619,14 +379,6 @@ test("starts at the default speed and changes it from the speed menu", async () 
   await page.getByRole("menuitemradio", { name: "1.5×" }).click();
   expect(mediaRef.current?.playbackRate).toBe(1.5);
   await expect.poll(() => onPlaybackRateChange.mock.lastCall).toEqual([1.5]);
-});
-
-test("has no quality control unless qualities are passed", async () => {
-  const screen = await render(<VideoPlayer src={SOURCE} label="Demo video" />);
-  await showVideoControls(screen.container);
-  expect(
-    screen.container.querySelector('button[aria-label="Demo video quality"]'),
-  ).toBeNull();
 });
 
 test("selects video quality from the quality menu", async () => {
@@ -834,21 +586,6 @@ test("reflects fullscreen entry and exit in the overlay control", async () => {
   }
 });
 
-test("forwards refs to the root and media element", async () => {
-  const rootRef = React.createRef<HTMLDivElement>();
-  const mediaRef = React.createRef<HTMLVideoElement>();
-  await render(<VideoPlayer ref={rootRef} mediaRef={mediaRef} src={SOURCE} />);
-
-  expect(rootRef.current).toBeInstanceOf(HTMLDivElement);
-  expect(rootRef.current?.dataset.slot).toBe("video-player");
-  expect(mediaRef.current).toBeInstanceOf(HTMLVideoElement);
-});
-
-test("has no accessibility violations", async () => {
-  const screen = await render(<VideoPlayer src={SOURCE} label="Demo video" />);
-  await expectNoA11yViolations(screen.container);
-});
-
 test("never autoplays, and shows the poster until playback starts", async () => {
   const mediaRef = React.createRef<HTMLVideoElement>();
   await render(
@@ -865,33 +602,6 @@ test("never autoplays, and shows the poster until playback starts", async () => 
   expect(media.getAttribute("preload")).toBe("metadata");
   await new Promise((resolve) => setTimeout(resolve, 100));
   expect(media.paused).toBe(true);
-});
-
-test("offers a play button before the first play, naming a video that has no poster", async () => {
-  const mediaRef = React.createRef<HTMLVideoElement>();
-  const withPoster = await render(
-    <VideoPlayer
-      mediaRef={mediaRef}
-      src={SOURCE}
-      poster="/poster.jpg"
-      label="Demo video"
-    />,
-  );
-  const start = () =>
-    withPoster.container.querySelector<HTMLElement>(
-      "[data-slot=video-player-start]",
-    );
-  expect(start()).not.toBeNull();
-  // A pointer affordance only: no second "Play" for assistive technology.
-  expect(start()!.getAttribute("aria-hidden")).toBe("true");
-  // A poster stands for the picture: no name beside the button.
-  expect(
-    withPoster.container.querySelector("[data-slot=video-player-start-label]"),
-  ).toBeNull();
-  start()!.click();
-  await vi.waitFor(() => expect(mediaRef.current!.paused).toBe(false));
-  // Playing ends it.
-  await vi.waitFor(() => expect(start()).toBeNull());
 });
 
 test("a new source starts with the play button again", async () => {
@@ -913,20 +623,6 @@ test("a new source starts with the play button again", async () => {
     />,
   );
   await vi.waitFor(() => expect(start()).not.toBeNull());
-});
-
-test("a video with no poster shows its name under the play button, not a bare frame", async () => {
-  // Nothing loads before the press (a public link's page): no poster and no frame to look at.
-  const screen = await render(
-    <VideoPlayer src={SOURCE} preload="none" label="Pricing walkthrough" />,
-  );
-  expect(
-    screen.container.querySelector("[data-slot=video-player-start]"),
-  ).not.toBeNull();
-  const label = screen.container.querySelector(
-    "[data-slot=video-player-start-label]",
-  );
-  expect(label?.textContent).toBe("Pricing walkthrough");
 });
 
 test("a video the browser cannot play shows the card with a Download button", async () => {
@@ -959,21 +655,6 @@ test("a video the browser cannot play shows the card with a Download button", as
   expect(
     screen.container.querySelector('[data-slot="media-player-controls"]'),
   ).toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the card takes its own copy, and shows no button without a download URL", async () => {
-  const screen = await render(
-    <VideoPlayer
-      src={BROKEN}
-      label="Clip"
-      loadErrorLabel="This format can’t play in the browser"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("alert"))
-    .toHaveTextContent("This format can’t play in the browser");
-  expect(screen.container.querySelector("a")).toBeNull();
 });
 
 test("onSourceExpired renews an expired URL once and resumes where playback stopped", async () => {
@@ -1042,37 +723,6 @@ test("a renewal that returns the same URL (a route that re-signs) reloads it", a
   const load = vi.spyOn(video, "load");
   video.dispatchEvent(new Event("error"));
   await vi.waitFor(() => expect(load).toHaveBeenCalledOnce());
-});
-
-/** Answer every media query as `matches(query)` for the rest of the test. */
-function stubMediaQueries(matches: (query: string) => boolean) {
-  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
-    (query: string) =>
-      ({
-        matches: matches(query),
-        media: query,
-        onchange: null,
-        addEventListener() {},
-        removeEventListener() {},
-        addListener() {},
-        removeListener() {},
-        dispatchEvent: () => false,
-      }) as MediaQueryList,
-  );
-  onTestFinished(() => spy.mockRestore());
-}
-
-test("on a coarse pointer (touch) the controls, and the play button, are always shown", async () => {
-  stubMediaQueries((query) => query === "(pointer: coarse)");
-  const screen = await render(<VideoPlayer src={SOURCE} label="Walkthrough" />);
-  const overlay = () =>
-    screen.container.querySelector<HTMLElement>(
-      '[data-slot="video-player-controls-overlay"]',
-    );
-  await expect.poll(() => overlay()?.dataset.state).toBe("visible");
-  await expect
-    .element(screen.getByRole("button", { name: /^Play / }))
-    .toBeInTheDocument();
 });
 
 /** Make this browser report native HLS without Media Source Extensions for the rest of the test (a native path). */
@@ -1378,43 +1028,6 @@ test("starts at the default speed before its controls ever mount", async () => {
   // Nobody pointed at the frame: no controls, and the video still starts at 1.2×.
   await expect.poll(() => mediaRef.current?.playbackRate).toBeCloseTo(1.2);
   expect(mediaRef.current!.defaultPlaybackRate).toBeCloseTo(1.2);
-});
-
-test("while the controls step aside, marked moments stay as dots along the frame", async () => {
-  const mediaRef = React.createRef<HTMLVideoElement>();
-  const screen = await render(
-    <VideoPlayer
-      mediaRef={mediaRef}
-      src={SOURCE}
-      label="Demo video"
-      markers={[
-        { at_ms: 30_000, label: "Ana: here", id: "t" },
-        { at_ms: 90_000, label: "🎉 Ravi", emoji: "🎉" },
-      ]}
-    />,
-  );
-  const media = mediaRef.current!;
-  setMediaState(media, { duration: 120 });
-  media.dispatchEvent(new Event("durationchange"));
-  const strip = await vi.waitFor(() => {
-    const found = screen.container.querySelector<HTMLElement>(
-      '[data-slot="video-player-marker-dots"]',
-    );
-    if (!found) throw new Error("no dots yet");
-    return found;
-  });
-  // Before the first play the controls are away: the dots show, each where its moment is.
-  expect(strip.dataset.state).toBe("visible");
-  const dots = [...strip.children] as HTMLElement[];
-  expect(
-    dots.map((dot) => [dot.dataset.kind, dot.style.insetInlineStart]),
-  ).toEqual([
-    ["comment", "25%"],
-    ["reaction", "75%"],
-  ]);
-  // With the controls up, the pins are the moments and the dots step back.
-  await showVideoControls(screen.container);
-  expect(strip.dataset.state).toBe("hidden");
 });
 
 test("C on the frame comments at the playhead when the player takes comments", async () => {

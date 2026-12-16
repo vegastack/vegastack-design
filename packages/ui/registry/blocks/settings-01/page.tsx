@@ -1,4 +1,4 @@
-// @vegastack settings-01@0.166.1 sha256-hid8Id7LzSqgjrKdYSf2dneXe02p9OoOBxzKQdnv36g=
+// @vegastack settings-01@0.174.0 sha256-hUH8+qyGeT87mlhWI0KyAOCLndzSHMQ0KFiOnum2sPw=
 
 "use client";
 
@@ -56,6 +56,8 @@ const save = () => new Promise<void>((resolve) => setTimeout(resolve, 400));
  * export { default } from "./page";
  */
 export default function Page() {
+  // One id per mounted page, so two copies on one screen never point a label at the other.
+  const id = React.useId();
   const [description, setDescription] = React.useState(
     "Support automation for the Acme platform.",
   );
@@ -83,10 +85,10 @@ export default function Page() {
           <SettingsRow
             label="Workspace name"
             description="Shown in the sidebar and on every invitation."
-            controlId="workspace-name"
+            controlId={`${id}-workspace-name`}
           >
             <AutoSaveInput
-              id="workspace-name"
+              id={`${id}-workspace-name`}
               defaultValue="Acme"
               onSave={save}
               validate={(value) => value.trim().length > 0}
@@ -95,11 +97,11 @@ export default function Page() {
           <SettingsRow
             label="Description"
             description="A sentence teammates see when they join."
-            controlId="workspace-description"
+            controlId={`${id}-workspace-description`}
           >
             <Field>
               <Textarea
-                id="workspace-description"
+                id={`${id}-workspace-description`}
                 rows={2}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -111,11 +113,11 @@ export default function Page() {
           <SettingsRow
             label="Default role"
             description="The role a new member starts with."
-            controlId="workspace-role"
+            controlId={`${id}-workspace-role`}
           >
             <div className="flex items-center gap-2">
               <NativeSelect
-                id="workspace-role"
+                id={`${id}-workspace-role`}
                 value={role}
                 onChange={(event) => setRole(event.target.value)}
               >
@@ -138,10 +140,10 @@ export default function Page() {
           <SettingsRow
             label="Agent failures"
             description="Email the workspace owners when a run fails twice."
-            controlId="notify-failures"
+            controlId={`${id}-notify-failures`}
           >
             <Switch
-              id="notify-failures"
+              id={`${id}-notify-failures`}
               defaultChecked
               onCheckedChange={() => void save()}
             />
@@ -149,10 +151,10 @@ export default function Page() {
           <SettingsRow
             label="Weekly summary"
             description="A Monday digest of runs, escalations and spend."
-            controlId="notify-summary"
+            controlId={`${id}-notify-summary`}
           >
             <Switch
-              id="notify-summary"
+              id={`${id}-notify-summary`}
               defaultChecked
               onCheckedChange={() => void save()}
             />
@@ -160,9 +162,12 @@ export default function Page() {
           <SettingsRow
             label="Product updates"
             description="Occasional notes about what shipped."
-            controlId="notify-product"
+            controlId={`${id}-notify-product`}
           >
-            <Switch id="notify-product" onCheckedChange={() => void save()} />
+            <Switch
+              id={`${id}-notify-product`}
+              onCheckedChange={() => void save()}
+            />
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
@@ -178,10 +183,10 @@ export default function Page() {
             description="Move billing and admin rights to another member."
           >
             <Field orientation="horizontal">
-              <FieldLabel htmlFor="transfer-to" className="sr-only">
+              <FieldLabel htmlFor={`${id}-transfer-to`} className="sr-only">
                 New owner
               </FieldLabel>
-              <Input id="transfer-to" placeholder="teammate@acme.com" />
+              <Input id={`${id}-transfer-to`} placeholder="teammate@acme.com" />
               <Button variant="outline">Transfer</Button>
             </Field>
           </SettingsRow>

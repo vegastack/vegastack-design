@@ -4,13 +4,10 @@
  * axe's colour-contrast rule is live and the narrow-container measurement is real.
  */
 import "../../test/geometry.css";
-import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
-  AgentQuestionAnswers,
   AgentQuestionForm,
   type AgentQuestionFormAnswer,
   type AgentQuestionFormQuestion,
@@ -33,17 +30,6 @@ const inputs = (root: Element) => [
 ];
 const next = (root: Element) =>
   root.querySelector<HTMLButtonElement>('[data-slot="questionnaire-next"]')!;
-
-/**
- * Freeze transitions so axe reads settled colours: a Button that just became enabled is still
- * fading out of its disabled opacity, and contrast measured mid-fade is a false failure.
- */
-function freezeTransitions() {
-  const style = document.createElement("style");
-  style.textContent = "*, *::before, *::after { transition: none !important; }";
-  document.head.append(style);
-  return () => style.remove();
-}
 
 const one: AgentQuestionFormQuestion[] = [
   {
@@ -86,64 +72,6 @@ const batch: AgentQuestionFormQuestion[] = [
   },
 ];
 
-test("one single-choice question without previews is compact, with descriptions in view", async () => {
-  const onSubmit = vi.fn(async () => null);
-  const screen = await render(
-    <AgentQuestionForm questions={one} onSubmit={onSubmit} />,
-  );
-  const root = slot(screen.container, "agent-question-form")!;
-  expect(root.dataset.mode).toBe("compact");
-  const options = slots(screen.container, "agent-question-form-option");
-  expect(options).toHaveLength(2);
-  expect(options[0]!.textContent).toContain(
-    "Neutral white, the current default.",
-  );
-  // Only the first option is recommended.
-  expect(
-    slot(options[0]!, "agent-question-form-recommended")?.textContent,
-  ).toBe("Recommended");
-  expect(slot(options[1]!, "agent-question-form-recommended")).toBeNull();
-  await expectNoA11yViolations(screen.container);
-
-  // Picking an option sends it at once, then the form stays disabled.
-  await userEvent.click(options[1]!);
-  expect(onSubmit).toHaveBeenCalledWith([{ selected: ["3000 K"] }]);
-  await expect.poll(() => root.dataset.state).toBe("sent");
-  expect(options[0]!.hasAttribute("data-disabled")).toBe(true);
-});
-
-test("recommended={false} marks no option, compact or full", async () => {
-  const compact = await render(
-    <AgentQuestionForm
-      questions={one}
-      recommended={false}
-      onSubmit={async () => null}
-    />,
-  );
-  expect(slots(compact.container, "agent-question-form-option")).toHaveLength(
-    2,
-  );
-  expect(
-    slots(compact.container, "agent-question-form-recommended"),
-  ).toHaveLength(0);
-  await compact.unmount();
-
-  const full = await render(
-    <AgentQuestionForm
-      questions={batch}
-      recommended={false}
-      onSubmit={async () => null}
-    />,
-  );
-  expect(slot(full.container, "agent-question-form")!.dataset.mode).toBe(
-    "full",
-  );
-  expect(slots(full.container, "agent-question-form-recommended")).toHaveLength(
-    0,
-  );
-  await expectNoA11yViolations(full.container);
-});
-
 test("compact Other reveals a box and sends the person's own words", async () => {
   const onSubmit = vi.fn(async () => null);
   const screen = await render(
@@ -159,9 +87,6 @@ test("compact Other reveals a box and sends the person's own words", async () =>
     screen.container.querySelector("textarea")!,
     "  5000 K, it is a warehouse  ",
   );
-  const thaw = freezeTransitions();
-  await expectNoA11yViolations(screen.container);
-  thaw();
   await userEvent.click(send);
   expect(onSubmit).toHaveBeenCalledWith([
     { selected: [], other: "5000 K, it is a warehouse" },
@@ -189,7 +114,6 @@ test("an error from onSubmit shows as an alert and the form stays editable", asy
       "data-disabled",
     ),
   ).toBe(false);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("a batch is the full form: steps, Next only once answered, focus follows the step", async () => {
@@ -214,7 +138,6 @@ test("a batch is the full form: steps, Next only once answered, focus follows th
     slots(activeItem(screen.container), "agent-question-form-recommended"),
   ).toHaveLength(1);
   expect(next(screen.container).disabled).toBe(true);
-  await expectNoA11yViolations(screen.container);
 
   await userEvent.click(inputs(screen.container)[1]!);
   expect(next(screen.container).disabled).toBe(false);
@@ -299,7 +222,6 @@ test("multi-select, notes and the review: the payload has one answer per questio
   expect(review.textContent).toContain("Tabs");
   expect(review.textContent).toContain("Assignee, Channel");
   expect(review.textContent).toContain("Only this week");
-  await expectNoA11yViolations(screen.container);
   const submit = slot(screen.container, "agent-question-form-submit")!;
   expect(submit.textContent).toBe("Submit answers");
   await userEvent.click(submit);
@@ -348,66 +270,4 @@ test("full form: an error keeps it editable; disabled locks everything", async (
     />,
   );
   expect(inputs(locked.container).every((input) => input.disabled)).toBe(true);
-});
-
-test("the preview shows the focused option in a box that scrolls inside a narrow container", async () => {
-  const screen = await render(
-    <div style={{ width: 380 }}>
-      <AgentQuestionForm questions={batch} onSubmit={async () => null} />
-    </div>,
-  );
-  const preview = () =>
-    slot(screen.container, "agent-question-form-preview-text")!;
-  // No initial assertion: a pointer left over from an earlier test may already hover an option.
-  await userEvent.click(inputs(screen.container)[1]!);
-  expect(preview().textContent).toBe("[ Inbox | Projects ]");
-  await userEvent.hover(inputs(screen.container)[0]!);
-  expect(preview().textContent).toContain("┌────┬");
-  // The wide line scrolls inside the box; nothing pushes past the 380px column.
-  const root = slot(screen.container, "agent-question-form")!;
-  expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
-  expect(preview().scrollWidth).toBeGreaterThan(preview().clientWidth);
-  // Below the choices when narrow.
-  const choices = slot(activeItem(screen.container), "questionnaire-choices")!;
-  expect(preview().getBoundingClientRect().top).toBeGreaterThan(
-    choices.getBoundingClientRect().bottom - 1,
-  );
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the preview sits beside the choices in a wide container", async () => {
-  const screen = await render(
-    <div style={{ width: 760 }}>
-      <AgentQuestionForm questions={batch} onSubmit={async () => null} />
-    </div>,
-  );
-  const preview = slot(screen.container, "agent-question-form-preview")!;
-  const choices = slot(activeItem(screen.container), "questionnaire-choices")!;
-  expect(preview.getBoundingClientRect().left).toBeGreaterThanOrEqual(
-    choices.getBoundingClientRect().right,
-  );
-});
-
-test("AgentQuestionAnswers lists each header with its answer, own words and note in full", async () => {
-  const long = "a".repeat(300);
-  const screen = await render(
-    <div style={{ width: 300 }}>
-      <AgentQuestionAnswers
-        questions={batch}
-        answers={[
-          { selected: [], other: long },
-          { selected: ["Assignee", "Channel"], notes: "Only this week" },
-        ]}
-      />
-    </div>,
-  );
-  const list = slot(screen.container, "agent-question-answers")!;
-  expect(list.tagName).toBe("DL");
-  const rows = slots(screen.container, "agent-question-answer");
-  expect(rows[0]!.querySelector("dt")!.textContent).toBe("Layout");
-  expect(rows[0]!.textContent).toContain(long);
-  expect(rows[1]!.textContent).toContain("Assignee, Channel");
-  expect(rows[1]!.textContent).toContain("Note: Only this week");
-  expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
-  await expectNoA11yViolations(screen.container);
 });

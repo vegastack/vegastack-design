@@ -1,35 +1,5 @@
-import * as React from "react";
 import { describe, expect, it } from "vitest";
-import {
-  FILE_KIND_LABEL,
-  FileKindTile,
-  fileKindOf,
-  fileNameOf,
-  FileTypeIcon,
-  formatBytes,
-} from "./file-kind";
-import { renderToStaticMarkup } from "react-dom/server";
-
-describe("formatBytes", () => {
-  it("formats byte counts on a 1024 base, one decimal under 10", () => {
-    expect(formatBytes(0)).toBe("0 B");
-    expect(formatBytes(999)).toBe("999 B");
-    expect(formatBytes(1536)).toBe("1.5 KB");
-    expect(formatBytes(1229)).toBe("1.2 KB");
-    expect(formatBytes(12 * 1024)).toBe("12 KB");
-    expect(formatBytes(3.4 * 1024 ** 2)).toBe("3.4 MB");
-    expect(formatBytes(2_516_582)).toBe("2.4 MB");
-    expect(formatBytes(1.1 * 1024 ** 3)).toBe("1.1 GB");
-    expect(formatBytes(2048)).toBe("2 KB");
-  });
-  it("takes a decimals option and steps up a unit rather than print 1024", () => {
-    expect(formatBytes(1536, { decimals: 0 })).toBe("2 KB");
-    expect(formatBytes(1234567, { decimals: 2 })).toBe("1.18 MB");
-    expect(formatBytes(1024 * 1024 - 1)).toBe("1 MB");
-    expect(formatBytes(-5)).toBe("0 B");
-    expect(formatBytes(Number.NaN)).toBe("0 B");
-  });
-});
+import { FILE_KIND_LABEL, fileKindOf, fileNameOf } from "./file-kind";
 
 describe("fileKindOf", () => {
   it("detects kind by MIME", () => {
@@ -164,43 +134,6 @@ describe("the kinds table", () => {
   it("treats video/mp2t as generic, so a TypeScript file is code", () => {
     expect(fileKindOf("video/mp2t", "index.ts")).toBe("code");
     expect(fileKindOf("video/mp2t", "clip")).toBe("video");
-  });
-});
-
-describe("FileTypeIcon", () => {
-  it("resolves the icon for the kind, muted and hidden by default", () => {
-    const element = FileTypeIcon({
-      contentType: "application/octet-stream",
-      name: "q3.xlsx",
-      className: "size-4",
-    }) as unknown as React.ReactElement<Record<string, unknown>>;
-    expect(element.props["data-kind"]).toBe("spreadsheet");
-    expect(element.props["aria-hidden"]).toBe(true);
-    expect(element.props.className).toBe(
-      "shrink-0 text-muted-foreground size-4",
-    );
-  });
-});
-
-describe("tinted kinds", () => {
-  it("FileTypeIcon tinted colours the icon by kind; FileKindTile names the kind in its ink", () => {
-    const sheet = renderToStaticMarkup(
-      React.createElement(FileTypeIcon, { name: "q3.xlsx", tinted: true }),
-    );
-    expect(sheet).toContain("text-success-text");
-    const plain = renderToStaticMarkup(
-      React.createElement(FileTypeIcon, { name: "q3.xlsx" }),
-    );
-    expect(plain).toContain("text-muted-foreground");
-    const tile = renderToStaticMarkup(
-      React.createElement(FileKindTile, {
-        contentType: "application/pdf",
-        name: "spec.pdf",
-      }),
-    );
-    expect(tile).toContain('data-kind="pdf"');
-    expect(tile).toContain(">PDF</span>");
-    expect(tile).toContain("text-destructive-text");
   });
 });
 

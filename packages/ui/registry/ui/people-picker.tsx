@@ -1,10 +1,10 @@
-// @vegastack people-picker@0.169.0 sha256-wCqJDLQXujR5PJWkasaen8hT/ipySNvEyDq9gJcUrg8=
+// @vegastack people-picker@0.174.0 sha256-VIgioQ8e6LCJKIqdo9qYoAqdZ98Ld3sDtdcXWhngntA=
 
 "use client";
 
 import * as React from "react";
 import { ChevronsUpDown } from "lucide-react";
-import { cn, mergeRefs } from "@vegastack/design";
+import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -980,9 +980,9 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
           ? {}
           : {
               collisionPadding: {
-                top: 5,
-                right: 5,
-                left: 5,
+                top: FLOATING.collisionPadding,
+                right: FLOATING.collisionPadding,
+                left: FLOATING.collisionPadding,
                 bottom: clearance,
               },
               collisionAvoidance: { side: "flip", fallbackAxisSide: "none" },

@@ -8,8 +8,6 @@ import { ROOT } from "./lib/fs.mjs";
 const FILES = {
   package: "package.json",
   planner: "tooling/affected-tests.mjs",
-  geometry: "packages/ui/test/geometry.browser.test.tsx",
-  config: "packages/ui/vitest.config.ts",
 };
 
 function readSources() {
@@ -51,27 +49,10 @@ function verify(sources) {
     sources.planner,
     /if \(existsSync\(join\(cwd, file\)\)\) componentTests\.push\(file\);/,
   );
-  assert.match(sources.planner, /VEGASTACK_GEOMETRY_FIXTURES/);
-  assert.match(sources.planner, /geometryCanaries/);
-
-  assert.match(
-    sources.config,
-    /import\.meta\.env\.VEGASTACK_GEOMETRY_FIXTURES/,
-  );
-  assert.match(
-    sources.geometry,
-    /the requested geometry fixture selection is valid/,
-  );
-  assert.match(sources.geometry, /unknown,[\s\S]*?toEqual\(\[\]\)/);
-  assert.match(sources.geometry, /unswept,[\s\S]*?toEqual\(\[\]\)/);
-  assert.match(
-    sources.geometry,
-    /\bFIXTURES\.length,[\s\S]*?toBeGreaterThan\(0\)/,
-  );
-  assert.match(
-    sources.geometry,
-    /\bALL_FIXTURES\.length,[\s\S]*?toBeGreaterThan\(100\)/,
-  );
+  // Tests exist only for declared invariants (DOC-13); the plan names the affected preview
+  // modules so the Sonnet preview pass knows what to capture.
+  assert.match(sources.planner, /preview modules \(Sonnet preview pass\):/);
+  assert.match(sources.planner, /previewModules: sorted\(previewModules\)/);
 }
 
 const sources = readSources();
@@ -116,34 +97,16 @@ if (process.argv.includes("--self-test")) {
       "silently skipped:",
     ],
     [
-      "planner drops geometry env",
+      "planner stops naming the previews to capture",
       "planner",
-      "VEGASTACK_GEOMETRY_FIXTURES",
-      "IGNORED_GEOMETRY_FIXTURES",
+      "preview modules (Sonnet preview pass):",
+      "previews:",
     ],
     [
-      "config stops forwarding selection",
-      "config",
-      "import.meta.env.VEGASTACK_GEOMETRY_FIXTURES",
-      "import.meta.env.IGNORED_GEOMETRY_FIXTURES",
-    ],
-    [
-      "unknown fixture guard is removed",
-      "geometry",
-      "the requested geometry fixture selection is valid",
-      "selection is unchecked",
-    ],
-    [
-      "empty fixture selection can pass",
-      "geometry",
-      "FIXTURES.length,",
-      "ALL_FIXTURES.length,",
-    ],
-    [
-      "barrel threshold is scoped",
-      "geometry",
-      "ALL_FIXTURES.length,",
-      "FIXTURES.length,",
+      "planner drops the preview modules from the plan",
+      "planner",
+      "previewModules: sorted(previewModules)",
+      "previewModules: []",
     ],
     [
       "manual full command bypasses its runner",
@@ -166,7 +129,5 @@ if (process.argv.includes("--self-test")) {
     `verify-affected-tests --self-test: ${mutations.length}/${mutations.length} mutations rejected`,
   );
 } else {
-  console.log(
-    "verify-affected-tests: affected planner and geometry guards intact",
-  );
+  console.log("verify-affected-tests: affected planner guards intact");
 }

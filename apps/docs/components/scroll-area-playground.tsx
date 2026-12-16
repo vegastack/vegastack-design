@@ -41,8 +41,8 @@ const TAGS = [
 /** The bounding classes per axis — the constraint is what makes the content overflow. */
 function boxClassName(axis: string | boolean): string {
   return axis === "horizontal"
-    ? "w-56 rounded-card border"
-    : "h-40 w-56 rounded-card border";
+    ? "w-56 rounded-card bg-raised"
+    : "h-40 w-56 rounded-card bg-raised";
 }
 
 function overflowContent(axis: string | boolean): ReactNode {

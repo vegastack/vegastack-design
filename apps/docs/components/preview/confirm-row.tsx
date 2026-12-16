@@ -27,7 +27,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor, type StageInput } from "@/lib/stage-color";
 import { StatusIcon } from "@/components/ui/status-icon";
+
+/** The pipeline the deal rows move through: "Won" takes the `stage-won` green, as in every grid and list (R17). */
+const STAGES: StageInput[] = [
+  { name: "Proposal" },
+  { name: "Won", outcome: "won" },
+];
+const WON = stageColor("Won", { stages: STAGES }).hue;
 
 const noop = () => {};
 
@@ -46,7 +54,7 @@ export function confirmRow(): ReactNode {
     <Wrapper className="block">
       <ConfirmRow
         className="w-full max-w-xl"
-        icon={<StageDot hue="green" />}
+        icon={<StageDot hue={WON} />}
         title="ABC Lighting"
         change={{ field: "Stage", before: "Proposal", after: "Won" }}
         source={{
@@ -99,7 +107,7 @@ export function confirmRowStates(): ReactNode {
 const ROWS: ConfirmStripRow[] = [
   {
     id: "stage",
-    icon: <StageDot hue="green" />,
+    icon: <StageDot hue={WON} />,
     title: "ABC Lighting",
     change: { field: "Stage", before: "Proposal", after: "Won" },
     source: {

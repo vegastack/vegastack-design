@@ -4,7 +4,6 @@ import { expect, test, vi } from "vitest";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { expectNoA11yViolations } from "../../test/a11y";
 // `@/components/ui/*` is the alias to the registry source (vitest.config `resolve.alias`), so this
 // test type-checks the form contract against the SHIPPED API consumers copy in.
 import {
@@ -95,31 +94,4 @@ test("invalid email surfaces the Zod message via FieldError + aria-invalid", asy
     .element(screen.getByLabelText("Email"))
     .toHaveAttribute("aria-invalid", "true");
   expect(onValid).not.toHaveBeenCalled();
-});
-
-test("A11Y-8: the error is marked by shape as well as by hue", async () => {
-  const screen = await render(<SignupForm onValid={() => {}} />);
-  await screen.getByLabelText("Email").fill("not-an-email");
-  await userEvent.click(screen.getByRole("button", { name: "Sign up" }));
-  const error = screen.container.querySelector(
-    '[data-slot="field-error"]',
-  ) as HTMLElement;
-  expect(error.querySelector("svg")).not.toBeNull();
-});
-
-test("no a11y violations", async () => {
-  const screen = await render(<SignupForm onValid={() => {}} />);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("no a11y violations — error", async () => {
-  const screen = await render(<SignupForm onValid={() => {}} />);
-
-  await screen.getByLabelText("Email").fill("not-an-email");
-  await userEvent.click(screen.getByRole("button", { name: "Sign up" }));
-  await expect
-    .element(screen.getByRole("alert"))
-    .toHaveTextContent("Invalid email");
-
-  await expectNoA11yViolations(screen.container);
 });

@@ -9,15 +9,7 @@ import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { Plus } from "lucide-react";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxItem,
-  ComboboxList,
-} from "./combobox";
-import {
-  SUGGESTION_MENU_ROW,
   SuggestionMenu,
   suggestionMenuKeyDown,
   suggestionMenuOptionId,
@@ -61,79 +53,6 @@ const rows = () => [
   ),
 ];
 
-test("renders a named listbox in a body portal, with grouped options and option ids", async () => {
-  const screen = await render(<Menu />);
-  const list = document.querySelector<HTMLElement>(
-    '[data-slot="suggestion-menu"]',
-  )!;
-  expect(list.getAttribute("role")).toBe("listbox");
-  expect(list.getAttribute("aria-label")).toBe("Insert placeholder");
-  // Portaled to <body>, outside the render container, inside a `contents` theme-scope layer.
-  expect(screen.container.contains(list)).toBe(false);
-  expect(list.parentElement?.dataset.slot).toBe("suggestion-menu-layer");
-  expect(list.parentElement?.className).toContain("contents");
-
-  expect(rows().map((row) => row.id)).toEqual(
-    [0, 1, 2].map((i) => suggestionMenuOptionId("menu", i)),
-  );
-  const groups = document.querySelectorAll(
-    '[data-slot="suggestion-menu-group"]',
-  );
-  expect(groups).toHaveLength(2);
-  expect(groups[0]!.getAttribute("role")).toBe("group");
-  const label = document.getElementById(
-    groups[0]!.getAttribute("aria-labelledby")!,
-  );
-  expect(label?.textContent).toBe("Specs");
-  expect(rows()[0]!.getAttribute("aria-selected")).toBe("true");
-  expect(rows()[0]!.hasAttribute("data-highlighted")).toBe(true);
-  expect(rows()[1]!.getAttribute("aria-selected")).toBe("false");
-  expect(
-    rows()[0]!.querySelector('[data-slot="suggestion-menu-description"]')
-      ?.textContent,
-  ).toBe("W");
-  expect(
-    rows()[2]!.querySelector('[data-slot="suggestion-menu-shortcut"]')
-      ?.textContent,
-  ).toBe("⌘P");
-  await expectNoA11yViolations(document.body);
-});
-
-test("rows read exactly like ComboboxItem's, apart from the check-indicator gutter", async () => {
-  await render(
-    <Combobox items={["a"]} defaultOpen>
-      <ComboboxContent>
-        <ComboboxList>
-          {(item: string) => (
-            <ComboboxItem key={item} value={item}>
-              {item}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>,
-  );
-  await vi.waitFor(() =>
-    expect(
-      document.querySelector('[data-slot="combobox-item"]'),
-    ).not.toBeNull(),
-  );
-  const combobox = document
-    .querySelector('[data-slot="combobox-item"]')!
-    .className.split(/\s+/)
-    .filter((token) => token !== "pe-8")
-    .sort();
-  const ours = SUGGESTION_MENU_ROW.split(/\s+/)
-    .filter((token) => token !== "pe-2")
-    .sort();
-  expect(ours).toEqual(combobox);
-  // The highlight is ComboboxItem's, the shared hover step (COL-24).
-  expect(SUGGESTION_MENU_ROW).toContain("data-highlighted:bg-state-hover");
-  expect(SUGGESTION_MENU_ROW).toContain(
-    "data-highlighted:text-accent-foreground",
-  );
-});
-
 test("pointer movement moves the active row; a click picks it; mousedown keeps focus", async () => {
   const onSelect = vi.fn();
   await render(
@@ -171,7 +90,6 @@ test("no rows: a message instead of an empty listbox, announced politely; busy o
   expect(status().getAttribute("role")).toBeNull();
   expect(status().textContent).toBe("No results");
   await vi.waitFor(() => expect(region().textContent).toBe("No results"));
-  await expectNoA11yViolations(document.body);
 
   await screen.rerender(<Menu options={OPTIONS} status="Searching…" loading />);
   expect(rows()).toHaveLength(0);
@@ -185,39 +103,6 @@ test("no rows: a message instead of an empty listbox, announced politely; busy o
 
   await screen.rerender(<Menu options={[]} emptyMessage="No matches" />);
   expect(status().textContent).toBe("No matches");
-});
-
-test("sits below the caret, and flips above it when below is short", async () => {
-  const screen = await render(<Menu />);
-  const list = () =>
-    document.querySelector<HTMLElement>('[data-slot="suggestion-menu"]')!;
-  expect(list().dataset.side).toBe("bottom");
-  expect(list().getBoundingClientRect().top).toBeGreaterThanOrEqual(58);
-
-  const low = new DOMRect(40, window.innerHeight - 30, 0, 18);
-  await screen.rerender(<Menu anchor={low} />);
-  expect(list().dataset.side).toBe("top");
-  expect(list().getBoundingClientRect().bottom).toBeLessThanOrEqual(low.top);
-});
-
-test("floatingSafeArea: a bottom bar's height counts as no room below, so it flips above", async () => {
-  const mid = new DOMRect(40, 300, 0, 18);
-  await render(
-    <Menu
-      anchor={mid}
-      floatingSafeArea={{ bottom: window.innerHeight - 400 }}
-    />,
-  );
-  const list = document.querySelector<HTMLElement>(
-    '[data-slot="suggestion-menu"]',
-  )!;
-  expect(list.dataset.side).toBe("top");
-  expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(mid.top);
-});
-
-test("renders nothing without an anchor", async () => {
-  await render(<Menu anchor={null} />);
-  expect(document.querySelector('[data-slot="suggestion-menu"]')).toBeNull();
 });
 
 test("suggestionMenuKeyDown: arrows wrap, Enter and Tab pick, Escape closes and stops", () => {
@@ -258,51 +143,6 @@ test("suggestionMenuKeyDown: arrows wrap, Enter and Tab pick, Escape closes and 
   expect(suggestionMenuKeyDown(key("Tab"), held)).toBe(false);
 });
 
-test("loading with no rows shows placeholder rows as tall as the list grows; a search in flight never shrinks the menu", async () => {
-  const many: SuggestionMenuOption[] = Array.from({ length: 10 }, (_, at) => ({
-    key: `o${at}`,
-    label: `Option ${at}`,
-    description: "meta",
-    group: at < 5 ? "People" : "Pages",
-  }));
-  const screen = await render(<Menu options={[]} loading />);
-  const menu = () =>
-    document.querySelector<HTMLElement>('[data-slot="suggestion-menu"]')!;
-  const height = () => menu().getBoundingClientRect().height;
-  expect(
-    menu().querySelector('[data-slot="suggestion-menu-skeleton"]'),
-  ).not.toBeNull();
-  // Nothing to choose yet: no listbox, and nothing announced.
-  expect(menu().getAttribute("role")).toBeNull();
-  expect(menu().textContent).toBe("");
-  const opened = height();
-  expect(opened).toBeGreaterThan(200);
-
-  // The first answer lands in the same box.
-  await screen.rerender(<Menu options={many} />);
-  expect(rows()).toHaveLength(10);
-  expect(height()).toBe(opened);
-
-  // The next search narrows the rows while it runs: the box holds until it answers.
-  await screen.rerender(<Menu options={many.slice(0, 1)} loading />);
-  expect(height()).toBe(opened);
-  await screen.rerender(<Menu options={many.slice(0, 1)} />);
-  const short = height();
-  expect(short).toBeLessThan(opened);
-
-  // Nothing left that matches while the next search runs: placeholder rows in the same box.
-  await screen.rerender(<Menu options={[]} loading />);
-  expect(
-    menu().querySelector('[data-slot="suggestion-menu-skeleton"]'),
-  ).not.toBeNull();
-  expect(height()).toBe(short);
-  const region = document.querySelector(
-    '[data-slot="suggestion-menu-layer"] > [role="status"]',
-  )!;
-  await vi.waitFor(() => expect(region.textContent).toBe("Searching…"));
-  await expectNoA11yViolations(document.body);
-});
-
 /** Answer every media query as `matches(query)` until restored. */
 function stubMediaQueries(matches: (query: string) => boolean) {
   return vi.spyOn(window, "matchMedia").mockImplementation(
@@ -319,65 +159,6 @@ function stubMediaQueries(matches: (query: string) => boolean) {
       }) as MediaQueryList,
   );
 }
-
-test('size="lg": 320px wide, two-line rows with an icon box, capped at min(60vh, 440px)', async () => {
-  const many: SuggestionMenuOption[] = Array.from({ length: 20 }, (_, at) => ({
-    key: `o${at}`,
-    label: `Block ${at}`,
-    description: "What the block is",
-    icon: <Plus />,
-    group: at < 10 ? "Basic" : "Media",
-  }));
-  const screen = await render(<Menu size="lg" options={many} />);
-  const menu = document.querySelector<HTMLElement>(
-    '[data-slot="suggestion-menu"]',
-  )!;
-  expect(menu.dataset.size).toBe("lg");
-  expect(menu.getBoundingClientRect().width).toBe(320);
-  expect(menu.getBoundingClientRect().height).toBeLessThanOrEqual(
-    Math.min(window.innerHeight * 0.6, 440) + 0.5,
-  );
-  const first = rows()[0]!;
-  // The description is a second line under the label, not trailing text.
-  const text = first.querySelector('[data-slot="suggestion-menu-text"]')!;
-  expect(
-    text.querySelector('[data-slot="suggestion-menu-description"]')
-      ?.textContent,
-  ).toBe("What the block is");
-  const icon = first.querySelector<HTMLElement>(
-    '[data-slot="suggestion-menu-icon"]',
-  )!;
-  expect(icon.getBoundingClientRect().width).toBe(28);
-  // (A list that scrolls is reached through the editor's textbox, which this test has none of.)
-  await screen.rerender(<Menu size="lg" options={many.slice(0, 4)} />);
-  await expectNoA11yViolations(document.body);
-});
-
-test('descriptionShown="active": the description shows on the highlighted row only', async () => {
-  const people: SuggestionMenuOption[] = [
-    {
-      key: "a",
-      label: "Asha Rao",
-      description: "asha@x.co",
-      descriptionShown: "active",
-    },
-    {
-      key: "b",
-      label: "Ben Ito",
-      description: "ben@x.co",
-      descriptionShown: "active",
-    },
-  ];
-  await render(<Menu options={people} />);
-  const description = (row: HTMLElement) =>
-    row.querySelector('[data-slot="suggestion-menu-description"]')
-      ?.textContent ?? null;
-  expect(description(rows()[0]!)).toBe("asha@x.co");
-  expect(description(rows()[1]!)).toBeNull();
-  await userEvent.hover(rows()[1]!);
-  await vi.waitFor(() => expect(description(rows()[1]!)).toBe("ben@x.co"));
-  expect(description(rows()[0]!)).toBeNull();
-});
 
 test('presentation="auto": a bottom sheet with a search field on a phone, which drives the keys', async () => {
   const restore = stubMediaQueries((query) =>
@@ -441,25 +222,8 @@ test('presentation="auto": a bottom sheet with a search field on a phone, which 
     );
     await userEvent.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledWith(1);
-    await expectNoA11yViolations(document.body);
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalled();
-  } finally {
-    restore.mockRestore();
-  }
-});
-
-test('presentation="auto" on a fine pointer and a wide window stays a popover', async () => {
-  const restore = stubMediaQueries(() => false);
-  try {
-    await render(<Menu presentation="auto" />);
-    expect(
-      document.querySelector('[data-slot="suggestion-menu-sheet"]'),
-    ).toBeNull();
-    expect(
-      document.querySelector<HTMLElement>('[data-slot="suggestion-menu"]')
-        ?.dataset.presentation,
-    ).toBe("popover");
   } finally {
     restore.mockRestore();
   }

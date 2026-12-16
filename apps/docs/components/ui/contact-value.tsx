@@ -1,4 +1,4 @@
-// @vegastack contact-value@0.166.1 sha256-yNvwAh6ogwnOEDn/aQl1jkLBsVaOZZkQ7oEgShuEGgo=
+// @vegastack contact-value@0.174.0 sha256-VyGmL4b/X8n9cSdl4OBS9m30mZpCfBTmST2byAnBQ1I=
 
 "use client";
 
@@ -26,7 +26,8 @@ import {
 
 /* ---
 `ContactValue` shows one stored phone, email, domain, URL or address as a link, with its actions —
-Call, WhatsApp, Email, Open website, Copy — on hover and keyboard focus, and on a long press on
+Call, WhatsApp, Email, Open website, Copy — on a small raised chip over the value's end on hover and
+keyboard focus (so a value reads whole at rest in a narrow column), and on a long press on
 touch (the same items in a menu); never as standing buttons. Do not contact takes Call, WhatsApp
 and Email away; Copy stays. A stored phone that didn't parse shows its text with "Needs repair".
 --- */
@@ -105,6 +106,14 @@ interface Action {
 }
 
 const LONG_PRESS_MS = 500;
+
+/**
+ * In a `PropertyValue` a value wraps and never truncates (a record's Details): an address, an
+ * email or a link breaks where it must instead of losing its end to an ellipsis. A phone number
+ * keeps its one line: its groups split over two lines read as two numbers.
+ */
+const WRAP_IN_PROPERTY =
+  "in-data-[slot=property-value]:wrap-anywhere in-data-[slot=property-value]:whitespace-normal";
 
 /**
  * `ContactValue` — a stored contact value as a link, with its actions on hover, focus or long press.
@@ -237,7 +246,9 @@ export function ContactValue(props: ContactValueProps) {
               {index === lines.length - 1 ? (
                 <CountryFlag country={props.value.country} />
               ) : null}
-              <span className="min-w-0 truncate">{line}</span>
+              <span className={cn("min-w-0 truncate", WRAP_IN_PROPERTY)}>
+                {line}
+              </span>
             </span>
           ))}
         </span>
@@ -255,7 +266,8 @@ export function ContactValue(props: ContactValueProps) {
       data-slot="contact-value"
       data-kind={props.kind}
       className={cn(
-        "group/contact-value relative flex min-w-0 items-center gap-1",
+        // The flag sits on the value's first line, not between it and its meta (C1).
+        "group/contact-value relative flex min-w-0 items-start gap-1.5",
         className,
       )}
       onContextMenu={(event) => {
@@ -279,7 +291,11 @@ export function ContactValue(props: ContactValueProps) {
         if (menuOpen) event.preventDefault();
       }}
     >
-      {flag ? <CountryFlag country={flag} /> : null}
+      {flag ? (
+        <span className="flex h-6 shrink-0 items-center">
+          <CountryFlag country={flag} />
+        </span>
+      ) : null}
       <span className="flex min-w-0 flex-col gap-0.5">
         {href ? (
           <a
@@ -288,20 +304,34 @@ export function ContactValue(props: ContactValueProps) {
             rel={external ? "noopener noreferrer" : undefined}
             tabIndex={tabIndex}
             data-slot="contact-value-link"
-            className="min-h-6 min-w-0 truncate leading-6 text-ink tabular-nums underline-offset-2 hover:underline"
+            className={cn(
+              "min-h-6 min-w-0 truncate leading-6 text-ink tabular-nums underline-offset-2 hover:underline",
+              props.kind !== "phone" && WRAP_IN_PROPERTY,
+            )}
           >
             {text}
           </a>
         ) : (
-          <span className="min-w-0 truncate">{text}</span>
+          <span
+            className={cn(
+              "min-w-0 truncate",
+              flag && "leading-6",
+              props.kind !== "phone" && WRAP_IN_PROPERTY,
+            )}
+          >
+            {text}
+          </span>
         )}
         {meta ? (
           <span className="truncate text-xs text-muted-foreground">{meta}</span>
         ) : null}
       </span>
+      {/* The actions float over the value's end on a raised chip, so a value in a narrow column
+          (a side panel's 176px) reads whole at rest; they keep their box (opacity, not display),
+          and take no pointer until shown, so a press on the value's end never hits one unseen. */}
       <span
         data-slot="contact-value-actions"
-        className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within/contact-value:opacity-100 group-hover/contact-value:opacity-100"
+        className="pointer-events-none absolute end-0 top-0 flex h-6 items-center gap-0.5 rounded-item bg-raised px-0.5 opacity-0 shadow-sm transition-opacity duration-state ease-standard group-focus-within/contact-value:pointer-events-auto group-focus-within/contact-value:opacity-100 group-hover/contact-value:pointer-events-auto group-hover/contact-value:opacity-100"
       >
         {list.map((action) =>
           action.handler ? (

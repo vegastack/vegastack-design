@@ -1,6 +1,8 @@
 # component: kbd
-# decisions: DOC-2, OVL-24, BRD-12
+# decisions: DOC-2, OVL-24, BRD-12, COL-24
 # hunks:
+#   COL-24: the key chip is an inner tile — `bg-state-tile`, a translucent step above whatever it sits
+#     on, in place of an opaque `bg-muted` that vanished on a `surface` card (0.97 on 0.982).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
@@ -8,7 +10,7 @@
 #               reflows the file; those hunks carry no decision of their own.
 #   OVL-24: Kbd keeps its one recipe inside a tooltip — the inverted-tooltip overrides are gone.
 diff --git a/kbd.tsx b/kbd.tsx
-index 2c12278..5b5d641 100644
+index 2c12278..5691e1b 100644
 --- a/kbd.tsx
 +++ b/kbd.tsx
 @@ -1,16 +1,16 @@
@@ -22,7 +24,7 @@ index 2c12278..5b5d641 100644
        className={cn(
 -        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
 -        className
-+        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
++        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-inline bg-state-tile px-1 font-sans text-xs font-medium text-muted-foreground select-none [&_svg:not([class*='size-'])]:size-3",
 +        className,
        )}
        {...props}

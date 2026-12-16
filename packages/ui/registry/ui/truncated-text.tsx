@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.166.1 sha256-kgttx0XJbPRZkLm1bUceo+wmHyXxC11j0cKVxHL+xjw=
+// @vegastack truncated-text@0.174.0 sha256-gKTk9lz8bGJr2PRfOvc/GMa296cE3XErWMiulYZNbxY=
 
 "use client";
 
@@ -352,7 +352,8 @@ export function TruncatedText({
             ? (LINE_CLAMP[lines] ?? "line-clamp-6")
             : // Vertical padding centres the line inside the 24px floor (no-op once a line is 24px+),
               // so the text shares a centre with neighbouring 20px rows such as breadcrumb links.
-              "block truncate py-[max(0px,calc((1.5rem-1lh)/2))]",
+              // In a `PropertyValue` one line wraps instead: a record's Details never cut a value.
+              "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
         // A pseudo-element cannot extend beyond the `overflow-hidden` required
         // by `truncate`, so the focusable single-line box itself owns the 24px
         // target floor. Multiline clamps naturally exceed this minimum.

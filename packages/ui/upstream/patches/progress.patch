@@ -1,13 +1,18 @@
 # component: progress
-# decisions: API-41, API-42, DOC-1, DOC-2, BRD-12
+# decisions: API-41, API-42, BRD-12, COL-24, DOC-1, DOC-2, MOT-16
 # hunks:
+#   COL-24 (polish #1193): the track fill is `bg-state-tile`, not `bg-muted` — translucent ink,
+#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
+#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
+#   MOT-16 (Regent operator 2026-12-15, polish L6): the indicator's `transition-all` becomes
+#     `transition-[width]` on `state` with `standard`.
 #   BRD-12: the indicator has pill ends (`rounded-full`), like the track, so a partial value never ends square (operator 2026-11-16).
 #   API-42: `tone="success"` (`bg-success`) and `size` (`default` · `lg`) on the root and track.
 #   API-41: `Progress` and `ProgressIndicator` take `tone` (`default` | `warning` | `danger`, written
 #     as `data-tone`), and the indicator's fill moves into `progressIndicatorVariants`: `bg-primary`
 #     stays the default, beside `bg-warning` and `bg-destructive`. `Progress` hands its tone to the
 #     indicator it renders, so a caller never reaches for the lower-level parts to colour a bar.
-#   NO OTHER STYLING HUNK. Progress has no interactive element at all — no focus, no cursor, no
+#   NO OTHER STYLING HUNK beyond the track fill above. Progress has no interactive element at all — no focus, no cursor, no
 #     disabled state — so no exception in the map reaches it. `transition-all` on the indicator
 #     is upstream's (MOT rows resolve as **shadcn**), and the global reduced-motion reset (MOT-5)
 #     neutralises it.
@@ -16,10 +21,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/progress.tsx b/progress.tsx
-index c3ff9ed..364a706 100644
+index c3ff9ed..ab8e259 100644
 --- a/progress.tsx
 +++ b/progress.tsx
-@@ -1,53 +1,87 @@
+@@ -1,53 +1,90 @@
 -"use client"
 +"use client";
  
@@ -29,18 +34,21 @@ index c3ff9ed..364a706 100644
 +import { cva, type VariantProps } from "class-variance-authority";
 +import { cn } from "@vegastack/design";
 +
-+const progressIndicatorVariants = cva("h-full rounded-full transition-all", {
-+  variants: {
-+    tone: {
-+      default: "bg-primary",
-+      // API-42: a meter that is fine says so too (a limit well within reach).
-+      success: "bg-success",
-+      warning: "bg-warning",
-+      danger: "bg-destructive",
++const progressIndicatorVariants = cva(
++  "h-full rounded-full transition-[width] duration-state ease-standard",
++  {
++    variants: {
++      tone: {
++        default: "bg-primary",
++        // API-42: a meter that is fine says so too (a limit well within reach).
++        success: "bg-success",
++        warning: "bg-warning",
++        danger: "bg-destructive",
++      },
 +    },
++    defaultVariants: { tone: "default" },
 +  },
-+  defaultVariants: { tone: "default" },
-+});
++);
 +
 +type ProgressTone = NonNullable<
 +  VariantProps<typeof progressIndicatorVariants>["tone"]
@@ -91,7 +99,7 @@ index c3ff9ed..364a706 100644
        className={cn(
 -        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
 -        className
-+        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted data-[size=lg]:h-2",
++        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-state-tile data-[size=lg]:h-2",
 +        className,
        )}
        data-slot="progress-track"
@@ -121,7 +129,7 @@ index c3ff9ed..364a706 100644
  }
  
  function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
-@@ -57,7 +91,7 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
+@@ -57,7 +94,7 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
        data-slot="progress-label"
        {...props}
      />
@@ -130,7 +138,7 @@ index c3ff9ed..364a706 100644
  }
  
  function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
-@@ -65,12 +99,12 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+@@ -65,12 +102,12 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
      <ProgressPrimitive.Value
        className={cn(
          "ms-auto text-sm text-muted-foreground tabular-nums",
@@ -145,7 +153,7 @@ index c3ff9ed..364a706 100644
  }
  
  export {
-@@ -79,4 +113,4 @@ export {
+@@ -79,4 +116,4 @@ export {
    ProgressIndicator,
    ProgressLabel,
    ProgressValue,

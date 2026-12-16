@@ -1,25 +1,145 @@
 ---
 title: Elevation
-description: Bordered surfaces by default, and Tailwind's own shadow steps where a surface floats.
+description: Tone, edge or border, chosen per surface — three measured steps, the separator that works best, two levels of nesting, shadow only for what floats.
 audience: public
 ---
 
-Surfaces are separated by **borders**; shadow means a surface genuinely floats above the page.
-There is no single named overlay role any more — a floating surface reaches for Tailwind's own
-`shadow-sm`, `shadow-md` or `shadow-lg`, at the weight upstream gives that component.
+Surfaces separate by **tone, edge or border — whichever separates best for that surface**
+(decision **BRD-14**, 15-12-2026, amending BRD-1 for resting surfaces; amended the same day by the
+operator's R1: "a grey surface on a white page may carry a border; borders are not banned, they are
+chosen … never none where the surfaces would melt"). Each theme has three tonal steps; a surface sits one step off its
+parent, and shadow means a surface genuinely floats above the page. Every step is **measured**:
+`tooling/contrast-check.mjs` fails the build when two adjacent tones melt into each other, in both
+themes and all seven accents (BRD-14 amended, 15-12-2026, after the operator's "when you're going
+for borderless … the foreground and background colour, it shouldn't just get mixed").
+
+## The three steps
+
+| Step      | Utility      | Light               | Dark        | What sits on it                                                                |
+| --------- | ------------ | ------------------- | ----------- | ------------------------------------------------------------------------------ |
+| `canvas`  | `bg-canvas`  | white (oklch 1)     | oklch 0.145 | The app background, the page                                                   |
+| `surface` | `bg-surface` | oklch 0.982         | oklch 0.178 | A resting card, panel, side panel, list container, section box, the composer   |
+| `raised`  | `bg-raised`  | white, under shadow | oklch 0.205 | A dialog, sheet, drawer, menu, popover, the focused composer; a nested surface |
+
+`card` takes the `surface` value, so `bg-card` is the resting step; `popover` takes `raised`. In
+dark the steps get lighter as they rise, because a shadow barely shows on a dark page; in light
+the raised step is white again and its shadow carries the boundary.
+
+## How far apart steps must be
+
+Distance is a step in OKLCH lightness (ΔL), the perceptual axis, with every translucent fill
+composited over the tone under it. `node tooling/contrast-check.mjs --steps` prints the table.
+
+| Rule                | Minimum                  | Why this number                                                                                                  |
+| ------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| A step by tone      | ΔL 0.03                  | Just under the hover fill (0.034–0.045), the smallest change the system already relies on being seen             |
+| A step by edge      | ΔL 0.025 from both sides | The edge's 1px line must step from the parent and from the surface's own fill, or it is a smudge, not a boundary |
+| The resting edge    | lighter than `border`    | It delimits a surface; it must never read as a border                                                            |
+| A state fill        | ΔL 0.03 over every tone  | Hover, selected, pressed, the inner tile, focus and the nav selection, with hover < selected < pressed on each   |
+| Ink on any of these | AA 4.5:1; 3:1 non-text   | Body, secondary, status `-text`, brand, accent, link and presence ink on every tone and every fill over it       |
+
+Measured on the shipped tokens:
+
+| Pair                                          | Light ΔL              | Dark ΔL               | Carried by                  |
+| --------------------------------------------- | --------------------- | --------------------- | --------------------------- |
+| canvas → surface (a card on the page)         | 0.018                 | 0.033                 | light: the edge; dark: tone |
+| surface → raised (a nested surface)           | 0.018                 | 0.027                 | the edge                    |
+| module column → surface                       | 0.003                 | 0.013                 | the edge                    |
+| canvas → raised (a dialog)                    | 0                     | 0.060                 | hairline, shadow, scrim     |
+| raised → popover-raised (a popup on a dialog) | 0                     | 0.020                 | hairline and shadow         |
+| shell canvas → column → page card             | 0.021 / 0.015         | 0.040 / 0.020         | the frame's hairlines       |
+| hover · selected · pressed over a surface     | 0.036 · 0.058 · 0.072 | 0.042 · 0.071 · 0.091 | tone                        |
+
+## When a tone step is too small
+
+Where two tones step less than 0.03, the pair leans on an edge, chosen by rule:
+
+1. **Raise the tone** if every ink still holds AA on the new value. Light `surface` cannot move:
+   past oklch 0.979 shadcn's `destructive` as text, every status `-text` on its 30% tint and
+   secondary ink on a pressed row drop under AA.
+2. **Otherwise a resting surface draws its own edge**, `--surface-edge` (the foreground at 6% in
+   light, 4% in dark), as a 1px outline inside its box. Setting `data-surface` draws it (base.css):
+   it costs no layout, never stacks with a shadow, follows the corner, and a part's `outline-none`
+   cannot remove it. Under forced colours the same attribute draws a `CanvasText` edge instead.
+3. **A floating surface** (dialog, sheet, popover, menu) keeps the `border` hairline under its
+   shadow.
+
+`design-lint`'s `surface-edge` rule fails a part that paints `bg-card` or `bg-surface` on a
+`rounded-card` or `rounded-block` corner with no border and no `data-surface`.
+
+## Nesting: one step, two deep
+
+| Level | Attribute               | Fill                     |
+| ----- | ----------------------- | ------------------------ |
+| 1     | `data-surface`          | `bg-card` / `bg-surface` |
+| 2     | `data-surface="nested"` | `bg-raised`              |
+
+A surface inside a surface shifts one step, `data-surface="nested"` on `bg-raised` (white inside a
+grey card in light, lighter in dark), and draws the edge too. Nothing tonal goes inside a nested
+surface: group deeper content with spacing. `design-lint`'s `surface-depth` rule rejects a surface
+at its parent's level, a nested surface in its parent's tone, and a third level. Panels that carry
+their own structural border (`data-surface="docked"`, `overlay`, `sheet`, `side`) are not levels.
+
+<DoDont
+  do='Put a nested block inside a card as data-surface="nested" on bg-raised, and group anything deeper with space.'
+  dont="Put a bg-card box inside a bg-card card, or a third tinted box inside a nested one."
+/>
+
+## Tone, edge or border: choose per surface
+
+Every surface separates from what is under it by one of three means. Pick the one that separates
+best **for that surface on that ground**; never pick none where the two tones would melt (R1).
+
+| Means      | What draws it                                          | Choose it when                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tone**   | the next step (`bg-card`, `bg-raised`), ΔL ≥ 0.03      | The pair already steps by 0.03 (dark's card on the page), the surface is large and calm (a panel, a section box, a settings group), and rows inside part by space and hover fill      |
+| **Edge**   | `data-surface` → `--surface-edge`, a faint 1px outline | The tone step is under 0.03 (light's card on white) and the surface should still read as one quiet block: cards in a grid, list containers, side panels                               |
+| **Border** | `border border-border` (or the part's own hairline)    | The surface must be read as a bounded thing at a glance: a grey surface on a white page that holds controls, a table, a grid of choices, a tab strip's baseline, any floating surface |
+
+Rules that hold whichever you pick:
+
+- **A border is chosen, not default.** Use it where a person scans the boundary (inputs and their
+  focus, tables, floating surfaces, a sticky bar once content scrolls under it, dashed drop
+  targets), or where tone and edge leave the surface hard to see (a grey box on white that holds
+  actions). It is `border-border`, 1px, never a colour, never doubled with an edge.
+- **A component's defining line is never removed** (R9): an underline tab strip keeps its baseline
+  and active line; a segmented control keeps its track; an input keeps its border.
+- **One means per boundary.** Tone plus edge is the resting default; tone plus border replaces the
+  edge (`Card variant="outline"`, or a bordered surface with no `data-surface`); never edge plus
+  border.
+- **Rows still part by space.** Inside a surface, rows separate by spacing and their hover fill;
+  dividers only in tables and where a list is a grid people scan across.
+- **Judge it in context.** If, in either theme or any accent, you cannot see where a surface ends,
+  it fails (craft-review C23), whatever the design intended.
+
+**The docked record panel takes a border, on one side** (BRD-14 amended 15-12-2026, Regent
+coordinator, polish Phase A in-app gate). R2 keeps it flush to the top bar and the frame's edge with
+no line between them, so tone alone was tried first: light's surface step (ΔL 0.018) melts into the
+page, and a tone large enough to read alone fails AA. At ΔL 0.032 (`oklch(0.968 0 0)`) 27 ink gates
+fail in light (`muted-foreground`, `primary-text` and `link` on a pressed row, `destructive` and
+`success` as text, every status `-text` on its 30% tint); at 0.979 (ΔL 0.021) 9 still do. So the
+panel keeps the surface tone and draws one `border-border` hairline on its inner side only
+(`border-s`, facing the work), per R1: "a grey surface on a white page may carry a border".
+Floating below its dock width, it is a raised layer instead: `bg-raised`, its hairline and the
+overlay shadow (`shadow-lg`), so the work it covers reads as beneath it.
+
+<DoDont
+  do="Pick tone, edge or border per surface: a card grid on its edge, a grey actions box on white with a border, a dark panel by tone alone."
+  dont="Strip every border for the look, leaving a grey surface that melts into the page, or draw a border and an edge on the same box."
+/>
+
+## Shadow
+
+Shadow is for what floats. A floating surface reaches for Tailwind's own `shadow-sm`, `shadow-md`
+or `shadow-lg`, at the weight upstream gives that component.
 
 <ShadowScale />
 
-## Where shadow appears
-
 - **`shadow-md`** — popovers, menus and selects.
-- **`shadow-lg`** — sheets and submenus.
-- **`shadow-sm`** — the active tab chip, the floating sidebar, the inset main area.
-- **none** — cards, panels, rows, inputs and resting controls, which separate with `border-border`
-  (floating surfaces draw the same border under their shadow — see below).
-
-Sticky surfaces gain a separating border when they detach from adjacent content; they do not
-acquire an invented elevation tier.
+- **`shadow-lg`** — sheets, drawers and submenus.
+- **`shadow-sm`** — the segmented tab indicator, the floating sidebar.
+- **`shadow-xs`** — a board card, which is picked up and moved.
+- **none** — cards, panels, rows, inputs and resting controls.
 
 ## Overlay widths
 
@@ -37,69 +157,37 @@ applies from `sm` up. AlertDialog keeps its own narrower pair.
 A long form in a Dialog or Sheet goes in its body part (`DialogBody`, `SheetBody`), which scrolls while
 the header and footer stay put.
 
-## Borders, not rings
+## Borders, not rings, on floating surfaces
 
-Every card and every floating surface — dialog, alert dialog, popover, hover card, select,
-combobox, the three menus and the navigation-menu panel — draws a real 1px `border border-border`.
-None of them carries a `ring-*` outline. Shadow is the only thing that changes between a resting
-card and a floating popover; the edge is the same hairline on both.
-
-Upstream shadcn draws that edge as `ring-1 ring-foreground/10`, a box-shadow. The system took it
-at the reset and reversed it (decision **BRD-1**, 23-09-2026), for three reasons:
-
-- **It read as a stray outline.** A foreground-tinted ring sits outside the box and looks like a
-  focus or selection state that nobody asked for, not like the surface's own edge.
-- **It vanishes in forced colours.** Windows High Contrast drops box-shadows, so a ring-edged
-  surface lost its boundary entirely; a border is repainted in the system colour.
-- **It contradicted the rest of the system.** Inputs, tables, alerts and settings rows already
-  separate with `border-border`; one edge vocabulary is easier to hold than two.
-
-The border takes a pixel of layout on each side and sits inside the radius, so a card's
-`overflow-hidden` clips a full-bleed image at the border's inner edge and the corners stay
-concentric. The avatar group's `ring-2 ring-background` is not an outline — it is the gap that
-separates stacked avatars — and stays a ring.
+Every floating surface draws a real 1px border, never upstream's `ring-1 ring-foreground/10`
+box-shadow outline (BRD-1, 23-09-2026): a ring read as a stray focus outline, it vanished in
+forced colours, and inputs and tables already speak in borders. The avatar group's
+`ring-2 ring-background` is not an outline — it is the gap between stacked avatars — and stays a
+ring.
 
 ## A popup over a modal
 
 A Select, Combobox, menu or people picker opened inside a dialog must read as a separate, raised
-surface (decision **BRD-1**, amended for Regent F32, 20-11-2026). In light every surface is white
-and the popup's shadow carries the boundary. In dark a shadow barely shows, so elevation is
-lightness:
+surface (BRD-1, amended for Regent F32, 20-11-2026). In dark, elevation is lightness:
 
-| Surface                                                         | Dark fill                  | Edge                            |
-| --------------------------------------------------------------- | -------------------------- | ------------------------------- |
-| Dialog, AlertDialog, Sheet, Drawer, cards                       | `popover` / `card` (0.205) | `border-border` (the hairline)  |
-| Popover, Select, Combobox, the menus, HoverCard, Tooltip, Toast | `popover-raised` (0.225)   | `popover-border` (the hairline) |
+| Surface                                                         | Dark fill                    | Edge                            |
+| --------------------------------------------------------------- | ---------------------------- | ------------------------------- |
+| Dialog, AlertDialog, Sheet, Drawer                              | `raised` / `popover` (0.205) | `border-border` (the hairline)  |
+| Popover, Select, Combobox, the menus, HoverCard, Tooltip, Toast | `popover-raised` (0.225)     | `popover-border` (the hairline) |
 
 A popup wears `surface-popup`, which sets `--popover` to `popover-raised` on the popup itself, so
-its own `bg-popover` and anything inside it that paints the popover surface (a sticky search row, a
-section header) follow, wherever it renders: portaled to `body`, portaled into a dialog, or drawn
-inline inside one. The edge is the same `border` hairline as every other surface (operator,
-22-11-2026), held equal to it by `contrast-check.mjs`; text on the raised fill stays at AA
-(popover-foreground 16.4:1, muted-foreground 6.6:1). A new floating surface takes the same three
-classes, `bg-popover border border-popover-border surface-popup`; a divider inside a popup stays
-`border-border`.
-
-## Equal-elevation nesting
-
-Do not nest a bordered card inside another bordered card at the same visual elevation. Group the
-content with spacing, a divider, or a deliberately different surface role. When a nested region is
-necessary, its border/radius must communicate hierarchy rather than duplicate the outer container.
+its own `bg-popover` and anything inside it that paints the popover surface follow, wherever it
+renders. A new floating surface takes `bg-popover border border-popover-border surface-popup`; a
+divider inside a popup stays `border-border`.
 
 ## Stacking
 
 There is **one portal band**, `z-50`, and DOM order decides nesting within it — `z-10` remains for a
-local raise inside a component. The named `--z-raised` / `--z-overlay` / `--z-toast` tokens are
-gone: OVL-2 is decided as shadcn, and upstream writes `z-50` on every portaled surface.
-
-**The one exception is the Toast viewport, which sits at `z-60`** (decision **OVL-15**, since
-0.12.0). DOM order cannot serve it: the viewport mounts with the app provider, before any dialog
-exists, so on DOM order alone a toast fired from an open dialog would render behind the scrim. One
-band above `z-50` puts it in front of every overlay instead. Nothing else leaves `z-50` — do not
-copy `z-60` onto a surface of your own. `test/stacking.browser.test.tsx` measures the behaviour
-rather than assuming it.
+local raise inside a component. **The one exception is the Toast viewport, at `z-60`** (OVL-15):
+the viewport mounts with the app provider, before any dialog exists, so on DOM order alone a toast
+fired from an open dialog would render behind the scrim. Nothing else leaves `z-50`.
 
 <DoDont
-  do="Separate resting and floating surfaces with border-border, and reserve shadow for surfaces that genuinely float."
-  dont="Give a card, a row or a resting control a drop shadow, outline a surface with a ring-* box-shadow, or nest equal-elevation cards."
+  do="Reserve shadow and a hairline edge for surfaces that genuinely float."
+  dont="Give a card, a row or a resting control a drop shadow, or outline a surface with a ring-* box-shadow."
 />

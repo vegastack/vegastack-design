@@ -1,7 +1,6 @@
 import { render } from "vitest-browser-react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Button } from "./button";
 import { SnoozeMenu } from "./snooze-menu";
 
@@ -38,7 +37,6 @@ test("lists the served choices with their times, then Pick a time; a choice snoo
   await expect
     .element(screen.getByRole("menuitem", { name: "Pick a time" }))
     .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
   await screen.getByRole("menuitem", { name: /In 1 hour/ }).click();
   expect(onSnooze).toHaveBeenCalledWith("2026-12-11T10:30:00Z");
 });

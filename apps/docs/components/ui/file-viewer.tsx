@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.166.1 sha256-6fgU4K7LZbN3snu4/bcMH5mDrKJGYJyPJXjI9aQFqrA=
+// @vegastack file-viewer@0.174.0 sha256-SuONVf9pV/knFXin2icGRRVFngnumTT6HB4H9fFnA1Q=
 
 "use client";
 
@@ -999,7 +999,7 @@ function ImageStage({
       <div
         className={cn(
           "size-full will-change-transform",
-          !gesturing && "transition-transform duration-200 ease-out",
+          !gesturing && "transition-transform duration-state ease-standard",
         )}
         style={{
           transform: `translate3d(${view.x + swipe.offset.x}px, ${view.y + swipe.offset.y}px, 0) scale(${view.s})`,
@@ -1071,7 +1071,7 @@ function CardStage({
           "flex max-w-sm min-w-0 flex-col items-center gap-3 text-center",
           swipe.offset.x === 0 &&
             swipe.offset.y === 0 &&
-            "transition-transform duration-200 ease-out",
+            "transition-transform duration-state ease-standard",
         )}
         style={swipeStyle(swipe.offset)}
       >
@@ -2239,7 +2239,7 @@ export function FileViewer({
         <DialogPrimitive.Backdrop
           data-slot="file-viewer-backdrop"
           // The one modal backdrop: dim + blur, as Dialog, AlertDialog, Sheet and Drawer draw it.
-          className="fixed inset-0 z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className="fixed inset-0 z-50 bg-black/10 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         />
         <DialogPrimitive.Popup
           ref={popupRef}
@@ -2249,7 +2249,7 @@ export function FileViewer({
           initialFocus={popupNode}
           onKeyDown={onKeyDown}
           // LAY-24: in the desktop app the viewer starts below the window's title row.
-          className="dark fixed inset-0 z-50 flex flex-col in-data-desktop-titlebar:top-(--shell-globalbar-height) bg-background text-foreground outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className="dark fixed inset-0 z-50 flex flex-col in-data-desktop-titlebar:top-(--shell-globalbar-height) bg-background text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         >
           {framed}
         </DialogPrimitive.Popup>

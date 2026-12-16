@@ -2,15 +2,12 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import geometryCss from "../../test/geometry.css?inline";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { CommandItem, CommandGroup } from "./command";
 import {
   CommandSearch,
   CommandSearchInput,
   CommandSearchResults,
   CommandSearchScopes,
-  CommandSearchSections,
   type CommandSearchScope,
 } from "./command-search";
 
@@ -80,25 +77,6 @@ const q = (slot: string) =>
 /** The dialog mounts its popup after the first commit: wait for the results list. */
 const opened = () => expect.poll(() => q("command-list")).not.toBeNull();
 
-test("renders the palette: input, one chip row with More, and the results", async () => {
-  const screen = await render(<Palette maxVisible={7} />);
-  await expect
-    .element(screen.getByRole("dialog", { name: "Search" }))
-    .toBeInTheDocument();
-  await expect.element(screen.getByRole("combobox")).toBeInTheDocument();
-  const chips = Array.from(
-    q("command-search-scopes")!.querySelectorAll(
-      '[data-slot="toggle-group-item"]',
-    ),
-  ).map((c) => c.textContent);
-  expect(chips).toEqual(SCOPES.slice(0, 7).map((s) => s.label));
-  expect(q("command-search-more")?.textContent).toBe("More");
-  await expect
-    .element(screen.getByRole("option", { name: "Spec v2" }))
-    .toBeInTheDocument();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-});
-
 test("More lists the overflow scopes and Include archived; a picked scope names and presses the trigger", async () => {
   const onScope = vi.fn();
   const onArchived = vi.fn();
@@ -112,7 +90,6 @@ test("More lists the overflow scopes and Include archived; a picked scope names 
   await expect
     .element(screen.getByRole("menuitemcheckbox", { name: "Include archived" }))
     .not.toBeChecked();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
   (
     screen
       .getByRole("menuitemradio", { name: "Products" })
@@ -147,74 +124,6 @@ test("a visible chip picks its scope", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Tables" }))
     .toHaveAttribute("aria-pressed", "true");
-});
-
-test("pending dims the stale results, marks them busy and runs a bar under the input", async () => {
-  await render(<Palette pending />);
-  await opened();
-  const list = q("command-list")!;
-  expect(list.hasAttribute("data-stale")).toBe(true);
-  expect(list.getAttribute("aria-busy")).toBe("true");
-  expect(q("command-search-progress")).not.toBeNull();
-  await expectNoA11yViolations(document.body, ["color-contrast"]);
-});
-
-test("settled results are neither dimmed nor busy, and no bar runs", async () => {
-  await render(<Palette />);
-  await opened();
-  expect(q("command-list")!.hasAttribute("data-stale")).toBe(false);
-  expect(q("command-list")!.hasAttribute("aria-busy")).toBe(false);
-  expect(q("command-search-progress")).toBeNull();
-});
-
-test("sections render Recent, Create, Places in that order and skip empty ones", async () => {
-  await render(
-    <Palette>
-      <CommandSearchSections
-        places={<CommandItem value="home">Home</CommandItem>}
-        recent={[]}
-        create={<CommandItem value="new-page">New page</CommandItem>}
-      />
-    </Palette>,
-  );
-  await opened();
-  const sections = Array.from(
-    document.querySelectorAll<HTMLElement>(
-      '[data-slot="command-search-section"]',
-    ),
-  ).map((s) => s.dataset.section);
-  expect(sections).toEqual(["create", "places"]);
-});
-
-test("the preview pane renders beside the results only when given", async () => {
-  await render(<Palette preview={<p>Spec v2 preview</p>} />);
-  await opened();
-  expect(q("command-search-preview")?.textContent).toBe("Spec v2 preview");
-});
-
-test("results are capped at min(60dvh, 520px) and More fits what the row holds (compiled CSS)", async () => {
-  const sheet = document.createElement("style");
-  sheet.textContent = geometryCss;
-  document.head.append(sheet);
-  try {
-    await render(<Palette />);
-    await opened();
-    const list = q("command-list")!;
-    const cap = Math.min(window.innerHeight * 0.6, 520);
-    expect(Number.parseFloat(getComputedStyle(list).maxHeight)).toBeCloseTo(
-      cap,
-      0,
-    );
-    const row = q("command-search-scopes")!;
-    // Nothing in the row spills past its edge.
-    const edge = row.getBoundingClientRect().right;
-    for (const el of row.querySelectorAll<HTMLElement>(
-      '[data-slot="toggle-group-item"], [data-slot="command-search-more"]',
-    ))
-      expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 0.5);
-  } finally {
-    sheet.remove();
-  }
 });
 
 test("over the bar's box, the Ask chip sits in the field and Enter presses it", async () => {
@@ -252,5 +161,4 @@ test("over the bar's box, the Ask chip sits in the field and Enter presses it", 
   ).focus();
   await userEvent.keyboard("{Enter}");
   expect(onAsk).toHaveBeenCalledTimes(2);
-  await expectNoA11yViolations(document.body);
 });

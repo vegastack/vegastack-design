@@ -248,7 +248,7 @@ function RepeatPopover({
           <Button
             variant="ghost"
             size="sm"
-            className="-ms-2 font-normal data-[empty]:text-muted-foreground"
+            className="-my-1 -ms-2.5 text-sm font-normal data-[empty]:text-muted-foreground"
             data-empty={value ? undefined : ""}
           >
             {summary}
@@ -329,51 +329,60 @@ function CreateFields() {
     { value: "1w", label: "1 week before" },
   ];
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-3">
-      <Label id="create-each" className="h-8 text-muted-foreground">
-        Create each task
-      </Label>
-      <Select
-        items={leads}
-        value={lead}
-        onValueChange={(next) => setLead(next as string)}
-      >
-        <SelectTrigger aria-labelledby="create-each" className="w-fit min-w-0">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {leads.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <span
-        id="create-next"
-        className="flex h-8 items-center text-sm leading-none font-medium text-muted-foreground"
-      >
-        Create the next one
-      </span>
-      <RadioGroup
-        aria-labelledby="create-next"
-        value={mode}
-        onValueChange={(next) => setMode(next as string)}
-        className="gap-2"
-      >
-        <div className="flex min-h-8 items-center gap-2.5">
-          <RadioGroupItem id="create-schedule" value="schedule" />
-          <Label htmlFor="create-schedule" className="font-normal">
-            On schedule
-          </Label>
-        </div>
-        <div className="flex min-h-8 items-center gap-2.5">
-          <RadioGroupItem id="create-done" value="done" />
-          <Label htmlFor="create-done" className="font-normal">
-            When this one is done
-          </Label>
-        </div>
-      </RadioGroup>
+    // Each label stacks over its field: a label column of their own beside the picker's Every /
+    // On / Ends column would give the panel two control edges.
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col items-start gap-1.5">
+        <Label id="create-each" className="text-muted-foreground">
+          Create each task
+        </Label>
+        <Select
+          items={leads}
+          value={lead}
+          onValueChange={(next) => setLead(next as string)}
+        >
+          <SelectTrigger
+            aria-labelledby="create-each"
+            className="w-fit max-w-full"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {leads.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span
+          id="create-next"
+          className="text-sm leading-none font-medium text-muted-foreground"
+        >
+          Create the next one
+        </span>
+        <RadioGroup
+          aria-labelledby="create-next"
+          value={mode}
+          onValueChange={(next) => setMode(next as string)}
+          className="gap-2"
+        >
+          <div className="flex min-h-8 items-center gap-2.5">
+            <RadioGroupItem id="create-schedule" value="schedule" />
+            <Label htmlFor="create-schedule" className="font-normal">
+              On schedule
+            </Label>
+          </div>
+          <div className="flex min-h-8 items-center gap-2.5">
+            <RadioGroupItem id="create-done" value="done" />
+            <Label htmlFor="create-done" className="font-normal">
+              When this one is done
+            </Label>
+          </div>
+        </RadioGroup>
+      </div>
     </div>
   );
 }

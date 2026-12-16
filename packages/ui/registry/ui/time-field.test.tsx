@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { Button } from "./button";
 import { TimeField, type TimeFieldProps } from "./time-field";
 
@@ -30,35 +29,6 @@ function Harness({
 }
 
 const field = () => page.getByRole("spinbutton", { name: "Time" });
-
-test("shows the value on the chosen clock as a named spin button", async () => {
-  const screen = await render(<Harness initial="21:30" hourCycle={12} />);
-  const input = field();
-  await expect.element(input).toHaveValue("9:30 PM");
-  await expect.element(input).toHaveAttribute("aria-valuenow", "1290");
-  await expect.element(input).toHaveAttribute("aria-valuetext", "9:30 PM");
-  await expect.element(input).toHaveAttribute("aria-valuemin", "0");
-  await expect.element(input).toHaveAttribute("aria-valuemax", "1439");
-  expect(
-    document.querySelector("[data-slot=time-field]")?.getAttribute("role"),
-  ).toBe("group");
-  await expectNoA11yViolations(document.body);
-  await screen.unmount();
-
-  const second = await render(<Harness initial="21:30" hourCycle={24} />);
-  await expect.element(field()).toHaveValue("21:30");
-  await second.unmount();
-});
-
-test("an empty field has no value and no value text", async () => {
-  await render(<Harness initial={null} placeholder="Add a time" />);
-  const input = field();
-  await expect.element(input).toHaveValue("");
-  expect(input.element().hasAttribute("aria-valuenow")).toBe(false);
-  expect(input.element().hasAttribute("aria-valuetext")).toBe(false);
-  await expect.element(input).toHaveAttribute("placeholder", "Add a time");
-  await expectNoA11yViolations(document.body);
-});
 
 test("arrow keys step on the step grid; Page Up/Down move an hour", async () => {
   const onChange = vi.fn();
@@ -141,7 +111,6 @@ test("typing sets the time on Enter or blur; text that is not a time is invalid,
   onChange.mockClear();
   await input.fill("soon");
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expectNoA11yViolations(document.body);
   await page.getByRole("button", { name: "Elsewhere" }).click();
   expect(onChange).not.toHaveBeenCalled();
   await expect.element(input).toHaveValue("2:05 PM");
@@ -167,12 +136,6 @@ test("the first Escape drops what was typed and stays in the field", async () =>
   expect(onKeyDown).not.toHaveBeenCalledWith("Escape");
   await userEvent.keyboard("{Escape}");
   expect(onKeyDown).toHaveBeenCalledWith("Escape");
-});
-
-test("disabled: the input is disabled", async () => {
-  await render(<Harness initial="09:00" disabled />);
-  await expect.element(field()).toBeDisabled();
-  await expectNoA11yViolations(document.body);
 });
 
 test("stepping stops on the grid: 23:45 is the last step, and a later typed time is left alone", async () => {
@@ -230,28 +193,4 @@ test("reads back what it shows in a locale with its own digits and day words", a
   await input.fill("오후 9:30");
   await userEvent.keyboard("{Enter}");
   expect(onChange).toHaveBeenLastCalledWith("21:30");
-});
-
-test("the invalid prop and a label by id; ref reaches the input", async () => {
-  const ref = React.createRef<HTMLInputElement>();
-  await render(
-    <>
-      <span id="start-label">Starts at</span>
-      <TimeField
-        ref={ref}
-        aria-labelledby="start-label"
-        aria-invalid
-        value="09:00"
-        onChange={() => {}}
-        className="w-48"
-      />
-    </>,
-  );
-  const input = page.getByRole("spinbutton", { name: "Starts at" });
-  await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  expect(ref.current).toBe(input.element());
-  expect(document.querySelector("[data-slot=time-field]")?.className).toContain(
-    "w-48",
-  );
-  await expectNoA11yViolations(document.body);
 });

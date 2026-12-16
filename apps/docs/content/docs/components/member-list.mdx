@@ -1,6 +1,6 @@
 ---
 title: Member List
-description: The people in a group, a space or a share list — an add row (picker · role · Add) and 36px rows with a role chip and a Remove menu that scroll after eight.
+description: The people in a group, a space or a share list — an add row (picker · role · Add) and 40px rows with a role chip and a Remove menu that scroll after eight.
 audience: public
 registry: member-list
 status: stable
@@ -47,7 +47,7 @@ import { PeoplePicker } from "@/components/ui/people-picker";
 One list for every "people in X": a group's members, a space's members, who an item is shared with,
 an invite list. `MemberListAdd` on top is the picker, an optional role for the new members (a
 bordered [`PermissionMenu`](/docs/components/permission-menu) that lines up with the picker) and
-**Add**. Each row is 36px: the `PersonAvatar`, the name over a muted sub line ("2 people" for a
+**Add**. Each row is 40px: the `PersonAvatar`, the name over a muted sub line ("2 people" for a
 group, "Creator"), the role as a chip menu, and a ⋯ menu with **Remove**. After `maxRows` (eight) the list scrolls inside itself. Data-agnostic: rows, roles and
 every string come in through props and every change goes out through a callback.
 [`ShareDialog`](/docs/components/share-dialog) is built on it.
@@ -86,9 +86,21 @@ is plain text — a group's "Lead" and "Member", say.
   file="components/preview/member-list.tsx"
 />
 
+### Roles per row, tags and Leave
+
+A row's own `roles` replace the list's for it — an agent may hold Can view or Can edit, never Full
+access. `tag` follows the name ("Lead"). `onLeave` puts `labels.leave` ("Leave space") in the
+viewer's own row's ⋯, even when they don't manage the list. The add row's button is a verb and a
+noun: "Add members" (C2).
+
+<ComponentPreview
+  name="memberListLeave"
+  file="components/preview/member-list.tsx"
+/>
+
 ### Long lists and more actions
 
-Past `maxRows` the rows scroll inside the list (a whole number of 36px rows tall). `menuItems`
+Past `maxRows` the rows scroll inside the list (a whole number of 40px rows tall). `menuItems`
 adds the host's own items to a row's ⋯ menu, above Remove — "Resend invite" for an invited person;
 `removable: false` keeps a row's menu without Remove.
 

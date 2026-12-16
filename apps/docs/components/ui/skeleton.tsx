@@ -1,4 +1,4 @@
-// @vegastack skeleton@0.166.1 sha256-YeJOe4ZJGX9RRbbuly3wPstrou97cDWTBeRseYpnCbQ=
+// @vegastack skeleton@0.174.0 sha256-kVHaiF/kNAup5PiU5ql5nXhZNR3ydUpgHG7G8jvSy7M=
 
 import { cn } from "@vegastack/design";
 
@@ -6,7 +6,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("animate-pulse rounded-inline bg-muted", className)}
+      className={cn("animate-pulse rounded-inline bg-state-tile", className)}
       {...props}
     />
   );

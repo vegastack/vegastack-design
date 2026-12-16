@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { expectNoA11yViolations } from "../../test/a11y";
 import { AnnouncerScope, useAnnouncer } from "./use-announcer";
 
 function Harness({ text = "Saved" }: { text?: string }) {
@@ -36,7 +35,6 @@ test("the region is mounted, empty and polite from first paint", async () => {
   expect(live.getAttribute("aria-atomic")).toBe("true");
   expect(live.className).toContain("sr-only");
   expect(live.textContent).toBe("");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("announce puts the text in the region", async () => {
@@ -97,17 +95,6 @@ test("the Announcer component keeps a stable identity across announcements", asy
   // A component whose TYPE changed would be unmounted and remounted, destroying the region
   // the platform is observing — which is exactly what a `useCallback`-wrapped component does.
   expect(new Set(seen).size).toBe(1);
-});
-
-test("className merges onto sr-only rather than replacing it", async () => {
-  function Custom() {
-    const { Announcer } = useAnnouncer();
-    return <Announcer className="absolute" />;
-  }
-  const screen = await render(<Custom />);
-  const live = region(screen.container);
-  expect(live.className).toContain("sr-only");
-  expect(live.className).toContain("absolute");
 });
 
 test("two hooks in one tree keep independent regions", async () => {

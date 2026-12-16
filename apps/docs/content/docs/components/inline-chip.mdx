@@ -52,10 +52,42 @@ own props win over the provider.
 
 ## Examples
 
+### One glyph box for every kind
+
+Every kind leads with the same glyph box, whatever it holds: a face, an agent, a tile, a status
+ring, a stage dot, an outline icon, a file type or a site's icon. The box steps with the text — 14px
+at 12–13px text, 16px at 14–15px, 18px at 16px and up — and is centred on the label's cap height,
+the way a symbol sits beside a capital letter, so a chip in a sentence, a table cell or on its own
+lines up the same. The label is always 4px after the box. Avatars, agent faces, tiles and site
+icons fill 87.5% of it, so a solid mark is never larger than an outline icon's ink; outline icons
+and status rings fill it; a stage dot is 37.5% of it, centred. A task's key (`T-889`) sits before its
+title in mono at 0.88em, muted (`recordKey`).
+
+<ComponentPreview
+  name="inlineChipAnatomy"
+  file="components/preview/inline-chip.tsx"
+/>
+
+The rule in CSS is the `inline-glyph` utility, one box shared by every kind:
+
+| Part     | Rule                                                                                  |
+| -------- | ------------------------------------------------------------------------------------- |
+| Box      | `round(down, 1em + 2px, 2px)` square, `inline-grid`, the glyph centred in it          |
+| Centre   | `vertical-align: middle`, then moved by `(1ex − 1cap) / 2` onto the cap-height centre |
+| Gap      | 4px to the label (and after a key)                                                    |
+| Solid    | avatar, agent face, tile, site icon: 87.5% of the box                                 |
+| Outline  | an icon or status ring: the whole box                                                 |
+| Dot      | a stage or presence dot: 37.5% of the box, centred                                    |
+| Initials | half the box, weight 600                                                              |
+
+On the phone the Flutter twin follows the same rule: the glyph is a
+`WidgetSpan(alignment: PlaceholderAlignment.middle)` of the same box size, moved by
+`(xHeight − capHeight) / 2` from the text style's font metrics with a `Transform.translate`.
+
 ### Headings, lists and wrapping
 
 The chip is an inline-block, not an inline-flex one: its label is ordinary text on the line's
-baseline, its icon a 1em glyph, so it takes the size of a heading or a list item. It is one unit
+baseline, its glyph sits in the box above, so it takes the size of a heading or a list item. It is one unit
 and never wraps: the whole chip moves to the next line, its icon always beside its label, and a
 chip wider than its line ends in an ellipsis. Its box never makes the line taller.
 
@@ -67,8 +99,8 @@ chip wider than its line ends in an ellipsis. Its box never makes the line talle
 ### Photo and restricted
 
 A person chip leads with their avatar: the photo, else their initials on their hue (also when the
-photo fails to load). The avatar is `1.1em` and centred on the text, so it stays inside the chip in
-a heading, a table cell or a comment alike. A person marked `inactive` shows the "Inactive" badge after the name and carries
+photo fails to load). The avatar fills the glyph box like every solid mark, so it stays inside the
+chip in a heading, a table cell or a comment alike. A person marked `inactive` shows the "Inactive" badge after the name and carries
 `data-inactive`. An id starting with `restricted:` (or `restricted`) is a target the reader may not
 open: muted, never a link.
 
@@ -94,7 +126,7 @@ reads as text rather than a legend; state still shows (a done task's check, a cl
 through, a restricted target muted).
 
 The design system knows three kinds; every other kind is the app's. The provider's
-`kinds: { [id]: { icon?, noun } }` gives each app kind its glyph (set at 1em on the baseline) and
+`kinds: { [id]: { icon?, noun } }` gives each app kind its glyph (set in the glyph box) and
 its noun (the hover card's kind word); a kind it does not name shows a link glyph and "Item".
 
 A target with a face of its own (a group's tile, an assistant's mark) leads with it instead of a

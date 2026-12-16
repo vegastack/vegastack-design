@@ -280,6 +280,26 @@ that catch bugs nobody can see in review.
     a solid fill's hover or press (`hover:bg-primary/80`, `active:bg-primary/70`): use
     `bg-primary-hover` / `bg-primary-pressed`. A tint's own hover under 50% passes.
 
+32. **`polish-raw-motion`** (MOT-16, **new 2026-12-15**, warn until polish Phase B) — a duration,
+    easing or transition that is not a motion token: `duration-<n>`, `duration-[…]`, `ease-[…]`, the
+    stock `ease-in|out|in-out|linear`, `transition-all`, `delay-[…]`, a bare `cubic-bezier(`.
+    `duration-0` passes. `DESIGN_LINT_POLISH=fail` makes it fail.
+33. **`polish-avatar-group`** (API-50, **new 2026-12-15**, warn) — `AvatarGroup` outside `avatar.tsx`
+    and `members-stack.tsx`: a stack of people is `MembersStack`.
+34. **`polish-confirm-fork`** (API-50, **new 2026-12-15**, warn) — `AlertDialog` outside
+    `alert-dialog.tsx` and `confirm-dialog.tsx`: a confirmation is `ConfirmDialog`.
+35. **`polish-share-fork`** (API-50, **new 2026-12-15**, warn) — a dialog with a people picker and an
+    access level or member list outside the share dialog, member list, people picker and permission
+    menu: sharing is `ShareDialog`.
+36. **`surface-edge`** (BRD-14, amended 2026-12-15) — an element painted a resting tone (`bg-card`,
+    `bg-surface`) on a surface corner (`rounded-card`, `rounded-block`) with no border of its own and
+    no `data-surface`: the attribute draws its edge (`--surface-edge`, base.css) where the tone alone
+    is too small to read, and its CanvasText edge under forced colours.
+37. **`surface-depth`** (BRD-14, amended 2026-12-15) — nesting shifts one step and stops two deep: a
+    tonal surface inside a tonal surface is `data-surface="nested"` on `bg-raised`, nothing tonal goes
+    inside a nested one, and a nested surface never paints its parent's own tone. Panels with their
+    own structural border (`docked`, `overlay`, `sheet`, `side`) are not levels.
+
 ### Deleted by the reset, and why (do not report these)
 
 `removed-radius-xl` (BRD-6; corners are policed again since 2026-11-16, by role, in `no-radius-ramp`), `raw-control-size` (LAY-1), `raw-icon-size` and `direct-lucide-size`

@@ -1,4 +1,4 @@
-// @vegastack mermaid-block@0.166.1 sha256-o8pMgqfqXQTFPs6VL7I4LW/os/lberUkDAMm1V3aJyA=
+// @vegastack mermaid-block@0.174.0 sha256-Q41O9sk9SWXRw9bNRoqfIUhxvQat8UrdnuWjDIdpmSc=
 
 "use client";
 
@@ -145,17 +145,21 @@ function readTokens(theme: MermaidTheme): Tokens {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const value = (token: keyof typeof designTokens.light) =>
+      printing || (theme === "light" && pageDark)
+        ? designTokens[theme][token]
+        : style.getPropertyValue(`--${token}`).trim() ||
+          designTokens[theme][token];
+    // Translucent tokens (dark `border` is white at a low alpha) are composited over the
+    // background, as the page paints them: read alone, their alpha is lost and the hairline
+    // comes back solid white.
+    const background = toHex(ctx, value("background"));
     const out = {} as Tokens;
     for (const [name, token] of Object.entries(TOKEN_VARS) as [
       keyof Tokens,
       keyof typeof designTokens.light,
     ][]) {
-      const value =
-        printing || (theme === "light" && pageDark)
-          ? designTokens[theme][token]
-          : style.getPropertyValue(`--${token}`).trim() ||
-            designTokens[theme][token];
-      out[name] = toHex(ctx, value);
+      out[name] = toHex(ctx, value(token), background);
     }
     return out;
   } finally {
@@ -163,10 +167,18 @@ function readTokens(theme: MermaidTheme): Tokens {
   }
 }
 
-function toHex(ctx: CanvasRenderingContext2D | null, colour: string): string {
+function toHex(
+  ctx: CanvasRenderingContext2D | null,
+  colour: string,
+  base?: string,
+): string {
   // No canvas (a locked-down browser): mermaid falls back to its own colours for a non-hex value.
   if (!ctx) return colour;
   ctx.clearRect(0, 0, 1, 1);
+  if (base) {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, 1, 1);
+  }
   // An unparseable colour leaves `fillStyle` as it was: reset it first.
   ctx.fillStyle = "transparent";
   ctx.fillStyle = colour;
@@ -277,6 +289,22 @@ function cacheSet(key: string, svg: string) {
   svgCache.set(key, svg);
   if (svgCache.size > CACHE_SIZE)
     svgCache.delete(svgCache.keys().next().value as string);
+}
+
+/**
+ * Edge labels back onto the surface the diagram sits on (`--mermaid-label-surface`, which the
+ * block sets from its nearest painted ancestor), fully opaque: the label breaks its line cleanly
+ * and never reads as a box of another tone. Mermaid's own half-opaque page-colour backing stays
+ * as the fallback for an SVG used outside the block.
+ */
+function onSurfaceLabels(svg: string): string {
+  return svg.replace(
+    /(\.edgeLabel rect\{)([^}]*)\}/g,
+    (_, head: string, body: string) =>
+      `${head}${body
+        .replace(/opacity:[^;]*;/, "opacity:1;")
+        .replace(/fill:([^;}]+)/, "fill:var(--mermaid-label-surface,$1)")}}`,
+  );
 }
 
 /** The cached SVG for `source` in `theme`, without drawing anything. */
@@ -448,11 +476,12 @@ async function draw(
     const box = measuringBox();
     try {
       await mermaid.parse(source);
-      const { svg } = await mermaid.render(
+      const { svg: drawn } = await mermaid.render(
         `vs-mermaid-${++renderSeq}`,
         withClasses(source, tokens),
         box,
       );
+      const svg = onSurfaceLabels(drawn);
       // A drawing whose labels could not be measured is never kept: the next render tries again.
       if (unmeasured(svg))
         return { error: { message: "The diagram couldn't be measured." } };
@@ -752,6 +781,24 @@ export function MermaidBlock({
     if (svg && !error && box && box.offsetHeight > 0)
       writeHeight(sourceHash, box.offsetHeight);
   }, [svg, error, sourceHash]);
+  // An edge label's backing is the surface the diagram sits on (a card, a panel, the page), so the
+  // label breaks its line cleanly and never reads as a box of another tone.
+  React.useLayoutEffect(() => {
+    const box = svgRef.current;
+    if (!svg || !box) return;
+    let surface = "";
+    for (let el = box.parentElement; el; el = el.parentElement) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== "transparent" && !/\/\s*0\)$|,\s*0\)$/.test(bg)) {
+        surface = bg;
+        break;
+      }
+    }
+    box.style.setProperty(
+      "--mermaid-label-surface",
+      surface || "var(--background)",
+    );
+  }, [svg, theme]);
 
   // Theme flips and print are instant: the other scheme is drawn while the page is idle. In dark
   // mode the light drawing is kept for paper (printing forces the light palette).
@@ -852,7 +899,7 @@ export function MermaidBlock({
             ref={svgRef}
             data-slot="mermaid-block-svg"
             className={cn(
-              "p-4 transition-opacity duration-150 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-none print:max-w-full print:[&_svg]:max-w-full",
+              "p-4 transition-opacity duration-quick ease-standard [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-none print:max-w-full print:[&_svg]:max-w-full",
               // Fitted: the column's width, never above the drawn size nor below the legible floor
               // (the box grows to that floor, and the scroll box scrolls it).
               natural

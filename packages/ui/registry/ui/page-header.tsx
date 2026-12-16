@@ -1,4 +1,4 @@
-// @vegastack page-header@0.166.1 sha256-h+zNWjN9fiXAQPkX0GXPNHm/8aPCuOzwye2LcGK8pkI=
+// @vegastack page-header@0.174.0 sha256-PhxR6pUHX0xHE4NemxcUZlrkLqdwk0QOzJUAGEaZUEA=
 
 "use client";
 
@@ -245,9 +245,9 @@ export function PageHeader({
               className={cn(
                 // A title never pushes the page sideways: an unbroken token breaks anywhere, both
                 // when it wraps freely and inside a multi-line clamp (where a token wider than
-                // the line was clipped with no ellipsis). The size is the page-title step, 26/32
-                // (TYP-21, UI ground rules T1).
-                "min-w-0 font-heading text-page-title font-semibold wrap-anywhere text-foreground",
+                // the line was clipped with no ellipsis). The page-title step is 26/32 and carries
+                // its weight, 600 (TYP-21, UI ground rules T1).
+                "min-w-0 font-heading text-page-title wrap-anywhere text-foreground",
               )}
             >
               {titleLines === "none" ? (

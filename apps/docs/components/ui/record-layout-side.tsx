@@ -1,11 +1,24 @@
-// @vegastack record-layout@0.166.1 sha256-oLtQrOfA1c7U9MVjMdedJkHp9b28LcSDh9EUkic9Hzw=
+// @vegastack record-layout@0.174.0 sha256-4gOoTOg9YonxP/O45SiQWsPH5m6kqYSnAekzUd0Pl5U=
 
 "use client";
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ChevronRight, PanelRight, Plus, X } from "lucide-react";
+import {
+  Bell,
+  BellRing,
+  Check,
+  ChevronRight,
+  Globe,
+  Link2,
+  Lock,
+  PanelRight,
+  Plus,
+  Star,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,10 +29,21 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { PeekSheet } from "@/components/ui/peek";
 import {
+  ShellTopBarFavorite,
+  ShellTopBarLabel,
+  ShellTopBarMembers,
+  ShellTopBarMore,
+  ShellTopBarPanel,
+  ShellTopBarShare,
+  ShellTopBarWatch,
+} from "@/components/ui/shell";
+import { Toggle } from "@/components/ui/toggle";
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   formatShortcut,
@@ -38,13 +62,21 @@ import {
  *   record width     panel                                             open on load
  *   ≥ dockAt         docks beside the main column                     `open` (the app's choice)
  *   below it         opens over the page, edge to edge, on ▥ (Esc)     closed
- *   < 640px window   a bottom sheet the "Details" button opens         closed
+ *   < 640px window   a bottom sheet ▥ opens                             closed
  *
  * `dockAt` is the record width, in rem, from which it docks — per page type, so the main column
  * never shrinks below its measure: 69 (prose, the default), 74, 75 (a document) or 95 (a document
  * with its comment margin). The server draws it, so nothing jumps on hydration.
  *
- * `RecordPanelProvider` holds the state the toggle, the phone button and the panel share; the app
+ * Every record type opens with it open (R2: `RECORD_PANEL_DEFAULT_OPEN`), titled "Details" first
+ * (`RecordPanelDetails`); the person's choice is remembered by the app under the provider's
+ * `storageKey` (`recordPanelStorageKey(type)`), which every change callback carries. It sits on
+ * the page's surface step with one hairline on its inner side, facing the work, and none at the
+ * top bar or the frame's edge (BRD-14 amended, R1, R2); floating, it is a raised layer with its
+ * hairline and the overlay shadow. `data-surface` draws its edge in forced colours. On a phone ▥ stays in the page bar and opens
+ * the sections as a bottom sheet titled "Details".
+ *
+ * `RecordPanelProvider` holds the state the toggle and the panel share; the app
  * owns the remembered choice (`open`, `onOpenChange`) and each section's fold (`sections`,
  * `onSectionOpenChange`), so it can keep them per person and per record type; `useRecordPanel`
  * lets the page reveal a section from elsewhere (a menu's "Versions"). A docked panel that
@@ -59,6 +91,19 @@ const PHONE_QUERY = "(max-width: 639px)";
  * skill); 95 — a document with its comment margin.
  */
 export type RecordPanelDock = 69 | 74 | 75 | 95;
+/** Whether a record's panel is open where it docks before the person has chosen (R2: every type). */
+export const RECORD_PANEL_DEFAULT_OPEN = true;
+
+/**
+ * `recordPanelStorageKey` — the one key a record type's panel choice (open, folds) is remembered
+ * under, so every type persists the same way: `record-panel:<type>`.
+ *
+ * @example recordPanelStorageKey("task"); // "record-panel:task"
+ */
+export function recordPanelStorageKey(type: string): string {
+  return `record-panel:${type}`;
+}
+
 /** The default `dockAt`: a 720px reading column (a 1440px window with the sidebar open docks). */
 const DOCK_REM: RecordPanelDock = 69;
 
@@ -68,10 +113,10 @@ const DOCK_REM: RecordPanelDock = 69;
  * of each. Chosen by the panel's `data-dock`.
  */
 const DOCK_CLASSES: Record<RecordPanelDock, string> = {
-  69: "@min-[69rem]/record-layout:data-open:flex @max-[69rem]/record-layout:absolute @max-[69rem]/record-layout:inset-y-0 @max-[69rem]/record-layout:end-0 @max-[69rem]/record-layout:z-20 @max-[69rem]/record-layout:max-w-full @max-[69rem]/record-layout:shadow-xl @max-[69rem]/record-layout:data-overlay:flex @min-[69rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[69rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[69rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  74: "@min-[74rem]/record-layout:data-open:flex @max-[74rem]/record-layout:absolute @max-[74rem]/record-layout:inset-y-0 @max-[74rem]/record-layout:end-0 @max-[74rem]/record-layout:z-20 @max-[74rem]/record-layout:max-w-full @max-[74rem]/record-layout:shadow-xl @max-[74rem]/record-layout:data-overlay:flex @min-[74rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[74rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[74rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  75: "@min-[75rem]/record-layout:data-open:flex @max-[75rem]/record-layout:absolute @max-[75rem]/record-layout:inset-y-0 @max-[75rem]/record-layout:end-0 @max-[75rem]/record-layout:z-20 @max-[75rem]/record-layout:max-w-full @max-[75rem]/record-layout:shadow-xl @max-[75rem]/record-layout:data-overlay:flex @min-[75rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[75rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[75rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
-  95: "@min-[95rem]/record-layout:data-open:flex @max-[95rem]/record-layout:absolute @max-[95rem]/record-layout:inset-y-0 @max-[95rem]/record-layout:end-0 @max-[95rem]/record-layout:z-20 @max-[95rem]/record-layout:max-w-full @max-[95rem]/record-layout:shadow-xl @max-[95rem]/record-layout:data-overlay:flex @min-[95rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[95rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[95rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  69: "@min-[69rem]/record-layout:data-open:flex @max-[69rem]/record-layout:absolute @max-[69rem]/record-layout:inset-y-0 @max-[69rem]/record-layout:end-0 @max-[69rem]/record-layout:z-20 @max-[69rem]/record-layout:max-w-full @max-[69rem]/record-layout:bg-raised @max-[69rem]/record-layout:border-popover-border @max-[69rem]/record-layout:shadow-lg @max-[69rem]/record-layout:data-overlay:flex @min-[69rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[69rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[69rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  74: "@min-[74rem]/record-layout:data-open:flex @max-[74rem]/record-layout:absolute @max-[74rem]/record-layout:inset-y-0 @max-[74rem]/record-layout:end-0 @max-[74rem]/record-layout:z-20 @max-[74rem]/record-layout:max-w-full @max-[74rem]/record-layout:bg-raised @max-[74rem]/record-layout:border-popover-border @max-[74rem]/record-layout:shadow-lg @max-[74rem]/record-layout:data-overlay:flex @min-[74rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[74rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[74rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  75: "@min-[75rem]/record-layout:data-open:flex @max-[75rem]/record-layout:absolute @max-[75rem]/record-layout:inset-y-0 @max-[75rem]/record-layout:end-0 @max-[75rem]/record-layout:z-20 @max-[75rem]/record-layout:max-w-full @max-[75rem]/record-layout:bg-raised @max-[75rem]/record-layout:border-popover-border @max-[75rem]/record-layout:shadow-lg @max-[75rem]/record-layout:data-overlay:flex @min-[75rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[75rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[75rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
+  95: "@min-[95rem]/record-layout:data-open:flex @max-[95rem]/record-layout:absolute @max-[95rem]/record-layout:inset-y-0 @max-[95rem]/record-layout:end-0 @max-[95rem]/record-layout:z-20 @max-[95rem]/record-layout:max-w-full @max-[95rem]/record-layout:bg-raised @max-[95rem]/record-layout:border-popover-border @max-[95rem]/record-layout:shadow-lg @max-[95rem]/record-layout:data-overlay:flex @min-[95rem]/record-layout:data-[motion=enter]:starting:w-0 @max-[95rem]/record-layout:data-[motion=enter]:starting:translate-x-4 rtl:@max-[95rem]/record-layout:data-[motion=enter]:starting:-translate-x-4",
 };
 /** Popups a panel row may open, which a press in never counts as outside the panel. */
 const POPUPS =
@@ -129,11 +174,20 @@ const toggleSelector = (id: string) =>
 export interface RecordPanelProviderProps {
   /** Whether the panel is open where it docks (controlled): the person's remembered choice. @default undefined */
   open?: boolean;
-  /** The docked panel's state on first render when `open` is not controlled. @default true */
+  /** The docked panel's state on first render when `open` is not controlled. @default RECORD_PANEL_DEFAULT_OPEN */
   defaultOpen?: boolean;
-  /** Called when a person shows or hides the docked panel; the app remembers it. @default undefined */
-  onOpenChange?: (open: boolean) => void;
-  /** The panel's name: its landmark, the sheet's title and the phone button's text. @default "Details" */
+  /**
+   * Called when a person shows or hides the docked panel, with the provider's `storageKey`; the app
+   * remembers it (the design system stores nothing). @default undefined
+   */
+  onOpenChange?: (open: boolean, storageKey: string | undefined) => void;
+  /**
+   * Where the app remembers this record type's panel — `recordPanelStorageKey(type)`. Handed back
+   * to `onOpenChange` and `onSectionOpenChange`, so one persist callback serves every type.
+   * @default undefined
+   */
+  storageKey?: string;
+  /** The panel's name: its landmark, the sheet's title and ▥'s name ("Show details"). @default "Details" */
   label?: string;
   /** Whether ⌘. (Ctrl+. elsewhere) shows and hides the panel. @default true */
   shortcut?: boolean;
@@ -150,8 +204,12 @@ export interface RecordPanelProviderProps {
    * in it takes its `defaultOpen`. The app keeps it per record type. @default undefined
    */
   sections?: Readonly<Record<string, boolean>>;
-  /** Called when a person folds or opens a section. @default undefined */
-  onSectionOpenChange?: (value: string, open: boolean) => void;
+  /** Called when a person folds or opens a section, with the provider's `storageKey`. @default undefined */
+  onSectionOpenChange?: (
+    value: string,
+    open: boolean,
+    storageKey: string | undefined,
+  ) => void;
   /** The record page: its `RecordLayout` and the page bar's `RecordPanelToggle`. @default undefined */
   children?: React.ReactNode;
 }
@@ -169,8 +227,9 @@ export interface RecordPanelProviderProps {
  */
 export function RecordPanelProvider({
   open: openProp,
-  defaultOpen = true,
+  defaultOpen = RECORD_PANEL_DEFAULT_OPEN,
   onOpenChange,
+  storageKey,
   label = "Details",
   shortcut = true,
   dockAt = DOCK_REM,
@@ -187,14 +246,21 @@ export function RecordPanelProvider({
   const [motion, setMotion] = React.useState(false);
   const clearMotion = React.useCallback(() => setMotion(false), []);
   const id = `record-panel${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const latest = React.useRef(onOpenChange);
-  latest.current = onOpenChange;
+  const latest = React.useRef<((open: boolean) => void) | undefined>(undefined);
+  latest.current = onOpenChange
+    ? (next: boolean) => onOpenChange(next, storageKey)
+    : undefined;
   const [ownSections, setOwnSections] = React.useState<Record<string, boolean>>(
     {},
   );
   const sections = sectionsProp ?? ownSections;
-  const latestFold = React.useRef(onSectionOpenChange);
-  latestFold.current = onSectionOpenChange;
+  const latestFold = React.useRef<
+    ((value: string, open: boolean) => void) | undefined
+  >(undefined);
+  latestFold.current = onSectionOpenChange
+    ? (value: string, next: boolean) =>
+        onSectionOpenChange(value, next, storageKey)
+    : undefined;
   const setSection = React.useCallback((value: string, next: boolean) => {
     setOwnSections((s) => ({ ...s, [value]: next }));
     latestFold.current?.(value, next);
@@ -238,9 +304,7 @@ export function RecordPanelProvider({
       )
         return;
       document
-        .querySelector<HTMLElement>(
-          `${toggleSelector(id)}, [data-slot='record-panel-trigger'][data-panel='${id}']`,
-        )
+        .querySelector<HTMLElement>(toggleSelector(id))
         ?.focus({ preventScroll: true });
     });
     // Only a change of mode: the panel's id is fixed for the provider's life.
@@ -431,8 +495,8 @@ export type RecordPanelToggleProps = Omit<
 
 /**
  * `RecordPanelToggle` — ▥, the page bar's last control: shows and hides the side panel (⌘.).
- * A 28px ghost icon button, filled while the panel shows. Hidden on a phone, where the
- * `RecordPanelTrigger` in the page opens the sheet.
+ * A 28px ghost icon button, filled while the panel shows. On a phone it stays in the bar and
+ * opens the panel's sections as the Details sheet (R2).
  *
  * @example
  * <ShellTopBarPanel><RecordPanelToggle /></ShellTopBarPanel>
@@ -445,6 +509,13 @@ export function RecordPanelToggle({
   const ctx = usePanel("RecordPanelToggle");
   const { os } = usePlatform();
   const name = `${ctx.shown ? "Hide" : "Show"} ${ctx.label.toLowerCase()}`;
+  // `aria-controls` must name an element that exists (axe `aria-valid-attr-value`, critical): a
+  // toggle mounted before, or without, its panel points at nothing. Checked after every commit, when
+  // the panel's node is already in the document.
+  const [panelMounted, setPanelMounted] = React.useState(false);
+  React.useLayoutEffect(() => {
+    setPanelMounted(document.getElementById(ctx.id) !== null);
+  });
   return (
     <Tooltip>
       <TooltipTrigger
@@ -454,10 +525,11 @@ export function RecordPanelToggle({
             size="icon-sm"
             aria-label={name}
             aria-expanded={ctx.shown}
-            aria-controls={ctx.shown ? ctx.id : undefined}
+            aria-controls={ctx.shown && panelMounted ? ctx.id : undefined}
+            aria-haspopup={ctx.mode === "sheet" ? "dialog" : undefined}
             data-slot="record-panel-toggle"
             data-panel={ctx.id}
-            className={cn("max-sm:hidden", className)}
+            className={className}
             onClick={(event) => {
               onClick?.(event);
               if (!event.defaultPrevented) ctx.toggle();
@@ -476,47 +548,6 @@ export function RecordPanelToggle({
   );
 }
 
-/** Props for `RecordPanelTrigger` — an outline `Button`'s, less what it fixes. */
-export type RecordPanelTriggerProps = Omit<
-  React.ComponentPropsWithRef<typeof Button>,
-  "variant" | "size"
->;
-
-/**
- * `RecordPanelTrigger` — the phone's "Details" button: put it in the main column under the
- * record's header. It opens the panel's sections as a bottom sheet, and takes no room from 640px.
- *
- * @example
- * <RecordLayoutMain><PageHeader … /><RecordPanelTrigger />…</RecordLayoutMain>
- */
-export function RecordPanelTrigger({
-  className,
-  children,
-  onClick,
-  ...props
-}: RecordPanelTriggerProps) {
-  const ctx = usePanel("RecordPanelTrigger");
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      aria-haspopup="dialog"
-      aria-expanded={ctx.mode === "sheet" && ctx.sheet}
-      data-slot="record-panel-trigger"
-      data-panel={ctx.id}
-      className={cn("self-start sm:hidden", className)}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) ctx.setSheet(true);
-      }}
-      {...props}
-    >
-      <PanelRight />
-      {children ?? ctx.label}
-    </Button>
-  );
-}
-
 /* ------------------------------------------------------------------------------------------------
  * Panel
  * ----------------------------------------------------------------------------------------------*/
@@ -527,7 +558,8 @@ export type RecordPanelProps = Omit<React.ComponentPropsWithRef<"aside">, "id">;
 
 /**
  * `RecordPanel` — the side panel itself, after `RecordLayoutMain` inside `RecordLayout`: an
- * `aside` of stacked `RecordPanelSection`s on the page's own ground, behind a hairline. It docks from the
+ * `aside` of stacked `RecordPanelSection`s on the surface step, 320px (`w-panel`), with one hairline
+ * on its inner side and none at the top bar (BRD-14, R1, R2). Start it with `RecordPanelDetails`. It docks from the
  * provider's `dockAt` of record width (69rem, 1104px, by default), floats over the page below that (Escape or a click on the page closes it, and focus
  * returns to ▥), and is a bottom sheet on a phone. Never on a list page: rows open in `Peek`.
  *
@@ -672,9 +704,13 @@ export function RecordPanel({
         if (event.target === event.currentTarget) ctx.clearMotion();
       }}
       className={cn(
-        "relative hidden min-h-0 w-80 shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-background text-foreground outline-none",
+        // One hairline on its inner side only, facing the work (BRD-14 amended, R1): light's surface
+        // step (ΔL 0.018) is too small to read by tone, and a tone that could (ΔL 0.03) drops ink
+        // under AA. The top and the frame's edge stay flush, with no line (R2).
+        "relative hidden min-h-0 w-panel shrink-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-s bg-surface text-foreground outline-none",
         // From `dockAt` of record width it docks: in the flow, as tall as the record, while open.
-        // Narrower, ▥ floats it over the page, edge to edge under the bar, with a shadow.
+        // Narrower, ▥ floats it over the page, edge to edge under the bar: a raised layer, its
+        // hairline and the overlay shadow (C26), never the resting tone over the work it covers.
         // A person's open: docked, it grows from nothing so the work beside it slides to stay
         // centred; floating, it slides in from the edge. Never on load; reduced motion: none.
         "data-[motion=enter]:transition-[width,translate,opacity] data-[motion=enter]:duration-panel data-[motion=enter]:ease-enter data-[motion=enter]:starting:opacity-0",
@@ -710,8 +746,8 @@ export interface RecordPanelSectionProps extends Omit<
 
 /**
  * `RecordPanelSection` — one stacked section: a 40px header (title, muted count, then the fold
- * chevron — "Files 4 ⌄" — and an optional action on hover) over its rows, 16px in from the panel's edges, with a hairline
- * under it. Its rows are a `PropertyList variant="panel"` (key and value) or a `RecordPanelList`.
+ * chevron — "Files 4 ⌄" — and an optional action on hover) over its rows, 16px in from the panel's
+ * edges. Sections part by space, not lines (BRD-14). Its rows are a `PropertyList variant="panel"` (key and value) or a `RecordPanelList`.
  *
  * @example
  * <RecordPanelSection value="files" title="Files" count={1} action={<RecordPanelAction label="Add file" onClick={add} />}>
@@ -732,6 +768,27 @@ export function RecordPanelSection({
   const [own, setOwn] = React.useState(defaultOpen);
   const open = panel ? (panel.sections[value] ?? defaultOpen) : own;
   const headingId = React.useId();
+  // On a phone the panel is a sheet titled with the panel's name ("Details"): the section of the
+  // same name drops its own header, so the sheet never says "Details" twice. It stays open.
+  if (
+    panel?.mode === "sheet" &&
+    typeof title === "string" &&
+    title === panel.label
+  )
+    return (
+      <section
+        data-slot="record-panel-section"
+        data-value={value}
+        aria-labelledby={`${panel.id}-title`}
+        className={cn(
+          "flex min-w-0 shrink-0 flex-col gap-0.5 px-4 pt-3 pb-3",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </section>
+    );
   return (
     <Collapsible
       open={open}
@@ -744,7 +801,7 @@ export function RecordPanelSection({
           data-value={value}
           aria-labelledby={headingId}
           className={cn(
-            "group/record-panel-section flex min-w-0 shrink-0 flex-col border-b",
+            "group/record-panel-section flex min-w-0 shrink-0 flex-col",
             className,
           )}
           {...props}
@@ -797,6 +854,29 @@ export function RecordPanelSection({
       </CollapsibleContent>
     </Collapsible>
   );
+}
+
+/** Props for `RecordPanelDetails`: a section's, less its key and title. */
+export type RecordPanelDetailsProps = Omit<
+  RecordPanelSectionProps,
+  "value" | "title"
+> & {
+  /** The title; every record type says "Details" (R3). @default "Details" */
+  title?: React.ReactNode;
+};
+
+/**
+ * `RecordPanelDetails` — the panel's first section on every record type: "Details", the record's
+ * facts as a `PropertyList variant="panel"`, remembered under the value `details`.
+ *
+ * @example
+ * <RecordPanel><RecordPanelDetails><PropertyList variant="panel">…</PropertyList></RecordPanelDetails>…</RecordPanel>
+ */
+export function RecordPanelDetails({
+  title = "Details",
+  ...props
+}: RecordPanelDetailsProps) {
+  return <RecordPanelSection value="details" title={title} {...props} />;
 }
 
 /** Props for `RecordPanelAction`. */
@@ -990,5 +1070,329 @@ export function RecordPanelEmpty({
       className={cn("py-1.5 text-sm text-muted-foreground", className)}
       {...props}
     />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * PageActions — the page bar's right cluster as typed slots (UI ground rules P1, R2; API-50):
+ *
+ *   [members] · [Share] · [Watch] · [☆] · [⋯] · [▥]
+ *
+ * Each slot is one prop, each optional, and the order is the part's, never the page's: a page
+ * names what it has and cannot pass a free-form cluster or reorder it. Every control is ghost and
+ * 28px — `PageShareButton`, `PageWatchToggle` and `PageFavoriteToggle` are the bar's own shapes,
+ * the members slot takes one `MembersStack`, the menu one `RecordMenu`/⋯ trigger (only with two or
+ * more actions, P3), and the panel slot one `RecordPanelToggle`. On a phone the panel toggle stays
+ * in the bar and opens the record's Details sheet.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props for `PageActions`: one prop per slot, in the bar's fixed order. */
+export interface PageActionsProps {
+  /** Who has access: one `MembersStack`. @default undefined */
+  members?: React.ReactNode;
+  /**
+   * Share: one `PageShareButton`, which always opens the `ShareDialog`; or, on a page with nothing
+   * to share but its address, one `PageCopyLinkButton` ("Copy link"). @default undefined
+   */
+  share?: React.ReactNode;
+  /** Watch, where the record has one: one `PageWatchToggle`. @default undefined */
+  watch?: React.ReactNode;
+  /** ☆: one `PageFavoriteToggle`. @default undefined */
+  favorite?: React.ReactNode;
+  /** ⋯: the record's menu, only when it holds two or more actions (P3). @default undefined */
+  menu?: React.ReactNode;
+  /** ▥: the record's `RecordPanelToggle`, always last (R2). @default undefined */
+  panelToggle?: React.ReactNode;
+}
+
+/**
+ * `PageActions` — the page bar's right cluster, rendered inside `ShellTopBar` (or a peek's
+ * header): members · Share · Watch · ☆ · ⋯ · ▥, whichever the record has, always in that order.
+ *
+ * @example
+ * <ShellTopBar>
+ *   <ShellTopBarTitle>Q3 pricing</ShellTopBarTitle>
+ *   <PageActions
+ *     members={<MembersStack people={members} />}
+ *     share={<PageShareButton onClick={openShare} />}
+ *     watch={<PageWatchToggle pressed={watching} onPressedChange={setWatching} />}
+ *     favorite={<PageFavoriteToggle pressed={starred} onPressedChange={setStarred} />}
+ *     menu={<RecordMenu … />}
+ *     panelToggle={<RecordPanelToggle />}
+ *   />
+ * </ShellTopBar>
+ */
+export function PageActions({
+  members,
+  share,
+  watch,
+  favorite,
+  menu,
+  panelToggle,
+}: PageActionsProps) {
+  return (
+    <>
+      {members != null ? (
+        <ShellTopBarMembers>{members}</ShellTopBarMembers>
+      ) : null}
+      {share != null ? <ShellTopBarShare>{share}</ShellTopBarShare> : null}
+      {watch != null ? <ShellTopBarWatch>{watch}</ShellTopBarWatch> : null}
+      {favorite != null ? (
+        <ShellTopBarFavorite>{favorite}</ShellTopBarFavorite>
+      ) : null}
+      {menu != null ? <ShellTopBarMore>{menu}</ShellTopBarMore> : null}
+      {panelToggle != null ? (
+        // On a phone ▥ stays (it opens the Details sheet), without the divider before it.
+        <ShellTopBarPanel className="max-sm:flex max-sm:before:hidden">
+          {panelToggle}
+        </ShellTopBarPanel>
+      ) : null}
+    </>
+  );
+}
+
+/** Props for `PageShareButton` — a ghost `Button`'s, less what the bar fixes. */
+export interface PageShareButtonProps extends Omit<
+  React.ComponentPropsWithRef<typeof Button>,
+  "variant" | "size" | "children"
+> {
+  /**
+   * Who can open the item, which picks the icon: `private` (only you: a lock), `shared` (people or
+   * groups: no icon beside the word, since the members slot shows who; a narrow bar, which hides
+   * the word, shows people instead, so the button is never blank), `public` (anyone with the link:
+   * a globe). A lock never sits on a shared page.
+   * @default "private"
+   */
+  access?: "private" | "shared" | "public";
+  /** Overrides the icon `access` picks. @default undefined */
+  icon?: React.ReactNode;
+  /** The label; a narrow bar shows the icon alone. @default "Share" */
+  label?: string;
+}
+
+/**
+ * `PageShareButton` — Share in the page bar: a 28px ghost button with the access icon and "Share"
+ * (the icon alone when the bar is narrow). It always opens the `ShareDialog` (who has access,
+ * invite, the link): a page with only a link to give uses `PageCopyLinkButton` instead, never a
+ * "Share" that copies. Never holds avatars: who has access is the members slot.
+ *
+ * @example
+ * <PageShareButton onClick={() => setSharing(true)} />
+ */
+export function PageShareButton({
+  access = "private",
+  icon: iconProp,
+  label = "Share",
+  className,
+  ...props
+}: PageShareButtonProps) {
+  const icon =
+    iconProp ??
+    (access === "private" ? (
+      <Lock />
+    ) : access === "public" ? (
+      <Globe />
+    ) : (
+      // Only where the bar hides the word (`ShellTopBarLabel`): an empty ghost button otherwise.
+      <UsersRound aria-hidden className="@xl/shell-topbar:hidden" />
+    ));
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-slot="page-share-button"
+      data-access={access}
+      aria-label={label}
+      className={className}
+      {...props}
+    >
+      {icon}
+      <ShellTopBarLabel>{label}</ShellTopBarLabel>
+    </Button>
+  );
+}
+
+/** Props for `PageCopyLinkButton` — a ghost `Button`'s, less what the bar fixes. */
+export interface PageCopyLinkButtonProps extends Omit<
+  React.ComponentPropsWithRef<typeof Button>,
+  "variant" | "size" | "children" | "value"
+> {
+  /** The address to copy. @default the page's own address (`location.href`) */
+  href?: string;
+  /** Called with the address once it is on the clipboard (a toast, say). @default undefined */
+  onCopied?: (href: string) => void;
+  /** The name and the tooltip. @default "Copy link" */
+  label?: string;
+  /** Spoken, and the tooltip, once it has copied. @default "Link copied" */
+  copiedLabel?: string;
+}
+
+/**
+ * `PageCopyLinkButton` — the Share slot's control on a page with nothing to share but its address
+ * (a settings page, a report): a 28px ghost icon button named and tooltipped "Copy link" that
+ * copies the address, swaps its link for a check for a moment and says "Link copied". It never
+ * wears the "Share" label: Share opens the Share dialog.
+ *
+ * @example
+ * <PageActions share={<PageCopyLinkButton onCopied={() => toast.add({ title: "Link copied" })} />} />
+ */
+export function PageCopyLinkButton({
+  href,
+  onCopied,
+  label = "Copy link",
+  copiedLabel = "Link copied",
+  onClick,
+  className,
+  ...props
+}: PageCopyLinkButtonProps) {
+  const [copied, setCopied] = React.useState(false);
+  const { announce, Announcer } = useAnnouncer();
+  React.useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            data-slot="page-copy-link"
+            data-copied={copied ? "" : undefined}
+            aria-label={copied ? copiedLabel : label}
+            className={className}
+            onClick={async (event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
+              const url = href ?? window.location.href;
+              try {
+                await navigator.clipboard.writeText(url);
+              } catch {
+                // Denied or insecure: no false "copied".
+                return;
+              }
+              setCopied(true);
+              announce(copiedLabel);
+              onCopied?.(url);
+            }}
+            {...props}
+          />
+        }
+      >
+        {copied ? (
+          <Check aria-hidden className="motion-pop-in" />
+        ) : (
+          <Link2 aria-hidden />
+        )}
+        <Announcer />
+      </TooltipTrigger>
+      <TooltipContent>{copied ? copiedLabel : label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Props shared by the bar's two toggles. */
+export interface PageToggleProps extends Omit<
+  React.ComponentPropsWithRef<typeof Toggle>,
+  "variant" | "size" | "children" | "pressed" | "onPressedChange"
+> {
+  /** Whether it is on. */
+  pressed: boolean;
+  /** Called with the next state. @default undefined */
+  onPressedChange?: (pressed: boolean) => void;
+  /** The tooltip: `[off, on]`. @default the part's words */
+  hints?: readonly [string, string];
+}
+
+function BarToggle({
+  name,
+  hints,
+  pressed,
+  onPressedChange,
+  className,
+  children,
+  ...props
+}: Omit<PageToggleProps, "hints"> & {
+  name: string;
+  hints: readonly [string, string];
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Toggle
+            variant="bare"
+            size="sm"
+            aria-label={name}
+            pressed={pressed}
+            onPressedChange={(next) => onPressedChange?.(next)}
+            className={cn("size-7 min-w-7 px-0", className)}
+            {...props}
+          />
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{pressed ? hints[1] : hints[0]}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * `PageWatchToggle` — the bar's Watch bell, a 28px ghost toggle: the ringing bell, filled, while
+ * watching; no pressed fill.
+ *
+ * @example
+ * <PageWatchToggle pressed={watching} onPressedChange={setWatching} />
+ */
+export function PageWatchToggle({
+  hints = [
+    "Watch to get comments and updates",
+    "Watching: comments and updates reach you",
+  ],
+  ...props
+}: PageToggleProps) {
+  return (
+    <BarToggle name="Watch" hints={hints} data-slot="page-watch" {...props}>
+      {props.pressed ? (
+        <BellRing aria-hidden className="fill-foreground text-foreground" />
+      ) : (
+        <Bell aria-hidden />
+      )}
+    </BarToggle>
+  );
+}
+
+/**
+ * `PageFavoriteToggle` — the bar's ☆, a 28px ghost toggle: a gold star while in Favourites; no
+ * pressed fill.
+ *
+ * @example
+ * <PageFavoriteToggle pressed={starred} onPressedChange={setStarred} />
+ */
+export function PageFavoriteToggle({
+  hints = ["Add to Favourites", "In Favourites"],
+  ...props
+}: PageToggleProps) {
+  return (
+    <BarToggle
+      name="Favourite"
+      hints={hints}
+      data-slot="page-favorite"
+      {...props}
+    >
+      {props.pressed ? (
+        <Star
+          aria-hidden
+          data-icon-tone=""
+          className="fill-warning text-warning"
+        />
+      ) : (
+        <Star aria-hidden />
+      )}
+    </BarToggle>
   );
 }

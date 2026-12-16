@@ -1,4 +1,4 @@
-// @vegastack progress@0.166.1 sha256-2bV9Fnt05F4Z48hVnZcED92PG1nKpPUygcQBHgFoHZo=
+// @vegastack progress@0.174.0 sha256-XFgpFCY8QP1esEAuDeN88FMt5Yqe0ba+6zsG62nha+8=
 
 "use client";
 
@@ -6,18 +6,21 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
-const progressIndicatorVariants = cva("h-full rounded-full transition-all", {
-  variants: {
-    tone: {
-      default: "bg-primary",
-      // API-42: a meter that is fine says so too (a limit well within reach).
-      success: "bg-success",
-      warning: "bg-warning",
-      danger: "bg-destructive",
+const progressIndicatorVariants = cva(
+  "h-full rounded-full transition-[width] duration-state ease-standard",
+  {
+    variants: {
+      tone: {
+        default: "bg-primary",
+        // API-42: a meter that is fine says so too (a limit well within reach).
+        success: "bg-success",
+        warning: "bg-warning",
+        danger: "bg-destructive",
+      },
     },
+    defaultVariants: { tone: "default" },
   },
-  defaultVariants: { tone: "default" },
-});
+);
 
 type ProgressTone = NonNullable<
   VariantProps<typeof progressIndicatorVariants>["tone"]
@@ -61,7 +64,7 @@ function ProgressTrack({
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted data-[size=lg]:h-2",
+        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-state-tile data-[size=lg]:h-2",
         className,
       )}
       data-slot="progress-track"

@@ -9,6 +9,16 @@ import {
   PropsPlayground,
   type PlaygroundConfig,
 } from "@/components/playground";
+import { useDemoNow } from "@/lib/demo-now";
+
+/** The playground's instant, hydration-stable: the anchor first, the live clock after. */
+function PlaygroundTime({
+  offsetMs,
+  ...props
+}: { offsetMs: number } & Pick<RelativeTimeProps, "mode" | "format">) {
+  const now = useDemoNow();
+  return <RelativeTime date={new Date(now - offsetMs)} {...props} />;
+}
 
 type RelativeTimePlaygroundKey = "date" | "mode" | "format";
 
@@ -87,8 +97,8 @@ const relativeTimePlaygroundConfig: PlaygroundConfig<RelativeTimePlaygroundKey> 
       },
     ],
     render: (state): ReactNode => (
-      <RelativeTime
-        date={new Date(Date.now() - dateOption(state.date).offsetMs)}
+      <PlaygroundTime
+        offsetMs={dateOption(state.date).offsetMs}
         mode={state.mode as RelativeTimeProps["mode"]}
         format={state.format as RelativeTimeProps["format"]}
       />

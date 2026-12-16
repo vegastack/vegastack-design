@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.166.1 sha256-1R244bZHU+Bi6Ch0wvRXyHAhDjHhpqtMSCoUNX5ksaM=
+// @vegastack relative-time@0.174.0 sha256-ZwNbYXthQ41LVmngRFAHoGz+XGK8WkQQhUvOdI53vqQ=
 
 "use client";
 
@@ -15,6 +15,7 @@ import { useTruncationFocusable } from "@/components/ui/truncated-text";
 import {
   DEFAULT_LOCALE,
   TIME_ZONE_COOKIE_SCRIPT,
+  dayDelta,
   formatDate,
   formatDateTime,
   formatDueLabel,
@@ -351,6 +352,70 @@ function formatDay(
   }).format(target);
 }
 
+/** Options for {@link formatRelativeLadder}. */
+export interface FormatRelativeLadderOptions {
+  /** The reference instant, epoch ms. @default Date.now() */
+  now?: number;
+  /** IANA zone that decides the calendar day. @default the runtime's */
+  timeZone?: string;
+  /** The workspace's date order ("15 Dec" vs "Dec 15"). @default `locale` decides */
+  dateFormat?: DateFormat;
+  /** BCP-47 locale for the weekday and the date. @default "en-US" */
+  locale?: string;
+}
+
+/**
+ * The one relative-time ladder (API-50): `"now"` under a minute, `"5m"` under an hour, `"3h"`
+ * earlier today, `"Yesterday"`, a weekday (`"Mon"`) within the last six days, `"15 Dec"` this
+ * year and `"15 Dec 2025"` before it — the day and month in the workspace's order. Ahead of now it
+ * reads `"in 5m"`, `"in 3h"`, `"Tomorrow"`, a weekday, then the date.
+ *
+ * @example
+ * formatRelativeLadder(Date.now() - 5 * 60_000); // "5m"
+ * formatRelativeLadder("2025-12-15T09:00:00Z", { dateFormat: { dateStyle: "dmy", hourCycle: "h23" } }); // "15 Dec 2025"
+ */
+export function formatRelativeLadder(
+  date: Date | string | number,
+  {
+    now = Date.now(),
+    timeZone,
+    dateFormat,
+    locale = DEFAULT_LOCALE,
+  }: FormatRelativeLadderOptions = {},
+): string {
+  const target = toDate(date);
+  const at = target.getTime();
+  if (Number.isNaN(at)) return "";
+  const diff = at - now;
+  const distance = Math.abs(diff);
+  const ahead = diff > 0;
+  // Whole units, always rounded down: "now" until a full minute has passed, "59m" until a full
+  // hour has (never "60m"), then whole hours.
+  if (distance < MINUTE) return "now";
+  if (distance < HOUR) {
+    const minutes = Math.floor(distance / MINUTE);
+    return ahead ? `in ${minutes}m` : `${minutes}m`;
+  }
+  const days = dayDelta(target, { now, timeZone });
+  if (days === 0) {
+    const hours = Math.max(1, Math.floor(distance / HOUR));
+    return ahead ? `in ${hours}h` : `${hours}h`;
+  }
+  if (days === -1) return "Yesterday";
+  if (days === 1) return "Tomorrow";
+  if (Math.abs(days) <= 6)
+    return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone })
+      .format(target)
+      .replace(/[\u202f\u00a0]/g, " ");
+  return formatDate(target, {
+    timeZone,
+    dateFormat,
+    locale,
+    now,
+    absolute: true,
+  });
+}
+
 /** Upper-case the first character, in the label's own locale (`"today"` → `"Today"`). */
 function capitalizeFirst(
   text: string,
@@ -371,12 +436,16 @@ export interface RelativeTimeProps extends Omit<
   date: Date | string | number;
   /**
    * Formatting mode.
+   * - `auto`: the one ladder (`formatRelativeLadder`) — `"now"`, `"5m"`, `"3h"`, `"Yesterday"`,
+   *   `"Mon"`, `"15 Dec"`, `"15 Dec 2025"`, in the workspace's date order. Use it everywhere a
+   *   list, a card or a header says when something happened.
    * - `ago`: duration-relative in the house compact form — `"now"`, `"19m ago"`, `"3h ago"`,
-   *   `"2d ago"`, `"3w ago"`, `"5mo ago"`, `"1y ago"`, `"in 2d"`.
+   *   `"2d ago"`, `"3w ago"`, `"5mo ago"`, `"1y ago"`, `"in 2d"` — for a sentence ("Edited 3h
+   *   ago").
    * - `day`: calendar-relative — `"today"`, `"yesterday"`, else an absolute date.
-   * @default 'ago'
+   * @default 'auto' — 'ago' when `format` is set
    */
-  mode?: "ago" | "day";
+  mode?: "auto" | "ago" | "day";
   /**
    * Reference instant the relative string is measured against, as epoch ms.
    * Defaults to the live clock (`Date.now()`); pass a fixed value to render
@@ -460,9 +529,10 @@ export interface RelativeTimeProps extends Omit<
 }
 
 /**
- * `RelativeTime` — render an instant as a human-relative string (no date library). `mode="ago"`
- * gives the house compact form (`"now"`, `"19m ago"`, `"3h ago"`, `"2d ago"`, `"in 2d"`) with
- * the exact time in the hover; `mode="day"` gives calendar-relative copy (`"today"`,
+ * `RelativeTime` — render an instant as a human-relative string (no date library). By default it
+ * reads the one ladder — `"now"`, `"5m"`, `"3h"`, `"Yesterday"`, `"Mon"`, `"15 Dec"`,
+ * `"15 Dec 2025"` — with the full date and time in the hover. `mode="ago"` gives the sentence
+ * form (`"19m ago"`, `"in 2d"`); `mode="day"` gives calendar-relative copy (`"today"`,
  * `"yesterday"`, else an absolute date).
  *
  * Renders a semantic `<time dateTime>` so the machine-readable ISO timestamp is
@@ -476,7 +546,8 @@ export interface RelativeTimeProps extends Omit<
  * Pass `now` for a fully controlled, deterministic clock.
  *
  * @example
- * <RelativeTime date={comment.createdAt} />            // "2h ago"
+ * <RelativeTime date={comment.createdAt} />            // "2h", "Yesterday", "Mon", "15 Dec"
+ * <RelativeTime date={edit.at} mode="ago" />            // "2h ago"
  * <RelativeTime date={row.updatedAt} format="minimal" /> // "2h"
  * <RelativeTime date={dueDate} mode="day" />            // "tomorrow" / "March 15"
  * <RelativeTime date={ts} now={FIXED} refresh={false} /> // deterministic
@@ -491,7 +562,7 @@ export interface RelativeTimeProps extends Omit<
  */
 export function RelativeTime({
   date,
-  mode = "ago",
+  mode: modeProp,
   now,
   refresh = true,
   locale = DEFAULT_LOCALE,
@@ -507,6 +578,8 @@ export function RelativeTime({
   ref,
   ...props
 }: RelativeTimeProps) {
+  // A caller that picked an `ago` form keeps it; everyone else reads the ladder.
+  const mode = modeProp ?? (format ? "ago" : "auto");
   const isFocusable = useTruncationFocusable(focusable);
   const contextZone = useTimeZone();
   const timeZone = timeZoneProp ?? contextZone;
@@ -574,12 +647,19 @@ export function RelativeTime({
             withTime,
             dateFormat,
           )
-        : formatRelative(target, {
-            now: nowMs,
-            style: agoStyle,
-            timeZone,
-            locale: Array.isArray(locale) ? locale[0] : locale,
-          });
+        : mode === "auto"
+          ? formatRelativeLadder(target, {
+              now: nowMs,
+              timeZone,
+              dateFormat,
+              locale: Array.isArray(locale) ? locale[0] : locale,
+            })
+          : formatRelative(target, {
+              now: nowMs,
+              style: agoStyle,
+              timeZone,
+              locale: Array.isArray(locale) ? locale[0] : locale,
+            });
   const display = capitalize ? capitalizeFirst(label, locale) : label;
 
   const isoString = isValid ? target.toISOString() : undefined;
@@ -603,8 +683,10 @@ export function RelativeTime({
         // measured in `geometry.browser.test.tsx`'s `timeline` fixture after Batch 2 tightened
         // Item's padding. A box the browser lays out cannot be out-painted the same way. A plain
         // label (`title={false}`) is not a target, so it stays inline text at the line's height.
-        hasTooltip &&
-          "relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-inline",
+        // The box is as wide as its label: a short one ("2d") meets the target size by its spacing
+        // (WCAG 2.5.8), and inline after " · " it sits right after the separator, never at the end
+        // of an emptier 24px box. A trailing column right-aligns it itself.
+        hasTooltip && TRIGGER_BOX,
         className,
       )}
       {...props}
@@ -634,9 +716,11 @@ export function RelativeTime({
 // DateTime, Duration, DueLabel
 // ---------------------------------------------------------------------------
 
-/** A tooltip trigger is a real pointer target: at least 24×24 (WCAG 2.5.8). */
-const TRIGGER_BOX =
-  "relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-inline";
+/**
+ * A tooltip trigger is a real pointer target: 24px tall, as wide as its label (a narrower one
+ * passes WCAG 2.5.8 by its spacing).
+ */
+const TRIGGER_BOX = "relative inline-flex min-h-6 items-center rounded-inline";
 
 /** Wrap a `<time>` in the absolute-time Tooltip when `title` asks for one. */
 function WithTooltip({

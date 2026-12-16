@@ -1,0 +1,68 @@
+---
+title: Micro-craft checklist
+description: The nineteen checks every element passes at 2× — alignment, structure, honesty, type and shape, and realistic data.
+audience: public
+---
+
+Rules judged at full-page scale miss the small things: an icon centred on a two-line row, an orphan
+separator, a Share button that only copies a link. Every review crops each element at 2× and checks
+it against this list (L25). A defect class found twice becomes a guard.
+
+## Alignment
+
+1. A leading icon or avatar is **top-aligned to the first text line**, never centred on a
+   multi-line block.
+2. Every text line of a row (title, description, meta) starts in **one text column**; nothing wraps
+   under the icon.
+3. Trailing elements (chevron, count, actions) align to the first line or are centred, by one rule
+   per component, the same everywhere.
+4. A status dot, an avatar, a name and its meta sit on **one baseline**.
+5. Numbers are right-aligned in columns with **tabular figures**; headers align with their values.
+
+## Structure
+
+6. **No orphan separators**, dividers or empty slots: a separator renders only between two present
+   items.
+7. **No desktop furniture on a phone**: no column headers over a one-column list, no hover-only
+   control.
+8. Dividers only where [elevation](/docs/foundations/elevation) allows; space separates rows.
+9. A repeated caption or label is said **once**.
+
+## Honesty and states
+
+10. A control does what its label says: Share opens sharing, "Copy link" copies.
+11. **Colour means something**: red is bad or destructive, green good, no change neutral. A
+    direction is not a judgement unless the metric has a known good direction.
+12. Each metric has its own categorical hue (R8, `metricTone`), the same in every tile, sparkline and
+    chart across the app; a delta's colour comes only from its good direction, and text stays ink.
+13. One rule for stamps: every tile of a kind says "as of" or "updated" the same way.
+14. A state indicator encodes the state correctly: a status icon's fill by its place in its group,
+    progress, health, presence.
+15. Ranges, filters and summaries agree: no "Last 7 days" summary under a "Last 30 days" filter.
+
+## Type, shape, copy
+
+16. Stock type sizes only; truncation only where the content may be long, never on a short label.
+17. The [corner](/docs/foundations/radius) follows the shape rule: a tag or badge is a squircle in
+    forms, panels and rows; a capsule only for counts, floating bars and toolbar filters.
+18. Copy is plain and professional: no awkward semicolons, no internal words.
+
+## Data realism
+
+19. Judge with **realistic data**: long names, many items, one item, empty, overflow — never a
+    near-empty workspace.
+
+## Reporting a finding
+
+Each finding names the element, the check's number, the crop and where to fix it (a design-system
+part or an app file).
+
+<DoDont
+  do="Crop every element at 2× and walk the nineteen checks, light and dark, at 1440 and 390."
+  dont="Pass a page because it looks right at full size."
+/>
+
+## Related
+
+- [Design principles](/docs/foundations/design-principles)
+- [Record anatomy](/docs/foundations/record-anatomy)

@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.166.1 sha256-jWSysTefGay1lMLeDqiBnXv6YbE7kr8oDD8rPImDEJY=
+// @vegastack nav-tree@0.174.0 sha256-hBIVM1dCewEpFeK6xbHcxwsmoG0Li8250Ypqdt6T2Kw=
 
 "use client";
 
@@ -22,7 +22,9 @@ text only, one step in, so the component never draws an icon below the first lev
 is a design error: it still renders, but warns in development.
 
 Rows are 32px, and 44px (`size="touch"`, or by themselves in a shell narrower than 40rem, where
-the column is a phone sheet). The height is one variable (`--nav-tree-row`).
+the column is a phone sheet). The height is one variable (`--nav-tree-row`). A label is never cut
+short: one that does not fit the column's width wraps to a second line (two at most) and the row
+grows, with its icon, count and controls held on the first line.
 
 Keyboard (on top of Tab, which reaches every row): ↑ ↓ move between visible rows, Home and End
 jump to the ends, → opens a folded parent or moves into it, ← folds an open parent or moves to
@@ -331,7 +333,10 @@ export function NavTreeItem({
         }
       : { onClick: onClick ?? own.onClick }),
     className: cn(
-      "state-layer relative flex h-(--nav-tree-row) w-full min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground data-active:[&>svg]:text-nav-selected-icon",
+      // A label is never cut short (micro-craft 16): a long one, or a column dragged narrow, wraps
+      // to a second line and the row grows. The icon, the count and the row's controls keep to
+      // the first line, centred in its 20px box.
+      "state-layer relative flex min-h-(--nav-tree-row) w-full min-w-0 items-start gap-2 rounded-item px-2 py-[calc((var(--nav-tree-row)_-_--spacing(5))/2)] text-start leading-5 [&>svg]:mt-0.5 text-sm text-foreground no-underline outline-none data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground [&_svg:not([class*='size-'])]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground data-active:[&>svg]:text-nav-selected-icon",
       quiet &&
         "data-active:bg-state-selected data-active:text-foreground data-active:[&>svg]:text-muted-foreground",
       parent && "pe-8",
@@ -350,7 +355,7 @@ export function NavTreeItem({
         <span
           data-slot="nav-tree-label"
           className={cn(
-            "min-w-0 flex-1 truncate",
+            "line-clamp-2 min-w-0 flex-1 wrap-break-word",
             action && FADE,
             action &&
               (shown
@@ -364,7 +369,7 @@ export function NavTreeItem({
           <span
             data-slot="nav-tree-count"
             className={cn(
-              "flex-none text-xs font-normal text-muted-foreground tabular-nums",
+              "flex-none text-xs leading-5 font-normal text-muted-foreground tabular-nums",
               action &&
                 "group-focus-within/nav-tree-row:invisible group-hover/nav-tree-row:invisible group-has-data-popup-open/nav-tree-row:invisible pointer-coarse:invisible",
             )}
@@ -390,7 +395,7 @@ export function NavTreeItem({
             className={cn(
               // Shown on hover, focus and while its menu is open; always on touch, where there is no
               // hover. Faded, never `display: none`: an open or closing menu is anchored to it.
-              "absolute top-1/2 z-10 flex -translate-y-1/2 items-center opacity-0 group-focus-within/nav-tree-row:opacity-100 group-hover/nav-tree-row:opacity-100 group-has-data-popup-open/nav-tree-row:opacity-100 pointer-coarse:opacity-100",
+              "absolute top-[calc(var(--nav-tree-row)/2)] z-10 flex -translate-y-1/2 items-center opacity-0 group-focus-within/nav-tree-row:opacity-100 group-hover/nav-tree-row:opacity-100 group-has-data-popup-open/nav-tree-row:opacity-100 pointer-coarse:opacity-100",
               parent ? "end-7" : "end-1",
             )}
           >
@@ -406,7 +411,7 @@ export function NavTreeItem({
             aria-controls={groupId}
             tabIndex={-1}
             onClick={() => setOpen(!open)}
-            className="absolute end-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-icon text-muted-foreground outline-none state-layer after:absolute after:inset-0 after:-inset-y-1 after:-end-1 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:-end-2.5"
+            className="absolute end-1 top-[calc(var(--nav-tree-row)/2)] grid size-6 -translate-y-1/2 place-items-center rounded-icon text-muted-foreground outline-none state-layer after:absolute after:inset-0 after:-inset-y-1 after:-end-1 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:-end-2.5"
           >
             <ChevronRight
               aria-hidden="true"

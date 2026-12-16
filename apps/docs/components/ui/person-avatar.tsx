@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.168.0 sha256-2UtPnysXCPBRdoNf6ucszy/GxTuqgeJZSZGLgweEodE=
+// @vegastack person-avatar@0.174.0 sha256-Ih12MRAc6a8dhsap2oKZ64GNIkzd8k9FxJfUGsbgbqI=
 
 "use client";
 
@@ -48,21 +48,17 @@ export const PERSON_AVATAR_STACK_ITEM =
   "not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
 
 /**
- * Initials that fit their circle: the second letter drops out under 18px and the type steps down
- * under 24px, read from the fallback's own width (`@container/initials`), and in a stack, where
- * the next avatar covers the circle's edge.
+ * Initials that fit their circle: always two letters (one rule at every size); the type steps down
+ * under 24px and again under 18px, read from the fallback's own width (`@container/initials`), and
+ * in a stack, where the next avatar covers the circle's edge.
  */
 function PersonInitials({ value }: { value: string }) {
-  const [first = "", ...rest] = Array.from(value);
   return (
     <span
       data-slot="person-avatar-initials"
       className="inline-block in-data-[slot=avatar-group]:text-[83.333%] in-data-[slot=people-picker-avatars]:text-[83.333%] @max-[23.5px]/initials:text-[83.333%] @max-[17.5px]/initials:text-[75%]"
     >
-      {first}
-      {rest.length ? (
-        <span className="@max-[17.5px]/initials:hidden">{rest.join("")}</span>
-      ) : null}
+      {value}
     </span>
   );
 }
@@ -188,8 +184,8 @@ export type PersonAvatarSize = "2xs" | "xs" | "sm" | "default" | "lg" | "xl";
 
 /**
  * Per step: the box (Avatar's own tiers set none), the icon (about 60% of the shape), the
- * initials and the corner indicator. The two row steps show one initial instead of two,
- * which `PersonInitials` sizes to the circle; `xl` lifts the initials to `text-lg`.
+ * initials and the corner indicator. Every step shows the same two initials, which
+ * `PersonInitials` sizes to the circle; `xl` lifts the initials to `text-lg`.
  */
 const STEP: Record<
   PersonAvatarSize,
@@ -197,8 +193,6 @@ const STEP: Record<
     box: string;
     icon: string;
     initials: string;
-    /** Show one initial, not two: two letters crowd a 16 or 20px circle's edge. */
-    oneInitial?: boolean;
     indicator: string;
     /** The rounded square of a group or workspace: the `tile` corner, 25% of its size at every step, so it never reads as a circle. */
     square: string;
@@ -208,7 +202,6 @@ const STEP: Record<
     box: "size-4",
     icon: "size-2.5",
     initials: "",
-    oneInitial: true,
     indicator: "size-1.5",
     square: "rounded-tile after:rounded-tile",
   },
@@ -216,7 +209,6 @@ const STEP: Record<
     box: "size-5",
     icon: "size-3",
     initials: "",
-    oneInitial: true,
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
   },
@@ -356,7 +348,10 @@ export interface PersonAvatarProps extends Omit<
   "children" | "size"
 > {
   /** The person. */
-  person: Pick<Person, "name" | "email" | "image" | "hue" | "kind" | "face">;
+  person: Pick<
+    Person,
+    "name" | "email" | "image" | "hue" | "kind" | "face" | "status"
+  >;
   /**
    * The size step: `2xs` 16px, `xs` 20px, `sm` 24px, `default` 32px, `lg` 40px, `xl` 64px.
    * Initials, icons and faces scale with it — never resize an avatar with a `className`.
@@ -379,7 +374,9 @@ export interface PersonAvatarProps extends Omit<
   /**
    * A small indicator at the bottom-end corner — a presence dot or a state icon — sized to the
    * step, with a background-coloured gap. Decorative: say what it means in text too. With
-   * `actingFor` shown it moves to the top-end corner.
+   * `actingFor` shown it moves to the top-end corner. People only: an agent's face carries its
+   * own state (`faceState`; working and thinking draw the one presence dot), so an agent never
+   * shows a person's online or viewing mark (R14) and ignores this.
    * @default undefined
    */
   indicator?: React.ReactNode;
@@ -437,10 +434,8 @@ export function PersonAvatar({
   const agent = resolvedKind === "agent";
   const workspace = resolvedKind === "workspace";
   const step = STEP[size];
-  const allInitials = personInitials(person.name, person.email);
-  const initials = step.oneInitial
-    ? Array.from(allInitials).slice(0, 1).join("")
-    : allInitials;
+  // One initials rule at every size (Regent coordinator 15-12-2026): two letters, never one.
+  const initials = personInitials(person.name, person.email);
   const tier =
     size in AVATAR_TIER
       ? AVATAR_TIER[size as keyof typeof AVATAR_TIER]
@@ -543,7 +538,6 @@ export function PersonAvatar({
           />
         </React.Suspense>
         {actingForNode}
-        {indicatorNode}
       </span>
     );
   }
@@ -557,7 +551,10 @@ export function PersonAvatar({
     >
       {imageLoaded ? null : (
         <AvatarFallback
-          hue={person.hue ?? undefined}
+          // Someone who left reads muted, like their name: their initials lose their colour.
+          hue={
+            person.status === "inactive" ? undefined : (person.hue ?? undefined)
+          }
           // The fallback is the size container, so the initials fit whatever size the avatar is
           // drawn at, even when a caller still shrinks it with a class.
           className={cn(
@@ -594,8 +591,9 @@ export function PersonAvatar({
 }
 
 /**
- * `PersonAgentLabel` — the small purple "Agent" label, for a surface that names an agent without
- * its face and must say what it is.
+ * `PersonAgentLabel` — the small "Agent" label, for a surface that names an agent without its face
+ * and must say what it is. A neutral chip like `PersonBadge`: presence colour is never text or a
+ * fill (R14).
  *
  * @example <AgentName agent={agent} /> <PersonAgentLabel />
  */
@@ -605,16 +603,17 @@ export function PersonAgentLabel({
   ...props
 }: React.ComponentPropsWithRef<"span">) {
   return (
-    <span
+    <Badge
+      variant="outline"
       data-slot="person-agent-label"
       className={cn(
-        "shrink-0 rounded-inline bg-tag-purple-subtle px-1 text-xs font-medium whitespace-nowrap text-tag-purple-text",
+        "shrink-0 text-xs font-normal text-muted-foreground",
         className,
       )}
       {...props}
     >
       {children}
-    </span>
+    </Badge>
   );
 }
 

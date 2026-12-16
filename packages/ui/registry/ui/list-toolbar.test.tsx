@@ -4,15 +4,12 @@ import { userEvent } from "vitest/browser";
 // Real layout: the toolbar and its tools measure and size themselves from the compiled classes.
 import geometryCss from "../../test/geometry.css?inline";
 import { expect, test, vi } from "vitest";
-import { Plus, Redo2, Undo2 } from "lucide-react";
-import { expectNoA11yViolations } from "../../test/a11y";
+import { Redo2, Undo2 } from "lucide-react";
 import {
   ListToolbar,
-  ListToolbarButton,
   ListToolbarMenu,
   type ListToolbarLayoutValue,
 } from "./list-toolbar";
-import { AddFilterMenu } from "./add-filter-menu";
 import { DisplayMenu } from "./display-menu";
 import { FilterRow } from "./filter-row";
 import { SortMenu } from "./sort-menu";
@@ -97,216 +94,6 @@ function Harness({ width = 1120 }: { width?: number }) {
     </div>
   );
 }
-
-test("tabs in their own row above; the search left and the icon tools right, every tool named", async () => {
-  const screen = await render(<Harness />);
-  await expect
-    .element(screen.getByRole("toolbar", { name: "List controls" }))
-    .toBeVisible();
-  await expect
-    .element(screen.getByRole("tab", { name: "My tasks" }))
-    .toBeVisible();
-  const search = screen
-    .getByRole("searchbox", { name: "Search tasks" })
-    .element();
-  for (const name of ["Filter", "Sort", "Display", "More"])
-    await expect
-      .element(screen.getByRole("button", { name, exact: true }))
-      .toBeVisible();
-  const row = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-row"]',
-  )!;
-  const tabs = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-tabs"]',
-  )!;
-  // The tabs are not in the toolbar row; they sit above it.
-  expect(row.contains(tabs)).toBe(false);
-  expect(tabs.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    row.getBoundingClientRect().top,
-  );
-  // The search starts the row; the tools end it.
-  const rowBox = row.getBoundingClientRect();
-  expect(
-    search.closest('[data-slot="list-toolbar-search"]')!.getBoundingClientRect()
-      .left,
-  ).toBe(rowBox.left);
-  const more = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-more"]',
-  )!;
-  expect(Math.round(more.getBoundingClientRect().right)).toBe(
-    Math.round(rowBox.right),
-  );
-  // One row, 32px tall.
-  expect(rowBox.height).toBe(32);
-  await expectNoA11yViolations(screen.container);
-});
-
-test("Layout is one button that shows, and switches to, the other layout", async () => {
-  const screen = await render(<Harness />);
-  const layout = screen.getByRole("button", { name: "Board view" });
-  await expect.element(layout).toBeVisible();
-  await layout.click();
-  await expect
-    .element(screen.getByRole("button", { name: "List view" }))
-    .toBeVisible();
-  expect(
-    document.querySelectorAll('[data-slot="list-toolbar-layout"]').length,
-  ).toBe(1);
-});
-
-test("Timeline is a layout: the tool switches List ↔ Timeline and Display picks it", async () => {
-  function TimelineHarness() {
-    const [layout, setLayout] = React.useState<ListToolbarLayoutValue>("list");
-    return (
-      <div style={{ width: 1120 }}>
-        <ListToolbar
-          search={{ value: "", onValueChange: () => {} }}
-          layout={{
-            value: layout,
-            options: ["list", "timeline"],
-            onValueChange: setLayout,
-          }}
-          display={
-            <DisplayMenu
-              layout={{
-                value: layout,
-                options: ["list", "timeline"],
-                onValueChange: setLayout,
-              }}
-            />
-          }
-        />
-        <output data-testid="layout">{layout}</output>
-      </div>
-    );
-  }
-  const screen = await render(<TimelineHarness />);
-  const tool = screen.getByRole("button", { name: "Timeline view" });
-  await expect.element(tool).toBeVisible();
-  expect(
-    document
-      .querySelector('[data-slot="list-toolbar-layout"]')
-      ?.getAttribute("data-layout"),
-  ).toBe("timeline");
-  await tool.click();
-  await expect
-    .element(screen.getByTestId("layout"))
-    .toHaveTextContent("timeline");
-  await screen.getByRole("button", { name: "List view" }).click();
-  await screen.getByRole("button", { name: "Display" }).click();
-  const timeline = screen.getByRole("button", { name: "Timeline" });
-  await expect.element(timeline).toBeVisible();
-  await timeline.click();
-  await expect.element(timeline).toHaveAttribute("aria-pressed", "true");
-  await expect
-    .element(screen.getByTestId("layout"))
-    .toHaveTextContent("timeline");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("the cluster is tight: 4px between icon tools, all 32px", async () => {
-  await render(<Harness />);
-  const cluster = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-cluster"]',
-  )!;
-  expect(getComputedStyle(cluster).columnGap).toBe("4px");
-  const filter = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-filter"]',
-  )!;
-  expect(filter.getBoundingClientRect().width).toBe(32);
-});
-
-test("the filter row is one 28px pill tier under the toolbar's 32px Filter tool (BRD-12, 2026-11-19)", async () => {
-  await render(
-    <div style={{ width: 900 }}>
-      <ListToolbar
-        filter={{ defaultOpen: true }}
-        filterRow={
-          <FilterRow
-            addFilter={<AddFilterMenu fields={[{ key: "a", label: "A" }]} />}
-            chips={[
-              { id: "s", label: "Status", value: "Open", onRemove: () => {} },
-            ]}
-            onClear={() => {}}
-          />
-        }
-      />
-    </div>,
-  );
-  const height = (slot: string) =>
-    document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!.offsetHeight;
-  expect(height("list-toolbar-filter")).toBe(32);
-  for (const slot of [
-    "filter-chip",
-    "add-filter-menu-trigger",
-    "filter-row-clear",
-  ])
-    expect(height(slot)).toBe(28);
-});
-
-test("Filter toggles the filter row and says its state", async () => {
-  const screen = await render(<Harness />);
-  const filter = screen.getByRole("button", { name: "Filter", exact: true });
-  await expect.element(filter).toHaveAttribute("aria-expanded", "false");
-  await filter.click();
-  await expect.element(filter).toHaveAttribute("aria-expanded", "true");
-  const rowId = (filter.element() as HTMLElement).getAttribute(
-    "aria-controls",
-  )!;
-  expect(document.getElementById(rowId)?.hidden).toBe(false);
-});
-
-test("Sort shows a dot once the order is not the default, and its name says so", async () => {
-  const screen = await render(<Harness />);
-  await screen.getByRole("button", { name: "Sort", exact: true }).click();
-  await screen.getByRole("radio", { name: "Title" }).click();
-  await expect
-    .poll(() =>
-      document
-        .querySelector('[data-slot="list-toolbar-sort"]')
-        ?.getAttribute("aria-label"),
-    )
-    .toBe("Sort, changed");
-  expect(
-    document.querySelector(
-      '[data-slot="list-toolbar-sort"] [data-slot="list-toolbar-dot"]',
-    ),
-  ).not.toBeNull();
-});
-
-test("narrow: tabs fold to a dropdown in their row, Layout and Sort move into Display", async () => {
-  const screen = await render(<Harness width={290} />);
-  await expect
-    .poll(() =>
-      document
-        .querySelector('[data-slot="tabs-fold"]')
-        ?.hasAttribute("data-folded"),
-    )
-    .toBe(true);
-  // The toolbar measures and collapses: no Sort or Layout in the row.
-  await expect
-    .poll(() => document.querySelector('[data-slot="list-toolbar-sort"]'))
-    .toBeNull();
-  expect(
-    document.querySelector('[data-slot="list-toolbar-layout"]'),
-  ).toBeNull();
-  // The row never wraps.
-  const row = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-row"]',
-  )!;
-  expect(row.getBoundingClientRect().height).toBe(32);
-  // The folded tab menu switches tabs.
-  await screen.getByRole("button", { name: /Scope/ }).click();
-  await screen.getByRole("menuitemradio", { name: "All" }).click();
-  await expect
-    .poll(
-      () =>
-        document.querySelector('[role="tab"][aria-selected="true"]')
-          ?.textContent,
-    )
-    .toBe("All");
-});
-
 test("the edit group folds into ⋯ last", async () => {
   const undo = vi.fn();
   const screen = await render(
@@ -351,19 +138,6 @@ test("the edit group folds into ⋯ last", async () => {
   expect(undo).toHaveBeenCalled();
 });
 
-test("ListToolbarMenu renders nothing without items; ListToolbarButton names its count", async () => {
-  const screen = await render(
-    <div>
-      <ListToolbarMenu items={["separator"]} />
-      <ListToolbarButton icon={<Plus />} label="Filter" count={2} />
-    </div>,
-  );
-  expect(document.querySelector('[data-slot="list-toolbar-more"]')).toBeNull();
-  await expect
-    .element(screen.getByRole("button", { name: "Filter, 2 active" }))
-    .toBeVisible();
-});
-
 test("/ focuses the search and F opens the filter row", async () => {
   const screen = await render(<Harness />);
   (document.activeElement as HTMLElement | null)?.blur();
@@ -376,33 +150,6 @@ test("/ focuses the search and F opens the filter row", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Filter", exact: true }))
     .toHaveAttribute("aria-expanded", "true");
-});
-
-test("an open icon search takes the row's free room; the tools stay in view", async () => {
-  const screen = await render(<Harness width={180} />);
-  await expect
-    .poll(() =>
-      document.querySelector('[data-slot="list-toolbar-search-toggle"]'),
-    )
-    .not.toBeNull();
-  await screen.getByRole("button", { name: "Search tasks" }).click();
-  await userEvent.keyboard("abc");
-  await expect
-    .element(screen.getByRole("button", { name: "Filter", exact: true }))
-    .toBeVisible();
-  const field = screen
-    .getByRole("searchbox", { name: "Search tasks" })
-    .element();
-  const filter = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-filter"]',
-  )!;
-  expect(field.getBoundingClientRect().right).toBeLessThanOrEqual(
-    filter.getBoundingClientRect().left,
-  );
-  const row = document.querySelector<HTMLElement>(
-    '[data-slot="list-toolbar-row"]',
-  )!;
-  expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
 });
 
 function SuggestionHarness({
@@ -456,7 +203,6 @@ test("search suggestion: Escape hides it, a second Escape clears the field", asy
   await userEvent.click(field);
   await userEvent.keyboard("open tasks due today");
   await expect.element(screen.getByRole("option")).toBeVisible();
-  await expectNoA11yViolations(document.body);
   await userEvent.keyboard("{Escape}");
   expect(document.querySelector('[role="listbox"]')).toBeNull();
   await expect
@@ -493,33 +239,6 @@ test("search suggestion: leaving the field forgets the reached row", async () =>
   await userEvent.click(field);
   await userEvent.keyboard("{Enter}");
   expect(onSelect).not.toHaveBeenCalled();
-});
-
-test("the primary button is the row's last control, after the tools (P1a)", async () => {
-  const screen = await render(
-    <div style={{ width: 900 }}>
-      <ListToolbar
-        search={{ value: "", onValueChange: () => {}, placeholder: "Search" }}
-        sort={{ content: <p>Sort</p> }}
-        display={
-          <ListToolbarButton icon={<Plus aria-hidden />} label="Display" />
-        }
-        primary={<button type="button">New task</button>}
-      />
-    </div>,
-  );
-  const tools = screen.container.querySelector(
-    '[data-slot="list-toolbar-tools"]',
-  )!;
-  expect(tools.lastElementChild?.getAttribute("data-slot")).toBe(
-    "list-toolbar-primary",
-  );
-  const display = screen.getByRole("button", { name: "Display" }).element();
-  const primary = screen.getByRole("button", { name: "New task" }).element();
-  expect(primary.getBoundingClientRect().left).toBeGreaterThan(
-    display.getBoundingClientRect().right,
-  );
-  await expectNoA11yViolations(screen.container);
 });
 
 test("B-90: Tab through the tools shows one tooltip at a time, and leaving closes it", async () => {

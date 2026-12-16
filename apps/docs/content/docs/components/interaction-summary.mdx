@@ -23,18 +23,20 @@ import { InteractionSummary } from "@/components/ui/interaction-summary";
   last={summary.last}
   next={summary.next} // { at, title }
   total={summary.total90}
-  byType={summary.byType} // every activity type, in the workspace's order
+  byType={summary.byType} // every activity type, in the workspace's order, each with its icon
   connections={summary.connections} // strongest first
   loading={pending}
 />;
 ```
 
-On a Company, Contact, lead or deal: `InteractionTiles` shows First interaction and Last interaction
-(the date, then "Call · Priya Shah") and Next activity (the date, then its title); one with nothing
-reads "None". `InteractionCounts` is one strip, "Interactions (90 days)" with the total, then each
-activity type above zero in the order the host passes. `ConnectionsList` lists the teammates in
+On a Company, Contact, lead or deal: `InteractionTiles` shows three hairline tiles, each led by its
+icon tile — First interaction and Last interaction (the date, then "Call · Priya Shah") and Next
+activity (the date, then its title); one with nothing reads "None". They sit side by side from 32rem
+of their own width and stack below it. `InteractionCounts` is one strip, "Interactions (90 days)"
+with the total, then each activity type above zero in the order the host passes, by the icon the
+host gives it from `ACTIVITY_TYPE_ICONS` (a custom type with no icon shows its name). `ConnectionsList` lists the teammates in
 touch, the strongest first ("Strongest connection · 14 interactions · 2d ago"), each with a
-`StrengthMeter` from Very weak to Very strong. Everything counts only what the reader can open, and
+`StrengthBars` from Very weak to Very strong. Everything counts only what the reader can open, and
 opening a record's page is not an interaction: the host counts, the parts draw.
 
 ## Anatomy
@@ -54,15 +56,6 @@ opening a record's page is not an interaction: the host counts, the parts draw.
 
 <ComponentPreview
   name="interactionSummaryEmpty"
-  file="components/preview/interaction-summary.tsx"
-/>
-
-### Strength
-
-Five rising bars, the band's count filled; hover, focus or tap one for its word.
-
-<ComponentPreview
-  name="interactionSummaryStrength"
   file="components/preview/interaction-summary.tsx"
 />
 
@@ -101,18 +94,10 @@ Five rising bars, the band's count filled; hover, focus or tap one for its word.
   name="ConnectionsListProps"
 />
 
-### StrengthMeter
-
-<ApiTable
-  path="../../packages/ui/registry/ui/interaction-summary.tsx"
-  name="StrengthMeterProps"
-/>
-
 ## Accessibility
 
-- A `StrengthMeter` is `role="meter"` named "Strength", its value 1–5 and its `aria-valuetext` the
-  band ("Strong"), so the word is read without the tooltip. It is a tab stop: focus shows the
-  word in its tooltip, and so does a tap on touch.
+- A connection's `StrengthBars` is one `img` named by its band ("Very strong"); the bars are
+  decorative. See [Strength Bars](/docs/components/strength-bars).
 - Connections is a section under its own heading; the counts strip is a description list.
 
 <StatesTested name="interaction-summary" />

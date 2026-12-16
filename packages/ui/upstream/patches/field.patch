@@ -1,6 +1,13 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18
 # hunks:
+#   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
+#     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
+#     the `legend` variant keeps upstream's `mb-1.5`.
+#   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): an unselected choice card's
+#     edge is the standard `border` (its label and its mark identify it); the mark inside keeps
+#     `control-boundary`, 3:1 on every neutral surface, because its edge is the sole cue.
+#     An unselected choice takes it; the checked edge steps up to `ink/70` (`ink/60` dark).
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -12,9 +19,13 @@
 #     choice controls carry.
 #   A11Y-8: `FieldError` gains a leading `CircleAlertIcon` (aria-hidden) and a flex row, so a field
 #     error is marked by shape as well as by hue.
+#     With the mark leading the block, several errors stack as plain lines: upstream's `ms-4
+#     list-disc` bullets would be a second mark beside it.
 #   A11Y-13, COL-12: the error ink becomes `text-destructive-text`, the `destructive` family's TEXT
-#     role. Upstream's `text-destructive` is the FILL, which measures under AA as ink; `Field`'s own
-#     `data-[invalid=true]:text-destructive` moves to the same role.
+#     role. Upstream's `text-destructive` is the FILL, which measures under AA as ink. `Field`'s own
+#     `data-[invalid=true]:text-destructive` is dropped (Regent coordinator, polish Phase A,
+#     15-12-2026): an invalid field reds only the control's border and `FieldError`; the label and
+#     the typed value keep their ink, which the control inherited from the group.
 #   API-26: `Field` renders Base UI `Field.Root` (keeping `role="group"`, the slot, orientation and
 #     classes), and `data-invalid` is also passed as Base UI's `invalid`. Inside a `Field`,
 #     `FieldLabel`, `FieldDescription` and `FieldError` render Base UI `Field.Label` (on upstream's
@@ -40,7 +51,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..11a5c61 100644
+index 8bb6199..bcd64d8 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -110,11 +121,13 @@ index 8bb6199..11a5c61 100644
  }
  
  function FieldLegend({
-@@ -31,11 +66,11 @@ function FieldLegend({
+@@ -30,12 +65,12 @@ function FieldLegend({
+       data-slot="field-legend"
        data-variant={variant}
        className={cn(
-         "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
 -        className
++        "mb-1.5 font-medium data-[variant=label]:mb-2 data-[variant=label]:text-sm data-[variant=legend]:text-base",
 +        className,
        )}
        {...props}
@@ -124,7 +137,7 @@ index 8bb6199..11a5c61 100644
  }
  
  function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
-@@ -44,15 +79,15 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+@@ -44,45 +79,53 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-group"
        className={cn(
          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
@@ -134,23 +147,41 @@ index 8bb6199..11a5c61 100644
        {...props}
      />
 -  )
-+  );
- }
- 
- const fieldVariants = cva(
+-}
+-
+-const fieldVariants = cva(
 -  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
-+  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive-text",
-   {
-     variants: {
-       orientation: {
-@@ -66,23 +101,34 @@ const fieldVariants = cva(
-     defaultVariants: {
-       orientation: "vertical",
+-  {
+-    variants: {
+-      orientation: {
+-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+-        horizontal:
+-          "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+-        responsive:
+-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+-      },
+-    },
+-    defaultVariants: {
+-      orientation: "vertical",
++  );
++}
++
++const fieldVariants = cva("group/field flex w-full gap-2", {
++  variants: {
++    orientation: {
++      vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
++      horizontal:
++        "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
++      responsive:
++        "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
      },
 -  }
 -)
 +  },
-+);
++  defaultVariants: {
++    orientation: "vertical",
++  },
++});
  
  function Field({
    className,
@@ -184,7 +215,7 @@ index 8bb6199..11a5c61 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +137,232 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +134,234 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -208,14 +239,13 @@ index 8bb6199..11a5c61 100644
        data-slot="field-label"
        className={cn(
 -        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
-+        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/30 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/20",
++        "group/field-label peer/field-label flex w-fit gap-2 rounded-item leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-ink/70 has-data-checked:bg-state-selected has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-data-checked:border-border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:state-layer *:data-[slot=field]:p-2.5 dark:has-data-checked:border-ink/60",
          "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
 -        className
 +        className,
-       )}
-       {...props}
-     />
--  )
++      )}
++      {...props}
++    />
 +  );
 +}
 +
@@ -248,18 +278,21 @@ index 8bb6199..11a5c61 100644
 +/**
 + * The trailing action of a `FieldHeader` — a small button or link that acts on the whole field.
 + * Its negative block margin lets a `size="sm"` button sit on the label row without making the
-+ * row taller than the label.
++ * row taller than the label. It centres on that row rather than sharing the label's baseline: a
++ * button that leads with an icon takes its baseline from the icon's bottom edge, which lifted
++ * "+ Add more" 2.5px above the label.
 + */
 +function FieldAction({ className, ...props }: React.ComponentProps<"div">) {
 +  return (
 +    <div
 +      data-slot="field-action"
 +      className={cn(
-+        "-my-1 ms-auto flex shrink-0 items-center gap-2",
++        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
 +        className,
-+      )}
-+      {...props}
-+    />
+       )}
+       {...props}
+     />
+-  )
 +  );
 +}
 +
@@ -431,7 +464,7 @@ index 8bb6199..11a5c61 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +370,7 @@ function FieldSeparator({
+@@ -148,7 +369,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -440,7 +473,7 @@ index 8bb6199..11a5c61 100644
  }) {
    return (
      <div
-@@ -156,7 +378,7 @@ function FieldSeparator({
+@@ -156,7 +377,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -449,7 +482,7 @@ index 8bb6199..11a5c61 100644
        )}
        {...props}
      >
-@@ -170,7 +392,7 @@ function FieldSeparator({
+@@ -170,7 +391,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -458,7 +491,7 @@ index 8bb6199..11a5c61 100644
  }
  
  function FieldError({
-@@ -179,49 +401,54 @@ function FieldError({
+@@ -179,49 +400,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -488,7 +521,8 @@ index 8bb6199..11a5c61 100644
      }
  
      return (
-       <ul className="ms-4 flex list-disc flex-col gap-1">
+-      <ul className="ms-4 flex list-disc flex-col gap-1">
++      <ul className="flex flex-col gap-1">
          {uniqueErrors.map(
            (error, index) =>
 -            error?.message && <li key={index}>{error.message}</li>
@@ -527,7 +561,7 @@ index 8bb6199..11a5c61 100644
  }
  
  export {
-@@ -235,4 +462,9 @@ export {
+@@ -235,4 +461,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

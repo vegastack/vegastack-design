@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Wrapper } from "./wrapper";
+import { CalendarPlus } from "lucide-react";
+import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/toast` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
@@ -56,9 +57,15 @@ export function toast(): ReactNode {
   return (
     <Wrapper>
       <Toaster toastManager={demoToast}>
-        <Button variant="outline" onClick={showToast}>
-          Show Toast
-        </Button>
+        <ContextRow
+          icon={<CalendarPlus />}
+          title="Design review"
+          meta="Sun, Dec 3, 9:00 AM"
+        >
+          <Button size="sm" onClick={showToast}>
+            Create event
+          </Button>
+        </ContextRow>
       </Toaster>
     </Wrapper>
   );
@@ -140,7 +147,7 @@ export function toastAction(): ReactNode {
     <Wrapper>
       <Toaster toastManager={actionToast}>
         <Button variant="outline" onClick={showToast}>
-          Create Event
+          Create event
         </Button>
       </Toaster>
     </Wrapper>
@@ -191,7 +198,7 @@ export function toastPromise(): ReactNode {
     <Wrapper>
       <Toaster toastManager={promiseToast}>
         <Button variant="outline" onClick={showToast}>
-          Create Event
+          Create event
         </Button>
       </Toaster>
     </Wrapper>
@@ -300,7 +307,7 @@ export function toastCustom(): ReactNode {
         render: () => (
           <div className="flex w-full items-center gap-2.5">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-              VS
+              AL
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium">Ada Lovelace</span>

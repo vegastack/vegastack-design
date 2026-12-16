@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.166.1 sha256-aPmloZaf8XbxYuqs4/CSiWwmSNblRPcqlCo6K6krFWk=
+// @vegastack file-chip@0.174.0 sha256-iC5PjwMZBFJrnjwH2OTdo1wi5St0LmH1wFP1k3Hlrj4=
 
 "use client";
 
@@ -84,12 +84,12 @@ export function FileChip({
 
   const icon =
     status === "uploading" ? (
-      <Spinner data-slot="file-chip-icon" className="size-4 shrink-0" />
+      <Spinner data-slot="file-chip-icon" />
     ) : status === "failed" ? (
       <CircleAlert
         aria-hidden
         data-slot="file-chip-icon"
-        className="size-4 shrink-0 text-destructive-text"
+        className="text-destructive-text"
       />
     ) : thumb ? (
       <img
@@ -100,7 +100,7 @@ export function FileChip({
         decoding="async"
         loading="lazy"
         data-slot="file-chip-thumbnail"
-        className="size-5 shrink-0 rounded-mark object-cover"
+        className="rounded-mark object-cover"
         ref={(node) => {
           if (node?.complete && node.naturalWidth === 0) setThumbFailed(thumb);
         }}
@@ -111,21 +111,20 @@ export function FileChip({
         aria-hidden
         data-slot="file-chip-icon"
         data-drive-kind={drive}
-        className={cn("size-4 shrink-0", DRIVE_KIND[drive].tint)}
+        className={DRIVE_KIND[drive].tint}
       />
     ) : (
-      <FileTypeIcon
-        kind={kind}
-        tinted
-        data-slot="file-chip-icon"
-        className="size-4"
-      />
+      <FileTypeIcon kind={kind} tinted data-slot="file-chip-icon" />
     );
 
   const bytes = size != null && size > 0 ? formatBytes(size) : null;
   const body = (
     <>
-      {icon}
+      {/* The one glyph box (`glyph-box`): an icon fills it, a thumbnail is a solid mark at 87.5%,
+          so a photo is never larger than a file type's icon beside it. */}
+      <span data-slot="file-chip-glyph" className="glyph-box">
+        {icon}
+      </span>
       <span className="min-w-0 truncate">{name}</span>
       {status === "failed" ? (
         <span className="shrink-0 text-xs text-destructive-text">

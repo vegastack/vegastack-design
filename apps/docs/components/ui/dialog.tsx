@@ -1,4 +1,4 @@
-// @vegastack dialog@0.166.1 sha256-VJPwG8l6W+NCMSEy3ekoT3OIXtTTavtd2mQMzSC0y88=
+// @vegastack dialog@0.174.0 sha256-5+S44czwDsLalJ6MrYYd0y2nmDKjVRMiQZHGf2dX9cE=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
+import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -49,7 +50,7 @@ function DialogOverlay({
       forceRender
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/20 duration-100 dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/20 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -104,7 +105,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-size={size}
         className={cn(
-          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-overlay bg-popover p-4 text-sm wrap-break-word text-popover-foreground border border-border duration-100 outline-none sm:max-w-sm data-[size=sm]:sm:max-w-xs data-[size=md]:sm:max-w-lg data-[size=lg]:sm:max-w-2xl data-[size=xl]:sm:max-w-5xl has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:max-h-[calc(100%-2rem)] has-data-[slot=dialog-body]:flex-col data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-1 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-overlay bg-popover p-4 text-sm wrap-break-word text-popover-foreground border border-border data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none sm:max-w-sm data-[size=sm]:sm:max-w-xs data-[size=md]:sm:max-w-lg data-[size=lg]:sm:max-w-2xl data-[size=xl]:sm:max-w-5xl has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:max-h-[calc(100%-2rem)] has-data-[slot=dialog-body]:flex-col data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
           // OVL-16 fullscreen: the viewport less a 16px inset (none on a phone), a flex column whose
           // header and footer stay put while the content between them scrolls.
           // OVL-16 page: a document-sized sheet that leaves the page visible around it — at most
@@ -149,12 +150,26 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+function DialogBody({
+  className,
+  ref,
+  tabIndex,
+  ...props
+}: React.ComponentProps<"div">) {
+  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
+  // body holding fields or controls is reached through them and gains no stop.
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const tabStop = useScrollTabStop(node);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
   return (
     <div
+      ref={mergedRef}
+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
       data-slot="dialog-body"
       className={cn(
-        "relative -mx-4 min-h-0 flex-1 overflow-y-auto px-4",
+        // It fades at the edge it runs past (the global `scroll-fade-y`), so the field cut by the
+        // footer band reads as "more", not a hard cut.
+        "relative -mx-4 min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
         className,
       )}
       {...props}
@@ -176,17 +191,17 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col gap-2 sm:flex-row sm:justify-end",
         className,
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="secondary" />}>
           {closeLabel}
         </DialogPrimitive.Close>
       )}
+      {children}
     </div>
   );
 }

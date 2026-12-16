@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-gAbiapEA/35SQQYyzYK5S2gQXPpcGfDI25dLW05Pd9A=
+// @vegastack markdown-view@0.174.0 sha256-i+13gBxIU5Sa9QAKJVzosHWqUAVsuOFRDgazFPxm42s=
 
 "use client";
 
@@ -1714,6 +1714,7 @@ export function MarkdownBookmark({
   };
   const card = (
     <a
+      data-surface=""
       data-slot="markdown-bookmark"
       data-loading={loading ? "" : undefined}
       // Its anchor text is one leaf, as an embed's is.
@@ -1726,7 +1727,7 @@ export function MarkdownBookmark({
       // A link of its own, never editable text: an editable anchor does not navigate.
       contentEditable={false}
       className={cn(
-        "my-2 flex w-full max-w-full min-w-0 items-center gap-3 rounded-block border border-border bg-card p-3 text-card-foreground transition-colors state-layer",
+        "my-2 flex w-full max-w-full min-w-0 items-center gap-3 rounded-block bg-card p-3 text-card-foreground transition-colors state-layer",
         className,
       )}
       {...props}
@@ -1977,7 +1978,7 @@ export function MarkdownAppEmbed({
  * swap to the frame moves nothing.
  */
 const blockViewClassName =
-  "@container/block-view group/block-view relative w-full min-w-0 max-w-full overflow-hidden rounded-block border border-border print:break-inside-avoid";
+  "@container/block-view group/block-view relative w-full min-w-0 max-w-full overflow-hidden rounded-block bg-card print:break-inside-avoid";
 const blockViewHeaderClassName =
   "flex h-9 items-center gap-1 border-b border-border ps-3 pe-1.5 select-none print:hidden";
 const blockViewLabelClassName =
@@ -2018,6 +2019,7 @@ export function MarkdownBlockView({
   const fallback = (
     <div
       data-slot="block-view"
+      data-surface=""
       data-language={language}
       data-mode="source"
       className={cn(blockViewClassName, "my-2")}

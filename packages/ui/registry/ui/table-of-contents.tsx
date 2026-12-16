@@ -1,4 +1,4 @@
-// @vegastack table-of-contents@0.166.1 sha256-iAGxIr/g1pvb1BgYZGkiqqQHCXeZLq03M4rhO62tmUc=
+// @vegastack table-of-contents@0.174.0 sha256-ka4/Q6g8IkJXdAx9oHOtXcUlkOl960ZxJJz+ohCRbC8=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useListNav } from "@/components/ui/use-list-nav";
+import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
 
 /* ---
@@ -34,7 +34,7 @@ labelled panel), rebuilt on this system's parts:
   takes no room and moves nothing. Its motion is plain `transition-*` utilities, which the global
   reduced-motion reset in base.css neutralises — no animation engine. The panel fades in whole,
   so no border ever changes colour (FOC-14).
-- The keyboard model is `useListNav`: the list is one tab stop, ↑/↓/Home/End move, Enter or Space
+- The keyboard model is `useRovingFocus`: the list is one tab stop, ↑/↓/Home/End move, Enter or Space
   navigates. Items are real `<a href="#id">` links, so copy-link and middle-click keep working; a
   plain click is intercepted and handed to `onNavigate`.
 --- */
@@ -459,7 +459,8 @@ function TableOfContentsNav({
   const activeId = activeIdProp !== undefined ? activeIdProp : spied;
   const activeIndex = items.findIndex((item) => item.id === activeId);
 
-  const listNav = useListNav({
+  const listNav = useRovingFocus({
+    orientation: "both",
     count: items.length,
     defaultActiveIndex: Math.max(activeIndex, 0),
   });
@@ -812,7 +813,7 @@ const RAIL_TRIGGER =
 // The panel floats over the page beside the rail, from its top corner (its frame places it);
 // closed, it is transparent and inert. Long outlines scroll inside it.
 const RAIL_PANEL =
-  "relative pointer-events-none flex w-64 max-w-[calc(100vw-2rem)] scale-95 flex-col gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-card border border-popover-border surface-popup bg-popover p-1.25 text-popover-foreground opacity-0 shadow-md transition-[opacity,scale] duration-150 ease-out group-data-expanded/table-of-contents:pointer-events-auto group-data-expanded/table-of-contents:scale-100 group-data-expanded/table-of-contents:opacity-100";
+  "relative pointer-events-none flex w-64 max-w-[calc(100vw-2rem)] scale-95 flex-col gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-card border border-popover-border surface-popup bg-popover p-1.25 text-popover-foreground opacity-0 shadow-md transition-[opacity,scale] duration-quick ease-enter group-data-expanded/table-of-contents:pointer-events-auto group-data-expanded/table-of-contents:scale-100 group-data-expanded/table-of-contents:opacity-100";
 
 interface TableOfContentsSheetProps extends Omit<
   TableOfContentsProps,

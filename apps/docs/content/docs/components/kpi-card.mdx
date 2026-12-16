@@ -21,6 +21,7 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 <KpiGrid>
   <KpiCard
     label="Hours recorded"
+    metric="hours-recorded"
     value="9.6"
     unit="h"
     hint="Meeting and clip recording time in the range."
@@ -28,10 +29,10 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
       text: "↑ 2.1 h",
       vs: "vs previous",
       direction: "up",
-      tone: "positive",
+      goodDirection: "up",
     }}
     basis="measured"
-    note="As of 02:10"
+    asOf="02:10"
     spark={[12, 15, 14, 18, 17, 21, 24]}
   />
 </KpiGrid>;
@@ -41,9 +42,10 @@ import { KpiCard, KpiGrid } from "@/components/ui/kpi-card";
 optional (i) hint right after its last word); the value with its muted `unit` ("h", "GB", "of 22")
 and a 72 × 28 sparkline beside it; the change ("↑ 3" in its tone, `vs` "vs previous" muted); and
 the `basis` badge (none for Measured, the default) followed on the same line by a `notice` in place of a
-change ("Comparison partly counted") and the freshness (`note`: "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: as many 8.5rem-or-wider tiles per row as fit (six across from 56rem),
-two across on a phone, so it works inside a narrow settings column too. Labels and text values wrap
-rather than truncate.
+change ("Comparison partly counted") and the freshness (`asOf="02:10"`, shown as "As of 02:10"). The whole tile can link to the list behind the number. `KpiGrid` sizes tiles to its own width, not the viewport: a tile is never narrower than 13.75rem (220px), so six tiles sit six
+across from 87.5rem, three and three below that, then two a row, then one a row on a phone, and it
+works inside a narrow settings column too. A label keeps one line, ending in an ellipsis with the full label in a
+tooltip; the unit always stays on the value's line.
 
 <ComponentPreview name="kpiCard" file="components/preview/kpi-card.tsx" />
 
@@ -64,24 +66,73 @@ value per cell, no card chrome — and for `Chart` when the trend itself is the 
 Group tiles: key numbers in one `KpiGrid`, secondary ones in another. Up to six tiles, a grid takes
 only column counts that fill every row (four: 4, then 2 × 2, then one a row; three: 3, then one a
 row; five: 5, then one a row, so prefer rows of four or six), measured from its own width, so a row never ends in an empty slot — with a side panel open
-too. Past six it fits as many 8.5rem tiles as there is room for.
+too. Past six it fits as many 13.75rem tiles as there is room for. Each row of tiles shares its own
+lines, so a tall tile in one row never stretches the next.
 
 <ComponentPreview name="kpiCardGrid" file="components/preview/kpi-card.tsx" />
 
-`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): from
-17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
+`density="compact"` is a chart's stat cards (Chart View's `stats`, in a chat-width card): 8.5rem
+tiles, from 17rem two tiles a row for two to six tiles, an odd last tile spanning the row until a count that
 fills every row fits, and tiles with no sparkline, 10px above and below and a 20px value.
 
 ### Change, notice and basis
 
 <ComponentPreview name="kpiCardChange" file="components/preview/kpi-card.tsx" />
 
+### A dashboard row
+
+Tiles in one row tell one story, so they share one set of rules:
+
+- **Colour comes from the metric's good direction.** Give the delta `goodDirection`: `"up"`
+  (people, tasks done), `"down"` (failures, cost, latency) or `"none"` (storage, a count with no
+  better way). A move the right way is green, the wrong way red, and `"none"` or no change
+  (`direction: "flat"`) is always neutral: "No change" is never red.
+- **Each metric in its own hue, once per tile (R8).** Give every analytics tile a `metric` key; its
+  identity hue (`metricTone`) is the same as its charts and its tiles on every other page. Every
+  tile carries it, every time, in one place: a tile with a sparkline draws the line and its soft
+  fill in it and has no swatch; a tile without one shows an 8px squircle swatch before the label,
+  on its baseline. Never both, and text stays ink. A tile with no `metric` or `series` takes the
+  palette by its place in the `KpiGrid` (the calm order 1, 2, 7, 3, 8, 4). The hue says _which
+  metric_, never good or bad: the delta's `goodDirection` carries the change's colour, and a
+  status `tone` is a glyph of its own, never the hue.
+- **One freshness rule.** The page states when its numbers were counted, once. When every tile in a
+  grid shares a basis or a count time, the grid says it once with `note` ("Estimated · as of
+  7:00 AM", a muted line above the tiles) and the tiles leave out `basis` and `asOf`. A tile states
+  its own only where it differs, always on its last line, after the basis badge.
+- **No change below the display precision.** A change too small to show ("↑ < $0.01", "↑ 0 B")
+  reads "No change", neutral, with no arrow: `chartChange` returns it so, and `KpiCard` treats a
+  delta whose amount reads as a bound or as zero the same way.
+- **Ranges agree.** A tile counts the page's filter range. A tile that counts another range states
+  it with `range` ("Last 7 days"), beside its label.
+- Tiles are borderless tonal surfaces (`data-surface`), and Estimated is a squircle tag.
+
+<ComponentPreview
+  name="kpiCardDashboard"
+  file="components/preview/kpi-card.tsx"
+/>
+
+### A long row
+
+Six tiles too wide for one row take two rows of three, never a row of six cramped tiles. Each
+tile keeps to one line per row line, carries its metric's hue once, and the estimate and count
+time the row shares sit once in the grid's `note`; the Database tile, counted at another time,
+says its own. The cost's change is under a cent, so it reads "No change".
+
+<ComponentPreview
+  name="kpiCardStorageRow"
+  file="components/preview/kpi-card.tsx"
+/>
+
 ### Tone and series
 
-`tone` (`neutral` · `success` · `warning` · `danger`) says what the number means, by a threshold you
-state once in code: it inks the value with the family's `-text` ink and the sparkline with its fill.
-`series` (1–8) gives a measure's sparkline its palette hue — tokens, cost — so the tile matches that
-measure's charts. A `tone` other than `neutral` wins. Never colour a tile with classes.
+`tone` (`neutral` · `success` · `warning` · `danger`) says what the number means now, by a threshold
+you state once in code — an error rate above its limit, an allowance nearly used. It draws a
+status glyph beside the label (warning and danger in the family's `-text` ink; healthy a circled
+check in the `check` ink, never green), or before the notice when the tile has one, and
+puts its word in the tile's name ("Error rate, Failing: 12%"). The value stays ink and the hue stays
+the metric's: a tone is never a colour on the number or the sparkline. `series` (1–8) gives a
+measure's sparkline its palette hue — tokens, cost — so the tile matches that measure's charts.
+Never colour a tile with classes.
 
 <ComponentPreview name="kpiCardTones" file="components/preview/kpi-card.tsx" />
 
@@ -94,26 +145,27 @@ never a 0 for a value that is not known.
 
 `spark` draws only when at least three points hold data: one or two days of data after weeks of
 zeros reads as a flat line and a cliff, not a trend. It is a 72 × 28 line over a faint area beside
-the value, from zero, in the tile's tone or series; with no trend the value line keeps its height.
+the value, from zero, in the metric's hue; with no trend the value line keeps its height.
 
 ### Edge cases
 
 In a `KpiGrid` each tile's four lines share the row's lines, so the values in a row sit on one line
-whichever lines a neighbour leaves out. Nothing on a tile is cut: a long label wraps at its words
-(the row's label line grows, so the values still share one line), the notice and the freshness
-wrap under the badge, a big value wraps
-rather than truncating, a tile with no value keeps its size, and a narrow container stacks the
-tiles.
+whichever lines a neighbour leaves out. A long label keeps one line and ends in an ellipsis, with
+the full label in a tooltip on hover or focus (a linked tile names its link with the full label).
+Nothing else is cut: the unit stays on the value's line, the notice and the freshness wrap under
+the badge, a value never wraps or truncates (a tile too narrow for it grows to hold it), a tile with no value keeps its size, and
+a narrow container stacks the tiles.
 
 <ComponentPreview name="kpiCardEdges" file="components/preview/kpi-card.tsx" />
 
 ### Delta tone
 
-`direction` says which way the number moved; `tone` says whether that is good. They are separate
-because up is not always good: more failures go up in `text-destructive-text`, a latency that falls
-reads `text-success-text`, a number worth watching reads `warning` (`text-warning-text`), and
-`neutral` stays `text-muted-foreground`. Put the arrow and the amount in `text` and what it is
-measured against in `vs`, so only the change takes the colour — colour is never the only signal.
+`direction` says which way the number moved; `goodDirection` says which way is better for the
+metric. They are separate because up is not always good: more failures (`goodDirection: "down"`)
+go up in `text-destructive-text`, a latency that falls reads `text-success-text`, and a metric with
+no better way (`"none"`, the default), or no change at all, stays `text-muted-foreground`. Put the
+arrow and the amount in `text` and what it is measured against in `vs`, so only the change takes
+the colour — colour is never the only signal.
 
 ### Linked tiles
 
@@ -156,6 +208,7 @@ load.
   tile is one link with that name instead, so the name is read once. A value passed as an element rather than text is named
   from the rendered label, value and delta (`aria-labelledby`).
 - The sparkline is `aria-hidden`: the value and the delta carry the meaning.
+- A `tone` glyph is an image named by its word ("Failing"), and the word is in the tile's name.
 - A loading tile is `aria-busy` and named by its label.
 - The hint is its own button ("About Runs"), reachable by keyboard beside the link.
 
@@ -170,7 +223,7 @@ load.
 ## Do / Don't
 
 <DoDont
-  do="Set tone by what the change means — more failures is negative even though it goes up."
+  do="Set the delta's goodDirection by what the change means — more failures is negative even though it goes up."
   dont="Colour every rise green and every fall red."
 />
 

@@ -1,0 +1,199 @@
+---
+title: Shortcuts
+description: The one keyboard-shortcut registry — declare a binding once and it runs in its layer, lists itself in the ? overlay and ⌘K, and draws its own Kbd hint.
+audience: public
+registry: shortcuts
+status: preview
+since: 0.174.0
+a11y: never fires from text entry; Escape left to the layer
+preview: shortcuts
+---
+
+## Install
+
+<InstallSteps name="shortcuts" />
+
+## Usage
+
+```tsx
+import {
+  CANONICAL_SHORTCUTS,
+  ShortcutKeys,
+  ShortcutProvider,
+  useShortcut,
+} from "@/components/ui/shortcuts";
+
+// Once, near the root.
+<ShortcutProvider>
+  <App />
+  <ShortcutOverlay />
+</ShortcutProvider>;
+
+// Anywhere below it.
+useShortcut({
+  keys: CANONICAL_SHORTCUTS.create, // ["mod+n", "c"]
+  label: "New task",
+  group: "Tasks",
+  handler: createTask,
+});
+```
+
+A binding is declared **once** — keys, label, group, handler, `when` — and that declaration runs the
+key, lists itself in the [`?` overlay](/docs/components/shortcut-overlay) and a ⌘K "Shortcuts"
+section (`useShortcutList`), and draws its hint with `ShortcutKeys`. Nothing else keeps a `keydown`
+listener or a hand-typed list.
+
+Keys are lower-case, `+`-joined chords: `mod+k`, `mod+shift+p`, `mod+enter`, `?`, `j`. `mod` is ⌘ on
+a Mac and Ctrl elsewhere. A space makes a sequence (`g d`: G, then D within a second); an array lists
+alternatives, and the first is the one shown.
+
+<ComponentPreview name="shortcuts" file="components/preview/shortcuts.tsx" />
+
+### The canonical keys
+
+Every app uses the same keys for the same jobs (L14), exported as `CANONICAL_SHORTCUTS`:
+
+| Job                      | Keys                                                                     |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Search                   | <kbd>⌘</kbd> <kbd>K</kbd>                                                |
+| Ask                      | <kbd>⌘</kbd> <kbd>J</kbd>                                                |
+| New \{thing\} in context | <kbd>⌘</kbd> <kbd>N</kbd> or <kbd>C</kbd>                                |
+| Toggle the record panel  | <kbd>⌘</kbd> <kbd>.</kbd>                                                |
+| Send                     | <kbd>⌘</kbd> <kbd>Enter</kbd>                                            |
+| Next / previous record   | <kbd>J</kbd> / <kbd>K</kbd>                                              |
+| Keyboard shortcuts       | <kbd>?</kbd>                                                             |
+| Close the top layer      | <kbd>Esc</kbd> — the layer itself, never a binding                       |
+| Move in a list or menu   | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> — `useRovingFocus` or Base UI |
+
+## Anatomy
+
+<Anatomy name="shortcuts" />
+
+## Examples
+
+### Lists, menus, tabs and grids: `useRovingFocus`
+
+Moving inside a collection is not a shortcut: the collection owns its arrows. A list, tab strip or
+grid we draw ourselves takes `useRovingFocus` — one Tab stop, arrows by `orientation`, Home/End,
+`loop`, `skip` for disabled items, optional `typeahead`, and `jk` for record lists. Base UI's Menu,
+Select, Combobox and Tabs already rove. A grid takes `orientation: "both"` with `columns`.
+
+```tsx
+const nav = useRovingFocus({
+  count: rows.length,
+  orientation: "vertical",
+  loop: true,
+  jk: true,
+});
+<ul onKeyDown={nav.handleKeyDown}>
+  {rows.map((row, i) => (
+    <li key={row.id}>
+      <a href={row.href} {...nav.getItemProps(i)}>
+        {row.title}
+      </a>
+    </li>
+  ))}
+</ul>;
+```
+
+<ComponentPreview
+  name="shortcutsRovingList"
+  file="components/preview/shortcuts.tsx"
+/>
+
+### Hints: `ShortcutKeys`
+
+The same binding string draws the hint, in the reader's platform glyphs — ⌘ on a Mac, Ctrl
+elsewhere. Put it at the end of a menu row (`className="ms-auto"`), in a ⌘K row, or pass the
+tokens to `TooltipContent shortcut`, which draws the same `Kbd` chips.
+
+<ComponentPreview
+  name="shortcutsKeys"
+  file="components/preview/shortcuts.tsx"
+/>
+
+### Layers
+
+A dialog, sheet or full-screen view that has its own keys wraps its content in `ShortcutLayer`.
+While it is active only its bindings fire; the page's stand down and come back when it closes.
+Bindings marked `global` (⌘K) fire in every layer. Without a layer, the page's bindings still stand
+down while any modal dialog is open or focus is in a menu, listbox, tree or grid.
+
+```tsx
+<SheetContent>
+  <ShortcutLayer>
+    <TaskSheetShortcuts />
+  </ShortcutLayer>
+</SheetContent>
+```
+
+### A ⌘K "Shortcuts" section
+
+```tsx
+const shortcuts = useShortcutList();
+<CommandGroup heading="Shortcuts">
+  {shortcuts.map((s) => (
+    <CommandItem key={s.id}>
+      {s.label}
+      <ShortcutKeys keys={s.keys} className="ms-auto" />
+    </CommandItem>
+  ))}
+</CommandGroup>;
+```
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/shortcuts.tsx"
+  name="ShortcutOptions"
+/>
+
+### ShortcutLayer
+
+<ApiTable
+  path="../../packages/ui/registry/ui/shortcuts.tsx"
+  name="ShortcutLayerProps"
+/>
+
+### ShortcutKeys
+
+<ApiTable
+  path="../../packages/ui/registry/ui/shortcuts.tsx"
+  name="ShortcutKeysProps"
+/>
+
+### useRovingFocus
+
+<ApiTable
+  path="../../packages/ui/registry/ui/use-roving-focus.ts"
+  name="UseRovingFocusOptions"
+/>
+
+## Accessibility
+
+- **Typing is never a shortcut.** In an input, textarea, select or contenteditable only ⌘/Ctrl
+  chords fire (⌘Enter sends); a plain letter types. `allowInInput` is the explicit exception.
+- **Escape belongs to the layer.** Base UI closes the top dialog, sheet, popover or menu on
+  <kbd>Esc</kbd> and returns focus to its trigger; the registry never binds it.
+- **A nearer handler wins:** an event a focused control already handled (`defaultPrevented`) is
+  left alone, and the page's plain-letter bindings never fire inside a menu, listbox, tree or grid.
+- `ShortcutKeys` renders real `<kbd>` elements, read as their glyphs.
+- `useRovingFocus` keeps one Tab stop per collection and moves real DOM focus, so the focus cue is
+  base.css's own; it never traps focus.
+
+| Key                                                   | Action                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| Declared keys                                         | Run the binding in the top layer.                         |
+| <kbd>↑</kbd> <kbd>↓</kbd> / <kbd>←</kbd> <kbd>→</kbd> | Move within a `useRovingFocus` collection.                |
+| <kbd>Home</kbd> / <kbd>End</kbd>                      | First / last item.                                        |
+| <kbd>J</kbd> / <kbd>K</kbd>                           | Next / previous item with `jk`.                           |
+| A letter                                              | Jump to the next item starting with it, with `typeahead`. |
+
+<StatesTested name="shortcuts" />
+
+## Do / Don't
+
+<DoDont
+  do="Declare every shortcut with useShortcut, use the canonical keys for search, ask, new, panel and send, and show its hint with ShortcutKeys."
+  dont="Add a window keydown listener, bind Escape, invent a second chord for a canonical job, or fire a plain-letter shortcut while the person is typing."
+/>

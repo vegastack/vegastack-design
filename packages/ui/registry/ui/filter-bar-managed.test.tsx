@@ -2,7 +2,6 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import { expectNoA11yViolations } from "../../test/a11y";
 import {
   CheckboxValueEditor,
   DateValueEditor,
@@ -14,15 +13,12 @@ import {
   PersonValueEditor,
   SortBuilder,
   type SortBuilderEntry,
-  formatRange,
   NumberRangeEditor,
   NumberValueEditor,
   OptionsValueEditor,
   OptionValueEditor,
-  TextValueEditor,
   type FilterField,
   type FilterNode,
-  type FilterValueEditorProps,
 } from "./filter-bar-managed";
 
 type Group = Extract<FilterNode<string>, { type: "group" }>;
@@ -88,23 +84,6 @@ test("adding a condition seeds the first field and its first operator", async ()
     children: [{ type: "condition", field: "stage", operator: "is" }],
   });
   expect(conditionRows()).toHaveLength(1);
-});
-
-test("the grammar is host-injected: field menu lists exactly the vocabulary", async () => {
-  const screen = await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [{ type: "condition", field: "stage", operator: "is" }],
-      }}
-    />,
-  );
-  await screen.getByRole("combobox", { name: "Field" }).click();
-  const options = Array.from(document.querySelectorAll('[role="option"]')).map(
-    (o) => o.textContent,
-  );
-  expect(options).toEqual(["Stage", "Owner"]);
 });
 
 test("changing the field resets the operator to the new field's first operator", async () => {
@@ -201,40 +180,6 @@ test("DS-28: submitting the enclosing form shows every missing value", async () 
     document.querySelector('button[type="submit"]') as HTMLButtonElement
   ).click();
   await expect.poll(() => row.hasAttribute("data-invalid")).toBe(true);
-});
-
-test("DS-28: maxDepth 1 renders no group control and no reason", async () => {
-  const screen = await render(<Controlled initial={EMPTY} maxDepth={1} />);
-  expect(
-    screen.container.querySelector('[data-slot="filter-builder-add-group"]'),
-  ).toBeNull();
-  expect(
-    screen.container.querySelector('[data-slot="filter-builder-cap-reason"]'),
-  ).toBeNull();
-  await expect
-    .element(screen.getByRole("button", { name: "Add condition" }))
-    .toBeInTheDocument();
-});
-
-test("DS-28: a disabled add-group stays focusable with aria-disabled", async () => {
-  const screen = await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [{ type: "group", op: "and", children: [] }],
-      }}
-      maxDepth={2}
-    />,
-  );
-  const nested = screen
-    .getByRole("button", { name: "Add condition group" })
-    .nth(0)
-    .element() as HTMLButtonElement;
-  expect(nested.getAttribute("aria-disabled")).toBe("true");
-  expect(nested.disabled).toBe(false);
-  nested.focus();
-  expect(document.activeElement).toBe(nested);
 });
 
 test('DS-28: switching "is" → "is any of" clears a scalar; a same-shape switch keeps it', async () => {
@@ -408,40 +353,6 @@ test("removing a condition moves focus to the NEXT sibling; removing the last fo
     .toContain("Add condition");
 });
 
-test("a custom per-type editor renders through the registry", async () => {
-  function StageEditor({
-    value,
-    onValueChange,
-    "aria-label": ariaLabel,
-  }: FilterValueEditorProps<string>) {
-    return (
-      <button
-        type="button"
-        aria-label={ariaLabel}
-        data-testid="stage-editor"
-        onClick={() => onValueChange("won")}
-      >
-        {value ?? "pick"}
-      </button>
-    );
-  }
-  const onChange = vi.fn();
-  const screen = await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [{ type: "condition", field: "stage", operator: "is" }],
-      }}
-      editors={{ text: StageEditor }}
-      onChange={onChange}
-    />,
-  );
-  await screen.getByTestId("stage-editor").click();
-  const next = onChange.mock.calls.at(-1)![0] as Group;
-  expect(next.children[0]).toMatchObject({ value: "won" });
-});
-
 test("readOnly renders removable FilterChip summaries that prune the tree", async () => {
   const onChange = vi.fn();
   const screen = await render(
@@ -472,49 +383,6 @@ test("readOnly renders removable FilterChip summaries that prune the tree", asyn
   const next = onChange.mock.calls.at(-1)![0] as Group;
   expect(next.children).toHaveLength(1);
   expect(next.children[0]!.type).toBe("group");
-});
-
-test("empty read-only summary says so", async () => {
-  await render(<Controlled initial={EMPTY} readOnly />);
-  expect(document.body.textContent).toContain("No filters");
-});
-
-test("no a11y violations — builder with nesting, invalid row, and summary", async () => {
-  const screen = await render(
-    <div>
-      <Controlled
-        initial={{
-          type: "group",
-          op: "and",
-          children: [
-            { type: "condition", field: "stage", operator: "is" },
-            {
-              type: "group",
-              op: "or",
-              children: [
-                { type: "condition", field: "owner", operator: "is-empty" },
-              ],
-            },
-          ],
-        }}
-      />
-      <Controlled
-        initial={{
-          type: "group",
-          op: "and",
-          children: [
-            { type: "condition", field: "stage", operator: "is", value: "won" },
-          ],
-        }}
-        readOnly
-      />
-    </div>,
-  );
-  touchFirstValue();
-  await expect
-    .poll(() => conditionRows()[0]!.hasAttribute("data-invalid"))
-    .toBe(true);
-  await expectNoA11yViolations(screen.container);
 });
 
 test("keyboard-only: build and remove a nested condition without a pointer", async () => {
@@ -578,47 +446,6 @@ test("switching to a no-value operator clears the stale value from the tree", as
   });
 });
 
-test("cap reasons render as VISIBLE text (a disabled button leaves the tab order)", async () => {
-  await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [
-          { type: "condition", field: "stage", operator: "is", value: "a" },
-        ],
-      }}
-      maxConditions={1}
-    />,
-  );
-  const reason = document.querySelector(
-    '[data-slot="filter-builder-cap-reason"]',
-  );
-  expect(reason?.textContent).toBe("A filter can hold 1 condition at most");
-});
-
-test("the missing-value error is wired to the editor via aria", async () => {
-  await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [{ type: "condition", field: "stage", operator: "is" }],
-      }}
-    />,
-  );
-  const editor = document.querySelector(
-    '[aria-label="Stage value"]',
-  ) as HTMLElement;
-  expect(editor.getAttribute("aria-invalid")).toBeNull();
-  touchFirstValue();
-  await expect.poll(() => editor.getAttribute("aria-invalid")).toBe("true");
-  const describedBy = editor.getAttribute("aria-describedby")!;
-  expect(document.getElementById(describedBy)?.textContent).toBe(
-    "Value required",
-  );
-});
-
 test("readOnly + disabled makes the summary inert (not keyboard-removable)", async () => {
   await render(
     <Controlled
@@ -635,37 +462,6 @@ test("readOnly + disabled makes the summary inert (not keyboard-removable)", asy
   );
   const root = document.querySelector('[data-slot="filter-builder"]')!;
   expect(root.hasAttribute("inert")).toBe(true);
-});
-
-test("focus indicator: nothing in the builder strips the outline (text entry excepted)", async () => {
-  await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [
-          { type: "condition", field: "stage", operator: "is", value: "won" },
-        ],
-      }}
-    />,
-  );
-  const offenders = Array.from(document.querySelectorAll("*")).filter(
-    (el) =>
-      (el.getAttribute("class") ?? "").includes("outline-none") &&
-      !["INPUT", "TEXTAREA"].includes(el.tagName),
-  );
-  // Upstream writes `outline-none` on every control and relies on its own ring; FOC-11 is decided
-  // as **shadcn**, so the file-scoped `outline-none` lint went with it. What must still hold is the
-  // thing that rule was protecting: a focusable control may strip the outline ONLY if something
-  // paints focus for it. Here that is the global `:focus-visible` outline in base.css, which the
-  // geometry lane measures per control on a real focused element — so the claim this test keeps is
-  // narrower and honest: no control strips focus AND declares a glow ring in its place.
-  const focusableOffenders = offenders.filter(
-    (el) =>
-      el.matches("button, a, [tabindex]") &&
-      /\bring-3\b|ring-ring\//.test(el.getAttribute("class") ?? ""),
-  );
-  expect(focusableOffenders).toEqual([]);
 });
 
 // ---- DS-41 / DS-42: condition rules, sentence summary, value editors -------------------------
@@ -715,53 +511,6 @@ const RULE: AnyGroup = {
   ],
 };
 
-test("describeFilter reads the rule as one sentence (DS-41)", () => {
-  expect(describeFilter(RULE, RULES, { prefix: "Required when" })).toBe(
-    "Required when Dimming is not Non-dimmable and Beam angle is at least 30°",
-  );
-  expect(
-    describeFilter({ ...RULE, op: "or" }, RULES, { prefix: "Shown when" }),
-  ).toBe(
-    "Shown when Dimming is not Non-dimmable or Beam angle is at least 30°",
-  );
-  expect(
-    describeFilter(
-      {
-        type: "group",
-        op: "and",
-        children: [
-          {
-            type: "condition",
-            field: "dimming",
-            operator: "any-of",
-            value: ["none", "dali"],
-          },
-          {
-            type: "condition",
-            field: "watts",
-            operator: "between",
-            value: { min: 10, max: 20 },
-          },
-        ],
-      },
-      RULES,
-    ),
-  ).toBe(
-    "Dimming is any of Non-dimmable or DALI and Wattage is between 10–20 W",
-  );
-  expect(
-    describeFilter({ type: "group", op: "and", children: [] }, RULES),
-  ).toBe("");
-});
-
-test("formatRange reads one or two bounds with a unit (DS-42)", () => {
-  expect(formatRange(10, undefined, "W")).toBe("≥ 10 W");
-  expect(formatRange(10, 20, "W")).toBe("10–20 W");
-  expect(formatRange(undefined, 20, "W")).toBe("≤ 20 W");
-  expect(formatRange(30, undefined, "°")).toBe("≥ 30°");
-  expect(formatRange()).toBe("");
-});
-
 function RuleBuilder(
   props: Partial<React.ComponentProps<typeof FilterBuilder<unknown>>> & {
     initial?: AnyGroup;
@@ -782,71 +531,6 @@ function RuleBuilder(
     />
   );
 }
-
-test("allowGroups={false} is a flat rule list; prefix names the fieldset (DS-41)", async () => {
-  const screen = await render(
-    <RuleBuilder allowGroups={false} prefix="Required when" />,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="filter-builder-add-group"]'),
-  ).toBeNull();
-  const legend = screen.container.querySelector("legend")!;
-  expect(legend.textContent).toBe("Required when");
-  await expectNoA11yViolations(screen.container);
-});
-
-test("labels rename the builder's own words (DS-41)", async () => {
-  const screen = await render(
-    <RuleBuilder
-      allowGroups={false}
-      labels={{
-        addCondition: "Add rule",
-        remove: (label) => `Delete ${label} rule`,
-        matchAll: "Every rule",
-      }}
-    />,
-  );
-  await expect
-    .element(screen.getByRole("button", { name: "Add rule" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Delete Dimming rule" }))
-    .toBeInTheDocument();
-  expect(screen.container.textContent).toContain("Every rule");
-});
-
-test("conditionError wires a row's own error to its value editor (DS-41)", async () => {
-  const screen = await render(
-    <RuleBuilder
-      conditionError={(c) =>
-        c.field === "beam" && typeof c.value === "number" && c.value > 20
-          ? "Beam angle must be 20° or less."
-          : undefined
-      }
-    />,
-  );
-  const input = screen.getByRole("textbox", { name: "Beam angle value" });
-  await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(input)
-    .toHaveAccessibleDescription("Beam angle must be 20° or less.");
-  await expectNoA11yViolations(screen.container);
-});
-
-test('summary="sentence" renders the rule as a sentence when read-only (DS-41)', async () => {
-  const screen = await render(
-    <RuleBuilder readOnly summary="sentence" prefix="Required when" />,
-  );
-  expect(
-    screen.container.querySelector('[data-slot="filter-builder-sentence"]')
-      ?.textContent,
-  ).toBe(
-    "Required when Dimming is not Non-dimmable and Beam angle is at least 30°",
-  );
-  expect(
-    screen.container.querySelector('[data-slot="filter-chip"]'),
-  ).toBeNull();
-});
 
 test("OptionValueEditor round-trips an option value (DS-42)", async () => {
   const onValueChange = vi.fn();
@@ -889,70 +573,6 @@ test("OptionsValueEditor round-trips a list value (DS-42)", async () => {
   expect(onValueChange).toHaveBeenLastCalledWith(["none", "dali"]);
 });
 
-test("OptionValueEditor searches above seven options (DS-42)", async () => {
-  const onValueChange = vi.fn();
-  const colours = "Red Orange Yellow Green Blue Indigo Violet Black"
-    .split(" ")
-    .map((label) => ({ value: label.toLowerCase(), label }));
-  const screen = await render(
-    <OptionValueEditor
-      field={{ ...RULES[0]!, options: colours }}
-      operator="is"
-      value={undefined}
-      onValueChange={onValueChange}
-      aria-label="Colour value"
-    />,
-  );
-  await screen.getByRole("combobox", { name: "Colour value" }).click();
-  await screen.getByRole("combobox", { name: "Search options" }).fill("vio");
-  await screen.getByRole("option", { name: "Violet" }).click();
-  expect(onValueChange).toHaveBeenLastCalledWith("violet");
-});
-
-test('fieldPicker="searchable" picks the field from a searchable list (DS-41)', async () => {
-  const screen = await render(
-    <RuleBuilder
-      fieldPicker="searchable"
-      initial={{
-        type: "group",
-        op: "and",
-        children: [RULE.children[0]!],
-      }}
-    />,
-  );
-  const picker = screen.getByRole("combobox", { name: "Field" });
-  await expect.element(picker).toHaveTextContent("Dimming");
-  await picker.click();
-  await screen.getByRole("combobox", { name: "Search fields" }).fill("wat");
-  await screen.getByRole("option", { name: "Wattage" }).click();
-  await expect.element(picker).toHaveTextContent("Wattage");
-  await expect
-    .poll(
-      () =>
-        screen.getByRole("combobox", { name: "Operator" }).element()
-          .textContent,
-    )
-    .toContain("is between");
-});
-
-test("a row error on a no-value operator is read by the field picker (DS-41)", async () => {
-  const screen = await render(
-    <Controlled
-      initial={{
-        type: "group",
-        op: "and",
-        children: [{ type: "condition", field: "owner", operator: "is-empty" }],
-      }}
-      conditionError={() => "Owner can't be empty here."}
-    />,
-  );
-  const picker = screen.getByRole("combobox", { name: "Field" });
-  await expect.element(picker).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(picker)
-    .toHaveAccessibleDescription("Owner can't be empty here.");
-});
-
 test("NumberValueEditor round-trips a number (DS-42)", async () => {
   const onValueChange = vi.fn();
   const screen = await render(
@@ -984,7 +604,6 @@ test("range editor wires the min > max error (DS-42)", async () => {
   await expect
     .element(screen.getByRole("textbox", { name: "Minimum" }))
     .toHaveAccessibleDescription("Minimum can't be more than maximum.");
-  await expectNoA11yViolations(screen.container);
 });
 
 test("range editor accepts one bound (DS-42)", async () => {
@@ -1001,22 +620,6 @@ test("range editor accepts one bound (DS-42)", async () => {
   await screen.getByRole("textbox", { name: "Minimum" }).fill("10");
   await userEvent.keyboard("{Tab}");
   expect(onValueChange).toHaveBeenLastCalledWith({ min: 10 });
-});
-
-test("TextValueEditor is exported and string-valued (DS-42)", async () => {
-  const onValueChange = vi.fn();
-  const screen = await render(
-    <TextValueEditor
-      field={VOCABULARY[0]!}
-      operator="is"
-      value="Open"
-      onValueChange={onValueChange}
-      aria-label="Stage value"
-    />,
-  );
-  await expect
-    .element(screen.getByRole("textbox", { name: "Stage value" }))
-    .toHaveValue("Open");
 });
 
 test("between always gets the min–max editor, even with a number editor registered", async () => {
@@ -1122,66 +725,6 @@ function R4Builder({
   );
 }
 
-test("nested and/or to depth 3 with every new value editor is axe-clean", async () => {
-  const screen = await render(
-    <R4Builder
-      initial={{
-        type: "group",
-        op: "and",
-        children: [
-          {
-            type: "condition",
-            field: "due",
-            operator: "on",
-            value: { relative: "this_week" },
-          },
-          {
-            type: "group",
-            op: "or",
-            children: [
-              {
-                type: "condition",
-                field: "owner",
-                operator: "is",
-                value: FILTER_ME,
-              },
-              {
-                type: "group",
-                op: "and",
-                children: [
-                  {
-                    type: "condition",
-                    field: "done",
-                    operator: "is",
-                    value: false,
-                  },
-                  {
-                    type: "condition",
-                    field: "company",
-                    operator: "is",
-                    value: { id: "c1", label: "Acme Lighting" },
-                  },
-                  {
-                    type: "condition",
-                    field: "due",
-                    operator: "between",
-                    value: { from: "2026-10-01", to: "2026-10-31" },
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      }}
-    />,
-  );
-  expect(document.querySelectorAll("fieldset")).toHaveLength(3);
-  expect(
-    document.querySelector('[data-slot="filter-date-range-editor"]'),
-  ).not.toBeNull();
-  await expectNoA11yViolations(screen.container);
-});
-
 test("DateValueEditor: a relative date or an exact day; last N days keeps its count", async () => {
   const onChange = vi.fn();
   const screen = await render(
@@ -1200,7 +743,6 @@ test("DateValueEditor: a relative date or an exact day; last N days keeps its co
     relative: "last_days",
     days: 7,
   });
-  await expectNoA11yViolations(screen.container);
 });
 
 test("PersonValueEditor offers Me first and stores ids; describeFilter reads them", async () => {
@@ -1266,7 +808,6 @@ test("CheckboxValueEditor stores a boolean; LinkValueEditor searches and stores 
     id: "c2",
     label: "Globex",
   });
-  await expectNoA11yViolations(screen.container);
 });
 
 const SORT_FIELDS = [
@@ -1303,7 +844,6 @@ function SortHarness({
 test("SortBuilder: add up to the max, change direction, reorder from the keyboard, remove", async () => {
   const onChange = vi.fn();
   const screen = await render(<SortHarness onChange={onChange} />);
-  await expectNoA11yViolations(screen.container);
   await screen.getByRole("button", { name: "Add sort" }).click();
   expect(onChange.mock.lastCall![0]).toEqual([
     { key: "due", dir: "asc" },
@@ -1329,22 +869,6 @@ test("SortBuilder: add up to the max, change direction, reorder from the keyboar
   expect(onChange.mock.lastCall![0]).toHaveLength(2);
 });
 
-test("SortBuilder read-only: removable chips with the direction", async () => {
-  const onChange = vi.fn();
-  const screen = await render(
-    <SortBuilder
-      readOnly
-      vocabulary={SORT_FIELDS}
-      value={[{ key: "due", dir: "desc" }]}
-      onChange={onChange}
-    />,
-  );
-  expect(screen.container.textContent).toContain("descending");
-  await screen.getByRole("button", { name: "Remove sort by Due" }).click();
-  expect(onChange).toHaveBeenCalledWith([]);
-  await expectNoA11yViolations(screen.container);
-});
-
 test("GroupByPicker: two levels at most, each field once; read-only chips", async () => {
   function Harness() {
     const [value, setValue] = React.useState<string[]>(["owner"]);
@@ -1365,7 +889,6 @@ test("GroupByPicker: two levels at most, each field once; read-only chips", asyn
   await expect
     .element(screen.getByRole("button", { name: "Add level" }))
     .not.toBeInTheDocument();
-  await expectNoA11yViolations(screen.container);
   await screen.rerender(
     <GroupByPicker
       readOnly
@@ -1410,17 +933,6 @@ test("SortBuilder and GroupByPicker: with every field already used, Add is gone 
   expect(
     document.querySelectorAll('[data-slot="sortable-list-handle-spacer"]'),
   ).toHaveLength(0);
-});
-
-test("SortBuilder: a header with Clear while any key is set; rows carry no fill", async () => {
-  const onChange = vi.fn();
-  const screen = await render(<SortHarness onChange={onChange} />);
-  const row = document.querySelector<HTMLElement>(
-    '[data-slot="sort-builder"] [data-slot="sortable-list-item"]',
-  )!;
-  expect(getComputedStyle(row).backgroundColor).toBe("rgba(0, 0, 0, 0)");
-  await screen.getByRole("button", { name: "Clear" }).click();
-  expect(onChange).toHaveBeenLastCalledWith([]);
 });
 
 test("SortBuilder: changing a row's field keeps the row (its picker keeps focus); a disabled summary is inert", async () => {

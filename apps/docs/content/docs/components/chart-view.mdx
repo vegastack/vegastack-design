@@ -32,6 +32,11 @@ the same rules without Zod) and draws it. Agents, analytics pages and Your
 activity all hand it the same shape, so a chart looks the same in a page, in a chat answer, in the
 phone app and in an exported document.
 
+Each measure is drawn in its **metric's identity hue** (R8): a series without a meaning `tone` takes
+`metricTone(field)` from the **chart-tones** lib, so the `revenue` column is the same colour here, in
+every other chart and in its `KpiCard metric="revenue"`. Two measures of one chart that hash to one
+hue are split, so a legend never repeats a colour.
+
 <ComponentPreview name="chartView" file="components/preview/chart-view.tsx" />
 
 ## Anatomy

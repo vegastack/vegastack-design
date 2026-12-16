@@ -2,6 +2,9 @@
 
 import { type ReactNode, useCallback, useState } from "react";
 import { Wrapper } from "./wrapper";
+import { StageDot } from "@/components/ui/stage-dot";
+import { stageColor } from "@/lib/stage-color";
+import { DEMO_PIPELINE } from "@/lib/demo-pipeline";
 // Copied INTO apps/docs via `shadcn add @vegastack/editable-cell` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +51,7 @@ export function editableCell(): ReactNode {
           Account name
         </span>
         <EditableCell
+          flush
           value={name}
           label="Account name"
           onSave={async (next) => {
@@ -57,7 +61,7 @@ export function editableCell(): ReactNode {
         />
         <p className="text-xs text-muted-foreground">
           Click, or Tab then Enter or F2. Only the caret shows it is editing.
-          Enter or blur saves; Escape cancels.
+          Enter or blur saves, and Escape cancels.
         </p>
       </div>
     </Wrapper>
@@ -73,6 +77,7 @@ export function editableCellConflict(): ReactNode {
           Deal amount (the server always rejects)
         </span>
         <EditableCell
+          flush
           value={amount}
           label="Deal amount"
           onSave={() => fakeSave(true, 600)}
@@ -86,6 +91,11 @@ export function editableCellConflict(): ReactNode {
   );
 }
 
+/** The stages this picker offers, from the docs' one pipeline, so each keeps its colour (R17). */
+const PICKER_STAGES = DEMO_PIPELINE.filter((stage) =>
+  ["lead", "qualified", "proposal", "won"].includes(stage.id),
+);
+
 export function editableCellSelect(): ReactNode {
   const [stage, setStage] = useState("qualified");
   return (
@@ -93,16 +103,21 @@ export function editableCellSelect(): ReactNode {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">Stage</span>
         <EditableCell
+          flush
           value={stage}
           label="Stage"
           editor={{
             type: "select",
-            options: [
-              { value: "lead", label: "Lead" },
-              { value: "qualified", label: "Qualified" },
-              { value: "proposal", label: "Proposal" },
-              { value: "won", label: "Won" },
-            ],
+            // Each stage leads with its StageDot in its one colour (R17).
+            options: PICKER_STAGES.map((stage) => ({
+              value: stage.id,
+              label: stage.name,
+              icon: (
+                <StageDot
+                  hue={stageColor(stage, { stages: DEMO_PIPELINE }).hue}
+                />
+              ),
+            })),
           }}
           onSave={async (next) => {
             await fakeSave();
@@ -164,7 +179,7 @@ export function editableCellStates(): ReactNode {
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">
-            Saving (controlled status)
+            Saving
           </span>
           <EditableCell
             value="Renewal 2027"
@@ -210,7 +225,7 @@ const ROWS = [
   { id: "d3", name: "Initech expansion", owner: "Asha Rao", amount: "$31,000" },
 ];
 
-/** Table cells: `variant="cell"` fills the cell; Enter or Tab saves and moves on (`onNavigate`). */
+/** Table cells: `variant="cell"` fills the cell; Enter or Tab saves and moves on (`onNavigate`); the amount sits at the end (`align="end"`). */
 export function editableCellTable(): ReactNode {
   const [rows, setRows] = useState(ROWS);
   const [active, setActive] = useState<string | null>(null);
@@ -224,6 +239,8 @@ export function editableCellTable(): ReactNode {
     return (
       <EditableCell
         variant="cell"
+        flush
+        align={key === "amount" ? "end" : undefined}
         value={row[key]}
         label={key === "name" ? "Deal" : "Amount"}
         editing={active === cellId}
@@ -252,7 +269,7 @@ export function editableCellTable(): ReactNode {
           <TableRow>
             <TableHead>Deal</TableHead>
             <TableHead>Owner</TableHead>
-            <TableHead className="w-32">Amount</TableHead>
+            <TableHead className="w-32 text-end">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -279,6 +296,7 @@ export function editableCellMultiline(): ReactNode {
       <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5">
         <span className="text-xs font-medium text-muted-foreground">Notes</span>
         <EditableCell
+          flush
           multiline
           value={notes}
           label="Notes"
@@ -303,6 +321,7 @@ export function editableCellRequired(): ReactNode {
           Company (required)
         </span>
         <EditableCell
+          flush
           required
           value={name}
           label="Company"
@@ -329,6 +348,7 @@ export function editableCellSlow(): ReactNode {
           Project (2s save)
         </span>
         <EditableCell
+          flush
           value={name}
           label="Project"
           onSave={async (next) => {
@@ -342,8 +362,8 @@ export function editableCellSlow(): ReactNode {
 }
 
 /**
- * Parity: one cell over a 20px baseline grid. Toggle edit mode and watch the box readout — the
- * width, height and text position do not change.
+ * Parity: toggle edit mode and watch the box readout — the width, height and text position do
+ * not change.
  */
 export function editableCellParity(): ReactNode {
   const [editing, setEditing] = useState(false);
@@ -364,15 +384,13 @@ export function editableCellParity(): ReactNode {
   return (
     <Wrapper className="block">
       <div className="mx-auto flex w-full max-w-md flex-col items-start gap-3 text-sm">
-        <span className="bg-[repeating-linear-gradient(to_bottom,transparent_0_19px,var(--border)_19px_20px)]">
-          <EditableCell
-            ref={measure}
-            value="Quarterly business review"
-            label="Title"
-            editing={editing}
-            onEditingChange={setEditing}
-          />
-        </span>
+        <EditableCell
+          ref={measure}
+          value="Quarterly business review"
+          label="Title"
+          editing={editing}
+          onEditingChange={setEditing}
+        />
         <div className="flex items-center gap-3">
           <Button
             size="sm"
@@ -557,7 +575,7 @@ export function editableCellReadOnlyHint(): ReactNode {
 export function editableCellWholeCell(): ReactNode {
   const [due, setDue] = useState("2026-10-14");
   return (
-    <Wrapper className="block w-full max-w-lg">
+    <Wrapper className="block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -575,6 +593,7 @@ export function editableCellWholeCell(): ReactNode {
             <TableCell>
               <EditableCell
                 variant="cell"
+                flush
                 label="Due date"
                 value={due}
                 onSave={(next) => fakeSave().then(() => setDue(next))}

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { renderHook } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import {
