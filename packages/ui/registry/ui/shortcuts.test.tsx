@@ -53,12 +53,13 @@ test("plain keys never fire while typing; chords do", async () => {
   expect(next).toHaveBeenCalledTimes(1);
 });
 
-// Invariant: only the top layer fires; `global` bindings fire over it.
+// Invariant: only the top layer fires — the deepest, even when nested layers mount together;
+// `global` bindings fire over it.
 test("an active layer silences the page's bindings except global ones", async () => {
   const page = vi.fn();
   const sheet = vi.fn();
   const search = vi.fn();
-  await render(
+  const screen = await render(
     <ShortcutProvider>
       <Binding keys="e" label="Edit" handler={page} />
       <Binding keys="/" label="Search" handler={search} global />
@@ -75,6 +76,22 @@ test("an active layer silences the page's bindings except global ones", async ()
   expect(document.querySelector("output")?.textContent).toBe(
     "Edit,Search,Edit in sheet",
   );
+  await screen.unmount();
+  const inner = vi.fn();
+  sheet.mockClear();
+  await render(
+    <ShortcutProvider>
+      <ShortcutLayer>
+        <Binding keys="e" label="Edit in sheet" handler={sheet} />
+        <ShortcutLayer>
+          <Binding keys="e" label="Edit in dialog" handler={inner} />
+        </ShortcutLayer>
+      </ShortcutLayer>
+    </ShortcutProvider>,
+  );
+  await userEvent.keyboard("e");
+  expect(inner).toHaveBeenCalledTimes(1);
+  expect(sheet).not.toHaveBeenCalled();
 });
 
 test("sequences and display tokens", async () => {

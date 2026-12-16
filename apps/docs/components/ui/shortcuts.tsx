@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.1.0 sha256-dWubk2v1I53qjKoF/JfWYHK0lO/rRPiqH9u+nFqm5IM=
+// @vegastack shortcuts@0.1.0 sha256-Dw94WzprdoVG9z0nus2p5tM+BrsDyPGrrM7UQMcnios=
 
 "use client";
 
@@ -194,7 +194,9 @@ const ROOT = "root";
 
 class ShortcutStore {
   private registrations = new Map<string, Registration>();
-  private layers: string[] = [ROOT];
+  // Ordered by nesting depth, then by push order: a parent and its child mounting together push
+  // child-first (React runs the child's effect first), and the child still ends up on top.
+  private layers: { id: string; depth: number }[] = [{ id: ROOT, depth: 0 }];
   private listeners = new Set<() => void>();
   private snapshot: RegisteredShortcut[] = [];
   private pending: {
@@ -215,8 +217,12 @@ class ShortcutStore {
 
   getSnapshot = () => this.snapshot;
 
+  private top() {
+    return this.layers[this.layers.length - 1]!.id;
+  }
+
   private emit() {
-    const top = this.layers[this.layers.length - 1];
+    const top = this.top();
     this.snapshot = [...this.registrations.values()]
       .filter(
         (r) => !r.options.current.hidden && r.options.current.when !== false,
@@ -246,11 +252,13 @@ class ShortcutStore {
     };
   }
 
-  pushLayer(id: string) {
-    this.layers.push(id);
+  pushLayer(id: string, depth: number) {
+    let at = this.layers.length;
+    while (this.layers[at - 1]!.depth > depth) at -= 1;
+    this.layers.splice(at, 0, { id, depth });
     this.emit();
     return () => {
-      this.layers = this.layers.filter((layer) => layer !== id);
+      this.layers = this.layers.filter((layer) => layer.id !== id);
       this.emit();
     };
   }
@@ -282,7 +290,7 @@ class ShortcutStore {
     if (event.defaultPrevented || event.isComposing || event.repeat) return;
     if (["Shift", "Meta", "Control", "Alt"].includes(event.key)) return;
     const mac = this.isMac();
-    const top = this.layers[this.layers.length - 1];
+    const top = this.top();
     const editable = isEditableTarget(event);
     const chorded = mac ? event.metaKey : event.ctrlKey;
     const target = event.composedPath?.()[0] ?? event.target;
@@ -357,6 +365,8 @@ const defaultStore = new ShortcutStore();
 
 const StoreContext = React.createContext<ShortcutStore>(defaultStore);
 const LayerContext = React.createContext<string>(ROOT);
+/** How many `ShortcutLayer`s enclose this point: the deepest active one takes the keyboard. */
+const DepthContext = React.createContext(0);
 
 /** Props accepted by `ShortcutProvider`. */
 export interface ShortcutProviderProps {
@@ -415,12 +425,17 @@ export interface ShortcutLayerProps {
  */
 export function ShortcutLayer({ active = true, children }: ShortcutLayerProps) {
   const store = React.useContext(StoreContext);
+  const depth = React.useContext(DepthContext) + 1;
   const id = React.useId();
   React.useEffect(
-    () => (active ? store.pushLayer(id) : undefined),
-    [active, id, store],
+    () => (active ? store.pushLayer(id, depth) : undefined),
+    [active, depth, id, store],
   );
-  return <LayerContext.Provider value={id}>{children}</LayerContext.Provider>;
+  return (
+    <DepthContext.Provider value={depth}>
+      <LayerContext.Provider value={id}>{children}</LayerContext.Provider>
+    </DepthContext.Provider>
+  );
 }
 
 /**
