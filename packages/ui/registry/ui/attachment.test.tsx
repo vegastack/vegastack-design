@@ -234,7 +234,7 @@ test("API-60 + OVL-34: the scope's \"In this chat\" rail lists the scope's files
         viewer={{
           rail: { files: true },
           railSide: "start",
-          defaultRailOpen: true,
+          railOpen: true,
         }}
       >
         <FileTile name="one.zip" />
