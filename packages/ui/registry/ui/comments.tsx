@@ -1,4 +1,4 @@
-// @vegastack comments@0.166.1 sha256-hEMcEg1z35Gcn4FZ383lrsSpLNVyj+ACpRqbF8f49VU=
+// @vegastack comments@0.166.1 sha256-M0apChK26LQDv1f4D8kE6s9+kjTaoXR4G4UQNIfjJWQ=
 
 "use client";
 
@@ -853,6 +853,8 @@ export function CommentItem({
                 mentionHref={mentionHref}
                 mentionImage={mentionImage}
                 fileContentType={fileContentType}
+                // A pasted address shows as its site's chip, as in chat and every other surface.
+                linkChips
                 // An agent's words may not match where its links go, and its Markdown must not
                 // fetch anything for the reader on its own.
                 {...(agentWritten

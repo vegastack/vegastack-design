@@ -232,6 +232,18 @@ a link chip, with <kbd>Alt</kbd>+<kbd>Enter</kbd> (or <kbd>Enter</kbd> on a read
   file="components/preview/field-cell.tsx"
 />
 
+### Link states and mentions in a cell
+
+A link target the reader can't open shows its chip's state, never a bare word: a lock and
+"Restricted customer" (restricted, or its module off), "Deleted customer", or the name with an
+"In Trash" tag. In a grid cell, a long text's mentions are one chip each; the cell clips the line
+at its edge and shows the whole line on hover.
+
+<ComponentPreview
+  name="fieldCellMentionStates"
+  file="components/preview/field-cell.tsx"
+/>
+
 ### Read-only hint
 
 `readOnlyHint` is for a value normally filled by something else that a person can still override.
@@ -277,7 +289,7 @@ column's end), with no box at rest and a quiet wash on hover; a click, <kbd>Ente
 typed character opens the grid cell's own editor (`FieldCellEditor`) in place. A checkbox toggles
 where it is. A value that is itself a link — a URL, email, phone or record chips — stays followable, so an
 **Edit** pencil beside it (on hover and focus, always on touch) opens the editor. Files show and
-never edit here. Long text shows its first line as typed (Markdown escapes undone, mentions by name) and edits in place, growing with its text, with the `@` menu when
+never edit here. Long text shows its first line as typed (Markdown escapes undone, mentions by name; in a grid cell each mention is its `InlineChip`, the line clips at whole chips (one that doesn't fit is left out, never cut) and the whole line shows on hover) and edits in place, growing with its text, with the `@` menu when
 `config.mentions` is given. With `focusMode="managed"`, nothing in the row is a tab stop and the host
 opens the editor through `editing` / `onEditingChange`. Read-only types (calculated, auto number, created and updated at and by), `readOnly`
 and `disabled` show the value with no hover. An open editor fills the value's width and keeps the row's height. `onSave` returns a promise: the value shows at once, a
@@ -349,7 +361,9 @@ goes full width under its label.
   link list's "+2" names what it hides on hover and on keyboard focus (an unreachable link only by
   its state); every overflowed list (links, people, files) is read in full by screen readers; the
   row panel shows every value whole.
-- A restricted link is muted and never a link; an unavailable or deleted one says so.
+- A link target the reader can't open draws as its chip's state and never as a link: restricted
+  or unavailable ("Restricted customer", with a lock), deleted ("Deleted customer") or trashed
+  (its name with an "In Trash" tag).
 - A mark is an image named by its `label`, shown on hover, on keyboard focus and on a tap, with a
   24px target. On its own, or beside an editable property, it is a tab stop. In a grid it is not: it
   is reached like a link chip, after the cell's real controls, with <kbd>Alt</kbd>+<kbd>Enter</kbd>

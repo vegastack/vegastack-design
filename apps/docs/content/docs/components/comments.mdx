@@ -312,6 +312,17 @@ comment's files — and its `mentionHref` links the mention chips in the body. P
   file="components/preview/comments.tsx"
 />
 
+### References and links
+
+A comment's body draws a plain reference (`#889`, `R-12`) and an app link as its record's chip
+when the `InlineChipProvider`'s `ref` or `appLink` names it, and an outside address whose words are
+the address as its site's `LinkChip`, as in chat. Code and a link's own words stay as written.
+
+<ComponentPreview
+  name="commentsReferences"
+  file="components/preview/comments.tsx"
+/>
+
 ### Agent comments
 
 An author with `kind: "agent"` (and `forPerson`, the member it works for) marks an agent's words:

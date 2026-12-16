@@ -205,8 +205,8 @@ unsafe URLs are dropped, and the same link, image, code-block and task-list rule
 
 The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still server-safe:
 
-- **Mentions** — `[@Asha Rao](mention://user/u1)` renders as an `InlineChip`: a person on blue
-  with their avatar, any other kind on the neutral chip with its kind's icon, then the name;
+- **Mentions** — `[@Asha Rao](mention://user/u1)` renders as an `InlineChip`: a person with
+  their avatar, any other kind with its kind's icon, on the one neutral chip, then the name;
   `mentionImage(id)` gives a person chip their photo. `mentionHref(kind, id)` makes a chip a link (return
   `null` for none); a person is never a link, and an id starting with `restricted:` renders a
   muted chip that never links (the target is one the reader may not open).
@@ -214,6 +214,11 @@ The constructs `TextEdit`'s Markdown carries beyond GFM render here too, still s
   target's label and tags its status, as in `TextEdit`. Any kind matching
   `[a-z][a-z0-9_]{1,31}` is a mention: a kind the app names in the `InlineChipProvider`'s `kinds`
   (`[@Glazing kit](mention://product/v1)`) shows its icon, any other a link glyph.
+- **References and app links** — a plain reference in the text (`#889`, `P-12`, `R-12`) and an
+  app link (a path, or a full address on one of `LinkProvider`'s `origins`) render as their
+  record's `InlineChip` when the `InlineChipProvider`'s `ref(text)` or `appLink(href)` names one;
+  otherwise they stay text and a link. A code span's or a link's own words are never asked
+  ([Inline Chip › References and app links](/docs/components/inline-chip#references-and-app-links)).
 - **File chips** — a link whose href starts with `fileLinkPrefix` (default `/api/files/`) renders
   as a chip with an icon for the file's type; `""` turns file chips off.
 - **Callouts** — GitHub's alert syntax, `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]`, renders as a

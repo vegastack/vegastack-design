@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.166.1 sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw=
+// @vegastack markdown-view@0.166.1 sha256-keXFhJsu6S/j6sTczRVVf47Uo2ANFLbWSWvLEBLKusY=
 
 import * as React from "react";
 import { Lexer, Marked, Tokenizer, type Token, type Tokens } from "marked";
@@ -43,6 +43,7 @@ import {
   parseCodeFenceInfo,
   parseImageAlt,
   parseMentionLink,
+  refParts,
   isMentionKind,
   liveBlockNames,
   parseLiveBlockRows,
@@ -75,7 +76,9 @@ import {
   MarkdownTaskInline,
   MarkdownBlockView,
   MarkdownHeadingLink,
+  MarkdownAppLink,
   MarkdownLink,
+  MarkdownRef,
   MarkdownSectionMarker,
   MarkdownTableScroll,
   MarkdownViewEffects,
@@ -1906,6 +1909,11 @@ function imageSourceAllowed(src: string, allowed: ReadonlySet<string>) {
 interface RenderContext {
   /** Rendering inside a line of text (a paragraph, a heading, a cell): no figures there. */
   inText?: boolean;
+  /**
+   * Rendering a code span's or a link's words: they stay exactly as written, never a reference's
+   * chip (`InlineChipResolver.ref`).
+   */
+  literal?: boolean;
   /** This image stands alone in its run (\`loneImages\`): titled, it is a figure. */
   figure?: boolean;
   images: ReadonlySet<string>;
@@ -2167,7 +2175,23 @@ function renderNode(
   key: number,
   ctx: RenderContext,
 ): React.ReactNode {
-  if (typeof node === "string") return node;
+  if (typeof node === "string") {
+    if (ctx.literal) return node;
+    // A plain reference (`#889`, `P-12`) asks the chip provider for its record (`ref`).
+    const parts = refParts(node);
+    if (parts.length === 1 && typeof parts[0] === "string") return node;
+    return (
+      <React.Fragment key={key}>
+        {parts.map((part, index) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <MarkdownRef key={index} text={part.ref} anchor={ctx.anchorAttrs} />
+          ),
+        )}
+      </React.Fragment>
+    );
+  }
   const { tag, attrs } = node;
   // Inside a line of text or inline markup, an image is never a figure.
   const textual = TEXT_BLOCKS.has(tag) || INLINE_TAGS.has(tag);
@@ -2521,13 +2545,29 @@ function renderNode(
         (href !== raw ? ctx.linkResource?.(href) : null);
       if (resource) return <ResourcePill key={key} data={resource} />;
       const target = urlTarget(href);
+      // A link that may be the app's own (a path, or any full web address: the client knows the
+      // app's origins) asks the chip provider for its record (`appLink`); else it draws as below.
+      const appLink = (link: React.ReactElement) =>
+        (href.startsWith("/") && !href.startsWith("//")) ||
+        /^https?:\/\//i.test(href) ? (
+          <MarkdownAppLink
+            key={key}
+            href={href}
+            linkOrigin={ctx.linkOrigin}
+            {...(ctx.anchorAttrs ? { anchorText: textOf(node) } : {})}
+          >
+            {link}
+          </MarkdownAppLink>
+        ) : (
+          link
+        );
       if (ctx.linkChips && target && wordsAreAddress(textOf(node), href)) {
-        return (
+        return appLink(
           <LinkChip
             key={key}
             href={href}
             title={ctx.linkTitle?.(href) ?? null}
-          />
+          />,
         );
       }
       // A `mailto:` has no host, and its words can say anything too.
@@ -2543,7 +2583,7 @@ function renderNode(
             : null;
       // The client leaf decides in-app or external with the `LinkProvider`'s origin and router
       // (a plain click on an in-app link opens it in place; a modified one stays the browser's).
-      return (
+      return appLink(
         <MarkdownLink
           key={key}
           href={href}
@@ -2553,8 +2593,8 @@ function renderNode(
           linkOrigin={ctx.linkOrigin}
           onNavigate={ctx.onNavigate}
         >
-          {children()}
-        </MarkdownLink>
+          {render(node.children, { ...ctx, inText: true, literal: true })}
+        </MarkdownLink>,
       );
     }
     case "img": {
@@ -2784,7 +2824,11 @@ function renderNode(
       );
     }
     case "code":
-      return <code key={key}>{children()}</code>;
+      return (
+        <code key={key}>
+          {render(node.children, { ...ctx, inText: true, literal: true })}
+        </code>
+      );
     case "citation-run":
       return (
         <span

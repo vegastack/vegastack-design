@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.133.0 sha256-/fAsYSOFLdSHTT62O0ejbROzjrQomEH6jGbSKgiKUIE=
+// @vegastack text-edit-grammar@0.133.0 sha256-QI2OoWzIOy3zRRqOGwZXfAspo4K4PF9lYKzlcjHC3HE=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -807,17 +807,8 @@ const ESCAPED_LINE_START = new RegExp(
   "u",
 );
 
-/**
- * A long text's first line as the reader typed it — what a one-line cell or property shows. The
- * one escape `TextEdit` writes to keep a paragraph line from reading as block Markdown is undone
- * (a leading `&#32;` / `&#9;`, a backslash before a heading, quote, list, rule, setext, HTML or
- * live-block marker, `1\.` for a numbered line), a hard break's marker at the line's end goes, a
- * highlight reads as its text, and each mention link reads as its label.
- *
- * @example
- * typedFirstLine("\\# 1 [@Asha Rao](mention://user/u1)\nmore"); // "# 1 Asha Rao"
- */
-export function typedFirstLine(markdown: string): string {
+/** A long text's first line as typed, its mention links still written (`typedFirstLine`). */
+function typedLine(markdown: string): string {
   const end = markdown.indexOf("\n");
   let line = end === -1 ? markdown : markdown.slice(0, end);
   // A line that ends in a hard break (Shift+Enter: `\` before the newline, or two or more trailing
@@ -835,7 +826,32 @@ export function typedFirstLine(markdown: string): string {
       : ESCAPED_LINE_START.test(line)
         ? line.slice(1)
         : line.replace(/^(\d{1,9})\\([.)])(?=[ \t]|$)/u, "$1$2");
-  return mentionLabels(highlightText(typed));
+  return highlightText(typed);
+}
+
+/**
+ * A long text's first line as the reader typed it — what a one-line cell or property shows. The
+ * one escape `TextEdit` writes to keep a paragraph line from reading as block Markdown is undone
+ * (a leading `&#32;` / `&#9;`, a backslash before a heading, quote, list, rule, setext, HTML or
+ * live-block marker, `1\.` for a numbered line), a hard break's marker at the line's end goes, a
+ * highlight reads as its text, and each mention link reads as its label.
+ *
+ * @example
+ * typedFirstLine("\\# 1 [@Asha Rao](mention://user/u1)\nmore"); // "# 1 Asha Rao"
+ */
+export function typedFirstLine(markdown: string): string {
+  return mentionLabels(typedLine(markdown));
+}
+
+/**
+ * `typedFirstLine` with each mention kept as itself: the line's text runs and its mentions in
+ * order, so a cell can draw a chip per mention.
+ *
+ * @example
+ * typedFirstLineParts("Ask [@Asha Rao](mention://user/u1)"); // ["Ask ", { kind: "user", id: "u1", label: "Asha Rao" }]
+ */
+export function typedFirstLineParts(markdown: string): MentionPart[] {
+  return mentionParts(typedLine(markdown));
 }
 
 /**
@@ -845,23 +861,80 @@ export function typedFirstLine(markdown: string): string {
  */
 export function mentionLabels(text: string): string {
   if (!text.includes("mention://")) return text;
-  const link = new RegExp(MENTION_LINK_SOURCE, "g");
-  // Code spans (a backtick run to the next run of the same length) are left alone.
-  return text
-    .split(/(?<!\\)(`+)([\s\S]*?)\1/)
-    .map((part, index, parts) => {
-      // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
-      if (index % 3 === 1) return part + parts[index + 1] + part;
-      if (index % 3 === 2) return "";
-      return part.replace(link, (match: string, label: string, ...rest) => {
-        const offset = rest[rest.length - 2] as number;
-        let slashes = 0;
-        while (part[offset - 1 - slashes] === "\\") slashes++;
-        if (slashes % 2 === 1) return match;
-        return label.replace(/\\([^\n])/g, "$1") || "Untitled";
-      });
-    })
+  return mentionParts(text)
+    .map((part) => (typeof part === "string" ? part : part.label))
     .join("");
+}
+
+/** A run of text, or a mention in it (`mentionParts`). */
+export type MentionPart =
+  string | { kind: MentionKind; id: string; label: string };
+
+/**
+ * A text's runs and mention links, in order (`[@Asha Rao](mention://user/u1)` → `{ kind, id, label }`;
+ * an empty label reads "Untitled"). Text inside a code span and a link whose `[` is escaped
+ * (literal text the reader typed) stay text.
+ */
+export function mentionParts(text: string): MentionPart[] {
+  if (!text.includes("mention://")) return text ? [text] : [];
+  const out: MentionPart[] = [];
+  const push = (part: MentionPart) => {
+    if (part === "") return;
+    const last = out[out.length - 1];
+    if (typeof part === "string" && typeof last === "string")
+      out[out.length - 1] = last + part;
+    else out.push(part);
+  };
+  // Code spans (a backtick run to the next run of the same length) are left alone.
+  text.split(/(?<!\\)(`+)([\s\S]*?)\1/).forEach((part, index, parts) => {
+    // `split` with two groups yields [text, ticks, code, text, ticks, code, …].
+    if (index % 3 === 1) return push(part + parts[index + 1] + part);
+    if (index % 3 === 2) return;
+    const link = new RegExp(MENTION_LINK_SOURCE, "g");
+    let from = 0;
+    for (const match of part.matchAll(link)) {
+      const offset = match.index;
+      let slashes = 0;
+      while (part[offset - 1 - slashes] === "\\") slashes++;
+      if (slashes % 2 === 1) continue;
+      push(part.slice(from, offset));
+      push({
+        kind: match[2] as MentionKind,
+        id: match[3]!,
+        label: match[1]!.replace(/\\([^\n])/g, "$1") || "Untitled",
+      });
+      from = offset + match[0].length;
+    }
+    push(part.slice(from));
+  });
+  return out;
+}
+
+/**
+ * A plain reference to a record written in text — `#889`, `P-12`, `R-12` — as `refParts` finds
+ * it: a `#` and digits, or a short upper-case prefix, a hyphen and digits, standing alone (not part
+ * of a word, a path, an address or an entity). Whether it names a record is the host's answer
+ * (`InlineChipResolver.ref`); this only finds the candidates.
+ */
+export const REF_CANDIDATE_SOURCE = String.raw`(?<![\p{L}\p{N}_#/&@.:-])(?:#\d{1,7}|\p{Lu}[\p{Lu}\d]{0,5}-\d{1,7})(?![\p{L}\p{N}_-])`;
+
+/**
+ * A text's runs and the plain references in it (`REF_CANDIDATE_SOURCE`), in order: text as
+ * strings, each reference as `{ ref }`. Call it on text outside code spans and link words only.
+ *
+ * @example
+ * refParts("Same as #889, see P-12."); // ["Same as ", { ref: "#889" }, ", see ", { ref: "P-12" }, "."]
+ */
+export function refParts(text: string): Array<string | { ref: string }> {
+  const out: Array<string | { ref: string }> = [];
+  let from = 0;
+  for (const match of text.matchAll(new RegExp(REF_CANDIDATE_SOURCE, "gu"))) {
+    if (match.index > from) out.push(text.slice(from, match.index));
+    out.push({ ref: match[0] });
+    from = match.index + match[0].length;
+  }
+  if (from < text.length) out.push(text.slice(from));
+  return out;
 }
 
 /**
