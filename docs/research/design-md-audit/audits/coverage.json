@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e9f168149ac6124a1deae7be696a8a0c8b63b6e549d2a9074c78ee462a2360ef",
+  "contractSha256": "20973f298bb811245fe8007dde27913897a373ad2020e43cf657974273863c67",
   "inventory": {
-    "expected": 915,
-    "actual": 915,
-    "unique": 915
+    "expected": 917,
+    "actual": 917,
+    "unique": 917
   },
   "classes": {
-    "components": 305,
+    "components": 307,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -301,8 +301,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 65,
+      "actual": 65,
       "members": [
         "agent-activity",
         "agent-directory-card",
@@ -332,10 +332,12 @@
         "context-panel",
         "context-ring",
         "contributor-row",
+        "deck-preview",
         "digest-group",
         "draft-block",
         "effect-pill",
         "file-preview",
+        "frame-strip",
         "marker",
         "memory-group",
         "message",
@@ -957,7 +959,7 @@
       ]
     }
   },
-  "componentRoutes": 298,
+  "componentRoutes": 300,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

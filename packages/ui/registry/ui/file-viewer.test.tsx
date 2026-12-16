@@ -490,3 +490,109 @@ test("rail on a phone, controlled: railOpen opens the sheet outright and dismiss
   )?.click();
   await expect.poll(() => onRailOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
 });
+
+const DECK: FileViewerItem = {
+  id: "deck",
+  name: "review.pptx",
+  contentType:
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  downloadHref: "/download/deck",
+};
+const deckPreview: FileViewerProps["loadPreview"] = async () => ({
+  kind: "deck",
+  slides: [
+    { title: "Cover", lines: ["Q3"] },
+    { title: "Findings", lines: ["One", "Two"] },
+  ],
+});
+
+test("a deck's Present: Esc ends it and focus returns to Present, in the still-open viewer", async () => {
+  mockPhone(false);
+  const screen = await render(
+    <FileViewer
+      items={[DECK]}
+      index={0}
+      onIndexChange={() => {}}
+      onOpenChange={() => {}}
+      loadPreview={deckPreview}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("group", { name: "Slide 2 of 2" }))
+    .toBeInTheDocument();
+  const present = screen.getByRole("button", { name: "Present" });
+  await present.click();
+  await expect
+    .element(screen.getByRole("dialog", { name: "Presenting review.pptx" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() => document.querySelector('[data-slot="deck-presenter"]'))
+    .toBeNull();
+  await expect.poll(() => document.activeElement).toBe(present.element());
+  // Ending the presentation never closes the viewer behind it.
+  expect(slotOf("file-viewer")).not.toBeNull();
+});
+
+/** A pointer drag on `target` by `dy` pixels, in steps, the way a finger moves. */
+async function drag(target: HTMLElement, dy: number) {
+  const box = target.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const init = {
+    pointerId: 7,
+    pointerType: "touch",
+    isPrimary: true,
+    bubbles: true,
+  };
+  target.dispatchEvent(
+    new PointerEvent("pointerdown", {
+      ...init,
+      clientX: x,
+      clientY: y,
+      buttons: 1,
+    }),
+  );
+  for (let step = 1; step <= 8; step++) {
+    await new Promise((resolve) => setTimeout(resolve, 16));
+    target.dispatchEvent(
+      new PointerEvent("pointermove", {
+        ...init,
+        clientX: x,
+        clientY: y + (dy * step) / 8,
+        buttons: 1,
+      }),
+    );
+  }
+  target.dispatchEvent(
+    new PointerEvent("pointerup", { ...init, clientX: x, clientY: y + dy }),
+  );
+}
+
+test("phone drawer: opens at its first detent, drags up to the next, and down past the lowest closes", async () => {
+  mockPhone(true);
+  const detents: (number | string)[] = [];
+  const onOpenChange = vi.fn();
+  await render(
+    <FileViewer
+      items={ITEMS}
+      index={0}
+      onIndexChange={() => {}}
+      onOpenChange={onOpenChange}
+      phoneLayout="drawer"
+      onDetentChange={(detent) => detents.push(detent)}
+    />,
+  );
+  await expect.poll(() => slotOf("file-viewer")?.dataset.mode).toBe("drawer");
+  const viewer = slotOf("file-viewer")!;
+  const header = slotOf("file-viewer-header")!;
+  // It opens at the first detent: not expanded.
+  await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(false);
+
+  await drag(header, -window.innerHeight * 0.5);
+  await expect.poll(() => detents.at(-1)).toBe(1);
+  await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(true);
+
+  await drag(header, window.innerHeight * 0.95);
+  await expect.poll(() => onOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
+});

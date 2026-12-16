@@ -1,4 +1,4 @@
-// @vegastack thumbnail@0.176.0 sha256-2K5ZD5Hz1Bm7QKfLJbAILc0FeAUjn3x6+jPW/RCifo8=
+// @vegastack thumbnail@0.176.0 sha256-qdSeATkTW4jHtc87SanheBb43XlQ5bhFnLlGOD+Bl1U=
 
 "use client";
 
@@ -77,10 +77,11 @@ export interface ThumbnailProps extends Omit<
    */
   placeholder?: string;
   /**
-   * `sm` is 32px (a list row), `default` is 48px (a card).
+   * `sm` is 32px (a list row), `default` is 48px (a card). `video` is fluid: as wide as its box,
+   * 16:9 (a video still in a strip, a slide), on the block corner.
    * @default "default"
    */
-  size?: "sm" | "default";
+  size?: "sm" | "default" | "video";
   /**
    * The hue of what this is — a file's kind (`FILE_KIND_HUE`), a record's type. Until the image
    * loads, and when there is none, the thumbnail is a flat fill in this tag hue with `fallback` (the
@@ -93,7 +94,8 @@ export interface ThumbnailProps extends Omit<
 
 /**
  * `Thumbnail` — a small, rounded, cover-fit image with a fallback for records that have none
- * (or whose image fails to load). 32px in a list row, 48px in a card. With a `hue` it waits in its
+ * (or whose image fails to load). 32px in a list row, 48px in a card, or fluid 16:9 (`video`) for a
+ * still or a slide. With a `hue` it waits in its
  * type's colour: a flat tag-hue fill and the type's icon until the image arrives (COL-33).
  *
  * @example
@@ -101,6 +103,9 @@ export interface ThumbnailProps extends Omit<
  *
  * @example
  * <Thumbnail src={file.url480} srcSet={file.srcset} sizes="48px" placeholder={file.blur} alt="" />
+ *
+ * @example
+ * <Thumbnail src={frame.src} size="video" alt="" fallback={<ImageOffIcon />} />
  *
  * @example
  * <Thumbnail src={sheet.thumb} hue={FILE_KIND_HUE.spreadsheet} fallback={<FileSpreadsheetIcon />} alt="" />
@@ -141,11 +146,13 @@ export function Thumbnail({
       data-hue={hue}
       data-loading={waiting ? "" : undefined}
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-tile",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
         hue ? HUE_CLASSES[hue] : "bg-muted text-muted-foreground",
         size === "sm"
-          ? "size-8 [&_svg:not([class*='size-'])]:size-4"
-          : "size-12 [&_svg:not([class*='size-'])]:size-6",
+          ? "size-8 rounded-tile [&_svg:not([class*='size-'])]:size-4"
+          : size === "video"
+            ? "aspect-video w-full rounded-block [&_svg:not([class*='size-'])]:size-6"
+            : "size-12 rounded-tile [&_svg:not([class*='size-'])]:size-6",
         className,
       )}
       {...props}

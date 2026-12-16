@@ -1,0 +1,552 @@
+// @vegastack deck-preview@0.176.0 sha256-tUVzVIYHIFMzisvcnevM5Bh0jvMatELRjiamyL0EKQY=
+
+"use client";
+
+import * as React from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { cn } from "@vegastack/design";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  PresentationIcon,
+  XIcon,
+} from "lucide-react";
+
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ChatCard } from "@/components/ui/chat-card";
+import { Dialog, DialogPortal } from "@/components/ui/dialog";
+import { useShownText } from "@/components/ui/inline-chip";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAnnouncer } from "@/components/ui/use-announcer";
+
+/* ---
+A deck is shown from slides the HOST provides — this file never opens a .pptx. The host reads the
+deck (the web app reads its slides' words off the page's thread, inside its caps, and can render a
+page as a picture) and hands over `DeckSlide`s: a title and lines, or a picture of the slide. A
+deck the host can't read is not a deck here: show the file card (`FilePreview`) instead.
+
+Three parts share the slide face: `DeckPreview` (the chat's card: header line, cover, the other
+slides as thumbnails, Present first), `DeckPresenter` (the deck full screen, a slide at a time) and
+`FileViewer`'s deck stage (every slide, one after another, with Present in its header).
+
+A slide's words are the agent's or a person's: they render through `useShownText`, so a mention of
+something the reader may not open shows as restricted, never its name.
+--- */
+
+/** One slide, as the host read it. */
+export type DeckSlide = {
+  /** The slide's title (its first text). */
+  title?: string;
+  /** The slide's other lines, in order. */
+  lines?: readonly string[];
+  /**
+   * A picture of the slide the host rendered — a page image. When given it is the slide; the title
+   * is its text alternative.
+   */
+  image?: { src: string; srcSet?: string; alt?: string } | null;
+};
+
+/** Props accepted by `DeckSlideFace`. */
+export interface DeckSlideFaceProps extends Omit<
+  React.ComponentProps<"div">,
+  "children"
+> {
+  /** The slide to draw. */
+  slide: DeckSlide;
+  /**
+   * The deck's first slide: its title centred low with the first line under it.
+   * @default false
+   */
+  cover?: boolean;
+  /**
+   * Every word shown (the viewer, Present): a slide with more than fits scrolls. Off, a clipped
+   * thumbnail.
+   * @default false
+   */
+  whole?: boolean;
+}
+
+// The face steps its type with its own width (container queries), so a cover tile in a card and a
+// slide full screen read the same.
+const TITLE =
+  "text-xs/tight font-semibold @xs/slide:text-sm/tight @md/slide:text-lg @2xl/slide:text-2xl @5xl/slide:text-4xl";
+const COVER_TITLE =
+  "text-sm/tight font-semibold @xs/slide:text-base/tight @md/slide:text-2xl @2xl/slide:text-4xl @5xl/slide:text-6xl";
+const LINE =
+  "text-xs/snug @md/slide:text-sm @2xl/slide:text-base @5xl/slide:text-2xl";
+const PAD = "p-2 @xs/slide:p-3 @md/slide:p-6 @2xl/slide:p-10 @5xl/slide:p-16";
+
+/**
+ * `DeckSlideFace` — one slide in its 16:9 box, in the page's ink at the box's scale. A picture the
+ * host rendered fills it; otherwise the cover centres its title with the first line under it, and
+ * any other slide has its title on top and its lines as bullets.
+ *
+ * @example
+ * <DeckSlideFace slide={slides[0]} cover />
+ */
+export function DeckSlideFace({
+  slide,
+  cover = false,
+  whole = false,
+  className,
+  ...props
+}: DeckSlideFaceProps) {
+  const shown = useShownText();
+  const title = slide.title ? shown(slide.title) : "";
+  const lines = (slide.lines ?? []).map((line) => shown(line));
+  return (
+    <div
+      data-slot="deck-slide"
+      data-cover={cover ? "" : undefined}
+      className={cn(
+        "@container/slide relative aspect-video w-full min-w-0 overflow-hidden rounded-block border border-border bg-background text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {slide.image ? (
+        <img
+          src={slide.image.src}
+          srcSet={slide.image.srcSet}
+          alt={slide.image.alt ?? title}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-contain"
+        />
+      ) : cover ? (
+        <div
+          className={cn(
+            "flex size-full flex-col justify-center gap-1",
+            PAD,
+            whole && "relative overflow-y-auto",
+          )}
+        >
+          <p className={cn(COVER_TITLE, !whole && "line-clamp-2")}>
+            {title || "Untitled deck"}
+          </p>
+          {(whole ? lines : lines.slice(0, 1)).map((line, i) => (
+            <p
+              key={i}
+              className={cn(
+                LINE,
+                "text-muted-foreground",
+                !whole && "line-clamp-2",
+              )}
+            >
+              {line}
+            </p>
+          ))}
+        </div>
+      ) : (
+        <div
+          className={cn(
+            "flex size-full flex-col gap-1 @md/slide:gap-3",
+            PAD,
+            whole && "relative overflow-y-auto",
+          )}
+          // A slide with more than fits scrolls, by keyboard too: nothing on it is ever cut.
+          tabIndex={whole ? 0 : undefined}
+        >
+          <p className={cn(TITLE, !whole && "line-clamp-2")}>
+            {title || "Untitled slide"}
+          </p>
+          <ul
+            className={cn(
+              // A thumbnail too small to read its lines shows only the title.
+              "hidden flex-col gap-0.5 @xs/slide:flex @md/slide:gap-1.5",
+              LINE,
+              !whole && "min-h-0 overflow-hidden",
+            )}
+          >
+            {lines.map((line, i) => (
+              <li key={i} className="flex gap-1.5">
+                <span aria-hidden="true" className="text-muted-foreground">
+                  •
+                </span>
+                <span className="min-w-0">{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Props accepted by `DeckPresenter`. */
+export interface DeckPresenterProps {
+  /** The deck's slides. */
+  slides: readonly DeckSlide[];
+  /** The deck's name: the presenter's accessible name ("Presenting <name>") and its footer. */
+  name: string;
+  /** Whether the deck is presenting. */
+  open: boolean;
+  /** Called with `false` when the presentation ends (Esc, ×, leaving full screen). */
+  onOpenChange: (open: boolean) => void;
+  /**
+   * The slide it starts on (0-based), read each time it opens.
+   * @default 0
+   */
+  startAt?: number;
+  /**
+   * Called with the slide shown, as the presenter moves.
+   * @default undefined
+   */
+  onSlideChange?: (index: number) => void;
+}
+
+/** The keys that move a presentation, and where to. */
+function presentStep(key: string, index: number, count: number): number | null {
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowDown":
+    case "PageDown":
+    case " ":
+    case "Enter":
+      return Math.min(count - 1, index + 1);
+    case "ArrowLeft":
+    case "ArrowUp":
+    case "PageUp":
+    case "Backspace":
+      return Math.max(0, index - 1);
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
+/**
+ * `DeckPresenter` — the deck full screen, a slide at a time, on a dark stage. →, ↓, Page Down,
+ * Space and Enter go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends. It asks
+ * the browser for full screen and ends when the reader leaves it; the fixed stage covers the window
+ * either way. Focus returns to whatever started it.
+ *
+ * @example
+ * const [presenting, setPresenting] = React.useState(false);
+ * <Button onClick={() => setPresenting(true)}>Present</Button>
+ * <DeckPresenter slides={slides} name="Q3 review.pptx" open={presenting} onOpenChange={setPresenting} />
+ */
+export function DeckPresenter({
+  slides,
+  name,
+  open,
+  onOpenChange,
+  startAt = 0,
+  onSlideChange,
+}: DeckPresenterProps) {
+  const count = slides.length;
+  const [index, setIndex] = React.useState(startAt);
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setIndex(Math.max(0, Math.min(count - 1, startAt)));
+  }
+  const shownIndex = Math.max(0, Math.min(count - 1, index));
+  const popup = React.useRef<HTMLDivElement | null>(null);
+  const { announce, Announcer } = useAnnouncer();
+  const changeRef = React.useRef(onOpenChange);
+  React.useLayoutEffect(() => {
+    changeRef.current = onOpenChange;
+  });
+
+  const go = (next: number) => {
+    if (next === shownIndex || next < 0 || next >= count) return;
+    setIndex(next);
+    onSlideChange?.(next);
+    announce(`Slide ${next + 1} of ${count}`);
+  };
+
+  // Full screen where the browser allows it; leaving full screen ends the presentation.
+  React.useEffect(() => {
+    if (!open) return;
+    const element = popup.current;
+    let entered = false;
+    const left = () => {
+      if (document.fullscreenElement) entered = true;
+      else if (entered) changeRef.current(false);
+    };
+    document.addEventListener("fullscreenchange", left);
+    void element?.requestFullscreen?.().catch(() => undefined);
+    return () => {
+      document.removeEventListener("fullscreenchange", left);
+      if (document.fullscreenElement)
+        void document.exitFullscreen().catch(() => undefined);
+    };
+  }, [open]);
+
+  const slide = slides[shownIndex];
+  return (
+    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
+      <DialogPortal>
+        <DialogPrimitive.Popup
+          ref={popup}
+          data-slot="deck-presenter"
+          initialFocus={popup}
+          aria-label={`Presenting ${name}`}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const target = event.target as HTMLElement;
+            // A focused control keeps Space and Enter for itself.
+            if (
+              (event.key === " " || event.key === "Enter") &&
+              target.closest("button, a[href]")
+            )
+              return;
+            const next = presentStep(event.key, shownIndex, count);
+            if (next === null) return;
+            event.preventDefault();
+            go(next);
+          }}
+          className="dark fixed inset-0 z-50 flex flex-col bg-background text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+        >
+          <div className="flex min-h-0 flex-1 items-center justify-center p-4 pt-[calc(var(--spacing)*4+env(safe-area-inset-top))] sm:p-8">
+            {slide ? (
+              <div className="w-full max-w-[min(100%,calc((100dvh-7rem)*16/9))]">
+                <DeckSlideFace
+                  key={shownIndex}
+                  slide={slide}
+                  cover={shownIndex === 0}
+                  whole
+                  aria-label={`Slide ${shownIndex + 1} of ${count}`}
+                  role="group"
+                  className="rounded-none border-0"
+                />
+              </div>
+            ) : null}
+          </div>
+          <div
+            data-slot="deck-presenter-bar"
+            className="flex items-center justify-between gap-2 ps-[calc(var(--spacing)*4+env(safe-area-inset-left))] pe-[calc(var(--spacing)*4+env(safe-area-inset-right))] pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]"
+          >
+            <DialogPrimitive.Title className="min-w-0 text-sm text-muted-foreground">
+              <span className="block truncate">{name}</span>
+            </DialogPrimitive.Title>
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Previous slide"
+                disabled={shownIndex === 0}
+                onClick={() => go(shownIndex - 1)}
+              >
+                <ChevronLeftIcon className="rtl:rotate-180" />
+              </Button>
+              <span
+                data-slot="deck-presenter-count"
+                className="min-w-14 text-center text-sm tabular-nums"
+              >
+                {count ? `${shownIndex + 1} / ${count}` : ""}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Next slide"
+                disabled={shownIndex >= count - 1}
+                onClick={() => go(shownIndex + 1)}
+              >
+                <ChevronRightIcon className="rtl:rotate-180" />
+              </Button>
+              <DialogPrimitive.Close
+                data-slot="deck-presenter-end"
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="End the presentation"
+                  />
+                }
+              >
+                <XIcon />
+              </DialogPrimitive.Close>
+            </div>
+          </div>
+          <Announcer />
+        </DialogPrimitive.Popup>
+      </DialogPortal>
+    </Dialog>
+  );
+}
+
+/** Props accepted by `DeckPreview`. */
+export interface DeckPreviewProps extends Omit<
+  React.ComponentProps<"section">,
+  "children" | "title"
+> {
+  /** The deck's file name. */
+  name: string;
+  /** The slides, or `null` while the host is still reading them. */
+  slides: readonly DeckSlide[] | null;
+  /** The download URL (attachment disposition). */
+  downloadHref: string;
+  /**
+   * Opens the deck in the viewer, at a slide (0-based) — the cover or a thumbnail.
+   * @default undefined
+   */
+  onOpen?: (slide: number) => void;
+  /**
+   * Present the deck. Without it the card presents its own `slides` with `DeckPresenter`; pass it
+   * to present differently (read the deck afresh first, say).
+   * @default undefined
+   */
+  onPresent?: () => void;
+  /**
+   * More actions after Present and Open: Open in Google Slides, Save to Library.
+   * @default undefined
+   */
+  actions?: React.ReactNode;
+  /**
+   * How many of the other slides show as thumbnails under the cover before "+N".
+   * @default 6
+   */
+  maxThumbnails?: number;
+}
+
+/**
+ * `DeckPreview` — a deck an agent made, as a chat card: the header line (glyph · name · slide count
+ * · Download), the cover slide, the other slides as a row of thumbnails, then Present first and
+ * Open. The cover and each thumbnail open the viewer at that slide; Present shows it full screen.
+ * While the host reads the deck the cover is a skeleton; a deck it can't read is `FilePreview`, not
+ * this.
+ *
+ * @example
+ * <DeckPreview
+ *   name="Q3 review.pptx"
+ *   slides={slides}
+ *   downloadHref={file.downloadHref}
+ *   onOpen={(slide) => openViewer(file.id, slide)}
+ * />
+ */
+export function DeckPreview({
+  name,
+  slides,
+  downloadHref,
+  onOpen,
+  onPresent,
+  actions,
+  maxThumbnails = 6,
+  className,
+  ...props
+}: DeckPreviewProps) {
+  const [presenting, setPresenting] = React.useState(false);
+  const count = slides?.length ?? null;
+  const rest = slides ? slides.slice(1, 1 + maxThumbnails) : [];
+  const more = slides ? Math.max(0, slides.length - 1 - rest.length) : 0;
+  const cover = slides?.[0];
+  return (
+    <ChatCard
+      data-deck=""
+      aria-label={`Deck ${name}`}
+      className={cn("max-w-140 motion-enter-up", className)}
+      title={
+        <span className="flex min-w-0 items-center gap-2">
+          <PresentationIcon
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+          <span className="truncate">{name}</span>
+        </span>
+      }
+      meta={count === null ? null : `${count} slide${count === 1 ? "" : "s"}`}
+      aside={
+        <a
+          href={downloadHref}
+          download
+          data-slot="deck-preview-download"
+          aria-label={`Download ${name}`}
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+        >
+          <DownloadIcon />
+        </a>
+      }
+      actions={
+        <>
+          <Button
+            size="sm"
+            disabled={!slides?.length}
+            data-slot="deck-preview-present"
+            onClick={() => (onPresent ? onPresent() : setPresenting(true))}
+          >
+            <PresentationIcon data-icon="inline-start" />
+            Present
+          </Button>
+          {onOpen ? (
+            <Button size="sm" variant="ghost" onClick={() => onOpen(0)}>
+              Open
+            </Button>
+          ) : null}
+          {actions}
+        </>
+      }
+      {...props}
+    >
+      <div
+        data-slot="deck-preview-body"
+        className="flex min-w-0 flex-col gap-2"
+      >
+        {cover ? (
+          onOpen ? (
+            <Button
+              variant="ghost"
+              aria-label={`Open ${name}`}
+              onClick={() => onOpen(0)}
+              className="block h-auto w-full rounded-block p-0 text-start font-normal whitespace-normal"
+            >
+              <DeckSlideFace slide={cover} cover />
+            </Button>
+          ) : (
+            <DeckSlideFace slide={cover} cover />
+          )
+        ) : (
+          <Skeleton
+            data-slot="deck-preview-loading"
+            className="aspect-video w-full rounded-block"
+          />
+        )}
+        {rest.length ? (
+          <ol
+            data-slot="deck-preview-slides"
+            aria-label="Slides"
+            className="relative -mx-1 flex snap-x snap-mandatory scroll-fade-x scrollbar-none gap-2 overflow-x-auto overscroll-x-contain px-1 pb-0.5"
+          >
+            {rest.map((slide, i) => (
+              <li key={i} className="w-28 shrink-0 snap-start">
+                {onOpen ? (
+                  <Button
+                    variant="ghost"
+                    aria-label={`Open slide ${i + 2}`}
+                    onClick={() => onOpen(i + 1)}
+                    className="block h-auto w-full rounded-block p-0 text-start font-normal whitespace-normal"
+                  >
+                    <DeckSlideFace slide={slide} />
+                  </Button>
+                ) : (
+                  <DeckSlideFace slide={slide} />
+                )}
+              </li>
+            ))}
+            {more ? (
+              <li
+                data-slot="deck-preview-more"
+                className="flex aspect-video w-28 shrink-0 snap-start items-center justify-center rounded-block bg-muted text-xs text-muted-foreground tabular-nums"
+              >
+                +{more}
+              </li>
+            ) : null}
+          </ol>
+        ) : null}
+      </div>
+      {slides && !onPresent ? (
+        <DeckPresenter
+          slides={slides}
+          name={name}
+          open={presenting}
+          onOpenChange={setPresenting}
+        />
+      ) : null}
+    </ChatCard>
+  );
+}
