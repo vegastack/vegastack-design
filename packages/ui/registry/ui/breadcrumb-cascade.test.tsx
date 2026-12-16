@@ -250,6 +250,25 @@ test("BreadcrumbTrail compact goes back to the parent even when linkRender carri
     .toHaveAttribute("href", "/settings");
 });
 
+test("BreadcrumbTrail compact goes back past the record on one of its tabs", async () => {
+  const screen = await render(
+    <BreadcrumbTrail
+      compact
+      steps={[
+        { label: "Leads", href: "/sales/leads" },
+        {
+          label: "Lobby relight for a 220-room business hotel",
+          href: "/sales/leads/l1",
+        },
+        { label: "Activity", tab: true },
+      ]}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("link", { name: "Back to Leads" }))
+    .toHaveAttribute("href", "/sales/leads");
+});
+
 test("BreadcrumbTrail compact goes back to the nearest step with a link, and shows its name whole or not at all", async () => {
   const trail = (width: number) => (
     <div style={{ width, display: "flex" }}>
