@@ -14140,7 +14140,7 @@
       "name": "inline-chip",
       "type": "registry:ui",
       "title": "Inline Chip",
-      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
+      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, every kind on one neutral chip told apart by its glyph and the reader themselves in blue, with restricted, deleted, trashed, former and loading states; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
       "categories": ["data-display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -14153,6 +14153,7 @@
         "@vegastack/person-avatar",
         "@vegastack/avatar",
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/link-provider"
       ],
       "files": [

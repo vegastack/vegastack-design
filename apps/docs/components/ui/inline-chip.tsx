@@ -1,19 +1,21 @@
-// @vegastack inline-chip@0.166.1 sha256-uV+Y7gWzpjI2CyxHgmXORhE4gxU2KjvzFcKzdYa/wr4=
+// @vegastack inline-chip@0.166.1 sha256-y1UaCQ+AMZ6EoOJVlQuhALnpj2Y0JKbO3vgIvncHiSc=
 
 "use client";
 
 import * as React from "react";
 import {
+  appOrigins,
   inAppPath,
   isPlainClick,
   linkAction,
   useLinkProvider,
 } from "@/components/ui/link-provider";
-import { Bot, CircleCheck, Link2, UserRound } from "lucide-react";
+import { Bot, CircleCheck, Link2, Lock, Trash2, UserRound } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { FileTypeIcon } from "@/lib/file-kind";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { AvatarHue } from "@/components/ui/avatar";
 import {
   HoverCard,
@@ -125,6 +127,18 @@ export interface InlineChipResolver {
   /** A small preview for a non-person chip's hover card (a task's title and status). */
   preview?: (kind: InlineChipKind, id: string) => React.ReactNode;
   /**
+   * A plain reference written in the text (`#889`, `P-12`, `R-12`) as the record it names, or
+   * `null` to leave it as text. `MarkdownView` (and so `TextEdit`'s read view and `Comments`) asks
+   * for each such reference outside code spans and link text, and draws a chip when this answers.
+   */
+  ref?: (text: string) => InlineChipRefTarget | null;
+  /**
+   * An app link (a path, or a full address on one of `LinkProvider`'s origins) as the record it
+   * opens, or `null` to keep the link. `MarkdownView` asks for each in-app link and draws a chip,
+   * linked to the same address, when this answers.
+   */
+  appLink?: (href: string) => InlineChipRefTarget | null;
+  /**
    * Opens a chip on a plain click or Enter (a file in the viewer, a task in a sheet). ⌘/Ctrl-click
    * and middle-click still open a linked chip in a new tab. Return `false` to let the link
    * navigate instead.
@@ -147,7 +161,18 @@ export interface InlineChipResolver {
   ) => Promise<InlineChipLinkPreview | null>;
 }
 
-/** A chip's record state (`InlineChipResolver.state`): the same three props a chip takes. */
+/** What `InlineChipResolver.ref` and `appLink` answer: the record a reference or link names. */
+export interface InlineChipRefTarget {
+  kind: InlineChipKind;
+  id: string;
+  /** The record's current name. */
+  label: string;
+}
+
+/**
+ * A chip's record state (`InlineChipResolver.state`), with the same names as the chip's props. The
+ * provider's answer applies wherever the chip doesn't pass the prop itself.
+ */
 export interface InlineChipState {
   /** A finished task: the check instead of the task glyph. @default false */
   done?: boolean;
@@ -160,6 +185,24 @@ export interface InlineChipState {
    * or the spinner while it records). A finished task's check still wins. @default undefined
    */
   icon?: React.ReactElement;
+  /** The reader may not open it: muted, a lock, "Restricted <noun>", never a link. @default false */
+  restricted?: boolean;
+  /** Gone: muted, "Deleted <noun>", never a link. @default false */
+  deleted?: boolean;
+  /** In the Trash: the title muted, an "In Trash" tag, no link. @default false */
+  trashed?: boolean;
+  /** A trashed record this reader may restore: Restore shows on hover or focus. @default false */
+  canRestore?: boolean;
+  /** Restores a trashed record (with `canRestore`). @default undefined */
+  onRestore?: () => void;
+  /** A former member or a record that no longer applies: muted, otherwise unchanged. @default false */
+  former?: boolean;
+  /** Still resolving: the stored label, muted and pulsing, no link yet. @default false */
+  loading?: boolean;
+  /** The reader themselves: the soft blue "you" tint. @default false */
+  self?: boolean;
+  /** The record's current name; wins over the label stored in the text. @default undefined */
+  label?: string;
 }
 
 /** What `InlineChipResolver.linkPreview` answers for a link. */
@@ -219,16 +262,44 @@ function kindNoun(kind: InlineChipKind, resolver: InlineChipResolver | null) {
   return resolver?.kinds?.[kind]?.noun ?? BUILT_IN_KIND[kind]?.noun ?? "Item";
 }
 
+/** The noun inside a sentence ("Restricted task"): lower case, unless it is an acronym ("CRM"). */
+function nounInText(noun: string) {
+  return /^[A-Z]{2}/.test(noun)
+    ? noun
+    : noun.charAt(0).toLowerCase() + noun.slice(1);
+}
+
 /**
- * Each kind's ground and ink. A person is the one coloured chip (the tag blue, as on every person
- * surface); every other chip — an agent, a file, any record — wears the same neutral page chip and is told apart by its icon alone, so a paragraph of
- * references reads as text rather than a legend. A restricted chip is muted whatever its kind.
+ * The words a chip shows for a target the reader can't open or that is gone ("Restricted task",
+ * "Deleted page"), so a list naming hidden chips (a cell's "+2") says the same and never the name.
+ *
+ * @example
+ * inlineChipStateLabel("task", "restricted", resolver); // "Restricted task"
  */
-const PERSON_TONE =
-  "bg-tag-blue-subtle [--inline-chip-ink:var(--tag-blue-text)]";
+export function inlineChipStateLabel(
+  kind: InlineChipKind,
+  state: "restricted" | "deleted",
+  resolver: InlineChipResolver | null,
+): string {
+  return `${state === "restricted" ? "Restricted" : "Deleted"} ${nounInText(kindNoun(kind, resolver))}`;
+}
+
+/**
+ * The chip's ground and ink. Every chip — a person, an agent, a file, any record — wears the same
+ * neutral page chip and is told apart by its glyph alone, so a paragraph of references reads as
+ * text rather than a legend. The one coloured chip is the reader themselves (`self`): the soft tag
+ * blue, as Slack and Linear tint your own name (chat artifacts M6). A chip the reader can't open
+ * or that no longer applies (restricted, deleted, trashed, former, loading) is muted whatever its
+ * kind: the muted ink on the muted ground, gated at 4.5:1.
+ */
+const SELF_TONE = "bg-tag-blue-subtle [--inline-chip-ink:var(--tag-blue-text)]";
 const RECORD_TONE = "bg-muted [--inline-chip-ink:var(--foreground)]";
-const toneOf = (kind: InlineChipKind) =>
-  kind === "user" ? PERSON_TONE : RECORD_TONE;
+const MUTED_TONE =
+  "bg-muted font-normal [--inline-chip-ink:var(--muted-foreground)]";
+
+/** A tag after the label ("Canceled", "Inactive", "In Trash"): at the chip's baseline, no taller. */
+const TAG =
+  "h-auto px-1.5 py-px align-baseline leading-none font-normal text-muted-foreground";
 
 /**
  * The chip's box: one unbroken inline-block line, padded 4px each side, the `rounded-inline` corner, cut
@@ -241,7 +312,7 @@ const toneOf = (kind: InlineChipKind) =>
  * anything.
  */
 const CHIP =
-  "relative inline-block max-w-full overflow-x-clip text-ellipsis -my-px whitespace-nowrap rounded-inline px-1 py-px font-medium no-underline transition-colors before:absolute before:inset-x-0 before:-inset-y-px before:content-[''] data-restricted:bg-muted data-restricted:[--inline-chip-ink:var(--muted-foreground)] data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
+  "relative inline-block max-w-full overflow-x-clip text-ellipsis -my-px whitespace-nowrap rounded-inline px-1 py-px font-medium no-underline transition-colors before:absolute before:inset-x-0 before:-inset-y-px before:content-[''] data-loading:animate-pulse data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
 
 /**
  * The glyph box (`glyph-box inline-glyph`, design-tokens): one square for every kind, centred on the label's
@@ -369,6 +440,40 @@ export interface InlineChipProps extends Omit<
    * @default false
    */
   done?: boolean;
+  /**
+   * Gone: a muted "Deleted <noun>" (the stored label never shows), never a link.
+   * @default the provider's state(kind, targetId).deleted
+   */
+  deleted?: boolean;
+  /**
+   * In the Trash: the title muted with an "In Trash" tag, no link.
+   * @default the provider's state(kind, targetId).trashed
+   */
+  trashed?: boolean;
+  /**
+   * A trashed target this reader may restore: a Restore action shows on hover or focus (a tab
+   * stop) and calls `onRestore`.
+   * @default the provider's state(kind, targetId).canRestore
+   */
+  canRestore?: boolean;
+  /** Restores a trashed target. @default the provider's state(kind, targetId).onRestore */
+  onRestore?: () => void;
+  /**
+   * A former member, or a record that no longer applies: muted, otherwise unchanged.
+   * @default the provider's state(kind, targetId).former
+   */
+  former?: boolean;
+  /**
+   * Still resolving: the stored label shows muted and pulsing (a label-less chip keeps a
+   * skeleton's width), with no link until it resolves.
+   * @default the provider's state(kind, targetId).loading
+   */
+  loading?: boolean;
+  /**
+   * The reader themselves: the soft blue "you" tint.
+   * @default the provider's state(kind, targetId).self
+   */
+  self?: boolean;
 }
 
 /** Keys that leave a chip's card open: modifiers alone, and Tab (which moves focus to the chip). */
@@ -411,7 +516,7 @@ function safeUrl(value: string): string {
  */
 export function InlineChip({
   kind,
-  label,
+  label: storedLabel,
   recordKey,
   targetId = "",
   href: hrefProp,
@@ -426,6 +531,13 @@ export function InlineChip({
   struck: struckProp,
   status: statusProp,
   done: doneProp,
+  deleted: deletedProp,
+  trashed: trashedProp,
+  canRestore: canRestoreProp,
+  onRestore: onRestoreProp,
+  former: formerProp,
+  loading: loadingProp,
+  self: selfProp,
   className,
   onKeyDown,
   ...props
@@ -436,12 +548,39 @@ export function InlineChip({
     struckProp !== undefined ||
     doneProp !== undefined ||
     statusProp !== undefined;
-  const restrictedState = restrictedProp ?? targetId.startsWith("restricted:");
-  const given =
-    own || restrictedState ? null : resolver?.state?.(kind, targetId);
+  // A target marked restricted here is never looked up: its state could carry its name.
+  const restrictedHere =
+    restrictedProp ?? (targetId.startsWith("restricted:") ? true : undefined);
+  const given = restrictedHere ? null : resolver?.state?.(kind, targetId);
   const struck = (own ? struckProp : given?.struck) === true;
   const done = (own ? doneProp : given?.done) === true;
   const status = own ? statusProp : (given?.status ?? undefined);
+  // Every other state: the chip's own prop where it passes one, else the provider's answer.
+  const restricted = restrictedHere ?? given?.restricted === true;
+  const deleted = !restricted && (deletedProp ?? given?.deleted) === true;
+  const trashed =
+    !restricted && !deleted && (trashedProp ?? given?.trashed) === true;
+  const loading =
+    !restricted && !deleted && (loadingProp ?? given?.loading) === true;
+  const former = (formerProp ?? given?.former) === true;
+  const self = (selfProp ?? given?.self) === true;
+  const onRestore =
+    trashed && (canRestoreProp ?? given?.canRestore) === true
+      ? (onRestoreProp ?? given?.onRestore)
+      : undefined;
+  // The access boundary: a target the reader may not open, or one that is gone, shows only its
+  // kind — never its name, link, card, preview or photo.
+  const blocked = restricted || deleted;
+  // Nothing to open: blocked, in the Trash, or not resolved yet.
+  const inert = blocked || trashed || loading;
+  const muted = inert || former;
+  const label = blocked
+    ? inlineChipStateLabel(
+        kind,
+        restricted ? "restricted" : "deleted",
+        resolver,
+      )
+    : given?.label || storedLabel;
   // The card shows for a pointer resting on the chip (or focus on it), never in the way of
   // typing: a key pressed outside it — in the text it covers, a comment box under it — closes it.
   // Escape closes only the card: it goes no further (an editor keeps its caret, a dialog stays).
@@ -468,31 +607,30 @@ export function InlineChip({
     document.addEventListener("keydown", close, true);
     return () => document.removeEventListener("keydown", close, true);
   }, [cardOpen]);
-  const restricted = restrictedProp ?? targetId.startsWith("restricted:");
   const person =
-    kind !== "user" || restricted
+    kind !== "user" || inert
       ? null
       : // An unknown person still gets a card: initials and the chip's name.
         ((personProp !== undefined
           ? personProp
           : resolver?.person?.(targetId)) ?? { name: label, image });
   const rawHref =
-    restricted || kind === "user"
+    inert || kind === "user"
       ? null
       : hrefProp !== undefined
         ? hrefProp
         : (resolver?.href?.(kind, targetId) ?? null);
   const href = rawHref ? safeUrl(rawHref) || null : null;
-  const onOpen = restricted ? undefined : (onOpenProp ?? resolver?.onOpen);
+  const onOpen = inert ? undefined : (onOpenProp ?? resolver?.onOpen);
   const preview =
-    restricted || kind === "user"
+    inert || kind === "user"
       ? null
       : previewProp !== undefined
         ? previewProp
         : (resolver?.preview?.(kind, targetId) ?? null);
-  const photo = restricted ? "" : safeUrl(person?.image ?? image ?? "");
+  const photo = blocked ? "" : safeUrl(person?.image ?? image ?? "");
   // The caller's own avatar (any `Person`, in its kind's shape) leads in place of the glyph.
-  const face = restricted
+  const face = blocked
     ? null
     : avatarProp !== undefined
       ? avatarProp
@@ -531,7 +669,7 @@ export function InlineChip({
       }
     }
     // No surface hand-off: an in-app link opens in place through the app's router.
-    const path = href ? inAppPath(href, links.origin) : null;
+    const path = href ? inAppPath(href, appOrigins(links)) : null;
     if (
       path !== null &&
       links.navigate &&
@@ -543,14 +681,21 @@ export function InlineChip({
     }
   };
 
-  const kindIcon = (!own ? given?.icon : undefined) ??
+  // A restricted target shows a lock, a trashed one the Trash; a deleted one keeps its kind's glyph.
+  const kindIcon = restricted ? (
+    <Lock />
+  ) : trashed ? (
+    <Trash2 />
+  ) : (
+    ((!own && !deleted ? given?.icon : undefined) ??
     resolver?.kinds?.[kind]?.icon ??
-    BUILT_IN_KIND[kind]?.icon ?? <Link2 />;
+    BUILT_IN_KIND[kind]?.icon ?? <Link2 />)
+  );
   // A person chip leads with their avatar — the photo, else their initials on their colour — as
   // a comment's avatar does; other chips with a photo show it too.
   // A done target's check wins over a caller's avatar: the check is its state.
   const glyph =
-    face && !done ? (
+    face && !done && !inert ? (
       <PersonAvatar
         person={{
           ...face,
@@ -563,7 +708,7 @@ export function InlineChip({
         className={FACE}
         style={FACE_SIZE}
       />
-    ) : photo || person ? (
+    ) : !inert && (photo || person) ? (
       <PersonAvatar
         person={{
           name: person?.name ?? label,
@@ -575,7 +720,7 @@ export function InlineChip({
         data-slot="inline-chip-avatar"
         className={AVATAR}
       />
-    ) : done ? (
+    ) : done && !inert ? (
       // A done target's check is its state, so it is named; every other glyph is decoration.
       <CircleCheck
         role="img"
@@ -583,7 +728,7 @@ export function InlineChip({
         data-slot="inline-chip-icon"
         className={ICON}
       />
-    ) : kind === "file" ? (
+    ) : kind === "file" && !restricted && !trashed ? (
       <FileTypeIcon
         contentType={contentType}
         name={label}
@@ -606,7 +751,7 @@ export function InlineChip({
   // One box for every kind. A done check names itself; every other glyph is decoration.
   const lead = (
     <span
-      aria-hidden={done && !face ? undefined : true}
+      aria-hidden={done && !face && !inert ? undefined : true}
       data-slot="inline-chip-glyph"
       className={GLYPH}
     >
@@ -618,12 +763,23 @@ export function InlineChip({
     "data-slot": "inline-chip",
     "data-kind": kind,
     "data-restricted": restricted ? "" : undefined,
+    "data-deleted": deleted ? "" : undefined,
+    "data-trashed": trashed ? "" : undefined,
+    "data-former": former ? "" : undefined,
+    "data-loading": loading ? "" : undefined,
+    "data-self": self ? "" : undefined,
     "data-inactive": person?.inactive ? "" : undefined,
     "data-struck": struck ? "" : undefined,
     "data-done": done ? "" : undefined,
     "data-interactive": opens || person ? "" : undefined,
+    "aria-busy": loading ? true : undefined,
     spellCheck: false,
-    className: cn(CHIP, toneOf(kind), className),
+    className: cn(
+      CHIP,
+      "group/inline-chip",
+      muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
+      className,
+    ),
     ...props,
   };
   // The chip never wraps, so the lead and the label always share a line. A struck label's line
@@ -631,12 +787,16 @@ export function InlineChip({
   const words = (
     <>
       {lead}
-      {recordKey ? (
+      {recordKey && !blocked ? (
         <span data-slot="inline-chip-key" className="inline-glyph-key">
           {recordKey}
         </span>
       ) : null}
-      {label}
+      {label ||
+        (loading ? (
+          // Nothing stored yet: the chip keeps a skeleton's width while it resolves.
+          <span aria-hidden className="inline-block w-16" />
+        ) : null)}
     </>
   );
   // The ink sits on an inner span, so a prose root's link colour on the `<a>` never reaches it.
@@ -658,17 +818,55 @@ export function InlineChip({
         <Badge
           variant="outline"
           data-slot="inline-chip-status"
-          className="ms-1 h-auto px-1.5 py-px align-baseline leading-none font-normal text-muted-foreground"
+          className={cn("ms-1", TAG)}
         >
           {status}
         </Badge>
+      ) : null}
+      {trashed ? (
+        // "In Trash", and in its place on hover or focus the Restore action (a tab stop always).
+        <span
+          data-slot="inline-chip-trash"
+          className="ms-1 inline-grid align-baseline *:col-start-1 *:row-start-1"
+        >
+          <Badge
+            variant="outline"
+            data-slot="inline-chip-trash-tag"
+            className={cn(
+              TAG,
+              onRestore &&
+                "group-hover/inline-chip:opacity-0 group-focus-within/inline-chip:opacity-0",
+            )}
+          >
+            In Trash
+          </Badge>
+          {onRestore ? (
+            <Button
+              variant="outline"
+              size="xs"
+              data-slot="inline-chip-restore"
+              aria-label={`Restore ${label}`}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onRestore();
+              }}
+              className={cn(
+                TAG,
+                "pointer-events-none rounded-chip bg-background text-foreground opacity-0 group-hover/inline-chip:pointer-events-auto group-hover/inline-chip:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100",
+              )}
+            >
+              Restore
+            </Button>
+          ) : null}
+        </span>
       ) : null}
       {person?.inactive ? (
         // The person surfaces' "Inactive" badge, at the chip's text baseline and no taller.
         <Badge
           variant="outline"
           data-slot="inline-chip-badge"
-          className="ms-1 h-auto px-1.5 py-px align-baseline leading-none font-normal text-muted-foreground"
+          className={cn("ms-1", TAG)}
         >
           Inactive
         </Badge>
@@ -732,7 +930,7 @@ export function InlineChip({
         person={{
           name: person.name,
           email: person.email,
-          image: restricted
+          image: blocked
             ? null
             : safeUrl(person.cardImage ?? "") || photo || null,
           hue: person.hue ?? null,

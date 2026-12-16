@@ -18,6 +18,11 @@ import { agentFaceFor } from "@/components/ui/agent-face";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { AgentName } from "@/components/ui/person-hover-card";
 import { toggleReaction } from "@/components/ui/reactions";
+import {
+  InlineChipProvider,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
+import { CalendarDays, ListTodo } from "lucide-react";
 
 const NOW = Date.parse("2026-09-26T10:00:00Z");
 const ME = { name: "Asha Rao", email: "asha@acme.com", hue: "blue" as const };
@@ -636,6 +641,54 @@ export function commentsMentions(): ReactNode {
         mentionHref={(kind, id) => `#${kind}-${id}`}
       />
       <CommentList title="Mentions as labels" comments={MENTIONED} now={NOW} />
+    </Demo>
+  );
+}
+
+const REFERENCED: CommentData[] = [
+  {
+    id: "ref-1",
+    author: PRIYA,
+    body: "Same as #889 — we agreed it in R-12. The fix is tracked in [/tasks/T-42](/tasks/T-42).",
+    createdAt: NOW - 2 * 3_600_000,
+  },
+  {
+    id: "ref-2",
+    author: ARJUN,
+    body: "The photometry is in https://www.ies.org/standards/lm-79 and `#889` is the old key.",
+    createdAt: NOW - 3_600_000,
+  },
+];
+
+/** The host's answers for plain references and app links (`InlineChipResolver.ref`, `appLink`). */
+const REFERENCES: InlineChipResolver = {
+  kinds: {
+    task: { icon: <ListTodo />, noun: "Task" },
+    meeting: { icon: <CalendarDays />, noun: "Meeting" },
+  },
+  href: (kind, id) => `#${kind}-${id}`,
+  ref: (text) =>
+    text === "#889"
+      ? { kind: "task", id: "T-889", label: "Measure lobby ceiling" }
+      : text === "R-12"
+        ? { kind: "meeting", id: "m12", label: "Site walk with Acme" }
+        : null,
+  appLink: (href) =>
+    href.endsWith("/tasks/T-42")
+      ? { kind: "task", id: "T-42", label: "Fix the hinge" }
+      : null,
+};
+
+/**
+ * A comment's plain references (`#889`, `R-12`) and app links draw as their records' chips when
+ * the provider names them; an outside address is its site's link chip. Code stays as written.
+ */
+export function commentsReferences(): ReactNode {
+  return (
+    <Demo>
+      <InlineChipProvider value={REFERENCES}>
+        <CommentList title="References" comments={REFERENCED} now={NOW} />
+      </InlineChipProvider>
     </Demo>
   );
 }

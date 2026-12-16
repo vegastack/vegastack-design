@@ -287,7 +287,7 @@
       "disposition": "keep",
       "family": "display",
       "source": "Operator request 2026-10-01 (Regent: one inline chip for mentions and file links everywhere) — standing approval MK 2026-09-30",
-      "rationale": "Upstream ships no inline mention chip. An inline (not inline-flex) box on the text baseline, tinted by kind from the tag hues, composing our hover-card, person-avatar and file-kind; no patch."
+      "rationale": "Upstream ships no inline mention chip. An inline (not inline-flex) box on the text baseline, one neutral chip for every kind with the reader themselves on the tag blue and muted record states (chat artifacts via coordinator, 16-12-2026), composing our hover-card, person-avatar and file-kind; no patch."
     },
     "load-more": {
       "disposition": "keep",

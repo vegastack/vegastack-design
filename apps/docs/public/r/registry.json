@@ -482,7 +482,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.166.1",
-        "integrity": "sha256-hEMcEg1z35Gcn4FZ383lrsSpLNVyj+ACpRqbF8f49VU="
+        "integrity": "sha256-M0apChK26LQDv1f4D8kE6s9+kjTaoXR4G4UQNIfjJWQ="
       }
     },
     {
@@ -2940,7 +2940,7 @@
         "version": "0.133.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-/fAsYSOFLdSHTT62O0ejbROzjrQomEH6jGbSKgiKUIE="
+        "integrity": "sha256-QI2OoWzIOy3zRRqOGwZXfAspo4K4PF9lYKzlcjHC3HE="
       }
     },
     {
@@ -3743,7 +3743,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.169.0",
-        "integrity": "sha256-Eay0m1uUjdd2PYjRChQHaEo0jPeOrJdj8hr6KQCeStM="
+        "integrity": "sha256-lHJRIJacf06Dv9xtKsrxSwmLzhzibnoIJgPOSjY9aVA="
       }
     },
     {
@@ -17434,7 +17434,7 @@
       "name": "inline-chip",
       "type": "registry:ui",
       "title": "Inline Chip",
-      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, a person in blue and every record neutral with its kind's icon; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
+      "description": "The one inline reference in running text — a person, page, file, task, meeting, customer, project, product or family — on the text's baseline at its size, every kind on one neutral chip told apart by its glyph and the reader themselves in blue, with restricted, deleted, trashed, former and loading states; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
       "categories": [
         "data-display"
       ],
@@ -17449,6 +17449,7 @@
         "@vegastack/person-avatar",
         "@vegastack/avatar",
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -17462,7 +17463,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.166.1",
-        "integrity": "sha256-uV+Y7gWzpjI2CyxHgmXORhE4gxU2KjvzFcKzdYa/wr4="
+        "integrity": "sha256-y1UaCQ+AMZ6EoOJVlQuhALnpj2Y0JKbO3vgIvncHiSc="
       }
     },
     {
@@ -17519,7 +17520,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.166.1",
-        "integrity": "sha256-zEIlJKJAzUzQR6llMHUdXz/58L+5DlG5OuBX1aZJqrw="
+        "integrity": "sha256-keXFhJsu6S/j6sTczRVVf47Uo2ANFLbWSWvLEBLKusY="
       }
     },
     {
@@ -20764,7 +20765,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.170.0",
-        "integrity": "sha256-1stzbxT/Jr7i2sM4/fDJYCJQ8l7VZwqNhcKkOlYR2ns="
+        "integrity": "sha256-8alJtny+iViZrw/fOiM2l53XPs8xpPubZX8jEDeCAaw="
       }
     },
     {
@@ -26763,7 +26764,7 @@
         "whenToUse": "Once, at the app root, with the router's push and the app's origin; AppLink or useOpenLink for a link or Open button of your own.",
         "whenNotToUse": "A link that must always open a new tab inside an unanswered dialog (RecordList's ↗), or a download.",
         "version": "0.61.0",
-        "integrity": "sha256-eId3dqxt0tj2NPLljx3CWkDPvapIOAPesO8VzgrudWU="
+        "integrity": "sha256-Rkk56q0Num2J6nTIUWGpvNM2CZfa8N1rGmR9j1jNB4I="
       }
     },
     {

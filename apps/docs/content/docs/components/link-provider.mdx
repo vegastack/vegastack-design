@@ -42,11 +42,11 @@ export function AppLinks({
 
 Every VegaStack link below it then follows one rule:
 
-| The link                                                    | A plain click                                             | ⌘/Ctrl/Shift/Alt or middle click    |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
-| An in-app path (`/tasks/42`), or a full address on `origin` | `navigate(path)` — only the page changes, in the same tab | The browser's (a new tab or window) |
-| Another web origin                                          | A new tab, `rel="noopener noreferrer"`                    | The browser's                       |
-| `mailto:`, a bare `#anchor`                                 | The browser's                                             | The browser's                       |
+| The link                                                                        | A plain click                                             | ⌘/Ctrl/Shift/Alt or middle click    |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| An in-app path (`/tasks/42`), or a full address on `origin` or any of `origins` | `navigate(path)` — only the page changes, in the same tab | The browser's (a new tab or window) |
+| Another web origin                                                              | A new tab, `rel="noopener noreferrer"`                    | The browser's                       |
+| `mailto:`, a bare `#anchor`                                                     | The browser's                                             | The browser's                       |
 
 It is read by default by `MarkdownView` (every rendered rich text: chat answers, citations,
 comments, summaries), `InlineChip` without an `onOpen`, `RecordChip`'s ↗, `DataList` rows, and
@@ -115,6 +115,11 @@ const openLink = useOpenLink();
       type: "string",
       description:
         "The app's own origin: a full address on it is an in-app link. The same value on the server and the client.",
+    },
+    origins: {
+      type: "readonly string[]",
+      description:
+        "Every address the workspace's app answers on (its configured app addresses): a full address on any of them is an in-app link too. Additive to origin; defaults to the current page's origin once hydrated.",
     },
   }}
 />
