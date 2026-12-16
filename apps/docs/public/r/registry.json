@@ -18428,8 +18428,8 @@
       "meta": {
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
-        "version": "0.174.1",
-        "integrity": "sha256-0jyCBYKVHU8bw7VxV7+/rR2JsaOYoTs8dFhQWNYorfw="
+        "version": "0.175.4",
+        "integrity": "sha256-daqodtXm4bNdMp5yTjaA+XtwOrCNrIEdxQqawZho858="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -18937,8 +18937,8 @@
       "meta": {
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
-        "version": "0.174.0",
-        "integrity": "sha256-rjppf9U1ls+QLiIGQR8sjbcB09K8egRmRIToHONmlOE="
+        "version": "0.175.4",
+        "integrity": "sha256-agvPBNXJIK0VzoYAruH/h5yocO4Q9OHPBLszlYRzrKE="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack property-list@0.174.1 sha256-0jyCBYKVHU8bw7VxV7+/rR2JsaOYoTs8dFhQWNYorfw=
+// @vegastack property-list@0.175.4 sha256-daqodtXm4bNdMp5yTjaA+XtwOrCNrIEdxQqawZho858=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
