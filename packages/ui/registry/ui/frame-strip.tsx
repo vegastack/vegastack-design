@@ -42,7 +42,7 @@ export function frameClock(ms: number): string {
 /** Props accepted by `FrameStrip`. */
 export interface FrameStripProps extends Omit<
   React.ComponentProps<"section">,
-  "children" | "title"
+  "children" | "title" | "onPlay"
 > {
   /** The recording's name or key ("R-12"): the header's fact and every tile's name. */
   recording: string;

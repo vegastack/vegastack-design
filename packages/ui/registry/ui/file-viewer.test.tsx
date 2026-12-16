@@ -7,6 +7,7 @@ import {
   parseCsv,
   type FileViewerItem,
   type FileViewerProps,
+  type FileViewerRailTab,
 } from "./file-viewer";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
@@ -400,9 +401,7 @@ test("rail: controlled railOpen and railTab; defaultRailTab picks the first tab"
   mockPhone(false);
   function Host() {
     const [open, setOpen] = React.useState(true);
-    const [tab, setTab] = React.useState<"details" | "comments" | "activity">(
-      "comments",
-    );
+    const [tab, setTab] = React.useState<FileViewerRailTab>("comments");
     return (
       <FileViewer
         items={ITEMS}

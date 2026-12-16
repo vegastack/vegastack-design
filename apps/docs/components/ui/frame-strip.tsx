@@ -1,4 +1,4 @@
-// @vegastack frame-strip@0.176.0 sha256-kvGcaqgoH8W/nkvElfQ5N2pIa5C7mdJn3xM2nxyo8zI=
+// @vegastack frame-strip@0.176.0 sha256-MY+d8Iuy5vFDasbJIQy81kwiL6TugsQfBA27OVOW6rI=
 
 "use client";
 
@@ -42,7 +42,7 @@ export function frameClock(ms: number): string {
 /** Props accepted by `FrameStrip`. */
 export interface FrameStripProps extends Omit<
   React.ComponentProps<"section">,
-  "children" | "title"
+  "children" | "title" | "onPlay"
 > {
   /** The recording's name or key ("R-12"): the header's fact and every tile's name. */
   recording: string;

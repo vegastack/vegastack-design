@@ -17280,7 +17280,7 @@
         "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
         "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
         "version": "0.176.0",
-        "integrity": "sha256-kvGcaqgoH8W/nkvElfQ5N2pIa5C7mdJn3xM2nxyo8zI="
+        "integrity": "sha256-MY+d8Iuy5vFDasbJIQy81kwiL6TugsQfBA27OVOW6rI="
       }
     },
     {
