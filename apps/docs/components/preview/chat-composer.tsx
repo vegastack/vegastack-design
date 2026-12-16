@@ -578,6 +578,18 @@ export function chatComposerDisabled(): ReactNode {
   );
 }
 
+/** Main chat's own placeholder: long, and specific to where the person is. */
+export function chatComposerLongPlaceholder(): ReactNode {
+  return (
+    <Column>
+      <Composer
+        rest={false}
+        placeholder="Message Pune flagship showroom fit-out… type @ to give an agent work"
+      />
+    </Column>
+  );
+}
+
 const LONG =
   "Here is the full brief for the site visit on Thursday.\n\n" +
   Array.from(

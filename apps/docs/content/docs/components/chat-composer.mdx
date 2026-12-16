@@ -254,6 +254,17 @@ placeholder or a notice says why. The agent button turns off with it.
   file="components/preview/chat-composer.tsx"
 />
 
+### A long placeholder
+
+A placeholder that names where the person is and how to hand work to an agent can run long. On a
+narrow card it wraps to two lines, then ends with an ellipsis, inside the text box: it never reaches
+the + and @ row.
+
+<ComponentPreview
+  name="chatComposerLongPlaceholder"
+  file="components/preview/chat-composer.tsx"
+/>
+
 ### Long text
 
 The text grows line by line from `minRows` (2) to `maxRows` (8, in the text's own line height, so a

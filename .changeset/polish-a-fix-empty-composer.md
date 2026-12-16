@@ -13,7 +13,9 @@
 - **EditableCell**: the `date` and `select` editors show `emptyText` while empty (the editor's own
   `placeholder` still wins), so "Add date" replaces "Pick a date"; an empty select trigger carries
   `data-empty`.
-- **ChatComposer**: the placeholder is one line cut with an ellipsis, so a long one no longer
-  spills into the + / @ row on a phone. The idle Send is a `muted` button with its edge at full
+- **ChatComposer**: the open card's placeholder wraps to at most two lines, then ends with an
+  ellipsis, inside the text box, and the box keeps two lines while it is empty — so a long one
+  ("Message Pune flagship showroom fit-out… type @ to give an agent work") shows its whole @ hint
+  on a phone and never spills into the + / @ row. At rest it stays one truncated line. The idle Send is a `muted` button with its edge at full
   strength, instead of an outline faded to 50%, so it reads as a button in dark mode and its ↑
   clears 3:1 against its own fill.
