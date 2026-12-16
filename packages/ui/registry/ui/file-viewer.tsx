@@ -1191,6 +1191,13 @@ function SheetStage({
   );
 }
 
+/**
+ * A cell that is a number as a sheet shows one: an optional sign or currency mark, digits with
+ * group separators and decimals, then an optional percent or unit suffix ("1,840", "-3.5", "₹2,350",
+ * "12%").
+ */
+const NUMBER_CELL = /^[-+(]?[₹$€£¥]?\s?\d[\d,]*(\.\d+)?\)?\s?%?$/;
+
 /** Rows of a table preview: the first is the header; at most `TABLE_ROWS` data rows show. */
 function TableStage({
   item,
@@ -1215,6 +1222,14 @@ function TableStage({
   );
   const cells = (row: readonly string[]) =>
     Array.from({ length: columns }, (_, index) => row[index] ?? "");
+  // A column whose filled cells are all numbers reads right-aligned in tabular figures, its header
+  // over its values (micro-craft 5).
+  const numeric = Array.from({ length: columns }, (_, index) => {
+    const filled = rows
+      .map((row) => (row[index] ?? "").trim())
+      .filter((cell) => cell !== "");
+    return filled.length > 0 && filled.every((cell) => NUMBER_CELL.test(cell));
+  });
   const more =
     preview.truncated ||
     body.length > rows.length ||
@@ -1262,7 +1277,10 @@ function TableStage({
                 <TableHead
                   key={index}
                   scope="col"
-                  className="max-w-96 truncate"
+                  className={cn(
+                    "max-w-96 truncate",
+                    numeric[index] && "text-right",
+                  )}
                 >
                   {cell}
                 </TableHead>
@@ -1275,7 +1293,10 @@ function TableStage({
                 {cells(row).map((cell, index) => (
                   <TableCell
                     key={index}
-                    className="max-w-96 align-top whitespace-pre-wrap wrap-anywhere"
+                    className={cn(
+                      "max-w-96 align-top whitespace-pre-wrap wrap-anywhere",
+                      numeric[index] && "text-right tabular-nums",
+                    )}
                   >
                     {cell}
                   </TableCell>
