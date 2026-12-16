@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.166.1 sha256-ZN6UeXf9f1G1E4s13Uw5UrfEdrNtaXFBVQLU8O+6qjQ=
+// @vegastack responsive-dialog@0.166.1 sha256-VPQw5ndLPR2+SncA4/OScz2Ra1Cg64A4H/8IHUO1+I4=
 
 "use client";
 
@@ -16,6 +16,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import {
   Sheet,
   SheetBody,
@@ -315,6 +326,9 @@ export function ResponsiveDialogFooter({
  *   + Add address                               optional groups folded (`FormDialogOptional`)
  *   ───────────────────────────── Cancel  Create   a sticky footer, the primary on the right
  *
+ * `layout="drawer"` puts the same form in the side drawer instead (L26, OVL-33): inset on the right,
+ * a sticky header and footer, its own scroll, and a bottom drawer with a handle on a phone.
+ *
  * `lg` (672px) wide by default. A common create needs no body scroll: what isn't needed to create
  * the record goes to the record page, and what is optional folds behind a one-line "Add …".
  * ----------------------------------------------------------------------------------------------*/
@@ -347,8 +361,17 @@ export interface FormDialogProps extends Omit<
   submitDisabled?: boolean;
   /** Something at the footer's start, such as "Open full form". @default undefined */
   footerStart?: React.ReactNode;
-  /** The popup's width. @default "lg" */
+  /**
+   * The popup's width. In the drawer layout `sm` is the drawer's `sm`, `default` its `md`, and
+   * anything wider its `lg` (40rem). @default "lg"
+   */
   size?: React.ComponentProps<typeof DialogContent>["size"];
+  /**
+   * Where the form opens: a centred dialog (a bottom sheet on a phone), or the side drawer (a bottom
+   * drawer on a phone). A form over a page that people work in beside it takes `"drawer"` (L26).
+   * @default "dialog"
+   */
+  layout?: "dialog" | "drawer";
   /**
    * Where focus goes when it closes: the dialog's own (Base UI `finalFocus`). A dialog opened
    * without a trigger (`open` from a toolbar's "New" button or a shortcut) passes that button, so
@@ -382,10 +405,92 @@ export function FormDialog({
   submitDisabled = false,
   footerStart,
   size = "lg",
+  layout = "dialog",
   finalFocus,
   children,
   ...props
 }: FormDialogProps) {
+  const form = (
+    parts: Pick<
+      typeof DIALOG_PARTS,
+      "Header" | "Title" | "Description" | "Body" | "Footer" | "Close"
+    >,
+  ) => (
+    <form
+      data-slot="form-dialog-form"
+      // `contents`: the header, body and footer stay the popup's own flex children, so the
+      // body scrolls between a fixed header and footer.
+      className="contents"
+      aria-busy={pending || undefined}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!pending) onSubmit(event);
+      }}
+    >
+      <parts.Header>
+        <parts.Title>{title}</parts.Title>
+        {description ? (
+          <parts.Description>{description}</parts.Description>
+        ) : null}
+      </parts.Header>
+      <parts.Body
+        data-slot="form-dialog-body"
+        // L17: while there is more below, the body's own bottom edge fades (the one scroll-edge
+        // utility, CSS scroll-driven), so nothing reads as sitting under the footer. The drawer's
+        // body fades both edges on its own (OVL-33).
+        className={cn(
+          "flex flex-col gap-5 py-1",
+          layout === "dialog" && "scroll-fade-b",
+        )}
+      >
+        {children}
+      </parts.Body>
+      <parts.Footer data-slot="form-dialog-footer">
+        {footerStart ? (
+          <div className="flex min-w-0 items-center sm:me-auto">
+            {footerStart}
+          </div>
+        ) : null}
+        <parts.Close render={<Button variant="secondary" />}>
+          {cancelLabel}
+        </parts.Close>
+        <Button
+          type="submit"
+          disabled={pending || submitDisabled}
+          aria-busy={pending || undefined}
+        >
+          {submitLabel}
+        </Button>
+      </parts.Footer>
+    </form>
+  );
+
+  if (layout === "drawer") {
+    const { open, defaultOpen, onOpenChange, modal } = props;
+    return (
+      <Drawer
+        swipeDirection="right"
+        open={open}
+        defaultOpen={defaultOpen}
+        modal={modal}
+        onOpenChange={
+          onOpenChange as React.ComponentProps<typeof Drawer>["onOpenChange"]
+        }
+      >
+        {trigger ? (
+          <DrawerTrigger render={trigger}>{triggerChildren}</DrawerTrigger>
+        ) : null}
+        <DrawerContent
+          size={size === "sm" ? "sm" : size === "default" ? "md" : "lg"}
+          finalFocus={finalFocus}
+          data-slot="form-dialog"
+        >
+          {form(DRAWER_PARTS)}
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
     <ResponsiveDialog {...props}>
       {trigger ? (
@@ -398,55 +503,29 @@ export function FormDialog({
         finalFocus={finalFocus}
         data-slot="form-dialog"
       >
-        <form
-          data-slot="form-dialog-form"
-          // `contents`: the header, body and footer stay the popup's own flex children, so the
-          // body scrolls between a fixed header and footer.
-          className="contents"
-          aria-busy={pending || undefined}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!pending) onSubmit(event);
-          }}
-        >
-          <ResponsiveDialogHeader>
-            <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
-            {description ? (
-              <ResponsiveDialogDescription>
-                {description}
-              </ResponsiveDialogDescription>
-            ) : null}
-          </ResponsiveDialogHeader>
-          <ResponsiveDialogBody
-            data-slot="form-dialog-body"
-            // L17: while there is more below, the body's own bottom edge fades (the one scroll-edge
-            // utility, CSS scroll-driven), so nothing reads as sitting under the footer.
-            className="flex flex-col gap-5 py-1 scroll-fade-b"
-          >
-            {children}
-          </ResponsiveDialogBody>
-          <ResponsiveDialogFooter data-slot="form-dialog-footer">
-            {footerStart ? (
-              <div className="flex min-w-0 items-center sm:me-auto">
-                {footerStart}
-              </div>
-            ) : null}
-            <ResponsiveDialogClose render={<Button variant="secondary" />}>
-              {cancelLabel}
-            </ResponsiveDialogClose>
-            <Button
-              type="submit"
-              disabled={pending || submitDisabled}
-              aria-busy={pending || undefined}
-            >
-              {submitLabel}
-            </Button>
-          </ResponsiveDialogFooter>
-        </form>
+        {form(DIALOG_PARTS)}
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );
 }
+
+/** The form's parts in each layout; both take the same props where FormDialog uses them. */
+const DIALOG_PARTS = {
+  Header: ResponsiveDialogHeader,
+  Title: ResponsiveDialogTitle,
+  Description: ResponsiveDialogDescription,
+  Body: ResponsiveDialogBody,
+  Footer: ResponsiveDialogFooter,
+  Close: ResponsiveDialogClose,
+};
+const DRAWER_PARTS = {
+  Header: DrawerHeader,
+  Title: DrawerTitle,
+  Description: DrawerDescription,
+  Body: DrawerBody,
+  Footer: DrawerFooter,
+  Close: DrawerClose,
+} as unknown as typeof DIALOG_PARTS;
 
 /**
  * `FormDialogFields` — the body's field grid: one column on a phone, two from 640px. A field that

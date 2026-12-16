@@ -434,6 +434,15 @@
     },
     "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) \u2014 one step lighter than `state-tile` in light, one step brighter in dark; barely there."
   },
+  "drawer-handle": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "oklch",
+      "components": [0.145, 0, 0],
+      "alpha": 0.24
+    },
+    "$description": "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle \u2014 the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
+  },
   "chat-card": {
     "$type": "color",
     "$value": {

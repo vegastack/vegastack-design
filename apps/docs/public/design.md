@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 75641
-      sha256: "609b583ba922c2d1b4600d78b8d0f2ec8322e8f9894e8e19dfc17e7c7f0b1bfb"
+      bytes: 76095
+      sha256: "9d33d6dfc3ecf615b51b2506ffaa1cb0bc3ceba603552f03f12ba02e004c33c7"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36580
-      sha256: "b99329577d73f6e0a286996397dd3833e14121ecc30f2e648dd20dd801df39f1"
+      bytes: 36734
+      sha256: "b3345cfb81aabf6063ff8572047c2bb7bcc764c4d2f9561bca12a96e3ed2807e"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -244,6 +244,10 @@ themes:
       type: "color"
       value: "oklch(0.446 0.182 27.325)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.24)"
+      description: "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle — the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
     duration-base:
       type: "duration"
       value: "200ms"
@@ -1157,6 +1161,9 @@ themes:
       type: "color"
       value: "oklch(0.756 0.146 22.216)"
       description: "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
+    drawer-handle:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.24)"
     duration-base:
       type: "duration"
       value: "200ms"
@@ -1981,8 +1988,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 305 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 200 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 306 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 201 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2350,7 +2357,12 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
   (OVL-20). A drawer floats inset by default — `--spacing(2)` off every viewport edge, every corner
-  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). The
+  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Every
+  side panel that opens over a page is a side Drawer (`swipeDirection="right"`, L26), not a side
+  Sheet: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`, a sticky
+  header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky Cancel-then-action
+  footer, and a bottom drawer with the handle below 640px; `FormDialog layout="drawer"` puts a form
+  in it (OVL-33). The
   modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog,
   Sheet and Drawer alike (OVL-25). Every portal
   re-applies the theme scope so a popup opened from inside a scoped subtree paints in that scope

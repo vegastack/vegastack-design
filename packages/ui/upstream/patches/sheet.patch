@@ -1,6 +1,9 @@
 # component: sheet
-# decisions: A11Y-9, API-21, DOC-1, DOC-2, FOC-13, OVL-13, OVL-16, OVL-18, VOI-1, LAY-17, LAY-10, API-36, OVL-22, OVL-25, LAY-24, MOT-16, BRD-1
+# decisions: A11Y-9, API-21, DOC-1, DOC-2, FOC-13, OVL-13, OVL-16, OVL-18, VOI-1, LAY-17, LAY-10, API-36, OVL-22, OVL-25, LAY-24, MOT-16, BRD-1, OVL-33
 # hunks:
+#   OVL-33 (Regent operator 15-12-2026, polish L26 "Drawers, not sheets"): a JSDoc on `Sheet` says
+#     a side panel over a page is a `Drawer` with `swipeDirection="right"` and maps the Sheet parts
+#     onto the Drawer's. No API changes.
 #   BRD-1 (polish Phase A, 2026-12-15): the sheet is a floating surface — `surface-popup` (the raised
 #     popup fill) and the popup edge `border-popover-border`, so in dark it lifts off the scrimmed
 #     page (1.14:1 → 1.19:1 fill, 1.5:1 edge) like every other popup.
@@ -64,10 +67,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/sheet.tsx b/sheet.tsx
-index 1972cc1..9aefef2 100644
+index 1972cc1..607fef4 100644
 --- a/sheet.tsx
 +++ b/sheet.tsx
-@@ -1,26 +1,43 @@
+@@ -1,26 +1,49 @@
 -"use client"
 +"use client";
  
@@ -92,6 +95,12 @@ index 1972cc1..9aefef2 100644
 +const SheetModalContext =
 +  React.createContext<SheetPrimitive.Root.Props["modal"]>(true);
 +
++/**
++ * `Sheet` — the edge panel primitive under ResponsiveDialog's phone form and a non-modal panel
++ * docked beside the page. A side panel that opens over a page (a form, a record peek, a detail or
++ * research view) is a `Drawer` with `swipeDirection="right"` (L26, OVL-33): `DrawerContent size`
++ * for `SheetContent size`, `DrawerHeader`, `DrawerBody` and `DrawerFooter` for their Sheet parts.
++ */
 +function Sheet({ modal = true, ...props }: SheetPrimitive.Root.Props) {
 +  return (
 +    <SheetModalContext.Provider value={modal}>
@@ -123,7 +132,7 @@ index 1972cc1..9aefef2 100644
  }
  
  function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
-@@ -28,33 +45,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+@@ -28,33 +51,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
      <SheetPrimitive.Backdrop
        data-slot="sheet-overlay"
        className={cn(
@@ -209,7 +218,7 @@ index 1972cc1..9aefef2 100644
          )}
          {...props}
        >
-@@ -65,39 +126,84 @@ function SheetContent({
+@@ -65,39 +132,84 @@ function SheetContent({
              render={
                <Button
                  variant="ghost"
@@ -303,7 +312,7 @@ index 1972cc1..9aefef2 100644
  }
  
  function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-@@ -106,11 +212,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+@@ -106,11 +218,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
        data-slot="sheet-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -317,7 +326,7 @@ index 1972cc1..9aefef2 100644
  }
  
  function SheetDescription({
-@@ -123,7 +229,92 @@ function SheetDescription({
+@@ -123,7 +235,92 @@ function SheetDescription({
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -411,7 +420,7 @@ index 1972cc1..9aefef2 100644
  }
  
  export {
-@@ -132,7 +323,13 @@ export {
+@@ -132,7 +329,13 @@ export {
    SheetClose,
    SheetContent,
    SheetHeader,

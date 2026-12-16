@@ -423,7 +423,8 @@
     "LAY-28": ["combobox", "command", "message-scroller"],
     "LAY-29": ["table"],
     "LAY-30": ["slider"],
-    "OVL-32": ["select"]
+    "OVL-32": ["select"],
+    "OVL-33": ["drawer", "sheet"]
   },
   "advisory": {
     "A11Y-2": [
