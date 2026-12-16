@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.175.0 sha256-64Em0KTR7d0MeSufAD7h4IBNTJsbH3IBmIPsuMKtgL8=
+// @vegastack members-stack@0.175.0 sha256-dSFpTv58st3AnXuURvOh6GLYoLzuX9/B8nUhoio+Om4=
 
 "use client";
 
@@ -30,7 +30,7 @@ import {
  * MembersStack — who has access to (or is in) a place, drawn one way everywhere: the page bar's
  * members slot, a space or record header, the Share button and a list row's Members cell.
  *
- * - 24px faces overlapped by 6px, each with a 2px ring in the colour of the surface beneath.
+ * - 24px faces overlapped by 4px (so two initials always clear the next face), each with a 2px ring in the colour of the surface beneath.
  * - At most three faces, then a "+N" pill of the same 24px height (11px semibold tabular figures,
  *   muted fill), overlapped the same way and never larger than a face. "+N" caps at "99+".
  * - Order: people active now first (a green dot on the face), then the order given (most recent
@@ -283,7 +283,7 @@ export function MembersStack({
       aria-hidden
       data-slot="avatar-group"
       data-members-stack-faces=""
-      className={cn("flex items-center", "-space-x-1.5")}
+      className={cn("flex items-center", "-space-x-1")}
     >
       {shown.map((person, i) => (
         <span
