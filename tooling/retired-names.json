@@ -211,6 +211,18 @@
       {
         "path": "packages/ui/registry/lib/icon-data.ts",
         "why": "an icon's search keywords: the words people type to find it, not a product name"
+      },
+      {
+        "path": "packages/ui/registry/ui/draft-block.tsx",
+        "why": "Microsoft Teams, a message channel a draft goes to (A.3 D, the message variant: SMS, WhatsApp or Teams); a product's name, not ours"
+      },
+      {
+        "path": "apps/docs/content/docs/components/draft-block.mdx",
+        "why": "Microsoft Teams, a message channel a draft goes to (A.3 D, the message variant: SMS, WhatsApp or Teams); a product's name, not ours"
+      },
+      {
+        "path": "design.md",
+        "why": "Microsoft Teams, a message channel a draft goes to (A.3 D, the message variant: SMS, WhatsApp or Teams); a product's name, not ours"
       }
     ]
   },
