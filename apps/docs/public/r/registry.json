@@ -17208,7 +17208,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-Z1X/eh9FV3wE1rI4DiJqgBMow+UhU5pu2DmPy5dBSlY="
+        "integrity": "sha256-tvYzIAHHSp5qzpvlKWUw0u931VZacYXC/Pcujo/yxr0="
       }
     },
     {
@@ -17245,7 +17245,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.176.0",
-        "integrity": "sha256-tUVzVIYHIFMzisvcnevM5Bh0jvMatELRjiamyL0EKQY="
+        "integrity": "sha256-kfbkC3e4pu1mEUr+9HlcPcuCpgV7E4sypHtl2ony0LI="
       }
     },
     {

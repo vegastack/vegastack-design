@@ -194,7 +194,7 @@ deck the host can't read returns `{ kind: "card" }`: the file card with Download
 ### Phone drawer
 
 `phoneLayout="drawer"` makes the overlay a bottom drawer below 768px: it opens at the first of its
-`detents` (default `[0.6, 1]`, fractions of the screen), its header drags it between them and down
+`detents` (default `[0.6, 1]`, fractions of the screen), its grab handle drags it between them and down
 past the lowest to close, and the stage keeps its own gestures — swipe sideways for the next file,
 pinch to zoom, swipe down to close. The form is chosen as it opens and held until it closes.
 `onDetentChange` reports where it settled. Narrow the preview's frame below 768px to see it.

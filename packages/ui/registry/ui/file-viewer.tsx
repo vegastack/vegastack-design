@@ -83,7 +83,7 @@ which read one after another, with Present in the header (`DeckPresenter`). The 
 a .pptx itself: the host reads the slides (their words, or pictures of rendered pages).
 
 On a phone the overlay can be a bottom drawer with detents (`phoneLayout="drawer"`): drag its
-header between them or down to close; the stage still swipes sideways to page. The rail's
+grab handle between them or down to close; the stage still swipes sideways to page. The rail's
 `files` tab is the built-in "In this chat" list of every item, the open one marked. `className`
 and `ref` reach the popup itself, for a host's View Transition from a tile into the viewer.
 
@@ -295,7 +295,7 @@ export interface FileViewerProps {
   railSide?: "start" | "end";
   /**
    * The overlay's form below 768px: `fullscreen`, or `drawer` — a bottom drawer with `detents`,
-   * dragged by its header between them and down to close, the stage still swiping sideways to page.
+   * dragged by its grab handle between them and down to close, the stage still swiping sideways to page.
    * The form is chosen when the viewer opens and held until it closes.
    * @default "fullscreen"
    */
@@ -2396,7 +2396,7 @@ export function FileViewer({
         <div
           data-slot="file-viewer-stage"
           // In the drawer the stage keeps its own gestures (pan, pinch, paging, swipe down to
-          // close); the drawer moves by its header.
+          // close); the drawer moves by its grab handle.
           data-base-ui-swipe-ignore={drawer ? "" : undefined}
           className={cn(
             "relative min-h-0 min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] [container-type:size]",
@@ -2564,7 +2564,7 @@ export function FileViewer({
       </Sheet>
     );
 
-  // On a phone, a bottom drawer with detents: dragged by its header, down past the lowest to close.
+  // On a phone, a bottom drawer with detents: dragged by its grab handle, down past the lowest to close.
   if (drawer)
     return (
       <Drawer

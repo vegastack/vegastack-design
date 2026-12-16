@@ -1,6 +1,6 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
 import { DeckPresenter, type DeckSlide } from "./deck-preview";
 
@@ -37,7 +37,7 @@ test("Present: the keys move through the deck, Esc ends it and focus returns", a
   const opener = screen.getByRole("button", { name: "Present" });
   await opener.click();
   await expect
-    .element(screen.getByRole("dialog", { name: "Presenting deck.pptx" }))
+    .element(page.getByRole("dialog", { name: "Presenting deck.pptx" }))
     .toBeVisible();
   // It starts where it was asked to.
   await expect.poll(shown).toBe("2 / 4");

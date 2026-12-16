@@ -322,9 +322,10 @@ export function DeckPresenter({
             data-slot="deck-presenter-bar"
             className="flex items-center justify-between gap-2 ps-[calc(var(--spacing)*4+env(safe-area-inset-left))] pe-[calc(var(--spacing)*4+env(safe-area-inset-right))] pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]"
           >
-            <DialogPrimitive.Title className="min-w-0 text-sm text-muted-foreground">
+            {/* The dialog is named "Presenting <name>" by its label; this is the visible name. */}
+            <p className="min-w-0 text-sm text-muted-foreground">
               <span className="block truncate">{name}</span>
-            </DialogPrimitive.Title>
+            </p>
             <div className="flex shrink-0 items-center gap-1">
               <Button
                 variant="ghost"

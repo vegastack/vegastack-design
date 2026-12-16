@@ -1,6 +1,8 @@
+// Real layout: the phone drawer's detents are measured from the compiled CSS.
+import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   FileViewer,
@@ -519,10 +521,11 @@ test("a deck's Present: Esc ends it and focus returns to Present, in the still-o
   await expect
     .element(screen.getByRole("group", { name: "Slide 2 of 2" }))
     .toBeInTheDocument();
-  const present = screen.getByRole("button", { name: "Present" });
+  // The viewer is portalled out of the render container: find its controls on the page.
+  const present = page.getByRole("button", { name: "Present" });
   await present.click();
   await expect
-    .element(screen.getByRole("dialog", { name: "Presenting review.pptx" }))
+    .element(page.getByRole("dialog", { name: "Presenting review.pptx" }))
     .toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect
@@ -533,39 +536,22 @@ test("a deck's Present: Esc ends it and focus returns to Present, in the still-o
   expect(slotOf("file-viewer")).not.toBeNull();
 });
 
-/** A pointer drag on `target` by `dy` pixels, in steps, the way a finger moves. */
-async function drag(target: HTMLElement, dy: number) {
-  const box = target.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const init = {
-    pointerId: 7,
-    pointerType: "touch",
-    isPrimary: true,
-    bubbles: true,
-  };
-  target.dispatchEvent(
-    new PointerEvent("pointerdown", {
-      ...init,
-      clientX: x,
-      clientY: y,
-      buttons: 1,
-    }),
-  );
-  for (let step = 1; step <= 8; step++) {
-    await new Promise((resolve) => setTimeout(resolve, 16));
-    target.dispatchEvent(
-      new PointerEvent("pointermove", {
-        ...init,
-        clientX: x,
-        clientY: y + (dy * step) / 8,
-        buttons: 1,
-      }),
+/** A real pointer drag of `target`'s middle to a point at `y` (a fixed sentinel strip there). */
+async function dragTo(target: HTMLElement, y: number) {
+  const strip = document.createElement("div");
+  strip.dataset.testid = "drop-strip";
+  strip.style.cssText = `position:fixed;left:0;width:100%;height:4px;top:${y}px;z-index:2147483647`;
+  document.body.append(strip);
+  try {
+    await userEvent.dragAndDrop(
+      page.elementLocator(target),
+      page.getByTestId("drop-strip"),
+      // A finger moves in steps: the drawer reads the swipe's distance and speed as it goes.
+      { steps: 12 } as never,
     );
+  } finally {
+    strip.remove();
   }
-  target.dispatchEvent(
-    new PointerEvent("pointerup", { ...init, clientX: x, clientY: y + dy }),
-  );
 }
 
 test("phone drawer: opens at its first detent, drags up to the next, and down past the lowest closes", async () => {
@@ -584,14 +570,17 @@ test("phone drawer: opens at its first detent, drags up to the next, and down pa
   );
   await expect.poll(() => slotOf("file-viewer")?.dataset.mode).toBe("drawer");
   const viewer = slotOf("file-viewer")!;
-  const header = slotOf("file-viewer-header")!;
+  // The grab handle: the drawer's drag surface (the header sits in its scrolling content).
+  const header = viewer.querySelector<HTMLElement>(
+    '[data-slot="drawer-swipe-handle"]',
+  )!;
   // It opens at the first detent: not expanded.
   await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(false);
 
-  await drag(header, -window.innerHeight * 0.5);
+  await dragTo(header, 2);
   await expect.poll(() => detents.at(-1)).toBe(1);
   await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(true);
 
-  await drag(header, window.innerHeight * 0.95);
+  await dragTo(header, window.innerHeight - 6);
   await expect.poll(() => onOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
 });
