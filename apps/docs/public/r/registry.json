@@ -18405,7 +18405,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.174.0",
-        "integrity": "sha256-Onxn5afBJU2dcStNDQweAwjaOFYTMlKrhgRr7sW/IJ0="
+        "integrity": "sha256-0ZvT1vaHl61wkByyWM6fdpL3NoDvGc+f0K9R6Wi1DPE="
       },
       "registryDependencies": [
         "@vegastack/copy-button"

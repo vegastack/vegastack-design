@@ -1,4 +1,4 @@
-// @vegastack property-list@0.174.0 sha256-Onxn5afBJU2dcStNDQweAwjaOFYTMlKrhgRr7sW/IJ0=
+// @vegastack property-list@0.174.0 sha256-0ZvT1vaHl61wkByyWM6fdpL3NoDvGc+f0K9R6Wi1DPE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -80,11 +80,13 @@ export function PropertyList({
         // @xl (a container cannot query itself, so the ROWS read the width — see PropertyRow).
         columns === 2 && "grid grid-cols-2 gap-x-8",
         // One key column for the whole list (inline and panel): the rows are subgrids of these two
-        // tracks, so the key column is as wide as the longest key — at least 80px, at most 128px,
-        // where a longer key wraps (see `PropertyLabel`) — and every value starts at the same x.
+        // tracks, so the key column is as wide as the longest key — at least 80px, at most 128px
+        // (the key's own `max-w-32` caps its max-content, so a longer key wraps; see
+        // `PropertyLabel`) — and every value starts at the same x. (`fit-content()` is not allowed
+        // inside `minmax()`: that template was invalid and dropped whole.)
         columns === 1 &&
           variant !== "stacked" &&
-          "grid grid-cols-[minmax(calc(var(--spacing)*20),fit-content(calc(var(--spacing)*32)))_minmax(0,1fr)] gap-x-3",
+          "grid grid-cols-[minmax(calc(var(--spacing)*20),max-content)_minmax(0,1fr)] gap-x-3",
         variant === "panel" && "gap-y-0",
         className,
       )}
@@ -121,6 +123,9 @@ export function PropertyRow({ className, ...props }: PropertyRowProps) {
         "group-data-[shared=true]/property-list:col-span-2 group-data-[shared=true]/property-list:grid-cols-subgrid",
         // Inline in two columns: a fixed 112px key column inside each column.
         "group-data-[variant=inline]/property-list:group-data-[columns=2]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)] group-data-[variant=inline]/property-list:gap-x-3",
+        // Panel in two columns: the same fixed key column, never stacked (the panel's rows keep
+        // the key beside the value at every width).
+        "group-data-[variant=panel]/property-list:group-data-[columns=2]/property-list:grid-cols-[--spacing(28)_minmax(0,1fr)]",
         // Panel: a row at least 30px tall; the key and the value's first line share one 20px line
         // box 5px down, so a value that wraps (or a key on two lines) keeps its first line beside
         // the other's (the record side panel, R3).
@@ -158,6 +163,8 @@ export function PropertyLabel({
         "flex min-w-0 items-start gap-1.5 text-xs leading-5 font-medium text-muted-foreground",
         // Panel: the key reads at the value's size, in the muted ink, at regular weight.
         "group-data-[variant=panel]/property-list:text-sm group-data-[variant=panel]/property-list:font-normal",
+        // In the shared key column the key is at most 128px wide, so the column is too.
+        "group-data-[shared=true]/property-list:max-w-32",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
