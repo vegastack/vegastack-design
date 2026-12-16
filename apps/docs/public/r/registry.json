@@ -2391,8 +2391,8 @@
       "meta": {
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
-        "version": "0.174.0",
-        "integrity": "sha256-sTjwliaGdbbDP8VzMTzYre2N1MrRomg5J/HC4/509MQ="
+        "version": "0.175.6",
+        "integrity": "sha256-adtia/qA0+3sGxVnELRWtH/rZRlf8aqDRIU4n9VELds="
       }
     },
     {
@@ -2577,8 +2577,8 @@
       "meta": {
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
-        "version": "0.174.0",
-        "integrity": "sha256-39AGboC91Dl7WAfvIUBJfDr0ZG7CEqSAc3slIy8wWL4="
+        "version": "0.175.6",
+        "integrity": "sha256-EGZ/4ccvsUSXKL6eRME9dA61HeUdODH8oKOnDxXMzms="
       }
     },
     {

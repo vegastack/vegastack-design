@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.175.6] — December 16, 2026
+
+<!-- assembled from 1 changeset: a5055ab00d31 -->
+
+### 🔧 Changed components
+
+- **A page's own ⋯ and page actions ship less code.** `data-table-parts` gains `row-actions.tsx` (`RowAction`, `RowActionMenuItems`, `isRowActionItem`, `pickShortcut`, `defaultActionsLabel`) and `list-toolbar` gains `list-toolbar-context.tsx` (`useListToolbar`), so a host that only renders a row's actions in its own menu, or reads the toolbar's state, no longer ships the data table or the toolbar. Both old paths still export everything; nothing changes on screen.
+  [`e172b8a`](https://github.com/VegaStack/vegastack-design/commit/e172b8a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.175.5 → 0.175.6.
+
 ## [0.175.5] — December 16, 2026
 
 <!-- assembled from 1 changeset: 7b9944b36c3e -->

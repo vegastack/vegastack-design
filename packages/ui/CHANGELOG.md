@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.175.6
+
+### Patch Changes
+
+- [#1205](https://github.com/vegastack/vegastack-design/pull/1205) [`e172b8a`](https://github.com/vegastack/vegastack-design/commit/e172b8ad3e37ac3e8c2d95d278511f9e1f1dd190) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **A page's own ⋯ and page actions ship less code.** `data-table-parts` gains `row-actions.tsx` (`RowAction`, `RowActionMenuItems`, `isRowActionItem`, `pickShortcut`, `defaultActionsLabel`) and `list-toolbar` gains `list-toolbar-context.tsx` (`useListToolbar`), so a host that only renders a row's actions in its own menu, or reads the toolbar's state, no longer ships the data table or the toolbar. Both old paths still export everything; nothing changes on screen.
+
 ## 0.175.5
 
 ### Patch Changes
