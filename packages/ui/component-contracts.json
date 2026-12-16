@@ -20255,7 +20255,8 @@
       "docsSlug": "/docs/components/dialog",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -51477,7 +51478,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/use-modal-inert",
-        "@vegastack/section-header"
+        "@vegastack/section-header",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -71768,6 +71770,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "useScrollTabStop",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

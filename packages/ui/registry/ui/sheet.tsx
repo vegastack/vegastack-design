@@ -1,4 +1,4 @@
-// @vegastack sheet@0.166.1 sha256-0gWY95G2JU4uKb3FBNCsyNizO/mwKEQJnA3wGFfyEsE=
+// @vegastack sheet@0.166.1 sha256-YhZtSa/H/A++hEceaDnuBrnyY0n54D0PreS9aR8CTOM=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
+import { useScrollTabStop } from "@/components/ui/use-overflow";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -167,14 +168,26 @@ function SheetAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+function SheetBody({
+  className,
+  ref,
+  tabIndex,
+  ...props
+}: React.ComponentProps<"div">) {
+  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
+  // body holding fields or controls is reached through them and gains no stop.
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const tabStop = useScrollTabStop(node);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
   return (
     <div
+      ref={mergedRef}
+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
       data-slot="sheet-body"
       className={cn(
         // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
         // so content cut by the footer reads as "more", not a hard cut.
-        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
         className,
       )}
       {...props}

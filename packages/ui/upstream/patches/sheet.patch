@@ -38,6 +38,9 @@
 #     unchanged) · `sm:max-w-2xl` · `sm:max-w-5xl` — through `data-[side=…]:data-[size=…]` classes,
 #     so top and bottom sheets ignore the axis. Below `sm` a side sheet is full width
 #     (`data-[side=…]:w-full`), keeping upstream's `w-3/4` from `sm` up.
+#   API-21 (Codex review of #1193, 2026-12-16): `SheetBody` is a tab stop (`tabIndex=0`, an inset
+#     focus outline) only while it overflows and holds nothing focusable (`useScrollTabStop`), so a
+#     text-only body a keyboard could not scroll is reachable (A11Y-6) and a form body gains no stop.
 #   API-21: `SheetBody` (`min-h-0 flex-1 overflow-y-auto px-4`) scrolls between the header and the
 #     `mt-auto` footer inside the panel's flex column, fading at the edge it runs past
 #     (`scroll-fade-y`, as `DialogBody`); the panel has no padding of its own, so the
@@ -61,10 +64,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/sheet.tsx b/sheet.tsx
-index 1972cc1..9e56544 100644
+index 1972cc1..9aefef2 100644
 --- a/sheet.tsx
 +++ b/sheet.tsx
-@@ -1,26 +1,42 @@
+@@ -1,26 +1,43 @@
 -"use client"
 +"use client";
  
@@ -76,6 +79,7 @@ index 1972cc1..9e56544 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { useModalInert } from "@/components/ui/use-modal-inert";
++import { useScrollTabStop } from "@/components/ui/use-overflow";
  
 -import { Button } from "@/components/ui/button"
 -import { XIcon } from "lucide-react"
@@ -119,7 +123,7 @@ index 1972cc1..9e56544 100644
  }
  
  function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
-@@ -28,33 +44,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+@@ -28,33 +45,77 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
      <SheetPrimitive.Backdrop
        data-slot="sheet-overlay"
        className={cn(
@@ -205,7 +209,7 @@ index 1972cc1..9e56544 100644
          )}
          {...props}
        >
-@@ -65,39 +125,72 @@ function SheetContent({
+@@ -65,39 +126,84 @@ function SheetContent({
              render={
                <Button
                  variant="ghost"
@@ -237,9 +241,8 @@ index 1972cc1..9e56544 100644
 +        "flex flex-col gap-0.5 p-4 has-data-[slot=sheet-action]:grid has-data-[slot=sheet-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=sheet-action]:gap-x-4",
 +        className,
 +      )}
-       {...props}
-     />
--  )
++      {...props}
++    />
 +  );
 +}
 +
@@ -256,18 +259,31 @@ index 1972cc1..9e56544 100644
 +  );
 +}
 +
-+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
++function SheetBody({
++  className,
++  ref,
++  tabIndex,
++  ...props
++}: React.ComponentProps<"div">) {
++  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
++  // body holding fields or controls is reached through them and gains no stop.
++  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
++  const tabStop = useScrollTabStop(node);
++  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
 +  return (
 +    <div
++      ref={mergedRef}
++      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
 +      data-slot="sheet-body"
 +      className={cn(
 +        // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
 +        // so content cut by the footer reads as "more", not a hard cut.
-+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4",
++        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
 +        className,
 +      )}
-+      {...props}
-+    />
+       {...props}
+     />
+-  )
 +  );
  }
  
@@ -287,7 +303,7 @@ index 1972cc1..9e56544 100644
  }
  
  function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-@@ -106,11 +199,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+@@ -106,11 +212,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
        data-slot="sheet-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -301,7 +317,7 @@ index 1972cc1..9e56544 100644
  }
  
  function SheetDescription({
-@@ -123,7 +216,92 @@ function SheetDescription({
+@@ -123,7 +229,92 @@ function SheetDescription({
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -395,7 +411,7 @@ index 1972cc1..9e56544 100644
  }
  
  export {
-@@ -132,7 +310,13 @@ export {
+@@ -132,7 +323,13 @@ export {
    SheetClose,
    SheetContent,
    SheetHeader,

@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.26.4 sha256-iPqFH5BKtSs0HO09MABi60Q5TSYTaGIqYhP5UwmMEZk=
+// @vegastack use-overflow@0.26.4 sha256-Op+tYR7TpbVVpM2pbHlHBbqxAl5CbZxR7EMdcqOroEg=
 
 "use client";
 
@@ -157,4 +157,37 @@ export function useOverflow(
   }, [node, axis, paused, ...deps]);
 
   return overflowing;
+}
+
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+
+/**
+ * `useScrollTabStop` — whether a scroll region must be its own tab stop (A11Y-6): only while it
+ * overflows on the block axis AND holds nothing focusable. A form body that scrolls is reached
+ * through its fields, so it gains no stray stop; a body of text that scrolls would otherwise be
+ * unreachable by keyboard. Overflow is `useOverflow`'s live measurement; focusable content is
+ * re-checked whenever the subtree changes.
+ *
+ * @example
+ * const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+ * return <div ref={setNode} tabIndex={useScrollTabStop(node) ? 0 : undefined} className="overflow-y-auto">…</div>;
+ */
+export function useScrollTabStop(node: HTMLElement | null): boolean {
+  const overflowing = useOverflow(node, { axis: "block" });
+  const [bare, setBare] = React.useState(false);
+  React.useEffect(() => {
+    if (!node || typeof MutationObserver === "undefined") return;
+    const check = () => setBare(node.querySelector(FOCUSABLE) === null);
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(node, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["tabindex", "disabled", "href", "contenteditable"],
+    });
+    return () => observer.disconnect();
+  }, [node]);
+  return overflowing && bare;
 }

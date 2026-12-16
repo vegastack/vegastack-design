@@ -2701,7 +2701,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -2714,7 +2715,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-MbBySOkG1m8SJrxUYs9wVj/EyJMh4Evo8Lfo9iod9OU="
+        "integrity": "sha256-gF7+m0CP3NvkuEzOYXIMx8KS7iSRg7FF4FwvBtfPaqU="
       }
     },
     {
@@ -19649,7 +19650,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/section-header",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -19662,7 +19664,7 @@
         "whenToUse": "Secondary content beside the page — filters, details, a settings panel, a long record form — that should not take the centre of the screen. Side sheets take size sm/default/lg/xl (Dialog's width scale); put long content in SheetBody so the footer stays on screen.",
         "whenNotToUse": "A decision (AlertDialog), a centred form (Dialog), or a touch-first panel with snap points (Drawer).",
         "version": "0.166.1",
-        "integrity": "sha256-0gWY95G2JU4uKb3FBNCsyNizO/mwKEQJnA3wGFfyEsE="
+        "integrity": "sha256-YhZtSa/H/A++hEceaDnuBrnyY0n54D0PreS9aR8CTOM="
       }
     },
     {
@@ -23018,7 +23020,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll.",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.26.4",
-        "integrity": "sha256-iPqFH5BKtSs0HO09MABi60Q5TSYTaGIqYhP5UwmMEZk="
+        "integrity": "sha256-Op+tYR7TpbVVpM2pbHlHBbqxAl5CbZxR7EMdcqOroEg="
       }
     },
     {
