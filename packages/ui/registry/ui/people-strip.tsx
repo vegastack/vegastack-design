@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.175.0 sha256-7DMGeCuOv777VdhlNEilcaPbfVWo7qejXjY0gr0O9GY=
+// @vegastack record-overview@0.175.0 sha256-nqyo9dX1kfWGXfhOsdbcQKJv/jBz5NyrTcTCJn0l3u4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -135,7 +135,10 @@ export function PeopleStrip({
         {shown.map((entry) => {
           // No role: one line — the name, the last touch and the bars beside it, the face centred
           // on it — never an empty role row leaving the bars alone in a corner.
-          const hasRole = entry.role != null && entry.role !== "";
+          const hasRole =
+            entry.role != null &&
+            entry.role !== "" &&
+            typeof entry.role !== "boolean";
           const bars = entry.strength ? (
             <StrengthBars
               level={strengthLevelFromBand(entry.strength)}
