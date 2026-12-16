@@ -2538,6 +2538,18 @@ title, an outlined kind badge and "Made by" the agent in the header, the actions
 right, and once answered one muted settled line with a check or a cross. Work, memory saves,
 answered asks and errors are flat lines in the column.
 
+**Files and records in a chat: shown where they were made, one viewer (chat artifacts A4, A7–A9,
+16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count: one
+whole at its own shape, two to four as square tiles, five or more as a carousel with a counter,
+never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
+rows with its sheet tabs, a document's first page, a video's poster, an audio player). The whole
+chat sits in one `AttachmentPreview`, so every picture, card and player pages through one viewer
+in reading order, and a file the reader loses access to leaves it. Office files are read inside
+hard caps (20 MB, a zip-bomb check before unpacking, the first rows only); a damaged one is the
+header alone. A record a step made or changed is a `RecordCard` led by "Created" or "Updated",
+in the mention states' words: "Restricted task" with a lock and nothing identifying, "Deleted
+task", or the title muted with "In Trash".
+
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
 `ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the

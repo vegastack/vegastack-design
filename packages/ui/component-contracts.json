@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 915,
-    "components": 305,
+    "totalRegistryItems": 916,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 86,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 64,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -291,69 +291,70 @@
       "agent-name-lazy"
     ],
     "AI/chat": [
-      "marker",
-      "message",
-      "bubble",
-      "message-scroller",
-      "attachment",
-      "tool-call-chip",
-      "questionnaire",
-      "transcript",
+      "agent-activity",
+      "agent-directory-card",
       "agent-edit-banner",
-      "agent-panel",
-      "contributor-row",
-      "cited-list",
-      "message-parts",
-      "chat-composer",
-      "check-in-mic",
-      "agent-question-form",
-      "task-list",
-      "run-usage",
-      "effect-pill",
-      "composer-chip",
-      "plan-card",
-      "context-ring",
-      "text-spinner",
       "agent-face",
-      "status-glyph",
+      "agent-panel",
+      "agent-question-form",
+      "ask-card",
+      "attachment",
+      "bubble",
       "chat-card",
       "chat-chip",
+      "chat-composer",
       "chat-menu",
-      "model-effort-menu",
-      "context-panel",
-      "chat-work-log",
+      "chat-message-parts",
+      "chat-plan-card",
+      "chat-question-card",
+      "chat-request-card",
+      "chat-skeleton",
       "chat-subagents",
       "chat-task-list",
       "chat-user-bubble",
-      "chat-skeleton",
-      "chat-message-parts",
-      "chat-request-card",
-      "chat-plan-card",
-      "chat-question-card",
-      "memory-group",
-      "file-preview",
-      "source-list",
-      "resource-pill",
-      "shell-assistant",
-      "agent-directory-card",
-      "ask-card",
-      "tool-permission-list",
+      "chat-work-log",
+      "check-in-mic",
+      "cited-list",
+      "composer-chip",
+      "context-panel",
+      "context-ring",
+      "contributor-row",
       "digest-group",
+      "draft-block",
+      "effect-pill",
+      "file-preview",
+      "marker",
+      "media-group",
+      "memory-group",
+      "message",
+      "message-media",
+      "message-parts",
+      "message-scroller",
+      "model-effort-menu",
+      "plan-card",
+      "questionnaire",
+      "record-brief",
+      "record-card",
       "request-status-chip",
+      "resource-pill",
+      "review-block",
       "routine-row",
       "run-timeline",
+      "run-usage",
+      "shell-assistant",
+      "side-chat",
+      "source-list",
+      "status-glyph",
+      "svg-block",
+      "task-list",
+      "text-spinner",
       "thread-block",
-      "thread-row",
       "thread-message",
       "thread-request-card",
-      "draft-block",
-      "review-block",
-      "svg-block",
-      "side-chat",
-      "message-media",
-      "record-card",
-      "record-brief",
-      "agent-activity"
+      "thread-row",
+      "tool-call-chip",
+      "tool-permission-list",
+      "transcript"
     ],
     "Hooks": [
       "use-announcer",
@@ -3968,6 +3969,15 @@
             "status": "not-applicable",
             "rationale": "A fixed placeholder with no native props; it takes no ref."
           }
+        },
+        {
+          "name": "useAttachmentPreviewItem",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/attachment.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -4078,7 +4088,8 @@
       ],
       "invariants": [
         "A file tile opens the viewer on click and on Enter, paging through its group; list rows too",
-        "An action click never opens the viewer; preview={false} keeps a plain card and onOpen replaces the viewer"
+        "An action click never opens the viewer; preview={false} keeps a plain card and onOpen replaces the viewer",
+        "A part joined by useAttachmentPreviewItem pages with the tiles; a file whose part leaves the page leaves the open viewer"
       ],
       "testFiles": ["packages/ui/registry/ui/attachment.test.tsx"],
       "coverage": {
@@ -25271,7 +25282,10 @@
         "@vegastack/use-overflow",
         "@vegastack/thread-block",
         "@vegastack/person-hover-card",
-        "@vegastack/agent-name-lazy"
+        "@vegastack/agent-name-lazy",
+        "@vegastack/attachment",
+        "@vegastack/audio-player",
+        "@vegastack/tabs"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -25280,7 +25294,8 @@
       ],
       "invariants": [
         "A click on the preview opens the viewer; Retry reads again after a failure",
-        "A new file resets a failed preview state instead of showing stale errors"
+        "A new file resets a failed preview state instead of showing stale errors",
+        "An Office preview refuses a zip bomb from its directory and stops a download at its cap; a damaged spreadsheet is the header alone"
       ],
       "testFiles": ["packages/ui/registry/ui/file-preview.test.tsx"],
       "coverage": {
@@ -25487,6 +25502,51 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "OFFICE_CAPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OfficeRefused",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readCapped",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readWordFirstPage",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "zipWithinCaps",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -66427,7 +66487,9 @@
       "docsSlug": "/docs/components/record-card",
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/status-picker"
+        "@vegastack/status-picker",
+        "@vegastack/badge",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -66436,9 +66498,13 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0"
       ],
+      "invariants": [
+        "A restricted record never shows its title, key, meta, status, link or the caller's identifying attributes; a deleted one opens nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-card.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -66454,7 +66520,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["record-card", "record-card-icon", "record-card-meta"]
+              "values": [
+                "record-card",
+                "record-card-icon",
+                "record-card-meta",
+                "record-card-trashed"
+              ]
             },
             {
               "name": "data-state",
@@ -66463,6 +66534,155 @@
             {
               "name": "data-surface",
               "values": [""]
+            },
+            {
+              "name": "data-verb",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "media-group",
+      "registryType": "registry:ui",
+      "title": "Media Group",
+      "summary": "The pictures and videos one step made, laid out by count — one whole, two to four as a grid, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "status": "stable",
+      "since": "0.177.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/media-group.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MediaGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "MediaGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaGroupItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaGroupLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["single", "grid", "carousel"]
+          }
+        ],
+        "rationale": "The layout follows the item count (A4)."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "rationale": "The layout, not a size axis, follows the count; tiles fill their container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "single",
+            "grid",
+            "carousel",
+            "video",
+            "scoped",
+            "own-scope"
+          ],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["button-named-by-file", "carousel-region", "keyboard"],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Tiles fill their grid cells; the carousel shows most of one tile on a phone and three on a wide container."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "carousel's embla scroll, user-initiated",
+          "tokenized CSS transition"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The carousel moves only on the reader's input and never autoplays; the hover fades use motion tokens, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/media-group",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/carousel",
+        "@vegastack/file-viewer",
+        "@vegastack/tile-overlay"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "media-group",
+      "dataAttributes": {
+        "MediaGroup": {
+          "attributes": [
+            {
+              "name": "data-count",
+              "values": []
+            },
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["media-group"]
             }
           ],
           "cssVariables": []

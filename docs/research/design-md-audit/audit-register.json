@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e9f168149ac6124a1deae7be696a8a0c8b63b6e549d2a9074c78ee462a2360ef",
+  "contractSha256": "6a811beaa3540d2e227ff8889f079c3413618dc18b59f591df81ba1212d9ce2c",
   "expectedCounts": {
-    "totalRegistryItems": 915,
-    "components": 305,
+    "totalRegistryItems": 916,
+    "components": 306,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3275,6 +3275,17 @@
         "packages/ui/registry/ui/record-card.tsx"
       ],
       "docsSlug": "/docs/components/record-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "media-group",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-group.tsx"
+      ],
+      "docsSlug": "/docs/components/media-group",
       "contractStatus": "reconciled"
     },
     {

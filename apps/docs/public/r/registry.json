@@ -1005,7 +1005,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.176.0",
-        "integrity": "sha256-Fp18AEW7fsmBwTF8h/5mTKGJ20yUJSSUr7Xq9c1gNQI="
+        "integrity": "sha256-PHoZz6OoktRIWOTkL65bYlatBGErJOWlpGtLRMBU5B0="
       }
     },
     {
@@ -17205,7 +17205,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-sIaS8yYrbEFKVI7Qlh+GFbbsXvVVL8sNjTqJel3RhMk="
+        "integrity": "sha256-Qik1aFF+VHEwhOVDIshfjSxJMH4zggfj4rqlZujrdEs="
       }
     },
     {
@@ -19210,7 +19210,7 @@
       "name": "record-card",
       "type": "registry:ui",
       "title": "Record Card",
-      "description": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "description": "A record a chat points at or an agent made or changed — kind icon, title, a meta line led by Created or Updated, and status — the whole card opening it, in default and compact sizes; restricted, deleted and trashed records read as InlineChip does (a restricted one never shows its title, key or link), and a record with no title shows a quiet unavailable state.",
       "categories": [
         "communication"
       ],
@@ -19222,8 +19222,10 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/skeleton",
-        "@vegastack/status-picker"
+        "@vegastack/status-picker",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -19236,7 +19238,41 @@
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
         "version": "0.176.0",
-        "integrity": "sha256-P2JWCFJkmU99X8kzvK4XITXu22ZBJ9BTKAqwlF2vols="
+        "integrity": "sha256-p9OgDbe0u8rZs10k5u3TWprg4Wi1vJCUR3MdMNGEaFA="
+      }
+    },
+    {
+      "name": "media-group",
+      "type": "registry:ui",
+      "title": "Media Group",
+      "description": "The pictures and videos one step made, laid out by count — one whole at its own shape, two to four as a grid of square tiles, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/carousel",
+        "@vegastack/file-viewer",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/media-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-group.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
+        "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
+        "version": "0.176.0",
+        "integrity": "sha256-KvdK81osj3sPH6UgDAgaTBGJF5yI7w9VsuAXB4vr4sE="
       }
     },
     {
@@ -21723,7 +21759,7 @@
       "name": "file-preview",
       "type": "registry:ui",
       "title": "File Preview",
-      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's first five rows, a PDF's first page, an image; a click opens the viewer, and a failed preview says why with Retry.",
+      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's or a spreadsheet's first five rows (with sheet tabs), a Word document's or a PDF's first page, an image, a video's poster, an audio player; it joins the nearest AttachmentPreview, so one viewer pages through every file in a chat, and a failed preview says why with Retry.",
       "categories": [
         "chat"
       ],
@@ -21733,10 +21769,13 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
+        "@vegastack/tabs",
         "@vegastack/use-overflow",
         "@vegastack/file-kind",
         "@vegastack/person-hover-card",
@@ -21753,7 +21792,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
         "version": "0.176.0",
-        "integrity": "sha256-QTo/XHjA1cz3ghK/UBnDqfdM/UUR2AxsmrJvO+8JG2M="
+        "integrity": "sha256-LFvYG0opYBw+XCH4IzJD4eotXVZEkUVPRf2VMMJTgDs="
       }
     },
     {

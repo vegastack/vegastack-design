@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 Chat files and media, polish A.3 part C (API-58 to API-60). New `MediaGroup` lays a step's pictures and videos out by count: one whole, two to four as a grid, five or more as a carousel with a counter. `AttachmentPreview` exports `useAttachmentPreviewItem` and takes the viewer's `loadPreview`, so `FilePreview`, `MediaGroup` and wrapped players page through one viewer per chat; a file whose part leaves the page leaves the open viewer. `FilePreview` joins the nearest scope when `onOpen` is left out, and previews an Excel workbook's first rows with sheet tabs, a Word document's first page, a video's poster and an audio player. Office reads stay inside hard caps: a 20 MB streamed download, a zip-bomb check before anything unpacks, and only the first rows parsed. A damaged file is the header alone. `RecordCard` gains `verb` (Created, Updated) and `restricted`, `deleted` and `trashed` states in `InlineChip`'s words; a restricted card never shows the record's title, key, meta, status or link.

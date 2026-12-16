@@ -15729,7 +15729,7 @@
       "name": "record-card",
       "type": "registry:ui",
       "title": "Record Card",
-      "description": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "description": "A record a chat points at or an agent made or changed — kind icon, title, a meta line led by Created or Updated, and status — the whole card opening it, in default and compact sizes; restricted, deleted and trashed records read as InlineChip does (a restricted one never shows its title, key or link), and a record with no title shows a quiet unavailable state.",
       "categories": ["communication"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -15739,8 +15739,10 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/skeleton",
-        "@vegastack/status-picker"
+        "@vegastack/status-picker",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -15752,6 +15754,37 @@
       "meta": {
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
+        "version": "0.176.0"
+      }
+    },
+    {
+      "name": "media-group",
+      "type": "registry:ui",
+      "title": "Media Group",
+      "description": "The pictures and videos one step made, laid out by count — one whole at its own shape, two to four as a grid of square tiles, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "categories": ["communication"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/carousel",
+        "@vegastack/file-viewer",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/media-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-group.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
+        "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
         "version": "0.176.0"
       }
     },
@@ -17971,7 +18004,7 @@
       "name": "file-preview",
       "type": "registry:ui",
       "title": "File Preview",
-      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's first five rows, a PDF's first page, an image; a click opens the viewer, and a failed preview says why with Retry.",
+      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's or a spreadsheet's first five rows (with sheet tabs), a Word document's or a PDF's first page, an image, a video's poster, an audio player; it joins the nearest AttachmentPreview, so one viewer pages through every file in a chat, and a failed preview says why with Retry.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -17979,10 +18012,13 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
+        "@vegastack/tabs",
         "@vegastack/use-overflow",
         "@vegastack/file-kind",
         "@vegastack/person-hover-card",

@@ -1,6 +1,10 @@
 # component: attachment
-# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14, MOT-19
+# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14, MOT-19, API-60
 # hunks:
+#   API-60 (Regent operator, chat-artifacts A8 + A9, 16-12-2026: "One viewer per chat + sheet preview
+#     (Recommended)"): the preview scope takes the viewer's `loadPreview` and exports
+#     `useAttachmentPreviewItem`, so `FilePreview`, `MediaGroup` and wrapped players join one viewer;
+#     a file whose part unmounts leaves the open viewer (`keepLive`).
 #   MOT-19 (operator 16-12-2026): the uploading and processing title sweeps with `shimmer-live`
 #     (muted ink, AA at every point) instead of upstream's `shimmer`, whose light band falls below
 #     AA on muted text.
@@ -91,10 +95,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/attachment.tsx b/attachment.tsx
-index f8ca4a8..de87391 100644
+index f8ca4a8..cc97be0 100644
 --- a/attachment.tsx
 +++ b/attachment.tsx
-@@ -1,66 +1,288 @@
+@@ -1,66 +1,374 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -111,7 +115,10 @@ index f8ca4a8..de87391 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +
 +import { Button } from "@/components/ui/button";
-+import type { FileViewerItem } from "@/components/ui/file-viewer";
++import type {
++  FileViewerItem,
++  FileViewerProps,
++} from "@/components/ui/file-viewer";
 +import { RECORD_CARD_SURFACE_CLASS } from "@/components/ui/media-card";
 +import { ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 +import { Skeleton } from "@/components/ui/skeleton";
@@ -146,6 +153,7 @@ index f8ca4a8..de87391 100644
 +  enabled: boolean;
 +  register: (key: string, entry: PreviewEntry) => () => void;
 +  open: (key: string) => void;
++  loadPreview?: FileViewerProps["loadPreview"];
 +} | null>(null);
 +
 +/** Document order, so the viewer pages through the tiles the way they read. */
@@ -163,6 +171,11 @@ index f8ca4a8..de87391 100644
 + * several groups (a record's file sections) or a `SortableList` of tiles in one to page across
 + * them. `disabled` turns the tiles back into plain cards.
 + *
++ * Any other part joins the same viewer through `useAttachmentPreviewItem` — `FilePreview` and
++ * `MediaGroup` do, and a `VideoPlayer` or `AudioPlayer` the host wraps — so one scope around a
++ * chat is one viewer for every file in it (API-60). A file whose part leaves the page (the reader
++ * lost access, it was deleted) leaves the open viewer too.
++ *
 + * @example
 + * <AttachmentPreview>
 + *   <AttachmentGroup layout="tiles">{drawings.map(tile)}</AttachmentGroup>
@@ -172,6 +185,7 @@ index f8ca4a8..de87391 100644
 +function AttachmentPreview({
 +  children,
 +  disabled = false,
++  loadPreview,
 +}: {
 +  children?: React.ReactNode;
 +  /**
@@ -179,6 +193,12 @@ index f8ca4a8..de87391 100644
 +   * @default false
 +   */
 +  disabled?: boolean;
++  /**
++   * The viewer's `loadPreview` — and the one `FilePreview` cards inside read their spreadsheet and
++   * document previews through — for a host that parses Office files its own way (in a worker).
++   * @default the built-in capped readers
++   */
++  loadPreview?: FileViewerProps["loadPreview"];
 +}) {
 +  const entries = React.useRef(new Map<string, PreviewEntry>());
 +  const [viewer, setViewer] = React.useState<{
@@ -192,6 +212,11 @@ index f8ca4a8..de87391 100644
 +        entries.current.set(key, entry);
 +        return () => {
 +          entries.current.delete(key);
++          // Its part left the page (access went away, it was deleted): it leaves the viewer too.
++          const live = new Set(
++            [...entries.current.values()].map((e) => e().file.id),
++          );
++          setViewer((current) => keepLive(current, live));
 +        };
 +      },
 +      open: (key: string) => {
@@ -202,8 +227,9 @@ index f8ca4a8..de87391 100644
 +        if (index === -1) return;
 +        setViewer({ items: tiles.map((tile) => tile.file), index });
 +      },
++      loadPreview,
 +    }),
-+    [disabled],
++    [disabled, loadPreview],
 +  );
 +  return (
 +    <AttachmentPreviewContext.Provider value={value}>
@@ -212,6 +238,7 @@ index f8ca4a8..de87391 100644
 +        // Stays mounted once used, so closing plays the viewer's own exit.
 +        <React.Suspense fallback={null}>
 +          <LazyFileViewer
++            loadPreview={loadPreview}
 +            items={viewer.items}
 +            index={viewer.index}
 +            onIndexChange={(index) =>
@@ -226,6 +253,69 @@ index f8ca4a8..de87391 100644
 +      ) : null}
 +    </AttachmentPreviewContext.Provider>
 +  );
++}
++
++/**
++ * The open viewer's files after the page changed under it: a file whose part left leaves the
++ * viewer, and the viewer closes when the file on screen is one of them.
++ */
++function keepLive<T extends { id: string }>(
++  viewer: { items: T[]; index: number | null } | null,
++  live: ReadonlySet<string>,
++): { items: T[]; index: number | null } | null {
++  if (!viewer) return viewer;
++  const items = viewer.items.filter((item) => live.has(item.id));
++  if (items.length === viewer.items.length) return viewer;
++  const shown = viewer.index === null ? null : viewer.items[viewer.index];
++  return {
++    items,
++    index: shown && live.has(shown.id) ? items.indexOf(shown) : null,
++  };
++}
++
++/**
++ * `useAttachmentPreviewItem` — joins one file to the nearest `AttachmentPreview`, so a part that
++ * is not an `Attachment` tile (a `FilePreview` card, a `MediaGroup` picture, a `VideoPlayer` or
++ * `AudioPlayer` the host wraps) pages through the same viewer. Put `ref` on the part's root (it
++ * sets the reading order) and call `open()` to open the viewer at it. `scoped` is `false` when
++ * no scope encloses it: wrap the part in an `AttachmentPreview` of its own, or open it your way.
++ * `loadPreview` is the scope's, for a part that reads Office previews.
++ *
++ * @example
++ * const { ref, open } = useAttachmentPreviewItem(file);
++ * <div ref={ref}><VideoPlayer src={file.src} /><Button onClick={open}>Open</Button></div>
++ */
++function useAttachmentPreviewItem<E extends HTMLElement = HTMLElement>(
++  file: FileViewerItem | null | undefined,
++): {
++  ref: React.RefObject<E | null>;
++  open: () => void;
++  scoped: boolean;
++  loadPreview: FileViewerProps["loadPreview"];
++} {
++  const scope = React.useContext(AttachmentPreviewContext);
++  const node = React.useRef<E | null>(null);
++  const key = React.useId();
++  const fileRef = React.useRef(file);
++  React.useEffect(() => {
++    fileRef.current = file;
++  });
++  const register = scope?.enabled ? scope.register : undefined;
++  const has = file != null;
++  React.useEffect(() => {
++    if (!register || !has) return;
++    return register(key, () => ({
++      file: fileRef.current!,
++      node: node.current,
++    }));
++  }, [key, register, has]);
++  const open = React.useCallback(() => scope?.open(key), [scope, key]);
++  return {
++    ref: node,
++    open,
++    scoped: Boolean(scope?.enabled),
++    loadPreview: scope?.loadPreview,
++  };
 +}
  
  const attachmentVariants = cva(
@@ -261,7 +351,8 @@ index f8ca4a8..de87391 100644
 +    ],
 +  },
 +);
-+
+ 
+-function Attachment({
 +type AttachmentProps = React.ComponentProps<"div"> &
 +  VariantProps<typeof attachmentVariants> & {
 +    state?: "idle" | "uploading" | "processing" | "error" | "done";
@@ -301,8 +392,7 @@ index f8ca4a8..de87391 100644
 +    <AttachmentTile {...props} />
 +  );
 +}
- 
--function Attachment({
++
 +function AttachmentTile({
    className,
    state = "done",
@@ -406,7 +496,7 @@ index f8ca4a8..de87391 100644
  
  function AttachmentMedia({
    className,
-@@ -74,7 +296,7 @@ function AttachmentMedia({
+@@ -74,7 +382,7 @@ function AttachmentMedia({
        className={cn(attachmentMediaVariants({ variant }), className)}
        {...props}
      />
@@ -415,7 +505,7 @@ index f8ca4a8..de87391 100644
  }
  
  function AttachmentContent({
-@@ -86,27 +308,46 @@ function AttachmentContent({
+@@ -86,27 +394,46 @@ function AttachmentContent({
        data-slot="attachment-content"
        className={cn(
          "max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1",
@@ -468,7 +558,7 @@ index f8ca4a8..de87391 100644
  }
  
  function AttachmentDescription({
-@@ -117,29 +358,87 @@ function AttachmentDescription({
+@@ -117,29 +444,87 @@ function AttachmentDescription({
      <span
        data-slot="attachment-description"
        className={cn(
@@ -563,7 +653,7 @@ index f8ca4a8..de87391 100644
  }
  
  function AttachmentAction({
-@@ -148,15 +447,20 @@ function AttachmentAction({
+@@ -148,15 +533,20 @@ function AttachmentAction({
    size = "icon-xs",
    ...props
  }: React.ComponentProps<typeof Button>) {
@@ -586,7 +676,7 @@ index f8ca4a8..de87391 100644
  }
  
  function AttachmentTrigger({
-@@ -170,38 +474,143 @@ function AttachmentTrigger({
+@@ -170,38 +560,144 @@ function AttachmentTrigger({
      props: mergeProps<"button">(
        {
          type: render ? type : (type ?? "button"),
@@ -733,6 +823,7 @@ index f8ca4a8..de87391 100644
    Attachment,
    AttachmentGroup,
 +  AttachmentPreview,
++  useAttachmentPreviewItem,
    AttachmentMedia,
    AttachmentContent,
    AttachmentTitle,
