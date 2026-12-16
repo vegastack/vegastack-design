@@ -1,4 +1,4 @@
-// @vegastack property-list@0.166.1 sha256-ami2ks0APohpwQ++PwtLoPelmt6CITZTOS255YNzUDE=
+// @vegastack property-list@0.166.1 sha256-AtH2lf6CdogZ6dTgTxA2epz7ORj9vwiMf+d3Gy/P1fY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,7 +10,9 @@ import { CopyButton } from "@/components/ui/copy-button";
  * a definition list (`<dl>/<dt>/<dd>`) so the label→value relationship is announced without extra
  * wiring. Server-safe, purely presentational — values are whatever you compose (text, a link,
  * a `TagGroup`). A row with no value is not drawn (L21): leave it out, or keep it under
- * `MoreDetails`; an editable empty value is the muted "Add …" prompt of its editor, never "—".
+ * `MoreDetails`; an editable empty value is one muted "Add …" prompt on the label's edge, never
+ * "—": `PropertyValue` draws every empty editor that way (text, number, date, select, a record
+ * link or a person picker), whatever its own empty look.
  * Verified NOT a `DataList` fit: DataList is a `<table>` renderer
  * for homogeneous collections; PropertyList is the heterogeneous key→value pane.
  * ----------------------------------------------------------------------------------------------*/
@@ -257,7 +259,10 @@ export function PropertyValue({
         // An EditableCell `select` editor: its 28px trigger hangs 4px above and below the line and
         // its start padding plus border past the column, so the chosen option's text starts where
         // plain values do.
-        "[&>[data-slot=editable-cell]_[data-slot=select-trigger]]:-my-1 [&>[data-slot=editable-cell]_[data-slot=select-trigger]]:-ms-[calc(var(--spacing)*2.5+1px)]",
+        "[&>[data-slot=editable-cell]_[data-slot=select-trigger]:not([data-empty],[data-placeholder])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=select-trigger]:not([data-empty],[data-placeholder])]:-ms-[calc(var(--spacing)*2.5+1px)]",
+        // An EditableCell `date` editor with a date hangs the same way, so the date starts where
+        // plain values do instead of a padding-width in.
+        "[&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-my-1 [&>[data-slot=editable-cell]_[data-slot=date-picker-trigger]:not([data-empty])]:-ms-[calc(var(--spacing)*2.5+1px)]",
         // Inline: a quiet picker's ghost padding hangs past the column's start so its text lines
         // up with plain values.
         "group-data-[variant=inline]/property-list:flex group-data-[variant=inline]/property-list:min-w-0 group-data-[variant=inline]/property-list:[&>[data-slot=button]]:-ms-2",
@@ -267,6 +272,18 @@ export function PropertyValue({
         // uses (RecordChip ghost's): the muted prompt ("Add …", "Required") in the value's own
         // box, the hover tint around it — never a pill, a dashed border or a dropdown.
         "[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:text-muted-foreground",
+        // L21, enforced here whatever editor a caller passes: every EMPTY trigger at any depth — a
+        // date picker, a select, a record link or person picker (`RecordChip`, ghost or bordered) —
+        // is the text editor's prompt exactly: a borderless 24px box with 6px of padding hung into the gutter
+        // so "Add …" starts on the label's edge, muted 14px text, no border, fill, dashed edge or
+        // leading glyph. The hover and focus tint is the trigger's own; a ▾ appears only on hover,
+        // keyboard focus or while open, as it does on a filled ghost value.
+        "[&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:-my-0.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:-ms-1.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:h-auto [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:min-h-6 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:gap-1 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:rounded-segment [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:border-0 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:px-1.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:py-0.5 [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:text-sm [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:font-normal [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:text-muted-foreground [&_:is([data-slot=date-picker-trigger][data-empty],[data-slot=select-trigger][data-empty],[data-slot=select-trigger][data-placeholder])]:shadow-none",
+        "[&_[data-slot=date-picker-trigger][data-empty]>svg]:hidden",
+        "[&_[data-slot=record-chip][data-empty]]:-my-0.5 [&_[data-slot=record-chip][data-empty]]:-ms-1.5 [&_[data-slot=record-chip][data-empty]]:border-0 [&_[data-slot=record-chip][data-empty]]:bg-transparent [&_[data-slot=record-chip][data-empty]]:p-0 [&_[data-slot=record-chip][data-empty]]:text-sm [&_[data-slot=record-chip][data-empty]]:font-normal [&_[data-slot=record-chip][data-empty]]:text-muted-foreground [&_[data-slot=record-chip][data-empty]]:shadow-none",
+        "[&_[data-slot=record-chip][data-empty]>button]:h-auto [&_[data-slot=record-chip][data-empty]>button]:min-h-6 [&_[data-slot=record-chip][data-empty]>button]:gap-1 [&_[data-slot=record-chip][data-empty]>button]:rounded-segment [&_[data-slot=record-chip][data-empty]>button]:px-1.5 [&_[data-slot=record-chip][data-empty]>button]:py-0.5 [&_[data-slot=record-chip][data-empty]>button]:text-sm [&_[data-slot=record-chip][data-empty]>button]:font-normal",
+        "[&_[data-slot=record-chip][data-empty]_[data-slot=record-chip-icon]]:hidden",
+        "[&_[data-slot=record-chip][data-empty]>button:not(:hover,:focus-visible,[aria-expanded=true])_[data-slot=record-chip-chevron]]:opacity-0 [&_[data-slot=select-trigger]:is([data-empty],[data-placeholder]):not(:hover,:focus-visible,[aria-expanded=true])>svg]:opacity-0",
         className,
       )}
       {...props}

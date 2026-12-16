@@ -3673,7 +3673,7 @@
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-ie4nmLs32vyoPxjfw+e0IddzPSD1PZf59ENwso2zG9k="
+        "integrity": "sha256-a2yLtxcnBjV0eTlNaLXWbsal8VzCM/XvxnuHZ0MRrC0="
       }
     },
     {
@@ -18404,7 +18404,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.166.1",
-        "integrity": "sha256-ami2ks0APohpwQ++PwtLoPelmt6CITZTOS255YNzUDE="
+        "integrity": "sha256-AtH2lf6CdogZ6dTgTxA2epz7ORj9vwiMf+d3Gy/P1fY="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -22538,7 +22538,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.166.1",
-        "integrity": "sha256-zSwQVpHwPPVBVpP3YfeGcJ/HoKa68hZ9tDY+rbSaxhU="
+        "integrity": "sha256-FnRbfwzKlEIeT5AkUs4HC7odzZ8jZeY+9n7z89lQUis="
       }
     },
     {
