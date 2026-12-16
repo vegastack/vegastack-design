@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-sIaS8yYrbEFKVI7Qlh+GFbbsXvVVL8sNjTqJel3RhMk=
+// @vegastack file-viewer@0.176.0 sha256-4d0hr9pUk5dcxeZs2NjMGqcap3mIhDALTJpgR67Toj8=
 
 "use client";
 
@@ -1202,7 +1202,8 @@ const AMOUNT =
 function isAmount(raw: string): boolean {
   const paren = raw.startsWith("(") && raw.endsWith(")");
   const cell = paren ? raw.slice(1, -1).trim() : raw;
-  if (!/\d/.test(cell) || /[()]/.test(cell) || cell.startsWith("+")) return false;
+  if (!/\d/.test(cell) || /[()]/.test(cell) || cell.startsWith("+"))
+    return false;
   const digits = cell.replace(/^[-]?[₹$€£¥]?\s?/, "");
   if (/^0\d/.test(digits)) return false;
   if (/^\d{10,}$/.test(digits)) return false;

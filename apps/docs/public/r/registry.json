@@ -354,7 +354,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.176.0",
-        "integrity": "sha256-onApvaH8OdQPoMhVArgvGGNE/0NeWqsCwQaAa7xY9V0="
+        "integrity": "sha256-yWGGc9mGKao9uMpxq/LyadjiAxxqXqA92nLzmOEYUHk="
       }
     },
     {
@@ -17205,7 +17205,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-sIaS8yYrbEFKVI7Qlh+GFbbsXvVVL8sNjTqJel3RhMk="
+        "integrity": "sha256-4d0hr9pUk5dcxeZs2NjMGqcap3mIhDALTJpgR67Toj8="
       }
     },
     {
