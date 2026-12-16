@@ -335,8 +335,35 @@ export function serveDir(dir) {
       else res.end("not found");
       return;
     }
+    // Byte ranges, as any real host serves them: a media element without them downloads the
+    // whole file over connections it then holds paused, and with the browser's six per host taken
+    // a reload of the page never gets one (the audio and video player pages timed out).
+    const type = MIME[extname(file)] ?? "application/octet-stream";
+    const size = statSync(file).size;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    if (range && (range[1] || range[2])) {
+      const start = range[1]
+        ? Number(range[1])
+        : Math.max(0, size - Number(range[2]));
+      const end =
+        range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.writeHead(416, { "content-range": `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, {
+        "content-type": type,
+        "accept-ranges": "bytes",
+        "content-range": `bytes ${start}-${end}/${size}`,
+        "content-length": end - start + 1,
+      });
+      createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
     res.writeHead(200, {
-      "content-type": MIME[extname(file)] ?? "application/octet-stream",
+      "content-type": type,
+      "accept-ranges": "bytes",
+      "content-length": size,
     });
     createReadStream(file).pipe(res);
   });
@@ -490,6 +517,53 @@ function applicable(trigger) {
       { timeout: 1_000 },
     )
     .catch(() => false);
+}
+
+/**
+ * After a navigation: the network settles, then the page itself — hydration and the measurements
+ * that follow it (an overflow that makes a scroller a tab stop, a field that mounts its label) can
+ * run for seconds on a slow CI runner after the network is idle. Waits for 300ms with no DOM
+ * change and an idle main thread, at most 10s.
+ */
+async function loaded(page) {
+  await page
+    .waitForLoadState("networkidle", { timeout: 15_000 })
+    .catch(() => {});
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        let timer;
+        const finish = () => {
+          observer.disconnect();
+          clearTimeout(cap);
+          (window.requestIdleCallback ?? ((f) => setTimeout(f, 0)))(
+            () => done(),
+            {
+              timeout: 2_000,
+            },
+          );
+        };
+        const quiet = () => {
+          clearTimeout(timer);
+          timer = setTimeout(finish, 300);
+        };
+        const observer = new MutationObserver(quiet);
+        const cap = setTimeout(finish, 10_000);
+        observer.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+        quiet();
+      }),
+  );
+}
+
+/** A reload that never waits on `load`: a media page streaming its file may not fire it in time. */
+async function reloaded(page) {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await loaded(page);
 }
 
 async function setTheme(page, theme) {
@@ -752,20 +826,14 @@ async function sweepPage(page, route, opts, record) {
       if (attempt < 2) await page.keyboard.press("Escape");
     }
     if (stuck) {
-      await page.reload({ waitUntil: "load" });
-      await page
-        .waitForLoadState("networkidle", { timeout: 15_000 })
-        .catch(() => {});
+      await reloaded(page);
       await setTheme(page, theme);
       await ensureAxe(page);
       await mark();
     }
   }
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.reload({ waitUntil: "load" });
-  await page
-    .waitForLoadState("networkidle", { timeout: 15_000 })
-    .catch(() => {});
+  await reloaded(page);
   theme = "dark";
   await setTheme(page, theme);
   await ensureAxe(page);
@@ -782,9 +850,7 @@ async function sweepRoute(context, base, route, opts, record) {
     });
     if (!response || response.status() >= 400)
       throw new Error(`HTTP ${response?.status() ?? "no response"}`);
-    await page
-      .waitForLoadState("networkidle", { timeout: 15_000 })
-      .catch(() => {});
+    await loaded(page);
     return { route, ...(await sweepPage(page, route, opts, record)) };
   } finally {
     await page.close();
