@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.26.4 sha256-Op+tYR7TpbVVpM2pbHlHBbqxAl5CbZxR7EMdcqOroEg=
+// @vegastack use-overflow@0.26.4 sha256-9VQYQ91iRyx9DDniBim/z1JgB9wt2M75wFd55/8vpNQ=
 
 "use client";
 
@@ -160,32 +160,59 @@ export function useOverflow(
 }
 
 const FOCUSABLE =
-  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+  'a[href],button,input,select,textarea,[tabindex],[contenteditable="true"]';
+
+/** Whether `el` is a real tab stop: enabled, not `tabindex=-1`, not hidden, inert or undisplayed. */
+function tabbable(el: Element): boolean {
+  if (el.matches(":disabled,[tabindex='-1'],input[type=hidden]")) return false;
+  if (el.closest("[inert],[hidden]")) return false;
+  const html = el as HTMLElement;
+  return typeof html.checkVisibility === "function"
+    ? html.checkVisibility({ visibilityProperty: true })
+    : html.getClientRects().length > 0;
+}
 
 /**
  * `useScrollTabStop` — whether a scroll region must be its own tab stop (A11Y-6): only while it
- * overflows on the block axis AND holds nothing focusable. A form body that scrolls is reached
- * through its fields, so it gains no stray stop; a body of text that scrolls would otherwise be
- * unreachable by keyboard. Overflow is `useOverflow`'s live measurement; focusable content is
- * re-checked whenever the subtree changes.
+ * overflows on the block axis AND holds nothing a keyboard can tab to. A form body that scrolls is
+ * reached through its fields, so it gains no stray stop; a body of text that scrolls would
+ * otherwise be unreachable by keyboard. A hidden input, a disabled or `tabindex=-1` control, or
+ * one that is hidden, inert or not displayed is no way in. Any change in the subtree re-checks
+ * both halves, and re-observes the children `useOverflow` measures, so appended content counts.
  *
  * @example
  * const [node, setNode] = React.useState<HTMLDivElement | null>(null);
  * return <div ref={setNode} tabIndex={useScrollTabStop(node) ? 0 : undefined} className="overflow-y-auto">…</div>;
  */
 export function useScrollTabStop(node: HTMLElement | null): boolean {
-  const overflowing = useOverflow(node, { axis: "block" });
+  const [version, setVersion] = React.useState(0);
+  const overflowing = useOverflow(node, { axis: "block", deps: [version] });
   const [bare, setBare] = React.useState(false);
   React.useEffect(() => {
     if (!node || typeof MutationObserver === "undefined") return;
-    const check = () => setBare(node.querySelector(FOCUSABLE) === null);
+    const check = () =>
+      setBare(![...node.querySelectorAll(FOCUSABLE)].some(tabbable));
     check();
-    const observer = new MutationObserver(check);
+    const observer = new MutationObserver(() => {
+      check();
+      setVersion((v) => v + 1);
+    });
     observer.observe(node, {
       subtree: true,
       childList: true,
+      characterData: true,
       attributes: true,
-      attributeFilter: ["tabindex", "disabled", "href", "contenteditable"],
+      attributeFilter: [
+        "tabindex",
+        "disabled",
+        "href",
+        "contenteditable",
+        "type",
+        "hidden",
+        "inert",
+        "class",
+        "style",
+      ],
     });
     return () => observer.disconnect();
   }, [node]);

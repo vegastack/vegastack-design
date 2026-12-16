@@ -19730,7 +19730,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.1.0",
-        "integrity": "sha256-Dw94WzprdoVG9z0nus2p5tM+BrsDyPGrrM7UQMcnios="
+        "integrity": "sha256-6m6dhDVCqHKtJ6qWqsD2M3z3/zEOgxDcvyezDAgj1hE="
       }
     },
     {
@@ -23020,7 +23020,7 @@
         "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll.",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.26.4",
-        "integrity": "sha256-Op+tYR7TpbVVpM2pbHlHBbqxAl5CbZxR7EMdcqOroEg="
+        "integrity": "sha256-9VQYQ91iRyx9DDniBim/z1JgB9wt2M75wFd55/8vpNQ="
       }
     },
     {
