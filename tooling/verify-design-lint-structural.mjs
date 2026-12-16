@@ -298,11 +298,12 @@ export const multiline = \`flex items-center
   p-0! gap-2\`;
 `,
   );
-  // …and the fail-closed count on a listed file: `/ui/badge.tsx` is allowed exactly ONE (upstream's
-  // `[&>svg]:size-3!`), so a second one must fail even though the file is on the list.
+  // …and the fail-closed count on a listed file: `/ui/menubar.tsx` is allowed exactly ONE
+  // (upstream's destructive-icon `text-destructive!`), so a second one must fail even though the
+  // file is on the list. (It was `/ui/badge.tsx` until ICO-10 removed badge's last `!` and its row.)
   writeFileSync(
-    join(importantDir, "badge.tsx"),
-    `export const badge = "inline-flex [&>svg]:size-3! h-5!";
+    join(importantDir, "menubar.tsx"),
+    `export const item = "*:[svg]:text-destructive! h-5!";
 `,
   );
   const important = run(importantDir);
@@ -312,7 +313,7 @@ export const multiline = \`flex items-center
   if (
     important.status === 0 ||
     importantLines !== 5 ||
-    !/badge\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
+    !/menubar\.tsx \[important\] reviewed Tailwind `!` modifier count changed from 1 to 2/.test(
       important.output,
     )
   ) {
