@@ -125,7 +125,7 @@ const PEOPLE: PeopleStripPerson[] = [
   },
   {
     id: "nitin",
-    person: { name: "Nitin Shah", hue: "purple" },
+    person: { name: "Nitin Shah", hue: "pink" },
     role: "Director",
     lastTouch: at(-41, 11),
     strength: "Weak",
@@ -283,11 +283,11 @@ function CompanyBrief() {
   );
 }
 
-/** The deal pipeline: each stage in its one colour (R17) — Quote configured purple, Won the check ink. */
+/** The deal pipeline: each stage in its one colour (R17) — Quote configured pink, Won the check ink. */
 const STAGES = [
   { name: "Lead" },
   { name: "Qualified" },
-  { name: "Quote", hue: "purple" },
+  { name: "Quote", hue: "pink" },
   { name: "Negotiation" },
   { name: "Won", outcome: "won" },
 ] satisfies StageInput[];
