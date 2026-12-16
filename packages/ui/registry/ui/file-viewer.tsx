@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.176.0 sha256-tvYzIAHHSp5qzpvlKWUw0u931VZacYXC/Pcujo/yxr0=
+// @vegastack file-viewer@0.176.0 sha256-BCTww636So0JB+JgS5LDYrzesz1PFT7Q2crra2vH8fo=
 
 "use client";
 
@@ -2400,6 +2400,10 @@ export function FileViewer({
           data-base-ui-swipe-ignore={drawer ? "" : undefined}
           className={cn(
             "relative min-h-0 min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] [container-type:size]",
+            // At a lower detent the drawer's bottom is off screen: the stage keeps its file in the
+            // part that shows (Base UI's offset is the height hidden below the screen's edge).
+            drawer &&
+              "pb-[max(env(safe-area-inset-bottom),var(--drawer-snap-point-offset,0px))] transition-[padding] duration-layout ease-enter",
             // A PDF's white pages need a ground to sit on in the page's own theme.
             side && baseKind === "pdf" && "bg-muted",
           )}
