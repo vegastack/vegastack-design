@@ -1,5 +1,5 @@
 {
-  "_note": "Pages left out of /llms-full.txt only (Regent shell layout ruling R11, 16-11-2026: trim, don't raise the 6 MiB cap). Each stays on the site, in llms.txt's page index and as its own .md export. 15-12-2026 (polish Phase A, same ruling): DataList, TextEdit, Questionnaire and MessageScroller, the four largest component pages (~214, 159, 92 and 87 KB, mostly fixture source), leave the corpus so it stays under the cap; all stay in llms.txt and as .md. 16-12-2026 (polish A.2 with DS-9 merged, same ruling): ChatComposer, the largest component page (~148 KB, mostly fixture source), leaves the corpus too; it stays in llms.txt and as .md.",
+  "_note": "Pages left out of /llms-full.txt only (Regent shell layout ruling R11, 16-11-2026: trim, don't raise the 6 MiB cap). Each stays on the site, in llms.txt's page index and as its own .md export. 15-12-2026 (polish Phase A, same ruling): DataList, TextEdit, Questionnaire and MessageScroller, the four largest component pages (~214, 159, 92 and 87 KB, mostly fixture source), leave the corpus so it stays under the cap; all stay in llms.txt and as .md. 16-12-2026 (polish A.2 with DS-9 merged, same ruling): ChatComposer, the largest component page (~148 KB, mostly fixture source), leaves the corpus too; it stays in llms.txt and as .md. 17-12-2026 (post-freeze batch with A.3, same ruling): DataGrid, the largest remaining component page (~99 KB), leaves the corpus; the corpus had reached 6,308,992 bytes. It stays in llms.txt and as .md.",
   "routes": [
     "/docs/changelog",
     "/docs/guides/migrating-shadcn-reset",
@@ -7,6 +7,7 @@
     "/docs/components/text-edit",
     "/docs/components/questionnaire",
     "/docs/components/message-scroller",
-    "/docs/components/chat-composer"
+    "/docs/components/chat-composer",
+    "/docs/components/data-grid"
   ]
 }
