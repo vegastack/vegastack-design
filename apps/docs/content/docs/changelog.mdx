@@ -10,6 +10,46 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.178.0] — December 17, 2026
+
+### 🧩 New components
+
+- Chat files and media, polish A.3 part C (API-58 to API-60). New `MediaGroup` lays a step's pictures and videos out by count: one whole, two to four as a grid, five or more as a carousel with a counter. `AttachmentPreview` exports `useAttachmentPreviewItem` and takes the viewer's `loadPreview`, so `FilePreview`, `MediaGroup` and wrapped players page through one viewer per chat; a file whose part leaves the page leaves the open viewer. `FilePreview` joins the nearest scope when `onOpen` is left out, and previews an Excel workbook's first rows with sheet tabs, a Word document's first page, a video's poster and an audio player. Office reads stay inside hard caps: a 20 MB streamed download, a zip-bomb check before anything unpacks, and only the first rows parsed. A damaged file is the header alone. `RecordCard` gains `verb` (Created, Updated) and `restricted`, `deleted` and `trashed` states in `InlineChip`'s words; a restricted card never shows the record's title, key, meta, status or link.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- **Draft Block: Copy, ⋯, Edit, files, a message variant and the send fold** (API-57, MOT-21). `DraftBlock` gains Copy (the words as this reader may see them, a restricted mention as its kind) and a ⋯ menu that takes the host's items (`menuItems`); Edit, which focuses the body; a row of files (`attachments`); and, under 28rem, a long body clamped to six lines with Show all. While it sends, Send becomes the bolt loader, then the card folds into its line on the motion tokens (none under reduced motion); the line takes a trailing link (`settledLink`, `http(s)` only: "View in Gmail"). `state="error"` keeps the line and adds a neutral Alert with `error`. A press holds until the host answers, so a double press sends once. Who may edit is the host's `editable` (with `editNotice` for an approver's logged edit). New `kind="message"` with `channel` `sms`, `whatsapp` or `teams`: a bubble with its character count, Edit, Copy and Open (`openHref`). ⚠ Discard now reads "Don't send", and a discarded draft's default line is "Not sent"; `saveLabel` takes the request's own words.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- `setMentionKindNouns` registers the host's nouns for its own mention kinds, so a restricted or
+  deleted mention labelled without a resolver (the editor schema's parse boundary, anchor text,
+  plain text, a Markdown copy) reads "Restricted task" rather than "Restricted item".
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- **Viewer and decks for chat artifacts** (OVL-34, API-62, API-63). New `FrameStrip`: the stills an agent looked at in a recording as a chat card, 16:9 stills with their `m:ss` moments, 6 across the column and 3 with a swipe on a phone; a still plays from its moment, its expand button opens it in the viewer (with its tile, for a View Transition), and an expired still is a muted tile that still plays. New `DeckPreview`: a deck as a chat card (the cover, the other slides as thumbnails, Present first, Open), from slides the host read (`DeckSlide`: words, or a rendered page's picture); `DeckSlideFace` draws one slide whose type steps with its width, and `DeckPresenter` shows a deck full screen with the keys a presentation takes. `FileViewer` gains a `deck` preview whose header has Present, the built-in "In this chat" rail tab (`rail.files`) and `railSide="start"`, an item's `slide`, a phone bottom drawer with detents (`phoneLayout="drawer"`, `detents`, `onDetentChange`), and `className` and `ref` on the viewer's own element as a View Transition hook. `Thumbnail` gains `size="video"`, fluid 16:9.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+
+### 🔧 Changed components
+
+- **Inbox and Home empties can draw a pixel mark** (L27, tier-2 empties). `InboxEmpty` and `WorkList` take an optional `mark` (an `EmptyHeroMarkName`), which draws `EmptyHeroMark` at `sm` in place of the icon tile. Callers that leave it out look the same as before. `inbox` and `home` now depend on `empty-hero`.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- **Inbox rows read their full date aloud** (Codex follow-up to the minimal-time change). `InboxRow`, `InboxUpdateGroup` and `InboxUpdateLine` keep the short time on screen ("2d") and give screen readers the full date and time in its place, since the row's roving focus keeps the hover tooltip out of keyboard reach and a row's menu covers the time on hover. The spoken date is written after hydration and tied to the row's open control (`aria-describedby`), so J / K reads it with the row.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- **ScopeTabs**: a tab can take its own `aria-label` when its label and count don't say enough ("Tasks, 3 open tasks"). It works in both link and state mode, so a record's tabs can move onto ScopeTabs without losing what a screen reader hears. **RouteTabs**: when no tab is current, for example on a space's Settings under its section tabs, the folded menu shows the row's name instead of claiming the first tab is open.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+- **"Retry" reads "Try again"** across the registry, to match the copy standard. Button labels and their defaults (`ConfirmRow`, `FolderTree`, `ThreadBlockRows`, `AgentPanel`, `AccentPreview`, `UploadPanel`, `FieldCell`, `EditableCell`, the editor's failed upload and mention search, `FilePreview`, `FileViewer`, `ChartCard`, `ReviewBlock`, `ThreadRequestCard`, `ChatSubagents`, `ThreadMessage`) now read "Try again". A label that names what it redoes keeps the name: "Try loading earlier again", "Try this step again", "Try failed files again", and a file's button is named `Try again: {name}`, as `FileCard`'s already is. Hosts that pass their own labels are unchanged.
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+
+### 🛠 CLI & tooling
+
+- The deploy probe waits for the live signature to verify (edge propagation) instead of failing on the first cached copy.
+  [`922b16a`](https://github.com/VegaStack/vegastack-design/commit/922b16a)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.177.1 → 0.178.0.
+
+### ⚠️ Breaking
+
+- Type changes in polish A.3. `FileViewerRailTab` gains `"files"` (the built-in "In this chat" tab) and `FileViewerPreview` gains `kind: "deck"`: a host that switches exhaustively over either union, or types a `Record<FileViewerRailTab, …>`, adds the new case. `RecordCardLabels` gains required `restricted`, `deleted`, `inTrash`, `created` and `updated` words that a complete labels object now names (`RecordCard`'s `labels` prop still takes any part of it). `DraftBlock` takes over the native `onCopy` prop (its Copy button owns it), and its `onSend`, `onSaveDraft` and `onDiscard` are typed `() => void | Promise<unknown>`: a callback that returned some other value returns nothing or its promise. `AttachmentPreview` takes `viewer`, its `FileViewer`'s options beyond the files it pages through (`mode` is `overlay` or `side`), so one chat scope can open with the "In this chat" rail (`rail: { files: true }`, `railSide: "start"`) or the phone drawer (`phoneLayout: "drawer"`).
+  [`c9b6504`](https://github.com/VegaStack/vegastack-design/commit/c9b6504)
+
 ## [0.177.1] — December 16, 2026
 
 ### 🧩 New components

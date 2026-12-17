@@ -520,8 +520,8 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.176.0",
-        "integrity": "sha256-ysp+oR/b4VcRdUR7bsclvIJTk5zcFhqt0sFz6mzkz14="
+        "version": "0.178.0",
+        "integrity": "sha256-TOV1Dz5CBw+OfW1cU9DyXSo4uYLTXsVqF/4cdbDjUdc="
       }
     },
     {
@@ -1004,8 +1004,8 @@
       "meta": {
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
-        "version": "0.176.0",
-        "integrity": "sha256-Xa26txn1TY6p5w/8fOAG75LReZ9nbRzWACxwNoPYsl4="
+        "version": "0.178.0",
+        "integrity": "sha256-qfGC/14RIWR0sJaIUxCleQi+8FhQU2EJ5Xz827f2mu4="
       }
     },
     {
@@ -2298,8 +2298,8 @@
       "meta": {
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
-        "version": "0.176.0",
-        "integrity": "sha256-djjgH7RAsfC4TRHumwbaTGpkR6vtfTd31KRDNLIdFC4="
+        "version": "0.178.0",
+        "integrity": "sha256-oHHDhhxA75Y3LdjaWbQVwcnevXcgZXKkkI5/EicpNNg="
       }
     },
     {
@@ -2960,10 +2960,10 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-uDRaxqa5rjO7C7G6dzMqIW5KzXQEtam41ky8X+vGD7c="
+        "integrity": "sha256-ARpg3+2FIDOiN8hqdV4ZoCE1kmU3fn/3KFmcV0ppk8Y="
       }
     },
     {
@@ -3684,8 +3684,8 @@
       "meta": {
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
-        "version": "0.176.0",
-        "integrity": "sha256-1qyBtCxfsF6BZFOEvTM7J2g/1QLDWOJDEDhdcbBoocs="
+        "version": "0.178.0",
+        "integrity": "sha256-Nsulu6hlYIBCS45bcIut9rm2CYRfFu8F2rQn+t9uw4o="
       }
     },
     {
@@ -3723,8 +3723,8 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.176.0",
-        "integrity": "sha256-SQb0/OMpWTpRAYRkaTfqsf2e8TEVA+CoJZhmY0D8vSo="
+        "version": "0.178.0",
+        "integrity": "sha256-E32AReGQ7A0R3zLAMNzbNdF29IyXDjcUO/HYGCEH4Ws="
       }
     },
     {
@@ -3792,8 +3792,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.176.0",
-        "integrity": "sha256-8vFAk1zgKp/EOEoQ3SqvubLYJ7UcS5alprRifel8Dlo="
+        "version": "0.178.0",
+        "integrity": "sha256-m3fvjL6USMip199EeClBQxv7soyRFZe+/ZoTpDf84zY="
       }
     },
     {
@@ -17207,8 +17207,8 @@
       "meta": {
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.177.1",
-        "integrity": "sha256-uUjfCE9qEUcNVpD4+DuoVMdGWLqBYj8CRpKFNnUKy28="
+        "version": "0.178.0",
+        "integrity": "sha256-2Bt81OaRyn2fvPSWphD3HSGHEMDMNRyRSKG+xDDxlYs="
       }
     },
     {
@@ -17244,8 +17244,8 @@
       "meta": {
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-EPUf0fTPNxNGhCoRumz2RlnSuBYPNoS+GFnzhnjOrTg="
+        "version": "0.178.0",
+        "integrity": "sha256-SPYNCUJpLHs327ahP6jy24QRtaNTDVG/CLvxghTvDGI="
       }
     },
     {
@@ -17279,8 +17279,8 @@
       "meta": {
         "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
         "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
-        "version": "0.176.0",
-        "integrity": "sha256-MY+d8Iuy5vFDasbJIQy81kwiL6TugsQfBA27OVOW6rI="
+        "version": "0.178.0",
+        "integrity": "sha256-1dLw2PXFhXt0YIEUdm3wzZLZ+5jnM/hdkDlWlPCM68E="
       }
     },
     {
@@ -17315,8 +17315,8 @@
       "meta": {
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
-        "version": "0.176.0",
-        "integrity": "sha256-j0JdJ0k7lBzC0YxhcP0b//0CAr5qr060rd189Xq2yJ8="
+        "version": "0.178.0",
+        "integrity": "sha256-8VsTPP96XeFc4BYz7HML5/OuDvpEEkHCpCNClA/7n2U="
       }
     },
     {
@@ -17588,8 +17588,8 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.177.1",
-        "integrity": "sha256-FPWH0QC6S+Slym0o03sBGPyuxw9Vq5+x62d8P1NyDIY="
+        "version": "0.178.0",
+        "integrity": "sha256-+tl4W42HIGV17yrqtqO/92Sn3+1yPOhOBooYBM2ZvF4="
       }
     },
     {
@@ -18175,8 +18175,8 @@
       "meta": {
         "whenToUse": "One line of status inside a record header — processing, a failure with its reason and Retry, a quiet notice.",
         "whenNotToUse": "A page-level message with a title (Alert) or a transient confirmation (Toast).",
-        "version": "0.176.0",
-        "integrity": "sha256-k3l5K64HMT/vD97RzAO7SDqm+B9F381OU9J1r5tJKKs="
+        "version": "0.178.0",
+        "integrity": "sha256-nWMTZqWK17wiWf8lcL4PcliJEY8e+8m+IHxeiPZPL7s="
       }
     },
     {
@@ -18300,8 +18300,8 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.177.1",
-        "integrity": "sha256-iIxoCFfDrK4qKE4F8NkRDdWFbdRk+LCWNAtrfCJ7D+I="
+        "version": "0.178.0",
+        "integrity": "sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas="
       }
     },
     {
@@ -19314,8 +19314,8 @@
       "meta": {
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-p9OgDbe0u8rZs10k5u3TWprg4Wi1vJCUR3MdMNGEaFA="
+        "version": "0.178.0",
+        "integrity": "sha256-S44COlHIjteh5mVL+ONxIGO3OBSHWZAzBM/g9F2bqw4="
       }
     },
     {
@@ -19348,8 +19348,8 @@
       "meta": {
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
-        "version": "0.176.0",
-        "integrity": "sha256-MuTMdB+W2HGY1SJAph51HDjheokOGzv3L0yOei/3w5M="
+        "version": "0.178.0",
+        "integrity": "sha256-+3uhM9SyqkvPhee5fok9XmQnHIEZJtfqjHcTO+0183w="
       }
     },
     {
@@ -20227,10 +20227,10 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-crR/moDdOLZcgBKYk8qw2LbJb/dwbnpG4eeI5g7d2HA="
+        "integrity": "sha256-Bv3isLYOFvf2hcKlcfUxgmFUO0EATz5y1wJK2LdFE0s="
       }
     },
     {
@@ -20966,8 +20966,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.176.0",
-        "integrity": "sha256-pVx6tTiKuOcUZ2EB9O04gC0Nx5KmMxSB01wxWlyWG1Q="
+        "version": "0.178.0",
+        "integrity": "sha256-4xFU2PWbvAzrSMAQ6IyRjHjJ2bJRG/Ywtgh1CAP644o="
       }
     },
     {
@@ -21765,8 +21765,8 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.176.0",
-        "integrity": "sha256-4x8E4EwXg15HjGkvNq9MpyQieLCiu4NnyxWobjiTJEs="
+        "version": "0.178.0",
+        "integrity": "sha256-vARq32iHxvwGrqbtMxqHSsbo22ykXSDwR5fy6+LO5NQ="
       }
     },
     {
@@ -21868,8 +21868,8 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-o+ruCGgIdI3tOYWgdTR1Y/vIA8p1rrbbXRmJ3mSjrFg="
+        "version": "0.178.0",
+        "integrity": "sha256-CZ9GNQMcjmD+GDFPSBJZ3VPGJdr3q3gCfl5s/7fmNfM="
       }
     },
     {
@@ -22001,8 +22001,8 @@
       "meta": {
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
-        "version": "0.176.0",
-        "integrity": "sha256-2KPRK+CKG+RP/vtSvQCgvnjriUtl9QSESjP9ZmAuAE4="
+        "version": "0.178.0",
+        "integrity": "sha256-ubQ/RMbTQsrz7opWgFTWCcpdFEgAjRceIkJz3/0Qalc="
       }
     },
     {
@@ -22037,8 +22037,8 @@
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-llew7VnVvzESqSDOwi0z90X1hAJKre5e+Dr0rQ7nZzU="
+        "version": "0.178.0",
+        "integrity": "sha256-Ik1CRRvJf+kMlPJCaF1X5bRch2P6Y1soRIhlsEWyJNk="
       }
     },
     {
@@ -22245,8 +22245,8 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.177.0",
-        "integrity": "sha256-08T0rgeUef/VyWNBLC4uah17ocl2jsE9FMDwsMPtMCs="
+        "version": "0.178.0",
+        "integrity": "sha256-FMYv5Ki3hyNWKkbmuhtqKM1lXnGNOvQiC45deb4ymqg="
       }
     },
     {
@@ -22331,8 +22331,8 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.176.0",
-        "integrity": "sha256-czuthAnv1wGKL7KnuC7eTmUiLU6TUq5DRarGnV/Eq1Y="
+        "version": "0.178.0",
+        "integrity": "sha256-IWQb6sWpR7Jmk4R9KcbejLIKr4fT7K2RBkINlf3erRk="
       }
     },
     {
@@ -22382,8 +22382,8 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
-        "version": "0.176.0",
-        "integrity": "sha256-90Q0/WO3xCnNp637Mhb+KNCToANrWk0GELG0KCGyUHQ="
+        "version": "0.178.0",
+        "integrity": "sha256-FXr42hMsau/9WYdYj7GBMBSrLfrosXFf+F417kOBpMo="
       }
     },
     {
@@ -22417,8 +22417,8 @@
       "meta": {
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-6DqglTBaaGjAvnZ96Enn4rzrlQ4D94apxlYr3CbUinc="
+        "version": "0.178.0",
+        "integrity": "sha256-ic1FZvntSvartqZNnF4AdUrlltvzE4sEJNC4SmzU2vw="
       }
     },
     {
@@ -22487,8 +22487,8 @@
       "meta": {
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
-        "version": "0.176.0",
-        "integrity": "sha256-iml+cHp7eKf3m5prPJXxqODTb5RCuXU6S5NnvXr86qs="
+        "version": "0.178.0",
+        "integrity": "sha256-dJ6qO2aiGgc6ma3w5dwB8HnZZLaZwkdRXrqq5SBKk64="
       }
     },
     {
@@ -26137,8 +26137,8 @@
       "meta": {
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
-        "version": "0.176.0",
-        "integrity": "sha256-Op5PdN4MpnWB06X1+JdOTyvz9uSUfx0Twb6xO2gLHhQ="
+        "version": "0.178.0",
+        "integrity": "sha256-0M38McMQrPq1LiUeSVeH0eo+Yyq/gj4znMQlZ8TDCr8="
       }
     },
     {
@@ -26507,8 +26507,8 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.176.0",
-        "integrity": "sha256-TWOn1pVCjHltk1TYa9sbvo5lVScORauZGM/oelFwugg="
+        "version": "0.178.0",
+        "integrity": "sha256-daRXLMHxnbJUiHOS0zPp3/wEnuK5s6kX998WV2iJ4z4="
       }
     },
     {
@@ -26640,8 +26640,8 @@
       "meta": {
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
         "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
-        "version": "0.176.0",
-        "integrity": "sha256-2gpQYeEF16f98CkdSTvv4qG5uZckl9AjVD5+Y0zXsLA="
+        "version": "0.178.0",
+        "integrity": "sha256-vgqad/hhASRJcLEh8BZkJbavkk/0djUgepBIj7ff0GE="
       }
     },
     {
@@ -26922,8 +26922,8 @@
       "meta": {
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
-        "version": "0.176.0",
-        "integrity": "sha256-JVoPDQovwaTV2JNyrz7+fP5AK3gH6M5bPLM/AG3D3qU="
+        "version": "0.178.0",
+        "integrity": "sha256-wGMlUHhQH3itBViZLHU56kYQKAauP3vR2mEwj7GmTTY="
       }
     },
     {
@@ -27016,8 +27016,8 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.177.0",
-        "integrity": "sha256-LMY2z4quPwikcaPC+oZR9WzamRBAPX+FXGZaZF9eFtE="
+        "version": "0.178.0",
+        "integrity": "sha256-TJLDvv3GS/gqdYd5xff7HbBnAcACUYqFFtsgSfIw55U="
       }
     },
     {
@@ -27527,8 +27527,8 @@
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-kslVcPA2tBfNBnJRKt7o9chy55lOHlWRTF3mjR/b9k0="
+        "version": "0.178.0",
+        "integrity": "sha256-imHIvElTNZFwJxsuwIZ0Ri/A2ofG+1YrYAMZa3aJCJo="
       }
     },
     {
@@ -27619,8 +27619,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
-        "version": "0.176.0",
-        "integrity": "sha256-dYjb6Wk56LgwqiT8zfBBLXWXyfC8pJM4tJLcXCCiW40="
+        "version": "0.178.0",
+        "integrity": "sha256-GoZx2yZQcLOpzCuV6z9DgQxle12SLAytPnDnVKIInbk="
       }
     },
     {

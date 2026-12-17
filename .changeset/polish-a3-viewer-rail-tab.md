@@ -1,5 +1,0 @@
----
-"@vegastack/ui": minor
----
-
-⚠️ Type changes in polish A.3. `FileViewerRailTab` gains `"files"` (the built-in "In this chat" tab) and `FileViewerPreview` gains `kind: "deck"`: a host that switches exhaustively over either union, or types a `Record<FileViewerRailTab, …>`, adds the new case. `RecordCardLabels` gains required `restricted`, `deleted`, `inTrash`, `created` and `updated` words that a complete labels object now names (`RecordCard`'s `labels` prop still takes any part of it). `DraftBlock` takes over the native `onCopy` prop (its Copy button owns it), and its `onSend`, `onSaveDraft` and `onDiscard` are typed `() => void | Promise<unknown>`: a callback that returned some other value returns nothing or its promise. `AttachmentPreview` takes `viewer`, its `FileViewer`'s options beyond the files it pages through (`mode` is `overlay` or `side`), so one chat scope can open with the "In this chat" rail (`rail: { files: true }`, `railSide: "start"`) or the phone drawer (`phoneLayout: "drawer"`).

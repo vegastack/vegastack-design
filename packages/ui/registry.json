@@ -472,7 +472,7 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -897,7 +897,7 @@
       "meta": {
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -2045,7 +2045,7 @@
       "meta": {
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -2638,7 +2638,7 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown."
       }
@@ -3259,7 +3259,7 @@
       "meta": {
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -3295,7 +3295,7 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -3361,7 +3361,7 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -13941,7 +13941,7 @@
       "meta": {
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.177.1"
+        "version": "0.178.0"
       }
     },
     {
@@ -13974,7 +13974,7 @@
       "meta": {
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -14005,7 +14005,7 @@
       "meta": {
         "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
         "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -14038,7 +14038,7 @@
       "meta": {
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -14284,7 +14284,7 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.177.1"
+        "version": "0.178.0"
       }
     },
     {
@@ -14812,7 +14812,7 @@
       "meta": {
         "whenToUse": "One line of status inside a record header — processing, a failure with its reason and Retry, a quiet notice.",
         "whenNotToUse": "A page-level message with a title (Alert) or a transient confirmation (Toast).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -14923,7 +14923,7 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.177.1"
+        "version": "0.178.0"
       }
     },
     {
@@ -15823,7 +15823,7 @@
       "meta": {
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -15854,7 +15854,7 @@
       "meta": {
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -16647,7 +16647,7 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }
@@ -17298,7 +17298,7 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18009,7 +18009,7 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18103,7 +18103,7 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18221,7 +18221,7 @@
       "meta": {
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18254,7 +18254,7 @@
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18442,7 +18442,7 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.177.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18522,7 +18522,7 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18570,7 +18570,7 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18602,7 +18602,7 @@
       "meta": {
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -18666,7 +18666,7 @@
       "meta": {
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -21641,7 +21641,7 @@
       "meta": {
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -21972,7 +21972,7 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -22092,7 +22092,7 @@
       "meta": {
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
         "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -22345,7 +22345,7 @@
       "meta": {
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -22428,7 +22428,7 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.177.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -22892,7 +22892,7 @@
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {
@@ -22972,7 +22972,7 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
-        "version": "0.176.0"
+        "version": "0.178.0"
       }
     },
     {

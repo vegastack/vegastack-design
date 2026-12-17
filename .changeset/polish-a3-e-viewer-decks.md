@@ -1,5 +1,0 @@
----
-"@vegastack/ui": minor
----
-
-🧩 **Viewer and decks for chat artifacts** (OVL-34, API-62, API-63). New `FrameStrip`: the stills an agent looked at in a recording as a chat card, 16:9 stills with their `m:ss` moments, 6 across the column and 3 with a swipe on a phone; a still plays from its moment, its expand button opens it in the viewer (with its tile, for a View Transition), and an expired still is a muted tile that still plays. New `DeckPreview`: a deck as a chat card (the cover, the other slides as thumbnails, Present first, Open), from slides the host read (`DeckSlide`: words, or a rendered page's picture); `DeckSlideFace` draws one slide whose type steps with its width, and `DeckPresenter` shows a deck full screen with the keys a presentation takes. `FileViewer` gains a `deck` preview whose header has Present, the built-in "In this chat" rail tab (`rail.files`) and `railSide="start"`, an item's `slide`, a phone bottom drawer with detents (`phoneLayout="drawer"`, `detents`, `onDetentChange`), and `className` and `ref` on the viewer's own element as a View Transition hook. `Thumbnail` gains `size="video"`, fluid 16:9.
