@@ -23552,7 +23552,7 @@
         "whenToUse": "Merging an option of a list into another (Settings › Fields).",
         "whenNotToUse": "Deleting a status (StatusDeleteDialog), any other confirmation (AlertDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-vOurjgmoKbPX5HnjFZ/HMvN7NM3Y8MaN6in5pj8DW0Y="
+        "integrity": "sha256-p0dEguGooJLU5t42u+mf2nUMQj7wmacJ68LbdTTogyU="
       }
     },
     {
