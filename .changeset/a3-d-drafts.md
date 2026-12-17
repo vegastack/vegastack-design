@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 **Draft Block: Copy, ⋯, Edit, files, a message variant and the send fold** (API-57, MOT-21). `DraftBlock` gains Copy (the words as this reader may see them, a restricted mention as its kind) and a ⋯ menu that takes the host's items (`menuItems`); Edit, which focuses the body; a row of files (`attachments`); and, under 28rem, a long body clamped to six lines with Show all. While it sends, Send becomes the bolt loader, then the card folds into its line on the motion tokens (none under reduced motion); the line takes a trailing link (`settledLink`, `http(s)` only: "View in Gmail"). `state="error"` keeps the line and adds a neutral Alert with `error`. A press holds until the host answers, so a double press sends once. Who may edit is the host's `editable` (with `editNotice` for an approver's logged edit). New `kind="message"` with `channel` `sms`, `whatsapp` or `teams`: a bubble with its character count, Edit, Copy and Open (`openHref`). ⚠️ Discard now reads "Don't send", and a discarded draft's default line is "Not sent"; `saveLabel` takes the request's own words.

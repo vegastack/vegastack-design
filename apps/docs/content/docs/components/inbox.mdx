@@ -84,7 +84,7 @@ opening it lists the record's lines with `InboxUpdateLine`.
 - `InboxUpdateLine` — one line of an opened group (`data-slot="inbox-update-line"`, `data-undoing`):
   a 24px face or avatar, the line, the muted `why` and time, and an outline Undo.
 - `InboxEmpty`, `InboxSkeleton` — the empty and first-load states. The failed-load state is
-  [`ListError`](/docs/components/list-error), with Retry.
+  [`ListError`](/docs/components/list-error), with Try again.
 
 ## Examples
 
@@ -144,7 +144,7 @@ undone.
 ### Error
 
 A list that failed to load shows [`ListError`](/docs/components/list-error) in the rows' place:
-what did not load, and Retry.
+what did not load, and Try again.
 
 <ComponentPreview name="inboxError" file="components/preview/inbox.tsx" />
 

@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.176.0 sha256-M/uLxcf3RKDewQjOuPcnPWIvmP8mAEfgMaMxaeWv884=
+// @vegastack confirm-row@0.176.0 sha256-kslVcPA2tBfNBnJRKt7o9chy55lOHlWRTF3mjR/b9k0=
 
 "use client";
 
@@ -62,7 +62,7 @@ export interface ConfirmRowLabels {
   loading: string;
   /** The strip's error line. @default "Couldn't load these changes." */
   error: string;
-  /** @default "Retry" */
+  /** @default "Try again" */
   retry: string;
   /** A cleared value, after the arrow. @default "none" */
   none: string;
@@ -85,7 +85,7 @@ const DEFAULT_LABELS: ConfirmRowLabels = {
   waiting: (n) => `${n} waiting`,
   loading: "Loading changes to confirm",
   error: "Couldn't load these changes.",
-  retry: "Retry",
+  retry: "Try again",
   none: "none",
   removeChange: (field) => `Remove ${field}`,
   confirmSelected: (n) => `Confirm selected (${n})`,

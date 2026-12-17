@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.176.0 sha256-wjEGwi4vLKG1Ett5p+IPEDtcQGt+/htTg/OLfcj/cXI=
+// @vegastack chart-card@0.176.0 sha256-crR/moDdOLZcgBKYk8qw2LbJb/dwbnpG4eeI5g7d2HA=
 
 "use client";
 
@@ -330,7 +330,7 @@ function StateBody({
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RotateCw aria-hidden />
-          Retry
+          Try again
         </Button>
       ) : null}
     </div>

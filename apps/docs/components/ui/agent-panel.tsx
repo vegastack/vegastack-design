@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.176.0 sha256-UC14XE/L0iQ2M/AFKhqs+yEvGzvgR2HprWRVF/XdkEs=
+// @vegastack agent-panel@0.176.0 sha256-TWOn1pVCjHltk1TYa9sbvo5lVScORauZGM/oelFwugg=
 
 "use client";
 
@@ -530,7 +530,7 @@ const DEFAULT_LABELS: AgentPanelLabels = {
   giveAccess: "Give access",
   approve: "Approve",
   decline: "Decline",
-  retry: "Retry",
+  retry: "Try again",
   reconnect: "Reconnect",
   markDone: "Mark task done",
   stoppedBy: (person) => `Stopped by ${person}`,

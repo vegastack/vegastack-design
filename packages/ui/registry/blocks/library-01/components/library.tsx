@@ -1,4 +1,4 @@
-// @vegastack library-01@0.176.0 sha256-/oYRYBw4s3kJGMyE6Slrg6Joyoqy8bYN71e9p0Comco=
+// @vegastack library-01@0.176.0 sha256-Op5PdN4MpnWB06X1+JdOTyvz9uSUfx0Twb6xO2gLHhQ=
 
 "use client";
 
@@ -638,7 +638,7 @@ function UploadRow({ upload }: { upload: LibraryUpload }) {
       </AttachmentContent>
       <AttachmentActions className="gap-1">
         {state === "error" ? (
-          <AttachmentAction aria-label={`Retry ${upload.name}`}>
+          <AttachmentAction aria-label={`Try again: ${upload.name}`}>
             <RefreshCwIcon />
           </AttachmentAction>
         ) : null}

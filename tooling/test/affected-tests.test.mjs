@@ -70,6 +70,8 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // media-group opens the viewer through attachment (A.3 C).
+      "media-group",
       // message-media opens a FileViewer and composes FilePreview (polish Phase A).
       "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
@@ -155,6 +157,8 @@ describe("affected component closure", () => {
       // link-provider's preview shows an agent's answer through a MarkdownView.
       "link-provider",
       "markdown-view",
+      // media-group opens the viewer through attachment (A.3 C).
+      "media-group",
       // mermaid-block's previews draw diagrams in a MarkdownView and a TextEdit (B.2).
       "mermaid-block",
       "message",
@@ -220,6 +224,8 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // media-group opens the viewer through attachment (A.3 C).
+      "media-group",
       // message-media opens a FileViewer and composes FilePreview (polish Phase A).
       "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.
@@ -291,6 +297,8 @@ describe("affected component closure", () => {
       // link-chip shows a link's site icon with source-list's SiteIcon (DS-3).
       "link-chip",
       "markdown-view",
+      // media-group opens the viewer through attachment (A.3 C).
+      "media-group",
       // message-media opens a FileViewer and composes FilePreview (polish Phase A).
       "message-media",
       // message-parts' search results draw site icons with source-list's SiteIcon.

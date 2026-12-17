@@ -1,11 +1,15 @@
-// @vegastack file-preview@0.176.0 sha256-QTo/XHjA1cz3ghK/UBnDqfdM/UUR2AxsmrJvO+8JG2M=
+// @vegastack file-preview@0.176.0 sha256-o+ruCGgIdI3tOYWgdTR1Y/vIA8p1rrbbXRmJ3mSjrFg=
 
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Download } from "lucide-react";
+import { ChevronRight, Download, Play } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import {
+  AttachmentPreview,
+  useAttachmentPreviewItem,
+} from "@/components/ui/attachment";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ThreadBlock } from "@/components/ui/thread-block";
 import {
@@ -13,9 +17,13 @@ import {
   parseCsv,
   previewFailureReason,
   readFileHead,
+  type FileViewerItem,
+  type FileViewerPreview,
 } from "@/components/ui/file-viewer";
+import type { OfficeSheet } from "@/components/ui/file-viewer-office";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import type { Agent } from "@/components/ui/person-hover-card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOverflow } from "@/components/ui/use-overflow";
 import {
   FileTypeIcon,
@@ -30,13 +38,22 @@ import {
  * the header names it (its type's icon, its name, its size or page count), and the name opens it,
  * beside Download;
  * the body shows what is in it — Markdown rendered with its formatting (the first dozen lines,
- * fading out), a CSV's first five rows as a table, a PDF's first page, an image — and opens the
- * viewer (`FileViewer` in `mode="side"`) on a click. A file with nothing to preview is the header
- * alone. A preview that fails says why, with Retry.
+ * fading out), a CSV's first five rows as a table, a spreadsheet's first five rows with its sheet
+ * tabs, a Word document's first page, a PDF's first page, an image, a video's poster, an audio
+ * player — and opens the viewer on a click. A file with nothing to preview is the header alone. A
+ * preview that fails to arrive says why, with Retry; a spreadsheet or document that is damaged or
+ * over the Office caps is the header alone, like any file with nothing to preview.
  *
- * It reads only the head of a text file (32 KB, one `Range` request) and draws a PDF's first page
- * with pdf.js, loaded the first time one shows. The file's own `url` must be on the app's origin
- * (the `/content` route), so the reader's browser never fetches it across origins.
+ * Without `onOpen` the card joins the nearest `AttachmentPreview` (API-60): one viewer pages
+ * through every file in the scope — a chat's cards, its pictures and its players — in reading
+ * order. With no scope around it the card is its own.
+ *
+ * It reads only the head of a text file (32 KB, one `Range` request), draws a PDF's first page
+ * with pdf.js, and reads an Office file through the capped readers in `file-viewer-office` (20 MB
+ * download, a zip-bomb check before anything unpacks, only the first rows parsed) — or the
+ * scope's `loadPreview`, for a host that parses them in a worker. Each engine loads the first
+ * time one shows. The file's own `url` must be on the app's origin (the `/content` route), so the
+ * reader's browser never fetches it across origins.
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -57,8 +74,30 @@ const HEAD_LINES = 60;
 const TABLE_ROWS = 5;
 /** The PDF thumbnail's width. */
 const THUMB_WIDTH = 112;
+/** Blocks (paragraphs, headings, lists, tables) of a Word document's first page. */
+const DOC_BLOCKS = 12;
 
-type PreviewKind = "markdown" | "table" | "text" | "pdf" | "image" | "none";
+// The audio player loads the first time an audio file shows.
+const LazyAudioPlayer = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/audio-player").then((m) => ({
+    default: m.AudioPlayer,
+  })),
+);
+
+// The capped Office readers (and, inside them, SheetJS or mammoth) load only when one shows.
+const loadOffice = () => import("@/components/ui/file-viewer-office");
+
+type PreviewKind =
+  | "markdown"
+  | "table"
+  | "text"
+  | "pdf"
+  | "image"
+  | "sheet"
+  | "doc"
+  | "video"
+  | "audio"
+  | "none";
 
 /** What the card can show for a file, by its type and then its name. */
 function previewKindOf(mediaType: string, filename: string): PreviewKind {
@@ -75,9 +114,24 @@ function previewKindOf(mediaType: string, filename: string): PreviewKind {
     type === "text/tab-separated-values"
   )
     return "table";
+  if (
+    ["xlsx", "xlsm", "xls", "ods"].includes(extension) ||
+    /^application\/(vnd\.ms-excel|vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.oasis\.opendocument\.spreadsheet)$/.test(
+      type,
+    )
+  )
+    return "sheet";
+  if (
+    extension === "docx" ||
+    type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  )
+    return "doc";
   const kind = fileKindOf(mediaType, filename);
   if (kind === "pdf") return "pdf";
   if (kind === "image") return "image";
+  if (kind === "video") return "video";
+  if (kind === "audio") return "audio";
   if (kind === "text" || kind === "json" || kind === "code") return "text";
   return "none";
 }
@@ -88,7 +142,45 @@ type Loaded =
   | { state: "text"; text: string; truncated: boolean }
   | { state: "table"; rows: string[][]; more: boolean }
   | { state: "pdf"; pages: number }
+  | { state: "sheet"; sheets: readonly OfficeSheet[] }
+  | { state: "doc"; html: string; more: boolean }
+  /** Nothing to preview after all (a damaged file, one over a cap): the header alone. */
+  | { state: "card" }
   | { state: "ready" };
+
+/** Whether a failure is the file not arriving (worth a Retry) rather than the file itself. */
+const notArrived = (error: unknown) =>
+  error instanceof TypeError ||
+  (error instanceof Error && /^HTTP \d{3}/.test(error.message));
+
+/** A host's `loadPreview` answer as what the card shows. */
+function fromHostPreview(
+  preview: FileViewerPreview | null | undefined,
+  kind: PreviewKind,
+): Loaded | null {
+  if (!preview) return null;
+  if (preview.kind === "workbook")
+    return {
+      state: "sheet",
+      sheets: preview.sheets.map((sheet) => ({
+        name: sheet.name,
+        rows: sheet.rows.slice(0, TABLE_ROWS + 1).map((row) => [...row]),
+        totalRows: sheet.totalRows ?? Math.max(0, sheet.rows.length - 1),
+      })),
+    };
+  if (preview.kind === "html")
+    return { state: "doc", html: preview.html, more: true };
+  if (preview.kind === "text" || preview.kind === "markdown")
+    return kind === "doc"
+      ? {
+          state: "text",
+          text: preview.kind === "text" ? preview.text : preview.markdown,
+          truncated: preview.truncated ?? false,
+        }
+      : null;
+  if (preview.kind === "card") return { state: "card" };
+  return null;
+}
 
 /** Props accepted by `FilePreview`. */
 export interface FilePreviewProps {
@@ -110,8 +202,20 @@ export interface FilePreviewProps {
   pages?: number | null;
   /** Where Download goes. @default url */
   downloadHref?: string;
-  /** Opens the file in the viewer. */
-  onOpen: () => void;
+  /**
+   * Opens the file your way. Without it the card joins the nearest `AttachmentPreview` and opens
+   * that one viewer at this file (its own viewer when no scope encloses it).
+   * @default the scope's viewer
+   */
+  onOpen?: () => void;
+  /**
+   * The file's stable id in the viewer (its stored file id): the viewer keys by it, and drops it
+   * when the card leaves the page.
+   * @default url
+   */
+  fileId?: string;
+  /** A video's poster image. Without it the card shows the video's first frame. @default undefined */
+  poster?: string | null;
   /** The file's ⋯ menu (Open in Library, Copy link, Attach to…), at the header's end. @default undefined */
   menu?: React.ReactNode;
   /** A row of actions under the preview ("Attach to #sales"). @default undefined */
@@ -145,14 +249,21 @@ export interface FilePreviewProps {
  *   size={2048} madeBy={scout} onOpen={() => openViewer(file)} />
  */
 export function FilePreview(props: FilePreviewProps) {
+  const { scoped } = useAttachmentPreviewItem(null);
   // Each file starts fresh — its own reading state and, for a PDF, its own canvas — so nothing
   // from the last file (a failure, a half-drawn page) carries over.
-  return (
+  const card = (
     <FilePreviewCard
       key={`${props.url}\n${props.mediaType}`}
       {...props}
       filename={fileNameOf(props)}
     />
+  );
+  // No `onOpen` and no scope around it: the card is a one-file scope of its own.
+  return props.onOpen || scoped ? (
+    card
+  ) : (
+    <AttachmentPreview>{card}</AttachmentPreview>
   );
 }
 
@@ -163,7 +274,9 @@ function FilePreviewCard({
   size,
   pages,
   downloadHref,
-  onOpen,
+  onOpen: onOpenProp,
+  fileId,
+  poster,
   menu,
   actions,
   madeBy,
@@ -174,9 +287,35 @@ function FilePreviewCard({
   const [loaded, setLoaded] = React.useState<Loaded>({ state: "loading" });
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
+  // The file as the viewer pages to it: registered with the nearest `AttachmentPreview`.
+  const item = React.useMemo<FileViewerItem>(
+    () => ({
+      id: fileId ?? url,
+      name: filename,
+      contentType: mediaType,
+      size: size ?? null,
+      src: url,
+      pdfSrc: kind === "pdf" ? url : null,
+      downloadHref: downloadHref ?? url,
+      thumb: poster ? { src: poster } : null,
+    }),
+    [fileId, url, filename, mediaType, size, kind, downloadHref, poster],
+  );
+  const preview = useAttachmentPreviewItem(onOpenProp ? null : item);
+  const onOpen = onOpenProp ?? preview.open;
+  const loadPreviewRef = React.useRef(preview.loadPreview);
+  React.useEffect(() => {
+    loadPreviewRef.current = preview.loadPreview;
+  });
+
   // Read what the card shows; again on Retry or when the file changes.
   React.useEffect(() => {
-    if (kind === "none" || kind === "image") {
+    if (
+      kind === "none" ||
+      kind === "image" ||
+      kind === "video" ||
+      kind === "audio"
+    ) {
       setLoaded({ state: "ready" });
       return;
     }
@@ -187,7 +326,35 @@ function FilePreviewCard({
       const reason = previewFailureReason(error);
       if (reason && !signal.aborted) setLoaded({ state: "failed", reason });
     };
-    if (kind === "pdf") {
+    if (kind === "sheet" || kind === "doc") {
+      // A damaged file, or one over a cap, is the header alone; one that didn't arrive, Retry.
+      const settle = (next: Loaded) => {
+        if (!signal.aborted) setLoaded(next);
+      };
+      const officeFail = (error: unknown) =>
+        notArrived(error) ? fail(error) : settle({ state: "card" });
+      const host = loadPreviewRef.current;
+      const read: Promise<Loaded> = host
+        ? Promise.resolve(host(item, { signal })).then(
+            (answer) => fromHostPreview(answer, kind) ?? { state: "card" },
+          )
+        : loadOffice().then((office) =>
+            kind === "sheet"
+              ? office
+                  .readWorkbook(url, size, signal, TABLE_ROWS)
+                  .then((sheets): Loaded =>
+                    sheets.some((sheet) => sheet.rows.length)
+                      ? { state: "sheet", sheets }
+                      : { state: "card" },
+                  )
+              : office
+                  .readWordFirstPage(url, size, signal, DOC_BLOCKS)
+                  .then((page): Loaded =>
+                    page.html ? { state: "doc", ...page } : { state: "card" },
+                  ),
+          );
+      read.then(settle, officeFail);
+    } else if (kind === "pdf") {
       void loadPdfThumbnail()
         .then((renderPdfFirstPage) => {
           const canvas = canvasRef.current;
@@ -226,8 +393,11 @@ function FilePreviewCard({
         .catch(fail);
     }
     return () => controller.abort();
+    // `item` changes only with the file's own facts, which are already listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, url, size, filename, attempt]);
 
+  const [sheetIndex, setSheetIndex] = React.useState(0);
   const [clip, setClip] = React.useState<HTMLDivElement | null>(null);
   const clipped = useOverflow(clip, {
     axis: "block",
@@ -285,7 +455,7 @@ function FilePreviewCard({
           onClick={retry}
           className="relative h-auto px-0 text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
         >
-          Retry
+          Try again
         </Button>
       </p>
     );
@@ -327,16 +497,152 @@ function FilePreviewCard({
         />
       </div>
     );
-  } else if (kind === "markdown" || kind === "text" || kind === "table") {
+  } else if (kind === "video") {
+    body = (
+      <div data-slot="file-preview-body" className="flex min-w-0">
+        <Button
+          variant="ghost"
+          onClick={onOpen}
+          aria-label={`Play ${filename}`}
+          data-slot="file-preview-poster"
+          className="group/poster relative block aspect-video h-auto w-full max-w-md overflow-hidden rounded-block border border-chat-hairline bg-muted p-0"
+        >
+          {poster ? (
+            <img
+              src={poster}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              className="size-full object-cover"
+            />
+          ) : (
+            // No poster: the video's own first frame, never played here.
+            <video
+              src={`${url}#t=0.1`}
+              preload="metadata"
+              muted
+              playsInline
+              aria-hidden
+              tabIndex={-1}
+              className="pointer-events-none size-full object-cover"
+            />
+          )}
+          <span
+            aria-hidden
+            className="absolute inset-0 m-auto flex size-10 items-center justify-center rounded-capsule bg-scrim/60 text-scrim-foreground backdrop-blur-sm transition-transform duration-quick ease-standard group-hover/poster:scale-105 [&_svg]:size-4 [&_svg]:fill-current"
+          >
+            <Play />
+          </span>
+        </Button>
+      </div>
+    );
+  } else if (kind === "audio") {
+    body = (
+      <div data-slot="file-preview-body" className="flex min-w-0">
+        <React.Suspense
+          fallback={
+            <span
+              aria-hidden
+              className="h-12 w-full max-w-md rounded-block bg-muted"
+            />
+          }
+        >
+          <LazyAudioPlayer
+            src={url}
+            label={filename}
+            className="w-full max-w-md"
+          />
+        </React.Suspense>
+      </div>
+    );
+  } else if (
+    (kind === "sheet" || kind === "doc") &&
+    loaded.state !== "card" &&
+    loaded.state !== "text"
+  ) {
+    const placeholder = loaded.state === "loading";
+    const sheets = loaded.state === "sheet" ? loaded.sheets : [];
+    const sheet = sheets[Math.min(sheetIndex, sheets.length - 1)];
+    const shownRows = sheet
+      ? Math.max(0, Math.min(sheet.rows.length - 1, TABLE_ROWS))
+      : 0;
+    const moreRows = sheet ? sheet.totalRows > shownRows : false;
+    body = (
+      <div
+        data-slot="file-preview-body"
+        className="flex min-w-0 flex-col gap-2"
+      >
+        {placeholder ? (
+          <PreviewLines />
+        ) : (
+          <div onClick={onOpen} className="relative min-w-0 cursor-pointer">
+            <div
+              ref={setClip}
+              inert
+              data-clipped={clipped ? "" : undefined}
+              className={cn(
+                "min-w-0 overflow-hidden",
+                loaded.state === "doc" &&
+                  "max-h-72 data-clipped:mask-b-from-[calc(100%-3rem)] data-clipped:mask-b-to-100%",
+              )}
+            >
+              {sheet ? (
+                <PreviewTable rows={sheet.rows} />
+              ) : loaded.state === "doc" ? (
+                <MarkdownView format="html" untrusted typeScale="compact">
+                  {loaded.html}
+                </MarkdownView>
+              ) : null}
+            </div>
+          </div>
+        )}
+        {sheets.length > 1 ||
+        moreRows ||
+        (loaded.state === "doc" && (clipped || loaded.more)) ? (
+          <div className="-mb-1 flex min-w-0 flex-wrap items-center gap-2">
+            {sheets.length > 1 ? (
+              <Tabs
+                value={Math.min(sheetIndex, sheets.length - 1)}
+                onValueChange={(value) => setSheetIndex(Number(value))}
+                className="min-w-0 shrink"
+              >
+                <TabsList
+                  data-slot="file-preview-sheets"
+                  aria-label={`Sheets in ${filename}`}
+                  className="relative max-w-full overflow-x-auto"
+                >
+                  {sheets.map((entry, index) => (
+                    <TabsTrigger key={index} value={index}>
+                      {entry.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            ) : null}
+            {moreRows && sheet ? (
+              <span
+                data-slot="file-preview-rows"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {shownRows} of {sheet.totalRows.toLocaleString()} rows
+              </span>
+            ) : null}
+            <span className="ms-auto">{openFull}</span>
+          </div>
+        ) : null}
+      </div>
+    );
+  } else if (
+    kind === "markdown" ||
+    kind === "text" ||
+    kind === "table" ||
+    (kind === "doc" && loaded.state === "text")
+  ) {
     const placeholder = loaded.state === "loading";
     body = (
       <div data-slot="file-preview-body" className="flex min-w-0 flex-col">
         {placeholder ? (
-          <div aria-hidden="true" className="flex flex-col gap-2 py-1">
-            <span className="h-3 w-11/12 rounded-mark bg-muted" />
-            <span className="h-3 w-3/4 rounded-mark bg-muted" />
-            <span className="h-3 w-3/5 rounded-mark bg-muted" />
-          </div>
+          <PreviewLines />
         ) : (
           <div onClick={onOpen} className="relative min-w-0 cursor-pointer">
             <div
@@ -374,6 +680,7 @@ function FilePreviewCard({
 
   return (
     <ThreadBlock
+      ref={preview.ref}
       data-slot="file-preview"
       data-kind={kind}
       data-state={loaded.state}
@@ -437,7 +744,18 @@ function FilePreviewCard({
   );
 }
 
-/** A CSV's first rows: the header in muted ink, cells on one line each. */
+/** Three lines the shape of text while a preview reads. */
+function PreviewLines() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-2 py-1">
+      <span className="h-3 w-11/12 rounded-mark bg-muted" />
+      <span className="h-3 w-3/4 rounded-mark bg-muted" />
+      <span className="h-3 w-3/5 rounded-mark bg-muted" />
+    </div>
+  );
+}
+
+/** A CSV's or a sheet's first rows: the header in muted ink, cells on one line each. */
 function PreviewTable({ rows }: { rows: readonly (readonly string[])[] }) {
   const [head = [], ...body] = rows;
   const data = body.slice(0, TABLE_ROWS);

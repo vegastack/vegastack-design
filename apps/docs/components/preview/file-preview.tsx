@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/file-preview` (dogfoods the registry) → auto-scanned.
 import { FilePreview } from "@/components/ui/file-preview";
 import { FileViewer, type FileViewerItem } from "@/components/ui/file-viewer";
+import { AttachmentPreview } from "@/components/ui/attachment";
 
 function textUrl(text: string, type = "text/plain") {
   return `data:${type};charset=utf-8,${encodeURIComponent(text)}`;
@@ -65,6 +66,40 @@ const FILES = {
     mediaType: "image/svg+xml",
     filename: "site-photo.svg",
     size: 2_640,
+  },
+  sheet: {
+    url: "/preview/fixture-schedule.xlsx",
+    mediaType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    filename: "fixture-schedule.xlsx",
+    size: 26_474,
+  },
+  doc: {
+    url: "/preview/site-survey.docx",
+    mediaType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    filename: "site-survey.docx",
+    size: 2_256,
+  },
+  video: {
+    url: "/preview/media-player-demo.mp4",
+    mediaType: "video/mp4",
+    filename: "walkthrough.mp4",
+    size: 1_204_000,
+    poster: "/preview/landscape.svg",
+  },
+  audio: {
+    url: "/preview/media-player-demo.wav",
+    mediaType: "audio/wav",
+    filename: "site-notes.wav",
+    size: 441_000,
+  },
+  damaged: {
+    url: "/preview/spec-sheet.pdf",
+    mediaType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    filename: "budget.xlsx",
+    size: 48_213,
   },
   other: {
     url: "/preview/missing.zip",
@@ -142,10 +177,44 @@ export function filePreviewKinds(): ReactNode {
   );
 }
 
+/** Office files: a spreadsheet's first rows with its sheet tabs, a document's first page. */
+export function filePreviewOffice(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <Previews keys={["sheet", "doc"]} />
+    </Wrapper>
+  );
+}
+
+/** A video's poster and an audio file's player. */
+export function filePreviewMedia(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <Previews keys={["video", "audio"]} />
+    </Wrapper>
+  );
+}
+
+/**
+ * No `onOpen`: every card joins the `AttachmentPreview` around them, so one viewer pages through
+ * the spreadsheet, the document, the video and the PDF in reading order.
+ */
+export function filePreviewOneViewer(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <AttachmentPreview>
+        {(["sheet", "doc", "video", "pdf"] as const).map((key) => (
+          <FilePreview key={key} {...FILES[key]} className="w-full" />
+        ))}
+      </AttachmentPreview>
+    </Wrapper>
+  );
+}
+
 export function filePreviewError(): ReactNode {
   return (
     <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
-      <Previews keys={["broken"]} />
+      <Previews keys={["broken", "damaged"]} />
     </Wrapper>
   );
 }

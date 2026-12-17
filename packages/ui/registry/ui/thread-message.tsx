@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.176.0 sha256-vj+D0f1yA1D+dv83/bwvxcgI0qtlBfYuPOyn+poynSQ=
+// @vegastack thread-message@0.176.0 sha256-czuthAnv1wGKL7KnuC7eTmUiLU6TUq5DRarGnV/Eq1Y=
 
 "use client";
 
@@ -364,7 +364,7 @@ function ThreadReplyActions({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label="Retry"
+          aria-label="Try again"
           onClick={onRetry}
         >
           <RotateCcw aria-hidden="true" strokeWidth={1.5} />

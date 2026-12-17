@@ -31,7 +31,7 @@ import {
 Your own messages sit on the right in the bubble; other people's sit on the left under their name
 and time. A long message is clipped with Show more; a message waiting its turn says Queued. Your
 own carry Edit then Copy; others' carry Copy. An agent's reply is plain full-width text with
-`ThreadReplyActions` under it: React, Copy, Quote and Retry, shown on hover. Quoting a reply puts
+`ThreadReplyActions` under it: React, Copy, Quote and Try again, shown on hover. Quoting a reply puts
 a `QuotedReplyChip` — "Quoting Scout" and one line of the text — above the composer's text.
 `ThreadDayDivider` is sticky at the top of the scroller and reads Today, Yesterday or the date.
 Stuck, its band paints the surface the thread scrolls over and fades it out below, so messages
@@ -79,7 +79,7 @@ a raised layer in the bottom fade just above the composer.
 
 ## Accessibility
 
-- Edit, Copy, React, Quote, Retry and Remove quote are named buttons, in the tab order while hidden.
+- Edit, Copy, React, Quote, Try again and Remove quote are named buttons, in the tab order while hidden.
 - A day divider is a `separator` named by its day.
 - Jump to latest is named "Jump to latest, 3 new" while messages wait below.
 

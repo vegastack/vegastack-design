@@ -1,4 +1,4 @@
-// @vegastack accent@0.176.0 sha256-nkgC8vTl2bcVH6VYV0DhfrN+/BNc08L7vtieT6hErP8=
+// @vegastack accent@0.176.0 sha256-JVoPDQovwaTV2JNyrz7+fP5AK3gH6M5bPLM/AG3D3qU=
 
 import * as React from "react";
 import { Inbox, ListTodo } from "lucide-react";
@@ -57,7 +57,7 @@ const LABELS: AccentPreviewLabels = {
   inProgress: "In progress",
   done: "Done",
   remove: "Delete",
-  retry: "Retry",
+  retry: "Try again",
 };
 
 /** Props accepted by `AccentPreview`. */

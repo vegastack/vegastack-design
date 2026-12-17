@@ -134,7 +134,10 @@ muted ground (4.5:1 or more in both modes).
 | `self`       | unchanged        | the name, on the soft blue | yes  | `data-self`       |
 
 A restricted or deleted chip never shows the label stored in the text, its key, photo, card or
-preview: the access boundary is the chip's, whatever the surface passes. A trashed one with
+preview: the access boundary is the chip's, whatever the surface passes. Its noun is the provider's
+`kinds[kind].noun`; text made without a provider (the editor's parse boundary, anchor text, plain
+text, a Markdown copy) takes the host's nouns from `setMentionKindNouns({ task: "Task" })`, called
+once at startup on the server and the client, else "item". A trashed one with
 `canRestore` shows Restore in place of its tag on hover or focus; it is a tab stop and calls
 `onRestore`. `label` in the state is the record's current name and wins over the stored one. Each
 is a prop on the chip and a field of the provider's `state(kind, id)`; a chip's own prop wins, and

@@ -1,4 +1,4 @@
-// @vegastack editable-cell@0.176.0 sha256-C5iWFa4G/1NKpFAIP8jT5ZvRMSZZlGcy1+XSzjRpqzE=
+// @vegastack editable-cell@0.176.0 sha256-SQb0/OMpWTpRAYRkaTfqsf2e8TEVA+CoJZhmY0D8vSo=
 
 "use client";
 
@@ -1177,7 +1177,7 @@ export function EditableCell({
               title: `Couldn't save ${name}`,
               description: error instanceof Error ? error.message : undefined,
               actionProps: {
-                children: "Retry",
+                children: "Try again",
                 onClick: () => {
                   toast.close(id);
                   handleCommitRef.current(next);

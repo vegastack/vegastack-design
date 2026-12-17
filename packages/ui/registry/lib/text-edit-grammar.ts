@@ -1,4 +1,4 @@
-// @vegastack text-edit-grammar@0.176.0 sha256-7Cyip+aY2KxqHTZnH1f5flxAWbWIGt/ndHAIqa/n8bY=
+// @vegastack text-edit-grammar@0.176.0 sha256-uDRaxqa5rjO7C7G6dzMqIW5KzXQEtam41ky8X+vGD7c=
 
 /**
  * text-edit-grammar — the constructs VegaStack Markdown v1 carries beyond CommonMark + GFM, as
@@ -108,15 +108,40 @@ const MENTION_KIND_NOUN: Readonly<Record<string, string>> = {
   file: "File",
 };
 
+/** The host's kind nouns (`setMentionKindNouns`); none until the host registers them. */
+let hostKindNouns: Readonly<Record<string, string>> = {};
+
 /**
- * A kind's noun: the host's when given, else the built-in one ("Person", "Agent", "File"), else
- * "Item".
+ * Registers the host's nouns for its own mention kinds, once at startup on the server and the
+ * client, so every label made without a resolver — the editor schema's parse boundary, anchor
+ * text, plain text, a Markdown copy — reads "Restricted task", not "Restricted item". A host noun
+ * wins over a built-in one; a noun passed to a call wins over both. Calling it again replaces the
+ * table.
+ *
+ * @example
+ * setMentionKindNouns({ task: "Task", page: "Page", crm: "CRM" });
+ * mentionStateLabel("task", "restricted"); // "Restricted task"
+ */
+export function setMentionKindNouns(
+  nouns: Readonly<Record<string, string>>,
+): void {
+  hostKindNouns = Object.freeze({ ...nouns });
+}
+
+/**
+ * A kind's noun: the one passed when given, else the host's (`setMentionKindNouns`), else the
+ * built-in one ("Person", "Agent", "File"), else "Item".
  *
  * @example
  * mentionKindNoun("user"); // "Person"
  */
 export function mentionKindNoun(kind: string, noun?: string): string {
-  return noun ?? kindEntry(MENTION_KIND_NOUN, kind) ?? "Item";
+  return (
+    noun ??
+    kindEntry(hostKindNouns, kind) ??
+    kindEntry(MENTION_KIND_NOUN, kind) ??
+    "Item"
+  );
 }
 
 /**

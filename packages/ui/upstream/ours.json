@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 172,
+    "total": 173,
     "fromExtras": 40
   },
   "items": {
@@ -1473,7 +1473,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no draft-to-send block. An email, Slack or calendar draft in a ThreadBlock, composing upstream's input, select and textarea with our chip-input, date-picker and text-edit; no patch."
+      "rationale": "Upstream ships no draft-to-send block. An email, Slack or calendar draft, or a message sent from the person's own app, in a ThreadBlock (API-57, MOT-21), composing upstream's input, select, textarea, alert and dropdown menu with our chip-input, date-picker, text-edit, copy-button, file-chip and text-spinner; no patch."
     },
     "review-block": {
       "disposition": "keep",
@@ -1612,6 +1612,12 @@
       "source": "Polish program Phase A, 07-component-map.md › Record card (L7) — operator 15-12-2026, \"go ahead, plan it and go dark\"",
       "rationale": "Upstream has no chat record card. A tonal card (BRD-14) whose title link covers it, over our status-picker's StatusChip (API-50); no patch."
     },
+    "media-group": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Polish program A.3 part C (chat artifacts C) — chat-artifacts 01-decisions Round 3 A4, 16-12-2026: \"1 full · 2–4 grid · 5+ carousel (Recommended)\"; build approval O2, \"Approve, go dark (Recommended)\"",
+      "rationale": "Upstream has no media group. It lays a step's pictures out by count over upstream's own carousel (embla) for five or more, and its tiles join attachment's preview scope (API-58, API-60); no patch."
+    },
     "list-page-header": {
       "disposition": "keep",
       "family": "navigation",
@@ -1730,6 +1736,18 @@
       "family": "display",
       "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
       "rationale": "Upstream ships no hero. A start page's headline, prompt slot and real artifacts rising from the edge; no patch."
+    },
+    "deck-preview": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
+      "rationale": "Upstream ships no deck part. A chat card with the cover and slide thumbnails, a 16:9 slide face that steps its type with its width, and a full-screen presenter, all from slides the host read (API-63); no patch."
+    },
+    "frame-strip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
+      "rationale": "Upstream ships no recording-stills strip. A chat card with a snap strip of 16:9 Thumbnails and moment badges that play from that moment (API-62); no patch."
     }
   }
 }

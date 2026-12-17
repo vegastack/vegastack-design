@@ -164,6 +164,54 @@ for the reader there, so the file is never covered on arrival. `railOpen` / `onR
   file="components/preview/file-viewer.tsx"
 />
 
+### In this chat
+
+One viewer per chat pages through every file in reading order. `rail={{ files: true }}` is the
+built-in "In this chat" list: each file with its picture or type and "2 of 6", the open one marked
+(`aria-current`); picking one pages to it. `railSide="start"` puts the rail before the stage, as a
+list to pick from reads; a file's own Details stay at the end. Relabel the tab with
+`railLabels.files`.
+
+<ComponentPreview
+  name="fileViewerInThisChat"
+  file="components/preview/file-viewer.tsx"
+/>
+
+### Decks and Present
+
+The viewer never opens a .pptx: the host reads the deck and `loadPreview` returns
+`{ kind: "deck", slides }` — each slide's title and lines, or a picture of a page the host
+rendered. The slides read one after another, every word shown, and the header gains **Present**,
+which shows the deck full screen from the slide in view (`DeckPresenter`, from
+[Deck Preview](/docs/components/deck-preview)). An item's `slide` opens the deck at that slide. A
+deck the host can't read returns `{ kind: "card" }`: the file card with Download.
+
+<ComponentPreview
+  name="fileViewerDeck"
+  file="components/preview/file-viewer.tsx"
+/>
+
+### Phone drawer
+
+`phoneLayout="drawer"` makes the overlay a bottom drawer below 768px: it opens at the first of its
+`detents` (default `[0.6, 1]`, fractions of the screen), its grab handle drags it between them and down
+past the lowest to close, and the stage keeps its own gestures — swipe sideways for the next file,
+pinch to zoom, swipe down to close. The form is chosen as it opens and held until it closes.
+`onDetentChange` reports where it settled. Narrow the preview's frame below 768px to see it.
+
+<ComponentPreview
+  name="fileViewerDrawer"
+  file="components/preview/file-viewer.tsx"
+/>
+
+### View Transitions
+
+`className` and `ref` reach the viewer's own element (the popup, the side sheet, the drawer or the
+page section), so a host can grow a tile into the viewer: set the tile's `view-transition-name`,
+start the transition, and give the same name to the element the `ref` holds once it renders; clear
+it from the tile inside the update. Under reduced motion, skip the transition: the viewer's own
+fade remains.
+
 ### Page mode
 
 `mode="page"` renders the same viewer in place — the file's own page — instead of the overlay: no
@@ -192,7 +240,7 @@ ground. An image still opens in the dark lightbox.
 
 A file that can't be read — gone, refused, a dropped connection, a damaged PDF, an image that
 didn't load — says why instead of falling back silently: "Couldn't load the preview: the file is
-no longer there.", with Retry (it reads again) and Download. A file too large to preview is not a
+no longer there.", with Try again (it reads again) and Download. A file too large to preview is not a
 failure: it shows its card with Download.
 
 <ComponentPreview
@@ -395,6 +443,7 @@ closes.
 | `downloadHref` | `string`                                                          | The Download link's URL.                                                                                                                                                                                                                |
 | `refreshSrc`   | `() => Promise<string>`                                           | Renews an expired video or audio URL; the player resumes where it stopped.                                                                                                                                                              |
 | `peaks`        | `readonly number[] \| null`                                       | An audio file's stored waveform; the audio plays in the waveform player.                                                                                                                                                                |
+| `slide`        | `number \| null`                                                  | A deck opens scrolled to this slide (0-based), and Present starts there.                                                                                                                                                                |
 
 ### FileViewerPreview
 
@@ -405,6 +454,7 @@ closes.
 | `markdown` | `markdown: string`, `truncated?: boolean`                                           | Rendered through `MarkdownView`.                                  |
 | `html`     | `html: string`                                                                      | Rebuilt through `MarkdownView format="html"`'s allowlist.         |
 | `card`     | `thumb?: string \| null`, `facts?: readonly string[]`                               | The file card with that picture and the facts after the size.     |
+| `deck`     | `slides: readonly DeckSlide[]`                                                      | Every slide, one after another, with Present in the header.       |
 
 ### parseCsv
 
@@ -431,6 +481,12 @@ sniffed from the first line unless given, and `truncated` when rows remained pas
   that opens it is a toggle (`aria-pressed`) and points at it (`aria-controls`). On a phone the rail
   is a labelled bottom sheet. Arrow keys inside the rail, a header menu or another popup stay
   there and never page the files.
+- A deck's slides are a list; each is a group named "Slide N of M" that takes focus when its words
+  overflow. Present opens a dialog named `Presenting {name}`; its keys are on
+  [Deck Preview](/docs/components/deck-preview), and ending it returns focus to Present.
+- "In this chat" is a list in the rail; the open file's entry is marked `aria-current`.
+- The phone drawer is the same named dialog, with focus on the viewer as it opens and returned when
+  it closes; dragging is pointer-only, and Close and Esc close it from the keyboard.
 - In page mode the viewer is a `section` named by its `h1`, the file name; nothing is inert and
   there is no Close.
 

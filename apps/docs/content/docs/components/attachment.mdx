@@ -258,7 +258,7 @@ own width, as upstream's row does.
 line (size · who · when) and trailing actions — for a folder's files or an upload queue. A row with
 a `file` opens the viewer like a tile. While a file uploads, put `AttachmentProgress` inside
 `AttachmentContent` so the bar sits under the title; a failed row keeps its tinted border and
-offers Retry as an action. `columns` does not apply.
+offers Try again as an action. `columns` does not apply.
 
 <ComponentPreview
   name="attachmentList"
@@ -350,9 +350,35 @@ pass an `aria-label`.
 ### AttachmentPreview
 
 A preview scope: every tile with a `file` inside it opens one `FileViewer` that pages through all of
-them in document order.
+them in document order. `loadPreview` is the viewer's — and the one `FilePreview` cards inside read
+their spreadsheet and document previews through — for a host that parses Office files in a worker.
+A file whose part leaves the page (the reader lost access, it was deleted) leaves the open viewer
+too, and the viewer closes if it was the one on screen. `viewer` passes the viewer's own options
+through: a chat opens with its "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
+and on a phone as a bottom drawer (`phoneLayout: "drawer"`).
 
 <ApiTable path="lib/api-props.ts" name="AttachmentPreviewProps" />
+
+### useAttachmentPreviewItem
+
+Joins any other part to the nearest scope, so one viewer covers a chat's tiles, its
+[`FilePreview`](/docs/components/file-preview) cards, its [`MediaGroup`](/docs/components/media-group)
+pictures and the players the host wraps. Put `ref` on the part's root (it sets the reading order)
+and call `open()` to open the viewer at that file. `scoped` is `false` when no scope encloses it.
+
+```tsx
+function ChatVideo({ file }: { file: FileViewerItem }) {
+  const { ref, open } = useAttachmentPreviewItem<HTMLDivElement>(file);
+  return (
+    <div ref={ref}>
+      <VideoPlayer src={file.src!} />
+      <Button variant="ghost" size="sm" onClick={open}>
+        Open
+      </Button>
+    </div>
+  );
+}
+```
 
 ## Accessibility
 

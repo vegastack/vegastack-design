@@ -1,0 +1,91 @@
+---
+title: Frame Strip
+description: The stills an agent looked at in a recording — a strip of 16:9 frames with their moments that play from there or open in the viewer.
+audience: public
+registry: frame-strip
+status: stable
+since: 0.177.0
+a11y: one name per target; the still is decorative
+preview: frameStrip
+---
+
+## Install
+
+<InstallSteps name="frame-strip" />
+
+## Usage
+
+```tsx
+import { FrameStrip } from "@/components/ui/frame-strip";
+
+<FrameStrip
+  recording="R-12"
+  frames={frames}
+  playHref={(frame) => `/recordings/${id}?t=${Math.floor(frame.at / 1000)}`}
+  onOpen={(frame, { tile }) => openViewer(frame.id, tile)}
+/>;
+```
+
+When an agent looks at moments of a recording, the stills show in the chat as a card: the header
+line (glyph · Frames · the recording · how many), then a strip of 16:9 stills (`Thumbnail`
+`size="video"`) with their moments as `m:ss` badges — 6 across a 720px column, 3 with a swipe on a
+phone. Tapping a still plays the recording from that moment (`playHref`, an in-app link through
+`LinkProvider`, or `onPlay`); its expand button opens it in the viewer (`onOpen` gets the tile's
+element, so it can grow into the viewer). Stills are short-lived: one past its life (`expired`) is
+a muted tile that still plays. Put the card's actions — Attach to task, Save to Library — in
+`actions`.
+
+<ComponentPreview name="frameStrip" file="components/preview/frame-strip.tsx" />
+
+## Anatomy
+
+<Anatomy name="frame-strip" />
+
+## Examples
+
+### Expired stills
+
+<ComponentPreview
+  name="frameStripExpired"
+  file="components/preview/frame-strip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/frame-strip.tsx"
+  name="FrameStripProps"
+/>
+
+### FrameStripFrame
+
+| Field     | Type             | Notes                                                   |
+| --------- | ---------------- | ------------------------------------------------------- |
+| `id`      | `string`         | The stored still's id.                                  |
+| `at`      | `number`         | The moment, in milliseconds from the recording's start. |
+| `src`     | `string \| null` | The still's URL.                                        |
+| `srcSet`  | `string`         | Candidate sources for the still.                        |
+| `expired` | `boolean`        | Past its life: a muted tile that still plays.           |
+
+`frameClock(ms)` writes a moment the way the badges do: `0:07`, `1:23`, `1:02:03`.
+
+## Accessibility
+
+- The card is a `section` named `Frames from {recording}`; the strip is an ordered list.
+- Each still is one link or button named `Play {recording} from {m:ss}`; the picture and the badge
+  are decorative. Its expand button is named `Open the frame at {m:ss}`; it shows on hover or
+  keyboard focus inside the tile, and always on a touch screen.
+
+| Key              | Action                                   |
+| ---------------- | ---------------------------------------- |
+| <kbd>Tab</kbd>   | Move to a still, then its expand button  |
+| <kbd>Enter</kbd> | Play from that moment, or open the frame |
+
+<StatesTested name="frame-strip" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the moments an agent actually looked at, in the recording's order, each playing from its moment."
+  dont="Use it for images an agent made (MediaGroup) or as a video's scrubber."
+/>

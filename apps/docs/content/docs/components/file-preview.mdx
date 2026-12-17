@@ -1,6 +1,6 @@
 ---
 title: File Preview
-description: "A file in a chat answer on the chat card: Markdown formatted, a CSV's first rows, a PDF's first page, an image, with Download and Retry; its name opens it."
+description: "A chat file on the chat card: its first rows, page or lines, a poster or a player, with Download and Try again; one viewer for every file."
 audience: public
 registry: file-preview
 status: stable
@@ -43,6 +43,45 @@ as on [`FileCard`](/docs/components/file-card); the name opens the agent's card.
 
 ## Examples
 
+### Spreadsheets and documents
+
+An Excel workbook (`.xlsx`, `.xlsm`, `.xls`, `.ods`) shows its first five rows, with a tab per
+sheet and "5 of 47 rows" when there are more; a Word document (`.docx`) shows its first page —
+headings, paragraphs, lists and tables — fading out. They are read inside hard caps, because a
+file in a chat can be anyone's: the download stops at 20 MB, the zip's directory is checked before
+anything unpacks (at most 2,000 entries, 32 MB an entry and 64 MB in all, so a zip bomb never
+inflates), and SheetJS parses only the first rows and 30 columns. A file over a cap, damaged, or
+not what its name says is the header alone, like any file with nothing to preview. The engines
+(SheetJS, mammoth) load the first time one shows.
+
+<ComponentPreview
+  name="filePreviewOffice"
+  file="components/preview/file-preview.tsx"
+/>
+
+### Video and audio
+
+A video shows its `poster` (or its own first frame) with a play mark; a click plays it in the
+viewer. An audio file plays in place, in the `AudioPlayer`.
+
+<ComponentPreview
+  name="filePreviewMedia"
+  file="components/preview/file-preview.tsx"
+/>
+
+### One viewer for every file
+
+Leave `onOpen` out and the card joins the nearest [`AttachmentPreview`](/docs/components/attachment):
+one viewer pages through every card, [`MediaGroup`](/docs/components/media-group) picture and
+player in the scope, in reading order. Wrap a whole chat in one and its files are one viewer
+(A8). A card with no scope around it is its own. A host that parses Office files in a worker
+passes its reader once, as the scope's `loadPreview`, and the cards read through it too.
+
+<ComponentPreview
+  name="filePreviewOneViewer"
+  file="components/preview/file-preview.tsx"
+/>
+
 ### A table, an image and a file with nothing to preview
 
 A CSV's first five rows; an image at up to 256px tall; anything else is the header alone, still
@@ -55,7 +94,8 @@ with Download, and its name opens it.
 
 ### When the preview can't load
 
-The card says why, in words, and offers Retry. Download still works from the header.
+The card says why, in words, and offers Try again. Download still works from the header. A spreadsheet
+that turns out not to be one (here a PDF named `budget.xlsx`) is the header alone.
 
 <ComponentPreview
   name="filePreviewError"
@@ -76,6 +116,8 @@ The card says why, in words, and offers Retry. Download still works from the hea
 - The preview is a picture of the file: it is inert, so its links and cells are not tab stops,
   and a click on it opens the viewer.
 - A PDF's thumbnail is an image named `<file>, page 1`.
+- A video's poster is one button, "Play `<file>`". A workbook's sheets are tabs (←/→ between them),
+  named "Sheets in `<file>`".
 
 <StatesTested name="file-preview" />
 

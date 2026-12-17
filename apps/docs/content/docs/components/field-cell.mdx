@@ -293,7 +293,7 @@ never edit here. Long text shows its first line as typed (Markdown escapes undon
 `config.mentions` is given. With `focusMode="managed"`, nothing in the row is a tab stop and the host
 opens the editor through `editing` / `onEditingChange`. Read-only types (calculated, auto number, created and updated at and by), `readOnly`
 and `disabled` show the value with no hover. An open editor fills the value's width and keeps the row's height. `onSave` returns a promise: the value shows at once, a
-spinner follows after 300ms, and a rejection rolls back with a Retry toast. `conflict` says
+spinner follows after 300ms, and a rejection rolls back with a Try again toast. `conflict` says
 "Someone changed this field." under the value. An empty value reads "Empty". On a phone the value
 goes full width under its label.
 

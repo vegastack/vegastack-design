@@ -1,4 +1,4 @@
-// @vegastack record-card@0.176.0 sha256-P2JWCFJkmU99X8kzvK4XITXu22ZBJ9BTKAqwlF2vols=
+// @vegastack record-card@0.176.0 sha256-p9OgDbe0u8rZs10k5u3TWprg4Wi1vJCUR3MdMNGEaFA=
 
 "use client";
 
@@ -6,14 +6,16 @@ import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
-import { Ban, Link2 } from "lucide-react";
+import { Ban, Link2, Lock, Trash2 } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   StatusChip,
   type StatusChipProps,
 } from "@/components/ui/status-picker";
+import { mentionStateLabel, withoutIdentifying } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordCard — a record as a card in a chat (L7): what an agent's AI SDK `data-resource` part
@@ -21,9 +23,15 @@ import {
  * line, the status as `StatusChip`, and the whole card opens the record. Two sizes: `default` for
  * a result that stands on its own, `compact` for a row of several.
  *
- * It never renders nothing. A record that was deleted, or that the reader cannot see, or whose
- * part arrived without a title, is the same card in its quiet unavailable state ("No longer
- * available", the kind's word, no link) — so the turn never loses a line silently.
+ * A step's record says what the step did (A7): `verb` leads the meta line, "Created" or "Updated".
+ * It keeps `InlineChip`'s states and words (API-59): `restricted` is "Restricted <kind>", muted,
+ * with a lock, and never shows the record's title, key, meta, status or link — nor any `id`,
+ * `title`, `aria-*` or `data-*` the caller put on it; `deleted` is "Deleted <kind>" for everyone;
+ * `trashed` keeps the title muted with an "In Trash" tag and no link.
+ *
+ * It never renders nothing. A record whose part arrived without a title is the same card in its
+ * quiet unavailable state ("No longer available", the kind's word, no link) — so the turn never
+ * loses a line silently.
  * ----------------------------------------------------------------------------------------------*/
 
 export const recordCardVariants = cva(
@@ -47,6 +55,16 @@ export const recordCardVariants = cva(
 export interface RecordCardLabels {
   /** The unavailable state's title. @default "No longer available" */
   unavailable: string;
+  /** The restricted state's title. @default "Restricted <kind>" */
+  restricted: string;
+  /** The deleted state's title. @default "Deleted <kind>" */
+  deleted: string;
+  /** The trashed state's tag. @default "In Trash" */
+  inTrash: string;
+  /** The `verb` words. @default "Created", "Updated" */
+  created: string;
+  /** @default "Updated" */
+  updated: string;
 }
 
 /** Props accepted by `RecordCard`. */
@@ -54,8 +72,16 @@ export interface RecordCardProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "title" | "children"
 > {
-  /** The record's title. Empty (`null`, `""`) shows the unavailable state. */
+  /**
+   * The record's title. Empty (`null`, `""`) shows the unavailable state. A `restricted` card
+   * never shows it, so the host may pass what it has; on web the server sends none.
+   */
   title: React.ReactNode;
+  /**
+   * What the step did to the record: "Created" or "Updated", leading the meta line (A7).
+   * @default undefined
+   */
+  verb?: "created" | "updated";
   /**
    * The kind's word ("Task", "Google Doc"): the meta line's lead, and the unavailable state's line.
    * @default undefined
@@ -101,11 +127,14 @@ export interface RecordCardProps extends Omit<
    */
   size?: "default" | "compact";
   /**
-   * `ready` draws the record; `loading` its skeleton; `unavailable` the quiet state for a record
-   * that was deleted or that the reader cannot see.
+   * `ready` draws the record; `loading` its skeleton; `restricted` the reader may not open it
+   * ("Restricted task", a lock, nothing identifying); `deleted` it is gone ("Deleted task");
+   * `trashed` it is in the Trash (the title muted, "In Trash", no link); `unavailable` the quiet
+   * state for a record the part says nothing about.
    * @default "ready" — "unavailable" when `title` is empty
    */
-  state?: "ready" | "loading" | "unavailable";
+  state?:
+    "ready" | "loading" | "restricted" | "deleted" | "trashed" | "unavailable";
   /**
    * The words shown.
    * @default English
@@ -128,10 +157,15 @@ export interface RecordCardProps extends Omit<
  *   render={<Link href="/tasks/J-142" />}
  * />
  * @example
+ * <RecordCard kind="Task" verb="created" title="Measure lobby ceiling" meta="#57" href="/tasks/57" />
+ * @example
+ * <RecordCard kind="Task" verb="updated" state="restricted" title={null} /> // "Restricted task · Updated"
+ * @example
  * <RecordCard kind="Google Doc" title={null} /> // "No longer available · Google Doc"
  */
 export function RecordCard({
   title,
+  verb,
   kind,
   icon,
   meta,
@@ -149,8 +183,24 @@ export function RecordCard({
   const empty = title == null || title === false || title === "";
   const state = stateProp ?? (empty ? "unavailable" : "ready");
   const ready = state === "ready";
+  // Restricted, deleted or unavailable: the record itself is not shown, only its kind's words.
+  const hidden =
+    state === "restricted" || state === "deleted" || state === "unavailable";
   const opens = ready && (href !== undefined || onOpen !== undefined);
   const compact = size === "compact";
+  const noun = kind ?? "Item";
+  const hiddenTitle =
+    state === "restricted"
+      ? (labelsProp?.restricted ?? mentionStateLabel(noun, "restricted", noun))
+      : state === "deleted"
+        ? (labelsProp?.deleted ?? mentionStateLabel(noun, "deleted", noun))
+        : unavailableTitle;
+  const verbWord =
+    verb === "created"
+      ? (labelsProp?.created ?? "Created")
+      : verb === "updated"
+        ? (labelsProp?.updated ?? "Updated")
+        : null;
 
   const tile = (
     <span
@@ -161,7 +211,15 @@ export function RecordCard({
         compact ? "size-6 [&_svg:not([class*='size-'])]:size-3.5" : "size-8",
       )}
     >
-      {state === "unavailable" ? <Ban /> : (icon ?? <Link2 />)}
+      {state === "restricted" ? (
+        <Lock />
+      ) : state === "trashed" ? (
+        <Trash2 />
+      ) : state === "unavailable" ? (
+        <Ban />
+      ) : (
+        (icon ?? <Link2 />)
+      )}
     </span>
   );
 
@@ -198,9 +256,20 @@ export function RecordCard({
   const titleNode =
     state === "loading" ? (
       <Skeleton className="h-4 w-40" />
-    ) : state === "unavailable" ? (
+    ) : hidden ? (
       <span className="min-w-0 truncate text-muted-foreground">
-        {unavailableTitle}
+        {hiddenTitle}
+      </span>
+    ) : state === "trashed" ? (
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="min-w-0 truncate text-muted-foreground">{title}</span>
+        <Badge
+          variant="outline"
+          data-slot="record-card-trashed"
+          className="shrink-0 font-normal text-muted-foreground"
+        >
+          {labelsProp?.inTrash ?? "In Trash"}
+        </Badge>
       </span>
     ) : opens ? (
       link
@@ -208,9 +277,12 @@ export function RecordCard({
       <span className="min-w-0 truncate font-medium">{title}</span>
     );
 
-  const metaParts = [kind, state === "ready" ? meta : null].filter(
-    (part) => part != null && part !== "",
-  );
+  // The verb leads; a hidden record's kind is already its title, and its meta never shows.
+  const metaParts = [
+    verbWord,
+    state === "restricted" || state === "deleted" ? null : kind,
+    state === "ready" || state === "trashed" ? meta : null,
+  ].filter((part) => part != null && part !== "");
   const metaNode =
     state === "loading" ? (
       compact ? null : (
@@ -235,11 +307,16 @@ export function RecordCard({
       </span>
     ) : null;
 
+  // A record the reader may not see keeps none of the caller's identifying attributes either.
+  const shownProps = state === "restricted" ? withoutIdentifying(props) : props;
+
   return (
     <div
+      {...shownProps}
       data-slot="record-card"
       data-size={size}
       data-state={state}
+      data-verb={verb}
       data-surface=""
       aria-busy={state === "loading" || undefined}
       className={cn(
@@ -248,7 +325,6 @@ export function RecordCard({
         "has-[[data-slot=record-card-title]:focus-visible]:bg-accent/50",
         className,
       )}
-      {...props}
     >
       {tile}
       <span

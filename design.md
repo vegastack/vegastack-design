@@ -1988,8 +1988,8 @@ All four scripts under `tooling/upstream/` carry a `--self-test` that observes t
 
 ## What we add — the one hundred exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 309 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 204 as **ours**. `packages/ui/upstream/decisions.json` is
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 317 rows, 105 resolved as
+**shadcn** (upstream ships unchanged) and 212 as **ours**. `packages/ui/upstream/decisions.json` is
 its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
 which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
 group into six themes.
@@ -2538,6 +2538,27 @@ title, an outlined kind badge and "Made by" the agent in the header, the actions
 right, and once answered one muted settled line with a check or a cross. Work, memory saves,
 answered asks and errors are flat lines in the column.
 
+**Files and records in a chat: shown where they were made, one viewer (chat artifacts A4, A7–A9,
+16-12-2026; API-58 to API-60).** A step's pictures are one `MediaGroup`, laid out by count: one
+whole at its own shape, two to four as square tiles, five or more as a carousel with a counter,
+never autoplaying. Every other file is a `FilePreview` showing what is in it (a spreadsheet's first
+rows with its sheet tabs, a document's first page, a video's poster, an audio player). The whole
+chat sits in one `AttachmentPreview`, so every picture, card and player pages through one viewer
+in reading order, and a file the reader loses access to leaves it. Office files are read inside
+hard caps (20 MB, a zip-bomb check before unpacking, the first rows only); a damaged one is the
+header alone. A record a step made or changed is a `RecordCard` led by "Created" or "Updated",
+in the mention states' words: "Restricted task" with a lock and nothing identifying, "Deleted
+task", or the title muted with "In Trash".
+
+**What an agent made shows in place, and opens in one viewer (chat artifacts, operator 16-12-2026,
+A5, A6, A8; OVL-34, API-62, API-63).** Stills an agent looked at in a recording are a `FrameStrip`
+(16:9 `Thumbnail`s with their `m:ss` moments, each playing from there) and a deck is a
+`DeckPreview` (the cover, the other slides as thumbnails, Present first), both on the `ChatCard`
+surface. The design system never parses a file the host should read: a deck's slides come from the
+host, as words or rendered pages. Every file in a chat opens one `FileViewer` that pages through
+them all in reading order, with "In this chat" in its rail, Present for a deck, and on a phone a
+bottom drawer with detents.
+
 **Agents and work: the server decides, the card draws (operator 19-11-2026, AI teammates; thread
 cards 12-12-2026, catch-up DS-7).** An agent asking a person's OK in a thread is one
 `ThreadRequestCard`, on the web and in the phone's push sheet. It draws only the answers the
@@ -2550,7 +2571,12 @@ a Home card — the same answers show through `RespondMenu` and `AnswerPair`, an
 or bundle in agent UI draws a filled primary, which belongs to the page; the thread's request card
 and a draft's Send are the filled exceptions, and an opened Inbox item's Respond is the page's
 one primary. `AskCard` remains for surfaces not yet moved to threads. A send or delete shows
-its words before its buttons. What an agent may do with a source's tools is one
+its words before its buttons. A draft to send is a `DraftBlock` (API-57): editable in place, Send
+is the approval, Copy and the host's ⋯ items at the header's end, files in a row, a long body
+clamped to six lines on a phone; who may edit is the host's `editable`, never the block's. A message
+the person sends from their own app (SMS, WhatsApp, Teams) is its `message` variant: a bubble with
+its count, Edit, Copy and Open. While it sends, Send becomes the bolt; then the card folds into its
+line with a trailing link (MOT-21); a failed send keeps its line and adds a neutral Alert. What an agent may do with a source's tools is one
 `ToolPermissionList`: Always allow, Needs approval or Blocked for All tools, per class and per tool,
 followed answers muted with their source ("From workspace"), "Use the default" at the end of the
 answer menu while a row holds its own rule, locks read-only with who set them. An agent in a directory is an

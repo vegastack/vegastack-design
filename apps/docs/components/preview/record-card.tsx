@@ -53,7 +53,76 @@ export function recordCardCompact(): ReactNode {
   );
 }
 
-/** Loading, and a record that was deleted or that the reader cannot see: never nothing. */
+/** What a step did: the verb leads the meta line ("Created · Task · #57"). */
+export function recordCardVerb(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <RecordCard
+        verb="created"
+        kind="Task"
+        icon={<CircleCheck />}
+        title="Measure lobby ceiling"
+        meta="#57"
+        status={{ group: "unstarted", label: "Todo" }}
+        href="#task-57"
+      />
+      <RecordCard
+        verb="updated"
+        kind="Project"
+        icon={<FolderKanban />}
+        title="Harbour Road warehouse"
+        meta="Due date moved to Fri"
+        href="#project"
+      />
+      <RecordCard
+        size="compact"
+        verb="created"
+        kind="Google Doc"
+        icon={<FileText />}
+        title="Site survey"
+        href="#doc"
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * A record the reader may not open, one that is gone and one in the Trash: the same words as an
+ * `InlineChip`. The restricted card is passed a title on purpose; it never shows.
+ */
+export function recordCardAccess(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <RecordCard
+        verb="updated"
+        state="restricted"
+        kind="Task"
+        icon={<CircleCheck />}
+        title="Board pay review"
+        meta="#61"
+        href="#task-61"
+      />
+      <RecordCard
+        verb="created"
+        state="deleted"
+        kind="Task"
+        icon={<CircleCheck />}
+        title="Old fixture list"
+      />
+      <RecordCard
+        verb="created"
+        state="trashed"
+        kind="Task"
+        icon={<CircleCheck />}
+        title="Draft quote for Acme"
+        meta="#58"
+        href="#task-58"
+      />
+    </Wrapper>
+  );
+}
+
+/** Loading, and a record whose part says nothing about it: never nothing. */
 export function recordCardStates(): ReactNode {
   return (
     <Wrapper className="flex-col flex-nowrap items-stretch bg-background">

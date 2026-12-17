@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.176.0 sha256-/HSDxtvBDxymSyY/sA7bBpNqYWRsIgN6Yn56Dd0apu4=
+// @vegastack activity-feed@0.176.0 sha256-ysp+oR/b4VcRdUR7bsclvIJTk5zcFhqt0sFz6mzkz14=
 
 "use client";
 
@@ -135,7 +135,7 @@ export interface ActivityFeedProps extends Omit<
   paginationKey?: string | null;
   /** Progress copy. @default "Loading earlier…" */
   loadingMoreLabel?: string;
-  /** Retry action copy. @default "Retry loading earlier" */
+  /** The action that loads the earlier items again. @default "Try loading earlier again" */
   retryMoreLabel?: string;
   /**
    * Extra header controls (an "Ask about this" button, a menu), placed before the filter menu in
@@ -168,7 +168,7 @@ export function ActivityFeed({
   loadMore,
   paginationKey,
   loadingMoreLabel = "Loading earlier…",
-  retryMoreLabel = "Retry loading earlier",
+  retryMoreLabel = "Try loading earlier again",
   actions,
   ref,
   className,

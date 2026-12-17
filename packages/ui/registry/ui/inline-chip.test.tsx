@@ -4,10 +4,12 @@ import { expect, test, vi } from "vitest";
 import {
   InlineChip,
   InlineChipProvider,
+  inlineChipHeadingText,
   markdownAsShown,
   mentionDisplay,
+  useShownText,
 } from "./inline-chip";
-import { mentionToken } from "../lib/text-edit-grammar";
+import { mentionToken, setMentionKindNouns } from "../lib/text-edit-grammar";
 
 test("a linked chip is an anchor; onOpen takes a plain click and Enter, not a ⌘-click", async () => {
   const onOpen = vi.fn(() => undefined);
@@ -180,4 +182,57 @@ test("markdownAsShown: a deleted or former mention leaves a copy or export with 
   expect(out).toContain("[@Ravi Joshi](mention://user/restricted:)");
   // An open mention is unchanged.
   expect(out).toContain("[@Open](mention://task/t1)");
+});
+
+test("useShownText: the provider's noun names a restricted mention, over the host's", async () => {
+  setMentionKindNouns({ task: "Task" });
+  try {
+    function Shown() {
+      return (
+        <span>{useShownText()("See [@Secret](mention://task/t9) now")}</span>
+      );
+    }
+    const screen = await render(
+      <InlineChipProvider
+        value={{
+          state: () => ({ restricted: true }),
+          kinds: { task: { noun: "Job" } },
+        }}
+      >
+        <Shown />
+      </InlineChipProvider>,
+    );
+    await expect
+      .element(screen.getByText("See Restricted job now"))
+      .toBeVisible();
+  } finally {
+    setMentionKindNouns({});
+  }
+});
+
+test("inlineChipHeadingText: a deleted record reads its state words, never its name", () => {
+  const resolver = {
+    state: (_kind: string, id: string) =>
+      id === "t9" ? { deleted: true } : null,
+    kinds: { task: { noun: "Task" } },
+  };
+  const text = inlineChipHeadingText(
+    ["Plan ", mentionToken("task", "t9", "Board plan")],
+    resolver,
+  );
+  expect(text).toBe("Plan @Deleted task");
+  expect(text).not.toContain("Board plan");
+});
+
+test("inlineChipHeadingText: a renamed record reads its current name, not the stored one", () => {
+  const resolver = {
+    state: (_kind: string, id: string) =>
+      id === "t2" ? { label: "Launch plan" } : null,
+  };
+  expect(
+    inlineChipHeadingText(
+      ["Plan ", mentionToken("task", "t2", "Old plan")],
+      resolver,
+    ),
+  ).toBe("Plan @Launch plan");
 });

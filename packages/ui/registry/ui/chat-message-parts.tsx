@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.176.0 sha256-U84slzzfwOzkavRFHBlY2enDUseMyqDwGMDYyb55pqU=
+// @vegastack chat-message-parts@0.176.0 sha256-4x8E4EwXg15HjGkvNq9MpyQieLCiu4NnyxWobjiTJEs=
 
 "use client";
 
@@ -442,7 +442,7 @@ function MessageParts({
           changed={turn.error.changed}
           action={
             turn.error.retryable && onRetry
-              ? { label: "Retry this step", onClick: onRetry }
+              ? { label: "Try this step again", onClick: onRetry }
               : undefined
           }
         />
