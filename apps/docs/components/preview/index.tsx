@@ -328,4 +328,5 @@ export * from "./new-button";
 export * from "./confirm-dialog";
 export * from "./record-menu";
 export * from "./empty-hero";
+export * from "./feature-intro";
 export * from "./vegastack-mark";

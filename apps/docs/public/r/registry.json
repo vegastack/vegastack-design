@@ -779,7 +779,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.176.0",
-        "integrity": "sha256-BDLaDBPGp0c3qDuAhHld/rdVSBp8Ijs1iKrY6OWdGkM="
+        "integrity": "sha256-4Jl33fF/KidgkTB6vnrFbU3q1kc0EYlCwSQV0htuTRI="
       }
     },
     {
@@ -20967,7 +20967,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.178.0",
-        "integrity": "sha256-4xFU2PWbvAzrSMAQ6IyRjHjJ2bJRG/Ywtgh1CAP644o="
+        "integrity": "sha256-0whcfEFjG8BvB2CwI1dKc4B8HUQxqWGBTvNQ/c05EeY="
       }
     },
     {
@@ -23552,7 +23552,7 @@
         "whenToUse": "Merging an option of a list into another (Settings › Fields).",
         "whenNotToUse": "Deleting a status (StatusDeleteDialog), any other confirmation (AlertDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-vOurjgmoKbPX5HnjFZ/HMvN7NM3Y8MaN6in5pj8DW0Y="
+        "integrity": "sha256-p0dEguGooJLU5t42u+mf2nUMQj7wmacJ68LbdTTogyU="
       }
     },
     {
@@ -27017,7 +27017,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.178.0",
-        "integrity": "sha256-TJLDvv3GS/gqdYd5xff7HbBnAcACUYqFFtsgSfIw55U="
+        "integrity": "sha256-3ePAALJvYw8SkMDyg/q39JdoIFyNPUtKpTuGsDjILKE="
       }
     },
     {
@@ -27752,6 +27752,35 @@
       }
     },
     {
+      "name": "feature-intro",
+      "type": "registry:ui",
+      "title": "Feature Intro",
+      "description": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
+      "categories": [
+        "onboarding"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/feature-intro.tsx",
+          "type": "registry:ui",
+          "target": "@ui/feature-intro.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "version": "0.176.0",
+        "integrity": "sha256-UGq6X7TN9qCO24pN1Z0XjDokpgWDF6twbiWBuv1qYRQ="
+      }
+    },
+    {
       "name": "vegastack-mark",
       "type": "registry:ui",
       "title": "VegaStack Mark",
@@ -27858,7 +27887,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.176.0",
-        "integrity": "sha256-mi02tugck56mJqoW/gpJVeelicRPmTGWFztLY26vkZA="
+        "integrity": "sha256-lJhwjlpqjKHDlmpvxZjx7h4pm2GQANnWX/oS5tYa6v4="
       }
     },
     {
@@ -28025,17 +28054,12 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/feature-intro",
         "@vegastack/file-kind",
         "@vegastack/thumbnail"
       ],
       "files": [
-        {
-          "path": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "type": "registry:component",
-          "target": "app/feature-intro-01/components/feature-intro.tsx"
-        },
         {
           "path": "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
           "type": "registry:component",
@@ -28051,7 +28075,7 @@
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.176.0",
-        "integrity": "sha256-9f6tTmdSRVddSds5weAFVuUCPTFoV8Q3Sth1zrJ7CFc="
+        "integrity": "sha256-YcTugi9qnYgRn8H81LmMxdava2BBEDKIWxdlY2oLnfw="
       }
     },
     {
@@ -28096,7 +28120,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.176.0",
-        "integrity": "sha256-SjGILViqxuxT9VM8rGCFOESBE8cHx5T/9wj1jpkM6Ck="
+        "integrity": "sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A="
       }
     }
   ]

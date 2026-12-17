@@ -23090,6 +23090,30 @@
       }
     },
     {
+      "name": "feature-intro",
+      "type": "registry:ui",
+      "title": "Feature Intro",
+      "description": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
+      "categories": ["onboarding"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/badge"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/feature-intro.tsx",
+          "type": "registry:ui",
+          "target": "@ui/feature-intro.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "version": "0.176.0"
+      }
+    },
+    {
       "name": "vegastack-mark",
       "type": "registry:ui",
       "title": "VegaStack Mark",
@@ -23337,17 +23361,12 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/feature-intro",
         "@vegastack/file-kind",
         "@vegastack/thumbnail"
       ],
       "files": [
-        {
-          "path": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "type": "registry:component",
-          "target": "app/feature-intro-01/components/feature-intro.tsx"
-        },
         {
           "path": "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
           "type": "registry:component",

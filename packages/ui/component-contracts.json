@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 918,
-    "components": 308,
+    "totalRegistryItems": 919,
+    "components": 309,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 86,
+    "Data display": 87,
     "Content/marketing": 15,
     "Shared internals": 7,
     "AI/chat": 66,
@@ -258,6 +258,7 @@
       "preview-card",
       "record-files",
       "empty-hero",
+      "feature-intro",
       "vegastack-mark",
       "overview-grid",
       "section-header",
@@ -30089,8 +30090,8 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/date-time",
-        "@vegastack/empty-hero"
+        "@vegastack/empty-hero",
+        "@vegastack/date-time"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63420,6 +63421,7 @@
                 "work-card-foot",
                 "work-card-head",
                 "work-card-meta",
+                "work-card-thread",
                 "work-card-tile",
                 "work-card-trigger"
               ]
@@ -67847,6 +67849,112 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "feature-intro",
+      "registryType": "registry:ui",
+      "title": "Feature Intro",
+      "summary": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
+      "status": "preview",
+      "since": "0.179.0",
+      "family": "feedback",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/feature-intro.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FeatureIntroHue",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FeatureIntroPoint",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FeatureIntroProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FeatureIntro",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/feature-intro.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FeatureIntro does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inherits the composed parts' tiers."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "once-unseen", "once-seen"],
+          "evidence": "packages/ui/registry/ui/feature-intro.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/feature-intro.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "no-subtitle"],
+          "evidence": "packages/ui/registry/ui/feature-intro.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Measured folds and container widths in the composed parts."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism: the intro shows at rest."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/feature-intro",
+      "registryDependencies": ["@vegastack/badge"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "feature-intro",
+      "dataAttributes": {}
     },
     {
       "name": "vegastack-mark",
@@ -76366,47 +76474,10 @@
       "family": "starter-block",
       "wave": "Block",
       "sourceFiles": [
-        "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
         "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
         "packages/ui/registry/blocks/feature-intro-01/page.tsx"
       ],
       "publicSymbols": [
-        {
-          "name": "FeatureHue",
-          "kind": "type",
-          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "FeatureIntro",
-          "kind": "component",
-          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "FeatureIntroItem",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "FeatureIntroProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
         {
           "name": "LibraryPreview",
           "kind": "component",
@@ -76469,10 +76540,10 @@
       "engines": [],
       "docsSlug": "/docs/blocks/feature-intro-01",
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
         "@vegastack/file-kind",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/feature-intro"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

@@ -1,4 +1,4 @@
-// @vegastack option-merge-dialog@0.176.0 sha256-vOurjgmoKbPX5HnjFZ/HMvN7NM3Y8MaN6in5pj8DW0Y=
+// @vegastack option-merge-dialog@0.176.0 sha256-p0dEguGooJLU5t42u+mf2nUMQj7wmacJ68LbdTTogyU=
 
 "use client";
 
@@ -102,7 +102,7 @@ export interface OptionMergeDialogProps {
  * <OptionMergeDialog
  *   open={open}
  *   onOpenChange={setOpen}
- *   option={{ label: "Enquiry", hue: "gray" }}
+ *   option={{ label: "Quoted", hue: "gray" }}
  *   targets={others}
  *   moves={[{ label: "Deals", count: 12 }]}
  *   onMerge={(targetId) => merge(option.id, targetId)}

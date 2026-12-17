@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "3e5e756f614872028aea03f111f755632c760af7845bb52252ed8f1631ad307e",
+  "contractSha256": "2ef6f151b927e3e6290923e81448706129f4761e40ed9ee7f1bd7af1779d22e3",
   "expectedCounts": {
-    "totalRegistryItems": 918,
-    "components": 308,
+    "totalRegistryItems": 919,
+    "components": 309,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3352,6 +3352,17 @@
         "packages/ui/registry/ui/empty-hero.tsx"
       ],
       "docsSlug": "/docs/components/empty-hero",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "feature-intro",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/feature-intro.tsx"
+      ],
+      "docsSlug": "/docs/components/feature-intro",
       "contractStatus": "reconciled"
     },
     {
@@ -8968,7 +8979,6 @@
       "wave": "Block",
       "family": "starter-block",
       "sourceFiles": [
-        "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
         "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
         "packages/ui/registry/blocks/feature-intro-01/page.tsx"
       ],
