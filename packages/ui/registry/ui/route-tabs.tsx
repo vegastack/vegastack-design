@@ -317,7 +317,9 @@ export function RouteTabs({
     () => mergeRefs<HTMLElement>(fold.rootRef, ref),
     [fold.rootRef, ref],
   );
-  const currentTab = tabs.find((t) => t.href === current) ?? tabs[0];
+  // None current (a page under the nav that isn't one of its tabs, a space's Settings): the folded
+  // menu says the row's name, never a tab that isn't open.
+  const currentTab = tabs.find((t) => t.href === current) ?? null;
   const indicatorBox = useCurrentLinkBox(
     strip,
     `${current ?? ""}|${tabs.map((t) => `${t.href}:${t.count ?? ""}`).join("|")}`,
@@ -420,7 +422,7 @@ export function RouteTabs({
           );
         })}
       </div>
-      {folded && currentTab ? (
+      {folded && tabs.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -428,11 +430,15 @@ export function RouteTabs({
                 variant="ghost"
                 data-slot="route-tabs-fold-trigger"
                 data-fold-trigger=""
-                aria-label={`${label}: ${currentTab["aria-label"] ?? textOf(currentTab.label)}`}
+                aria-label={
+                  currentTab
+                    ? `${label}: ${currentTab["aria-label"] ?? textOf(currentTab.label)}`
+                    : label
+                }
                 className="h-8 max-w-full min-w-0 gap-1 px-2 text-sm font-medium"
               >
-                <span className="min-w-0 truncate">{currentTab.label}</span>
-                {currentTab.count == null ? null : (
+                <span className="min-w-0 truncate">{currentTab ? currentTab.label : label}</span>
+                {currentTab?.count == null ? null : (
                   <span className="text-muted-foreground tabular-nums">
                     {formatCount(currentTab.count)}
                   </span>
