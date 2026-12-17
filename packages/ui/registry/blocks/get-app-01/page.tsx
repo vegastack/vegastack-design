@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.176.0 sha256-NKfcL38IijsDRto4nxXWJRpXqm1jVeyZOj5bfVj0Rwg=
+// @vegastack get-app-01@0.176.0 sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A=
 
 import { GetApp } from "./components/get-app";
 

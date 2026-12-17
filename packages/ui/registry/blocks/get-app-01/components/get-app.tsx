@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.176.0 sha256-NKfcL38IijsDRto4nxXWJRpXqm1jVeyZOj5bfVj0Rwg=
+// @vegastack get-app-01@0.176.0 sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A=
 
 "use client";
 
@@ -82,8 +82,12 @@ function StoreButton({
 }) {
   if (!href) return <ComingSoon label={label} icon={icon} />;
   return (
-    <Button variant={variant} className="flex-1" nativeButton={false}
-              render={<a href={href} />}>
+    <Button
+      variant={variant}
+      className="flex-1"
+      nativeButton={false}
+      render={<a href={href} />}
+    >
       {icon}
       {label}
     </Button>
@@ -188,7 +192,7 @@ export function GetApp({
                     variant={variant("mac")}
                     className="flex-1"
                     nativeButton={false}
-              render={<a href={links.desktop.mac} />}
+                    render={<a href={links.desktop.mac} />}
                   >
                     <Download />
                     Mac
@@ -199,7 +203,7 @@ export function GetApp({
                     variant={variant("windows")}
                     className="flex-1"
                     nativeButton={false}
-              render={<a href={links.desktop.windows} />}
+                    render={<a href={links.desktop.windows} />}
                   >
                     <Download />
                     Windows

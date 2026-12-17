@@ -27777,7 +27777,7 @@
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.176.0",
-        "integrity": "sha256-TkYtxgf9n6dkc7u2oeBBpPIwitLzPQ/fWNCfzf48/Zw="
+        "integrity": "sha256-UGq6X7TN9qCO24pN1Z0XjDokpgWDF6twbiWBuv1qYRQ="
       }
     },
     {
@@ -28075,7 +28075,7 @@
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.176.0",
-        "integrity": "sha256-vGynFkAYOQYdj2/NZb4q2AkURLKHhngF4caCuVASDCA="
+        "integrity": "sha256-YcTugi9qnYgRn8H81LmMxdava2BBEDKIWxdlY2oLnfw="
       }
     },
     {
@@ -28120,7 +28120,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.176.0",
-        "integrity": "sha256-NKfcL38IijsDRto4nxXWJRpXqm1jVeyZOj5bfVj0Rwg="
+        "integrity": "sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A="
       }
     }
   ]
