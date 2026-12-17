@@ -290,3 +290,51 @@ test("API-60 + OVL-34: the scope's \"In this chat\" rail lists the scope's files
   await expect.poll(list).not.toContain("secret.zip");
   expect(list()).toContain("three.zip");
 });
+
+test("API-60: the same file joined twice pages once, where it first appears, and either part opens it", async () => {
+  const screen = await render(
+    <AttachmentPreview viewer={{ rail: { files: true }, railOpen: true }}>
+      <JoinedPart name="one.zip" />
+      <JoinedPart name="shared.zip" />
+      <JoinedPart name="two.zip" />
+      <JoinedPart name="shared.zip" />
+    </AttachmentPreview>,
+  );
+  const viewer = () =>
+    document.querySelector('[data-slot="file-viewer"]')?.textContent ?? "";
+  // The later copy opens the one entry, at the first copy's place.
+  await screen.getByRole("button", { name: "Show shared.zip" }).last().click();
+  await expect.poll(viewer).toContain("2 of 3");
+  const list =
+    document.querySelector('[data-slot="file-viewer-files"]')?.textContent ??
+    "";
+  expect(list.split("shared.zip").length - 1).toBe(1);
+});
+
+test("API-60: onOpenChange names the file on close, and a deferred close waits for the host", async () => {
+  const calls: [boolean, string][] = [];
+  let close: (() => void) | undefined;
+  const screen = await render(
+    <AttachmentPreview
+      onOpenChange={(open, { item, defer }) => {
+        calls.push([open, item.id]);
+        if (!open) close = defer();
+      }}
+    >
+      <JoinedPart name="one.zip" />
+      <JoinedPart name="two.zip" />
+    </AttachmentPreview>,
+  );
+  await screen.getByRole("button", { name: "Show one.zip" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  await screen.getByRole("button", { name: "Next file" }).click();
+  await userEvent.keyboard("{Escape}");
+  expect(calls).toEqual([
+    [true, "one.zip"],
+    [false, "two.zip"],
+  ]);
+  // Held: the viewer stays open until the host applies the close.
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  close!();
+  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+});

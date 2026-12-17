@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.178.0 sha256-2Bt81OaRyn2fvPSWphD3HSGHEMDMNRyRSKG+xDDxlYs=
+// @vegastack file-viewer@0.178.0 sha256-bi+PlYKLYmKXgpNWRci42+kmO3Psf5bLKZ6A7VBl0Ec=
 
 "use client";
 
@@ -311,6 +311,13 @@ export interface FileViewerProps {
    * @default undefined
    */
   onDetentChange?: (detent: number | string) => void;
+  /**
+   * Called when Present is pressed on a deck, before it goes full screen — to read the deck afresh
+   * (and check the reader may still see it). Resolve with the slides to present; resolve `null` or
+   * throw to stay put. Without it Present shows the slides the viewer already has.
+   * @default undefined
+   */
+  onPresent?: (item: FileViewerItem) => Promise<readonly DeckSlide[] | null>;
   /**
    * Extra classes on the viewer's own element (the popup, the side sheet, the drawer or the page
    * section) — a host's `view-transition-name` hook, say.
@@ -1945,6 +1952,7 @@ export function FileViewer({
   phoneLayout = "fullscreen",
   detents = DEFAULT_DETENTS,
   onDetentChange,
+  onPresent,
   className,
   ref,
 }: FileViewerProps) {
@@ -2011,7 +2019,33 @@ export function FileViewer({
   const [presenting, setPresenting] = React.useState<{
     id: string;
     at: number;
+    /** The slides the host read afresh in `onPresent`. */
+    slides?: readonly DeckSlide[];
+    /** `false` while the presenter plays its exit, still on the slides it showed. */
+    open: boolean;
   } | null>(null);
+  // The latest Present press: one that settles after another press, after paging or after the
+  // viewer closed never presents.
+  const presentPress = React.useRef(0);
+  const shownId = open ? item?.id : undefined;
+  React.useLayoutEffect(() => {
+    presentPress.current++;
+    // A presentation belongs to the file on screen: paging or closing ends it.
+    setPresenting((current) => (current?.id === shownId ? current : null));
+  }, [shownId]);
+  const present = (file: FileViewerItem, at: number) => {
+    const press = ++presentPress.current;
+    if (!onPresent) return setPresenting({ id: file.id, at, open: true });
+    Promise.resolve()
+      .then(() => onPresent(file))
+      .then(
+        (fresh) => {
+          if (press === presentPress.current && fresh?.length)
+            setPresenting({ id: file.id, at, slides: fresh, open: true });
+        },
+        () => {},
+      );
+  };
   const zoomRef = React.useRef<((op: ZoomOp) => void) | null>(null);
   // The popup itself takes focus on open (a `tabindex="-1"` region, so no tint): the default —
   // the first tabbable, the Download link — would open with it looking hovered.
@@ -2342,9 +2376,7 @@ export function FileViewer({
               variant="ghost"
               data-slot="file-viewer-present"
               aria-label="Present"
-              onClick={() =>
-                setPresenting({ id: item.id, at: slideInView.current })
-              }
+              onClick={() => present(item, slideInView.current)}
               className="text-foreground pointer-coarse:h-11 max-sm:aspect-square max-sm:px-0 max-sm:[&>span]:sr-only"
             >
               <PresentationIcon data-icon="inline-start" />
@@ -2541,12 +2573,20 @@ export function FileViewer({
       {railSheet}
       {slides ? (
         <DeckPresenter
-          slides={slides}
+          slides={
+            presenting?.id === item.id && presenting.slides
+              ? presenting.slides
+              : slides
+          }
           name={item.name}
-          open={presenting?.id === item.id}
+          open={presenting?.id === item.id && presenting.open}
           startAt={presenting?.at ?? 0}
           onOpenChange={(next) => {
-            if (!next) setPresenting(null);
+            // Ends on the slides it showed: the fresh ones stay through the exit.
+            if (!next)
+              setPresenting(
+                (current) => current && { ...current, open: false },
+              );
           }}
         />
       ) : null}

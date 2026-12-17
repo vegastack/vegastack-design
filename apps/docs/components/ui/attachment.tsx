@@ -1,4 +1,4 @@
-// @vegastack attachment@0.178.0 sha256-qfGC/14RIWR0sJaIUxCleQi+8FhQU2EJ5Xz827f2mu4=
+// @vegastack attachment@0.178.0 sha256-w80XHx5ytFudo/n3l6NMv3YfcUXhRhpVY7ePChRtNBg=
 
 "use client";
 
@@ -71,6 +71,44 @@ type AttachmentPreviewViewerOptions = Omit<
   mode?: "overlay" | "side";
 };
 
+/** What `AttachmentPreview`'s `onOpenChange` is told besides `open`. */
+type AttachmentPreviewOpenChangeDetails = {
+  /** The file the viewer opens at, or was showing when it closed. */
+  item: FileViewerItem;
+  /**
+   * Hold the change: the viewer stays as it is until the returned function runs. For a View
+   * Transition, `document.startViewTransition(() => flushSync(apply))`.
+   */
+  defer: () => () => void;
+};
+
+/** Each registered file by id, the newest registration winning (the map keeps their order). */
+function newestFiles(
+  entries: ReadonlyMap<string, PreviewEntry>,
+): Map<string, FileViewerItem> {
+  const newest = new Map<string, FileViewerItem>();
+  for (const entry of entries.values()) newest.set(entry.id, entry.file());
+  return newest;
+}
+
+/**
+ * The scope's files in reading order, one entry per file: the same file shown twice (two messages
+ * in a thread) pages once, where it first appears, as its newest registration.
+ */
+function scopeFiles(
+  entries: ReadonlyMap<string, PreviewEntry>,
+): FileViewerItem[] {
+  const newest = newestFiles(entries);
+  const seen = new Set<string>();
+  return [...entries.values()]
+    .sort((a, b) => byDocumentOrder(a.node(), b.node()))
+    .flatMap((entry) => {
+      if (seen.has(entry.id)) return [];
+      seen.add(entry.id);
+      return [newest.get(entry.id)!];
+    });
+}
+
 /** Document order, so the viewer pages through the tiles the way they read. */
 function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
   if (!a || !b || a === b) return 0;
@@ -91,7 +129,10 @@ function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
  * chat is one viewer for every file in it (API-60). A file whose part leaves the page (the reader
  * lost access, it was deleted) leaves the open viewer too. `viewer` passes the viewer's own
  * options through — a chat's "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
- * the phone drawer (`phoneLayout: "drawer"`), a View Transition hook.
+ * the phone drawer (`phoneLayout: "drawer"`), a View Transition hook. The same file joined twice
+ * (one file in two messages) pages once, where it first appears, and either part opens it.
+ * `onOpenChange` tells the host the viewer is opening or closing, and on which file, so it can run
+ * the View Transition back into that file's tile.
  *
  * @example
  * <AttachmentPreview>
@@ -103,6 +144,7 @@ function AttachmentPreview({
   children,
   disabled = false,
   loadPreview,
+  onOpenChange,
   viewer: viewerOptions,
 }: {
   children?: React.ReactNode;
@@ -117,6 +159,18 @@ function AttachmentPreview({
    * @default the built-in capped readers
    */
   loadPreview?: FileViewerProps["loadPreview"];
+  /**
+   * Called when the user opens the viewer (`true`, with the file it opens at) or closes it
+   * (`false`, with the file it was showing), before the viewer changes — not when the file on
+   * screen leaves the page. `details.defer()` holds the change and returns the function that
+   * applies it: run that inside `document.startViewTransition` to morph the viewer back into
+   * `item`'s tile. Do nothing (under reduced motion, say) and the viewer's own exit plays.
+   * @default undefined
+   */
+  onOpenChange?: (
+    open: boolean,
+    details: AttachmentPreviewOpenChangeDetails,
+  ) => void;
   /**
    * The scope's `FileViewer` options beyond the files it pages through: the rail (`files` for
    * "In this chat"), `railSide`, `phoneLayout` and `detents`, `mode` (`overlay` or `side`), header slots, `className`
@@ -136,8 +190,7 @@ function AttachmentPreview({
   React.useEffect(() => {
     // A part left the page or now shows another file (access went away, it was deleted): its
     // old file leaves the viewer too.
-    const live = new Set([...entries.current.values()].map((e) => e.id));
-    setViewer((current) => keepLive(current, live));
+    setViewer((current) => keepLive(current, newestFiles(entries.current)));
   }, [registrations]);
   const register = React.useCallback((key: string, entry: PreviewEntry) => {
     entries.current.set(key, entry);
@@ -147,14 +200,49 @@ function AttachmentPreview({
       setRegistrations((n) => n + 1);
     };
   }, []);
-  const open = React.useCallback((key: string) => {
-    const tiles = [...entries.current.entries()]
-      .map(([k, entry]) => ({ key: k, file: entry.file(), node: entry.node() }))
-      .sort((a, b) => byDocumentOrder(a.node, b.node));
-    const index = tiles.findIndex((tile) => tile.key === key);
-    if (index === -1) return;
-    setViewer({ items: tiles.map((tile) => tile.file), index });
-  }, []);
+  const onOpenChangeRef = React.useRef(onOpenChange);
+  React.useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
+  // Each open or close is a generation: a held change applies only while it is still the latest,
+  // so a stale deferred close never closes a viewer opened after it.
+  const generation = React.useRef(0);
+  // Tells the host, which may hold the change for a View Transition; otherwise it applies now.
+  const change = React.useCallback(
+    (next: boolean, item: FileViewerItem, apply: () => void) => {
+      const at = ++generation.current;
+      const run = () => {
+        if (at === generation.current) apply();
+      };
+      let deferred = false;
+      onOpenChangeRef.current?.(next, {
+        item,
+        defer: () => {
+          deferred = true;
+          return run;
+        },
+      });
+      if (!deferred) run();
+    },
+    [],
+  );
+  const open = React.useCallback(
+    (key: string) => {
+      const entry = entries.current.get(key);
+      if (!entry) return;
+      const id = entry.id;
+      const opened = scopeFiles(entries.current).find((item) => item.id === id);
+      if (!opened) return;
+      // Read the page again when the change applies: a held open never brings back a file that
+      // left in the meantime, and opens nothing if its own file left.
+      change(true, opened, () => {
+        const items = scopeFiles(entries.current);
+        const index = items.findIndex((item) => item.id === id);
+        if (index !== -1) setViewer({ items, index });
+      });
+    },
+    [change],
+  );
   const value = React.useMemo(
     () => ({ enabled: !disabled, register, open, loadPreview }),
     [disabled, register, open, loadPreview],
@@ -174,8 +262,16 @@ function AttachmentPreview({
               setViewer((current) => current && { ...current, index })
             }
             onOpenChange={(open) => {
-              if (!open)
-                setViewer((current) => current && { ...current, index: null });
+              const shown =
+                open || viewer.index === null
+                  ? undefined
+                  : viewer.items[viewer.index];
+              if (shown)
+                change(false, shown, () =>
+                  setViewer(
+                    (current) => current && { ...current, index: null },
+                  ),
+                );
             }}
           />
         </React.Suspense>
@@ -188,17 +284,28 @@ function AttachmentPreview({
  * The open viewer's files after the page changed under it: a file whose part left leaves the
  * viewer, and the viewer closes when the file on screen is one of them.
  */
-function keepLive<T extends { id: string }>(
-  viewer: { items: T[]; index: number | null } | null,
-  live: ReadonlySet<string>,
-): { items: T[]; index: number | null } | null {
+function keepLive(
+  viewer: { items: FileViewerItem[]; index: number | null } | null,
+  live: ReadonlyMap<string, FileViewerItem>,
+): { items: FileViewerItem[]; index: number | null } | null {
   if (!viewer) return viewer;
-  const items = viewer.items.filter((item) => live.has(item.id));
-  if (items.length === viewer.items.length) return viewer;
+  // Each file that stays takes its newest registration (a renewed URL, its own `slide`).
+  const items = viewer.items.flatMap((item) => {
+    const newest = live.get(item.id);
+    return newest ? [newest] : [];
+  });
+  if (
+    items.length === viewer.items.length &&
+    items.every((item, i) => item === viewer.items[i])
+  )
+    return viewer;
   const shown = viewer.index === null ? null : viewer.items[viewer.index];
   return {
     items,
-    index: shown && live.has(shown.id) ? items.indexOf(shown) : null,
+    index:
+      shown && live.has(shown.id)
+        ? items.findIndex((item) => item.id === shown.id)
+        : null,
   };
 }
 
@@ -744,6 +851,7 @@ export {
   Attachment,
   AttachmentGroup,
   AttachmentPreview,
+  type AttachmentPreviewOpenChangeDetails,
   useAttachmentPreviewItem,
   AttachmentMedia,
   AttachmentContent,

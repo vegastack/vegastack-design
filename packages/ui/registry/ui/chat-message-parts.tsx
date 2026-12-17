@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.178.0 sha256-vARq32iHxvwGrqbtMxqHSsbo22ykXSDwR5fy6+LO5NQ=
+// @vegastack chat-message-parts@0.178.0 sha256-vPqduljtGTt+1ompiUERGyXQLjFOg0VUvh+bNS+ZIcs=
 
 "use client";
 
@@ -125,6 +125,12 @@ export interface MessagePartsProps {
    * @default undefined
    */
   toolIcon?: WorkLogProps["toolIcon"];
+  /**
+   * What each work-log step produced, under its row: `MessageMedia`, a `RecordCard`, a few source
+   * chips; `null` for none. Passed to `WorkLog`.
+   * @default undefined
+   */
+  renderResult?: WorkLogProps["renderResult"];
   /** Props for every answer's Markdown view (mention links, link origin). @default undefined */
   markdownProps?: Omit<
     React.ComponentProps<typeof MarkdownView>,
@@ -245,6 +251,7 @@ function MessageParts({
   onStop,
   onKeepWaiting,
   toolIcon,
+  renderResult,
   markdownProps,
   className,
 }: MessagePartsProps) {
@@ -431,6 +438,7 @@ function MessageParts({
               detail={detail}
               open={open}
               toolIcon={toolIcon}
+              renderResult={renderResult}
             />
           ) : null}
         </div>

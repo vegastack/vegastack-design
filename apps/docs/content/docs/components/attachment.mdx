@@ -357,6 +357,50 @@ too, and the viewer closes if it was the one on screen. `viewer` passes the view
 through: a chat opens with its "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
 and on a phone as a bottom drawer (`phoneLayout: "drawer"`).
 
+The same file joined twice — one file shown in two messages of a thread — pages once, where it first
+appears, and either part opens that one entry; a file's identity is its `id`.
+
+`onOpenChange(open, { item, defer })` tells the host the viewer is opening (`item` is the file it
+opens at) or the user is closing it (`item` is the file it was showing), before anything changes. It
+does not fire when the viewer closes because its file left the page. `defer()` holds the change and
+returns the function that applies it, so the host can close the viewer inside a View Transition that
+morphs it back into that file's tile:
+
+```tsx
+const viewerRef = React.useRef<HTMLElement>(null);
+
+<AttachmentPreview
+  viewer={{ ref: viewerRef }}
+  onOpenChange={(open, { item, defer }) => {
+    const popup = viewerRef.current;
+    const tile = tileFor(item.id);
+    if (
+      open ||
+      !popup ||
+      !tile ||
+      !document.startViewTransition ||
+      prefersReducedMotion()
+    )
+      return;
+    const close = defer();
+    popup.style.viewTransitionName = "file-viewer";
+    document
+      .startViewTransition(() => {
+        flushSync(close);
+        // The closing popup hands its name to the tile.
+        popup.style.viewTransitionName = "";
+        popup.style.visibility = "hidden";
+        tile.style.viewTransitionName = "file-viewer";
+      })
+      .finished.finally(() => (tile.style.viewTransitionName = ""));
+  }}
+>
+  {thread}
+</AttachmentPreview>;
+```
+
+Do nothing (under reduced motion, or without View Transitions) and the viewer's own exit plays.
+
 <ApiTable path="lib/api-props.ts" name="AttachmentPreviewProps" />
 
 ### useAttachmentPreviewItem

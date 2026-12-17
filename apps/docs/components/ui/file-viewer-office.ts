@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.178.0 sha256-2Bt81OaRyn2fvPSWphD3HSGHEMDMNRyRSKG+xDDxlYs=
+// @vegastack file-viewer@0.178.0 sha256-bi+PlYKLYmKXgpNWRci42+kmO3Psf5bLKZ6A7VBl0Ec=
 
 /* ---
 The Excel and Word readers behind `file-viewer` and `file-preview`. Both import this file
