@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.176.0 sha256-XKWQ8RRF+dOTt5G2ATh52UxiZggj3nzRMAcJcxvo4nk=
+// @vegastack scope-tabs@0.176.0 sha256-dYjb6Wk56LgwqiT8zfBBLXWXyfC8pJM4tJLcXCCiW40=
 
 "use client";
 
@@ -49,6 +49,11 @@ export interface ScopeTabsItem {
    * @default undefined
    */
   also?: readonly string[];
+  /**
+   * The tab's accessible name when its label and count don't say enough ("Tasks, 3 open tasks").
+   * @default the label, when the tab has an icon
+   */
+  "aria-label"?: string;
   /**
    * The tab can't be picked (state mode).
    * @default false
@@ -205,7 +210,8 @@ export function ScopeTabs({
           ),
           count: item.count,
           also: item.also,
-          "aria-label": item.icon ? item.label : undefined,
+          "aria-label":
+            item["aria-label"] ?? (item.icon ? item.label : undefined),
         }))}
       />
     );
@@ -227,6 +233,7 @@ export function ScopeTabs({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
+            aria-label={item["aria-label"]}
             data-slot="scope-tabs-tab"
             className="flex-none"
           >
