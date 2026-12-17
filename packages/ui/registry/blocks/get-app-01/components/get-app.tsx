@@ -82,7 +82,8 @@ function StoreButton({
 }) {
   if (!href) return <ComingSoon label={label} icon={icon} />;
   return (
-    <Button variant={variant} className="flex-1" render={<a href={href} />}>
+    <Button variant={variant} className="flex-1" nativeButton={false}
+              render={<a href={href} />}>
       {icon}
       {label}
     </Button>
@@ -123,7 +124,7 @@ function PlatformCard({
           {children}
         </div>
       </div>
-      <div className="flex gap-2 p-3">{actions}</div>
+      <div className="flex flex-wrap gap-2 p-3 *:min-w-fit">{actions}</div>
     </div>
   );
 }
@@ -167,6 +168,7 @@ export function GetApp({
             <Button
               variant={variant("web")}
               className="flex-1"
+              nativeButton={false}
               render={<a href={links.web} />}
             >
               <Globe />
@@ -185,7 +187,8 @@ export function GetApp({
                   <Button
                     variant={variant("mac")}
                     className="flex-1"
-                    render={<a href={links.desktop.mac} />}
+                    nativeButton={false}
+              render={<a href={links.desktop.mac} />}
                   >
                     <Download />
                     Mac
@@ -195,7 +198,8 @@ export function GetApp({
                   <Button
                     variant={variant("windows")}
                     className="flex-1"
-                    render={<a href={links.desktop.windows} />}
+                    nativeButton={false}
+              render={<a href={links.desktop.windows} />}
                   >
                     <Download />
                     Windows

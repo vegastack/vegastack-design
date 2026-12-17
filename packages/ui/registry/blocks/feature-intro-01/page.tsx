@@ -10,7 +10,9 @@ import { LibraryPreview } from "./components/library-preview";
  * with the title, a real Library page on a toned stage, a band of three features with identity
  * marks, one primary pill and a quiet privacy line. Shown once, then the module itself.
  *
- * The page is a server component; `FeatureIntro` is its one client part (the once-per-person read).
+ * Presentation only: the page always shows the intro. In the app, pass `FeatureIntro` a `once`
+ * with the person's store and the module itself as its children, so it shows once and then the
+ * module. The page is a server component; `FeatureIntro` is its one client part.
  *
  * @example
  * // app/feature-intro-01/page.tsx, straight after `shadcn add @vegastack/feature-intro-01`
@@ -46,7 +48,13 @@ export default function Page() {
           },
         ]}
         action={
-          <Button size="lg" shape="pill" className="px-6">
+          <Button
+            size="lg"
+            shape="pill"
+            className="px-6"
+            nativeButton={false}
+            render={<a href="/library" />}
+          >
             Open Library
           </Button>
         }

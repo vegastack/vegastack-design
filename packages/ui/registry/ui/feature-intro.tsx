@@ -93,23 +93,30 @@ export interface FeatureIntroProps {
  * </FeatureIntro>
  */
 export function FeatureIntro({ once, children, ...props }: FeatureIntroProps) {
-  const [phase, setPhase] = React.useState<"reading" | "intro" | "seen">(
-    once ? "reading" : "intro",
-  );
   const storageKey = once?.storageKey;
+  // What the store said for this key, read once per key on arrival.
+  const [decision, setDecision] = React.useState<{
+    key: string;
+    seen: boolean;
+  } | null>(null);
+  // The key already read: Strict Mode replays effects, and a second read would find the intro
+  // already marked seen and skip it.
+  const decided = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (!once) return;
-    if (once.seen(once.storageKey)) setPhase("seen");
-    else {
-      setPhase("intro");
-      once.markSeen(once.storageKey);
-    }
-    // Once per mount: the store is read on arrival only.
+    if (!once || decided.current === once.storageKey) return;
+    decided.current = once.storageKey;
+    setDecision({ key: once.storageKey, seen: once.seen(once.storageKey) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
-  if (phase === "reading") return null;
-  if (phase === "seen") return <>{children}</>;
-  return <FeatureIntroBody {...props} />;
+  // Marked seen once the intro has rendered for this key (idempotent if replayed).
+  React.useEffect(() => {
+    if (once && decision && decision.key === once.storageKey && !decision.seen)
+      once.markSeen(once.storageKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [decision]);
+  if (!once) return <FeatureIntroBody {...props} />;
+  if (!decision || decision.key !== once.storageKey) return null;
+  return decision.seen ? <>{children}</> : <FeatureIntroBody {...props} />;
 }
 
 function FeatureIntroBody({

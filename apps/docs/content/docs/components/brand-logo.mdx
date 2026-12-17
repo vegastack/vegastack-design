@@ -93,6 +93,9 @@ shows Slack's site icon at `sm` and `xs`.
 
 ### Provenance
 
+Google's "G" is the page's own PNG, embedded as a `data:` image, so a page's Content Security
+Policy must allow `img-src data:` for it to draw.
+
 Each mark was fetched on 16 December 2026 (Google's on 17 December) from the provider's own site; its source and the clause
 that permits it sit beside it in `brand-logo.tsx`. The marks remain their owners' trademarks and
 are shown only to name the provider.
