@@ -2963,7 +2963,7 @@
         "version": "0.176.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-uDRaxqa5rjO7C7G6dzMqIW5KzXQEtam41ky8X+vGD7c="
+        "integrity": "sha256-7Cyip+aY2KxqHTZnH1f5flxAWbWIGt/ndHAIqa/n8bY="
       }
     },
     {
@@ -17514,7 +17514,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.177.1",
-        "integrity": "sha256-RvCWziOGvuZUjDYyyk2v2sUNvxmPo4Wm2OJ0Qsj4kts="
+        "integrity": "sha256-mkUH/tQZiHWC+Hgb39rBZhPGFMeXgHkNoKIYu+OsX18="
       }
     },
     {
@@ -18206,8 +18206,8 @@
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/person-avatar",
-        "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
@@ -18225,7 +18225,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.177.1",
-        "integrity": "sha256-gppb6oLYWrVpKUAfRutWZtFExU0pCmN2XHL6PrgBWew="
+        "integrity": "sha256-q8VkaWdtKElvZc7umqOid3/IMAAgPMkprBjbw1cDxyE="
       }
     },
     {
@@ -26876,6 +26876,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
@@ -26895,7 +26896,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.177.0",
-        "integrity": "sha256-f7Un819HJVoT/pjDLt3tyaq+O3Y7tWPOLxStst4EMeI="
+        "integrity": "sha256-LMY2z4quPwikcaPC+oZR9WzamRBAPX+FXGZaZF9eFtE="
       }
     },
     {

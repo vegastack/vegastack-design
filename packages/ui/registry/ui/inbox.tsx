@@ -34,6 +34,10 @@ import {
   useTimeZone,
 } from "@/components/ui/relative-time";
 import { formatTooltip } from "@/lib/date-time";
+import {
+  EmptyHeroMark,
+  type EmptyHeroMarkName,
+} from "@/components/ui/empty-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -1672,6 +1676,12 @@ export interface InboxEmptyProps {
   description?: React.ReactNode;
   /** @default a BellOff icon */
   icon?: React.ReactNode;
+  /**
+   * A tier-2 empty's pixel mark (`EmptyHeroMark` at `sm`) in place of the icon tile: what lands
+   * here, drawn in the machine's voice. Leave it out for the icon tile.
+   * @default undefined
+   */
+  mark?: EmptyHeroMarkName;
 }
 
 /**
@@ -1684,15 +1694,20 @@ export function InboxEmpty({
   title = "You’re all caught up",
   description,
   icon = <BellOff />,
+  mark,
 }: InboxEmptyProps) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span
-        aria-hidden
-        className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
-      >
-        {icon}
-      </span>
+      {mark ? (
+        <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
+        >
+          {icon}
+        </span>
+      )}
       <h3 className="text-sm font-medium">{title}</h3>
       {description ? (
         <p className="max-w-64 text-xs text-muted-foreground">{description}</p>

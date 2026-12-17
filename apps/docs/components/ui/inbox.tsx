@@ -1,4 +1,4 @@
-// @vegastack inbox@0.177.1 sha256-gppb6oLYWrVpKUAfRutWZtFExU0pCmN2XHL6PrgBWew=
+// @vegastack inbox@0.177.1 sha256-q8VkaWdtKElvZc7umqOid3/IMAAgPMkprBjbw1cDxyE=
 
 "use client";
 
@@ -27,13 +27,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { ConnectionIcon } from "@/components/ui/connection-icon";
+import { DueLabel, RelativeTime } from "@/components/ui/relative-time";
 import {
-  DueLabel,
-  RelativeTime,
-  useDateFormat,
-  useTimeZone,
-} from "@/components/ui/relative-time";
-import { formatTooltip } from "@/lib/date-time";
+  EmptyHeroMark,
+  type EmptyHeroMarkName,
+} from "@/components/ui/empty-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -1163,13 +1161,10 @@ function InboxRowTile({
 function InboxRowOpen({
   row,
   name,
-  describedBy,
   onOpen,
 }: {
   row: InboxRowState;
   name: string;
-  /** The row's spoken time (`RowTime`'s id), read after the name on focus. */
-  describedBy?: string;
   onOpen: () => void;
 }) {
   return (
@@ -1179,67 +1174,10 @@ function InboxRowOpen({
       render={<span />}
       data-slot="inbox-item-link"
       aria-label={name}
-      aria-describedby={describedBy}
       aria-current={row.active ? "true" : undefined}
       onClick={onOpen}
       className="absolute inset-0 h-auto rounded-item border-0 p-0 hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0"
     />
-  );
-}
-
-/**
- * A row's time: the list's short form ("2d") on screen, with its full date and time read out in
- * its place, since a row's own roving focus keeps the hover tooltip out of keyboard reach and a
- * row with a menu covers the time while the menu shows.
- */
-const subscribeNothing = () => () => {};
-
-/** True after hydration: the spoken date and the reference to it exist from then on. */
-function useHydrated(): boolean {
-  return React.useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
-}
-
-/** The row's time can be spoken: hydrated and a valid instant. */
-function useSpokenTime(at: Date | string | number | null | undefined): boolean {
-  const hydrated = useHydrated();
-  return hydrated && at != null && !Number.isNaN(new Date(at).getTime());
-}
-
-function RowTime({
-  at,
-  id,
-  className,
-}: {
-  at: Date | string | number;
-  /** For the row's open control's `aria-describedby`. */
-  id?: string;
-  className?: string;
-}) {
-  const timeZone = useTimeZone();
-  const dateFormat = useDateFormat();
-  // Written after hydration only: it is never seen, and the browser's words can then never
-  // differ from the server's (a zone-less timestamp, no provider).
-  const spoken = useSpokenTime(at);
-  const date = new Date(at);
-  return (
-    <>
-      <RelativeTime
-        date={at}
-        focusable={false}
-        format="minimal"
-        aria-hidden={spoken || undefined}
-        className={className}
-      />
-      {spoken ? (
-        <span id={id} className="sr-only">
-          {formatTooltip(date, { timeZone, dateFormat })}
-        </span>
-      ) : null}
-    </>
   );
 }
 
@@ -1281,8 +1219,6 @@ export function InboxRow({
   const row = useInboxRow({ value, menu: Boolean(menu), onKeyDown });
   const done = result != null;
   const open = rowOpener(row, onOpen);
-  const timeId = React.useId();
-  const timeSpoken = useSpokenTime(at);
   const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}`;
   const second = done
     ? [result, settledBy ? `Settled by ${settledBy}` : null]
@@ -1312,14 +1248,7 @@ export function InboxRow({
       )}
       {...props}
     >
-      {open ? (
-        <InboxRowOpen
-          row={row}
-          name={name}
-          describedBy={!returns && !dueAt && timeSpoken ? timeId : undefined}
-          onOpen={open}
-        />
-      ) : null}
+      {open ? <InboxRowOpen row={row} name={name} onOpen={open} /> : null}
       <div aria-hidden className="pt-0.5">
         <InboxRowTile label={label} agent={agent} avatar={avatar} />
       </div>
@@ -1349,7 +1278,12 @@ export function InboxRow({
                 )}
               />
             ) : at != null ? (
-              <RowTime at={at} id={timeId} className="whitespace-nowrap" />
+              <RelativeTime
+                date={at}
+                focusable={false}
+                format="minimal"
+                className="whitespace-nowrap"
+              />
             ) : null}
             {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}
             {unread && !done ? (
@@ -1463,8 +1397,6 @@ export function InboxUpdateGroup({
 }: InboxUpdateGroupProps) {
   const row = useInboxRow({ value, menu: false, onKeyDown });
   const open = rowOpener(row, onOpen);
-  const timeId = React.useId();
-  const timeSpoken = useSpokenTime(latest.at);
   const name = `${unread ? "Unread: " : ""}${recordName}, ${latest.line}`;
   return (
     <li
@@ -1483,14 +1415,7 @@ export function InboxUpdateGroup({
       )}
       {...props}
     >
-      {open ? (
-        <InboxRowOpen
-          row={row}
-          name={name}
-          describedBy={timeSpoken ? timeId : undefined}
-          onOpen={open}
-        />
-      ) : null}
+      {open ? <InboxRowOpen row={row} name={name} onOpen={open} /> : null}
       <span
         aria-hidden
         className="mt-0.5 flex size-7 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-4"
@@ -1512,9 +1437,10 @@ export function InboxUpdateGroup({
                 className="size-1.5 shrink-0 rounded-full bg-unread"
               />
             ) : null}
-            <RowTime
-              at={latest.at}
-              id={timeId}
+            <RelativeTime
+              date={latest.at}
+              focusable={false}
+              format="minimal"
               className="text-xs leading-5 whitespace-nowrap text-muted-foreground"
             />
           </span>
@@ -1637,7 +1563,12 @@ export function InboxUpdateLine({
               <span aria-hidden>·</span>
             </>
           ) : null}
-          <RowTime at={at} className="shrink-0 whitespace-nowrap" />
+          <RelativeTime
+            date={at}
+            focusable={false}
+            format="minimal"
+            className="shrink-0 whitespace-nowrap"
+          />
         </p>
       </div>
       {unread ? (
@@ -1672,6 +1603,12 @@ export interface InboxEmptyProps {
   description?: React.ReactNode;
   /** @default a BellOff icon */
   icon?: React.ReactNode;
+  /**
+   * A tier-2 empty's pixel mark (`EmptyHeroMark` at `sm`) in place of the icon tile: what lands
+   * here, drawn in the machine's voice. Leave it out for the icon tile.
+   * @default undefined
+   */
+  mark?: EmptyHeroMarkName;
 }
 
 /**
@@ -1684,15 +1621,20 @@ export function InboxEmpty({
   title = "You’re all caught up",
   description,
   icon = <BellOff />,
+  mark,
 }: InboxEmptyProps) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span
-        aria-hidden
-        className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
-      >
-        {icon}
-      </span>
+      {mark ? (
+        <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
+        >
+          {icon}
+        </span>
+      )}
       <h3 className="text-sm font-medium">{title}</h3>
       {description ? (
         <p className="max-w-64 text-xs text-muted-foreground">{description}</p>
