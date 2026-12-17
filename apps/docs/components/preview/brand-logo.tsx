@@ -12,13 +12,14 @@ const iconUrl = (_site: string, page: string) =>
 /** Brands drawn from their official kit. */
 const OFFICIAL: { brand: Brand; name: string }[] = [
   { brand: "github", name: "GitHub" },
+  { brand: "google", name: "Google" },
   { brand: "slack", name: "Slack" },
   { brand: "microsoft", name: "Microsoft 365" },
   { brand: "openai", name: "OpenAI" },
   { brand: "openrouter", name: "OpenRouter" },
 ];
 
-/** Brands drawn from their own site icon: their terms need consent for the mark itself. */
+/** Brands drawn from their own site icon: no mark file an app can take, or terms that need consent. */
 const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "gmail", name: "Gmail" },
   { brand: "google-calendar", name: "Google Calendar" },
@@ -28,7 +29,6 @@ const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "google-sheets", name: "Google Sheets" },
   { brand: "google-slides", name: "Google Slides" },
   { brand: "outlook", name: "Outlook" },
-  { brand: "google", name: "Google" },
   { brand: "gemini", name: "Gemini" },
   { brand: "anthropic", name: "Anthropic" },
   { brand: "claude", name: "Claude" },
