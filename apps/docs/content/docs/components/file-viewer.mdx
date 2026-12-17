@@ -186,6 +186,23 @@ which shows the deck full screen from the slide in view (`DeckPresenter`, from
 [Deck Preview](/docs/components/deck-preview)). An item's `slide` opens the deck at that slide. A
 deck the host can't read returns `{ kind: "card" }`: the file card with Download.
 
+`onPresent(item)` runs when Present is pressed, before the deck goes full screen: read the deck
+afresh (checking the reader may still see it) and resolve with the slides to present, or resolve
+`null` or throw to stay in the viewer. Without it Present shows the slides already read.
+
+```tsx
+<FileViewer
+  items={items}
+  index={index}
+  onIndexChange={setIndex}
+  onOpenChange={(open) => !open && setIndex(null)}
+  onPresent={async (item) => {
+    const deck = await readDeck(item.id); // throws if access went away
+    return deck.slides;
+  }}
+/>
+```
+
 <ComponentPreview
   name="fileViewerDeck"
   file="components/preview/file-viewer.tsx"
@@ -210,7 +227,8 @@ pinch to zoom, swipe down to close. The form is chosen as it opens and held unti
 page section), so a host can grow a tile into the viewer: set the tile's `view-transition-name`,
 start the transition, and give the same name to the element the `ref` holds once it renders; clear
 it from the tile inside the update. Under reduced motion, skip the transition: the viewer's own
-fade remains.
+fade remains. Inside an [`AttachmentPreview`](/docs/components/attachment#attachmentpreview), its
+`onOpenChange` names the file on close and can hold the close for the transition back into its tile.
 
 ### Page mode
 

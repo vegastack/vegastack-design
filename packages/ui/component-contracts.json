@@ -3981,6 +3981,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "AttachmentPreviewOpenChangeDetails",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/attachment.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -4092,7 +4101,8 @@
       "invariants": [
         "A file tile opens the viewer on click and on Enter, paging through its group; list rows too",
         "An action click never opens the viewer; preview={false} keeps a plain card and onOpen replaces the viewer",
-        "A part joined by useAttachmentPreviewItem pages with the tiles; a file whose part leaves the page leaves the open viewer"
+        "A part joined by useAttachmentPreviewItem pages with the tiles; a file whose part leaves the page leaves the open viewer",
+        "The same file joined twice pages once, where it first appears; onOpenChange names the file on close and defer() holds the close for the host"
       ],
       "testFiles": ["packages/ui/registry/ui/attachment.test.tsx"],
       "coverage": {
@@ -25960,7 +25970,8 @@
         "Word documents render only sanitised HTML",
         "Arrow keys page, Escape closes and focus returns; rail tabs keep arrows and controlled rail state",
         "Unreadable files offer Retry that reads again; unplayable media renews its source first",
-        "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest"
+        "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest",
+        "A deck's onPresent re-reads before presenting: a throw stays in the viewer, fresh slides are what present"
       ],
       "testFiles": ["packages/ui/registry/ui/file-viewer.test.tsx"],
       "coverage": {

@@ -1,4 +1,4 @@
-// @vegastack attachment@0.178.0 sha256-qfGC/14RIWR0sJaIUxCleQi+8FhQU2EJ5Xz827f2mu4=
+// @vegastack attachment@0.178.0 sha256-l/BDGY4vHaZiaOd63XXjyRN/H4UDfqQ1TdZGiBY564o=
 
 "use client";
 
@@ -71,6 +71,30 @@ type AttachmentPreviewViewerOptions = Omit<
   mode?: "overlay" | "side";
 };
 
+/** What `AttachmentPreview`'s `onOpenChange` is told besides `open`. */
+type AttachmentPreviewOpenChangeDetails = {
+  /** The file the viewer opens at, or was showing when it closed. */
+  item: FileViewerItem;
+  /**
+   * Hold the change: the viewer stays as it is until the returned function runs. For a View
+   * Transition, `document.startViewTransition(() => flushSync(apply))`.
+   */
+  defer: () => () => void;
+};
+
+/**
+ * One entry per file: the same file shown twice (two messages in a thread) pages once, where it
+ * first appears.
+ */
+function uniqueFiles(files: readonly FileViewerItem[]): FileViewerItem[] {
+  const seen = new Set<string>();
+  return files.filter((file) => {
+    if (seen.has(file.id)) return false;
+    seen.add(file.id);
+    return true;
+  });
+}
+
 /** Document order, so the viewer pages through the tiles the way they read. */
 function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
   if (!a || !b || a === b) return 0;
@@ -91,7 +115,10 @@ function byDocumentOrder(a: HTMLElement | null, b: HTMLElement | null) {
  * chat is one viewer for every file in it (API-60). A file whose part leaves the page (the reader
  * lost access, it was deleted) leaves the open viewer too. `viewer` passes the viewer's own
  * options through — a chat's "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
- * the phone drawer (`phoneLayout: "drawer"`), a View Transition hook.
+ * the phone drawer (`phoneLayout: "drawer"`), a View Transition hook. The same file joined twice
+ * (one file in two messages) pages once, where it first appears, and either part opens it.
+ * `onOpenChange` tells the host the viewer is opening or closing, and on which file, so it can run
+ * the View Transition back into that file's tile.
  *
  * @example
  * <AttachmentPreview>
@@ -103,6 +130,7 @@ function AttachmentPreview({
   children,
   disabled = false,
   loadPreview,
+  onOpenChange,
   viewer: viewerOptions,
 }: {
   children?: React.ReactNode;
@@ -117,6 +145,18 @@ function AttachmentPreview({
    * @default the built-in capped readers
    */
   loadPreview?: FileViewerProps["loadPreview"];
+  /**
+   * Called when the user opens the viewer (`true`, with the file it opens at) or closes it
+   * (`false`, with the file it was showing), before the viewer changes — not when the file on
+   * screen leaves the page. `details.defer()` holds the change and returns the function that
+   * applies it: run that inside `document.startViewTransition` to morph the viewer back into
+   * `item`'s tile. Do nothing (under reduced motion, say) and the viewer's own exit plays.
+   * @default undefined
+   */
+  onOpenChange?: (
+    open: boolean,
+    details: AttachmentPreviewOpenChangeDetails,
+  ) => void;
   /**
    * The scope's `FileViewer` options beyond the files it pages through: the rail (`files` for
    * "In this chat"), `railSide`, `phoneLayout` and `detents`, `mode` (`overlay` or `side`), header slots, `className`
@@ -147,14 +187,42 @@ function AttachmentPreview({
       setRegistrations((n) => n + 1);
     };
   }, []);
-  const open = React.useCallback((key: string) => {
-    const tiles = [...entries.current.entries()]
-      .map(([k, entry]) => ({ key: k, file: entry.file(), node: entry.node() }))
-      .sort((a, b) => byDocumentOrder(a.node, b.node));
-    const index = tiles.findIndex((tile) => tile.key === key);
-    if (index === -1) return;
-    setViewer({ items: tiles.map((tile) => tile.file), index });
-  }, []);
+  const onOpenChangeRef = React.useRef(onOpenChange);
+  React.useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
+  // Tells the host, which may hold the change for a View Transition; otherwise it applies now.
+  const change = React.useCallback(
+    (next: boolean, item: FileViewerItem, apply: () => void) => {
+      let deferred = false;
+      onOpenChangeRef.current?.(next, {
+        item,
+        defer: () => {
+          deferred = true;
+          return apply;
+        },
+      });
+      if (!deferred) apply();
+    },
+    [],
+  );
+  const open = React.useCallback(
+    (key: string) => {
+      const tiles = [...entries.current.entries()]
+        .map(([k, entry]) => ({
+          key: k,
+          file: entry.file(),
+          node: entry.node(),
+        }))
+        .sort((a, b) => byDocumentOrder(a.node, b.node));
+      const opened = tiles.find((tile) => tile.key === key);
+      if (!opened) return;
+      const items = uniqueFiles(tiles.map((tile) => tile.file));
+      const index = items.findIndex((item) => item.id === opened.file.id);
+      change(true, items[index]!, () => setViewer({ items, index }));
+    },
+    [change],
+  );
   const value = React.useMemo(
     () => ({ enabled: !disabled, register, open, loadPreview }),
     [disabled, register, open, loadPreview],
@@ -174,8 +242,16 @@ function AttachmentPreview({
               setViewer((current) => current && { ...current, index })
             }
             onOpenChange={(open) => {
-              if (!open)
-                setViewer((current) => current && { ...current, index: null });
+              const shown =
+                open || viewer.index === null
+                  ? undefined
+                  : viewer.items[viewer.index];
+              if (shown)
+                change(false, shown, () =>
+                  setViewer(
+                    (current) => current && { ...current, index: null },
+                  ),
+                );
             }}
           />
         </React.Suspense>
@@ -744,6 +820,7 @@ export {
   Attachment,
   AttachmentGroup,
   AttachmentPreview,
+  type AttachmentPreviewOpenChangeDetails,
   useAttachmentPreviewItem,
   AttachmentMedia,
   AttachmentContent,

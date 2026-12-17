@@ -548,6 +548,37 @@ test("a deck's Present: Esc ends it and focus returns to Present, in the still-o
   expect(slotOf("file-viewer")).not.toBeNull();
 });
 
+test("a deck's onPresent: a throw stays in the viewer, fresh slides are what present", async () => {
+  mockPhone(false);
+  let deny = true;
+  await render(
+    <FileViewer
+      items={[DECK]}
+      index={0}
+      onIndexChange={() => {}}
+      onOpenChange={() => {}}
+      loadPreview={deckPreview}
+      onPresent={async () => {
+        if (deny) throw new Error("no access");
+        return [{ title: "Fresh", lines: ["Re-read"] }];
+      }}
+    />,
+  );
+  const present = page.getByRole("button", { name: "Present" });
+  await present.click();
+  // Access went away: nothing goes full screen.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(document.querySelector('[data-slot="deck-presenter"]')).toBeNull();
+  deny = false;
+  await present.click();
+  await expect
+    .element(page.getByRole("dialog", { name: "Presenting review.pptx" }))
+    .toBeVisible();
+  expect(
+    document.querySelector('[data-slot="deck-presenter"]')?.textContent,
+  ).toContain("Fresh");
+});
+
 /** A real pointer drag of `target`'s middle to a point at `y` (a fixed sentinel strip there). */
 async function dragTo(target: HTMLElement, y: number) {
   const strip = document.createElement("div");

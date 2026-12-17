@@ -1005,7 +1005,7 @@
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
         "version": "0.178.0",
-        "integrity": "sha256-qfGC/14RIWR0sJaIUxCleQi+8FhQU2EJ5Xz827f2mu4="
+        "integrity": "sha256-l/BDGY4vHaZiaOd63XXjyRN/H4UDfqQ1TdZGiBY564o="
       }
     },
     {
@@ -17208,7 +17208,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.178.0",
-        "integrity": "sha256-2Bt81OaRyn2fvPSWphD3HSGHEMDMNRyRSKG+xDDxlYs="
+        "integrity": "sha256-2c333KBz0TGKAlCY9iQwC0KnBmjTrRhvB+dr0VVWJq0="
       }
     },
     {
