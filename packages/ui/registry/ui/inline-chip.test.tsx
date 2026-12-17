@@ -223,3 +223,16 @@ test("inlineChipHeadingText: a deleted record reads its state words, never its n
   expect(text).toBe("Plan @Deleted task");
   expect(text).not.toContain("Board plan");
 });
+
+test("inlineChipHeadingText: a renamed record reads its current name, not the stored one", () => {
+  const resolver = {
+    state: (_kind: string, id: string) =>
+      id === "t2" ? { label: "Launch plan" } : null,
+  };
+  expect(
+    inlineChipHeadingText(
+      ["Plan ", mentionToken("task", "t2", "Old plan")],
+      resolver,
+    ),
+  ).toBe("Plan @Launch plan");
+});

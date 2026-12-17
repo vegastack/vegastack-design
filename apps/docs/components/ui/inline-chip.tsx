@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.177.1 sha256-owxG9Lg2TzRMg5saMmM1GCBulp+3Efp/Q6DYQB5r90M=
+// @vegastack inline-chip@0.177.1 sha256-RvCWziOGvuZUjDYyyk2v2sUNvxmPo4Wm2OJ0Qsj4kts=
 
 "use client";
 
@@ -291,7 +291,7 @@ export function useShownText(): (markdown: string) => string {
             .map((part) =>
               typeof part === "string"
                 ? part
-                : mentionAsShown(part, resolver).label,
+                : mentionShownLabel(part, resolver),
             )
             .join("")
         : markdown,
@@ -434,6 +434,19 @@ export function mentionAsShown(
 }
 
 /**
+ * The words a mention shows this reader as plain text: a restricted, deleted or former one's
+ * `mentionAsShown` words, else the provider's current name (`mentionDisplay`), so a renamed record
+ * reads its new name.
+ */
+function mentionShownLabel(
+  token: MentionToken,
+  resolver: InlineChipResolver | null,
+): string {
+  const shown = mentionAsShown(token, resolver);
+  return shown.restricted ? shown.label : mentionDisplay(token, resolver).label;
+}
+
+/**
  * Markdown as it may leave this reader (a Copy button, "Copy as Markdown"): every mention link
  * through the tokenizer (`mapMentionLinks`) and the provider's restriction (`mentionAsShown`).
  *
@@ -459,10 +472,7 @@ export function inlineChipHeadingText(
   parts: readonly HeadingPart[],
   resolver: InlineChipResolver | null,
 ): string {
-  return headingPartsText(
-    parts,
-    (token) => mentionAsShown(token, resolver).label,
-  );
+  return headingPartsText(parts, (token) => mentionShownLabel(token, resolver));
 }
 
 /**
