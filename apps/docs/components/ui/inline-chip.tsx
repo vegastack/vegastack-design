@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.177.1 sha256-mkUH/tQZiHWC+Hgb39rBZhPGFMeXgHkNoKIYu+OsX18=
+// @vegastack inline-chip@0.177.1 sha256-owxG9Lg2TzRMg5saMmM1GCBulp+3Efp/Q6DYQB5r90M=
 
 "use client";
 
@@ -19,7 +19,7 @@ import {
   kindEntry,
   mapMentionLinks,
   mentionKindNoun,
-  mentionLabels,
+  mentionParts,
   mentionStateLabel,
   RESTRICTED_MENTION_PREFIX,
   trustedDisplayLabel,
@@ -266,7 +266,8 @@ export function useInlineChipResolver(): InlineChipResolver | null {
  * Turns the person's or an agent's Markdown into the plain text this reader may see: each mention
  * as its label, a restricted one (its `restricted:` id, or the nearest `InlineChipProvider`'s
  * state) as "Restricted <noun>", never its stored label or real id
- * (`mentionLabels(markdownAsShown(markdown, resolver))`). The one way a part shows Markdown as
+ * (each `mentionParts` token through `mentionAsShown`, never reparsed, so the provider's noun
+ * stands). The one way a part shows Markdown as
  * plain visible text or puts it in an attribute (`title`, `aria-label`).
  *
  * Restricted-mention policy rule (f): plain-text props (titles, summaries, statuses, reasons,
@@ -284,7 +285,16 @@ export function useInlineChipResolver(): InlineChipResolver | null {
 export function useShownText(): (markdown: string) => string {
   const resolver = useInlineChipResolver();
   return React.useCallback(
-    (markdown: string) => mentionLabels(markdownAsShown(markdown, resolver)),
+    (markdown: string) =>
+      markdown.includes("mention://")
+        ? mentionParts(markdown)
+            .map((part) =>
+              typeof part === "string"
+                ? part
+                : mentionAsShown(part, resolver).label,
+            )
+            .join("")
+        : markdown,
     [resolver],
   );
 }
@@ -439,7 +449,8 @@ export function markdownAsShown(
 
 /**
  * Words and mentions as this reader may see them — an outline entry, a copy-link label, a comment
- * highlight's name: each mention reads as `@` and its `mentionDisplay` label.
+ * highlight's name: each mention reads as `@` and its `mentionAsShown` label (restricted, deleted
+ * and former included).
  *
  * @example
  * inlineChipHeadingText(["Plan ", mentionToken("page", "p9", "Board")], resolver);
@@ -450,7 +461,7 @@ export function inlineChipHeadingText(
 ): string {
   return headingPartsText(
     parts,
-    (token) => mentionDisplay(token, resolver).label,
+    (token) => mentionAsShown(token, resolver).label,
   );
 }
 
