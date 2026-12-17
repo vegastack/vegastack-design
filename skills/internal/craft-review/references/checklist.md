@@ -116,8 +116,10 @@ examine it across variants and scenarios. Judge every crop for these, in both th
 ## Operator rulings R1–R13 (Amendment 5; they override earlier rules)
 
 28. **R1** Separation by tone, edge or border, chosen per surface; never none where surfaces melt.
-29. **R2** The shell layout is fixed (details panel touching the top bar, its background to the frame
-    edge, no border between). A change to the shell's layout is a defect; judge what is inside it.
+29. **R2** Only the skeleton is fixed: the top bar line, the left sidebar and the details panel frame
+    (touching the top bar, its background to the frame edge, no border between, rows
+    key-left/value-right). Changing those is a defect; everything inside the page, its layout
+    included, follows the approved design (operator, 17-12-2026).
 30. **R3** Serif appears **only** in Library documents (title and reading view). Serif on AI briefs,
     summaries, AI lines, greetings, empty states or heroes is a defect: AI text is Geist Sans, body
     size, normal tone.
@@ -152,6 +154,7 @@ examine it across variants and scenarios. Judge every crop for these, in both th
     sweep of check 42a is ink, not presence). At most one presence mark per row,
     and none when nothing is working. Agent text stays ink or muted. Any violation is a defect, and
     an "AI-slop" look (glowing gradients, tinted sparkles, coloured agent text) fails C20 and C21.
+    The Check-in card's lilac gradient (COL-28) is not presence and is allowed: Home's one highlighted surface (operator, 17-12-2026).
 
 42. **R15 Agents show they're alive, calmly.** States: idle (still, no dot) · thinking (Pulse) ·
     working (Strike + the real step verb, "Reading 4 files") · needs you (a still Hand in body ink +

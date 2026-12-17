@@ -16,8 +16,8 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
 - **L2 Grain.** Static noise only on canvas moments (Home opening, tier-1 empties, the brief,
   onboarding, creation heroes, the focused composer glow). Never on lists, tables, forms or text.
 - **L3 Type roles.** Geist Sans for UI on the T1 scale (26/600 · 15/600 · 14 · 13 · 12 · 11). Geist
-  Serif only for Home greeting and brief, tier-1 empty headlines, onboarding and creation heroes, a
-  Library page title and reading view, reports — never controls, nav, tables, tabs, badges, settings
+  Serif only for a Library page's title and reading view, and the opening line of something newly
+  created (R3); never Home's greeting or opening — never controls, nav, tables, tabs, badges, settings
   or a starter card. Geist Mono for ids, code, keys. Geist Pixel for agent working and thinking,
   dot-matrix marks, streaming placeholders. Prose 16/1.65 in 720px; UI 14/1.45.
 - **L4 Layout.** 4px grid; page bar 48px; record pages: title block, tabs, content; prose centred in
@@ -115,7 +115,9 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
 
 - **R1 Borders where they help (amends L1).** Tone, edge or border — whichever separates best for
   that surface; a grey surface on a white page may carry a border. Never none where surfaces melt.
-- **R2 Shell layout is fixed.** The frame stays as it is; polish changes what is inside it.
+- **R2 Only the skeleton is fixed (amended 17-12-2026).** The top bar line, the left sidebar and the
+  details panel frame (rows key-left/value-right); everything inside the page, its layout included,
+  follows the approved design.
 - **R3 AI text in normal type (amends L3, L8, L20).** AI briefs, summaries and AI lines, greetings
   and empty states are Geist Sans at body size. Serif only for Library documents. Wherever an
   earlier line above says serif for a brief, greeting, hero or empty headline, read sans.
@@ -138,6 +140,7 @@ VegaStack is the operating system a business runs on, with agents as teammates; 
   working dot, the ring or pulse on an agent face, a faint composer focus glow and the agent alert's
   icon. Never fills, backgrounds, buttons, headings, body or agent text, sparkles; no neon, gradient
   or shimmer; one mark per row at most, none when idle. Slop looks fail the taste gates.
+  The Check-in card's lilac gradient (COL-28) is not presence and is allowed: Home's one highlighted surface (operator, 17-12-2026).
 - **Pixel scope (amends L3).** Geist Pixel only on the live step line; all other agent text is Geist Sans.
 - **R15 Agents show they're alive (operator, 15-12-2026).** One motion vocabulary on the bolt loader: idle still · thinking Pulse · working Strike + real step verb · needs you a still Hand in body ink + "Needs you" (never ⚠, amber or presence) · done one settle · failed still neutral. Faces: nothing behind a face (no ring, halo or disc, operator: "too much bg, looks poorly done"); a working/thinking face breathes itself, keeps its pose badge (gear neutral ink, bubble in its own material) and one 6px periwinkle dot bottom-right with a surface gap; idle/done/needs-you/failed: no dot, no motion. One animated mark per row; reduced motion is still. Live words sweep (MOT-19, operator 16-12-2026: "add shimmer also on words in a clean way"): `shimmer-live` on the words of a live agent state only (live line, row step, running Subagent, composer sending, "Reading…"), muted ink with a soft stronger-ink band ~2s a pass, stopping when the state ends; skeletons sweep together with `skeleton-sweep`; never on headings or body text, never periwinkle, one per row, AA at every point, none under reduced motion.
 - **R16 Strength is signal bars (operator, 15-12-2026).** `StrengthBars`, four bars 0–4, ink filled, faint visible track, screen-reader label; replaces every dot or 1–5 meter.

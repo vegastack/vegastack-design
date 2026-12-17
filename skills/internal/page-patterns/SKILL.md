@@ -49,7 +49,7 @@ go-ahead; it is a different kind from Confirm, not a wrong word for it.
   size. Serif only for Library documents.
 - **No empty headings (R4).** A section that can be empty shows one quiet line and one starter
   action, or folds away.
-- **Borders are chosen (R1)**; **line tabs keep their line (R9)**; **the shell layout is fixed (R2)**.
+- **Borders are chosen (R1)**; **line tabs keep their line (R9)**; **only the skeleton is fixed (R2): top bar line, left sidebar, details panel frame**.
 - **People are a team (R6)**; **overview cards align (R7)**; **AI guesses show as Suggested (R13)**.
 
 ## Where actions go (L14)

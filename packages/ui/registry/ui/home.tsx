@@ -332,7 +332,7 @@ export interface HomeOpeningProps extends React.ComponentProps<"div"> {
   children?: React.ReactNode;
   /** The line under it: the Assistant's face and name and when it was written. @default undefined */
   by?: React.ReactNode;
-  /** The Away, Do not disturb or Offline line, under `by`. @default undefined */
+  /** The Away or Offline line, under `by`. @default undefined */
   status?: React.ReactNode;
   /** No opening (AI off, or not written yet): `children` is the greeting, in sans. @default false */
   plain?: boolean;
@@ -1250,8 +1250,8 @@ export interface CheckInCardProps extends React.ComponentProps<"div"> {
 }
 
 /**
- * CheckInCard — the only way into the day's check-in on Home: a tile on the normal surface tone
- * with ink text (R14: no gradient, no presence violet), "Check-in" with the streak at the end, what it is
+ * CheckInCard — the only way into the day's check-in on Home (its look follows the design refresh,
+ * decision 2, COL-28): "Check-in" with the streak at the end, what it is
  * for (or a moment's question with its context), and the Speak or type row: a field-like capsule
  * that opens it to type and a round mic that opens it speaking.
  *
