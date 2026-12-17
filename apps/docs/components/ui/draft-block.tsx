@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.176.0 sha256-+P8k2V/KEVEN94ZReHRinqPI5S5n5nJnrAEXzrVdMrM=
+// @vegastack draft-block@0.176.0 sha256-90Q0/WO3xCnNp637Mhb+KNCToANrWk0GELG0KCGyUHQ=
 
 "use client";
 
@@ -592,7 +592,7 @@ function settledWords(
         target="_blank"
         rel="noreferrer"
         data-slot="draft-block-settled-link"
-        className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+        className="whitespace-nowrap text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-current"
       >
         {link.label}
       </a>

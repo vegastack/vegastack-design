@@ -22383,7 +22383,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
         "version": "0.176.0",
-        "integrity": "sha256-+P8k2V/KEVEN94ZReHRinqPI5S5n5nJnrAEXzrVdMrM="
+        "integrity": "sha256-90Q0/WO3xCnNp637Mhb+KNCToANrWk0GELG0KCGyUHQ="
       }
     },
     {
