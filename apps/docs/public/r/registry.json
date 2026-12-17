@@ -520,8 +520,8 @@
       "meta": {
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
-        "version": "0.176.0",
-        "integrity": "sha256-/HSDxtvBDxymSyY/sA7bBpNqYWRsIgN6Yn56Dd0apu4="
+        "version": "0.178.0",
+        "integrity": "sha256-TOV1Dz5CBw+OfW1cU9DyXSo4uYLTXsVqF/4cdbDjUdc="
       }
     },
     {
@@ -779,7 +779,7 @@
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.176.0",
-        "integrity": "sha256-BDLaDBPGp0c3qDuAhHld/rdVSBp8Ijs1iKrY6OWdGkM="
+        "integrity": "sha256-4Jl33fF/KidgkTB6vnrFbU3q1kc0EYlCwSQV0htuTRI="
       }
     },
     {
@@ -1004,8 +1004,8 @@
       "meta": {
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
-        "version": "0.176.0",
-        "integrity": "sha256-Fp18AEW7fsmBwTF8h/5mTKGJ20yUJSSUr7Xq9c1gNQI="
+        "version": "0.178.0",
+        "integrity": "sha256-qfGC/14RIWR0sJaIUxCleQi+8FhQU2EJ5Xz827f2mu4="
       }
     },
     {
@@ -2298,8 +2298,8 @@
       "meta": {
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
-        "version": "0.176.0",
-        "integrity": "sha256-2K5ZD5Hz1Bm7QKfLJbAILc0FeAUjn3x6+jPW/RCifo8="
+        "version": "0.178.0",
+        "integrity": "sha256-oHHDhhxA75Y3LdjaWbQVwcnevXcgZXKkkI5/EicpNNg="
       }
     },
     {
@@ -2960,10 +2960,10 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-7Cyip+aY2KxqHTZnH1f5flxAWbWIGt/ndHAIqa/n8bY="
+        "integrity": "sha256-ARpg3+2FIDOiN8hqdV4ZoCE1kmU3fn/3KFmcV0ppk8Y="
       }
     },
     {
@@ -3684,8 +3684,8 @@
       "meta": {
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
-        "version": "0.176.0",
-        "integrity": "sha256-s88vkJGh7H9x2hatj6l7QYWpFPdjVNtUvcQ7DbH78L4="
+        "version": "0.178.0",
+        "integrity": "sha256-Nsulu6hlYIBCS45bcIut9rm2CYRfFu8F2rQn+t9uw4o="
       }
     },
     {
@@ -3723,8 +3723,8 @@
       "meta": {
         "whenToUse": "Any optimistic inline edit of a single value — grid cells (focusMode=managed), record-page property lists, settings rows — where the write is async and can fail.",
         "whenNotToUse": "Debounced save-as-you-type on a standing form field (AutoSaveInput), or whole forms (Field).",
-        "version": "0.176.0",
-        "integrity": "sha256-C5iWFa4G/1NKpFAIP8jT5ZvRMSZZlGcy1+XSzjRpqzE="
+        "version": "0.178.0",
+        "integrity": "sha256-E32AReGQ7A0R3zLAMNzbNdF29IyXDjcUO/HYGCEH4Ws="
       }
     },
     {
@@ -3792,8 +3792,8 @@
       "meta": {
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
-        "version": "0.176.0",
-        "integrity": "sha256-0ZEgL6LptsAPVqBR1aH6noZk3E1JL0MKZCLQ09oQJmA="
+        "version": "0.178.0",
+        "integrity": "sha256-m3fvjL6USMip199EeClBQxv7soyRFZe+/ZoTpDf84zY="
       }
     },
     {
@@ -17155,7 +17155,7 @@
       "name": "file-viewer",
       "type": "registry:ui",
       "title": "File Viewer",
-      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a preview that can't load says why with Retry and Download; with Share/Watch/menu header slots and a Details · Comments · Activity rail (a bottom sheet on a phone).",
+      "description": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay, a side sheet for reading beside a chat, or in place as a file's page; a preview that can't load says why with Retry and Download; with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents.",
       "categories": [
         "media"
       ],
@@ -17171,7 +17171,9 @@
       "registryDependencies": [
         "@vegastack/audio-player",
         "@vegastack/button",
+        "@vegastack/deck-preview",
         "@vegastack/dialog",
+        "@vegastack/drawer",
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/markdown-view",
@@ -17179,6 +17181,7 @@
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
+        "@vegastack/thumbnail",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
@@ -17204,8 +17207,80 @@
       "meta": {
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.177.1",
-        "integrity": "sha256-RndDC2ui4k5XcfjmmejgGgVemaDNPd3dHGQbUdt847M="
+        "version": "0.178.0",
+        "integrity": "sha256-2Bt81OaRyn2fvPSWphD3HSGHEMDMNRyRSKG+xDDxlYs="
+      }
+    },
+    {
+      "name": "deck-preview",
+      "type": "registry:ui",
+      "title": "Deck Preview",
+      "description": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover slide, the other slides as thumbnails, then Present first and Open. DeckSlideFace draws one 16:9 slide; DeckPresenter shows the deck full screen, a slide at a time, with the keys a presentation takes.",
+      "categories": [
+        "media",
+        "chat"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-card",
+        "@vegastack/dialog",
+        "@vegastack/inline-chip",
+        "@vegastack/skeleton",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/deck-preview.tsx",
+          "type": "registry:ui",
+          "target": "@ui/deck-preview.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
+        "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
+        "version": "0.178.0",
+        "integrity": "sha256-SPYNCUJpLHs327ahP6jy24QRtaNTDVG/CLvxghTvDGI="
+      }
+    },
+    {
+      "name": "frame-strip",
+      "type": "registry:ui",
+      "title": "Frame Strip",
+      "description": "The stills an agent looked at in a recording, as a chat card: the header line (glyph · Frames · the recording · how many), then a strip of 16:9 stills with their moments, 6 across a 720px column and 3 with a swipe on a phone. A still plays the recording from its moment; its expand button opens it in the viewer; an expired still is a muted tile that still plays.",
+      "categories": [
+        "media",
+        "chat"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-card",
+        "@vegastack/link-provider",
+        "@vegastack/thumbnail"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/frame-strip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/frame-strip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
+        "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
+        "version": "0.178.0",
+        "integrity": "sha256-1dLw2PXFhXt0YIEUdm3wzZLZ+5jnM/hdkDlWlPCM68E="
       }
     },
     {
@@ -17240,8 +17315,8 @@
       "meta": {
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
-        "version": "0.176.0",
-        "integrity": "sha256-Oje+hecB2jVbDkBcjdLxMnPQzoL8jFD1+JyAAGR7bww="
+        "version": "0.178.0",
+        "integrity": "sha256-8VsTPP96XeFc4BYz7HML5/OuDvpEEkHCpCNClA/7n2U="
       }
     },
     {
@@ -17513,8 +17588,8 @@
       "meta": {
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
-        "version": "0.177.1",
-        "integrity": "sha256-mkUH/tQZiHWC+Hgb39rBZhPGFMeXgHkNoKIYu+OsX18="
+        "version": "0.178.0",
+        "integrity": "sha256-+tl4W42HIGV17yrqtqO/92Sn3+1yPOhOBooYBM2ZvF4="
       }
     },
     {
@@ -18100,8 +18175,8 @@
       "meta": {
         "whenToUse": "One line of status inside a record header — processing, a failure with its reason and Retry, a quiet notice.",
         "whenNotToUse": "A page-level message with a title (Alert) or a transient confirmation (Toast).",
-        "version": "0.176.0",
-        "integrity": "sha256-1Yxu0LfSYR9153AsB0hlXmC/8Bv8cfiiZp+DDy75/cU="
+        "version": "0.178.0",
+        "integrity": "sha256-nWMTZqWK17wiWf8lcL4PcliJEY8e+8m+IHxeiPZPL7s="
       }
     },
     {
@@ -18206,7 +18281,9 @@
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/person-avatar",
+        "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
@@ -18223,8 +18300,8 @@
       "meta": {
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
-        "version": "0.177.1",
-        "integrity": "sha256-V/GL6r9JJI0A+LXhCIKBmfVeQpRvSWxRQ7EeRnVrdnA="
+        "version": "0.178.0",
+        "integrity": "sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas="
       }
     },
     {
@@ -19210,7 +19287,7 @@
       "name": "record-card",
       "type": "registry:ui",
       "title": "Record Card",
-      "description": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
+      "description": "A record a chat points at or an agent made or changed — kind icon, title, a meta line led by Created or Updated, and status — the whole card opening it, in default and compact sizes; restricted, deleted and trashed records read as InlineChip does (a restricted one never shows its title, key or link), and a record with no title shows a quiet unavailable state.",
       "categories": [
         "communication"
       ],
@@ -19222,8 +19299,10 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/badge",
         "@vegastack/skeleton",
-        "@vegastack/status-picker"
+        "@vegastack/status-picker",
+        "@vegastack/text-edit-grammar"
       ],
       "files": [
         {
@@ -19235,8 +19314,42 @@
       "meta": {
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-P2JWCFJkmU99X8kzvK4XITXu22ZBJ9BTKAqwlF2vols="
+        "version": "0.178.0",
+        "integrity": "sha256-S44COlHIjteh5mVL+ONxIGO3OBSHWZAzBM/g9F2bqw4="
+      }
+    },
+    {
+      "name": "media-group",
+      "type": "registry:ui",
+      "title": "Media Group",
+      "description": "The pictures and videos one step made, laid out by count — one whole at its own shape, two to four as a grid of square tiles, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/carousel",
+        "@vegastack/file-viewer",
+        "@vegastack/tile-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/media-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-group.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
+        "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
+        "version": "0.178.0",
+        "integrity": "sha256-+3uhM9SyqkvPhee5fok9XmQnHIEZJtfqjHcTO+0183w="
       }
     },
     {
@@ -20114,10 +20227,10 @@
         }
       ],
       "meta": {
-        "version": "0.176.0",
+        "version": "0.178.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-wjEGwi4vLKG1Ett5p+IPEDtcQGt+/htTg/OLfcj/cXI="
+        "integrity": "sha256-Bv3isLYOFvf2hcKlcfUxgmFUO0EATz5y1wJK2LdFE0s="
       }
     },
     {
@@ -20853,8 +20966,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.176.0",
-        "integrity": "sha256-BcASbnLFrfE/Habqr3eZMrnoWVZ/g714d7o7wnAkejI="
+        "version": "0.178.0",
+        "integrity": "sha256-0whcfEFjG8BvB2CwI1dKc4B8HUQxqWGBTvNQ/c05EeY="
       }
     },
     {
@@ -21652,8 +21765,8 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.176.0",
-        "integrity": "sha256-U84slzzfwOzkavRFHBlY2enDUseMyqDwGMDYyb55pqU="
+        "version": "0.178.0",
+        "integrity": "sha256-vARq32iHxvwGrqbtMxqHSsbo22ykXSDwR5fy6+LO5NQ="
       }
     },
     {
@@ -21723,7 +21836,7 @@
       "name": "file-preview",
       "type": "registry:ui",
       "title": "File Preview",
-      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's first five rows, a PDF's first page, an image; a click opens the viewer, and a failed preview says why with Retry.",
+      "description": "A file in a chat answer, previewed on the chat card: its type icon, name and size or pages with Download and Open; Markdown rendered with its formatting (the first dozen lines, fading out), a CSV's or a spreadsheet's first five rows (with sheet tabs), a Word document's or a PDF's first page, an image, a video's poster, an audio player; it joins the nearest AttachmentPreview, so one viewer pages through every file in a chat, and a failed preview says why with Retry.",
       "categories": [
         "chat"
       ],
@@ -21733,10 +21846,13 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
+        "@vegastack/tabs",
         "@vegastack/use-overflow",
         "@vegastack/file-kind",
         "@vegastack/person-hover-card",
@@ -21752,8 +21868,8 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-QTo/XHjA1cz3ghK/UBnDqfdM/UUR2AxsmrJvO+8JG2M="
+        "version": "0.178.0",
+        "integrity": "sha256-CZ9GNQMcjmD+GDFPSBJZ3VPGJdr3q3gCfl5s/7fmNfM="
       }
     },
     {
@@ -21885,8 +22001,8 @@
       "meta": {
         "whenToUse": "Subagent calls of an agent turn; background work summaries.",
         "whenNotToUse": "A single tool call (WorkLog row).",
-        "version": "0.176.0",
-        "integrity": "sha256-Bo+xsAkBPaJro4bf6fs99rY1YgfhuwQkaliPzqzXm78="
+        "version": "0.178.0",
+        "integrity": "sha256-ubQ/RMbTQsrz7opWgFTWCcpdFEgAjRceIkJz3/0Qalc="
       }
     },
     {
@@ -21921,8 +22037,8 @@
       "meta": {
         "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-eZMHHNDTrv+EyiDNCecZTLrInXtdxDPP0YaHYMgSMLU="
+        "version": "0.178.0",
+        "integrity": "sha256-Ik1CRRvJf+kMlPJCaF1X5bRch2P6Y1soRIhlsEWyJNk="
       }
     },
     {
@@ -22129,8 +22245,8 @@
       "meta": {
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
-        "version": "0.177.0",
-        "integrity": "sha256-Gpyh7SJbGBgwqc9AYXFKl7bvWhjS1VAEMte92GHnnVQ="
+        "version": "0.178.0",
+        "integrity": "sha256-FMYv5Ki3hyNWKkbmuhtqKM1lXnGNOvQiC45deb4ymqg="
       }
     },
     {
@@ -22215,8 +22331,8 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.176.0",
-        "integrity": "sha256-vj+D0f1yA1D+dv83/bwvxcgI0qtlBfYuPOyn+poynSQ="
+        "version": "0.178.0",
+        "integrity": "sha256-IWQb6sWpR7Jmk4R9KcbejLIKr4fT7K2RBkINlf3erRk="
       }
     },
     {
@@ -22248,7 +22364,13 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/alert",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-chip",
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -22260,8 +22382,8 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
-        "version": "0.176.0",
-        "integrity": "sha256-bAS3bjkWGeuh/pYBFgWMEwfKAU0SDiYGX0xV6QccaTc="
+        "version": "0.178.0",
+        "integrity": "sha256-FXr42hMsau/9WYdYj7GBMBSrLfrosXFf+F417kOBpMo="
       }
     },
     {
@@ -22295,8 +22417,8 @@
       "meta": {
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-DbeI4s7Et19l+YKteIeJMwkpgxzkBI6SNdVdtRYZEmI="
+        "version": "0.178.0",
+        "integrity": "sha256-ic1FZvntSvartqZNnF4AdUrlltvzE4sEJNC4SmzU2vw="
       }
     },
     {
@@ -22365,8 +22487,8 @@
       "meta": {
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
-        "version": "0.176.0",
-        "integrity": "sha256-o3WZ5JyCgr/sFUoF2RQivDhs9nCBvW6DSoJsp/yoAQQ="
+        "version": "0.178.0",
+        "integrity": "sha256-dJ6qO2aiGgc6ma3w5dwB8HnZZLaZwkdRXrqq5SBKk64="
       }
     },
     {
@@ -26015,8 +26137,8 @@
       "meta": {
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
-        "version": "0.176.0",
-        "integrity": "sha256-/oYRYBw4s3kJGMyE6Slrg6Joyoqy8bYN71e9p0Comco="
+        "version": "0.178.0",
+        "integrity": "sha256-0M38McMQrPq1LiUeSVeH0eo+Yyq/gj4znMQlZ8TDCr8="
       }
     },
     {
@@ -26385,8 +26507,8 @@
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
-        "version": "0.176.0",
-        "integrity": "sha256-UC14XE/L0iQ2M/AFKhqs+yEvGzvgR2HprWRVF/XdkEs="
+        "version": "0.178.0",
+        "integrity": "sha256-daRXLMHxnbJUiHOS0zPp3/wEnuK5s6kX998WV2iJ4z4="
       }
     },
     {
@@ -26518,8 +26640,8 @@
       "meta": {
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
         "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
-        "version": "0.176.0",
-        "integrity": "sha256-7+jdrjDmdo1qPpOZ2mV3RUg3xsd2MwYrmYrv3P8eBE8="
+        "version": "0.178.0",
+        "integrity": "sha256-vgqad/hhASRJcLEh8BZkJbavkk/0djUgepBIj7ff0GE="
       }
     },
     {
@@ -26800,8 +26922,8 @@
       "meta": {
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
-        "version": "0.176.0",
-        "integrity": "sha256-nkgC8vTl2bcVH6VYV0DhfrN+/BNc08L7vtieT6hErP8="
+        "version": "0.178.0",
+        "integrity": "sha256-wGMlUHhQH3itBViZLHU56kYQKAauP3vR2mEwj7GmTTY="
       }
     },
     {
@@ -26875,6 +26997,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
@@ -26893,8 +27016,8 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.177.0",
-        "integrity": "sha256-M8j/FARKgORIW4/zsvZeKI6fi6a2NaOO3WECHGLUWus="
+        "version": "0.178.0",
+        "integrity": "sha256-ew9XV5mfAN7wXLvvR5s12qf+5ufDwew7p6EAEUlevVo="
       }
     },
     {
@@ -27404,8 +27527,8 @@
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
-        "version": "0.176.0",
-        "integrity": "sha256-M/uLxcf3RKDewQjOuPcnPWIvmP8mAEfgMaMxaeWv884="
+        "version": "0.178.0",
+        "integrity": "sha256-imHIvElTNZFwJxsuwIZ0Ri/A2ofG+1YrYAMZa3aJCJo="
       }
     },
     {
@@ -27496,8 +27619,8 @@
       "meta": {
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
-        "version": "0.176.0",
-        "integrity": "sha256-XKWQ8RRF+dOTt5G2ATh52UxiZggj3nzRMAcJcxvo4nk="
+        "version": "0.178.0",
+        "integrity": "sha256-GoZx2yZQcLOpzCuV6z9DgQxle12SLAytPnDnVKIInbk="
       }
     },
     {
@@ -27629,6 +27752,35 @@
       }
     },
     {
+      "name": "feature-intro",
+      "type": "registry:ui",
+      "title": "Feature Intro",
+      "description": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
+      "categories": [
+        "onboarding"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/badge"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/feature-intro.tsx",
+          "type": "registry:ui",
+          "target": "@ui/feature-intro.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
+        "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
+        "version": "0.176.0",
+        "integrity": "sha256-TkYtxgf9n6dkc7u2oeBBpPIwitLzPQ/fWNCfzf48/Zw="
+      }
+    },
+    {
       "name": "vegastack-mark",
       "type": "registry:ui",
       "title": "VegaStack Mark",
@@ -27735,7 +27887,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.176.0",
-        "integrity": "sha256-mi02tugck56mJqoW/gpJVeelicRPmTGWFztLY26vkZA="
+        "integrity": "sha256-lJhwjlpqjKHDlmpvxZjx7h4pm2GQANnWX/oS5tYa6v4="
       }
     },
     {
@@ -27902,17 +28054,12 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge",
         "@vegastack/button",
+        "@vegastack/feature-intro",
         "@vegastack/file-kind",
         "@vegastack/thumbnail"
       ],
       "files": [
-        {
-          "path": "packages/ui/registry/blocks/feature-intro-01/components/feature-intro.tsx",
-          "type": "registry:component",
-          "target": "app/feature-intro-01/components/feature-intro.tsx"
-        },
         {
           "path": "packages/ui/registry/blocks/feature-intro-01/components/library-preview.tsx",
           "type": "registry:component",
@@ -27928,7 +28075,7 @@
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.176.0",
-        "integrity": "sha256-9f6tTmdSRVddSds5weAFVuUCPTFoV8Q3Sth1zrJ7CFc="
+        "integrity": "sha256-vGynFkAYOQYdj2/NZb4q2AkURLKHhngF4caCuVASDCA="
       }
     },
     {
@@ -27973,7 +28120,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.176.0",
-        "integrity": "sha256-SjGILViqxuxT9VM8rGCFOESBE8cHx5T/9wj1jpkM6Ck="
+        "integrity": "sha256-NKfcL38IijsDRto4nxXWJRpXqm1jVeyZOj5bfVj0Rwg="
       }
     }
   ]

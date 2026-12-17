@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.176.0 sha256-SjGILViqxuxT9VM8rGCFOESBE8cHx5T/9wj1jpkM6Ck=
+// @vegastack get-app-01@0.176.0 sha256-NKfcL38IijsDRto4nxXWJRpXqm1jVeyZOj5bfVj0Rwg=
 
 "use client";
 
@@ -59,13 +59,7 @@ function useCurrentPlatform(): Platform {
 }
 
 /** A button for a build or store link not published yet: it says so and goes nowhere. */
-function ComingSoon({
-  label,
-  icon,
-}: {
-  label: string;
-  icon: React.ReactNode;
-}) {
+function ComingSoon({ label, icon }: { label: string; icon: React.ReactNode }) {
   return (
     <Button variant="secondary" className="flex-1" disabled>
       {icon}

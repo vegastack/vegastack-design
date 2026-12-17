@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a14d9fe8536c0f97f41d08e8ca6a4faf264b32924f189e5af8afbccc7086cc4f",
+  "contractSha256": "2ef6f151b927e3e6290923e81448706129f4761e40ed9ee7f1bd7af1779d22e3",
   "inventory": {
-    "expected": 915,
-    "actual": 915,
-    "unique": 915
+    "expected": 919,
+    "actual": 919,
+    "unique": 919
   },
   "classes": {
-    "components": 305,
+    "components": 309,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -175,8 +175,8 @@
       ]
     },
     "Data display": {
-      "expected": 86,
-      "actual": 86,
+      "expected": 87,
+      "actual": 87,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -209,6 +209,7 @@
         "display-menu",
         "empty-hero",
         "entry-list",
+        "feature-intro",
         "file-card",
         "file-chip",
         "filter-row",
@@ -301,8 +302,8 @@
       ]
     },
     "AI/chat": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 66,
+      "actual": 66,
       "members": [
         "agent-activity",
         "agent-directory-card",
@@ -332,11 +333,14 @@
         "context-panel",
         "context-ring",
         "contributor-row",
+        "deck-preview",
         "digest-group",
         "draft-block",
         "effect-pill",
         "file-preview",
+        "frame-strip",
         "marker",
+        "media-group",
         "memory-group",
         "message",
         "message-media",
@@ -957,7 +961,7 @@
       ]
     }
   },
-  "componentRoutes": 298,
+  "componentRoutes": 302,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

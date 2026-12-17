@@ -1,3 +1,5 @@
+// @vegastack feature-intro@0.176.0 sha256-TkYtxgf9n6dkc7u2oeBBpPIwitLzPQ/fWNCfzf48/Zw=
+
 "use client";
 
 import * as React from "react";
@@ -90,11 +92,7 @@ export interface FeatureIntroProps {
  *   <AgentsPage />
  * </FeatureIntro>
  */
-export function FeatureIntro({
-  once,
-  children,
-  ...props
-}: FeatureIntroProps) {
+export function FeatureIntro({ once, children, ...props }: FeatureIntroProps) {
   const [phase, setPhase] = React.useState<"reading" | "intro" | "seen">(
     once ? "reading" : "intro",
   );

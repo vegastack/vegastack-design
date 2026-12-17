@@ -1654,6 +1654,12 @@
       "source": "Regent operator, 15-12-2026, polish program Phase A (\"go ahead, plan it and go dark\"; one component per job, API-50)",
       "rationale": "Upstream ships Empty, which stays every quiet tier. Tier 1 gets its own moment per L8: surface-grain (COL-31), a dot-matrix mark, a Geist Sans headline (TYP-22 as amended by R3) and a stagger (MOT-16); no patch."
     },
+    "feature-intro": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Regent operator, 17-12-2026 (via coordinator): \"consistently use all of them\" (Polish B, Home, Inbox and empty states)",
+      "rationale": "Upstream has no first-visit intro. feature-intro-01 drew one around a Library page; the same block, generalised so every module can use it: a toned stage (COL-31), three identity-mark points (L32), one pill, shown once per person as EmptyHero drawIn; no patch."
+    },
     "vegastack-mark": {
       "disposition": "keep",
       "family": "display",

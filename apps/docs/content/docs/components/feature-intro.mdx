@@ -4,7 +4,7 @@ description: A module's first visit, shown once — the title, the product on a 
 audience: public
 registry: feature-intro
 status: preview
-since: 0.178.0
+since: 0.179.0
 a11y: a headed section; the points are a list; decorative marks
 preview: featureIntro
 ---
@@ -49,7 +49,35 @@ It is shown once per person. `once` works as [`EmptyHero`](/docs/components/empt
 the intro shows and is marked seen; after that `children`, the module itself, shows instead. Until
 the store has been read, nothing shows.
 
-<ComponentPreview name="featureIntro" file="components/preview/feature-intro.tsx" />
+<ComponentPreview
+  name="featureIntro"
+  file="components/preview/feature-intro.tsx"
+/>
+
+## Examples
+
+### A screenshot on the stage
+
+Pass the real product as an image: it fills the raised frame from its top and runs off the stage's
+bottom edge, so the screenshot's first screen is what shows. Its alt text says what it shows.
+
+```tsx
+<FeatureIntro
+  title="Introducing Spaces"
+  stage={
+    <img
+      src="/intro/spaces.png"
+      alt="A space's overview with its tasks and pages"
+    />
+  }
+  points={points}
+  action={
+    <Button size="lg" shape="pill" className="px-6">
+      Open Spaces
+    </Button>
+  }
+/>
+```
 
 ## API Reference
 
@@ -63,6 +91,8 @@ the store has been read, nothing shows.
 - The title is the section's heading (`h1` by default; `headingLevel="h2"` inside a page that has its own).
 - The three points are a list; their marks are decorative.
 - A screenshot on the stage carries alt text that says what it shows; a scene built for the stage is decorative (`aria-hidden`).
+
+<StatesTested name="feature-intro" />
 
 ## Do / Don't
 

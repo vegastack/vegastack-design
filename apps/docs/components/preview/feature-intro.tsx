@@ -15,8 +15,12 @@ function AgentRunScene() {
   ];
   return (
     <div aria-hidden="true" className="flex flex-col gap-3 p-5 sm:p-6">
-      <span className="text-xs text-muted-foreground">Agents · Site planner</span>
-      <span className="text-lg font-semibold">Plan next week's site visits</span>
+      <span className="text-xs text-muted-foreground">
+        Agents · Site planner
+      </span>
+      <span className="text-lg font-semibold">
+        Plan next week's site visits
+      </span>
       <ol className="flex flex-col gap-2 text-sm">
         {steps.map((step) => (
           <li key={step} className="flex items-center gap-2">
@@ -42,7 +46,8 @@ export function featureIntro(): ReactNode {
             icon: <Bot />,
             hue: "purple",
             title: "Work you can hand off",
-            description: "Give an agent a goal; it plans the steps and does them.",
+            description:
+              "Give an agent a goal; it plans the steps and does them.",
           },
           {
             icon: <ListChecks />,

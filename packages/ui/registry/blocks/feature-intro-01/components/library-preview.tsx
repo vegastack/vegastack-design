@@ -1,4 +1,4 @@
-// @vegastack feature-intro-01@0.176.0 sha256-9f6tTmdSRVddSds5weAFVuUCPTFoV8Q3Sth1zrJ7CFc=
+// @vegastack feature-intro-01@0.176.0 sha256-vGynFkAYOQYdj2/NZb4q2AkURLKHhngF4caCuVASDCA=
 
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";
@@ -29,51 +29,51 @@ function Cite({ n }: { n: number }) {
 export function LibraryPreview() {
   return (
     <div aria-hidden="true" className="flex h-full gap-5 p-5 sm:p-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <span className="text-xs text-muted-foreground">
-            Library · Care and service
-          </span>
-          <h3 className="font-serif text-2xl leading-tight">
-            Fixture care guide
-          </h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Clean diffusers with a dry microfibre cloth; never solvent
-            <Cite n={1} />. Re-lamp Aurora downlights at 50,000 hours, and log
-            it against the site
-            <Cite n={2} />.
-          </p>
-          <div className="flex items-center gap-2">
-            {SOURCES.map((source) => (
-              <Thumbnail
-                key={source.name}
-                alt=""
-                size="sm"
-                hue={FILE_KIND_HUE[source.kind]}
-                fallback={
-                  <FileTypeIcon kind={source.kind} className="text-inherit" />
-                }
-              />
-            ))}
-            <span className="text-xs text-muted-foreground">+4 files</span>
-          </div>
-        </div>
-        <div className="hidden w-52 shrink-0 flex-col gap-2 border-s border-border ps-5 sm:flex">
-          <span className="text-xs font-medium text-muted-foreground">
-            Sources
-          </span>
-          {SOURCES.map((source, index) => (
-            <div
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <span className="text-xs text-muted-foreground">
+          Library · Care and service
+        </span>
+        <h3 className="font-serif text-2xl leading-tight">
+          Fixture care guide
+        </h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Clean diffusers with a dry microfibre cloth; never solvent
+          <Cite n={1} />. Re-lamp Aurora downlights at 50,000 hours, and log it
+          against the site
+          <Cite n={2} />.
+        </p>
+        <div className="flex items-center gap-2">
+          {SOURCES.map((source) => (
+            <Thumbnail
               key={source.name}
-              className="flex min-w-0 items-center gap-2 text-xs"
-            >
-              <span className="w-3 text-muted-foreground tabular-nums">
-                {index + 1}
-              </span>
-              <FileTypeIcon kind={source.kind} tinted className="size-3.5" />
-              <span className="truncate">{source.name}</span>
-            </div>
+              alt=""
+              size="sm"
+              hue={FILE_KIND_HUE[source.kind]}
+              fallback={
+                <FileTypeIcon kind={source.kind} className="text-inherit" />
+              }
+            />
           ))}
+          <span className="text-xs text-muted-foreground">+4 files</span>
         </div>
+      </div>
+      <div className="hidden w-52 shrink-0 flex-col gap-2 border-s border-border ps-5 sm:flex">
+        <span className="text-xs font-medium text-muted-foreground">
+          Sources
+        </span>
+        {SOURCES.map((source, index) => (
+          <div
+            key={source.name}
+            className="flex min-w-0 items-center gap-2 text-xs"
+          >
+            <span className="w-3 text-muted-foreground tabular-nums">
+              {index + 1}
+            </span>
+            <FileTypeIcon kind={source.kind} tinted className="size-3.5" />
+            <span className="truncate">{source.name}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

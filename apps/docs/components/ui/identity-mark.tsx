@@ -1,4 +1,4 @@
-// @vegastack identity-mark@0.176.0 sha256-mi02tugck56mJqoW/gpJVeelicRPmTGWFztLY26vkZA=
+// @vegastack identity-mark@0.176.0 sha256-lJhwjlpqjKHDlmpvxZjx7h4pm2GQANnWX/oS5tYa6v4=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
@@ -34,9 +34,9 @@ export interface IdentityMarkValue {
 type Entry = readonly [IconName, AvatarHue | null];
 
 /**
- * `emojiToIcon` — every emoji the space icon picker offered (`EMOJI` in `emoji-data`, all 257)
- * mapped to the nearest icon in the identity catalogue and the hue the emoji carried. Keys are
- * stored without the U+FE0F variation selector; read it through `markFromLegacyEmoji`, which
+ * `emojiToIcon` — every emoji the space icon picker offered (`EMOJI` in `emoji-data`, all 257),
+ * and the work emoji spaces hold beyond it, mapped to the nearest icon in the identity catalogue
+ * and the hue the emoji carried. Keys are stored without the U+FE0F variation selector; read it through `markFromLegacyEmoji`, which
  * strips it and falls back for anything else.
  */
 export const emojiToIcon: Readonly<Record<string, Entry>> = normalise({
@@ -227,6 +227,18 @@ export const emojiToIcon: Readonly<Record<string, Entry>> = normalise({
   "🌅": ["sun", "orange"],
   "🏠": ["house", "orange"],
   "🏢": ["building-complex", "blue"],
+  // Work emoji the picker didn't offer but spaces hold (regent-dev, 17-12-2026): the closest icon.
+  "💼": ["briefcase-business", "orange"],
+  "📣": ["megaphone", "red"],
+  "🔧": ["wrench", "blue"],
+  "📅": ["calendar-days", "red"],
+  "🚚": ["route", "orange"],
+  "🌏": ["globe", "green"],
+  "🌍": ["globe", "green"],
+  "🌎": ["globe", "green"],
+  "🏨": ["building-complex", "purple"],
+  "🏭": ["factory", "orange"],
+  "👑": ["award", "yellow"],
   // Objects
   "💻": ["monitor", "blue"],
   "🖥️": ["monitor", "cyan"],
