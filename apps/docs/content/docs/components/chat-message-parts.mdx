@@ -45,6 +45,10 @@ Pass `toolIcon` to lead each work-log step that used a connected app with that a
 (`ConnectionIcon` from the tool's connector key); return `null` for VegaStack's own tools, which
 read as words. It is `WorkLog`'s own `toolIcon`, passed through.
 
+Pass `renderResult` to draw what a step produced under its work-log row: `MessageMedia` for
+images, video and frames, a `RecordCard` for a record it made, a few source chips; return `null`
+for none. It is `WorkLog`'s own `renderResult`, passed through.
+
 <ComponentPreview
   name="chatMessageParts"
   file="components/preview/chat-message-parts.tsx"
