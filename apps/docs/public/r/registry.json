@@ -3685,7 +3685,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.176.0",
-        "integrity": "sha256-YTCZCoqj76xKjB4XiiAM8vRvTzGmChdNXoYarRHivjo="
+        "integrity": "sha256-1qyBtCxfsF6BZFOEvTM7J2g/1QLDWOJDEDhdcbBoocs="
       }
     },
     {
@@ -20854,7 +20854,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.176.0",
-        "integrity": "sha256-SXPPHtVC0OLComFGOGymBID2C8sivs5gy1GM8dM9XA0="
+        "integrity": "sha256-pVx6tTiKuOcUZ2EB9O04gC0Nx5KmMxSB01wxWlyWG1Q="
       }
     },
     {
@@ -26016,7 +26016,7 @@
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
         "version": "0.176.0",
-        "integrity": "sha256-qIfQLtG9fRvO8PzdDpWVfMNkNdSyaCrNNc1AF/Uoi8o="
+        "integrity": "sha256-Op5PdN4MpnWB06X1+JdOTyvz9uSUfx0Twb6xO2gLHhQ="
       }
     },
     {
