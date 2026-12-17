@@ -9,6 +9,7 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { PersonName } from "@/components/ui/person-hover-card";
 import type { RequestAnswer } from "@/components/ui/respond";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
+import { ThreadLine } from "@/components/ui/thread-block";
 import type { SnoozeChoice } from "@/components/ui/snooze-menu";
 import {
   CheckInCard,
@@ -418,6 +419,51 @@ export function homeWorkCardAnswers(): ReactNode {
       <Work cards={[CARDS[1]!]} initial="work-prep" />
       <Work cards={[CARDS[0]!]} initial="work-decide" />
       <Work cards={[CARDS[3]!]} initial="work-risk" />
+    </Wrapper>
+  );
+}
+
+/** A card whose Discuss started a thread: the thread's row under it, closed and open. */
+export function homeWorkCardThread(): ReactNode {
+  const card = CARDS[3]!;
+  const working = (
+    <ThreadLine
+      title={card.title}
+      time="now"
+      state={{ kind: "working", words: "Reading the deal history" }}
+      onStop={() => {}}
+    />
+  );
+  const ready = (
+    <ThreadLine
+      title={CARDS[2]!.title}
+      time="10:42"
+      state={{ kind: "ready" }}
+      summary="Rao Lighting confirmed the samples ship Friday; nothing for you to do."
+    />
+  );
+  return (
+    <Wrapper className="block">
+      <TimeZoneProvider timeZone={TIME_ZONE}>
+        <WorkList>
+          <WorkCard
+            {...card}
+            answers={undefined}
+            open={false}
+            onOpenChange={() => {}}
+            onDiscuss={() => {}}
+            thread={working}
+          />
+          <WorkCard
+            {...CARDS[2]!}
+            answers={undefined}
+            open
+            onOpenChange={() => {}}
+            onDiscuss={() => {}}
+            thread={ready}
+          />
+        </WorkList>
+      </TimeZoneProvider>
     </Wrapper>
   );
 }

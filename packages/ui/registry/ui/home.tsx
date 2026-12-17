@@ -1,4 +1,4 @@
-// @vegastack home@0.177.0 sha256-f7Un819HJVoT/pjDLt3tyaq+O3Y7tWPOLxStst4EMeI=
+// @vegastack home@0.177.0 sha256-Vc04ZbFcn8vsnElUCbsuRve7dKwE9DHmO9ZDoML1QV4=
 
 "use client";
 
@@ -849,6 +849,11 @@ export interface WorkCardBaseProps extends Omit<
   error?: boolean;
   /** Leaving: it fades, its row collapses and it leaves the tab order (`inert`). @default false */
   leaving?: boolean;
+  /**
+   * The thread Discuss started from this card, as one compact row under it, open or closed (the
+   * app passes its thread row: mark, summary line, time). @default undefined
+   */
+  thread?: React.ReactNode;
 }
 
 /** A card's answers with the call that sends them: a card with answers must send them. */
@@ -878,7 +883,8 @@ export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
  * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the title
  * large, its line and facts, the answers (one or two as `AnswerPair`, three or more as
  * `RespondMenu`) and the source; Snooze and the ⋯ menu (Discuss with your Assistant, Not useful,
- * Don't show this kind) in its head.
+ * Don't show this kind) in its head. Once Discuss has started a thread, `thread` is its row under
+ * the card, in the text column.
  *
  * @example
  * <WorkCard id="card-1" kind="decide" label="Decide" title="Discount for Acme" meta="Due today"
@@ -908,6 +914,7 @@ export function WorkCard({
   pending = false,
   error = false,
   leaving = false,
+  thread,
   className,
   ...props
 }: WorkCardProps) {
@@ -1139,6 +1146,11 @@ export function WorkCard({
           ) : null}
         </CollapsibleContent>
       </Collapsible>
+      {thread != null ? (
+        <div data-slot="work-card-thread" className="min-w-0 ps-13 pe-4 pb-2.5">
+          {thread}
+        </div>
+      ) : null}
     </li>
   );
 }
