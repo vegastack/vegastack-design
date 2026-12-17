@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.178.0 sha256-4xFU2PWbvAzrSMAQ6IyRjHjJ2bJRG/Ywtgh1CAP644o=
+// @vegastack text-edit@0.176.0 sha256-BcASbnLFrfE/Habqr3eZMrnoWVZ/g714d7o7wnAkejI=
 
 "use client";
 
@@ -3046,7 +3046,6 @@ function failedUploadPlaceholder(
   text.append(title, name);
   const button = (
     label: string,
-    name: string,
     variant: "outline" | "ghost",
     run: () => void,
   ) => {
@@ -3054,7 +3053,7 @@ function failedUploadPlaceholder(
     element.type = "button";
     element.textContent = label;
     // Named for its file: several failed uploads each have their own.
-    element.setAttribute("aria-label", name);
+    element.setAttribute("aria-label", `${label} ${upload.name}`);
     element.className = buttonVariants({ variant, size: "xs" });
     // The editor never sees the press: no caret moves and no selection changes under it.
     element.addEventListener("mousedown", (event) => event.preventDefault());
@@ -3067,13 +3066,8 @@ function failedUploadPlaceholder(
   const actions = document.createElement("span");
   actions.className = "flex shrink-0 items-center gap-1";
   actions.append(
-    button(
-      "Try again",
-      `Try again: ${upload.name}`,
-      "outline",
-      upload.failed.retry,
-    ),
-    button("Remove", `Remove ${upload.name}`, "ghost", upload.failed.remove),
+    button("Retry", "outline", upload.failed.retry),
+    button("Remove", "ghost", upload.failed.remove),
   );
   root.append(text, actions);
   return root;
@@ -15517,7 +15511,7 @@ export function TextEditEditor({
           status={mentionStatus(mentionMenu)}
           statusAction={
             mentionMenu.error
-              ? { label: "Try again", onAction: retryMention }
+              ? { label: "Retry", onAction: retryMention }
               : undefined
           }
           onSearchKeyDown={mentionSheetKey}
