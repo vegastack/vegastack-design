@@ -1004,8 +1004,8 @@
       "meta": {
         "whenToUse": "File and media tiles on any surface: chat attachments, record files, upload queues — a chip or thumbnail with name, size, lifecycle state, determinate upload progress (AttachmentProgress), a muted tile for a file no longer in use, and remove or download actions; AttachmentGroup lays them out as a scrolling row or a grid.",
         "whenNotToUse": "Acquiring files (drop, browse, paste) - that is Dropzone; Attachment renders the files after acquisition.",
-        "version": "0.178.0",
-        "integrity": "sha256-w80XHx5ytFudo/n3l6NMv3YfcUXhRhpVY7ePChRtNBg="
+        "version": "0.180.0",
+        "integrity": "sha256-Mv0LiNm2HjOCTyML8im02PL85Ydn2/9Ej9iFtcPG3mg="
       }
     },
     {
@@ -17207,8 +17207,8 @@
       "meta": {
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
-        "version": "0.178.0",
-        "integrity": "sha256-bi+PlYKLYmKXgpNWRci42+kmO3Psf5bLKZ6A7VBl0Ec="
+        "version": "0.180.0",
+        "integrity": "sha256-97DfzdiGX7/oPnMvznUX2AG0MA7aG1pnfm/IjUnrvDM="
       }
     },
     {
@@ -21765,8 +21765,8 @@
       "meta": {
         "whenToUse": "Rendering an agent's UIMessage in a chat thread.",
         "whenNotToUse": "The person's own messages (UserBubble); non-agent chats (Message, Bubble).",
-        "version": "0.178.0",
-        "integrity": "sha256-vPqduljtGTt+1ompiUERGyXQLjFOg0VUvh+bNS+ZIcs="
+        "version": "0.180.0",
+        "integrity": "sha256-Kuia8DQQ/lGYCOMDcMIA2RuUeaUs8nlFRRdmioaLSz4="
       }
     },
     {

@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.180.0] — December 17, 2026
+
+<!-- assembled from 1 changeset: b7543bf5ecf5 -->
+
+### 🔧 Changed components
+
+- **One viewer per thread pages each file once, and tells the host when it closes**: in an `AttachmentPreview`, the same file joined twice (one file in two messages) pages once, where it first appears, and either part opens it. The new `onOpenChange(open, { item, defer })` names the file the viewer opens at or was showing when the user closed it; `defer()` holds the change so the host can run the View Transition back into that file's tile. `FileViewer` takes `onPresent(item)`: Present re-reads the deck first, presenting the slides it resolves with, and stays in the viewer on `null` or a throw. `MessageParts` passes `renderResult` through to `WorkLog`, so a step's result shows under its work-log row.
+  [`2aa3916`](https://github.com/VegaStack/vegastack-design/commit/2aa3916)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.179.0 → 0.180.0.
+
 ## [0.179.0] — December 17, 2026
 
 <!-- assembled from 8 changesets: 3463b7f34b1b -->
