@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.178.0 sha256-0whcfEFjG8BvB2CwI1dKc4B8HUQxqWGBTvNQ/c05EeY=
+// @vegastack text-edit@0.179.0 sha256-WQOxvD5bmORx0PGPydzWxGFFcPPup1OFFimv0pT20NE=
 
 "use client";
 

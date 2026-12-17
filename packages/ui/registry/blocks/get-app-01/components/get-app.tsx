@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.176.0 sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A=
+// @vegastack get-app-01@0.179.0 sha256-yqXyobDan/8tMGfj4FO1+/ZOaz9Ho3nGrGo7C6wYZ7o=
 
 "use client";
 

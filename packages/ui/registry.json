@@ -704,7 +704,7 @@
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -17298,7 +17298,7 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.178.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -19605,7 +19605,7 @@
       "meta": {
         "whenToUse": "Merging an option of a list into another (Settings › Fields).",
         "whenNotToUse": "Deleting a status (StatusDeleteDialog), any other confirmation (AlertDialog).",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -22428,7 +22428,7 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.178.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -23110,7 +23110,7 @@
       "meta": {
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -23211,7 +23211,7 @@
       "meta": {
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -23381,7 +23381,7 @@
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     },
     {
@@ -23422,7 +23422,7 @@
       "meta": {
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
-        "version": "0.176.0"
+        "version": "0.179.0"
       }
     }
   ]

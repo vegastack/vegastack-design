@@ -1,5 +1,27 @@
 # @vegastack/ui
 
+## 0.179.0
+
+### Minor Changes
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **FeatureIntro**: a module's first visit, shown once per person — the title, the product on a toned stage (a real screenshot or a scene), three points with identity marks, one primary pill and a quiet line. `once` works as `EmptyHero`'s `drawIn`: the intro shows on the first visit and is marked seen, then `children`, the module itself, shows instead. `feature-intro-01` now draws its Library page through it.
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **get-app-01 serves Windows and unpublished builds.** ⚠ `GetApp`'s `links.mac` becomes `links.desktop: { mac?, windows? }`: the desktop card shows a button for each published installer, the one for this device primary, and "Desktop app · Coming soon" when neither is out. The iOS and Android links are optional; a missing one reads "Coming soon". `children` sits under the cards for the app's own install notes (checksums, an unsigned installer's steps).
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **[WorkCard](/docs/components/home) takes the card's thread** (main-chat plan, B16). `thread` is the row of the thread Discuss started from the card (the app's `ThreadLine`: mark, summary or state line, time), drawn under the card in its text column whether the card is open or closed. Additive: a card without it is unchanged.
+
+### Patch Changes
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **emojiToIcon names the work emoji spaces hold**: 💼 briefcase, 📣 megaphone, 🔧 wrench, 📅 calendar, 🚚 route, 🌏🌍🌎 globe, 🏨 building, 🏭 factory and 👑 award, where they read as the plain spaces icon before.
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 **BrandLogo draws Google's official "G"** (operator, 17-12-2026: "official logos everywhere"), the standard colour mark from Google's Sign in with Google page, unaltered and in both themes, as Slack, GitHub and Microsoft already are. `ConnectionIcon` follows. Gmail and Google's other products keep Google's own product icon from their site: Google publishes no product-logo file an app can take.
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 OptionMergeDialog's example merges into "Quoted": "Enquiry" is no longer a deal stage (one noun per thing, operator 17-12-2026).
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **TextEdit's placeholder stays on one line.** The placeholder is a zero-height float (so the first keystroke never reflows). In a narrow editor a long one wrapped, and its second line hung out of the box over whatever came next. A project update's "What changed, what's next, what's in the way" ran into "Draft with Tasks agent" on a phone. The placeholder now ends with "…" at the editor's edge instead.
+
+- [#1221](https://github.com/vegastack/vegastack-design/pull/1221) [`488a84c`](https://github.com/vegastack/vegastack-design/commit/488a84c6ee3532cbc15025f814a3370db6f00008) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 📚 **Rules the 17-12 design decisions override are retired or amended** (operator, 17-12-2026). COL-28 is restored: the Check-in card's lilac gradient is Home's one highlighted surface again, and the 2026-12-15 R14 clause against it is withdrawn. R2 now fixes only the skeleton (top bar line, left sidebar, details panel frame). The serif lines narrow to R3. Do not disturb leaves the WorkingWith status note. The notifications block says the web app's desktop Inbox is a full page.
+
 ## 0.178.0
 
 ### Minor Changes

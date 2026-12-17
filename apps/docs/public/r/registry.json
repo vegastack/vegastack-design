@@ -778,8 +778,8 @@
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
-        "version": "0.176.0",
-        "integrity": "sha256-4Jl33fF/KidgkTB6vnrFbU3q1kc0EYlCwSQV0htuTRI="
+        "version": "0.179.0",
+        "integrity": "sha256-8KCrdn6Zk4GdpH9H6PROSxGCTsAOGSNq5oZ+VIFFJvw="
       }
     },
     {
@@ -20966,8 +20966,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.178.0",
-        "integrity": "sha256-0whcfEFjG8BvB2CwI1dKc4B8HUQxqWGBTvNQ/c05EeY="
+        "version": "0.179.0",
+        "integrity": "sha256-WQOxvD5bmORx0PGPydzWxGFFcPPup1OFFimv0pT20NE="
       }
     },
     {
@@ -23551,8 +23551,8 @@
       "meta": {
         "whenToUse": "Merging an option of a list into another (Settings › Fields).",
         "whenNotToUse": "Deleting a status (StatusDeleteDialog), any other confirmation (AlertDialog).",
-        "version": "0.176.0",
-        "integrity": "sha256-p0dEguGooJLU5t42u+mf2nUMQj7wmacJ68LbdTTogyU="
+        "version": "0.179.0",
+        "integrity": "sha256-/8CMrEA/Qi9CkwTpk2CmahlC+z/z9wSS0TCNLXrFeck="
       }
     },
     {
@@ -27016,8 +27016,8 @@
       "meta": {
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
-        "version": "0.178.0",
-        "integrity": "sha256-3ePAALJvYw8SkMDyg/q39JdoIFyNPUtKpTuGsDjILKE="
+        "version": "0.179.0",
+        "integrity": "sha256-LTPJamx4Quv9hdvmow1Z9RGL5m2PBdrWAZ82iRo6NrM="
       }
     },
     {
@@ -27776,8 +27776,8 @@
       "meta": {
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
-        "version": "0.176.0",
-        "integrity": "sha256-UGq6X7TN9qCO24pN1Z0XjDokpgWDF6twbiWBuv1qYRQ="
+        "version": "0.179.0",
+        "integrity": "sha256-/2+NoOaXOxEmaqo1S4KUHqw7LD0f3TS4w5Nml2Zuu9U="
       }
     },
     {
@@ -27886,8 +27886,8 @@
       "meta": {
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
-        "version": "0.176.0",
-        "integrity": "sha256-lJhwjlpqjKHDlmpvxZjx7h4pm2GQANnWX/oS5tYa6v4="
+        "version": "0.179.0",
+        "integrity": "sha256-pcVu1TN4yyPVsHm7aAjeuL5c6wKiUOFz7dtCYbkT5AA="
       }
     },
     {
@@ -28074,8 +28074,8 @@
       "meta": {
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
-        "version": "0.176.0",
-        "integrity": "sha256-YcTugi9qnYgRn8H81LmMxdava2BBEDKIWxdlY2oLnfw="
+        "version": "0.179.0",
+        "integrity": "sha256-NAzIF9SpefOLZBBQwcXtzUVsxfOwZk/pQF4aaqlZG58="
       }
     },
     {
@@ -28119,8 +28119,8 @@
       "meta": {
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
-        "version": "0.176.0",
-        "integrity": "sha256-I0KrA8ihNHmQ1saigQeXYP9tyhB0PWUD0W5yf1V88/A="
+        "version": "0.179.0",
+        "integrity": "sha256-yqXyobDan/8tMGfj4FO1+/ZOaz9Ho3nGrGo7C6wYZ7o="
       }
     }
   ]
