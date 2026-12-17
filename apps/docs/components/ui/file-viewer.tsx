@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.178.0 sha256-2c333KBz0TGKAlCY9iQwC0KnBmjTrRhvB+dr0VVWJq0=
+// @vegastack file-viewer@0.178.0 sha256-bi+PlYKLYmKXgpNWRci42+kmO3Psf5bLKZ6A7VBl0Ec=
 
 "use client";
 
@@ -2021,25 +2021,27 @@ export function FileViewer({
     at: number;
     /** The slides the host read afresh in `onPresent`. */
     slides?: readonly DeckSlide[];
+    /** `false` while the presenter plays its exit, still on the slides it showed. */
+    open: boolean;
   } | null>(null);
-  // The latest Present press: an older one that settles later, or one for a file paged away
-  // from, never presents.
+  // The latest Present press: one that settles after another press, after paging or after the
+  // viewer closed never presents.
   const presentPress = React.useRef(0);
-  const shownId = React.useRef(item?.id);
+  const shownId = open ? item?.id : undefined;
   React.useLayoutEffect(() => {
-    shownId.current = item?.id;
-  });
+    presentPress.current++;
+    // A presentation belongs to the file on screen: paging or closing ends it.
+    setPresenting((current) => (current?.id === shownId ? current : null));
+  }, [shownId]);
   const present = (file: FileViewerItem, at: number) => {
     const press = ++presentPress.current;
-    if (!onPresent) return setPresenting({ id: file.id, at });
+    if (!onPresent) return setPresenting({ id: file.id, at, open: true });
     Promise.resolve()
       .then(() => onPresent(file))
       .then(
         (fresh) => {
-          const still =
-            press === presentPress.current && shownId.current === file.id;
-          if (still && fresh?.length)
-            setPresenting({ id: file.id, at, slides: fresh });
+          if (press === presentPress.current && fresh?.length)
+            setPresenting({ id: file.id, at, slides: fresh, open: true });
         },
         () => {},
       );
@@ -2577,10 +2579,14 @@ export function FileViewer({
               : slides
           }
           name={item.name}
-          open={presenting?.id === item.id}
+          open={presenting?.id === item.id && presenting.open}
           startAt={presenting?.at ?? 0}
           onOpenChange={(next) => {
-            if (!next) setPresenting(null);
+            // Ends on the slides it showed: the fresh ones stay through the exit.
+            if (!next)
+              setPresenting(
+                (current) => current && { ...current, open: false },
+              );
           }}
         />
       ) : null}
