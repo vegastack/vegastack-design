@@ -18206,6 +18206,7 @@
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
@@ -18224,7 +18225,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.177.1",
-        "integrity": "sha256-V/GL6r9JJI0A+LXhCIKBmfVeQpRvSWxRQ7EeRnVrdnA="
+        "integrity": "sha256-q8VkaWdtKElvZc7umqOid3/IMAAgPMkprBjbw1cDxyE="
       }
     },
     {
@@ -26875,6 +26876,7 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty-hero",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
@@ -26894,7 +26896,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.177.0",
-        "integrity": "sha256-f7Un819HJVoT/pjDLt3tyaq+O3Y7tWPOLxStst4EMeI="
+        "integrity": "sha256-LMY2z4quPwikcaPC+oZR9WzamRBAPX+FXGZaZF9eFtE="
       }
     },
     {

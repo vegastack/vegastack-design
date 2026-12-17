@@ -29943,7 +29943,8 @@
         "@vegastack/skeleton",
         "@vegastack/tabs",
         "@vegastack/tooltip",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/empty-hero"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -63145,7 +63146,8 @@
         "@vegastack/record-chip",
         "@vegastack/respond",
         "@vegastack/skeleton",
-        "@vegastack/snooze-menu"
+        "@vegastack/snooze-menu",
+        "@vegastack/empty-hero"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

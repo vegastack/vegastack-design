@@ -1,4 +1,4 @@
-// @vegastack home@0.177.0 sha256-f7Un819HJVoT/pjDLt3tyaq+O3Y7tWPOLxStst4EMeI=
+// @vegastack home@0.177.0 sha256-LMY2z4quPwikcaPC+oZR9WzamRBAPX+FXGZaZF9eFtE=
 
 "use client";
 
@@ -45,6 +45,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  EmptyHeroMark,
+  type EmptyHeroMarkName,
+} from "@/components/ui/empty-hero";
 import { AppLink } from "@/components/ui/link-provider";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
@@ -694,6 +698,12 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   next?: string;
   /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
   labels?: Partial<WorkListLabels>;
+  /**
+   * The empty state's pixel mark (`EmptyHeroMark` at `sm`, L27) in place of the check tile.
+   * Leave it out for the tile.
+   * @default undefined
+   */
+  mark?: EmptyHeroMarkName;
 }
 
 /** The words of {@link WorkList}. */
@@ -721,6 +731,7 @@ export function WorkList({
   more,
   next,
   labels: labelsProp,
+  mark,
   className,
   ...props
 }: WorkListProps) {
@@ -737,12 +748,16 @@ export function WorkList({
           data-slot="work-list-empty"
           className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border px-6 py-12 text-center"
         >
-          <span
-            aria-hidden
-            className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
-          >
-            <CheckCheck />
-          </span>
+          {mark ? (
+            <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
+          ) : (
+            <span
+              aria-hidden
+              className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
+            >
+              <CheckCheck />
+            </span>
+          )}
           <p className="text-base font-semibold">You’re all caught up</p>
           {next ? (
             <p className="text-sm text-muted-foreground">Next: {next}.</p>
