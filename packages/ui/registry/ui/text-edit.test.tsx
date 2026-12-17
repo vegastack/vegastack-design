@@ -1682,7 +1682,7 @@ test("uploads: a rejected upload stays as a failed placeholder with Retry and Re
   await expect.element(failed).toBeVisible();
   expect(box.element().querySelector("[data-uploading]")).toBeNull();
   expect(onFailedUploadsChange).toHaveBeenLastCalledWith(1);
-  await screen.getByRole("button", { name: `Try ${file.name} again` }).click();
+  await screen.getByRole("button", { name: `Try again: ${file.name}` }).click();
   await vi.waitFor(() => expect(onImageUpload).toHaveBeenCalledTimes(2));
   await vi.waitFor(() => expect(onUploadError).toHaveBeenCalledTimes(2));
   await screen.getByRole("button", { name: `Remove ${file.name}` }).click();

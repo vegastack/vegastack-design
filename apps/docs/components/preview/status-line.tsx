@@ -19,7 +19,7 @@ export function statusLine(): ReactNode {
         action={
           <>
             <Button size="xs" variant="outline">
-              Retry
+              Try again
             </Button>
             <Button size="xs" variant="ghost">
               Regenerate

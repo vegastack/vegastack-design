@@ -231,7 +231,7 @@ const DEFAULT_LABELS: UploadPanelLabels = {
   cancelledItem: "Cancelled",
   interrupted: "Interrupted",
   cancelItem: (name) => `Cancel ${name}`,
-  retryItem: (name) => `Try ${name} again`,
+  retryItem: (name) => `Try again: ${name}`,
   chooseFile: "Choose file",
   showFiles: (name) => `Show files in ${name}`,
   folderProgress: (done, total) => `${done} of ${total} uploaded`,

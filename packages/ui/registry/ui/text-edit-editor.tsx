@@ -3069,7 +3069,7 @@ function failedUploadPlaceholder(
   actions.append(
     button(
       "Try again",
-      `Try ${upload.name} again`,
+      `Try again: ${upload.name}`,
       "outline",
       upload.failed.retry,
     ),

@@ -664,7 +664,7 @@ export function messagePartsNotice(): ReactNode {
         status="error"
         action={
           <Button size="xs" variant="outline">
-            Retry
+            Try again
           </Button>
         }
       >

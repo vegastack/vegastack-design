@@ -600,8 +600,8 @@ function UploadQueueDemo(): ReactNode {
                   ) : null}
                   {item.state === "error" && !item.rejected ? (
                     <AttachmentAction
-                      aria-label={`Retry upload of ${item.file.name}`}
-                      title="Retry upload"
+                      aria-label={`Try uploading ${item.file.name} again`}
+                      title="Try uploading again"
                       onClick={() => start(item.id, item.file)}
                     >
                       <RotateCwIcon />
@@ -692,7 +692,7 @@ function UploadQueueDemo(): ReactNode {
             onClick={save}
           >
             {saveError
-              ? "Retry save"
+              ? "Try saving again"
               : unsaved.length === 1
                 ? "Save file"
                 : `Save ${unsaved.length} files`}

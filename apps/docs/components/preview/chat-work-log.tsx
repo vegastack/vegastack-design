@@ -219,7 +219,7 @@ export function chatWorkLogNotices(): ReactNode {
       <ErrorRow
         words="Couldn't finish: Google refused the slide update (a table needs a cell location)."
         changed="Nothing else was changed."
-        action={{ label: "Retry this step", onClick: () => {} }}
+        action={{ label: "Try this step again", onClick: () => {} }}
       />
       <StuckRow
         words="Paused: this workspace reached today's usage limit."

@@ -84,7 +84,7 @@ export function editableCellConflict(): ReactNode {
         />
         <p className="text-xs text-muted-foreground">
           Every save fails: the value rolls back, the failure is announced and a
-          toast offers Retry.
+          toast offers Try again.
         </p>
       </div>
     </Wrapper>
