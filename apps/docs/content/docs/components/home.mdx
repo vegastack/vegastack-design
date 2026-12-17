@@ -29,8 +29,9 @@ import {
 } from "@/components/ui/home";
 
 <HomeFrame
-  opening={<HomeOpening date="Saturday 12 December">{opening}</HomeOpening>}
-  composer={<AskComposer />}
+  opening={<HomeOpening date="Wed 9 Dec 2026">{opening}</HomeOpening>}
+  composer={<AskCapsule />}
+  quickActions={<QuickActions />}
   forYouCount={<HomeForYouCount count={forYou.count} href="/for-you" />}
   work={
     <WorkList more={more} next={next}>
@@ -46,32 +47,46 @@ import {
     </WorkList>
   }
   checkIn={
-    <CheckInCard purpose={checkIn.purpose} onType={type} onSpeak={speak} />
+    <CheckInCard
+      purpose={checkIn.line}
+      streak={checkIn.streak}
+      lastCheckIn={checkIn.last}
+      onStart={startCheckIn}
+    />
   }
   today={<TodayList summary={today.summary} items={today.items} />}
+  reports={<ReportsList note={reports.note} rows={reports.rows} />}
   forYouToday={<ForYouTodayList>{picks}</ForYouTodayList>}
 />;
 ```
 
-Home is two columns when its frame is wider than 860px: the opening, the composer and Your work
-on the left, scrolling with the page; the Check-in card, quick actions, Today, My reports and For
-you today on the right in a 304px column, 56px away, that stays in place. At 860px and below it is
-one column in the order the opening, the composer, the Check-in card, quick actions, Today, My
-reports, Your work, For you today, and nothing sticks; Today and My reports become one line each
-that shows their rows. Every width rule reads the frame's own width (a container query), so the
-frame follows the width the shell gives it, not the window's.
+Home is two columns when its frame is wider than 860px: the opening, Your work and My reports on
+the left, scrolling with the page; the Check-in card, Today and For you today on the right in a
+304px column, 56px away, that stays in place. At 860px and below it is one column in the order the
+opening, the Check-in card, Today, Your work, My reports, For you today, and Today becomes one line
+that shows its rows. Every width rule reads the frame's own width (a container query), so the frame
+follows the width the shell gives it, not the window's.
+
+Ask your Assistant floats: the composer is a compact capsule sticky to the bottom of the scroll
+area, centred over the content (over the left column when wide, so it never covers the right
+column), at most 640px wide, over a fade into the page. Quick actions are one row directly above
+it and travel with it. Being sticky it keeps its own height at the end of the content, so the last
+row is never hidden behind it. It sits `--home-frame-bottom` above the scroll area's bottom (a
+phone's bottom bar), and never less than the safe area. Home has no suggestion chips.
 
 The frame's DOM is the narrow order, so keyboard focus follows it at every width; wide, the column
 on the right is placed by the grid. For you today is drawn once at each width: at the column's end
-when wide, after Your work when narrow. The column sticks `--home-frame-top` below the scroll
+when wide, after My reports when narrow. The column sticks `--home-frame-top` below the scroll
 area's top and is never taller than `--home-frame-height` less that offset; set both on the frame
 (`style={{ "--home-frame-top": "3rem", "--home-frame-height": "calc(100dvh - 3rem)" }}`). They
 default to 0 and the window's height.
 
-Home wears no serif (R3, 15-12-2026: serif is for Library documents only). The opening is AI text,
-so it reads in Geist Sans at the airy body size (16/24, `text-base`) in the normal ink; a thought for
-the day is a step up (`text-lg`). The Check-in card is a tile on the normal surface tone with
-ink text, like the cards beside it: no gradient and no agent violet (R14). Your work is one list, and the app keeps one card open at a time,
+Home wears no serif (R3, 15-12-2026: serif is for Library documents only; the design refresh keeps
+the greeting and opening plain, decision 1). The opening is AI text, so it reads in Geist Sans at
+the airy body size (16/24, `text-base`) in the normal ink; a thought for the day is a step up
+(`text-lg`). The Check-in card is the one highlighted surface on Home: the design refresh's lilac
+gradient with a 1px violet line, in light and dark (decision 2, 17-12-2026, which retires R14's
+"no gradient" for this card). Your work is one list, and the app keeps one card open at a time,
 so Your work shows one filled answer button at a time. The frame lays out by its own width: two
 columns from 861px, so open the example full screen to see the desktop layout.
 
@@ -79,11 +94,12 @@ columns from 861px, so open the example full screen to see the desktop layout.
 
 ## Scope
 
-- Owns: the frame and its order at each width, the column that stays, the opening's type, the
-  For you line, Your work's surface, cards and empty state, the Check-in card and its Speak or type
-  row, the live lists with their narrow line, stale and failed forms, and For you today's cards.
+- Owns: the frame and its order at each width, the column that stays, the floating composer's
+  place, the opening's type and status line, the For you line, Your work's surface, cards and empty
+  state, the Check-in card, Today and My reports with their stale and failed forms, and For you
+  today's cards.
 - Does not own: which cards there are, their words, answers or Snooze choices (the server serves
-  them), the composer, or what an answer, a snooze or a thumbs-down does.
+  them), the composer itself, the check-in, or what an answer, a snooze or a thumbs-down does.
 - Compose with: `AnswerPair` and `RespondMenu` (a card's buttons), `SnoozeMenu` (its Snooze),
   `ListError`, `PersonName` (My reports), `UndoToast` (after a card leaves).
 
@@ -91,16 +107,18 @@ columns from 861px, so open the example full screen to see the desktop layout.
 
 <Anatomy name="home" />
 
-- `HomeFrame` — the layout: slots for the opening, the composer, the For you line, Your work, the
-  Check-in card, quick actions, Today, My reports and For you today.
+- `HomeFrame` — the layout: slots for the opening, the floating composer and its quick actions,
+  the For you line, Your work, My reports, the Check-in card, Today and For you today.
 - `HomeOpening` — the date, the opening in body text (or the greeting as a heading) and who wrote it.
+- `HomeStatusLine` — the opening's AI off or Offline sentence with its icon.
 - `HomeForYouCount` — "4 in For you" and an arrow, at the end of the Your work heading.
-- `WorkList` — Your work's surface, the "3 more waiting" count and the empty state; `labels.more`
-  rewords the count for a caller that counts differently.
+- `WorkList` — Your work's surface, the "3 more after these" count and the empty state;
+  `labels.more` rewords the count for a caller that counts differently.
 - `WorkCard`, `WorkCardSkeleton` — one card that opens in place, and its loading row.
-- `CheckInCard` — the one highlighted card with the Speak or type row.
-- `TodayList`, `ReportsList` — the plain live lists.
-- `ForYouTodayList`, `ForYouTodayCard`, `ForYouTodayCardSkeleton` — For you today.
+- `CheckInCard` — the one highlighted card: Start check-in.
+- `TodayList` — the plain live list; `ReportsList` — My reports, one row per person.
+- `ForYouTodayList`, `ForYouTodayCard`, `ThoughtCard`, `YourWeekCard`, `ForYouTodayCardSkeleton` —
+  For you today.
 
 ## Examples
 
@@ -110,8 +128,11 @@ columns from 861px, so open the example full screen to see the desktop layout.
 
 ### The opening
 
-The opening in body text with who wrote it; `plain` (AI off, or not written yet) draws the
-greeting as the page's heading; loading shows three lines at the opening's line height.
+The date in its short form, the opening in body text and, 14px under it, the by-line ("Your
+Assistant · 09:02" with a 20px face). `HomeStatusLine` adds the Offline sentence ("This is the copy
+saved at 11:42. Nothing newer can load, and Ask your Assistant needs a connection.") or the AI off
+one, each with its icon. `plain` (AI off, or not written yet) draws the greeting as the page's
+heading; loading shows three lines at the opening's line height.
 
 <ComponentPreview name="homeOpening" file="components/preview/home.tsx" />
 
@@ -136,18 +157,24 @@ grows taller and its neighbours never move, and it stays still under reduced mot
 
 ### Your work
 
-One card open, one closed with its line, one without, and "3 more waiting" under the list.
-A closed card is a 60px row: the kind's tile, the title, `"{label} · {meta} · {line}"`, `meta` at
-the right (on a card under 520px wide it stays only in the line under the title) and a chevron. Open, the title wraps large and the body
-shows the line, the facts (neighbours with the same label grouped), the buttons and the source.
+One card open, one closed with its line, one without, and "3 more after these" under the list,
+which has a 1px border. A closed card is a 60px row: the kind's tile (an at-risk card's glyph in the
+warning ink), the title, `"{label} · {line}"`, `meta` at the right (on a card under 520px wide it
+moves into the line under the title instead) and a chevron. Open, the title wraps large and the
+body shows the line, the facts, the buttons and the source. Facts sit in a 132px label grid
+(neighbours with the same label grouped; a value may carry people with their avatars, or a bold
+word); a fact group (`{ group, lines }`) has a header with its count and one line each, with a
+source chip at its end.
 
 <ComponentPreview name="homeWorkList" file="components/preview/home.tsx" />
 
 ### The three button forms
 
 One or two answers are `AnswerPair`, the first filled; three or more are `RespondMenu`. Only an
-open card shows buttons. Snooze sits beside the ⋯ menu, which holds Discuss with your Assistant,
-then Not useful and Don't show this kind — the thumbs-down pair. A work card has no Less like this.
+open card shows buttons. Its ⋯ menu holds Discuss with your Assistant; Snooze (the server's
+choices — In 1 hour, Next working day, Next week — then Pick a time…, which turns the menu into the
+calendar); then Not useful and Don't show this kind, the thumbs-down pair. There is no separate
+Snooze button. A work card has no Less like this.
 
 <ComponentPreview
   name="homeWorkCardAnswers"
@@ -157,8 +184,8 @@ then Not useful and Don't show this kind — the thumbs-down pair. A work card h
 ### Pending, failed and loading
 
 An answer in flight shows its spinner in the pressed button. A menu action in flight (`pending`)
-makes the card `aria-busy`, puts the spinner in the ⋯ button and holds Snooze and the answers until
-it settles. A failed action says "Couldn't do that. Try again." under the buttons; `WorkCardSkeleton`
+makes the card `aria-busy`, puts the spinner in the ⋯ button and holds its menu and the answers
+until it settles. A failed action says "Couldn't do that. Try again." under the buttons; `WorkCardSkeleton`
 stands in while Your work loads. A card that leaves (`leaving`) fades, collapses to nothing and
 leaves the tab order at once (`inert`); a For you today card in the sideways row collapses its
 width.
@@ -169,6 +196,9 @@ width.
 />
 
 ### Nothing in Your work
+
+"Nothing needs you." with `Next: {next}.` under it, in a dashed box; `mark` swaps the check tile
+for a pixel mark.
 
 <ComponentPreview name="homeWorkListEmpty" file="components/preview/home.tsx" />
 
@@ -181,27 +211,40 @@ and the link keeps its place, named For you.
 
 ### The Check-in card
 
-A tile in the normal surface tone, "Check-in" with the streak at the end, what it is for, and the Speak or type row: a
-field-like capsule that opens the check-in to type and a round mic that opens it speaking. A
-moment ("How did it go with Mr Rao?") takes the purpose's place, with its context and Dismiss in
-the card's menu. Offline the row is disabled; loading draws a skeleton in the card. The card
-is the only way into the day's check-in.
+The one highlighted surface on Home: the lilac gradient with a 1px violet line. A kicker (the sun,
+or the sunset in the evening, and "Check-in") with the streak in the top-right corner, the line
+for the time of day, an outline Start check-in and the quiet "Last check-in 2 hours ago" under it.
+Start opens the check-in itself, where the big mic, the Speak box and moments live; nothing opens
+inside the card. Offline the button is disabled; loading keeps the card's height. The card is the
+only way into a check-in from Home.
+
+Without `onStart` the card draws the earlier Speak or type row and a moment's question; that form
+is deprecated and goes once every caller passes `onStart`.
 
 <ComponentPreview name="homeCheckIn" file="components/preview/home.tsx" />
 
 ### Today and My reports
 
-Plain lists under a heading, no card frame. Today's meetings show their time in tabular figures, a
-past one muted; tasks show their status mark and a line. "Couldn't refresh" with Try again at the
-heading's end when a refresh fails; `ListError` when the first read fails.
+Today is a plain list under a heading, no card frame. Its meetings show their time in tabular
+figures; an ended one is muted, and with `notesHref` says "Notes ready" and opens its recording.
+Tasks show their status mark and "#161 · Due today". My reports is a section in the left column:
+"My reports" with "4 new since Mon 7 Dec", then one row per person in a bordered list, "2 overdue"
+in the warning ink or "1 blocked". "Couldn't refresh" with Try again when a refresh fails;
+`ListError` when the first read fails. `ReportsList` given `people` draws the earlier blocks
+(deprecated).
 
 <ComponentPreview name="homeLists" file="components/preview/home.tsx" />
 
 ### For you today
 
-On the tile fill with no border: a win ("A win"), a tip, and a thought a step above the body with who said
-it and where. Less like this is in the card's menu, shown on hover and focus. Two columns in a
-narrow frame (a `large` card spans both); a row that scrolls sideways at 520px and below.
+On the tile fill with no border, each with its kind's 24px tile on the page background and a 600
+title: a win ("A win"), a tip, Your week, What's new (the megaphone) and the thought for the day.
+`YourWeekCard` draws the tasks closed each day this week as small bars, today in ink, with one
+encouraging line; it frames progress only, with no goal or target. `ThoughtCard` sets the quote in
+curly quotes a step above the body (sans, like the rest of Home), then "Author · Work", with no
+source chip; its menu holds Less like this and Choose topics. Less like this is in every card's
+menu, shown on hover and focus. Two columns in a narrow frame (a `large` card spans both); a row
+that scrolls sideways at 520px and below.
 
 <ComponentPreview name="homeForYouToday" file="components/preview/home.tsx" />
 
@@ -212,6 +255,11 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
 <ApiTable
   path="../../packages/ui/registry/ui/home.tsx"
   name="HomeOpeningProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="HomeStatusLineProps"
 />
 
 <ApiTable
@@ -236,6 +284,13 @@ narrow frame (a `large` card spans both); a row that scrolls sideways at 520px a
   name="WorkCardBaseProps"
 />
 
+A fact is `{ label, value }` or a group `{ group, lines }`, each line `{ text, sub?, source? }`.
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="WorkCardFactLine"
+/>
+
 A card with answers takes both `answers` and `onAnswer`; the type refuses one without the other.
 
 <ApiTable
@@ -255,19 +310,33 @@ A card with answers takes both `answers` and `onAnswer`; the type refuses one wi
   name="ReportsListProps"
 />
 
+<ApiTable path="../../packages/ui/registry/ui/home.tsx" name="ReportRow" />
+
 <ApiTable
   path="../../packages/ui/registry/ui/home.tsx"
   name="ForYouTodayCardProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="ThoughtCardProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/home.tsx"
+  name="YourWeekCardProps"
+/>
+
 ## Accessibility
 
 - A work card's head is a disclosure button named by its title and line, with `aria-expanded`;
-  the whole head opens it, and its Snooze and ⋯ buttons are named.
-- A leaving card is `inert`; a pending card holds its Snooze, ⋯ and answers.
-- Your work, Today and My reports are lists; the frame's Your work and each live list are headed
-  sections. In a narrow frame a live list's line is a disclosure that shows its rows.
-- The Check-in card's mic is named Speak; the field-like capsule reads Speak or type.
+  the whole head opens it, and its ⋯ button is named; Snooze is a labelled group in its menu.
+- A leaving card is `inert`; a pending card holds its ⋯ and answers.
+- Your work, Today and My reports are lists; the frame's Your work, My reports and Today are headed
+  sections. In a narrow frame Today's line is a disclosure that shows its rows.
+- The floating composer comes last in the DOM, after For you today, so reading order is the page's.
+- The Check-in card's one button reads Start check-in. Your week's chart is one image named with
+  every day's count.
 - A failed action is an alert under the card's buttons; a failed first read is `ListError`.
 
 | Key                                 | Action                                |
@@ -287,6 +356,11 @@ A card with answers takes both `answers` and `onAnswer`; the type refuses one wi
 />
 
 <DoDont
-  do="Keep the opening in body text, and the Check-in card on the normal surface tone with ink text."
-  dont="Set Home's text in the serif, or give the Check-in card a gradient or a violet fill."
+  do="Keep the greeting and the opening in plain sans body text; let the Check-in card be Home's one highlighted surface."
+  dont="Set Home's text in the serif, or give a second card on Home a gradient or a violet fill."
+/>
+
+<DoDont
+  do="Frame Your week as progress: what you closed, and how it compares with last week when that is up."
+  dont="Draw a goal or target line, or a line about falling short."
 />

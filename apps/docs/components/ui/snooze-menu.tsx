@@ -1,4 +1,4 @@
-// @vegastack snooze-menu@0.176.0 sha256-NReQFjAhYcq1n/BBncA1JZYjF+5689RyFPcUJlRyBis=
+// @vegastack snooze-menu@0.176.0 sha256-/RsPRV9b3XO9bM4FJmhDVVXDbsiSjy4BHtJweAMwywU=
 
 "use client";
 
@@ -63,8 +63,15 @@ export interface SnoozeMenuProps {
 /** Phone width: below it the menu is a bottom sheet. */
 const PHONE_BREAKPOINT = 640;
 
-/** Pick a time: a day on the calendar and a time, up to `maxUntil`. */
-function SnoozePickTime({
+/**
+ * SnoozePickTime — Snooze's Pick a time on its own: a day on the calendar and a time, up to
+ * `maxUntil`, with Back and a button naming the time. `SnoozeMenu` turns into it; a menu that
+ * carries Snooze among other items (Home's card ⋯) shows it in place the same way.
+ *
+ * @example
+ * <SnoozePickTime maxUntil={maxUntil} onBack={back} onSnooze={snooze} />
+ */
+export function SnoozePickTime({
   maxUntil,
   onBack,
   onSnooze,

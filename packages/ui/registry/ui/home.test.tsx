@@ -50,10 +50,11 @@ function Card(props: Partial<WorkCardBaseProps> & WorkCardAnswers) {
   );
 }
 
-test("the frame's DOM is the narrow reading order; For you today shows once at each width", async () => {
+test("the frame's DOM is the narrow reading order; For you today shows once at each width; the composer floats last", async () => {
   const slots = {
     opening: <p>Opening</p>,
-    composer: <p>Composer</p>,
+    composer: <button type="button">Composer</button>,
+    quickActions: <button type="button">Quick action</button>,
     checkIn: <button type="button">Check in</button>,
     today: <button type="button">Today row</button>,
     reports: <button type="button">Reports row</button>,
@@ -71,9 +72,11 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
   expect(names).toEqual([
     "Check in",
     "Today row",
-    "Reports row",
     "Work card",
+    "Reports row",
     "For you today card",
+    "Quick action",
+    "Composer",
   ]);
 
   await page.viewport(1440, 800);
@@ -91,10 +94,19 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
     .toEqual([
       "Check in",
       "Today row",
-      "Reports row",
       "For you today card",
       "Work card",
+      "Reports row",
+      "Quick action",
+      "Composer",
     ]);
+  const dock = screen.container.querySelector("[data-slot=home-frame-dock]")!;
+  expect(getComputedStyle(dock).position).toBe("sticky");
+  // Wide, the dock sits in the left column: it never covers the right one.
+  const aside = screen.container
+    .querySelector("[data-slot=home-frame-aside]")!
+    .getBoundingClientRect();
+  expect(dock.getBoundingClientRect().right).toBeLessThanOrEqual(aside.left);
 });
 
 test("a pending card holds its actions; a leaving card leaves the tab order", async () => {
@@ -113,9 +125,10 @@ test("a pending card holds its actions; a leaving card leaves the tab order", as
   await expect
     .element(screen.getByRole("button", { name: "More actions" }))
     .toBeDisabled();
-  await expect
-    .element(screen.getByRole("button", { name: "Snooze" }))
-    .toBeDisabled();
+  // Snooze lives in the ⋯ menu now: no separate clock button.
+  expect(
+    screen.container.querySelector("button[aria-label=Snooze]"),
+  ).toBeNull();
   expect(
     screen.container
       .querySelector("[data-slot=work-card-answers]")!

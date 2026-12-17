@@ -27017,7 +27017,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports and For you today.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.178.0",
-        "integrity": "sha256-TJLDvv3GS/gqdYd5xff7HbBnAcACUYqFFtsgSfIw55U="
+        "integrity": "sha256-/Nu2IbDbbV47AyNcbP1kD2Ylsh/OuPbwl3YwxkAd7dI="
       }
     },
     {
@@ -27100,7 +27100,7 @@
         "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
         "version": "0.176.0",
-        "integrity": "sha256-NReQFjAhYcq1n/BBncA1JZYjF+5689RyFPcUJlRyBis="
+        "integrity": "sha256-/RsPRV9b3XO9bM4FJmhDVVXDbsiSjy4BHtJweAMwywU="
       }
     },
     {

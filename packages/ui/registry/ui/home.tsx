@@ -1,4 +1,4 @@
-// @vegastack home@0.178.0 sha256-TJLDvv3GS/gqdYd5xff7HbBnAcACUYqFFtsgSfIw55U=
+// @vegastack home@0.178.0 sha256-/Nu2IbDbbV47AyNcbP1kD2Ylsh/OuPbwl3YwxkAd7dI=
 
 "use client";
 
@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   Calendar as CalendarIcon,
+  ChartColumn,
   CheckCheck,
   ChevronDown,
   Circle,
@@ -15,13 +16,15 @@ import {
   EyeOff,
   History,
   Hourglass,
+  Info,
   Lightbulb,
+  Megaphone,
   MessageSquare,
   Mic,
   MoreHorizontal,
   Quote,
   Scale,
-  Sparkles,
+  SlidersHorizontal,
   Sun,
   Sunset,
   Target,
@@ -29,6 +32,7 @@ import {
   TriangleAlert,
   Trophy,
   Users,
+  WifiOff,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 
@@ -41,7 +45,9 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -62,7 +68,7 @@ import {
   type RequestAnswer,
 } from "@/components/ui/respond";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
+import { SnoozePickTime, type SnoozeChoice } from "@/components/ui/snooze-menu";
 
 /* ----------------------------------------------------------------------------------------------
  * Home's parts. The frame is a named container, `home-frame`: wide is wider than 860px
@@ -161,19 +167,22 @@ export interface HomeFrameProps extends Omit<
 > {
   /** The opening (`HomeOpening`). @default undefined */
   opening?: React.ReactNode;
-  /** Ask your Assistant: the composer. @default undefined */
+  /**
+   * Ask your Assistant: the compact capsule. It floats at the bottom of Home's content, centred,
+   * at most 640px wide, and opens into the full composer on focus (the caller's). @default undefined
+   */
   composer?: React.ReactNode;
   /** The For you line (`HomeForYouCount`), at the end of the Your work heading. @default undefined */
   forYouCount?: React.ReactNode;
   /** Your work (`WorkList`). @default undefined */
   work?: React.ReactNode;
-  /** The Check-in card (`CheckInCard`). @default undefined */
+  /** The Check-in card (`CheckInCard`), at the top of the right column. @default undefined */
   checkIn?: React.ReactNode;
-  /** Quick actions, under the Check-in card. @default undefined */
+  /** Quick actions: one row directly above the floating composer, travelling with it. @default undefined */
   quickActions?: React.ReactNode;
   /** Today (`TodayList`). @default undefined */
   today?: React.ReactNode;
-  /** My reports (`ReportsList`). @default undefined */
+  /** My reports (`ReportsList` with `rows`), in the left column under Your work. @default undefined */
   reports?: React.ReactNode;
   /** For you today (`ForYouTodayList`). @default undefined */
   forYouToday?: React.ReactNode;
@@ -201,19 +210,28 @@ function Slot({
 }
 
 /**
- * HomeFrame — Home's layout. The DOM is the narrow reading order — the opening, the composer, the
- * Check-in card, quick actions, Today, My reports, Your work, For you today — so focus follows what
- * a narrow frame shows. Wide (the frame wider than 860px) places Your work under the opening on the
- * left, scrolling with the page, and the rest in a 304px column on the right that stays in place
- * (For you today drawn at the column's end there; the narrow copy after Your work is hidden). The
- * column sticks `--home-frame-top` below the scroll area's top (a bar that overlaps it) and is never
- * taller than `--home-frame-height` (the scroll area's height) less that offset; set both on the
- * frame (`style`), defaulting to 0 and the window's height.
+ * HomeFrame — Home's layout. The DOM is the narrow reading order — the opening, the Check-in card,
+ * Today, Your work, My reports, For you today, then the floating quick actions and composer — so
+ * focus follows what a narrow frame shows. Wide (the frame wider than 860px) places Your work and
+ * My reports under the opening on the left, scrolling with the page, and the Check-in card, Today
+ * and For you today in a 304px column on the right that stays in place (For you today drawn at the
+ * column's end there; the narrow copy after My reports is hidden). The column sticks
+ * `--home-frame-top` below the scroll area's top (a bar that overlaps it) and is never taller than
+ * `--home-frame-height` (the scroll area's height) less that offset.
+ *
+ * The composer floats: sticky to the bottom of the scroll area, centred over the content (the left
+ * column when wide, so it never covers the right column), at most 640px wide, over a fade into the
+ * page. Quick actions are one row directly above it and travel with it. Being sticky it keeps its
+ * own height at the end of the content, so the last row never hides behind it. It sits
+ * `--home-frame-bottom` above the scroll area's bottom (a phone's bottom bar), never less than the
+ * safe area. Set the three variables on the frame (`style`); they default to 0, the window's
+ * height and 0.
  *
  * @example
- * <HomeFrame opening={<HomeOpening date="Saturday 12 December">…</HomeOpening>}
+ * <HomeFrame opening={<HomeOpening date="Wed 9 Dec 2026">…</HomeOpening>}
+ *   composer={<AskCapsule />} quickActions={<QuickActions />}
  *   forYouCount={<HomeForYouCount count={4} href="/for-you" />} work={<WorkList>…</WorkList>}
- *   checkIn={<CheckInCard purpose="Plan your day" onType={type} onSpeak={speak} />} />
+ *   checkIn={<CheckInCard purpose="Tell me how today looks." onStart={start} />} />
  */
 export function HomeFrame({
   opening,
@@ -228,26 +246,23 @@ export function HomeFrame({
   className,
   ...props
 }: HomeFrameProps) {
-  const hasTop = given(opening) || given(composer);
-  const hasRail =
-    given(checkIn) ||
-    given(quickActions) ||
-    given(today) ||
-    given(reports) ||
-    given(forYouToday);
+  const hasTop = given(opening);
+  const hasRail = given(checkIn) || given(today) || given(forYouToday);
+  const hasMain = given(work) || given(reports);
+  const hasDock = given(composer) || given(quickActions);
   const workHeadingId = React.useId();
   return (
     <div
       data-slot="home-frame"
       className={cn(
-        "@container/home-frame w-full [--home-frame-height:100dvh] [--home-frame-top:0rem]",
+        "@container/home-frame w-full [--home-frame-bottom:0rem] [--home-frame-height:100dvh] [--home-frame-top:0rem]",
         className,
       )}
       {...props}
     >
       <div
         data-slot="home-frame-grid"
-        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:grid-rows-[auto_1fr] @min-[53.8125rem]/home-frame:gap-x-14"
+        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:grid-rows-[auto_1fr_auto] @min-[53.8125rem]/home-frame:gap-x-14"
       >
         {hasTop ? (
           <div
@@ -255,7 +270,6 @@ export function HomeFrame({
             className="flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-1 @min-[53.8125rem]/home-frame:row-start-1"
           >
             <Slot name="opening">{opening}</Slot>
-            <Slot name="composer">{composer}</Slot>
           </div>
         ) : null}
         {hasRail ? (
@@ -268,20 +282,7 @@ export function HomeFrame({
               className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:relative @min-[53.8125rem]/home-frame:max-h-[calc(var(--home-frame-height)-var(--home-frame-top))] @min-[53.8125rem]/home-frame:gap-9 @min-[53.8125rem]/home-frame:overflow-y-auto"
             >
               <Slot name="check-in">{checkIn}</Slot>
-              {/* Quick actions tuck up under the Check-in card only when there is one: as the rail's
-                  first item the pull would clip them at the top of its scroll box. */}
-              <Slot
-                name="quick-actions"
-                className={
-                  given(checkIn)
-                    ? "@min-[53.8125rem]/home-frame:-mt-6"
-                    : undefined
-                }
-              >
-                {quickActions}
-              </Slot>
               <Slot name="today">{today}</Slot>
-              <Slot name="reports">{reports}</Slot>
               <Slot
                 name="for-you-today"
                 className="hidden @min-[53.8125rem]/home-frame:block"
@@ -291,25 +292,33 @@ export function HomeFrame({
             </div>
           </div>
         ) : null}
-        {given(work) ? (
-          <section
-            aria-labelledby={workHeadingId}
-            data-slot="home-frame-work"
+        {hasMain ? (
+          <div
+            data-slot="home-frame-main"
             className={cn(
-              "flex min-w-0 flex-col gap-3 @min-[53.8125rem]/home-frame:col-start-1",
+              "flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-1 @min-[53.8125rem]/home-frame:gap-12",
               hasTop
                 ? "@min-[53.8125rem]/home-frame:row-start-2"
                 : "@min-[53.8125rem]/home-frame:row-start-1",
             )}
           >
-            <div className="flex min-h-7 items-center justify-between gap-3">
-              <h2 id={workHeadingId} className="text-lg font-semibold">
-                Your work
-              </h2>
-              {forYouCount}
-            </div>
-            {work}
-          </section>
+            {given(work) ? (
+              <section
+                aria-labelledby={workHeadingId}
+                data-slot="home-frame-work"
+                className="flex min-w-0 flex-col gap-3"
+              >
+                <div className="flex min-h-7 items-center justify-between gap-3">
+                  <h2 id={workHeadingId} className="text-lg font-semibold">
+                    Your work
+                  </h2>
+                  {forYouCount}
+                </div>
+                {work}
+              </section>
+            ) : null}
+            <Slot name="reports">{reports}</Slot>
+          </div>
         ) : null}
         <Slot
           name="for-you-today-narrow"
@@ -317,6 +326,24 @@ export function HomeFrame({
         >
           {forYouToday}
         </Slot>
+        {hasDock ? (
+          // Sticky, not fixed: it floats over the content while there is more below and keeps its
+          // own height at the end, so nothing hides behind it. The fade lets clicks through.
+          <div
+            data-slot="home-frame-dock"
+            className="pointer-events-none sticky bottom-[max(var(--home-frame-bottom),env(safe-area-inset-bottom))] z-10 flex justify-center bg-linear-to-t from-background from-60% to-transparent pt-6 pb-4 @min-[53.8125rem]/home-frame:col-start-1 @min-[53.8125rem]/home-frame:row-start-3"
+          >
+            <div className="pointer-events-auto flex w-full max-w-160 min-w-0 flex-col gap-2">
+              <Slot
+                name="quick-actions"
+                className="relative flex flex-nowrap items-center gap-2 overflow-x-auto"
+              >
+                {quickActions}
+              </Slot>
+              <Slot name="composer">{composer}</Slot>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -326,13 +353,16 @@ export function HomeFrame({
 
 /** Props for {@link HomeOpening}. */
 export interface HomeOpeningProps extends React.ComponentProps<"div"> {
-  /** The line above the opening ("Saturday 12 December"). */
+  /** The line above the opening, short form ("Wed 9 Dec 2026"). */
   date: string;
   /** The opening: two or three sentences, one block. With `plain`, the app's greeting line. @default undefined */
   children?: React.ReactNode;
-  /** The line under it: the Assistant's face and name and when it was written. @default undefined */
+  /**
+   * The by-line under it, 14px below: the Assistant's 20px face, then "Your Assistant · 09:02"
+   * (the caller's words). @default undefined
+   */
   by?: React.ReactNode;
-  /** The Away, Do not disturb or Offline line, under `by`. @default undefined */
+  /** The AI off or Offline line (`HomeStatusLine`), under `by`. @default undefined */
   status?: React.ReactNode;
   /** No opening (AI off, or not written yet): `children` is the greeting, in sans. @default false */
   plain?: boolean;
@@ -390,7 +420,7 @@ export function HomeOpening({
       {by && !plain && !loading ? (
         <div
           data-slot="home-opening-by"
-          className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground"
+          className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
           {by}
         </div>
@@ -398,12 +428,63 @@ export function HomeOpening({
       {status ? (
         <div
           data-slot="home-opening-status"
-          className="flex min-w-0 flex-col gap-1 text-sm text-muted-foreground"
+          className="mt-0.5 flex min-w-0 flex-col gap-1 text-sm text-muted-foreground"
         >
           {status}
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Props for {@link HomeStatusLine}. */
+export interface HomeStatusLineProps extends React.ComponentProps<"p"> {
+  /** Which state: AI is off for the workspace, or the page is the saved copy. */
+  kind: "ai-off" | "offline";
+  /**
+   * Offline: when the copy was saved ("11:42"), for "This is the copy saved at {savedAt}. …".
+   * @default undefined
+   */
+  savedAt?: string;
+  /** The sentence, in place of the default for `kind`. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * HomeStatusLine — the opening's state line: an icon and one full sentence. AI off: "AI is off for
+ * this workspace. Home shows For you, Today and My reports." Offline: "This is the copy saved at
+ * {savedAt}. Nothing newer can load, and Ask your Assistant needs a connection." Pass it to
+ * `HomeOpening`'s `status`.
+ *
+ * @example
+ * <HomeOpening date="Wed 9 Dec 2026" status={<HomeStatusLine kind="offline" savedAt="11:42" />}>…</HomeOpening>
+ */
+export function HomeStatusLine({
+  kind,
+  savedAt,
+  children,
+  className,
+  ...props
+}: HomeStatusLineProps) {
+  const Icon = kind === "offline" ? WifiOff : Info;
+  const sentence =
+    children ??
+    (kind === "offline"
+      ? `${savedAt ? `This is the copy saved at ${savedAt}.` : "This is the saved copy."} Nothing newer can load, and Ask your Assistant needs a connection.`
+      : "AI is off for this workspace. Home shows For you, Today and My reports.");
+  return (
+    <p
+      data-slot="home-status-line"
+      data-kind={kind}
+      className={cn(
+        "flex min-w-0 items-start gap-2 text-sm text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      <span className="min-w-0 text-pretty">{sentence}</span>
+    </p>
   );
 }
 
@@ -690,8 +771,8 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   /** `WorkCard`s, and `InboxRow`s for For you rows that never take a card's place. @default undefined */
   children?: React.ReactNode;
   /**
-   * How many more wait beyond the cards shown, for the count under the list ("12 more waiting").
-   * @default undefined
+   * How many more wait beyond the cards shown, for the count under the list ("12 more after
+   * these"). @default undefined
    */
   more?: number;
   /** What is due next, for the empty state: "Next: {next}.". @default undefined */
@@ -712,14 +793,15 @@ export interface WorkListLabels {
   more: (count: number) => string;
 }
 
-/** The default {@link WorkListLabels}: a plain count of what is still waiting. */
+/** The default {@link WorkListLabels}: a plain count of what comes after the cards shown. */
 export const WORK_LIST_LABELS: WorkListLabels = {
-  more: (count) => `${count} more waiting`,
+  more: (count) => `${count} more after these`,
 };
 
 /**
- * WorkList — Your work: one bordered surface whose cards open in place, a line saying how many
- * more wait, and "You're all caught up" when there is nothing.
+ * WorkList — Your work: one surface with a 1px border whose cards open in place, a line saying how
+ * many more come after these, and, when there is nothing, "Nothing needs you." with what is next
+ * in a dashed box.
  *
  * @example
  * <WorkList more={3}>
@@ -758,7 +840,7 @@ export function WorkList({
               <CheckCheck />
             </span>
           )}
-          <p className="text-base font-semibold">You’re all caught up</p>
+          <p className="text-base font-semibold">Nothing needs you.</p>
           {next ? (
             <p className="text-sm text-muted-foreground">Next: {next}.</p>
           ) : null}
@@ -768,7 +850,7 @@ export function WorkList({
           role="list"
           data-slot="work-list-items"
           data-surface=""
-          className="rounded-card bg-card p-1"
+          className="rounded-card border border-border bg-card p-1"
         >
           {children}
         </ul>
@@ -797,17 +879,42 @@ const WORK_KIND_ICONS: Record<WorkCardKind, typeof Scale> = {
   at_risk: TriangleAlert,
 };
 
-/** One fact in an opened card's body ("Finished", "3 tasks"). */
+/**
+ * One fact in an opened card's body, in the 132px label grid ("After discount", "₹16,26,240").
+ * The value may carry people with their avatars inline, or a bold word ("Records point to:
+ * **Approve**").
+ */
 export interface WorkCardFact {
-  /** The fact's name; neighbours with the same label are drawn as one group. */
+  /** The fact's name; neighbours with the same label are drawn under one label. */
   label: string;
   /** The fact. */
   value: React.ReactNode;
 }
 
+/** One line of a {@link WorkCardFactGroup}. */
+export interface WorkCardFactLine {
+  /** The line ("Call Anika about quotes"). */
+  text: React.ReactNode;
+  /** A muted line under it ("Ravi asked you yesterday"). @default undefined */
+  sub?: React.ReactNode;
+  /** Where the line comes from, as a source chip at its end. @default undefined */
+  source?: HomeSource;
+}
+
+/** Facts under a header with their count ("Left open yesterday 2"), one line each. */
+export interface WorkCardFactGroup {
+  /** The header. */
+  group: string;
+  /** The lines, in order. */
+  lines: readonly WorkCardFactLine[];
+}
+
+/** What a card's body lists: label-and-value facts and grouped facts, in order. */
+export type WorkCardBodyFact = WorkCardFact | WorkCardFactGroup;
+
 /** What `WorkCard`'s Snooze takes; the app serves the choices, the card holds none. */
 export interface WorkCardSnooze {
-  /** The choices, as the server serves them. */
+  /** The choices, as the server serves them (In 1 hour, Next working day, Next week). */
   choices: readonly SnoozeChoice[];
   /** The latest instant Pick a time allows (ISO). */
   maxUntil: string;
@@ -834,8 +941,11 @@ export interface WorkCardBaseProps extends Omit<
   warn?: boolean;
   /** The written line; a card without one is a plain row. @default undefined */
   line?: string;
-  /** The facts in its body. @default [] */
-  facts?: readonly WorkCardFact[];
+  /**
+   * The facts in its body, in order: label-and-value facts in a 132px label grid, and groups with
+   * a header, a count and a source chip per line. @default []
+   */
+  facts?: readonly WorkCardBodyFact[];
   /** What it is about, at the foot's end. */
   source: HomeSource;
   /** The request's own form, for a `fields` answer. @default null */
@@ -846,17 +956,20 @@ export interface WorkCardBaseProps extends Omit<
   open: boolean;
   /** Opens or closes it. */
   onOpenChange: (open: boolean) => void;
-  /** Discuss with your Assistant. @default undefined */
+  /** Discuss with your Assistant, first in the ⋯ menu. @default undefined */
   onDiscuss?: () => void;
-  /** Snooze, beside the ⋯ button; the app passes DS-5's choices. @default undefined */
+  /**
+   * Snooze, a section of the ⋯ menu: the server's choices, then Pick a time…. The app passes
+   * DS-5's choices. @default undefined
+   */
   snooze?: WorkCardSnooze;
-  /** Not useful (the thumbs-down). @default undefined */
+  /** Not useful, in the ⋯ menu. @default undefined */
   onNotUseful?: () => void;
-  /** Don't show this kind. @default undefined */
+  /** Don't show this kind, in the ⋯ menu. @default undefined */
   onHideKind?: () => void;
   /**
    * An action from its menu is in flight: the card is busy, the ⋯ button shows its spinner and
-   * Snooze, ⋯ and the answers wait. An answer's own progress is its button's.
+   * the menu and the answers wait. An answer's own progress is its button's.
    * @default false
    */
   pending?: boolean;
@@ -889,16 +1002,142 @@ export type WorkCardAnswers = WorkCardAnswerProps | WorkCardNoAnswerProps;
 export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
 
 /**
- * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile, the title
- * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the title
- * large, its line and facts, the answers (one or two as `AnswerPair`, three or more as
- * `RespondMenu`) and the source; Snooze and the ⋯ menu (Discuss with your Assistant, Not useful,
- * Don't show this kind) in its head.
+ * The open card's ⋯ menu: Discuss with your Assistant; Snooze (the server's choices, then Pick a
+ * time…, which turns the menu into the calendar); Not useful and Don't show this kind.
+ */
+function WorkCardMenu({
+  label,
+  pending,
+  onDiscuss,
+  snooze,
+  onNotUseful,
+  onHideKind,
+}: Pick<
+  WorkCardBaseProps,
+  "label" | "onDiscuss" | "snooze" | "onNotUseful" | "onHideKind"
+> & { pending: boolean }) {
+  const [open, setOpen] = React.useState(false);
+  const [picking, setPicking] = React.useState(false);
+  const openChange = (next: boolean, details?: { reason?: string }) => {
+    // Esc while picking goes back to the menu.
+    if (!next && picking && details?.reason === "escape-key") {
+      setPicking(false);
+      return;
+    }
+    setOpen(next);
+    if (!next) setPicking(false);
+  };
+  const snoozeUntil = (until: string) => {
+    snooze?.onSnooze(until);
+    setOpen(false);
+    setPicking(false);
+  };
+  const feedback = onNotUseful || onHideKind;
+  return (
+    <DropdownMenu open={open} onOpenChange={openChange}>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="More actions"
+            loading={pending}
+          >
+            <MoreHorizontal />
+          </Button>
+        }
+      />
+      <DropdownMenuContent
+        align="end"
+        data-slot="work-card-menu"
+        className={cn("w-max max-w-80 min-w-64", picking && "w-80 p-3")}
+      >
+        {picking && snooze ? (
+          <SnoozePickTime
+            maxUntil={snooze.maxUntil}
+            onBack={() => setPicking(false)}
+            onSnooze={snoozeUntil}
+          />
+        ) : (
+          <>
+            {onDiscuss ? (
+              <DropdownMenuItem onClick={onDiscuss}>
+                <MessageSquare />
+                Discuss with your Assistant
+              </DropdownMenuItem>
+            ) : null}
+            {onDiscuss && snooze ? <DropdownMenuSeparator /> : null}
+            {snooze ? (
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Snooze</DropdownMenuLabel>
+                {snooze.choices.map((choice) => (
+                  <DropdownMenuItem
+                    key={choice.key}
+                    data-slot="snooze-choice"
+                    onClick={() => snoozeUntil(choice.until)}
+                    className="min-h-9 gap-3"
+                  >
+                    <Clock />
+                    <span className="min-w-0 flex-1 truncate text-start">
+                      {choice.label}
+                    </span>
+                    {choice.timeLabel ? (
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {choice.timeLabel}
+                      </span>
+                    ) : null}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuItem
+                  data-slot="snooze-choice"
+                  closeOnClick={false}
+                  onClick={() => setPicking(true)}
+                  className="min-h-9 gap-3"
+                >
+                  <CalendarIcon />
+                  Pick a time…
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            ) : null}
+            {(onDiscuss || snooze) && feedback ? (
+              <DropdownMenuSeparator />
+            ) : null}
+            {onNotUseful ? (
+              <DropdownMenuItem onClick={onNotUseful}>
+                <ThumbsDown />
+                Not useful
+              </DropdownMenuItem>
+            ) : null}
+            {onHideKind ? (
+              <DropdownMenuItem onClick={onHideKind}>
+                <EyeOff className="self-start" />
+                <span className="flex flex-col">
+                  <span>Don’t show this kind</span>
+                  <span className="text-xs text-muted-foreground">
+                    {label} cards
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            ) : null}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile (an at-risk
+ * card's on the warning tint), the title and one line ("Decide · …"; `meta` joins it only on a
+ * narrow card), `meta` at the right and a chevron. Open, the title large, its line and facts (a
+ * 132px label grid, and groups with a header, a count and a source chip per line), the answers
+ * (one or two as `AnswerPair`, three or more as `RespondMenu`) and the source; the ⋯ menu in its
+ * head holds Discuss with your Assistant, Snooze, Not useful and Don't show this kind.
  *
  * @example
  * <WorkCard id="card-1" kind="decide" label="Decide" title="Discount for Acme" meta="Due today"
  *   source={{ label: "Acme quote", href: "/quotes/12" }} answers={answers} onAnswer={answer}
- *   open={open} onOpenChange={setOpen} />
+ *   open={open} onOpenChange={setOpen} snooze={{ choices, maxUntil, onSnooze }} />
  */
 export function WorkCard({
   id,
@@ -927,62 +1166,8 @@ export function WorkCard({
   ...props
 }: WorkCardProps) {
   const Icon = WORK_KIND_ICONS[kind];
-  const sub = [label, meta, line].filter(Boolean).join(" · ");
-  const groups = groupFacts(facts);
-  const menu = onDiscuss || onNotUseful || onHideKind;
-  // Snooze and ⋯ sit beside the open title; a narrow card wraps them to their own row under it so
-  // the title keeps the row's width instead of wrapping word by word.
-  const actions =
-    snooze || menu ? (
-      <>
-        {snooze ? (
-          <SnoozeMenu
-            choices={snooze.choices}
-            maxUntil={snooze.maxUntil}
-            onSnooze={snooze.onSnooze}
-          >
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Snooze"
-              disabled={pending}
-            >
-              <Clock />
-            </Button>
-          </SnoozeMenu>
-        ) : null}
-        {menu ? (
-          <HomeMenu loading={pending}>
-            {onDiscuss ? (
-              <DropdownMenuItem onClick={onDiscuss}>
-                <MessageSquare />
-                Discuss with your Assistant
-              </DropdownMenuItem>
-            ) : null}
-            {onDiscuss && (onNotUseful || onHideKind) ? (
-              <DropdownMenuSeparator />
-            ) : null}
-            {onNotUseful ? (
-              <DropdownMenuItem onClick={onNotUseful}>
-                <ThumbsDown />
-                Not useful
-              </DropdownMenuItem>
-            ) : null}
-            {onHideKind ? (
-              <DropdownMenuItem onClick={onHideKind}>
-                <EyeOff className="self-start" />
-                <span className="flex flex-col">
-                  <span>Don’t show this kind</span>
-                  <span className="text-xs text-muted-foreground">
-                    {label} cards
-                  </span>
-                </span>
-              </DropdownMenuItem>
-            ) : null}
-          </HomeMenu>
-        ) : null}
-      </>
-    ) : null;
+  const blocks = bodyBlocks(facts);
+  const menu = onDiscuss || snooze || onNotUseful || onHideKind;
   return (
     <li
       id={id}
@@ -1017,6 +1202,8 @@ export function WorkCard({
             data-slot="work-card-tile"
             className={cn(
               "flex size-6 shrink-0 items-center justify-center rounded-tile [&_svg]:size-3.5",
+              // The kind's tile; at risk in the warning ink. A warning-tint fill is a status fill,
+              // which agent UI keeps out (COL-25).
               "bg-state-tile",
               kind === "at_risk"
                 ? "text-warning-text"
@@ -1038,12 +1225,7 @@ export function WorkCard({
                 </span>
                 <span className="text-sm text-muted-foreground">
                   {label}
-                  {meta ? (
-                    <span className="hidden @max-[32.5rem]/work-card:inline">
-                      {" · "}
-                      {meta}
-                    </span>
-                  ) : null}
+                  <NarrowMeta meta={meta} warn={warn} />
                 </span>
               </>
             ) : (
@@ -1055,7 +1237,9 @@ export function WorkCard({
                   {title}
                 </span>
                 <span className="truncate text-sm text-muted-foreground">
-                  {sub}
+                  {label}
+                  <NarrowMeta meta={meta} warn={warn} />
+                  {line ? ` · ${line}` : null}
                 </span>
               </>
             )}
@@ -1073,12 +1257,19 @@ export function WorkCard({
               {meta}
             </span>
           ) : null}
-          {open && actions ? (
+          {open && menu ? (
             <div
               data-slot="work-card-actions"
-              className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5 @max-[32.5rem]/work-card:order-last @max-[32.5rem]/work-card:my-0 @max-[32.5rem]/work-card:-ms-2 @max-[32.5rem]/work-card:basis-full @max-[32.5rem]/work-card:ps-9"
+              className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5"
             >
-              {actions}
+              <WorkCardMenu
+                label={label}
+                pending={pending}
+                onDiscuss={onDiscuss}
+                snooze={snooze}
+                onNotUseful={onNotUseful}
+                onHideKind={onHideKind}
+              />
             </div>
           ) : null}
           <ChevronDown
@@ -1092,30 +1283,71 @@ export function WorkCard({
         </div>
         <CollapsibleContent
           data-slot="work-card-body"
-          className="flex flex-col gap-3 ps-13 pe-4 pb-4"
+          className="flex flex-col gap-3.5 ps-13 pe-4 pb-4 @max-[32.5rem]/work-card:ps-4"
         >
           {line ? (
             <p className="text-sm text-muted-foreground">{line}</p>
           ) : null}
-          {groups.length > 0 ? (
-            <dl
-              data-slot="work-card-facts"
-              className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm"
-            >
-              {groups.map((group, index) => (
-                <React.Fragment key={`${group.label}-${index}`}>
-                  <dt className="text-muted-foreground">{group.label}</dt>
-                  <dd className="flex min-w-0 flex-col gap-1 text-foreground">
-                    {group.values.map((value, at) => (
-                      <span key={at} className="min-w-0">
-                        {value}
+          {blocks.map((block, index) =>
+            block.type === "facts" ? (
+              <dl
+                key={index}
+                data-slot="work-card-facts"
+                className="grid grid-cols-[8.25rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm @max-[32.5rem]/work-card:grid-cols-[6.5rem_minmax(0,1fr)] @max-[32.5rem]/work-card:gap-x-3"
+              >
+                {block.groups.map((group, at) => (
+                  <React.Fragment key={`${group.label}-${at}`}>
+                    <dt className="text-muted-foreground">{group.label}</dt>
+                    <dd className="flex min-w-0 flex-col gap-1 text-foreground">
+                      {group.values.map((value, n) => (
+                        <span
+                          key={n}
+                          className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+                        >
+                          {value}
+                        </span>
+                      ))}
+                    </dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            ) : (
+              <div
+                key={index}
+                data-slot="work-card-fact-group"
+                className="flex min-w-0 flex-col"
+              >
+                <p className="flex items-baseline gap-1.5 pb-1 text-xs font-medium text-muted-foreground">
+                  <span>{block.group.group}</span>
+                  <span className="font-normal tabular-nums">
+                    {block.group.lines.length}
+                  </span>
+                </p>
+                <ul role="list" className="flex flex-col">
+                  {block.group.lines.map((entry, at) => (
+                    <li
+                      key={at}
+                      className="flex min-w-0 items-start gap-3 border-t border-border py-1.5 text-sm @max-[32.5rem]/work-card:flex-col @max-[32.5rem]/work-card:gap-1"
+                    >
+                      <span className="min-w-0 flex-1 text-foreground">
+                        {entry.text}
+                        {entry.sub ? (
+                          <span className="block text-xs text-muted-foreground">
+                            {entry.sub}
+                          </span>
+                        ) : null}
                       </span>
-                    ))}
-                  </dd>
-                </React.Fragment>
-              ))}
-            </dl>
-          ) : null}
+                      {entry.source ? (
+                        <span className="flex max-w-full shrink-0">
+                          <HomeSourceChip source={entry.source} />
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          )}
           <div
             data-slot="work-card-foot"
             className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1"
@@ -1158,15 +1390,53 @@ export function WorkCard({
   );
 }
 
-/** Neighbouring facts with the same label, as one group under that label. */
-function groupFacts(facts: readonly WorkCardFact[]) {
-  const groups: { label: string; values: React.ReactNode[] }[] = [];
+/** `meta` inside the line under the title, on a narrow card only (wide, it sits at the right). */
+function NarrowMeta({ meta, warn }: { meta?: string; warn: boolean }) {
+  if (!meta) return null;
+  return (
+    <span
+      data-slot="work-card-line-meta"
+      className={cn(
+        "hidden @max-[32.5rem]/work-card:inline",
+        warn && "text-warning-text",
+      )}
+    >
+      {" · "}
+      {meta}
+    </span>
+  );
+}
+
+const isFactGroup = (fact: WorkCardBodyFact): fact is WorkCardFactGroup =>
+  "group" in fact;
+
+/**
+ * The body's blocks in order: neighbouring label-and-value facts as one grid (neighbours with the
+ * same label under one label), and each group on its own.
+ */
+function bodyBlocks(facts: readonly WorkCardBodyFact[]) {
+  const blocks: (
+    | {
+        type: "facts";
+        groups: { label: string; values: React.ReactNode[] }[];
+      }
+    | { type: "group"; group: WorkCardFactGroup }
+  )[] = [];
   for (const fact of facts) {
-    const last = groups.at(-1);
-    if (last && last.label === fact.label) last.values.push(fact.value);
-    else groups.push({ label: fact.label, values: [fact.value] });
+    if (isFactGroup(fact)) {
+      blocks.push({ type: "group", group: fact });
+      continue;
+    }
+    let last = blocks.at(-1);
+    if (!last || last.type !== "facts") {
+      last = { type: "facts", groups: [] };
+      blocks.push(last);
+    }
+    const group = last.groups.at(-1);
+    if (group && group.label === fact.label) group.values.push(fact.value);
+    else last.groups.push({ label: fact.label, values: [fact.value] });
   }
-  return groups;
+  return blocks;
 }
 
 /**
@@ -1197,7 +1467,7 @@ export function WorkCardSkeleton({
 
 /* ---------------------------------------------------------------- check-in */
 
-/** The moment a check-in asks about, in place of its purpose. */
+/** The moment a check-in asks about, in place of its purpose (the deprecated Speak or type card). */
 export interface CheckInMoment {
   /** The question ("How did it go with Mr Rao?"). */
   question: string;
@@ -1209,37 +1479,71 @@ export interface CheckInMoment {
 
 /** Props for {@link CheckInCard}. */
 export interface CheckInCardProps extends React.ComponentProps<"div"> {
-  /** What the check-in is for, one line ("Plan your day"). */
+  /** The line for the time of day ("Tell me how today looks and what you need."). */
   purpose: string;
   /** The evening check-in: the sunset icon. @default false */
   evening?: boolean;
-  /** The streak, at the end of the top line ("5 days"). @default undefined */
+  /** The streak, in the card's top-right corner ("5 days"). @default undefined */
   streak?: React.ReactNode;
-  /** A moment to ask about: its question and context take the purpose's place. @default undefined */
-  moment?: CheckInMoment;
-  /** When the last one was ("2 hours ago"): "Last check-in {lastCheckIn}". @default undefined */
+  /** When the last one was ("2 hours ago"): "Last check-in {lastCheckIn}" under the button. @default undefined */
   lastCheckIn?: string;
-  /** Speak or type: opens the check-in to type. */
-  onType: () => void;
-  /** The mic: opens the check-in speaking. */
-  onSpeak: () => void;
-  /** The check-in is opening. @default false */
+  /**
+   * Start check-in: opens the check-in itself (its own thread, the big mic ready). Given, the card
+   * is the design refresh's card; the Speak box, the mic and moments live in the check-in.
+   * @default undefined
+   */
+  onStart?: () => void;
+  /**
+   * A moment to ask about, on the Speak or type card only.
+   * @deprecated Moments live in the check-in itself; pass `onStart`.
+   * @default undefined
+   */
+  moment?: CheckInMoment;
+  /**
+   * Speak or type: opens the check-in to type, on the Speak or type card only.
+   * @deprecated Pass `onStart`.
+   * @default undefined
+   */
+  onType?: () => void;
+  /**
+   * The mic: opens the check-in speaking, on the Speak or type card only.
+   * @deprecated Pass `onStart`.
+   * @default undefined
+   */
+  onSpeak?: () => void;
+  /** The check-in is opening: the button shows its spinner. @default false */
   pending?: boolean;
-  /** Offline: the row cannot start one. @default false */
+  /** Offline: Start check-in is disabled. @default false */
   disabled?: boolean;
-  /** A skeleton in the card. @default false */
+  /** A skeleton in the card, at the card's height. @default false */
   loading?: boolean;
 }
 
 /**
- * CheckInCard — the only way into the day's check-in on Home: a tile on the normal surface tone
- * with ink text (R14: no gradient, no presence violet), "Check-in" with the streak at the end, what it is
- * for (or a moment's question with its context), and the Speak or type row: a field-like capsule
- * that opens it to type and a round mic that opens it speaking.
+ * The Check-in card's surface: the one highlighted surface on Home (decision 2, operator
+ * 17-12-2026), the design refresh's lilac gradient at 135deg with a 1px violet line, in light and
+ * dark. Its colours are scoped to the card as variables.
+ */
+const CHECK_IN_SURFACE = [
+  "[--ci-a:rgb(243_239_255)] [--ci-b:rgb(226_218_254)] [--ci-c:rgb(207_193_253)] [--ci-ink:rgb(35_29_56)] [--ci-ink2:rgb(75_63_120)] [--ci-line:rgb(122_74_220/0.18)]",
+  "dark:[--ci-a:rgb(35_29_56)] dark:[--ci-b:rgb(47_37_82)] dark:[--ci-c:rgb(67_48_126)] dark:[--ci-ink:rgb(255_255_255)] dark:[--ci-ink2:rgb(226_218_254)] dark:[--ci-line:rgb(166_140_250/0.26)]",
+  "border border-(--ci-line) bg-linear-135 from-(--ci-a) via-(--ci-b) via-58% to-(--ci-c) text-(--ci-ink)",
+].join(" ");
+
+/**
+ * CheckInCard — the only way into a check-in from Home, and the one highlighted surface there: the
+ * lilac gradient with a violet line. A kicker (sun, or sunset in the evening, and "Check-in") with
+ * the streak in the top-right corner, the line for the time of day, an outline Start check-in
+ * button and, under it, the quiet "Last check-in …" line. Start opens the check-in itself; nothing
+ * opens inside the card. Offline the button is disabled.
+ *
+ * Without `onStart` it draws the earlier Speak or type card (a field-like capsule that opens the
+ * check-in to type, a round mic, a moment's question); that form is deprecated and goes once the
+ * app passes `onStart`.
  *
  * @example
- * <CheckInCard purpose="Plan your day" streak="5 days" lastCheckIn="yesterday"
- *   onType={() => open("type")} onSpeak={() => open("speak")} />
+ * <CheckInCard purpose="Tell me how today looks and what you need." streak="5 days"
+ *   lastCheckIn="2 hours ago" onStart={() => openCheckIn()} />
  */
 export function CheckInCard({
   purpose,
@@ -1247,6 +1551,7 @@ export function CheckInCard({
   streak,
   moment,
   lastCheckIn,
+  onStart,
   onType,
   onSpeak,
   pending = false,
@@ -1255,6 +1560,104 @@ export function CheckInCard({
   className,
   ...props
 }: CheckInCardProps) {
+  const TimeIcon = evening ? Sunset : Sun;
+  if (!onStart)
+    return (
+      <SpeakOrTypeCheckIn
+        purpose={purpose}
+        evening={evening}
+        streak={streak}
+        moment={moment}
+        lastCheckIn={lastCheckIn}
+        onType={onType}
+        onSpeak={onSpeak}
+        pending={pending}
+        disabled={disabled}
+        loading={loading}
+        className={className}
+        {...props}
+      />
+    );
+  return (
+    <div
+      data-slot="check-in-card"
+      data-start=""
+      aria-busy={pending || loading || undefined}
+      className={cn(
+        "flex min-w-0 flex-col gap-2.5 rounded-card p-4",
+        CHECK_IN_SURFACE,
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex min-h-5 items-center gap-1.5 text-xs font-medium text-(--ci-ink2)">
+        <TimeIcon aria-hidden className="size-3.5" />
+        <span>Check-in</span>
+        {streak != null ? (
+          <span
+            data-slot="check-in-card-streak"
+            className="ms-auto tabular-nums"
+          >
+            {streak}
+          </span>
+        ) : null}
+      </div>
+      {loading ? (
+        <div aria-hidden className="flex flex-col gap-2.5">
+          <Skeleton className="my-0.5 h-4.5 w-3/4" />
+          <Skeleton className="h-8 w-32 rounded-control" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+      ) : (
+        <>
+          <p
+            data-slot="check-in-card-purpose"
+            className="text-base font-medium text-pretty"
+          >
+            {purpose}
+          </p>
+          <div className="flex flex-col items-start gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              data-slot="check-in-card-start"
+              disabled={disabled}
+              loading={pending}
+              onClick={onStart}
+              className="border-(--ci-line) bg-card text-foreground hover:bg-card dark:border-(--ci-line) dark:bg-card dark:hover:bg-card"
+            >
+              Start check-in
+            </Button>
+            {lastCheckIn ? (
+              <p
+                data-slot="check-in-card-last"
+                className="text-xs text-(--ci-ink2)"
+              >
+                Last check-in {lastCheckIn}
+              </p>
+            ) : null}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The deprecated Speak or type card: what `CheckInCard` draws without `onStart`. */
+function SpeakOrTypeCheckIn({
+  purpose,
+  evening,
+  streak,
+  moment,
+  lastCheckIn,
+  onType,
+  onSpeak,
+  pending,
+  disabled,
+  loading,
+  className,
+  ...props
+}: Omit<CheckInCardProps, "onStart">) {
   const TimeIcon = evening ? Sunset : Sun;
   return (
     <div
@@ -1487,13 +1890,20 @@ export interface TodayItem {
   time?: string;
   /** The title. */
   title: string;
-  /** A task's line under the title. @default undefined */
+  /** A task's number, before its line ("#161" → "#161 · Due today"). @default undefined */
+  number?: string;
+  /** A task's line under the title ("Due today"). @default undefined */
   sub?: string;
   /** A meeting that has ended: its title is muted. @default false */
   past?: boolean;
+  /**
+   * An ended meeting whose notes are ready: "Notes ready" under its title, and the row opens its
+   * recording at this address. @default undefined
+   */
+  notesHref?: string;
   /** A task's status mark (`StatusIcon`). @default a muted circle */
   mark?: React.ReactNode;
-  /** Selecting the row: jump to its card. */
+  /** Selecting the row: jump to its card, or open the recording. Ignored with `notesHref`. */
   onSelect: () => void;
 }
 
@@ -1505,8 +1915,10 @@ export interface TodayListProps extends LiveListProps {
 
 /**
  * TodayList — Today on Home: the day's meetings (time, then title) and tasks (status mark, title,
- * a line under it), each row jumping to its card. Empty, "No meetings and nothing due." In a
- * narrow frame it is one line that shows the rows.
+ * "#161 · Due today" under it), each row jumping to its card. An ended meeting is muted; with its
+ * notes ready it says "Notes ready" and opens its recording. A failed refresh says "Couldn't
+ * refresh" with Try again. Empty, "No meetings and nothing due." In a narrow frame it is one line
+ * that shows the rows.
  *
  * @example
  * <TodayList summary="2 meetings · 1 due" items={[{ id: "m1", kind: "meeting", time: "11:00",
@@ -1526,42 +1938,57 @@ export function TodayList({ items, ...props }: TodayListProps) {
         </p>
       ) : (
         <ul role="list" className="-mx-2 flex flex-col">
-          {items.map((item) => (
-            <li key={item.id} data-slot="today-item" data-kind={item.kind}>
-              <Button
-                variant="ghost"
-                onClick={item.onSelect}
-                className={cn(ROW_CLASS, "items-start text-sm")}
+          {items.map((item) => {
+            const sub = item.notesHref
+              ? "Notes ready"
+              : [item.number, item.sub].filter(Boolean).join(" · ");
+            return (
+              <li
+                key={item.id}
+                data-slot="today-item"
+                data-kind={item.kind}
+                data-past={item.past ? "" : undefined}
               >
-                {item.kind === "meeting" ? (
-                  <span className="w-11 shrink-0 text-muted-foreground tabular-nums">
-                    {item.time}
-                  </span>
-                ) : (
-                  <span aria-hidden className="mt-0.5 flex shrink-0">
-                    {item.mark ?? (
-                      <Circle className="size-3.5 text-muted-foreground" />
-                    )}
-                  </span>
-                )}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span
-                    className={cn(
-                      "min-w-0 truncate",
-                      item.past ? "text-muted-foreground" : "text-foreground",
-                    )}
-                  >
-                    {item.title}
-                  </span>
-                  {item.sub ? (
-                    <span className="min-w-0 truncate text-xs text-muted-foreground">
-                      {item.sub}
+                <Button
+                  variant="ghost"
+                  {...(item.notesHref
+                    ? {
+                        nativeButton: false,
+                        render: <AppLink href={item.notesHref} />,
+                      }
+                    : { onClick: item.onSelect })}
+                  className={cn(ROW_CLASS, "items-start text-sm")}
+                >
+                  {item.kind === "meeting" ? (
+                    <span className="w-11 shrink-0 text-muted-foreground tabular-nums">
+                      {item.time}
                     </span>
-                  ) : null}
-                </span>
-              </Button>
-            </li>
-          ))}
+                  ) : (
+                    <span aria-hidden className="mt-0.5 flex shrink-0">
+                      {item.mark ?? (
+                        <Circle className="size-3.5 text-muted-foreground" />
+                      )}
+                    </span>
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span
+                      className={cn(
+                        "min-w-0 truncate",
+                        item.past ? "text-muted-foreground" : "text-foreground",
+                      )}
+                    >
+                      {item.title}
+                    </span>
+                    {sub ? (
+                      <span className="min-w-0 truncate text-xs text-muted-foreground">
+                        {sub}
+                      </span>
+                    ) : null}
+                  </span>
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </LiveList>
@@ -1594,29 +2021,70 @@ export interface ReportPerson {
   goodWork?: { line: string; href: string };
 }
 
+/** One person's row in {@link ReportsList}: who, and what is late or stuck. */
+export interface ReportRow {
+  /** Its key. */
+  id: string;
+  /** The person with their 20px avatar (`PersonName`). */
+  person: React.ReactNode;
+  /** What is new from them, one phrase: "2 overdue", "1 blocked". */
+  count: string;
+  /** `count` in the warning ink (overdue); blocked stays muted. @default false */
+  warn?: boolean;
+  /** Opens their work. @default undefined */
+  onSelect?: () => void;
+  /** Their work's address, when the row is a link. Ignored with `onSelect`. @default undefined */
+  href?: string;
+}
+
 /** Props for {@link ReportsList}. */
-export interface ReportsListProps extends LiveListProps {
-  /** "3 new since Mon 7 Dec", at the heading's end. */
+export interface ReportsListProps extends Omit<LiveListProps, "summary"> {
+  /** "4 new since Mon 7 Dec", beside the heading. */
   note: string;
-  /** One block per person, in order. */
-  people: readonly ReportPerson[];
+  /**
+   * One row per person ("Priya Nair · 2 overdue"), in order: the design refresh's My reports, a
+   * section with its heading in Home's left column under Your work. @default undefined
+   */
+  rows?: readonly ReportRow[];
+  /**
+   * One block per person with every item listed, in the right column's plain-list form.
+   * @deprecated Pass `rows`.
+   * @default []
+   */
+  people?: readonly ReportPerson[];
+  /** One line for the narrow form of the `people` blocks ("3 new"). Unused with `rows`. @default "" */
+  summary?: string;
 }
 
 /**
- * ReportsList — My reports on Home: one block per person, "{n} new" at its end, each item with its
- * status mark, title and line, then a muted good-work link. The app does not render it for someone
- * with no reports.
+ * ReportsList — My reports on Home, for a manager: a section in the left column under Your work,
+ * headed "My reports" with "4 new since Mon 7 Dec", and one row per person in a bordered list —
+ * their avatar and name, then "2 overdue" (warning ink) or "1 blocked". A failed refresh says
+ * "Couldn't refresh" with Try again; a failed first read is `ListError`. The app does not render it
+ * for someone with no reports.
+ *
+ * Given `people` instead of `rows` it draws the earlier blocks (every item listed, a plain list in
+ * the right column); that form is deprecated.
  *
  * @example
- * <ReportsList note="3 new since Mon 7 Dec" summary="3 new" people={people} />
+ * <ReportsList note="4 new since Mon 7 Dec" rows={[{ id: "priya",
+ *   person: <PersonName person={priya} />, count: "2 overdue", warn: true, onSelect: open }]} />
  */
-export function ReportsList({ note, people, ...props }: ReportsListProps) {
+export function ReportsList({
+  note,
+  rows,
+  people = [],
+  summary = "",
+  ...props
+}: ReportsListProps) {
+  if (rows) return <ReportRows note={note} rows={rows} {...props} />;
   return (
     <LiveList
       name="My reports"
       slot="reports-list"
       icon={<Users className="size-4" />}
       note={note}
+      summary={summary}
       {...props}
     >
       <div className="flex flex-col gap-3">
@@ -1671,6 +2139,122 @@ export function ReportsList({ note, people, ...props }: ReportsListProps) {
         ))}
       </div>
     </LiveList>
+  );
+}
+
+/** A My reports row: a person's line in the bordered list. */
+const REPORT_ROW_CLASS =
+  "flex min-h-10 w-full min-w-0 items-center gap-2.5 rounded-item px-3 py-1.5 text-start text-sm";
+/** The same row as a ghost button (or a link drawn as one). */
+const REPORT_ROW_BUTTON_CLASS =
+  "h-auto min-h-10 w-full justify-start gap-2.5 rounded-item px-3 py-1.5 text-start text-sm font-normal";
+
+/** My reports as one row per person: the left column's section. */
+function ReportRows({
+  note,
+  rows,
+  stale = false,
+  failed = false,
+  onRetry,
+  loading = false,
+  className,
+}: Omit<LiveListProps, "summary"> & {
+  note: string;
+  rows: readonly ReportRow[];
+}) {
+  const headingId = React.useId();
+  return (
+    <section
+      data-slot="reports-list"
+      data-rows=""
+      aria-labelledby={headingId}
+      aria-busy={loading || undefined}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+    >
+      <div className="flex min-h-7 flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <h2 id={headingId} className="text-lg font-semibold">
+          My reports
+        </h2>
+        {!loading ? (
+          <span className="text-sm text-muted-foreground">{note}</span>
+        ) : null}
+        {stale ? (
+          <span
+            data-slot="home-list-stale"
+            className="ms-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
+          >
+            Couldn’t refresh
+            <Button variant="link" size="xs" onClick={onRetry} className="px-1">
+              Try again
+            </Button>
+          </span>
+        ) : null}
+      </div>
+      {failed ? (
+        <ListError
+          things="My reports"
+          onRetry={onRetry ?? (() => {})}
+          className="py-6"
+        />
+      ) : (
+        <ul
+          role="list"
+          data-surface=""
+          className="flex flex-col rounded-card border border-border bg-card p-1"
+        >
+          {loading
+            ? [0, 1, 2].map((at) => (
+                <li
+                  key={at}
+                  aria-hidden
+                  className="flex min-h-10 items-center gap-2.5 px-3"
+                >
+                  <Skeleton className="size-5 rounded-capsule" />
+                  <Skeleton className={at ? "h-3 w-2/5" : "h-3 w-1/2"} />
+                </li>
+              ))
+            : rows.map((row) => {
+                const content = (
+                  <>
+                    <span className="min-w-0 flex-1 truncate">
+                      {row.person}
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 text-sm",
+                        row.warn
+                          ? "text-warning-text"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {row.count}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={row.id} data-slot="reports-row">
+                    {row.onSelect || row.href ? (
+                      <Button
+                        variant="ghost"
+                        {...(row.onSelect
+                          ? { onClick: row.onSelect }
+                          : {
+                              nativeButton: false,
+                              render: <AppLink href={row.href!} />,
+                            })}
+                        className={REPORT_ROW_BUTTON_CLASS}
+                      >
+                        {content}
+                      </Button>
+                    ) : (
+                      <div className={REPORT_ROW_CLASS}>{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -1736,72 +2320,35 @@ const FOR_YOU_TODAY_KINDS: Record<
   win: { label: "A win", icon: Trophy },
   goal: { label: "Goal", icon: Target },
   tip: { label: "Tip for you", icon: Lightbulb },
-  whats_new: { label: "What’s new", icon: Sparkles },
+  whats_new: { label: "What’s new", icon: Megaphone },
   thought: { label: "Thought for the day", icon: Quote },
 };
 
-/** Props for {@link ForYouTodayCard}. */
-export interface ForYouTodayCardProps extends Omit<
-  React.ComponentProps<"article">,
-  "title"
-> {
-  /** The card's kind; its label is fixed ("A win", "Tip for you"). */
-  kind: ForYouTodayKind;
-  /** The Assistant's pick: `large` takes both columns of the two-column form. @default "small" */
-  size?: "small" | "large";
-  /** The title. @default undefined */
-  title?: string;
-  /** The text. @default undefined */
-  children?: React.ReactNode;
-  /** One action, a ghost button. @default undefined */
-  action?: { label: string; href: string };
-  /** What it is about, at the foot's end. @default undefined */
-  source?: HomeSource;
-  /** Less like this, in the card's menu. @default undefined */
-  onLessLikeThis?: () => void;
-  /** A thought's quote, set a step above the body (18/28). @default undefined */
-  quote?: string;
-  /** Who said it; a fact has none. @default undefined */
-  author?: string;
-  /** Where it is from. @default undefined */
-  work?: string;
-  /** A thought's topic: "Thought for the day · {topic}". @default undefined */
-  topic?: string;
-  /** Leaving: it fades, collapses (in the sideways row, to no width) and leaves the tab order. @default false */
-  leaving?: boolean;
-}
-
 /**
- * ForYouTodayCard — one For you today card on the tile fill: the kind's tile and fixed label, the
- * title and text, an action and the source. A thought sets its quote a step above the body (18/28)
- * with who said it and where, its source a `LinkChip`. Its menu (on hover and focus; always on a
- * touch screen) holds Less like this; it has no close button.
- *
- * @example
- * <ForYouTodayCard kind="tip" title="Speak your check-in" onLessLikeThis={less}>
- *   Tap the mic on the Check-in card and talk.
- * </ForYouTodayCard>
+ * A For you today card's shell, shared by every kind: the tile fill, the kind's 24px tile on the
+ * page background and its label, the ⋯ menu (on hover and focus; always on a touch screen), and
+ * the leaving collapse.
  */
-export function ForYouTodayCard({
+function ForYouTodayShell({
   kind,
+  icon: Icon,
+  heading,
   size = "small",
-  title,
-  children,
-  action,
-  source,
-  onLessLikeThis,
-  quote,
-  author,
-  work,
-  topic,
   leaving = false,
+  label,
+  menu,
   className,
+  children,
   ...props
-}: ForYouTodayCardProps) {
-  const { label, icon: Icon } = FOR_YOU_TODAY_KINDS[kind];
-  const thought = kind === "thought";
-  const heading = thought && topic ? `${label} · ${topic}` : label;
-  const by = [author, work].filter(Boolean).join(" · ");
+}: Omit<React.ComponentProps<"article">, "title"> & {
+  kind: string;
+  icon: typeof Trophy;
+  heading: string;
+  size?: "small" | "large";
+  leaving?: boolean;
+  label: string;
+  menu?: React.ReactNode;
+}) {
   return (
     <article
       data-slot="for-you-today-card"
@@ -1809,7 +2356,7 @@ export function ForYouTodayCard({
       data-size={size}
       data-leaving={leaving ? "" : undefined}
       inert={leaving || undefined}
-      aria-label={title ?? heading}
+      aria-label={label}
       className={cn(
         LEAVING_CLASS,
         "@max-[53.8125rem]/home-frame:data-[size=large]:col-span-2",
@@ -1823,71 +2370,328 @@ export function ForYouTodayCard({
           <div className="flex min-h-6 items-center gap-2">
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-card text-muted-foreground [&_svg]:size-3.5"
+              className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-background text-foreground [&_svg]:size-3.5"
             >
               <Icon />
             </span>
             <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
               {heading}
             </span>
-            {onLessLikeThis ? (
+            {menu ? (
               <HomeMenu className="-me-1.5 pointer-fine:opacity-0 pointer-fine:group-focus-within/fyt:opacity-100 pointer-fine:group-hover/fyt:opacity-100 pointer-fine:data-popup-open:opacity-100">
-                <DropdownMenuItem onClick={onLessLikeThis}>
-                  <ThumbsDown />
-                  Less like this
-                </DropdownMenuItem>
+                {menu}
               </HomeMenu>
             ) : null}
           </div>
-          {title ? (
-            <p
-              className={cn(
-                "font-medium text-foreground",
-                size === "large" ? "text-base" : "text-sm",
-              )}
-            >
-              {title}
-            </p>
-          ) : null}
-          {thought && quote ? (
-            <blockquote
-              data-slot="for-you-today-quote"
-              className="text-lg text-pretty text-foreground"
-            >
-              {quote}
-            </blockquote>
-          ) : null}
-          {thought && by ? (
-            <p className="text-sm text-muted-foreground">{by}</p>
-          ) : null}
-          {children ? (
-            <div className="text-sm text-muted-foreground">{children}</div>
-          ) : null}
-          {action || source ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              {action ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  nativeButton={false}
-                  render={<AppLink href={action.href} />}
-                  className="-ms-2.5"
-                >
-                  {action.label}
-                </Button>
-              ) : (
-                <span />
-              )}
-              {source ? (
-                <HomeSourceChip
-                  source={thought ? { ...source, external: true } : source}
-                />
-              ) : null}
-            </div>
-          ) : null}
+          {children}
         </div>
       </div>
     </article>
+  );
+}
+
+/** Less like this, a For you today card's menu item. */
+function LessLikeThis({ onClick }: { onClick: () => void }) {
+  return (
+    <DropdownMenuItem onClick={onClick}>
+      <ThumbsDown />
+      Less like this
+    </DropdownMenuItem>
+  );
+}
+
+/** Props for {@link ForYouTodayCard}. */
+export interface ForYouTodayCardProps extends Omit<
+  React.ComponentProps<"article">,
+  "title"
+> {
+  /** The card's kind; its label is fixed ("A win", "Tip for you"). */
+  kind: ForYouTodayKind;
+  /** The Assistant's pick: `large` takes both columns of the two-column form. @default "small" */
+  size?: "small" | "large";
+  /** The title, 600 weight. @default undefined */
+  title?: string;
+  /** The text. @default undefined */
+  children?: React.ReactNode;
+  /** One action, a ghost button. @default undefined */
+  action?: { label: string; href: string };
+  /** What it is about, at the foot's end. A thought shows none. @default undefined */
+  source?: HomeSource;
+  /** Less like this, in the card's menu. @default undefined */
+  onLessLikeThis?: () => void;
+  /** A thought's Choose topics, in the card's menu after Less like this. @default undefined */
+  onChooseTopics?: () => void;
+  /** A thought's quote, set in curly quotes a step above the body. @default undefined */
+  quote?: string;
+  /** Who said it; a fact has none. @default undefined */
+  author?: string;
+  /** Where it is from. @default undefined */
+  work?: string;
+  /** A thought's topic: "Thought for the day · {topic}". @default undefined */
+  topic?: string;
+  /** Leaving: it fades, collapses (in the sideways row, to no width) and leaves the tab order. @default false */
+  leaving?: boolean;
+}
+
+/**
+ * ForYouTodayCard — one For you today card on the tile fill: the kind's 24px tile on the page
+ * background and its fixed label (What's new with the megaphone), the title (600) and text, an
+ * action and the source. A thought (prefer `ThoughtCard`) sets its quote in curly quotes a step
+ * above the body with who said it and where, and no source chip. Its menu (on hover and focus;
+ * always on a touch screen) holds Less like this, and Choose topics on a thought; it has no close
+ * button.
+ *
+ * @example
+ * <ForYouTodayCard kind="tip" title="Say it once" onLessLikeThis={less}>
+ *   You updated six tasks by hand yesterday. You can say them in one check-in.
+ * </ForYouTodayCard>
+ */
+export function ForYouTodayCard({
+  kind,
+  size = "small",
+  title,
+  children,
+  action,
+  source,
+  onLessLikeThis,
+  onChooseTopics,
+  quote,
+  author,
+  work,
+  topic,
+  leaving = false,
+  ...props
+}: ForYouTodayCardProps) {
+  const { label, icon } = FOR_YOU_TODAY_KINDS[kind];
+  const thought = kind === "thought";
+  const heading = thought && topic ? `${label} · ${topic}` : label;
+  const by = [author, work].filter(Boolean).join(" · ");
+  const menu =
+    onLessLikeThis || (thought && onChooseTopics) ? (
+      <>
+        {onLessLikeThis ? <LessLikeThis onClick={onLessLikeThis} /> : null}
+        {thought && onChooseTopics ? (
+          <DropdownMenuItem onClick={onChooseTopics}>
+            <SlidersHorizontal />
+            Choose topics
+          </DropdownMenuItem>
+        ) : null}
+      </>
+    ) : null;
+  const foot = action || (source && !thought);
+  return (
+    <ForYouTodayShell
+      kind={kind}
+      icon={icon}
+      heading={heading}
+      size={size}
+      leaving={leaving}
+      label={title ?? heading}
+      menu={menu}
+      {...props}
+    >
+      {title ? (
+        <p className="text-base font-semibold text-foreground">{title}</p>
+      ) : null}
+      {thought && quote ? (
+        <blockquote
+          data-slot="for-you-today-quote"
+          className="mt-1 text-lg text-balance text-foreground"
+        >
+          “{quote}”
+        </blockquote>
+      ) : null}
+      {thought && by ? (
+        <p className="text-sm text-muted-foreground">{by}</p>
+      ) : null}
+      {children ? (
+        <div className="text-sm text-muted-foreground">{children}</div>
+      ) : null}
+      {foot ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          {action ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              nativeButton={false}
+              render={<AppLink href={action.href} />}
+              className="-ms-2.5"
+            >
+              {action.label}
+            </Button>
+          ) : (
+            <span />
+          )}
+          {source && !thought ? <HomeSourceChip source={source} /> : null}
+        </div>
+      ) : null}
+    </ForYouTodayShell>
+  );
+}
+
+/** Props for {@link ThoughtCard}. */
+export interface ThoughtCardProps extends Omit<
+  React.ComponentProps<"article">,
+  "title"
+> {
+  /** The topic the Assistant picked it for: "Thought for the day · {topic}". @default undefined */
+  topic?: string;
+  /** The quote, without quotation marks; the card sets it in curly quotes. */
+  quote: string;
+  /** Who said it. */
+  author: string;
+  /** Where it is from: "{author} · {work}". @default undefined */
+  work?: string;
+  /** Less like this, in the card's menu. @default undefined */
+  onLessLikeThis?: () => void;
+  /** Choose topics, in the card's menu. @default undefined */
+  onChooseTopics?: () => void;
+  /** The Assistant's pick: `large` takes both columns of the two-column form. @default "small" */
+  size?: "small" | "large";
+  /** Leaving: it fades, collapses and leaves the tab order. @default false */
+  leaving?: boolean;
+}
+
+/**
+ * ThoughtCard — the thought for the day, a For you today card: "Thought for the day · {topic}",
+ * the quote in curly quotes a step above the body (Geist Sans, `text-lg`: Home wears no serif),
+ * then "{author} · {work}". No source chip. Its menu holds Less like this and Choose topics.
+ *
+ * @example
+ * <ThoughtCard topic="Design" quote="Good design is as little design as possible."
+ *   author="Dieter Rams" work="Ten principles for good design"
+ *   onLessLikeThis={less} onChooseTopics={chooseTopics} />
+ */
+export function ThoughtCard({
+  topic,
+  quote,
+  author,
+  work,
+  onLessLikeThis,
+  onChooseTopics,
+  ...props
+}: ThoughtCardProps) {
+  return (
+    <ForYouTodayCard
+      kind="thought"
+      topic={topic}
+      quote={quote}
+      author={author}
+      work={work}
+      onLessLikeThis={onLessLikeThis}
+      onChooseTopics={onChooseTopics}
+      {...props}
+    />
+  );
+}
+
+/** One day's bar in {@link YourWeekCard}. */
+export interface YourWeekDay {
+  /** The day's short name ("Mon"). */
+  label: string;
+  /** Tasks closed that day. */
+  closed: number;
+  /** Today: its bar in ink. @default false */
+  today?: boolean;
+}
+
+/** Props for {@link YourWeekCard}. */
+export interface YourWeekCardProps extends Omit<
+  React.ComponentProps<"article">,
+  "title"
+> {
+  /** This week's days, Monday first; days still ahead may be left out or given 0. */
+  days: readonly YourWeekDay[];
+  /**
+   * The one encouraging line, framed positively ("12 closed this week, 3 more than last week").
+   * No goal or target line.
+   */
+  children: React.ReactNode;
+  /** A title above the line. @default undefined */
+  title?: string;
+  /** Less like this, in the card's menu. @default undefined */
+  onLessLikeThis?: () => void;
+  /** The Assistant's pick: `large` takes both columns of the two-column form. @default "small" */
+  size?: "small" | "large";
+  /** Leaving: it fades, collapses and leaves the tab order. @default false */
+  leaving?: boolean;
+}
+
+/**
+ * YourWeekCard — "Your week", a For you today card: a small bar chart of the tasks you closed each
+ * day this week, today's bar in ink and the others muted, and one encouraging line the caller
+ * writes. Progress only: no goal, target or line to reach. The chart is one image named with every
+ * day's count.
+ *
+ * @example
+ * <YourWeekCard days={[{ label: "Mon", closed: 3 }, { label: "Tue", closed: 5 },
+ *   { label: "Wed", closed: 4, today: true }]}>
+ *   12 closed this week, 3 more than last week.
+ * </YourWeekCard>
+ */
+export function YourWeekCard({
+  days,
+  children,
+  title,
+  onLessLikeThis,
+  size = "small",
+  leaving = false,
+  ...props
+}: YourWeekCardProps) {
+  const most = Math.max(1, ...days.map((day) => day.closed));
+  const named = `Tasks closed each day this week: ${days
+    .map((day) => `${day.label} ${day.closed}`)
+    .join(", ")}`;
+  return (
+    <ForYouTodayShell
+      kind="your_week"
+      icon={ChartColumn}
+      heading="Your week"
+      size={size}
+      leaving={leaving}
+      label={title ?? "Your week"}
+      menu={onLessLikeThis ? <LessLikeThis onClick={onLessLikeThis} /> : null}
+      {...props}
+    >
+      {title ? (
+        <p className="text-base font-semibold text-foreground">{title}</p>
+      ) : null}
+      <div
+        role="img"
+        aria-label={named}
+        data-slot="your-week-chart"
+        className="mt-1 grid max-w-80 grid-cols-7 gap-1.5"
+      >
+        {days.map((day) => (
+          <div
+            key={day.label}
+            data-today={day.today ? "" : undefined}
+            className="flex min-w-0 flex-col items-stretch gap-1"
+          >
+            <span className="flex h-9 items-end">
+              <span
+                className={cn(
+                  "block min-h-0.5 w-full rounded-mark",
+                  day.today ? "bg-foreground" : "bg-muted-foreground/30",
+                )}
+                style={{ height: `${(day.closed / most) * 100}%` }}
+              />
+            </span>
+            <span
+              className={cn(
+                "truncate text-center text-xs",
+                day.today
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {day.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="text-sm text-muted-foreground">{children}</div>
+    </ForYouTodayShell>
   );
 }
 

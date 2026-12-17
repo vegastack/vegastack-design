@@ -63215,6 +63215,105 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "HomeStatusLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "HomeStatusLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ReportRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThoughtCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThoughtCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkCardBodyFact",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkCardFactGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkCardFactLine",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekDay",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63323,7 +63422,9 @@
                 "home-frame",
                 "home-frame-aside",
                 "home-frame-aside-scroll",
+                "home-frame-dock",
                 "home-frame-grid",
+                "home-frame-main",
                 "home-frame-top",
                 "home-frame-work"
               ]
@@ -63346,6 +63447,19 @@
                 "home-opening-status",
                 "home-opening-text"
               ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HomeStatusLine": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["home-status-line"]
             }
           ],
           "cssVariables": []
@@ -63416,6 +63530,7 @@
                 "work-card-answers",
                 "work-card-body",
                 "work-card-chevron",
+                "work-card-fact-group",
                 "work-card-facts",
                 "work-card-foot",
                 "work-card-head",
@@ -63439,18 +63554,18 @@
         "CheckInCard": {
           "attributes": [
             {
-              "name": "data-moment",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": [
                 "check-in-card",
-                "check-in-card-input",
-                "check-in-card-speak",
-                "check-in-card-streak",
-                "check-in-card-type"
+                "check-in-card-last",
+                "check-in-card-purpose",
+                "check-in-card-start",
+                "check-in-card-streak"
               ]
+            },
+            {
+              "name": "data-start",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -63460,6 +63575,10 @@
             {
               "name": "data-kind",
               "values": []
+            },
+            {
+              "name": "data-past",
+              "values": [""]
             },
             {
               "name": "data-slot",
@@ -63489,20 +63608,21 @@
         "ForYouTodayCard": {
           "attributes": [
             {
-              "name": "data-kind",
-              "values": []
-            },
-            {
-              "name": "data-leaving",
-              "values": [""]
-            },
-            {
-              "name": "data-size",
-              "values": []
-            },
+              "name": "data-slot",
+              "values": ["for-you-today-quote"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "YourWeekCard": {
+          "attributes": [
             {
               "name": "data-slot",
-              "values": ["for-you-today-card", "for-you-today-quote"]
+              "values": ["your-week-chart"]
+            },
+            {
+              "name": "data-today",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -63836,6 +63956,15 @@
             "status": "not-applicable",
             "rationale": "A DropdownMenu (or ResponsiveDialog sheet) recipe; the trigger is the caller's element and it forwards no ref of its own."
           }
+        },
+        {
+          "name": "SnoozePickTime",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/snooze-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63918,6 +64047,15 @@
       },
       "previewModule": "snooze-menu",
       "dataAttributes": {
+        "SnoozePickTime": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["snooze-pick-time"]
+            }
+          ],
+          "cssVariables": []
+        },
         "SnoozeMenu": {
           "attributes": [
             {

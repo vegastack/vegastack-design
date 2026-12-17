@@ -1,8 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, FileText, FolderOpen, Mail, Zap } from "lucide-react";
+import {
+  ArrowUp,
+  CalendarDays,
+  FileText,
+  FolderOpen,
+  Mail,
+  Mic,
+  SquareCheckBig,
+} from "lucide-react";
 import { AgentActivity } from "@/components/ui/agent-activity";
+import { AgentFace } from "@/components/ui/agent-face";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { StatusIcon } from "@/components/ui/status-icon";
@@ -19,11 +28,14 @@ import {
   HomeForYouCount,
   HomeFrame,
   HomeOpening,
+  HomeStatusLine,
   ReportsList,
+  ThoughtCard,
   TodayList,
   WorkCard,
   WorkCardSkeleton,
   WorkList,
+  YourWeekCard,
   type WorkCardBaseProps,
 } from "@/components/ui/home";
 
@@ -94,8 +106,25 @@ const CARDS: CardData[] = [
     warn: true,
     line: "Priya asks for 12% to close before the quarter ends.",
     facts: [
-      { label: "Quote", value: "₹18,40,000" },
-      { label: "Asked by", value: "Priya Nair" },
+      { label: "After discount", value: "₹16,19,200 · margin 21%, floor 18%" },
+      {
+        label: "Waiting",
+        value: (
+          <>
+            <PersonName person={{ name: "Priya Nair", hue: "orange" }} />
+            since 09:05
+          </>
+        ),
+      },
+      {
+        label: "Records point to",
+        value: (
+          <>
+            <b className="font-semibold">Approve</b> · the quote check found no
+            difference from Price list v7
+          </>
+        ),
+      },
     ],
     source: {
       label: "Acme quote Q-212",
@@ -120,9 +149,42 @@ const CARDS: CardData[] = [
     label: "Catch-up",
     title: "While you were away",
     facts: [
-      { label: "Finished", value: "Site survey for Rao Lighting" },
-      { label: "Finished", value: "Sample order sent" },
-      { label: "Slipped", value: "Price list review" },
+      {
+        group: "Finished",
+        lines: [
+          {
+            text: "Site survey for Rao Lighting",
+            sub: "Mon 7 Dec",
+            source: {
+              label: "#152",
+              href: "/tasks/152",
+              icon: <SquareCheckBig />,
+            },
+          },
+          {
+            text: "Price list v7 replaced v6: 31 prices changed",
+            source: {
+              label: "Price list v7",
+              href: "/library/7",
+              icon: <FileText />,
+            },
+          },
+        ],
+      },
+      {
+        group: "Slipped",
+        lines: [
+          {
+            text: "Collect signed NDA from Halo: 2 days overdue",
+            sub: "Yours",
+            source: {
+              label: "#139",
+              href: "/tasks/139",
+              icon: <SquareCheckBig />,
+            },
+          },
+        ],
+      },
       { label: "Decided for you", value: "Moved the Kapoor visit to Friday" },
     ],
     source: { label: "This week", href: "/catch-up" },
@@ -210,6 +272,7 @@ function Today({ onOpen }: { onOpen?: (id: string) => void }) {
           time: "9:30",
           title: "Stand-up",
           past: true,
+          notesHref: "#",
           onSelect: () => {},
         },
         {
@@ -223,7 +286,8 @@ function Today({ onOpen }: { onOpen?: (id: string) => void }) {
           id: "t3",
           kind: "task",
           title: "Send the revised price list",
-          sub: "Due today · Rao Lighting",
+          number: "#161",
+          sub: "Due today",
           onSelect: () => {},
         },
       ]}
@@ -232,6 +296,37 @@ function Today({ onOpen }: { onOpen?: (id: string) => void }) {
 }
 
 function Reports() {
+  return (
+    <ReportsList
+      note="4 new since Mon 7 Dec"
+      rows={[
+        {
+          id: "priya",
+          person: <PersonName person={{ name: "Priya Nair", hue: "orange" }} />,
+          count: "1 overdue",
+          warn: true,
+          onSelect: () => {},
+        },
+        {
+          id: "dev",
+          person: <PersonName person={{ name: "Dev Shah", hue: "green" }} />,
+          count: "2 overdue",
+          warn: true,
+          onSelect: () => {},
+        },
+        {
+          id: "rohan",
+          person: <PersonName person={{ name: "Rohan Gupta", hue: "blue" }} />,
+          count: "1 blocked",
+          onSelect: () => {},
+        },
+      ]}
+    />
+  );
+}
+
+/** The earlier My reports blocks (`people`), deprecated. */
+function ReportsBlocks() {
   return (
     <ReportsList
       note="3 new since Mon 7 Dec"
@@ -293,27 +388,61 @@ function ForYou() {
       >
         Tap the mic on the Check-in card and talk. Your Assistant writes it up.
       </ForYouTodayCard>
+      <Week />
       <ForYouTodayCard
-        kind="thought"
-        size="large"
-        topic="Focus"
-        quote="Well begun is half done."
-        author="Aristotle"
-        work="Politics"
-        source={{ label: "Politics", href: "https://www.gutenberg.org" }}
+        kind="whats_new"
+        title="Side chat"
+        action={{ label: "See it in a thread", href: "#" }}
         onLessLikeThis={() => {}}
-      />
+      >
+        Ask an agent a quick question while it works, without stopping it.
+      </ForYouTodayCard>
+      <Thought />
     </ForYouTodayList>
   );
 }
 
-function Opening() {
+function Week() {
+  return (
+    <YourWeekCard
+      days={[
+        { label: "Mon", closed: 3 },
+        { label: "Tue", closed: 5 },
+        { label: "Wed", closed: 4, today: true },
+        { label: "Thu", closed: 0 },
+        { label: "Fri", closed: 0 },
+        { label: "Sat", closed: 0 },
+        { label: "Sun", closed: 0 },
+      ]}
+      onLessLikeThis={() => {}}
+    >
+      12 closed this week, 3 more than last week.
+    </YourWeekCard>
+  );
+}
+
+function Thought() {
+  return (
+    <ThoughtCard
+      topic="Design"
+      quote="Good design is as little design as possible."
+      author="Dieter Rams"
+      work="Ten principles for good design"
+      onLessLikeThis={() => {}}
+      onChooseTopics={() => {}}
+    />
+  );
+}
+
+function Opening({ status }: { status?: ReactNode }) {
   return (
     <HomeOpening
-      date="Saturday 12 December"
+      date="Wed 9 Dec 2026"
+      status={status}
       by={
         <>
-          <Zap className="size-4" aria-hidden /> Scout · written at 7:02
+          <AgentFace name="Your Assistant" size={20} label="" />
+          Your Assistant · 09:02
         </>
       }
     >
@@ -326,12 +455,29 @@ function Opening() {
 function CheckIn() {
   return (
     <CheckInCard
-      purpose="Plan your day"
+      purpose="Tell me how today looks and what you need."
       streak="5 days"
-      lastCheckIn="yesterday"
-      onType={() => {}}
-      onSpeak={() => {}}
+      lastCheckIn="2 hours ago"
+      onStart={() => {}}
     />
+  );
+}
+
+/** The floating Ask capsule, as the app draws it (the composer is the app's). */
+function AskCapsule() {
+  return (
+    <div className="flex h-13 items-center gap-2 rounded-capsule border border-input bg-popover ps-3.5 pe-2 shadow-sm">
+      <AgentFace name="Your Assistant" size={20} label="" />
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">
+        Ask your Assistant
+      </span>
+      <Button variant="ghost" size="icon-sm" aria-label="Speak">
+        <Mic />
+      </Button>
+      <Button size="icon-sm" aria-label="Send" className="rounded-capsule">
+        <ArrowUp />
+      </Button>
+    </div>
   );
 }
 
@@ -349,26 +495,22 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
       >
         <HomeFrame
           opening={<Opening />}
-          composer={
-            <Button
-              variant="outline"
-              className="h-11 w-full justify-start rounded-capsule font-normal text-muted-foreground"
-            >
-              Ask your Assistant
-            </Button>
-          }
+          composer={<AskCapsule />}
           forYouCount={<HomeForYouCount count={4} href="#" />}
           work={<Work more={3} open={open} onOpen={setOpen} />}
           checkIn={<CheckIn />}
           quickActions={
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm">
+            <>
+              <Button variant="outline" size="sm" className="bg-background">
                 New task
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="bg-background">
                 Log a visit
               </Button>
-            </div>
+              <Button variant="outline" size="sm" className="bg-background">
+                Start recording
+              </Button>
+            </>
           }
           today={<Today onOpen={setOpen} />}
           reports={<Reports />}
@@ -389,20 +531,25 @@ export function homeNarrow(): ReactNode {
   return <Frame width="narrow" />;
 }
 
-/** The opening in the serif, the plain greeting, and loading. */
+/** The opening with its by-line, Offline, the plain greeting with AI off, and loading. */
 export function homeOpening(): ReactNode {
   return (
     <Wrapper className="flex-col items-stretch justify-start gap-10">
       <Opening />
-      <HomeOpening date="Saturday 12 December" plain>
+      <Opening status={<HomeStatusLine kind="offline" savedAt="11:42" />} />
+      <HomeOpening
+        date="Wed 9 Dec 2026"
+        plain
+        status={<HomeStatusLine kind="ai-off" />}
+      >
         Good morning, Asha
       </HomeOpening>
-      <HomeOpening date="Saturday 12 December" loading />
+      <HomeOpening date="Wed 9 Dec 2026" loading />
     </Wrapper>
   );
 }
 
-/** One card open, one closed with a line, one without; "3 more waiting". */
+/** One card open, one closed with a line, one without; "3 more after these". */
 export function homeWorkList(): ReactNode {
   return (
     <Wrapper className="block">
@@ -504,30 +651,24 @@ export function homeForYouCount(): ReactNode {
   );
 }
 
-/** The Check-in card: morning, a moment, evening offline, loading. */
+/** The Check-in card: morning, evening, offline, loading. */
 export function homeCheckIn(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       <CheckIn />
       <CheckInCard
-        purpose="Plan your day"
-        moment={{
-          question: "How did it go with Mr Rao?",
-          context: "Site visit, 3:00 · Rao Lighting",
-          onDismiss: () => {},
-        }}
-        onType={() => {}}
-        onSpeak={() => {}}
+        purpose="Tell me how the day went and what moves to tomorrow."
+        evening
+        streak="5 days"
+        lastCheckIn="5 hours ago"
+        onStart={() => {}}
       />
       <CheckInCard
-        purpose="Close your day"
-        evening
+        purpose="Tell me how today looks and what you need."
         disabled
-        lastCheckIn="this morning"
-        onType={() => {}}
-        onSpeak={() => {}}
+        onStart={() => {}}
       />
-      <CheckInCard purpose="" loading onType={() => {}} onSpeak={() => {}} />
+      <CheckInCard purpose="" loading onStart={() => {}} />
     </Wrapper>
   );
 }
@@ -539,13 +680,15 @@ export function homeLists(): ReactNode {
       <Today />
       <Reports />
       <TodayList summary="Nothing today" items={[]} stale onRetry={() => {}} />
+      <ReportsList note="" rows={[]} loading />
+      <ReportsBlocks />
       <TodayList summary="" items={[]} failed onRetry={() => {}} />
       <TodayList summary="" items={[]} loading />
     </Wrapper>
   );
 }
 
-/** For you today: a win, a tip, a thought; and loading. */
+/** For you today: a win, a tip, your week, what's new, a thought; and loading. */
 export function homeForYouToday(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 items-start gap-x-8 gap-y-2.5 sm:grid-cols-2">
