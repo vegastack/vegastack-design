@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.176.0 sha256-7+jdrjDmdo1qPpOZ2mV3RUg3xsd2MwYrmYrv3P8eBE8=
+// @vegastack route-tabs@0.176.0 sha256-2gpQYeEF16f98CkdSTvv4qG5uZckl9AjVD5+Y0zXsLA=
 
 "use client";
 
@@ -437,7 +437,9 @@ export function RouteTabs({
                 }
                 className="h-8 max-w-full min-w-0 gap-1 px-2 text-sm font-medium"
               >
-                <span className="min-w-0 truncate">{currentTab ? currentTab.label : label}</span>
+                <span className="min-w-0 truncate">
+                  {currentTab ? currentTab.label : label}
+                </span>
                 {currentTab?.count == null ? null : (
                   <span className="text-muted-foreground tabular-nums">
                     {formatCount(currentTab.count)}

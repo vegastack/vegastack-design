@@ -26519,7 +26519,7 @@
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
         "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
         "version": "0.176.0",
-        "integrity": "sha256-7+jdrjDmdo1qPpOZ2mV3RUg3xsd2MwYrmYrv3P8eBE8="
+        "integrity": "sha256-2gpQYeEF16f98CkdSTvv4qG5uZckl9AjVD5+Y0zXsLA="
       }
     },
     {
