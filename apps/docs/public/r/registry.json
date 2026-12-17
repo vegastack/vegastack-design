@@ -27497,7 +27497,7 @@
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-XKWQ8RRF+dOTt5G2ATh52UxiZggj3nzRMAcJcxvo4nk="
+        "integrity": "sha256-dYjb6Wk56LgwqiT8zfBBLXWXyfC8pJM4tJLcXCCiW40="
       }
     },
     {

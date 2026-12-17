@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.176.0 sha256-XKWQ8RRF+dOTt5G2ATh52UxiZggj3nzRMAcJcxvo4nk=
+// @vegastack scope-tabs@0.176.0 sha256-dYjb6Wk56LgwqiT8zfBBLXWXyfC8pJM4tJLcXCCiW40=
 
 "use client";
 
@@ -210,7 +210,8 @@ export function ScopeTabs({
           ),
           count: item.count,
           also: item.also,
-          "aria-label": item["aria-label"] ?? (item.icon ? item.label : undefined),
+          "aria-label":
+            item["aria-label"] ?? (item.icon ? item.label : undefined),
         }))}
       />
     );
