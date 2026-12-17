@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.176.0 sha256-ZgEqOKaop9h9Zdk2UfT9J5CkpEg3jc5QjkmcdbrK3Mk=
+// @vegastack text-edit@0.176.0 sha256-BcASbnLFrfE/Habqr3eZMrnoWVZ/g714d7o7wnAkejI=
 
 "use client";
 
@@ -744,6 +744,9 @@ const editorBaseClassName = cn(
   // Dictation's unsettled words stand in an empty line instead of its hint.
   "[&_p.is-editor-empty:has([data-slot=text-edit-interim])]:before:hidden",
   "[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+  // The zero-height placeholder holds one line: a narrow editor ends it with "…" instead of
+  // wrapping a second line out of the box over what follows (a composer's buttons).
+  "[&_p.is-editor-empty:first-child]:before:max-w-full [&_p.is-editor-empty:first-child]:before:overflow-x-clip [&_p.is-editor-empty:first-child]:before:text-ellipsis [&_p.is-editor-empty:first-child]:before:whitespace-nowrap",
   "[&_.tableWrapper]:my-2 [&_.tableWrapper]:w-full [&_.tableWrapper]:max-w-full [&_.tableWrapper]:overflow-x-auto [&_.selectedCell]:bg-accent",
   // A wide table fades at an edge with more beyond it (24px), like `MarkdownView`'s. CSS only —
   // scroll-driven, so nothing writes to the editable DOM ProseMirror watches; a browser without
