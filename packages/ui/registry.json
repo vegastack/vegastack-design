@@ -14905,6 +14905,7 @@
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
+        "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",

@@ -30088,7 +30088,8 @@
         "@vegastack/skeleton",
         "@vegastack/tabs",
         "@vegastack/tooltip",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/date-time"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
