@@ -1,6 +1,6 @@
 ---
 title: Record Card
-description: A record a chat points at or an agent made — kind icon, title, one meta line and status — opening it; a deleted one shows a quiet unavailable state.
+description: A record an agent made or changed — icon, title, a Created or Updated line, status — with restricted, deleted and trashed states.
 audience: public
 registry: record-card
 status: stable
@@ -53,11 +53,41 @@ tone with no border (BRD-14), and its hover lifts it one step.
   file="components/preview/record-card.tsx"
 />
 
+### Created and updated
+
+A record a step made or changed says so (chat artifacts A7): `verb="created"` or `"updated"` leads
+the meta line, "Created · Task · #57". `compact` keeps the verb when it hides the meta.
+
+<ComponentPreview
+  name="recordCardVerb"
+  file="components/preview/record-card.tsx"
+/>
+
+### Restricted, deleted and in the Trash
+
+The card speaks `InlineChip`'s words (A.2's mention states, M1–M3), so a record reads the same as a
+card as it does as a mention:
+
+- `state="restricted"`: the reader may not open it. "Restricted task", muted, with a lock — never
+  its title, key, meta, status or link, and none of the `id`, `title`, `aria-*` or `data-*`
+  attributes you put on the card (the restricted-mention policy in
+  [Text Edit](/docs/components/text-edit), "Restricted mentions"). On web the server sends no title
+  for it in the first place; the card holds the line even if one arrives.
+- `state="deleted"`: it is gone, for everyone. "Deleted task", muted, the kind's glyph, no link.
+- `state="trashed"`: it is in the Trash, for a reader who may see it. Its title muted with an
+  "In Trash" tag, no link.
+
+The verb stays: "Restricted task · Updated" still tells the reader what the step did.
+
+<ComponentPreview
+  name="recordCardAccess"
+  file="components/preview/record-card.tsx"
+/>
+
 ### Loading and unavailable
 
-It never renders nothing. A record that was deleted, that the reader cannot see, or whose part came
-without a title shows "No longer available" with the kind's word and no link, so a turn never drops
-a line silently.
+It never renders nothing. A record whose part came without a title shows "No longer available"
+with the kind's word and no link, so a turn never drops a line silently.
 
 <ComponentPreview
   name="recordCardStates"

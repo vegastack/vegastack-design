@@ -1,12 +1,15 @@
+// Real layout: the phone drawer's detents are measured from the compiled CSS.
+import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   FileViewer,
   parseCsv,
   type FileViewerItem,
   type FileViewerProps,
+  type FileViewerRailTab,
 } from "./file-viewer";
 
 // mammoth is replaced by a spy, so a test can see WHEN the viewer loads it (only once a .docx
@@ -306,7 +309,19 @@ test("a Word document loads mammoth only when it opens and shows its sanitised H
           contentType:
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           size: 1024,
-          src: served("PK", "application/octet-stream"),
+          // An empty zip (its end record alone): it passes the Office caps' directory check, and
+          // the mocked mammoth reads it.
+          src: URL.createObjectURL(
+            new Blob([
+              new Uint8Array([
+                0x50,
+                0x4b,
+                0x05,
+                0x06,
+                ...new Array(18).fill(0),
+              ]),
+            ]),
+          ),
           downloadHref: "/d/docx",
         },
       ]}
@@ -400,9 +415,7 @@ test("rail: controlled railOpen and railTab; defaultRailTab picks the first tab"
   mockPhone(false);
   function Host() {
     const [open, setOpen] = React.useState(true);
-    const [tab, setTab] = React.useState<"details" | "comments" | "activity">(
-      "comments",
-    );
+    const [tab, setTab] = React.useState<FileViewerRailTab>("comments");
     return (
       <FileViewer
         items={ITEMS}
@@ -489,4 +502,97 @@ test("rail on a phone, controlled: railOpen opens the sheet outright and dismiss
     ) as HTMLElement | null
   )?.click();
   await expect.poll(() => onRailOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
+});
+
+const DECK: FileViewerItem = {
+  id: "deck",
+  name: "review.pptx",
+  contentType:
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  downloadHref: "/download/deck",
+};
+const deckPreview: FileViewerProps["loadPreview"] = async () => ({
+  kind: "deck",
+  slides: [
+    { title: "Cover", lines: ["Q3"] },
+    { title: "Findings", lines: ["One", "Two"] },
+  ],
+});
+
+test("a deck's Present: Esc ends it and focus returns to Present, in the still-open viewer", async () => {
+  mockPhone(false);
+  const screen = await render(
+    <FileViewer
+      items={[DECK]}
+      index={0}
+      onIndexChange={() => {}}
+      onOpenChange={() => {}}
+      loadPreview={deckPreview}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("group", { name: "Slide 2 of 2" }))
+    .toBeInTheDocument();
+  // The viewer is portalled out of the render container: find its controls on the page.
+  const present = page.getByRole("button", { name: "Present" });
+  await present.click();
+  await expect
+    .element(page.getByRole("dialog", { name: "Presenting review.pptx" }))
+    .toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .poll(() => document.querySelector('[data-slot="deck-presenter"]'))
+    .toBeNull();
+  await expect.poll(() => document.activeElement).toBe(present.element());
+  // Ending the presentation never closes the viewer behind it.
+  expect(slotOf("file-viewer")).not.toBeNull();
+});
+
+/** A real pointer drag of `target`'s middle to a point at `y` (a fixed sentinel strip there). */
+async function dragTo(target: HTMLElement, y: number) {
+  const strip = document.createElement("div");
+  strip.dataset.testid = "drop-strip";
+  strip.style.cssText = `position:fixed;left:0;width:100%;height:4px;top:${y}px;z-index:2147483647`;
+  document.body.append(strip);
+  try {
+    await userEvent.dragAndDrop(
+      page.elementLocator(target),
+      page.getByTestId("drop-strip"),
+      // A finger moves in steps: the drawer reads the swipe's distance and speed as it goes.
+      { steps: 12 } as never,
+    );
+  } finally {
+    strip.remove();
+  }
+}
+
+test("phone drawer: opens at its first detent, drags up to the next, and down past the lowest closes", async () => {
+  mockPhone(true);
+  const detents: (number | string)[] = [];
+  const onOpenChange = vi.fn();
+  await render(
+    <FileViewer
+      items={ITEMS}
+      index={0}
+      onIndexChange={() => {}}
+      onOpenChange={onOpenChange}
+      phoneLayout="drawer"
+      onDetentChange={(detent) => detents.push(detent)}
+    />,
+  );
+  await expect.poll(() => slotOf("file-viewer")?.dataset.mode).toBe("drawer");
+  const viewer = slotOf("file-viewer")!;
+  // The grab handle: the drawer's drag surface (the header sits in its scrolling content).
+  const header = viewer.querySelector<HTMLElement>(
+    '[data-slot="drawer-swipe-handle"]',
+  )!;
+  // It opens at the first detent: not expanded.
+  await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(false);
+
+  await dragTo(header, 2);
+  await expect.poll(() => detents.at(-1)).toBe(1);
+  await expect.poll(() => viewer.hasAttribute("data-expanded")).toBe(true);
+
+  await dragTo(header, window.innerHeight - 6);
+  await expect.poll(() => onOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
 });

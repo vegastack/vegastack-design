@@ -4,18 +4,26 @@
 
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { cn } from "@vegastack/design";
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import { cn, mergeRefs } from "@vegastack/design";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   DownloadIcon,
   PanelRightIcon,
+  PresentationIcon,
   RotateCwIcon,
   XIcon,
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogPortal } from "@/components/ui/dialog";
+import {
+  DeckPresenter,
+  DeckSlideFace,
+  type DeckSlide,
+} from "@/components/ui/deck-preview";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Image } from "@/components/ui/image";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { Spinner } from "@/components/ui/spinner";
@@ -34,6 +42,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Thumbnail } from "@/components/ui/thumbnail";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { useModalInert } from "@/components/ui/use-modal-inert";
@@ -68,8 +77,15 @@ Markdown. An Excel workbook or a Word `.docx` with a `src` (up to 20 MB) is read
 `file-viewer-office.ts`, imported the first time one opens, which imports SheetJS or mammoth in
 turn: a workbook shows a tab per sheet over the same table (the first 500 rows of each), a
 document shows mammoth's HTML rebuilt through `MarkdownView`'s allowlist. A larger file, or one
-that fails to read, shows the Download card. Anything else — a slide deck — is the app's to
-parse: `loadPreview` hands back text, a table, a workbook, HTML or a richer card.
+that fails to read, shows the Download card. Anything else is the app's to parse: `loadPreview`
+hands back text, a table, a workbook, HTML, a richer card — or a deck's slides (`kind: "deck"`),
+which read one after another, with Present in the header (`DeckPresenter`). The viewer never opens
+a .pptx itself: the host reads the slides (their words, or pictures of rendered pages).
+
+On a phone the overlay can be a bottom drawer with detents (`phoneLayout="drawer"`): drag its
+grab handle between them or down to close; the stage still swipes sideways to page. The rail's
+`files` tab is the built-in "In this chat" list of every item, the open one marked. `className`
+and `ref` reach the popup itself, for a host's View Transition from a tile into the viewer.
 
 Deliberately NOT done here: signing URLs (the caller passes resolved `src`/`pdfSrc`/
 `downloadHref`, and `refreshSrc` renews an expired one), other Office formats, syntax
@@ -115,6 +131,11 @@ export type FileViewerItem = {
    * plays in the waveform player, without downloading the file to decode it.
    */
   peaks?: readonly number[] | null;
+  /**
+   * A deck opens scrolled to this slide (0-based), and Present starts there.
+   * @default undefined
+   */
+  slide?: number | null;
 };
 
 /**
@@ -143,7 +164,12 @@ export type FileViewerPreview =
         totalRows?: number;
       }[];
     }
-  | { kind: "card"; thumb?: string | null; facts?: readonly string[] };
+  | { kind: "card"; thumb?: string | null; facts?: readonly string[] }
+  | {
+      kind: "deck";
+      /** The deck's slides, as the host read them: words, or pictures of rendered pages. */
+      slides: readonly DeckSlide[];
+    };
 
 /**
  * A chat message's `file` part as a viewer item, as-is: its name is `filename` or
@@ -261,6 +287,42 @@ export interface FileViewerProps {
    * @default { details: "Details", comments: "Comments", activity: "Activity", rail: "File details", toggle: "Details" }
    */
   railLabels?: Partial<Record<FileViewerRailTab | "rail" | "toggle", string>>;
+  /**
+   * Which side of the stage the rail sits on: `start` for a list to pick from ("In this chat"),
+   * `end` for a file's own details.
+   * @default "end"
+   */
+  railSide?: "start" | "end";
+  /**
+   * The overlay's form below 768px: `fullscreen`, or `drawer` — a bottom drawer with `detents`,
+   * dragged by its grab handle between them and down to close, the stage still swiping sideways to page.
+   * The form is chosen when the viewer opens and held until it closes.
+   * @default "fullscreen"
+   */
+  phoneLayout?: "fullscreen" | "drawer";
+  /**
+   * The drawer's detents, lowest first: fractions of the viewport's height, pixels, or `rem`/`px`
+   * strings. It opens at the first.
+   * @default [0.6, 1]
+   */
+  detents?: readonly (number | string)[];
+  /**
+   * Fired when the drawer settles on a detent.
+   * @default undefined
+   */
+  onDetentChange?: (detent: number | string) => void;
+  /**
+   * Extra classes on the viewer's own element (the popup, the side sheet, the drawer or the page
+   * section) — a host's `view-transition-name` hook, say.
+   * @default undefined
+   */
+  className?: string;
+  /**
+   * The viewer's own element, once it renders (the popup in an overlay): what a View Transition
+   * grows a tile into.
+   * @default undefined
+   */
+  ref?: React.Ref<HTMLElement>;
 }
 
 /** A slot for the open file: a node, or a function of the file. */
@@ -287,10 +349,16 @@ export interface FileViewerHeaderSlots {
 }
 
 /** A rail tab. */
-export type FileViewerRailTab = "details" | "comments" | "activity";
+export type FileViewerRailTab = "files" | "details" | "comments" | "activity";
 
 /** The rail's content: a tab appears only for a slot that is given. */
 export interface FileViewerRail {
+  /**
+   * The built-in "In this chat" list: every item in order, with its picture or type and "2 of 6",
+   * the open one marked; picking one pages to it. Relabel it with `railLabels.files`.
+   * @default false
+   */
+  files?: boolean;
   /**
    * The file's facts — type, size, who uploaded it, where it lives.
    * @default undefined
@@ -309,12 +377,14 @@ export interface FileViewerRail {
 }
 
 const RAIL_TABS: readonly FileViewerRailTab[] = [
+  "files",
   "details",
   "comments",
   "activity",
 ];
 
 const RAIL_LABELS: Record<FileViewerRailTab | "rail" | "toggle", string> = {
+  files: "In this chat",
   details: "Details",
   comments: "Comments",
   activity: "Activity",
@@ -341,6 +411,7 @@ type Kind =
   | "workbook"
   | "word"
   | "card"
+  | "deck"
   | "error";
 type ReadKind = "text" | "table" | "markdown" | "workbook" | "word";
 
@@ -444,6 +515,7 @@ const KIND_LABEL: Record<Kind, string> = {
   workbook: "Spreadsheet",
   word: "Document",
   card: "File",
+  deck: "Deck",
   error: "File",
 };
 
@@ -1397,12 +1469,15 @@ function PreviewStage({
   onSwipe,
   onResolve,
   onFail,
+  onSlideInView,
 }: {
   item: FileViewerItem;
   kind: ReadKind | "card";
   loadPreview: FileViewerProps["loadPreview"];
   onSwipe: (direction: Swipe) => void;
-  onResolve: (kind: Kind) => void;
+  onResolve: (kind: Kind, slides?: readonly DeckSlide[]) => void;
+  /** A deck's slide scrolled into view: Present starts there. */
+  onSlideInView: (index: number) => void;
   /** The built-in read failed: the viewer shows why, with Retry and Download. */
   onFail: (reason: string) => void;
 }) {
@@ -1450,7 +1525,11 @@ function PreviewStage({
     return () => controller.abort();
   }, [immediate, kind]);
   React.useEffect(() => {
-    if (preview) resolveRef.current(preview.kind);
+    if (preview)
+      resolveRef.current(
+        preview.kind,
+        preview.kind === "deck" ? preview.slides : undefined,
+      );
   }, [preview]);
 
   if (!preview)
@@ -1486,6 +1565,15 @@ function PreviewStage({
       return <TableStage item={item} preview={preview} onSwipe={onSwipe} />;
     case "workbook":
       return <WorkbookStage item={item} preview={preview} onSwipe={onSwipe} />;
+    case "deck":
+      return (
+        <DeckStage
+          item={item}
+          slides={preview.slides}
+          onSwipe={onSwipe}
+          onSlideInView={onSlideInView}
+        />
+      );
     case "markdown":
     case "html": {
       const source = preview.kind === "html" ? preview.html : preview.markdown;
@@ -1532,6 +1620,136 @@ function PreviewStage({
         />
       );
   }
+}
+
+/**
+ * A deck's slides, one after another, every word shown, on a quiet ground. It opens at the item's
+ * `slide`, and reports the slide in view so Present starts there.
+ */
+function DeckStage({
+  item,
+  slides,
+  onSwipe,
+  onSlideInView,
+}: {
+  item: FileViewerItem;
+  slides: readonly DeckSlide[];
+  onSwipe: (direction: Swipe) => void;
+  onSlideInView: (index: number) => void;
+}) {
+  const list = React.useRef<HTMLOListElement | null>(null);
+  const viewRef = React.useRef(onSlideInView);
+  React.useLayoutEffect(() => {
+    viewRef.current = onSlideInView;
+  });
+  const start = item.slide ?? 0;
+  React.useEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    const faces = Array.from(root.children) as HTMLElement[];
+    if (start > 0) faces[start]?.scrollIntoView({ block: "start" });
+    viewRef.current(Math.min(start, faces.length - 1));
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const seen = entries.find((entry) => entry.isIntersecting);
+        if (seen) viewRef.current(faces.indexOf(seen.target as HTMLElement));
+      },
+      { root: root.closest("[role=region]"), threshold: 0.6 },
+    );
+    faces.forEach((face) => observer.observe(face));
+    return () => observer.disconnect();
+  }, [start, slides]);
+  if (!slides.length) return <CardStage item={item} onSwipe={onSwipe} />;
+  return (
+    <SheetStage
+      item={item}
+      slot="file-viewer-deck"
+      onSwipe={onSwipe}
+      sheetClassName="max-w-4xl bg-muted"
+    >
+      <ol
+        ref={list}
+        aria-label="Slides"
+        className="flex flex-col gap-4 p-4 sm:p-6"
+      >
+        {slides.map((slide, index) => (
+          <li key={index} className="scroll-mt-4">
+            <DeckSlideFace
+              slide={slide}
+              cover={index === 0}
+              whole
+              role="group"
+              aria-label={`Slide ${index + 1} of ${slides.length}`}
+            />
+          </li>
+        ))}
+      </ol>
+    </SheetStage>
+  );
+}
+
+/** The rail's "In this chat": every item in order, the open one marked; picking one pages to it. */
+function FileList({
+  items,
+  index,
+  label,
+  onPick,
+}: {
+  items: readonly FileViewerItem[];
+  index: number;
+  label: string;
+  onPick: (index: number) => void;
+}) {
+  return (
+    <ol
+      data-slot="file-viewer-files"
+      aria-label={label}
+      className="flex flex-col gap-0.5"
+    >
+      {items.map((file, i) => {
+        const picture =
+          fileKindOf(file.contentType, file.name) === "image"
+            ? (file.thumb?.src ?? file.src ?? null)
+            : null;
+        return (
+          <li key={file.id}>
+            <Button
+              variant="ghost"
+              aria-current={i === index ? "true" : undefined}
+              data-slot="file-viewer-files-item"
+              onClick={() => onPick(i)}
+              className="h-auto w-full min-w-0 justify-start gap-2.5 rounded-item px-2 py-1.5 text-start font-normal aria-[current=true]:bg-state-selected"
+            >
+              <span className="flex w-12 shrink-0 items-center justify-center">
+                {picture ? (
+                  <Thumbnail
+                    src={picture}
+                    alt=""
+                    size="video"
+                    className="rounded-inline"
+                  />
+                ) : (
+                  <FileTypeIcon
+                    contentType={file.contentType}
+                    name={file.name}
+                    tinted
+                    className="size-4"
+                  />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{file.name}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {i + 1} of {items.length}
+                </span>
+              </span>
+            </Button>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /**
@@ -1670,6 +1888,9 @@ function MediaStage({
   );
 }
 
+/** The phone drawer's detents: most of the screen, then all of it. */
+const DEFAULT_DETENTS: readonly (number | string)[] = [0.6, 1];
+
 const chromeButton =
   "text-foreground pointer-coarse:size-11 [&_svg:not([class*='size-'])]:size-5";
 
@@ -1720,6 +1941,12 @@ export function FileViewer({
   defaultRailTab,
   onRailTabChange,
   railLabels,
+  railSide = "end",
+  phoneLayout = "fullscreen",
+  detents = DEFAULT_DETENTS,
+  onDetentChange,
+  className,
+  ref,
 }: FileViewerProps) {
   const page = mode === "page";
   const side = mode === "side";
@@ -1759,26 +1986,53 @@ export function FileViewer({
       ? "error"
       : kindOf(item)
     : "card";
-  // What a preview stage settled on (the app's HTML for a .docx, the card when a read failed).
+  // What a preview stage settled on (the app's HTML for a .docx, the card when a read failed, a
+  // deck's slides).
   const [resolved, setResolved] = React.useState<{
     id: string;
     kind: Kind;
+    slides?: readonly DeckSlide[];
   } | null>(null);
-  const kind: Kind =
-    item && resolved?.id === item.id ? resolved.kind : baseKind;
+  const settled = item && resolved?.id === item.id ? resolved : null;
+  const kind: Kind = settled ? settled.kind : baseKind;
+  const slides = settled?.slides?.length ? settled.slides : null;
   const itemId = item?.id;
   const onResolve = React.useCallback(
-    (next: Kind) => {
-      if (itemId != null) setResolved({ id: itemId, kind: next });
+    (next: Kind, deck?: readonly DeckSlide[]) => {
+      if (itemId != null) setResolved({ id: itemId, kind: next, slides: deck });
     },
     [itemId],
   );
+  // The deck slide in view: Present starts there.
+  const slideInView = React.useRef(0);
+  const onSlideInView = React.useCallback((index: number) => {
+    slideInView.current = Math.max(0, index);
+  }, []);
+  const [presenting, setPresenting] = React.useState<{
+    id: string;
+    at: number;
+  } | null>(null);
   const zoomRef = React.useRef<((op: ZoomOp) => void) | null>(null);
   // The popup itself takes focus on open (a `tabindex="-1"` region, so no tint): the default —
   // the first tabbable, the Download link — would open with it looking hovered.
   const popupNode = React.useRef<HTMLDivElement | null>(null);
   const popupRef = useModalInert<HTMLDivElement>({ ref: popupNode });
   const sideNode = React.useRef<HTMLDivElement | null>(null);
+  const drawerNode = React.useRef<HTMLDivElement | null>(null);
+  // The host's ref joins the viewer's own on whichever element renders.
+  const overlayRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(popupRef, ref as React.Ref<HTMLDivElement>),
+    [popupRef, ref],
+  );
+  const sideRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(sideNode, ref as React.Ref<HTMLDivElement>),
+    [ref],
+  );
+  const drawerRef = React.useMemo(
+    () =>
+      mergeRefs<HTMLDivElement>(drawerNode, ref as React.Ref<HTMLDivElement>),
+    [ref],
+  );
   const { announce, Announcer } = useAnnouncer();
 
   const go = React.useCallback(
@@ -1866,8 +2120,10 @@ export function FileViewer({
 
   // The rail: a tab per slot given; a column beside the stage, a bottom sheet on a phone.
   const labels = { ...RAIL_LABELS, ...railLabels };
-  const railTabs = RAIL_TABS.filter(
-    (key) => rail?.[key] !== undefined && rail?.[key] !== null,
+  const railTabs = RAIL_TABS.filter((key) =>
+    key === "files"
+      ? rail?.files === true
+      : rail?.[key] !== undefined && rail?.[key] !== null,
   );
   const hasRail = railTabs.length > 0;
   const phone = useMediaQuery("(max-width: 767px)");
@@ -1896,6 +2152,27 @@ export function FileViewer({
   const railTab = railTabs.includes(wantedTab) ? wantedTab : railTabs[0];
   const railId = React.useId();
   const titleId = React.useId();
+
+  // The phone drawer: its form is chosen when the viewer opens and held until it closes, so a
+  // resize never swaps the component out from under the reader.
+  const [drawerForm, setDrawerForm] = React.useState(
+    phoneLayout === "drawer" && phone,
+  );
+  const wantsDrawer = mode === "overlay" && phoneLayout === "drawer" && phone;
+  const [lastOpen, setLastOpen] = React.useState(open);
+  if (lastOpen !== open) {
+    setLastOpen(open);
+    if (open && drawerForm !== wantsDrawer) setDrawerForm(wantsDrawer);
+  } else if (!open && drawerForm !== wantsDrawer) setDrawerForm(wantsDrawer);
+  const drawer = mode === "overlay" && drawerForm;
+  const [detent, setDetent] = React.useState<number | string>(detents[0] ?? 1);
+  const [detentOpen, setDetentOpen] = React.useState(open);
+  if (detentOpen !== open) {
+    setDetentOpen(open);
+    if (open) setDetent(detents[0] ?? 1);
+  }
+  const Title = drawer ? DrawerPrimitive.Title : DialogPrimitive.Title;
+  const Close = drawer ? DrawerPrimitive.Close : DialogPrimitive.Close;
 
   if (!item) return null;
 
@@ -1940,9 +2217,23 @@ export function FileViewer({
           key={key}
           value={key}
           data-slot="file-viewer-rail-panel"
-          className="relative min-h-0 overflow-y-auto p-4"
+          className={cn(
+            "relative min-h-0 overflow-y-auto p-4",
+            key === "files" && "p-2",
+          )}
         >
-          {resolveSlot(rail?.[key], item)}
+          {key === "files" ? (
+            <FileList
+              items={items}
+              index={current}
+              label={labels.files}
+              onPick={(next) => {
+                if (next !== current) onIndexChange(next);
+              }}
+            />
+          ) : (
+            resolveSlot(rail?.[key], item)
+          )}
         </TabsContent>
       ))}
     </Tabs>
@@ -1998,12 +2289,12 @@ export function FileViewer({
               <span className="block truncate">{item.name}</span>
             </h1>
           ) : (
-            <DialogPrimitive.Title
+            <Title
               data-slot="file-viewer-title"
               className="min-w-0 text-sm font-medium"
             >
               <span className="block truncate">{item.name}</span>
-            </DialogPrimitive.Title>
+            </Title>
           )}
           {count > 1 ? (
             <span
@@ -2046,6 +2337,20 @@ export function FileViewer({
           data-slot="file-viewer-controls"
           className="relative flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-none"
         >
+          {kind === "deck" && slides ? (
+            <Button
+              variant="ghost"
+              data-slot="file-viewer-present"
+              aria-label="Present"
+              onClick={() =>
+                setPresenting({ id: item.id, at: slideInView.current })
+              }
+              className="text-foreground pointer-coarse:h-11 max-sm:aspect-square max-sm:px-0 max-sm:[&>span]:sr-only"
+            >
+              <PresentationIcon data-icon="inline-start" />
+              <span>Present</span>
+            </Button>
+          ) : null}
           {actions ? (
             <div
               data-slot="file-viewer-actions"
@@ -2104,7 +2409,7 @@ export function FileViewer({
           ) : null}
         </div>
         {page ? null : (
-          <DialogPrimitive.Close
+          <Close
             data-slot="file-viewer-close"
             render={
               <Button
@@ -2116,15 +2421,22 @@ export function FileViewer({
             }
           >
             <XIcon />
-          </DialogPrimitive.Close>
+          </Close>
         )}
       </div>
 
       <div data-slot="file-viewer-body" className="flex min-h-0 flex-1">
         <div
           data-slot="file-viewer-stage"
+          // In the drawer the stage keeps its own gestures (pan, pinch, paging, swipe down to
+          // close); the drawer moves by its grab handle.
+          data-base-ui-swipe-ignore={drawer ? "" : undefined}
           className={cn(
             "relative min-h-0 min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] [container-type:size]",
+            // At a lower detent the drawer's bottom is off screen: the stage keeps its file in the
+            // part that shows (Base UI's offset is the height hidden below the screen's edge).
+            drawer &&
+              "pb-[max(env(safe-area-inset-bottom),var(--viewer-hidden,0px))] transition-[padding] duration-layout ease-enter",
             // A PDF's white pages need a ground to sit on in the page's own theme.
             side && baseKind === "pdf" && "bg-muted",
           )}
@@ -2180,6 +2492,7 @@ export function FileViewer({
               onSwipe={onSwipe}
               onResolve={onResolve}
               onFail={onFail}
+              onSlideInView={onSlideInView}
             />
           )}
 
@@ -2214,14 +2527,29 @@ export function FileViewer({
           <aside
             id={railId}
             data-slot="file-viewer-rail"
+            data-side={railSide}
             aria-label={labels.rail}
-            className="flex w-80 min-h-0 shrink-0 flex-col border-s border-border bg-background pb-[env(safe-area-inset-bottom)] xl:w-96"
+            className={cn(
+              "flex w-80 min-h-0 shrink-0 flex-col border-border bg-background pb-[env(safe-area-inset-bottom)] xl:w-96",
+              railSide === "start" ? "order-first border-e" : "border-s",
+            )}
           >
             {railBody}
           </aside>
         ) : null}
       </div>
       {railSheet}
+      {slides ? (
+        <DeckPresenter
+          slides={slides}
+          name={item.name}
+          open={presenting?.id === item.id}
+          startAt={presenting?.at ?? 0}
+          onOpenChange={(next) => {
+            if (!next) setPresenting(null);
+          }}
+        />
+      ) : null}
       <Announcer />
     </>
   );
@@ -2235,12 +2563,16 @@ export function FileViewer({
   if (page)
     return (
       <section
+        ref={ref as React.Ref<HTMLElement>}
         data-slot="file-viewer"
         data-mode="page"
         data-kind={kind}
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
-        className="flex h-full min-h-96 min-w-0 flex-col bg-background text-foreground"
+        className={cn(
+          "flex h-full min-h-96 min-w-0 flex-col bg-background text-foreground",
+          className,
+        )}
       >
         {framed}
       </section>
@@ -2251,7 +2583,7 @@ export function FileViewer({
     return (
       <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
         <SheetContent
-          ref={sideNode}
+          ref={sideRef}
           side="right"
           showCloseButton={false}
           initialFocus={sideNode}
@@ -2259,11 +2591,49 @@ export function FileViewer({
           data-mode="side"
           data-kind={kind}
           onKeyDown={onKeyDown}
-          className="gap-0 bg-background p-0 text-foreground duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-[side=right]:w-full data-[side=right]:sm:w-full data-[side=right]:sm:max-w-none data-[side=right]:lg:w-[min(44rem,50vw)]"
+          className={cn(
+            "gap-0 bg-background p-0 text-foreground duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-[side=right]:w-full data-[side=right]:sm:w-full data-[side=right]:sm:max-w-none data-[side=right]:lg:w-[min(44rem,50vw)]",
+            className,
+          )}
         >
           {framed}
         </SheetContent>
       </Sheet>
+    );
+
+  // On a phone, a bottom drawer with detents: dragged by its grab handle, down past the lowest to close.
+  if (drawer)
+    return (
+      <Drawer
+        open={open}
+        onOpenChange={(next) => onOpenChange?.(next)}
+        flush
+        showSwipeHandle
+        snapPoints={[...detents]}
+        snapPoint={detent}
+        onSnapPointChange={(next) => {
+          if (next == null) return;
+          setDetent(next);
+          onDetentChange?.(next);
+        }}
+      >
+        <DrawerContent
+          ref={drawerRef}
+          initialFocus={drawerNode}
+          showCloseButton={false}
+          data-slot="file-viewer"
+          data-mode="drawer"
+          data-kind={kind}
+          onKeyDown={onKeyDown}
+          // Base UI's snap offset doesn't inherit: the popup hands it on to the stage.
+          className={cn(
+            "dark bg-background text-foreground [--viewer-hidden:var(--drawer-snap-point-offset,0px)]",
+            className,
+          )}
+        >
+          {framed}
+        </DrawerContent>
+      </Drawer>
     );
 
   return (
@@ -2275,14 +2645,17 @@ export function FileViewer({
           className="fixed inset-0 z-50 bg-black/10 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         />
         <DialogPrimitive.Popup
-          ref={popupRef}
+          ref={overlayRef}
           data-slot="file-viewer"
           data-mode="overlay"
           data-kind={kind}
           initialFocus={popupNode}
           onKeyDown={onKeyDown}
           // LAY-24: in the desktop app the viewer starts below the window's title row.
-          className="dark fixed inset-0 z-50 flex flex-col in-data-desktop-titlebar:top-(--shell-globalbar-height) bg-background text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className={cn(
+            "dark fixed inset-0 z-50 flex flex-col in-data-desktop-titlebar:top-(--shell-globalbar-height) bg-background text-foreground outline-none data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+            className,
+          )}
         >
           {framed}
         </DialogPrimitive.Popup>

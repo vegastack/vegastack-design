@@ -29,6 +29,7 @@ import {
   AttachmentTrigger,
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
+import { DECK_SLIDES } from "./deck-preview";
 
 /** A tiny stand-in for the landscape fixture — what a stored image's `blur` data URL holds. */
 const BLUR = "/preview/landscape-blur.svg";
@@ -602,6 +603,80 @@ export function fileViewerError(): ReactNode {
         Open notes.md
       </Button>
       <FileViewer mode="side" items={[GONE]} {...viewer.props} />
+    </Wrapper>
+  );
+}
+
+/** The host read the deck: its slides, one after another, with Present in the header. */
+async function loadDeck(
+  item: FileViewerItem,
+): Promise<FileViewerPreview | null> {
+  if (!item.name.endsWith(".pptx")) return loadPreview(item);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return { kind: "deck", slides: DECK_SLIDES };
+}
+
+/** A deck in the viewer: every slide to read; Present starts at the slide in view. */
+export function fileViewerDeck(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <Button variant="outline" onClick={() => viewer.open(0)}>
+        <PresentationIcon data-icon="inline-start" />
+        Open the deck
+      </Button>
+      <FileViewer
+        items={[{ ...DECK, name: "lobby-lighting-refresh.pptx" }]}
+        loadPreview={loadDeck}
+        {...viewer.props}
+      />
+    </Wrapper>
+  );
+}
+
+const CHAT_FILES: FileViewerItem[] = [
+  IMAGES[0]!,
+  { ...DECK, name: "lobby-lighting-refresh.pptx" },
+  PDF,
+  ...IMAGES.slice(1),
+  CSV,
+];
+
+/** One viewer per chat: "In this chat" at the start lists every file, the open one marked. */
+export function fileViewerInThisChat(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <Button variant="outline" onClick={() => viewer.open(0)}>
+        Open the chat&rsquo;s files
+      </Button>
+      <FileViewer
+        items={CHAT_FILES}
+        loadPreview={loadDeck}
+        rail={{ files: true }}
+        railSide="start"
+        defaultRailOpen
+        {...viewer.props}
+      />
+    </Wrapper>
+  );
+}
+
+/** On a phone, a bottom drawer with detents: drag the header up to fill the screen, down to close. */
+export function fileViewerDrawer(): ReactNode {
+  const viewer = useViewer();
+  return (
+    <Wrapper>
+      <Button variant="outline" onClick={() => viewer.open(0)}>
+        Open in the drawer
+      </Button>
+      <FileViewer
+        items={CHAT_FILES}
+        loadPreview={loadDeck}
+        phoneLayout="drawer"
+        rail={{ files: true }}
+        {...viewer.props}
+      />
     </Wrapper>
   );
 }

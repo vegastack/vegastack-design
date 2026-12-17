@@ -1,0 +1,111 @@
+---
+title: Media Group
+description: A step's pictures and videos laid out by count — one whole, two to four as a grid, five or more as a carousel — opening one viewer.
+audience: public
+registry: media-group
+status: stable
+since: 0.177.0
+a11y: tiles are named buttons; the carousel takes ←/→
+preview: mediaGroup
+---
+
+## Install
+
+<InstallSteps name="media-group" />
+
+## Usage
+
+```tsx
+import { AttachmentPreview } from "@/components/ui/attachment";
+import { MediaGroup } from "@/components/ui/media-group";
+
+<AttachmentPreview>
+  <MediaGroup items={step.pictures} />
+</AttachmentPreview>;
+```
+
+The pictures an agent made in one step show together, laid out by how many there are (chat
+artifacts A4): one shows whole at its own shape (pass `width` and `height` so its box keeps that
+shape before it loads), two to four as a grid of square tiles, and five or more as a carousel with
+a counter. Each tile opens the [`FileViewer`](/docs/components/file-viewer) at itself. Inside an
+[`AttachmentPreview`](/docs/components/attachment) the viewer is that scope's one viewer, paging
+through the group with the chat's file cards and players; with no scope around it the group pages
+through its own tiles. Items are `FileViewerItem`s, so a tile hands the viewer the same file it
+shows.
+
+<ComponentPreview name="mediaGroup" file="components/preview/media-group.tsx" />
+
+## Scope
+
+- Owns: the layout by count, the tiles, the carousel's counter and arrows, and joining the
+  nearest preview scope.
+- Does not own: the viewer (`FileViewer`, through `AttachmentPreview`), the step's actions
+  (Download all, Save to Library) — put them in a row under the group.
+- Compose with: `AttachmentPreview` (one viewer per chat), `FilePreview` (the step's other files).
+
+## Examples
+
+### Two to four: a grid
+
+Two or four tiles sit two to a row; three sit in one row of three.
+
+<ComponentPreview
+  name="mediaGroupGrid"
+  file="components/preview/media-group.tsx"
+/>
+
+### Five or more: a carousel
+
+One row that snaps tile by tile, three to a view on a wide container and most of one on a phone,
+so the next picture peeks in. The counter reads "1 / 7". The arrows show on hover or focus, never
+on a touch screen, where the row swipes; <kbd>←</kbd> and <kbd>→</kbd> move it. It never moves on
+its own.
+
+<ComponentPreview
+  name="mediaGroupCarousel"
+  file="components/preview/media-group.tsx"
+/>
+
+### Videos
+
+A video tile shows its `thumb` (or its own first frame) with a play mark; the viewer plays it.
+
+<ComponentPreview
+  name="mediaGroupVideo"
+  file="components/preview/media-group.tsx"
+/>
+
+### One viewer with the chat's files
+
+<ComponentPreview
+  name="mediaGroupOneViewer"
+  file="components/preview/media-group.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/media-group.tsx"
+  name="MediaGroupProps"
+/>
+
+## Accessibility
+
+- Each tile is one button, "Open `<name>`" ("Play `<name>`" for a video); the picture inside is
+  decorative.
+- The carousel is a region named "`<n>` images", each slide "`<i>` of `<n>`"; the arrows are
+  named buttons and disable at either end.
+
+| Key                                      | Action                         |
+| ---------------------------------------- | ------------------------------ |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>      | Open the viewer at the picture |
+| <kbd>←</kbd> / <kbd>→</kbd> (in the row) | Previous or next picture       |
+
+<StatesTested name="media-group" />
+
+## Do / Don't
+
+<DoDont
+  do="Show a step's pictures together, laid out by how many there are."
+  dont="Stack seven full-size pictures down the answer, or autoplay a carousel."
+/>
