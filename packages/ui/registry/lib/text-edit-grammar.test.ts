@@ -27,6 +27,7 @@ import {
   DEFAULT_LIVE_BLOCK_KINDS,
   liveBlockNames,
   mentionKindNoun,
+  setMentionKindNouns,
   mentionLabels,
   mentionStateLabel,
   mentionToken,
@@ -503,4 +504,22 @@ test("highlightText and typedFirstLine read a highlight as its text", () => {
       "==",
     ),
   ).toBe("==a== b");
+});
+
+test("host kind nouns name a restricted mention made without a resolver", () => {
+  try {
+    setMentionKindNouns({ task: "Task", crm: "CRM", user: "Member" });
+    expect(mentionToken("task", "restricted:t9", "Secret plan").label).toBe(
+      "Restricted task",
+    );
+    expect(mentionStateLabel("crm", "deleted")).toBe("Deleted CRM");
+    expect(mentionKindNoun("user")).toBe("Member");
+    expect(mentionKindNoun("task", "Job")).toBe("Job");
+    expect(mentionKindNoun("toString")).toBe("Item");
+  } finally {
+    setMentionKindNouns({});
+  }
+  expect(mentionToken("task", "restricted:t9", "Secret plan").label).toBe(
+    "Restricted item",
+  );
 });

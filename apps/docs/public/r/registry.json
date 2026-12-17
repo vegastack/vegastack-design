@@ -2963,7 +2963,7 @@
         "version": "0.176.0",
         "whenToUse": "Reading or writing the Markdown constructs TextEdit stores — mentions, callouts, toggles, media, image widths — on a server or in a light renderer.",
         "whenNotToUse": "Parsing a whole document — use text-edit-markdown.",
-        "integrity": "sha256-7Cyip+aY2KxqHTZnH1f5flxAWbWIGt/ndHAIqa/n8bY="
+        "integrity": "sha256-uDRaxqa5rjO7C7G6dzMqIW5KzXQEtam41ky8X+vGD7c="
       }
     },
     {
