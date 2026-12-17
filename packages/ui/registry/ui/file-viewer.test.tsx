@@ -255,7 +255,7 @@ test("a file that cannot be read says why, with Retry and Download, and Retry re
     ).length;
   const before = reads();
   (
-    screen.getByRole("button", { name: "Retry" }).element() as HTMLElement
+    screen.getByRole("button", { name: "Try again" }).element() as HTMLElement
   ).click();
   await expect.poll(reads).toBe(before + 1);
   await expect.poll(kindShown).toBe("error");

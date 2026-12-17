@@ -530,7 +530,7 @@ const DEFAULT_LABELS: AgentPanelLabels = {
   giveAccess: "Give access",
   approve: "Approve",
   decline: "Decline",
-  retry: "Retry",
+  retry: "Try again",
   reconnect: "Reconnect",
   markDone: "Mark task done",
   stoppedBy: (person) => `Stopped by ${person}`,

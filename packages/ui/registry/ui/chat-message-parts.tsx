@@ -442,7 +442,7 @@ function MessageParts({
           changed={turn.error.changed}
           action={
             turn.error.retryable && onRetry
-              ? { label: "Retry this step", onClick: onRetry }
+              ? { label: "Try this step again", onClick: onRetry }
               : undefined
           }
         />

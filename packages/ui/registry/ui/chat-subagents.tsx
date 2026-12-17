@@ -24,7 +24,7 @@ import {
  *
  * While the turn runs the rows show at once (the turn's live line already carries its one spinner,
  * so the block has none): a status word, the short title the engine gave the Subagent, and quiet
- * meta — "3 steps · 0:41", "waiting on you", "ran out of steps · Retry". Settled, the block is one
+ * meta — "3 steps · 0:41", "waiting on you", "ran out of steps · Try again". Settled, the block is one
  * muted sentence that opens the same rows. Failures are words with a Retry, never a red ✕.
  * A Subagent that finished says how its part went: Done (the only row with a check), Partially done
  * or Couldn't finish with its reason, or Finished with "No outcome reported" when its answer didn't say.
@@ -308,7 +308,7 @@ function SubagentRow({
           onClick={() => onRetry(view.callId)}
           className="shrink-0"
         >
-          Retry
+          Try again
         </Button>
       ) : null}
     </li>
@@ -317,7 +317,7 @@ function SubagentRow({
 
 /**
  * A turn's Subagents as one block. Live, the rows show at once — status word, title, quiet meta,
- * "waiting on you" linking to the one bundled request, "ran out of steps · Retry" — and each opens
+ * "waiting on you" linking to the one bundled request, "ran out of steps · Try again" — and each opens
  * its steps beside the chat. Settled, one muted sentence ("Finished 4 Subagents · 1 stopped (ran
  * out of steps) · $0.006") opens the same rows. The block never spins: the turn's live line does.
  *

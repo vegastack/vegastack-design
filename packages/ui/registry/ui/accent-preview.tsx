@@ -57,7 +57,7 @@ const LABELS: AccentPreviewLabels = {
   inProgress: "In progress",
   done: "Done",
   remove: "Delete",
-  retry: "Retry",
+  retry: "Try again",
 };
 
 /** Props accepted by `AccentPreview`. */

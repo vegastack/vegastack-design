@@ -137,7 +137,7 @@ function ResultLine({
           size="xs"
           onClick={() => onRetry(result.index)}
         >
-          Retry
+          Try again
         </Button>
       ) : null}
     </div>

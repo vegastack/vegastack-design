@@ -638,7 +638,7 @@ function UploadRow({ upload }: { upload: LibraryUpload }) {
       </AttachmentContent>
       <AttachmentActions className="gap-1">
         {state === "error" ? (
-          <AttachmentAction aria-label={`Retry ${upload.name}`}>
+          <AttachmentAction aria-label={`Try ${upload.name} again`}>
             <RefreshCwIcon />
           </AttachmentAction>
         ) : null}

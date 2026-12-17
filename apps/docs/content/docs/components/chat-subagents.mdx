@@ -27,7 +27,7 @@ import { BackgroundWork, SubagentsBlock } from "@/components/ui/chat-subagents";
 ```
 
 While the turn runs the rows show at once: a status word, the short title the engine gave the
-Subagent and quiet meta ("3 steps · 41s", "waiting on you", "ran out of steps · Retry"). Each row
+Subagent and quiet meta ("3 steps · 41s", "waiting on you", "ran out of steps · Try again"). Each row
 opens its steps beside the chat (a sheet on a phone). Settled, the block is one muted sentence
 ("Finished 4 Subagents · 1 stopped (ran out of steps) · $0.006") that opens the same rows. The
 block never spins — the turn's live line does. `BackgroundWork` is a chip while work is live or
@@ -57,7 +57,7 @@ One sentence that opens the rows.
 
 A Subagent that finished says how its part went, in `outcome` (`done`, `partial`, `couldnt`,
 `unknown`) with `outcomeReason`. Only Done has the check. Partially done and Couldn't finish show
-the reason and a Retry; an answer that didn't say, or an output with no `outcome`, reads Finished
+the reason and a Try again button; an answer that didn't say, or an output with no `outcome`, reads Finished
 with "No outcome reported", never as done. Settled, the line counts them: "1 partially done (2 of
 3 catalogues)", "1 couldn't finish (the price list was empty)", "1 no outcome reported".
 
@@ -89,7 +89,7 @@ A chip while live or partly failed; a muted line once settled.
 
 ## Accessibility
 
-- Each row is a button named by its status word, title and meta; Retry and "waiting on you" are separate buttons.
+- Each row is a button named by its status word, title and meta; Try again and "waiting on you" are separate buttons.
 - The settled line is a disclosure (`aria-expanded`).
 
 <StatesTested name="chat-subagents" />
@@ -97,6 +97,6 @@ A chip while live or partly failed; a muted line once settled.
 ## Do / Don't
 
 <DoDont
-  do="Let a failed Subagent say why in words and offer Retry."
+  do="Let a failed Subagent say why in words and offer Try again."
   dont="Show a spinner per row or a red ✕."
 />

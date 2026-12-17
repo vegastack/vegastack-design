@@ -424,7 +424,7 @@ export interface ThreadLabels {
   deny: string;
   /** @default "Stop" */
   stop: string;
-  /** @default "Retry" */
+  /** @default "Try again" */
   retry: string;
   /** @default "Continue" */
   continue: string;
@@ -451,7 +451,7 @@ export const THREAD_LABELS: ThreadLabels = {
   approve: "Approve",
   deny: "Deny",
   stop: "Stop",
-  retry: "Retry",
+  retry: "Try again",
   continue: "Continue",
   reopen: "Reopen",
   resolve: "Resolve",

@@ -3522,7 +3522,7 @@ function usePropertySave(
           title: `Couldn't save ${label}`,
           description: error instanceof Error ? error.message : undefined,
           actionProps: {
-            children: "Retry",
+            children: "Try again",
             onClick: () => {
               toast.close(id);
               save(next);

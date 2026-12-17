@@ -52,7 +52,7 @@ test("a preview that can't load says why, and Retry reads again", async () => {
     fetchSpy.mock.calls.filter(([url]) => String(url).includes("not-here"))
       .length;
   const before = reads();
-  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   await expect.poll(reads).toBe(before + 1);
 });
 

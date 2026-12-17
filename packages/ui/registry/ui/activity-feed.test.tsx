@@ -542,10 +542,10 @@ test("cursor pages load at the scroll edge and a failed page requires a retry", 
   )!;
   scroller.scrollTop = scroller.scrollHeight;
   await expect
-    .element(screen.getByRole("button", { name: "Retry loading earlier" }))
+    .element(screen.getByRole("button", { name: "Try loading earlier again" }))
     .toBeVisible();
   expect(screen.container.textContent).not.toContain("earlier change");
-  await screen.getByRole("button", { name: "Retry loading earlier" }).click();
+  await screen.getByRole("button", { name: "Try loading earlier again" }).click();
   await expect
     .element(screen.getByText("earlier change", { exact: false }))
     .toBeInTheDocument();

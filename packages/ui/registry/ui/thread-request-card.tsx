@@ -163,7 +163,7 @@ function RequestLine({
               </span>
               {retryable && onRetry ? (
                 <Button variant="outline" size="xs" onClick={onRetry}>
-                  Retry
+                  Try again
                 </Button>
               ) : null}
             </>

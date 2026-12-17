@@ -44,7 +44,7 @@ export interface StatusLineProps extends Omit<
  * updates on its own", a failure with its reason and a Retry, or a quiet notice.
  *
  * @example
- * <StatusLine status="error" action={<Button size="xs" variant="outline" onClick={retry}>Retry</Button>}>
+ * <StatusLine status="error" action={<Button size="xs" variant="outline" onClick={retry}>Try again</Button>}>
  *   Transcription failed: the recording is empty.
  * </StatusLine>
  */

@@ -46,7 +46,7 @@ import { SourceList } from "@/components/ui/source-list";
     <MarkdownView typeScale="reading" citation={cite}>{answer}</MarkdownView>
     <SourceList sources={sources} />
     <div className="flex items-center gap-2">
-      <MessageActions>{/* Copy, Retry, 👍, 👎 */}</MessageActions>
+      <MessageActions>{/* Copy, Try again, 👍, 👎 */}</MessageActions>
       <MessageTime date={answer.createdAt} reveal="hover" />
     </div>
   </MessageContent>
@@ -234,7 +234,7 @@ them into one row that opens the full list. `MessageAsk` marks where the agent a
 ### Notices and failures
 
 `MessageNotice` is a quiet line with one action. A failed turn is `MessageStatus` with
-`status="error"` and a Retry. Neither is a live region, so reopening a chat stays silent; pass `live`
+`status="error"` and a Try again button. Neither is a live region, so reopening a chat stays silent; pass `live`
 to the one that just appeared because of what the person did.
 
 <ComponentPreview
@@ -341,7 +341,7 @@ muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`
   the icon alone shows them.
 - `MessageActions` keeps its buttons in the Tab order while hidden: focus reveals them. It makes
   every button in it one 24px square with a 14px icon, the size of the answer's text (28px and 16px
-  with a coarse pointer or below `sm`, where that text is 16px), whatever size it was given and whether or not a `TooltipTrigger` or `PopoverTrigger` wraps it, so Copy, Retry, 👍
+  with a coarse pointer or below `sm`, where that text is 16px), whatever size it was given and whether or not a `TooltipTrigger` or `PopoverTrigger` wraps it, so Copy, Try again, 👍
   and 👎 are always one style. Put only icon buttons in the row. `MessageTime reveal="hover"`
   reveals the same way.
 - `MessageActivity` and each step with children are disclosures: buttons with

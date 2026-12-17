@@ -330,7 +330,7 @@ function StateBody({
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RotateCw aria-hidden />
-          Retry
+          Try again
         </Button>
       ) : null}
     </div>

@@ -1177,7 +1177,7 @@ export function EditableCell({
               title: `Couldn't save ${name}`,
               description: error instanceof Error ? error.message : undefined,
               actionProps: {
-                children: "Retry",
+                children: "Try again",
                 onClick: () => {
                   toast.close(id);
                   handleCommitRef.current(next);

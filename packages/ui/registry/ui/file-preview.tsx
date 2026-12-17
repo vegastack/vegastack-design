@@ -285,7 +285,7 @@ function FilePreviewCard({
           onClick={retry}
           className="relative h-auto px-0 text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
         >
-          Retry
+          Try again
         </Button>
       </p>
     );

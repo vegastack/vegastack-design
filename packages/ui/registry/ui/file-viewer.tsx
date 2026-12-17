@@ -1572,7 +1572,7 @@ function ErrorStage({
             className="pointer-coarse:h-11 pointer-coarse:px-4"
           >
             <RotateCwIcon data-icon="inline-start" />
-            Retry
+            Try again
           </Button>
           <a
             href={item.downloadHref}

@@ -1576,7 +1576,7 @@ test("mentions: a failed search says so with Retry; Retry (or Enter) asks again"
   const retry = mentionMenu()!.querySelector(
     '[data-slot="suggestion-menu-status-action"]',
   ) as HTMLButtonElement;
-  expect(retry.textContent).toBe("Retry");
+  expect(retry.textContent).toBe("Try again");
   fail = false;
   retry.click();
   await vi.waitFor(() =>
@@ -1682,7 +1682,7 @@ test("uploads: a rejected upload stays as a failed placeholder with Retry and Re
   await expect.element(failed).toBeVisible();
   expect(box.element().querySelector("[data-uploading]")).toBeNull();
   expect(onFailedUploadsChange).toHaveBeenLastCalledWith(1);
-  await screen.getByRole("button", { name: `Retry ${file.name}` }).click();
+  await screen.getByRole("button", { name: `Try ${file.name} again` }).click();
   await vi.waitFor(() => expect(onImageUpload).toHaveBeenCalledTimes(2));
   await vi.waitFor(() => expect(onUploadError).toHaveBeenCalledTimes(2));
   await screen.getByRole("button", { name: `Remove ${file.name}` }).click();

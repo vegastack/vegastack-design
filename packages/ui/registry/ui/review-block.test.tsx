@@ -60,7 +60,7 @@ test("after applying, a failed row says why and retries on its own", async () =>
   await expect
     .element(screen.getByText("Couldn't apply: The task was deleted"))
     .toBeInTheDocument();
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   expect(onRetry).toHaveBeenCalledWith(1);
 });
 

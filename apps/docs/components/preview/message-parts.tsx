@@ -74,7 +74,7 @@ function Actions({ reveal }: { reveal?: "hover" | "always" }): ReactNode {
       <Button size="icon-sm" variant="ghost" aria-label="Copy">
         <CopyIcon aria-hidden />
       </Button>
-      <Button size="icon-sm" variant="ghost" aria-label="Retry">
+      <Button size="icon-sm" variant="ghost" aria-label="Try again">
         <RefreshCcwIcon aria-hidden />
       </Button>
       <Toggle aria-label="Good answer">

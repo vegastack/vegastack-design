@@ -155,7 +155,7 @@ const DEFAULT_LABELS: FolderTreeLabels = {
   loading: "Loading…",
   empty: "Empty",
   error: "Couldn't load",
-  retry: "Retry",
+  retry: "Try again",
   showAll: (hidden) => `Show all · ${hidden} more`,
   toggle: (label) => `${label} folder`,
   toggleSection: (label) => `${label} section`,

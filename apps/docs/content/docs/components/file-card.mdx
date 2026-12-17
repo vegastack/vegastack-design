@@ -117,7 +117,7 @@ button).
 
 ### Wording
 
-The built-in names and text — `Actions for {name}`, `Download {name}`, `Retry {name}`, "Finishing
+The built-in names and text — `Actions for {name}`, `Download {name}`, `Try again: {name}`, "Finishing
 upload" — are overridable through the `labels` prop of `FileCard` and of `UploadCard`, for another
 language or house style.
 
@@ -125,7 +125,7 @@ language or house style.
 
 `UploadCard` lays out like a `FileCard`, so a list swaps one for the other as a file finishes. It shows
 a determinate bar (`progress`), "preparing" while `progress` is `null`, "Finishing upload" once the
-bytes are up (`finishing`), and on `error` the reason with Retry. Cancel is always there; `cancellable={false}`
+bytes are up (`finishing`), and on `error` the reason with Try again. Cancel is always there; `cancellable={false}`
 disables it.
 
 <ComponentPreview name="uploadCard" file="components/preview/file-card.tsx" />

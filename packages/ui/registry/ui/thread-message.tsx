@@ -364,7 +364,7 @@ function ThreadReplyActions({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label="Retry"
+          aria-label="Try again"
           onClick={onRetry}
         >
           <RotateCcw aria-hidden="true" strokeWidth={1.5} />
