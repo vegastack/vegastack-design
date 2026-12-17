@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.177.1 sha256-mkUH/tQZiHWC+Hgb39rBZhPGFMeXgHkNoKIYu+OsX18=
+// @vegastack inline-chip@0.177.1 sha256-RvCWziOGvuZUjDYyyk2v2sUNvxmPo4Wm2OJ0Qsj4kts=
 
 "use client";
 
@@ -19,7 +19,7 @@ import {
   kindEntry,
   mapMentionLinks,
   mentionKindNoun,
-  mentionLabels,
+  mentionParts,
   mentionStateLabel,
   RESTRICTED_MENTION_PREFIX,
   trustedDisplayLabel,
@@ -266,7 +266,8 @@ export function useInlineChipResolver(): InlineChipResolver | null {
  * Turns the person's or an agent's Markdown into the plain text this reader may see: each mention
  * as its label, a restricted one (its `restricted:` id, or the nearest `InlineChipProvider`'s
  * state) as "Restricted <noun>", never its stored label or real id
- * (`mentionLabels(markdownAsShown(markdown, resolver))`). The one way a part shows Markdown as
+ * (each `mentionParts` token through `mentionAsShown`, never reparsed, so the provider's noun
+ * stands). The one way a part shows Markdown as
  * plain visible text or puts it in an attribute (`title`, `aria-label`).
  *
  * Restricted-mention policy rule (f): plain-text props (titles, summaries, statuses, reasons,
@@ -284,7 +285,16 @@ export function useInlineChipResolver(): InlineChipResolver | null {
 export function useShownText(): (markdown: string) => string {
   const resolver = useInlineChipResolver();
   return React.useCallback(
-    (markdown: string) => mentionLabels(markdownAsShown(markdown, resolver)),
+    (markdown: string) =>
+      markdown.includes("mention://")
+        ? mentionParts(markdown)
+            .map((part) =>
+              typeof part === "string"
+                ? part
+                : mentionShownLabel(part, resolver),
+            )
+            .join("")
+        : markdown,
     [resolver],
   );
 }
@@ -424,6 +434,19 @@ export function mentionAsShown(
 }
 
 /**
+ * The words a mention shows this reader as plain text: a restricted, deleted or former one's
+ * `mentionAsShown` words, else the provider's current name (`mentionDisplay`), so a renamed record
+ * reads its new name.
+ */
+function mentionShownLabel(
+  token: MentionToken,
+  resolver: InlineChipResolver | null,
+): string {
+  const shown = mentionAsShown(token, resolver);
+  return shown.restricted ? shown.label : mentionDisplay(token, resolver).label;
+}
+
+/**
  * Markdown as it may leave this reader (a Copy button, "Copy as Markdown"): every mention link
  * through the tokenizer (`mapMentionLinks`) and the provider's restriction (`mentionAsShown`).
  *
@@ -439,7 +462,8 @@ export function markdownAsShown(
 
 /**
  * Words and mentions as this reader may see them — an outline entry, a copy-link label, a comment
- * highlight's name: each mention reads as `@` and its `mentionDisplay` label.
+ * highlight's name: each mention reads as `@` and its `mentionAsShown` label (restricted, deleted
+ * and former included).
  *
  * @example
  * inlineChipHeadingText(["Plan ", mentionToken("page", "p9", "Board")], resolver);
@@ -448,10 +472,7 @@ export function inlineChipHeadingText(
   parts: readonly HeadingPart[],
   resolver: InlineChipResolver | null,
 ): string {
-  return headingPartsText(
-    parts,
-    (token) => mentionDisplay(token, resolver).label,
-  );
+  return headingPartsText(parts, (token) => mentionShownLabel(token, resolver));
 }
 
 /**
