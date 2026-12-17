@@ -1,23 +1,51 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, CheckCheck, FileText, SquareCheck } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCheck,
+  ChevronDown,
+  FileText,
+  MessageCircle,
+  SquareCheck,
+} from "lucide-react";
 import {
   Inbox,
+  InboxDetail,
+  InboxDetailBanner,
+  InboxDetailFacts,
+  InboxDetailFine,
+  InboxDetailFooter,
+  InboxDetailHeader,
+  InboxDetailHistory,
+  InboxDetailPane,
+  InboxDetailPreview,
+  InboxDetailQuote,
+  InboxDetailSources,
   InboxEmpty,
+  InboxError,
   InboxFilters,
   InboxGroup,
   InboxHeaderAction,
   InboxList,
   InboxMenuAction,
   InboxRow,
+  InboxMoveBack,
   InboxSkeleton,
+  InboxSplit,
+  InboxStepper,
   InboxUpdateGroup,
   InboxUpdateLine,
   type InboxLabel,
 } from "@/components/ui/inbox";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { ListError } from "@/components/ui/list-error";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { SnoozeChoice } from "@/components/ui/snooze-menu";
 import { DEMO_ANCHOR } from "@/lib/demo-now";
 
 // A fixed instant: a module-level `Date.now()` differs between the server and the browser, and
@@ -354,7 +382,7 @@ export function inboxRowLabels(): ReactNode {
   );
 }
 
-/** A Snoozed row: "Returns {text}" ends the line and Unsnooze is the one button. */
+/** A Snoozed row: "Returns {text}" ends the line; Unsnooze, and Change time ▾ with the Snooze menu. */
 export function inboxRowSnoozed(): ReactNode {
   const [snoozed, setSnoozed] = useState(true);
   return (
@@ -374,6 +402,11 @@ export function inboxRowSnoozed(): ReactNode {
               returns={{
                 text: "tomorrow, 9:30",
                 onUnsnooze: () => setSnoozed(false),
+                changeTime: {
+                  choices: SNOOZE_CHOICES,
+                  maxUntil: at(TODAY + 30 * DAY),
+                  onChange: () => {},
+                },
               }}
               menu={calmMenu("answer")}
             />
@@ -416,7 +449,7 @@ export function inboxRowDone(): ReactNode {
   );
 }
 
-/** The list failed to load: `ListError` with Retry in the rows' place. */
+/** The list failed to load: `InboxError` — the Inbox's words on `ListError` — with Try again. */
 export function inboxError(): ReactNode {
   const [retrying, setRetrying] = useState(false);
   return (
@@ -424,8 +457,7 @@ export function inboxError(): ReactNode {
       <Inbox
         filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
       >
-        <ListError
-          title="Couldn’t load the Inbox."
+        <InboxError
           retrying={retrying}
           onRetry={() => {
             setRetrying(true);
@@ -550,5 +582,261 @@ export function inboxUpdateLines(): ReactNode {
         </InboxList>
       </Inbox>
     </Frame>
+  );
+}
+
+/* ------------------------------------------------------------- split page */
+
+const SNOOZE_CHOICES: SnoozeChoice[] = [
+  { key: "1h", label: "In 1 hour", until: at(NOW + 60 * MIN) },
+  {
+    key: "next-day",
+    label: "Next working day",
+    timeLabel: "Tomorrow, 9:30",
+    until: at(TODAY + DAY + 9.5 * 60 * MIN),
+  },
+];
+
+const PRIYA = { name: "Priya Shah" };
+
+const SPLIT_ROWS = [
+  {
+    value: "discount",
+    label: "approve" as const,
+    kindLine: "Approve · Priya",
+    title: "Approve 12% discount for Halo Hotels",
+    why: "Discounts above 10% need the Sales lead",
+    dueAt: at(TODAY + 17 * 60 * MIN),
+    unread: true,
+    avatar: PRIYA,
+  },
+  {
+    value: "freight",
+    label: "answer" as const,
+    kindLine: "Answer · Meera",
+    title:
+      "Can Coatwell's freight terms go into the purchase order as they are?",
+    dueAt: at(TODAY + 18 * 60 * MIN),
+    unread: false,
+    avatar: { name: "Meera Iyer" },
+    waitingFor: "Meera",
+  },
+  {
+    value: "slack",
+    label: "approve" as const,
+    kindLine: "Allow · Quote check",
+    title: "Post the price check in #sales",
+    dueAt: at(TODAY + 2 * DAY + 17 * 60 * MIN),
+    unread: true,
+    agent: { name: "Quote check" },
+    hint: "You’ve allowed this 3 times",
+  },
+];
+
+function RespondMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button>
+            Respond
+            <ChevronDown aria-hidden data-icon="inline-end" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem>Approve</DropdownMenuItem>
+        <DropdownMenuItem>Request changes</DropdownMenuItem>
+        <DropdownMenuItem>Decline</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function SplitList({
+  openId,
+  onOpen,
+}: {
+  openId: string | null;
+  onOpen: (value: string) => void;
+}) {
+  return (
+    <Inbox
+      filters={<InboxFilters value="for-you" onValueChange={() => {}} />}
+      activeId={openId}
+      onActiveChange={onOpen}
+      onOpen={onOpen}
+    >
+      <InboxGroup label="Due today" count={2}>
+        {SPLIT_ROWS.slice(0, 2).map((row) => (
+          <InboxRow key={row.value} {...row} menu={calmMenu(row.label)} />
+        ))}
+      </InboxGroup>
+      <InboxGroup label="Due this week" count={1}>
+        {SPLIT_ROWS.slice(2).map((row) => (
+          <InboxRow key={row.value} {...row} menu={calmMenu(row.label)} />
+        ))}
+      </InboxGroup>
+    </Inbox>
+  );
+}
+
+function SplitFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="not-prose h-[44rem] w-full overflow-hidden rounded-card border bg-background">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The Inbox as a page: the list on the left, the opened request on the right with the crumb, "1 of
+ * 3", the requester's quote, the facts, the fine print, the answer row that stays in view, Sources
+ * and History. J / K in the list and the stepper move the open item.
+ */
+export function inboxSplit(): ReactNode {
+  const [openId, setOpenId] = useState<string | null>("discount");
+  const ids = SPLIT_ROWS.map((row) => row.value);
+  const index = openId ? ids.indexOf(openId) : -1;
+  const item = SPLIT_ROWS[index];
+  return (
+    <SplitFrame>
+      <InboxSplit list={<SplitList openId={openId} onOpen={setOpenId} />}>
+        <InboxDetailPane
+          crumb="For you"
+          title={item?.title}
+          stepper={
+            <InboxStepper
+              index={index}
+              total={ids.length}
+              onPrevious={() => setOpenId(ids[index - 1] ?? openId)}
+              onNext={() => setOpenId(ids[index + 1] ?? openId)}
+            />
+          }
+        >
+          {item ? (
+            <InboxDetail key={item.value}>
+              <InboxDetailHeader
+                kind={item.kindLine.split(" · ")[0]!}
+                title={item.title}
+                dueAt={item.dueAt}
+                by={item.avatar}
+                agent={item.agent}
+                at={at(NOW - 2 * 60 * MIN)}
+              />
+              {item.waitingFor ? (
+                <InboxDetailBanner icon={<MessageCircle />}>
+                  You asked {item.waitingFor}: “Do the terms include insurance?”
+                </InboxDetailBanner>
+              ) : null}
+              {item.avatar === PRIYA ? (
+                <InboxDetailQuote person={PRIYA}>
+                  Halo is comparing us with one other supplier. Their
+                  procurement head said 12% closes it this week, and the order
+                  repeats for two more properties next quarter.
+                </InboxDetailQuote>
+              ) : null}
+              <InboxDetailFacts
+                title="What is asked"
+                rows={[
+                  { label: "Quote", value: "Quote Q-2041, version 3" },
+                  { label: "List value", value: "₹18,48,000" },
+                  { label: "Discount", value: "12% · ₹2,21,760" },
+                  {
+                    label: "Margin after discount",
+                    value: "21% · the floor for this range is 18%",
+                  },
+                  {
+                    label: "Why it comes to you",
+                    value: "Discounts above 10% need the Sales lead",
+                  },
+                ]}
+              >
+                {item.agent ? (
+                  <InboxDetailPreview label="The message">
+                    Price check for Halo Hotels: Q-2041 v3 matches Price list
+                    v7.
+                  </InboxDetailPreview>
+                ) : null}
+              </InboxDetailFacts>
+              <InboxDetailFine>
+                You are deciding on version 3 of the quote, as Priya sent it at
+                09:05. If the quote changes, she asks again.
+              </InboxDetailFine>
+              <InboxDetailFooter
+                respond={<RespondMenu />}
+                hint={item.hint}
+                onDiscuss={() => {}}
+                snooze={{
+                  choices: SNOOZE_CHOICES,
+                  maxUntil: at(TODAY + 30 * DAY),
+                  onSnooze: () => {},
+                }}
+              />
+              <InboxDetailSources
+                sources={[
+                  { label: "Quote Q-2041 v3", icon: <FileText /> },
+                  { label: "Price list v7", icon: <FileText /> },
+                  { label: "Halo weekly, 2 Dec", icon: <CalendarDays /> },
+                ]}
+              />
+              <InboxDetailHistory
+                entries={[
+                  {
+                    at: "09:05",
+                    person: PRIYA,
+                    text: "Priya asked for your approval",
+                  },
+                  {
+                    at: "09:03",
+                    agent: { name: "Quote check" },
+                    text: "Quote check compared the quote with Price list v7: no differences",
+                  },
+                  {
+                    at: "Tue",
+                    person: PRIYA,
+                    text: "Priya updated the prices in the quote",
+                  },
+                ]}
+              />
+            </InboxDetail>
+          ) : null}
+        </InboxDetailPane>
+      </InboxSplit>
+    </SplitFrame>
+  );
+}
+
+/** The page with nothing open: the detail pane says "No item open" and how to open one. */
+export function inboxSplitEmpty(): ReactNode {
+  const [openId, setOpenId] = useState<string | null>(null);
+  return (
+    <SplitFrame>
+      <InboxSplit list={<SplitList openId={openId} onOpen={setOpenId} />}>
+        <InboxDetailPane crumb="For you" />
+      </InboxSplit>
+    </SplitFrame>
+  );
+}
+
+/** An opened Done item: how it was settled, and Move back to For you. */
+export function inboxDetailDone(): ReactNode {
+  return (
+    <div className="not-prose h-[22rem] w-full max-w-2xl overflow-hidden rounded-card border bg-background">
+      <InboxDetailPane crumb="Done" title="Approve the December dealer payout">
+        <InboxDetail>
+          <InboxDetailHeader
+            kind="Approve"
+            title="Approve the December dealer payout"
+            by={PRIYA}
+            at={at(NOW - 3 * DAY)}
+          />
+          <InboxDetailBanner>
+            Approved by Priya. Priya was your Delegate from 3 to 8 Dec.
+          </InboxDetailBanner>
+          <InboxDetailFooter sticky={false} respond={<InboxMoveBack />} />
+        </InboxDetail>
+      </InboxDetailPane>
+    </div>
   );
 }

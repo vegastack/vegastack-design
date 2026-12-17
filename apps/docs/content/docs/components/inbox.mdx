@@ -83,8 +83,21 @@ opening it lists the record's lines with `InboxUpdateLine`.
   Undo.
 - `InboxUpdateLine` — one line of an opened group (`data-slot="inbox-update-line"`, `data-undoing`):
   a 24px face or avatar, the line, the muted `why` and time, and an outline Undo.
-- `InboxEmpty`, `InboxSkeleton` — the empty and first-load states. The failed-load state is
-  [`ListError`](/docs/components/list-error), with Try again.
+- `InboxEmpty`, `InboxSkeleton` — the empty and first-load states. `InboxError` is the failed-load
+  state: [`ListError`](/docs/components/list-error) with the Inbox's words ("Inbox did not load ·
+  Nothing was lost. Check your connection and try again.") and Try again.
+- `InboxSplit` — the Inbox as a page on a wide screen: the list pane on the left, the detail pane on
+  the right. Under 48rem of its own width only the list shows; the app opens an item full screen.
+- `InboxDetailPane` — the right pane: a header with the crumb (`For you › {title}`) and an
+  `InboxStepper` ("3 of 12", previous, next), over a body that scrolls on its own;
+  `InboxDetailEmpty` ("No item open") while nothing is open.
+- `InboxDetail` — an opened item, in reading order: `InboxDetailHeader` (kind, due text, who asked,
+  when, the title, one paragraph), `InboxDetailBanner`, `InboxDetailQuote` (the requester's words with
+  their avatar), `InboxDetailFacts` (a titled list of names and values, with an
+  `InboxDetailPreview` of an email), `InboxDetailSection` ("Quote lines 12", a note),
+  `InboxDetailFine`, `InboxDetailFooter` (the caller's Respond on the left; quiet Discuss and Snooze
+  on the right; it stays at the pane's foot while the item scrolls), `InboxDetailSources` and
+  `InboxDetailHistory`. `InboxMoveBack` is a Done item's way back to For you.
 
 ## Examples
 
@@ -112,8 +125,9 @@ Answer `circle-help`, Confirm `circle-check`, Reminder `alarm-clock`, Fix `wrenc
 ### Snoozed
 
 A row in the Snoozed filter passes `returns`: the 12px line ends with "Returns tomorrow, 9:30" in
-place of the due text, and one outline Unsnooze sits under the title. It is the one row with a
-button.
+place of the due text, and an outline Unsnooze sits under the title. With `returns.changeTime`, a
+quiet Change time ▾ beside it opens the [`SnoozeMenu`](/docs/components/snooze-menu) and calls
+`onChange` with the new instant. It is the one row with buttons.
 
 <ComponentPreview name="inboxRowSnoozed" file="components/preview/inbox.tsx" />
 
@@ -143,8 +157,8 @@ undone.
 
 ### Error
 
-A list that failed to load shows [`ListError`](/docs/components/list-error) in the rows' place:
-what did not load, and Try again.
+A list that failed to load shows `InboxError` in the rows' place: "Inbox did not load", that nothing
+was lost, and Try again.
 
 <ComponentPreview name="inboxError" file="components/preview/inbox.tsx" />
 
@@ -196,6 +210,30 @@ dropdown only when they do not fit the row.
 ```
 
 <ComponentPreview name="inboxFilters" file="components/preview/inbox.tsx" />
+
+### Page: list and opened item
+
+On a wide screen the Inbox is a page: `InboxSplit` holds the list on the left and an
+`InboxDetailPane` on the right. The pane's header carries the crumb (`For you › {title}`) and an
+`InboxStepper`; the app owns which item is open, the keys and the route. A long list groups by due,
+then by arrival, each `InboxGroup` with its `count` ("Due today 2"). A row can say who the item
+waits on (`waitingFor`: "Waiting for Meera", after you asked a question) and what its past says
+(`hint`: "You've allowed this 3 times"). The opened item's `InboxDetailFooter` stays at the pane's
+foot while the item scrolls, so the answer is always in view. An overdue reminder's `respond` is a
+single Respond that opens the task to answer.
+
+<ComponentPreview name="inboxSplit" file="components/preview/inbox.tsx" />
+
+### Nothing open
+
+<ComponentPreview name="inboxSplitEmpty" file="components/preview/inbox.tsx" />
+
+### Opened Done item
+
+A Done item shows how it was settled in an `InboxDetailBanner` (by your Delegate, while you were
+away) and, when you settled it, `InboxMoveBack`.
+
+<ComponentPreview name="inboxDetailDone" file="components/preview/inbox.tsx" />
 
 ### Empty
 
@@ -263,6 +301,62 @@ same three.
   name="InboxEmptyProps"
 />
 
+### InboxError
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxErrorProps"
+/>
+
+### InboxSplit
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxSplitProps"
+/>
+
+### InboxDetailPane
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailPaneProps"
+/>
+
+### InboxStepper
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxStepperProps"
+/>
+
+### InboxDetailHeader
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailHeaderProps"
+/>
+
+### InboxDetailFacts
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailFactsProps"
+/>
+
+### InboxDetailFooter
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailFooterProps"
+/>
+
+### InboxDetailHistory
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailHistoryProps"
+/>
+
 ### InboxSkeleton
 
 <ApiTable
@@ -279,6 +373,10 @@ same three.
 | Enter        | Opens the focused row (`onOpen`, or its link when there is no `onOpen`)       |
 | Tab          | Each row's open control, then its menu and a snoozed row's Unsnooze, in order |
 | ← / → (tabs) | Move between the filter tabs                                                  |
+
+- The detail pane is a region named "Opened item"; its crumb is a breadcrumb `nav`, and the
+  stepper's previous and next are buttons named by their tooltips, held at the list's ends. The
+  stepper's keys (J / K, Enter) are the app's: the DS draws the buttons and the count.
 
 - An `InboxRow` is one open control named by `kindLine` and then the title ("Unread: Approve ·
   Scout, Discount of 14%…"); the tile, the dot and the logo are decorative. Its menu is in the tab

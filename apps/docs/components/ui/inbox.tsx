@@ -1,4 +1,4 @@
-// @vegastack inbox@0.178.0 sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas=
+// @vegastack inbox@0.178.0 sha256-Fh5TCW2tX/2m8y8sGcRNJoFW715iwfr4txALhRkSib8=
 
 "use client";
 
@@ -8,10 +8,16 @@ import {
   AtSign,
   BellOff,
   Check,
+  ChevronDown,
+  ChevronUp,
   CircleCheck,
   CircleHelp,
+  History,
+  Inbox as InboxIcon,
   Info,
+  MessageCircle,
   MoreHorizontal,
+  Undo2,
   UserCheck,
   Wrench,
   X,
@@ -19,7 +25,16 @@ import {
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,7 +53,9 @@ import {
   EmptyHeroMark,
   type EmptyHeroMarkName,
 } from "@/components/ui/empty-hero";
+import { ListError, type ListErrorSize } from "@/components/ui/list-error";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -605,19 +622,29 @@ const ROWS_CLASS =
 
 /** Props for {@link InboxGroup}. */
 export interface InboxGroupProps extends React.ComponentProps<"ul"> {
-  /** The small-caps sticky label ("Today"), also the list's name. */
+  /** The small-caps sticky label ("Today", "Due today"), also the list's name. */
   label: React.ReactNode;
+  /**
+   * How many items the group holds, after the label in regular weight: "Due today 2". Leave it
+   * out for no count.
+   * @default undefined
+   */
+  count?: number;
 }
 
 /**
  * A day (or other) group: a label that sticks to the top of the scroll area (no dividers; 16px
- * above except on the first group, 6px below) over a list named by it.
+ * above except on the first group, 6px below) over a list named by it. A long For you list groups
+ * by due (Overdue, Due today, Due this week, Due later) then by arrival (Today, Yesterday, Earlier
+ * this week, Earlier), each with its `count`.
  *
  * @example
  * <InboxGroup label="Today">{rows}</InboxGroup>
+ * <InboxGroup label="Due today" count={2}>{rows}</InboxGroup>
  */
 export function InboxGroup({
   label,
+  count,
   className,
   children,
   ...props
@@ -628,9 +655,13 @@ export function InboxGroup({
       <div
         id={id}
         // On a page the label starts at the page's own edge, in line with the rows' avatars.
-        className="sticky top-0 z-10 bg-background px-4 pt-4 pb-1.5 text-xs font-medium text-muted-foreground group-first/inbox-group:pt-2 group-data-[layout=page]/inbox:px-0"
+        data-slot="inbox-group-label"
+        className="sticky top-0 z-10 flex items-baseline gap-1.5 bg-background px-4 pt-4 pb-1.5 text-xs font-medium text-muted-foreground group-first/inbox-group:pt-2 group-data-[layout=page]/inbox:px-0"
       >
-        {label}
+        <span>{label}</span>
+        {count != null ? (
+          <span className="font-normal tabular-nums">{count}</span>
+        ) : null}
       </div>
       <ul
         role="list"
@@ -1046,6 +1077,29 @@ export interface InboxRowActor {
   image?: string | null;
 }
 
+/** A snoozed row's return: when, Unsnooze, and Change time. */
+export interface InboxRowReturns {
+  /** When it returns, printed after "Returns" ("tomorrow, 9:30"). */
+  text: string;
+  /** Unsnooze: back to For you now. */
+  onUnsnooze: () => void;
+  /**
+   * Change time ▾ beside Unsnooze: the {@link SnoozeMenu} with these choices, calling `onChange`
+   * with the new instant (ISO). Leave it out for Unsnooze alone.
+   * @default undefined
+   */
+  changeTime?: {
+    /** The server's Snooze choices. */
+    choices: readonly SnoozeChoice[];
+    /** The latest instant Pick a time allows (ISO). */
+    maxUntil: string;
+    /** Snoozes it again until the instant chosen (ISO). */
+    onChange: (until: string) => void;
+    /** The button's words. @default "Change time" */
+    label?: string;
+  } | null;
+}
+
 /** Props for {@link InboxRow}. */
 export interface InboxRowProps extends Omit<
   React.ComponentProps<"li">,
@@ -1088,7 +1142,19 @@ export interface InboxRowProps extends Omit<
    * A snoozed row: the line ends with "Returns {text}" and Unsnooze sits under the title.
    * @default undefined
    */
-  returns?: { text: string; onUnsnooze: () => void } | null;
+  returns?: InboxRowReturns | null;
+  /**
+   * Who the item waits on after you asked them a question: "Waiting for {name}" on the 12px line,
+   * after the due text.
+   * @default undefined
+   */
+  waitingFor?: string | null;
+  /**
+   * One muted line under the title with a history mark, for what the item's past says: "You've
+   * allowed this 3 times" on a permission request.
+   * @default undefined
+   */
+  hint?: React.ReactNode;
   /** A row in Done: its result in place of `why`. @default undefined */
   result?: string | null;
   /** A row in Done: who settled it, after the result. @default undefined */
@@ -1273,6 +1339,8 @@ export function InboxRow({
   agent,
   avatar,
   returns,
+  waitingFor,
+  hint,
   result,
   settledBy,
   menu,
@@ -1287,7 +1355,9 @@ export function InboxRow({
   const open = rowOpener(row, onOpen);
   const timeId = React.useId();
   const timeSpoken = useSpokenTime(at);
-  const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}`;
+  const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}${
+    waitingFor && !returns && !done ? `, Waiting for ${waitingFor}` : ""
+  }`;
   const second = done
     ? [result, settledBy ? `Settled by ${settledBy}` : null]
         .filter(Boolean)
@@ -1333,6 +1403,14 @@ export function InboxRow({
           className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground"
         >
           <span className="min-w-0 truncate">{kindLine}</span>
+          {waitingFor && !returns && !done ? (
+            <span
+              data-slot="inbox-row-waiting"
+              className="min-w-0 shrink-[2] truncate"
+            >
+              Waiting for {waitingFor}
+            </span>
+          ) : null}
           <span
             className={cn(
               "ms-auto flex shrink-0 items-center gap-1.5",
@@ -1384,11 +1462,32 @@ export function InboxRow({
             {second}
           </TruncatedText>
         ) : null}
+        {hint ? (
+          <p
+            data-slot="inbox-row-hint"
+            className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0"
+          >
+            <History aria-hidden />
+            <span className="min-w-0 truncate">{hint}</span>
+          </p>
+        ) : null}
         {returns ? (
-          <div className="relative z-10 mt-1.5">
+          <div className="relative z-10 mt-1.5 flex flex-wrap items-center gap-1.5">
             <Button variant="outline" size="sm" onClick={returns.onUnsnooze}>
               Unsnooze
             </Button>
+            {returns.changeTime ? (
+              <SnoozeMenu
+                choices={returns.changeTime.choices}
+                maxUntil={returns.changeTime.maxUntil}
+                onSnooze={returns.changeTime.onChange}
+              >
+                <Button variant="ghost" size="sm">
+                  {returns.changeTime.label ?? "Change time"}
+                  <ChevronDown aria-hidden data-icon="inline-end" />
+                </Button>
+              </SnoozeMenu>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -1666,6 +1765,834 @@ export function InboxUpdateLine({
   );
 }
 
+/* ------------------------------------------------------------- split page */
+
+/** Props for {@link InboxSplit}. */
+export interface InboxSplitProps extends React.ComponentProps<"div"> {
+  /** The list pane: usually an {@link Inbox} (`layout="panel"`) with its tabs and rows. */
+  list: React.ReactNode;
+  /** The detail pane: an {@link InboxDetailPane}. */
+  children: React.ReactNode;
+}
+
+/**
+ * InboxSplit — the Inbox as a full page on a wide screen: the list on the left, the opened item on
+ * the right. It measures its own width, not the window's: under 48rem only the list shows, and the
+ * app opens an item full screen (an {@link InboxDetail} on a page of its own, with Back). The app
+ * owns the routing and the keys — J / K in the list, the stepper's previous and next.
+ *
+ * @example
+ * <InboxSplit list={<Inbox filters={tabs} activeId={openId} onOpen={open}>{groups}</Inbox>}>
+ *   <InboxDetailPane crumb="For you" title={item?.title}
+ *     stepper={<InboxStepper index={i} total={ids.length} onPrevious={prev} onNext={next} />}>
+ *     {item ? <InboxDetail>…</InboxDetail> : null}
+ *   </InboxDetailPane>
+ * </InboxSplit>
+ */
+export function InboxSplit({
+  list,
+  children,
+  className,
+  ...props
+}: InboxSplitProps) {
+  return (
+    <div
+      data-slot="inbox-split"
+      className={cn("@container/inbox-split h-full min-h-0 w-full", className)}
+      {...props}
+    >
+      <div className="flex h-full min-h-0 w-full">
+        <div
+          data-slot="inbox-split-list"
+          className="flex min-h-0 w-full min-w-0 flex-col @3xl/inbox-split:w-96 @3xl/inbox-split:shrink-0 @3xl/inbox-split:border-e"
+        >
+          {list}
+        </div>
+        <div
+          data-slot="inbox-split-detail"
+          className="hidden min-h-0 min-w-0 flex-1 flex-col @3xl/inbox-split:flex"
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Props for {@link InboxStepper}. */
+export interface InboxStepperProps {
+  /** The open item's place in the list, from 0. */
+  index: number;
+  /** How many items the list holds. Under 2 the stepper is not drawn. */
+  total: number;
+  /** Opens the item before; the button is held on the first. */
+  onPrevious: () => void;
+  /** Opens the item after; the button is held on the last. */
+  onNext: () => void;
+  /** @default "Previous item" */
+  previousLabel?: string;
+  /** @default "Next item" */
+  nextLabel?: string;
+}
+
+/**
+ * InboxStepper — "3 of 12" and the previous and next buttons in the detail pane's header. The app
+ * moves the open item; the same moves can sit on J / K.
+ *
+ * @example
+ * <InboxStepper index={2} total={12} onPrevious={prev} onNext={next} />
+ */
+export function InboxStepper({
+  index,
+  total,
+  onPrevious,
+  onNext,
+  previousLabel = "Previous item",
+  nextLabel = "Next item",
+}: InboxStepperProps) {
+  if (total < 2 || index < 0 || index >= total) return null;
+  return (
+    <div data-slot="inbox-stepper" className="flex shrink-0 items-center gap-1">
+      <span className="me-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+        {index + 1} of {total}
+      </span>
+      <InboxHeaderAction
+        label={previousLabel}
+        icon={<ChevronUp />}
+        disabled={index === 0}
+        onClick={onPrevious}
+      />
+      <InboxHeaderAction
+        label={nextLabel}
+        icon={<ChevronDown />}
+        disabled={index === total - 1}
+        onClick={onNext}
+      />
+    </div>
+  );
+}
+
+/** Props for {@link InboxDetailPane}. */
+export interface InboxDetailPaneProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /**
+   * The crumb's first step: the tab the item is in ("For you", "Done").
+   * @default "Inbox"
+   */
+  crumb?: React.ReactNode;
+  /**
+   * The open item's title, the crumb's last step ("For you › Discount for Halo"). Leave it out
+   * while nothing is open.
+   * @default undefined
+   */
+  title?: React.ReactNode;
+  /**
+   * At the header's end: usually an {@link InboxStepper}.
+   * @default undefined
+   */
+  stepper?: React.ReactNode;
+  /**
+   * The pane's accessible name.
+   * @default "Opened item"
+   */
+  "aria-label"?: string;
+  /**
+   * What shows while no item is open.
+   * @default <InboxDetailEmpty />
+   */
+  empty?: React.ReactNode;
+  /** The opened item — an {@link InboxDetail}; nothing shows `empty`. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * InboxDetailPane — the right pane of an {@link InboxSplit}: a header with the crumb ("For you ›
+ * {title}") and the stepper, over a body that scrolls on its own. With no item open it shows
+ * "No item open".
+ *
+ * @example
+ * <InboxDetailPane crumb="For you" title={item.title} stepper={stepper}>
+ *   <InboxDetail>…</InboxDetail>
+ * </InboxDetailPane>
+ */
+export function InboxDetailPane({
+  crumb = "Inbox",
+  title,
+  stepper,
+  empty,
+  "aria-label": label = "Opened item",
+  className,
+  children,
+  ...props
+}: InboxDetailPaneProps) {
+  const open = children != null && children !== false;
+  return (
+    <section
+      data-slot="inbox-detail-pane"
+      aria-label={label}
+      className={cn(
+        "@container/inbox-detail flex h-full min-h-0 w-full min-w-0 flex-col bg-background text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <header className="flex min-h-12 shrink-0 items-center gap-3 px-4 py-2">
+        <Breadcrumb className="min-w-0 flex-1">
+          <BreadcrumbList className="flex-nowrap">
+            <BreadcrumbItem className="shrink-0">
+              {open && title != null ? (
+                crumb
+              ) : (
+                <BreadcrumbPage>{crumb}</BreadcrumbPage>
+              )}
+            </BreadcrumbItem>
+            {open && title != null ? (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="truncate">{title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            ) : null}
+          </BreadcrumbList>
+        </Breadcrumb>
+        {open ? stepper : null}
+      </header>
+      <div
+        data-slot="inbox-detail-body"
+        className="relative min-h-0 flex-1 overflow-y-auto"
+      >
+        {open ? children : (empty ?? <InboxDetailEmpty />)}
+      </div>
+    </section>
+  );
+}
+
+/** Props for {@link InboxDetailEmpty}. */
+export interface InboxDetailEmptyProps {
+  /** @default "No item open" */
+  title?: React.ReactNode;
+  /** @default "Choose an item from the list. J and K move between items, Enter opens one." */
+  description?: React.ReactNode;
+}
+
+/**
+ * The detail pane while nothing is open: "No item open", and how to open one.
+ *
+ * @example
+ * <InboxDetailEmpty />
+ */
+export function InboxDetailEmpty({
+  title = "No item open",
+  description = "Choose an item from the list. J and K move between items, Enter opens one.",
+}: InboxDetailEmptyProps) {
+  return (
+    <div
+      data-slot="inbox-detail-empty"
+      className="flex h-full min-h-64 items-center justify-center"
+    >
+      <InboxEmpty
+        title={title}
+        description={description}
+        icon={<InboxIcon />}
+      />
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------- opened item */
+
+/** The page edge of an opened item; its footer bleeds to it. */
+const DETAIL_PAD = "px-4 @xl/inbox-detail:px-8";
+
+/** Props for {@link InboxDetail}. */
+export type InboxDetailProps = React.ComponentProps<"article">;
+
+/**
+ * InboxDetail — an opened item, in reading order: {@link InboxDetailHeader}, then what the item
+ * holds ({@link InboxDetailBanner}, {@link InboxDetailQuote}, {@link InboxDetailFacts},
+ * {@link InboxDetailSection}s, {@link InboxDetailFine}), the {@link InboxDetailFooter} that stays
+ * in view while the item scrolls, then {@link InboxDetailSources} and {@link InboxDetailHistory}.
+ * It fills an {@link InboxDetailPane}, or a phone's page of its own.
+ *
+ * @example
+ * <InboxDetail>
+ *   <InboxDetailHeader kind="Approve" title="Approve 12% discount for Halo Hotels" by={priya} />
+ *   <InboxDetailQuote person={priya}>Halo is comparing us with one other supplier…</InboxDetailQuote>
+ *   <InboxDetailFacts title="What is asked" rows={facts} />
+ *   <InboxDetailFine>You are deciding on version 3 of the quote…</InboxDetailFine>
+ *   <InboxDetailFooter respond={respond} onDiscuss={discuss} snooze={snooze} />
+ *   <InboxDetailSources sources={sources} />
+ *   <InboxDetailHistory entries={history} />
+ * </InboxDetail>
+ */
+export function InboxDetail({ className, ...props }: InboxDetailProps) {
+  return (
+    <article
+      data-slot="inbox-detail"
+      className={cn(
+        "mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 pt-5 pb-10 @xl/inbox-detail:pt-8 @xl/inbox-detail:pb-16",
+        DETAIL_PAD,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Props for {@link InboxDetailHeader}. */
+export interface InboxDetailHeaderProps {
+  /** The kind's word, as served ("Approve", "Answer", "Reminder"). */
+  kind: string;
+  /** The item's title. */
+  title: React.ReactNode;
+  /** When it is due (ISO): "Due today", "Overdue 2d" after the kind. @default undefined */
+  dueAt?: string | null;
+  /** The due text takes the overdue ink. @default false */
+  overdue?: boolean;
+  /** The person who asked: their avatar and name at the line's end. @default undefined */
+  by?: InboxRowActor | null;
+  /** The agent that asked, when no person did: its face and name. @default undefined */
+  agent?: InboxRowAgent | null;
+  /** When it arrived (ISO or epoch ms), after who asked. @default undefined */
+  at?: string | number | Date | null;
+  /** One paragraph under the title, as served. @default undefined */
+  context?: React.ReactNode;
+}
+
+/**
+ * The top of an opened item: the kind and due text, who asked and when, the title and one
+ * paragraph of context.
+ *
+ * @example
+ * <InboxDetailHeader kind="Approve" dueAt={dueAt} by={{ name: "Priya Shah" }} at={at}
+ *   title="Approve 12% discount for Halo Hotels" />
+ */
+export function InboxDetailHeader({
+  kind,
+  title,
+  dueAt,
+  overdue = false,
+  by,
+  agent,
+  at,
+  context,
+}: InboxDetailHeaderProps) {
+  const who = by
+    ? { name: by.name, image: by.image }
+    : agent
+      ? { name: agent.name, kind: "agent" as const, face: agent.face }
+      : null;
+  return (
+    <header data-slot="inbox-detail-header" className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs leading-5 text-muted-foreground">
+        <Badge variant="outline">{kind}</Badge>
+        {dueAt ? (
+          <DueLabel
+            date={dueAt}
+            title={false}
+            toned={false}
+            focusable={false}
+            className={cn(
+              "whitespace-nowrap",
+              overdue && "text-destructive-text",
+            )}
+          />
+        ) : null}
+        <span className="ms-auto flex min-w-0 items-center gap-2">
+          {who ? (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <PersonAvatar person={who} size="2xs" />
+              <span className="truncate">{who.name}</span>
+            </span>
+          ) : null}
+          {at != null ? (
+            <RowTime at={at} className="whitespace-nowrap" />
+          ) : null}
+        </span>
+      </div>
+      <h2 className="text-2xl font-semibold text-balance">{title}</h2>
+      {context ? (
+        <p className="max-w-prose text-sm leading-6 text-foreground">
+          {context}
+        </p>
+      ) : null}
+    </header>
+  );
+}
+
+/** Props for {@link InboxDetailBanner}. */
+export interface InboxDetailBannerProps {
+  /** @default an Info icon */
+  icon?: React.ReactNode;
+  /** The banner's line ("You asked Priya: …", "Settled by Priya, your Delegate from 3 to 8 Dec."). */
+  children: React.ReactNode;
+  /** A button at the line's end. @default undefined */
+  action?: React.ReactNode;
+}
+
+/**
+ * A quiet line across an opened item: after you asked a question, or how a Done item was settled
+ * (by your Delegate, while you were away).
+ *
+ * @example
+ * <InboxDetailBanner icon={<MessageCircle />}>You asked Priya: “Can it wait a week?”</InboxDetailBanner>
+ */
+export function InboxDetailBanner({
+  icon = <Info />,
+  children,
+  action,
+}: InboxDetailBannerProps) {
+  return (
+    <div
+      data-slot="inbox-detail-banner"
+      className="flex items-start gap-2.5 rounded-block bg-muted px-3 py-2.5 text-sm leading-5"
+    >
+      <span
+        aria-hidden
+        className="flex h-5 shrink-0 items-center text-muted-foreground [&_svg]:size-4"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+      {action ? <div className="-my-1 shrink-0">{action}</div> : null}
+    </div>
+  );
+}
+
+/** Props for {@link InboxDetailQuote}. */
+export interface InboxDetailQuoteProps {
+  /** Who wrote it: their avatar and name over the quote. */
+  person: InboxRowActor;
+  /** Their words, as written. */
+  children: React.ReactNode;
+}
+
+/**
+ * The requester's own words, as a block with their avatar.
+ *
+ * @example
+ * <InboxDetailQuote person={{ name: "Priya Shah" }}>Halo is comparing us…</InboxDetailQuote>
+ */
+export function InboxDetailQuote({ person, children }: InboxDetailQuoteProps) {
+  return (
+    <figure
+      data-slot="inbox-detail-quote"
+      className="m-0 flex gap-2.5 rounded-block bg-muted px-3.5 py-3"
+    >
+      <PersonAvatar
+        person={{ name: person.name, image: person.image }}
+        size="xs"
+        className="mt-0.5 shrink-0"
+      />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <figcaption className="text-xs leading-5 text-muted-foreground">
+          {person.name}
+        </figcaption>
+        <blockquote className="max-w-prose text-sm leading-6 text-foreground">
+          {children}
+        </blockquote>
+      </div>
+    </figure>
+  );
+}
+
+/** One row of {@link InboxDetailFacts}. */
+export interface InboxDetailFact {
+  /** The row's name ("Deal", "Discount"). */
+  label: React.ReactNode;
+  /** Its value; a record chip, an avatar and name, or text. */
+  value: React.ReactNode;
+}
+
+/** Props for {@link InboxDetailFacts}. */
+export interface InboxDetailFactsProps {
+  /** The card's title ("What is asked", "The task", "The meeting"). */
+  title: React.ReactNode;
+  /** The rows, names on the left and values on the right. */
+  rows: readonly InboxDetailFact[];
+  /** Under the rows: usually an {@link InboxDetailPreview}. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * The facts an item is decided on, under a title: names on the left, values on the right (one
+ * column on a narrow pane), then an optional preview of what would be sent.
+ *
+ * @example
+ * <InboxDetailFacts title="What is asked" rows={[{ label: "Discount", value: "12% · ₹2,21,760" }]} />
+ */
+export function InboxDetailFacts({
+  title,
+  rows,
+  children,
+}: InboxDetailFactsProps) {
+  const id = React.useId();
+  return (
+    <section
+      data-slot="inbox-detail-facts"
+      aria-labelledby={id}
+      className="flex flex-col gap-3 border-t pt-4"
+    >
+      <h3 id={id} className="text-sm text-muted-foreground">
+        {title}
+      </h3>
+      <dl className="grid grid-cols-1 text-sm leading-6 @xl/inbox-detail:grid-cols-[minmax(7.5rem,11rem)_minmax(0,1fr)] @xl/inbox-detail:gap-x-4 @xl/inbox-detail:gap-y-2.5">
+        {rows.map((row, i) => (
+          <React.Fragment key={i}>
+            <dt className="mt-2.5 text-xs leading-5 text-muted-foreground first:mt-0 @xl/inbox-detail:mt-0 @xl/inbox-detail:text-sm @xl/inbox-detail:leading-6">
+              {row.label}
+            </dt>
+            <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 [overflow-wrap:anywhere]">
+              {row.value}
+            </dd>
+          </React.Fragment>
+        ))}
+      </dl>
+      {children}
+    </section>
+  );
+}
+
+/** Props for {@link InboxDetailPreview}. */
+export interface InboxDetailPreviewProps {
+  /**
+   * What it previews.
+   * @default "The email"
+   */
+  label?: React.ReactNode;
+  /** The text as it would be sent. */
+  children: React.ReactNode;
+}
+
+/**
+ * A preview of what an item would send — the email a permission request asks to send.
+ *
+ * @example
+ * <InboxDetailPreview>Hello, the current price list is attached…</InboxDetailPreview>
+ */
+export function InboxDetailPreview({
+  label = "The email",
+  children,
+}: InboxDetailPreviewProps) {
+  return (
+    <div
+      data-slot="inbox-detail-preview"
+      className="flex flex-col gap-1 rounded-block bg-muted p-3"
+    >
+      <div className="text-xs leading-5 text-muted-foreground">{label}</div>
+      <div className="text-sm leading-6 whitespace-pre-line text-foreground">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The fine print under an item: what exactly is being decided, and what happens if it changes.
+ *
+ * @example
+ * <InboxDetailFine>You are deciding on version 3 of the quote…</InboxDetailFine>
+ */
+export function InboxDetailFine({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      data-slot="inbox-detail-fine"
+      className="max-w-prose text-xs leading-5 text-muted-foreground"
+    >
+      {children}
+    </p>
+  );
+}
+
+/** Props for {@link InboxDetailSection}. */
+export interface InboxDetailSectionProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /** The section's heading ("Quote lines", "Priya's note"). */
+  title: React.ReactNode;
+  /** A count after the heading, in regular weight: "Quote lines 12". @default undefined */
+  count?: React.ReactNode;
+}
+
+/**
+ * A titled section of an opened item: a long request's table ("Quote lines 12"), a note, Sources,
+ * History.
+ *
+ * @example
+ * <InboxDetailSection title="Quote lines" count={12}><Table>…</Table></InboxDetailSection>
+ */
+export function InboxDetailSection({
+  title,
+  count,
+  className,
+  children,
+  ...props
+}: InboxDetailSectionProps) {
+  const id = React.useId();
+  return (
+    <section
+      data-slot="inbox-detail-section"
+      aria-labelledby={id}
+      className={cn("flex min-w-0 flex-col gap-2.5 pt-2", className)}
+      {...props}
+    >
+      <h3 id={id} className="flex items-baseline gap-1.5 text-base font-medium">
+        {title}
+        {count != null ? (
+          <span className="text-sm font-normal text-muted-foreground tabular-nums">
+            {count}
+          </span>
+        ) : null}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/** One source of {@link InboxDetailSources}. */
+export interface InboxDetailSource {
+  /** Its name, as served ("Quote Q-2041 v3"). */
+  label: string;
+  /** Its icon. @default undefined */
+  icon?: React.ReactNode;
+}
+
+/** Props for {@link InboxDetailSources}. */
+export interface InboxDetailSourcesProps {
+  /** What the item was built from. An empty list draws nothing. */
+  sources: readonly InboxDetailSource[];
+  /** @default "Sources" */
+  title?: React.ReactNode;
+}
+
+/**
+ * What an item was built from, as a row of chips under its own heading.
+ *
+ * @example
+ * <InboxDetailSources sources={[{ label: "Quote Q-2041 v3", icon: <FileText /> }]} />
+ */
+export function InboxDetailSources({
+  sources,
+  title = "Sources",
+}: InboxDetailSourcesProps) {
+  if (!sources.length) return null;
+  return (
+    <InboxDetailSection title={title} data-slot="inbox-detail-sources">
+      <ul role="list" className="flex flex-wrap items-center gap-1.5">
+        {sources.map((source, i) => (
+          <li key={i} className="min-w-0">
+            <Chip className="max-w-full [&_svg]:size-3 [&_svg]:text-muted-foreground">
+              {source.icon}
+              <span className="min-w-0 truncate">{source.label}</span>
+            </Chip>
+          </li>
+        ))}
+      </ul>
+    </InboxDetailSection>
+  );
+}
+
+/** One line of {@link InboxDetailHistory}. */
+export interface InboxDetailHistoryEntry {
+  /** When, as served ("09:05", "Tue", "Now"). */
+  at: string;
+  /** What happened ("Priya asked for your approval"). */
+  text: React.ReactNode;
+  /** The person who did it: their avatar. @default undefined */
+  person?: InboxRowActor | null;
+  /** The agent that did it, when no person did: its face. @default undefined */
+  agent?: InboxRowAgent | null;
+}
+
+/** Props for {@link InboxDetailHistory}. */
+export interface InboxDetailHistoryProps {
+  /** Newest first. An empty list draws nothing. */
+  entries: readonly InboxDetailHistoryEntry[];
+  /** @default "History" */
+  title?: React.ReactNode;
+}
+
+/**
+ * The item's history, newest first: the time, who did it and what happened.
+ *
+ * @example
+ * <InboxDetailHistory entries={[{ at: "09:05", person: priya, text: "Priya asked for your approval" }]} />
+ */
+export function InboxDetailHistory({
+  entries,
+  title = "History",
+}: InboxDetailHistoryProps) {
+  if (!entries.length) return null;
+  return (
+    <InboxDetailSection title={title} data-slot="inbox-detail-history">
+      <ol className="flex flex-col gap-0.5">
+        {entries.map((entry, i) => {
+          const who = entry.person
+            ? { name: entry.person.name, image: entry.person.image }
+            : entry.agent
+              ? {
+                  name: entry.agent.name,
+                  kind: "agent" as const,
+                  face: entry.agent.face,
+                }
+              : null;
+          return (
+            <li
+              key={i}
+              className="flex min-h-7 items-start gap-2 py-1 text-sm leading-5"
+            >
+              <span className="w-11 shrink-0 text-xs leading-5 text-muted-foreground tabular-nums">
+                {entry.at}
+              </span>
+              <span aria-hidden className="flex h-5 w-4 shrink-0 items-center">
+                {who ? <PersonAvatar person={who} size="2xs" /> : null}
+              </span>
+              <span className="min-w-0 flex-1">{entry.text}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </InboxDetailSection>
+  );
+}
+
+/** Props for {@link InboxDetailFooter}. */
+export interface InboxDetailFooterProps {
+  /**
+   * The answer, on the left: the caller's primary Respond (a split button or a menu of every
+   * answer), both answers side by side when there are only two, Respond that opens the task for an
+   * overdue reminder, or Move back to For you on a Done item.
+   */
+  respond: React.ReactNode;
+  /**
+   * One muted line over the buttons with a history mark: "You've allowed this 3 times".
+   * @default undefined
+   */
+  hint?: React.ReactNode;
+  /** Discuss, a quiet button on the right: talk it over with the Assistant. @default undefined */
+  onDiscuss?: () => void;
+  /** @default "Discuss" */
+  discussLabel?: string;
+  /**
+   * Snooze, a quiet button on the right that opens the {@link SnoozeMenu}.
+   * @default undefined
+   */
+  snooze?: {
+    /** The server's Snooze choices. */
+    choices: readonly SnoozeChoice[];
+    /** The latest instant Pick a time allows (ISO). */
+    maxUntil: string;
+    /** Snoozes it until the instant chosen (ISO). */
+    onSnooze: (until: string) => void;
+    /** @default "Snooze" */
+    label?: string;
+  } | null;
+  /**
+   * It stays at the foot of the pane while the item scrolls under it, so the answer is always in
+   * view on a long request; `false` leaves it in place.
+   * @default true
+   */
+  sticky?: boolean;
+}
+
+/**
+ * The answer row of an opened item: the caller's Respond on the left, quiet Discuss and Snooze on
+ * the right. It stays in view at the foot of the pane while a long item scrolls.
+ *
+ * @example
+ * <InboxDetailFooter respond={<RespondMenu … />} onDiscuss={discuss}
+ *   snooze={{ choices, maxUntil, onSnooze }} hint="You’ve allowed this 3 times" />
+ */
+export function InboxDetailFooter({
+  respond,
+  hint,
+  onDiscuss,
+  discussLabel = "Discuss",
+  snooze,
+  sticky = true,
+}: InboxDetailFooterProps) {
+  return (
+    <div
+      data-slot="inbox-detail-footer"
+      data-sticky={sticky || undefined}
+      className={cn(
+        "flex flex-wrap items-center gap-2",
+        sticky &&
+          "sticky bottom-0 z-10 -mx-4 border-t bg-background px-4 py-3 @xl/inbox-detail:-mx-8 @xl/inbox-detail:px-8",
+      )}
+    >
+      {hint ? (
+        <p className="flex basis-full items-center gap-1.5 text-sm leading-5 text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
+          <History aria-hidden />
+          <span className="min-w-0">{hint}</span>
+        </p>
+      ) : null}
+      <div className="flex min-w-0 flex-wrap items-center gap-2">{respond}</div>
+      {onDiscuss || snooze ? (
+        <div className="-me-2 ms-auto flex shrink-0 items-center gap-1">
+          {onDiscuss ? (
+            <Button
+              variant="ghost"
+              onClick={onDiscuss}
+              className="font-normal text-muted-foreground hover:text-foreground"
+            >
+              <MessageCircle aria-hidden data-icon="inline-start" />
+              {discussLabel}
+            </Button>
+          ) : null}
+          {snooze ? (
+            <SnoozeMenu
+              choices={snooze.choices}
+              maxUntil={snooze.maxUntil}
+              onSnooze={snooze.onSnooze}
+            >
+              <Button
+                variant="ghost"
+                className="font-normal text-muted-foreground hover:text-foreground"
+              >
+                <AlarmClock aria-hidden data-icon="inline-start" />
+                {snooze.label ?? "Snooze"}
+              </Button>
+            </SnoozeMenu>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Props for {@link InboxMoveBack}. */
+export interface InboxMoveBackProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "children" | "variant"
+> {
+  /** @default "Move back to For you" */
+  label?: string;
+}
+
+/**
+ * A Done item's way back: an outline button that returns it to For you, for an
+ * {@link InboxDetailFooter}'s `respond` on an opened Done item you settled yourself.
+ *
+ * @example
+ * <InboxDetailFooter sticky={false} respond={<InboxMoveBack onClick={moveBack} />} />
+ */
+export function InboxMoveBack({
+  label = "Move back to For you",
+  ...props
+}: InboxMoveBackProps) {
+  return (
+    <Button variant="outline" {...props}>
+      <Undo2 aria-hidden data-icon="inline-start" />
+      {label}
+    </Button>
+  );
+}
+
 /* ----------------------------------------------------------------- states */
 
 /** Props for {@link InboxEmpty}. */
@@ -1713,6 +2640,45 @@ export function InboxEmpty({
         <p className="max-w-64 text-xs text-muted-foreground">{description}</p>
       ) : null}
     </div>
+  );
+}
+
+/** Props for {@link InboxError}. */
+export interface InboxErrorProps {
+  /** Called by Try again. */
+  onRetry: () => void;
+  /** Try again shows its progress while the Inbox loads again. @default false */
+  retrying?: boolean;
+  /** @default "Inbox did not load" */
+  title?: React.ReactNode;
+  /** @default "Nothing was lost. Check your connection and try again." */
+  description?: React.ReactNode;
+  /** The {@link ListError} size. @default "section" */
+  size?: ListErrorSize;
+}
+
+/**
+ * The Inbox's failed load, in the rows' place: "Inbox did not load", that nothing was lost, and
+ * Try again. A {@link ListError} with the Inbox's words.
+ *
+ * @example
+ * <InboxError onRetry={refetch} retrying={isFetching} />
+ */
+export function InboxError({
+  onRetry,
+  retrying = false,
+  title = "Inbox did not load",
+  description = "Nothing was lost. Check your connection and try again.",
+  size = "section",
+}: InboxErrorProps) {
+  return (
+    <ListError
+      title={title}
+      description={description}
+      onRetry={onRetry}
+      retrying={retrying}
+      size={size}
+    />
   );
 }
 

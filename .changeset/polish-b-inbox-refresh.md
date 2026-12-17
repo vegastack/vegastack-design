@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 Inbox design refresh. New `InboxSplit` lays the Inbox out as a page: the list on the left, the opened item on the right, collapsing to the list under 48rem of its own width. `InboxDetailPane` carries the crumb ("For you › Halo Hotels"), an `InboxStepper` ("3 of 12", previous, next) and "No item open" (`InboxDetailEmpty`). An opened item is `InboxDetail` with `InboxDetailHeader`, `InboxDetailBanner`, `InboxDetailQuote`, `InboxDetailFacts` and `InboxDetailPreview`, `InboxDetailSection`, `InboxDetailFine`, `InboxDetailSources`, `InboxDetailHistory`, and `InboxDetailFooter`: the caller's Respond on the left, quiet Discuss and Snooze on the right, staying in view while the item scrolls. `InboxMoveBack` returns a Done item to For you. `InboxGroup` takes a `count` ("Due today 2"); `InboxRow` takes `waitingFor` ("Waiting for Priya") and `hint` ("You've allowed this 3 times"), and a snoozed row's `returns.changeTime` adds Change time ▾ with the `SnoozeMenu`. New `InboxError` is the failed load in the Inbox's words: "Inbox did not load · Nothing was lost. Check your connection and try again." with Try again.

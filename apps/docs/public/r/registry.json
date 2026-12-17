@@ -18278,14 +18278,19 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
+        "@vegastack/badge",
+        "@vegastack/breadcrumb",
         "@vegastack/button",
+        "@vegastack/chip",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
         "@vegastack/empty-hero",
+        "@vegastack/list-error",
         "@vegastack/person-avatar",
         "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
+        "@vegastack/snooze-menu",
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
@@ -18301,7 +18306,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.178.0",
-        "integrity": "sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas="
+        "integrity": "sha256-Fh5TCW2tX/2m8y8sGcRNJoFW715iwfr4txALhRkSib8="
       }
     },
     {

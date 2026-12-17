@@ -30011,6 +30011,339 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "InboxDetail",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailBanner",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailBannerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailEmpty",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailEmptyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFact",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFacts",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFactsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFooter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailFooterProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailHeader",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailHeaderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailHistory",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailHistoryEntry",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailHistoryProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPane",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPaneProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPreview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailQuote",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailQuoteProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailSection",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailSectionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailSources",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailSourcesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxError",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxErrorProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxMoveBack",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxMoveBackProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxRowReturns",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxSplit",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxSplitProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxStepper",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxStepperProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -30090,7 +30423,12 @@
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/date-time",
-        "@vegastack/empty-hero"
+        "@vegastack/empty-hero",
+        "@vegastack/badge",
+        "@vegastack/breadcrumb",
+        "@vegastack/chip",
+        "@vegastack/list-error",
+        "@vegastack/snooze-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -30149,7 +30487,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["inbox-group"]
+              "values": ["inbox-group", "inbox-group-label"]
             }
           ],
           "cssVariables": []
@@ -30170,8 +30508,17 @@
               "values": []
             },
             {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
               "name": "data-slot",
-              "values": ["inbox-item-unread", "inbox-row-kind"]
+              "values": [
+                "inbox-item-unread",
+                "inbox-row-hint",
+                "inbox-row-kind",
+                "inbox-row-waiting"
+              ]
             },
             {
               "name": "data-snoozed",
@@ -30210,6 +30557,162 @@
             {
               "name": "data-unread",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxSplit": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "inbox-split",
+                "inbox-split-detail",
+                "inbox-split-list"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxStepper": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-stepper"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailPane": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-body", "inbox-detail-pane"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailEmpty": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-empty"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetail": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailHeader": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailBanner": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-banner"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailQuote": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-quote"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailFacts": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-facts"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailPreview": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-preview"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailFine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-fine"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailSection": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-section"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailSources": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-sources"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailHistory": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-history"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailFooter": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-footer"]
+            },
+            {
+              "name": "data-sticky",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxMoveBack": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
             }
           ],
           "cssVariables": []
