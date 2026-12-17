@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.176.0 sha256-eZMHHNDTrv+EyiDNCecZTLrInXtdxDPP0YaHYMgSMLU=
+// @vegastack chat-work-log@0.176.0 sha256-llew7VnVvzESqSDOwi0z90X1hAJKre5e+Dr0rQ7nZzU=
 
 "use client";
 
@@ -932,7 +932,7 @@ export interface ChatNoticeRowProps {
   words: React.ReactNode;
   /** What was and wasn't changed: "Nothing else was changed." @default undefined */
   changed?: React.ReactNode;
-  /** The one thing to do next: "Retry this step". @default undefined */
+  /** The one thing to do next: "Try this step again". @default undefined */
   action?: { label: string; onClick: () => void };
   /** Extra classes on the row. @default undefined */
   className?: string;
@@ -984,7 +984,7 @@ function NoticeRow({
  *
  * @example
  * <ErrorRow words="Couldn't finish: Google refused the slide update." changed="Nothing else was changed."
- *   action={{ label: "Retry this step", onClick: retry }} />
+ *   action={{ label: "Try this step again", onClick: retry }} />
  */
 function ErrorRow(props: ChatNoticeRowProps) {
   return <NoticeRow kind="error" {...props} />;

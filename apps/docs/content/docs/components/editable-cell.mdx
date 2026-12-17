@@ -1,6 +1,6 @@
 ---
 title: Editable Cell
-description: Inline-editable value whose edit mode looks like view — optimistic saves, a delayed spinner, rollback with a Retry toast, and table-cell and heading variants.
+description: Inline-editable value whose edit mode looks like view — optimistic saves, a delayed spinner, rollback with an error toast, and table-cell and heading variants.
 audience: public
 registry: editable-cell
 status: stable
@@ -38,7 +38,7 @@ line box.
 cancels and restores. Nothing is saved when the value is unchanged. When
 `onSave` returns a promise the display updates at once; a subtle spinner trails
 the value only if the save takes longer than 300ms; on failure the value rolls
-back, the failure is announced and a toast offers Retry (the app mounts
+back, the failure is announced and a toast offers Try again (the app mounts
 `Toaster`). `onCommit` is the older name of `onSave` and still works.
 
 **Affordance.** No fill at rest, on hover or while editing — the text cursor and an optional
@@ -54,12 +54,12 @@ area but paints no fill. See [Property List](/docs/components/property-list#inli
 
 ## Scope
 
-| Behaviour                        | Where it lives                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise rolls back and offers Retry    |
-| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                             |
-| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab |
-| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                     |
+| Behaviour                        | Where it lives                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise rolls back and offers Try again |
+| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                              |
+| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab  |
+| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                      |
 
 ## Anatomy
 
@@ -141,7 +141,7 @@ With `required`, clearing the value saves nothing: the previous value comes back
 
 ### Save error
 
-A rejected `onSave` rolls the value back, announces it and raises an error toast whose Retry runs
+A rejected `onSave` rolls the value back, announces it and raises an error toast whose Try again runs
 the same save again. `saveErrorToast={false}` leaves the toast to the host.
 
 <ComponentPreview
@@ -338,6 +338,6 @@ leaves the cell with `commit(value, move)`: an unchanged commit saves nothing.
 ## Do / Don't
 
 <DoDont
-  do="Return a promise from onSave so the cell can update optimistically, roll back on rejection and offer Retry."
+  do="Return a promise from onSave so the cell can update optimistically, roll back on rejection and offer Try again."
   dont="Style the cell — no width, border, padding or background overrides. Put it inside the heading or table cell and let it inherit."
 />

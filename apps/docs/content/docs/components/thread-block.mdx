@@ -71,14 +71,14 @@ from one `ThreadState`, so a thread says its state one way on every surface.
   its pair; it opens what will happen in place. The pair is Deny, then Approve: the action ends
   the group. "Open thread" is the way to anything a line can't answer.
 - **Waiting on someone else:** the face, still, and "Waiting on Arjun Mehta" — no question text.
-- **Failed:** a muted ✗-circle, the reason, Retry. **Stopped:** a muted stop square, who stopped it,
+- **Failed:** a muted ✗-circle, the reason, Try again. **Stopped:** a muted stop square, who stopped it,
   Continue. **Ready and idle:** ✓ and the summary (ready keeps the title in weight).
   **Resolved:** a muted ✓, how it was resolved, Reopen.
 
 At phone width the time (with "Needs you", Stop or Reopen) drops under the title, so a long title
 and another agent's name never squeeze each other.
 
-Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Retry,
+Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Try again,
 Continue, Reopen, Resolve, the Working, Thinking and Resolved fallbacks and each state's spoken
 name — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
 `ThreadStateLine` and `ThreadRow`. Pass only what you change.

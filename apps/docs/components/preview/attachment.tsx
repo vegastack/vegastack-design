@@ -308,7 +308,7 @@ export function attachmentStates(): ReactNode {
             </AttachmentDescription>
           </AttachmentContent>
           <AttachmentActions>
-            <AttachmentAction aria-label="Retry upload">
+            <AttachmentAction aria-label="Try uploading again">
               <RefreshCwIcon />
             </AttachmentAction>
             <AttachmentAction aria-label="Remove financial-model.xlsx">
@@ -835,7 +835,7 @@ export function attachmentScrollColumns(): ReactNode {
 /**
  * Ours (API-28): dense rows for a folder's files or an upload queue. `layout="list"` stacks
  * full-width horizontal rows with a 32px media box; a row uploading puts its progress under the
- * title, a failed one keeps its tinted border and offers Retry; each finished row opens the viewer.
+ * title, a failed one keeps its tinted border and offers Try again; each finished row opens the viewer.
  */
 export function attachmentList(): ReactNode {
   return (
@@ -894,7 +894,7 @@ export function attachmentList(): ReactNode {
               </AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
-              <AttachmentAction aria-label="Retry warranty-scan.tiff">
+              <AttachmentAction aria-label="Try again: warranty-scan.tiff">
                 <RefreshCwIcon />
               </AttachmentAction>
             </AttachmentActions>

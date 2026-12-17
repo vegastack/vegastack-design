@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.176.0 sha256-o3WZ5JyCgr/sFUoF2RQivDhs9nCBvW6DSoJsp/yoAQQ=
+// @vegastack thread-request-card@0.176.0 sha256-iml+cHp7eKf3m5prPJXxqODTb5RCuXU6S5NnvXr86qs=
 
 "use client";
 
@@ -163,7 +163,7 @@ function RequestLine({
               </span>
               {retryable && onRetry ? (
                 <Button variant="outline" size="xs" onClick={onRetry}>
-                  Retry
+                  Try again
                 </Button>
               ) : null}
             </>

@@ -3968,6 +3968,15 @@
             "status": "not-applicable",
             "rationale": "A fixed placeholder with no native props; it takes no ref."
           }
+        },
+        {
+          "name": "useAttachmentPreviewItem",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/attachment.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -11242,6 +11251,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "DraftAttachment",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DraftLink",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageChannel",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "messageCount",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageDraft",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MessageRecipient",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -11312,7 +11375,13 @@
         "@vegastack/popover",
         "@vegastack/relative-time",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/alert",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/file-chip",
+        "@vegastack/text-spinner",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11337,24 +11406,8 @@
         "DraftBlock": {
           "attributes": [
             {
-              "name": "data-action",
-              "values": ["discard", "draft", "reopen", "send"]
-            },
-            {
-              "name": "data-draft-state",
-              "values": []
-            },
-            {
-              "name": "data-kind",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "draft-block-error",
-                "draft-block-fields",
-                "draft-block-offline"
-              ]
+              "values": ["draft-block-fold"]
             }
           ],
           "cssVariables": []
@@ -25499,7 +25552,10 @@
         "@vegastack/use-overflow",
         "@vegastack/thread-block",
         "@vegastack/person-hover-card",
-        "@vegastack/agent-name-lazy"
+        "@vegastack/agent-name-lazy",
+        "@vegastack/attachment",
+        "@vegastack/audio-player",
+        "@vegastack/tabs"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -25716,6 +25772,51 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "OFFICE_CAPS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OfficeRefused",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readCapped",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "readWordFirstPage",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "zipWithinCaps",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-viewer-office.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -25812,7 +25913,10 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
-        "@vegastack/video-player"
+        "@vegastack/video-player",
+        "@vegastack/deck-preview",
+        "@vegastack/drawer",
+        "@vegastack/thumbnail"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -25856,12 +25960,24 @@
         "FileViewer": {
           "attributes": [
             {
+              "name": "data-base-ui-swipe-ignore",
+              "values": [""]
+            },
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
               "name": "data-kind",
               "values": []
             },
             {
               "name": "data-mode",
-              "values": ["overlay", "page", "side"]
+              "values": ["drawer", "overlay", "page", "side"]
+            },
+            {
+              "name": "data-side",
+              "values": []
             },
             {
               "name": "data-slot",
@@ -25878,6 +25994,7 @@
                 "file-viewer-header-slots",
                 "file-viewer-menu",
                 "file-viewer-paging",
+                "file-viewer-present",
                 "file-viewer-rail",
                 "file-viewer-rail-panel",
                 "file-viewer-rail-sheet",
@@ -29944,7 +30061,8 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/empty-hero"
+        "@vegastack/empty-hero",
+        "@vegastack/date-time"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -66702,7 +66820,9 @@
       "docsSlug": "/docs/components/record-card",
       "registryDependencies": [
         "@vegastack/skeleton",
-        "@vegastack/status-picker"
+        "@vegastack/status-picker",
+        "@vegastack/badge",
+        "@vegastack/text-edit-grammar"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -66729,7 +66849,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["record-card", "record-card-icon", "record-card-meta"]
+              "values": [
+                "record-card",
+                "record-card-icon",
+                "record-card-meta",
+                "record-card-trashed"
+              ]
             },
             {
               "name": "data-state",
@@ -66738,6 +66863,10 @@
             {
               "name": "data-surface",
               "values": [""]
+            },
+            {
+              "name": "data-verb",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -81804,6 +81933,15 @@
         },
         {
           "name": "mapMentionLinks",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/text-edit-grammar.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "setMentionKindNouns",
           "kind": "function",
           "source": "packages/ui/registry/lib/text-edit-grammar.ts",
           "ref": {

@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.177.0 sha256-Gpyh7SJbGBgwqc9AYXFKl7bvWhjS1VAEMte92GHnnVQ=
+// @vegastack thread-block@0.177.0 sha256-08T0rgeUef/VyWNBLC4uah17ocl2jsE9FMDwsMPtMCs=
 
 "use client";
 
@@ -424,7 +424,7 @@ export interface ThreadLabels {
   deny: string;
   /** @default "Stop" */
   stop: string;
-  /** @default "Retry" */
+  /** @default "Try again" */
   retry: string;
   /** @default "Continue" */
   continue: string;
@@ -451,7 +451,7 @@ export const THREAD_LABELS: ThreadLabels = {
   approve: "Approve",
   deny: "Deny",
   stop: "Stop",
-  retry: "Retry",
+  retry: "Try again",
   continue: "Continue",
   reopen: "Reopen",
   resolve: "Resolve",

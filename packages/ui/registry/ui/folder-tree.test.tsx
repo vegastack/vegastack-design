@@ -145,7 +145,7 @@ test("a failed load shows the error row, and Retry loads again", async () => {
   );
   await expect.element(screen.getByText("Couldn't load")).toBeVisible();
   fail = false;
-  await screen.getByRole("button", { name: "Retry" }).click();
+  await screen.getByRole("button", { name: "Try again" }).click();
   await expect.poll(() => row("Specs")).toBeTruthy();
   expect(loadChildren).toHaveBeenCalledTimes(2);
 });

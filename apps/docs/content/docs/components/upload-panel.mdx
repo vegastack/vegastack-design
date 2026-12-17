@@ -90,7 +90,7 @@ The chevron folds the list to the header, with one bar for the whole batch.
 ### Folder
 
 A folder upload is one row with its count and aggregate progress; its chevron expands the files.
-Cancel and Retry on the folder call back with the folder's id.
+Cancel and Try again on the folder call back with the folder's id.
 
 <ComponentPreview
   name="uploadPanelFolder"
@@ -99,8 +99,8 @@ Cancel and Retry on the folder call back with the folder's id.
 
 ### Errors
 
-A failure keeps the panel open until the person acts: the reason under the name, Retry on the row
-and Retry failed below the list. An interrupted upload (the page reloaded mid-upload) asks for its
+A failure keeps the panel open until the person acts: the reason under the name, Try again on the row
+and Try failed files again below the list. An interrupted upload (the page reloaded mid-upload) asks for its
 file again with Choose file, and a cancelled one is muted.
 
 <ComponentPreview
@@ -165,7 +165,7 @@ when the type is missing or generic.
 - Each uploading row has a progressbar named by its file, with its percentage.
 - A polite live region announces milestones only — "Uploading 3 items", "3 uploads complete",
   "1 upload failed" — never each percent.
-- Cancel, Retry and Choose file are buttons named with the file. The cancel button takes the ring's
+- Cancel, Try again and Choose file are buttons named with the file. The cancel button takes the ring's
   place on hover or focus, and is always shown on a touch screen.
 - Closing while uploads are moving opens an alert dialog with focus on "Keep uploading".
 - The success check and the card's arrival collapse to their end state under reduced motion.

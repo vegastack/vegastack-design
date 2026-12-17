@@ -606,7 +606,7 @@ once when the menu opens, then 120ms after the last keystroke, with an `AbortSig
 once nothing waits for that answer. The menu opens on placeholder rows in its rows' geometry, as
 tall as its answer usually is, and holds its height while a search is in flight, keeping the rows
 that still match. It says "No matches" when nothing does; a search that rejects shows "Couldn't
-search." with **Retry** (<kbd>Enter</kbd> retries too) — so `search` should throw on a failure
+search." with **Try again** (<kbd>Enter</kbd> retries too) — so `search` should throw on a failure
 rather than answer an empty list.
 
 Answers are kept for the whole tab, per query, under `mentions.cacheKey`: give it a string naming
@@ -845,7 +845,7 @@ resolves with `{ src }`, then lands in the document and commits — `onValueChan
 both fire, even when focus has already left. The image lands with its size (`![alt|WxH](src)`,
 read from the file unless the promise gives one), so every read view reserves its box. A rejection
 calls `onUploadError(file, error)` and leaves the placeholder in place saying "Couldn't upload",
-with **Retry** and **Remove** — a failure never vanishes without a word; `onFailedUploadsChange(count)`
+with **Try again** and **Remove** — a failure never vanishes without a word; `onFailedUploadsChange(count)`
 reports how many wait, so a host guards leaving for them too. `onFileUpload(file, { signal })` does the same for any other file
 (dropped, pasted, or the Upload tab of the slash menu's File, Video or Audio) and inserts
 `[name](href)` — or a video or audio block for a playable video or audio type; a link whose href starts
@@ -1266,7 +1266,7 @@ the composer's own card.
   (People, Pages, Files, Tasks); focus stays in the textbox, as with the slash menu, with the same
   `aria-activedescendant` wiring. Its placeholder rows are hidden from assistive technology; when
   a search fails or finds nothing, the menu is a `status` (“Couldn't search.”, “No matches”); a
-  failed search's **Retry** is a button inside it, and Enter runs it from the text. A kind filter's
+  failed search's **Try again** is a button inside it, and Enter runs it from the text. A kind filter's
   chip sits above the rows, outside the listbox, its × named for what it does (“Show every kind,
   not only tasks”). A chip reads as its name.
 - The paste popover is a `toolbar` labelled “Paste as” whose buttons say which choice is in
@@ -1275,7 +1275,7 @@ the composer's own card.
   moves onto the choice in effect; the arrows move between the choices, Enter picks one and
   Escape returns to the text.
 - An upload placeholder is a `role="status"` named “Uploading” and the file’s name; a failed one is
-  a `group` named “Couldn't upload” and the file’s name, its Retry and Remove buttons named for
+  a `group` named “Couldn't upload” and the file’s name, its Try again and Remove buttons named for
   the file.
 - With `sectionHints`, an empty section's hint is text in the document (a screen reader reads it
   after its heading) but never part of the value. A fixed heading takes the caret but no edit;

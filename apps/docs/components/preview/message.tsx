@@ -410,8 +410,8 @@ export function messageActions(): ReactNode {
               <Button
                 variant="ghost"
                 size="icon-xs"
-                title="Retry"
-                aria-label="Retry"
+                title="Try again"
+                aria-label="Try again"
               >
                 <RefreshCcwIcon />
               </Button>
@@ -500,7 +500,7 @@ export function messageAccessibility(): ReactNode {
               <Button variant="ghost" size="icon" aria-label="Copy">
                 <CopyIcon />
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Retry">
+              <Button variant="ghost" size="icon" aria-label="Try again">
                 <RefreshCcwIcon />
               </Button>
             </MessageFooter>

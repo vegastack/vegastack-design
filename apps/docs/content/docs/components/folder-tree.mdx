@@ -91,7 +91,7 @@ when they leave. It works without `onMove`, but not in picker mode.
 ### Row states
 
 A folder opened for the first time calls `loadChildren` and shows a loading row until it
-resolves; a failure shows "Couldn't load · Retry"; a folder with nothing in it says "Empty". Mark
+resolves; a failure shows "Couldn’t load · Try again"; a folder with nothing in it says "Empty". Mark
 one known to be empty with `hasChildren: false` and it never loads: it has no disclosure (a spacer
 in its place, `data-leaf` on the row) and → does nothing on it. Past `maxChildren` (200 by
 default) a folder ends with a "Show all" row that calls `onShowAll`, or lists the rest in place
