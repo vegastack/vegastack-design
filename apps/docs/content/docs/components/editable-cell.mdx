@@ -1,6 +1,6 @@
 ---
 title: Editable Cell
-description: Inline-editable value whose edit mode looks like view — optimistic saves, a delayed spinner, rollback with a Try again toast, and table-cell and heading variants.
+description: Inline-editable value whose edit mode looks like view — optimistic saves, a delayed spinner, rollback with an error toast, and table-cell and heading variants.
 audience: public
 registry: editable-cell
 status: stable
@@ -54,12 +54,12 @@ area but paints no fill. See [Property List](/docs/components/property-list#inli
 
 ## Scope
 
-| Behaviour                        | Where it lives                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise rolls back and offers Try again    |
-| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                             |
-| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab |
-| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                     |
+| Behaviour                        | Where it lives                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Persistence, conflict check      | Host — `onSave` fires once per changed value; a rejected promise rolls back and offers Try again |
+| Debounced auto-save while typing | [`AutoSaveInput`](/docs/components/auto-save-input)                                              |
+| The grid's roving focus model    | The grid host — `focusMode="managed"` removes this tab stop; `onNavigate` reports Enter and Tab  |
+| Date / actor / currency editors  | Apps, via the open `custom` editor contract                                                      |
 
 ## Anatomy
 
