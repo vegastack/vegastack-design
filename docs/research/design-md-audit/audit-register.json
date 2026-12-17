@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "874816d3daf4ae1bd71658ca4a1951eb7af57c8a7175d30676f0feb68b04d0a2",
+  "contractSha256": "3e5e756f614872028aea03f111f755632c760af7845bb52252ed8f1631ad307e",
   "expectedCounts": {
-    "totalRegistryItems": 915,
-    "components": 305,
+    "totalRegistryItems": 918,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3278,6 +3278,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "media-group",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-group.tsx"
+      ],
+      "docsSlug": "/docs/components/media-group",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "list-page-header",
       "inventoryClass": "component",
       "wave": "Navigation/layout",
@@ -3408,6 +3419,28 @@
         "packages/ui/registry/ui/hero-panel.tsx"
       ],
       "docsSlug": "/docs/components/hero-panel",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "deck-preview",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/deck-preview.tsx"
+      ],
+      "docsSlug": "/docs/components/deck-preview",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "frame-strip",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/frame-strip.tsx"
+      ],
+      "docsSlug": "/docs/components/frame-strip",
       "contractStatus": "reconciled"
     },
     {

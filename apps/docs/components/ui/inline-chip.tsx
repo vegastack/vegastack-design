@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.177.1 sha256-RvCWziOGvuZUjDYyyk2v2sUNvxmPo4Wm2OJ0Qsj4kts=
+// @vegastack inline-chip@0.177.1 sha256-FPWH0QC6S+Slym0o03sBGPyuxw9Vq5+x62d8P1NyDIY=
 
 "use client";
 
@@ -441,7 +441,7 @@ export function mentionAsShown(
 function mentionShownLabel(
   token: MentionToken,
   resolver: InlineChipResolver | null,
-): string {
+): DisplayLabel {
   const shown = mentionAsShown(token, resolver);
   return shown.restricted ? shown.label : mentionDisplay(token, resolver).label;
 }

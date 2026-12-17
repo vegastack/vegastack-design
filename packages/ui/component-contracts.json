@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 915,
-    "components": 305,
+    "totalRegistryItems": 918,
+    "components": 308,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 86,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 63,
+    "AI/chat": 66,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -291,69 +291,72 @@
       "agent-name-lazy"
     ],
     "AI/chat": [
-      "marker",
-      "message",
-      "bubble",
-      "message-scroller",
-      "attachment",
-      "tool-call-chip",
-      "questionnaire",
-      "transcript",
+      "agent-activity",
+      "agent-directory-card",
       "agent-edit-banner",
-      "agent-panel",
-      "contributor-row",
-      "cited-list",
-      "message-parts",
-      "chat-composer",
-      "check-in-mic",
-      "agent-question-form",
-      "task-list",
-      "run-usage",
-      "effect-pill",
-      "composer-chip",
-      "plan-card",
-      "context-ring",
-      "text-spinner",
       "agent-face",
-      "status-glyph",
+      "agent-panel",
+      "agent-question-form",
+      "ask-card",
+      "attachment",
+      "bubble",
       "chat-card",
       "chat-chip",
+      "chat-composer",
       "chat-menu",
-      "model-effort-menu",
-      "context-panel",
-      "chat-work-log",
+      "chat-message-parts",
+      "chat-plan-card",
+      "chat-question-card",
+      "chat-request-card",
+      "chat-skeleton",
       "chat-subagents",
       "chat-task-list",
       "chat-user-bubble",
-      "chat-skeleton",
-      "chat-message-parts",
-      "chat-request-card",
-      "chat-plan-card",
-      "chat-question-card",
-      "memory-group",
-      "file-preview",
-      "source-list",
-      "resource-pill",
-      "shell-assistant",
-      "agent-directory-card",
-      "ask-card",
-      "tool-permission-list",
+      "chat-work-log",
+      "check-in-mic",
+      "cited-list",
+      "composer-chip",
+      "context-panel",
+      "context-ring",
+      "contributor-row",
       "digest-group",
+      "draft-block",
+      "effect-pill",
+      "file-preview",
+      "marker",
+      "media-group",
+      "memory-group",
+      "message",
+      "message-media",
+      "message-parts",
+      "message-scroller",
+      "model-effort-menu",
+      "plan-card",
+      "questionnaire",
+      "record-brief",
+      "record-card",
       "request-status-chip",
+      "resource-pill",
+      "review-block",
       "routine-row",
       "run-timeline",
+      "run-usage",
+      "shell-assistant",
+      "side-chat",
+      "source-list",
+      "status-glyph",
+      "svg-block",
+      "task-list",
+      "text-spinner",
       "thread-block",
-      "thread-row",
       "thread-message",
       "thread-request-card",
-      "draft-block",
-      "review-block",
-      "svg-block",
-      "side-chat",
-      "message-media",
-      "record-card",
-      "record-brief",
-      "agent-activity"
+      "thread-row",
+      "tool-call-chip",
+      "tool-permission-list",
+      "transcript",
+      "deck-preview",
+      "frame-strip"
     ],
     "Hooks": [
       "use-announcer",
@@ -4087,7 +4090,8 @@
       ],
       "invariants": [
         "A file tile opens the viewer on click and on Enter, paging through its group; list rows too",
-        "An action click never opens the viewer; preview={false} keeps a plain card and onOpen replaces the viewer"
+        "An action click never opens the viewer; preview={false} keeps a plain card and onOpen replaces the viewer",
+        "A part joined by useAttachmentPreviewItem pages with the tiles; a file whose part leaves the page leaves the open viewer"
       ],
       "testFiles": ["packages/ui/registry/ui/attachment.test.tsx"],
       "coverage": {
@@ -11182,7 +11186,7 @@
       "name": "draft-block",
       "registryType": "registry:ui",
       "title": "Draft Block",
-      "summary": "An agent's draft to send — an email, a Slack message or a calendar event — edited in place, with Send, Save as draft and Discard.",
+      "summary": "An agent's draft to send — an email, Slack message or event, edited in place with Send — or a text, WhatsApp or Teams message to send from your own app.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -11340,21 +11344,33 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["email", "slack", "event", "settled", "read-only"],
+          "values": [
+            "email",
+            "slack",
+            "event",
+            "message",
+            "settled",
+            "settled-link",
+            "error-alert",
+            "sending-bolt",
+            "attachments",
+            "clamped",
+            "read-only"
+          ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx"
         }
       },
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query)."
+        "rationale": "Labels sit above their fields in a narrow block and beside them from 28rem (container query); under 28rem a long body clamps to six lines with Show all."
       },
       "motion": {
         "status": "covered",
         "mechanisms": ["keyed-presence"],
         "reducedMotion": {
           "status": "covered",
-          "rationale": "One-shot arrivals and the fold collapse through base.css (MOT-5); no loops (MOT-8)."
+          "rationale": "The send fold (MOT-21) is skipped under reduced motion, straight to the line; the bolt is still (ICO-8); one-shot arrivals collapse through base.css (MOT-5)."
         }
       },
       "engines": [],
@@ -11390,7 +11406,11 @@
       ],
       "invariants": [
         "While sending the actions hold and a failure is shown under the fields",
-        "A kept draft cannot be sent while offline or while another action is in flight"
+        "A kept draft cannot be sent while offline or while another action is in flight",
+        "A double press sends once; the host's next answer frees Send",
+        "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
+        "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
+        "The settled line follows only an http(s) link"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {
@@ -25564,7 +25584,8 @@
       ],
       "invariants": [
         "A click on the preview opens the viewer; Retry reads again after a failure",
-        "A new file resets a failed preview state instead of showing stale errors"
+        "A new file resets a failed preview state instead of showing stale errors",
+        "An Office preview refuses a zip bomb from its directory and stops a download at its cap; a damaged spreadsheet is the header alone"
       ],
       "testFiles": ["packages/ui/registry/ui/file-preview.test.tsx"],
       "coverage": {
@@ -25582,7 +25603,7 @@
       "name": "file-viewer",
       "registryType": "registry:ui",
       "title": "File Viewer",
-      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview; a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and a Details · Comments · Activity rail (a bottom sheet on a phone).",
+      "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
       "status": "stable",
       "since": "0.23.61",
       "family": "media",
@@ -25599,7 +25620,7 @@
           "source": "packages/ui/registry/ui/file-viewer.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "A controlled overlay with no single host element a consumer targets; the popup ref is owned by useModalInert."
+            "rationale": "A controlled overlay; its optional ref reaches the element it renders (popup, side sheet, drawer or page section) for a host's View Transition, merged with useModalInert's own."
           }
         },
         {
@@ -25824,10 +25845,10 @@
         "dimensions": [
           {
             "name": "mode",
-            "values": ["overlay", "page"]
+            "values": ["overlay", "page", "side", "drawer"]
           }
         ],
-        "rationale": "mode: the full-screen overlay or the viewer in place as a file's page."
+        "rationale": "mode: the full-screen overlay, a side sheet, or the viewer in place as a file's page; drawer is the overlay's phone form (phoneLayout)."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -25859,7 +25880,13 @@
             "rail-open",
             "rail-tabs",
             "rail-sheet",
-            "header-slots"
+            "header-slots",
+            "deck",
+            "presenting",
+            "rail-files",
+            "rail-start",
+            "drawer",
+            "detents"
           ],
           "evidence": "Controlled index opens and closes; data-kind names the stage on screen — image, pdf, video, audio, text, table (CSV or an app table), markdown, html (an app preview) or the file card; zoom/pan on images and the PDF zoom toolbar; a PDF shows its thumb or a spinner while loading and falls back to the file card on error; text, CSV and Markdown read their first 1 MB and say so when truncated, a table shows at most 500 rows; loadPreview supplies parsed content and null keeps the built-in reading; a failed read is the card; a video or audio stage pauses its player when paged away or closed, and an unplayable video shows the player's Download card; one item hides the count and paging."
         },
@@ -25931,7 +25958,8 @@
         "parseCsv handles quotes, escapes, embedded line breaks, sniffed delimiters and stops at maxRows",
         "Word documents render only sanitised HTML",
         "Arrow keys page, Escape closes and focus returns; rail tabs keep arrows and controlled rail state",
-        "Unreadable files offer Retry that reads again; unplayable media renews its source first"
+        "Unreadable files offer Retry that reads again; unplayable media renews its source first",
+        "A deck's Present: the presenter's keys move it, Esc ends it and focus returns to Present; the phone drawer opens at its first detent, drags to the next and closes below the lowest"
       ],
       "testFiles": ["packages/ui/registry/ui/file-viewer.test.tsx"],
       "coverage": {
@@ -30061,8 +30089,8 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/empty-hero",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/empty-hero"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -66831,9 +66859,13 @@
         "class-variance-authority@^0.7.1",
         "lucide-react@^1.47.0"
       ],
+      "invariants": [
+        "A restricted record never shows its title, key, meta, status, link or the caller's identifying attributes; a deleted one opens nothing"
+      ],
+      "testFiles": ["packages/ui/registry/ui/record-card.test.tsx"],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -66867,6 +66899,152 @@
             {
               "name": "data-verb",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "media-group",
+      "registryType": "registry:ui",
+      "title": "Media Group",
+      "summary": "The pictures and videos one step made, laid out by count — one whole, two to four as a grid, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "status": "stable",
+      "since": "0.177.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/media-group.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MediaGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "MediaGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaGroupItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaGroupLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["single", "grid", "carousel"]
+          }
+        ],
+        "rationale": "The layout follows the item count (A4)."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "The layout, not a size axis, follows the count; tiles fill their container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "single",
+            "grid",
+            "carousel",
+            "video",
+            "scoped",
+            "own-scope"
+          ],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["button-named-by-file", "carousel-region", "keyboard"],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus"],
+          "evidence": "packages/ui/registry/ui/media-group.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Tiles fill their grid cells; the carousel shows most of one tile on a phone and three on a wide container."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "carousel's embla scroll, user-initiated",
+          "tokenized CSS transition"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The carousel moves only on the reader's input and never autoplays; the hover fades use motion tokens, which base.css collapses under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/media-group",
+      "registryDependencies": [
+        "@vegastack/attachment",
+        "@vegastack/button",
+        "@vegastack/carousel",
+        "@vegastack/file-viewer",
+        "@vegastack/tile-overlay"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "media-group",
+      "dataAttributes": {
+        "MediaGroup": {
+          "attributes": [
+            {
+              "name": "data-count",
+              "values": []
+            },
+            {
+              "name": "data-layout",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["media-group"]
             }
           ],
           "cssVariables": []
@@ -68765,6 +68943,360 @@
             {
               "name": "data-slot",
               "values": ["hero-artifact"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.177.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "deck-preview",
+      "title": "Deck Preview",
+      "summary": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover, the other slides as thumbnails, then Present first and Open. DeckSlideFace draws one 16:9 slide that steps its type with its width; DeckPresenter shows the deck full screen, a slide at a time (API-63).",
+      "family": "media",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/deck-preview.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DeckPresenter",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckPresenterProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckPreview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckPreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckSlide",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckSlideFace",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DeckSlideFaceProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/deck-preview.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One shape: the chat card."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fills its column; the slides and stills are fluid 16:9."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "loading",
+            "ready",
+            "picture-slides",
+            "thumbnails",
+            "more",
+            "presenting",
+            "no-open"
+          ],
+          "evidence": "packages/ui/registry/ui/deck-preview.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "labelled-card",
+            "one-name-per-target",
+            "status-announcement",
+            "focus-return",
+            "keyboard-navigation",
+            "restricted-mentions"
+          ],
+          "evidence": "packages/ui/registry/ui/deck-preview.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover", "focus-tint", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/deck-preview.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "overflow-and-scroll",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The slide face steps its type with its own width (container queries); the thumbnail row scrolls sideways with an edge fade; the presenter fits the slide to the window at 16:9 with safe-area insets."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "motion-enter-up keyed presence when the card arrives",
+          "tw-animate-css fade on the presenter"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset makes both instant (MOT-5)."
+        }
+      },
+      "docsSlug": "/docs/components/deck-preview",
+      "previewModule": "deck-preview",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-card",
+        "@vegastack/dialog",
+        "@vegastack/inline-chip",
+        "@vegastack/skeleton",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "dataAttributes": {
+        "DeckSlideFace": {
+          "attributes": [
+            {
+              "name": "data-cover",
+              "values": [""]
+            },
+            {
+              "name": "data-slide-scroll",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["deck-slide"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DeckPresenter": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "deck-presenter",
+                "deck-presenter-bar",
+                "deck-presenter-count",
+                "deck-presenter-end"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DeckPreview": {
+          "attributes": [
+            {
+              "name": "data-deck",
+              "values": [""]
+            },
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "deck-preview-body",
+                "deck-preview-download",
+                "deck-preview-loading",
+                "deck-preview-more",
+                "deck-preview-present",
+                "deck-preview-slides"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "invariants": [
+        "Present: →, ↓, Page Down, Space and Enter go on; ←, ↑, Page Up and Backspace go back; Home and End jump; Esc ends, and focus returns to what started it"
+      ],
+      "testFiles": ["packages/ui/registry/ui/deck-preview.test.tsx"]
+    },
+    {
+      "registryType": "registry:ui",
+      "status": "stable",
+      "since": "0.177.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "frame-strip",
+      "title": "Frame Strip",
+      "summary": "The stills an agent looked at in a recording, as a chat card: the header line (glyph · Frames · the recording · how many), then a strip of 16:9 stills (Thumbnail video) with their moments, 6 across a 720px column and 3 with a swipe on a phone. A still plays the recording from its moment; its expand button opens it in the viewer; an expired still is a muted tile that still plays (API-62).",
+      "family": "media",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/frame-strip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "frameClock",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/frame-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FrameStrip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/frame-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FrameStripFrame",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/frame-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FrameStripProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/frame-strip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One shape: the chat card."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fills its column; the slides and stills are fluid 16:9."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["link", "button", "static", "expired", "openable"],
+          "evidence": "packages/ui/registry/ui/frame-strip.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "labelled-card",
+            "one-name-per-target",
+            "decorative-still"
+          ],
+          "evidence": "packages/ui/registry/ui/frame-strip.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["rest", "hover", "focus-tint", "light", "dark"],
+          "evidence": "packages/ui/registry/ui/frame-strip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout", "overflow-and-scroll"],
+        "rationale": "The strip follows its own width: 6 across from 36rem, 3 below, snapping sideways with an edge fade; the expand button shows on hover or focus and always on a coarse pointer."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": [
+          "motion-enter-up keyed presence when the card arrives",
+          "opacity on the expand button"
+        ],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The global reduced-motion reset makes both instant (MOT-5)."
+        }
+      },
+      "docsSlug": "/docs/components/frame-strip",
+      "previewModule": "frame-strip",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/chat-card",
+        "@vegastack/link-provider",
+        "@vegastack/thumbnail"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "dataAttributes": {
+        "FrameStrip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["frame-strip"]
             }
           ],
           "cssVariables": []

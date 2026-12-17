@@ -17589,7 +17589,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.177.1",
-        "integrity": "sha256-RvCWziOGvuZUjDYyyk2v2sUNvxmPo4Wm2OJ0Qsj4kts="
+        "integrity": "sha256-FPWH0QC6S+Slym0o03sBGPyuxw9Vq5+x62d8P1NyDIY="
       }
     },
     {
