@@ -1,4 +1,4 @@
-// @vegastack home@0.178.0 sha256-TJLDvv3GS/gqdYd5xff7HbBnAcACUYqFFtsgSfIw55U=
+// @vegastack home@0.177.0 sha256-M8j/FARKgORIW4/zsvZeKI6fi6a2NaOO3WECHGLUWus=
 
 "use client";
 
@@ -45,10 +45,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
 import { AppLink } from "@/components/ui/link-provider";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
@@ -698,12 +694,6 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   next?: string;
   /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
   labels?: Partial<WorkListLabels>;
-  /**
-   * The empty state's pixel mark (`EmptyHeroMark` at `sm`, L27) in place of the check tile.
-   * Leave it out for the tile.
-   * @default undefined
-   */
-  mark?: EmptyHeroMarkName;
 }
 
 /** The words of {@link WorkList}. */
@@ -731,7 +721,6 @@ export function WorkList({
   more,
   next,
   labels: labelsProp,
-  mark,
   className,
   ...props
 }: WorkListProps) {
@@ -748,16 +737,12 @@ export function WorkList({
           data-slot="work-list-empty"
           className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border px-6 py-12 text-center"
         >
-          {mark ? (
-            <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
-          ) : (
-            <span
-              aria-hidden
-              className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
-            >
-              <CheckCheck />
-            </span>
-          )}
+          <span
+            aria-hidden
+            className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
+          >
+            <CheckCheck />
+          </span>
           <p className="text-base font-semibold">You’re all caught up</p>
           {next ? (
             <p className="text-sm text-muted-foreground">Next: {next}.</p>
@@ -864,6 +849,11 @@ export interface WorkCardBaseProps extends Omit<
   error?: boolean;
   /** Leaving: it fades, its row collapses and it leaves the tab order (`inert`). @default false */
   leaving?: boolean;
+  /**
+   * The thread Discuss started from this card, as one compact row under it, open or closed (the
+   * app passes its thread row: mark, summary line, time). @default undefined
+   */
+  thread?: React.ReactNode;
 }
 
 /** A card's answers with the call that sends them: a card with answers must send them. */
@@ -893,7 +883,8 @@ export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
  * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the title
  * large, its line and facts, the answers (one or two as `AnswerPair`, three or more as
  * `RespondMenu`) and the source; Snooze and the ⋯ menu (Discuss with your Assistant, Not useful,
- * Don't show this kind) in its head.
+ * Don't show this kind) in its head. Once Discuss has started a thread, `thread` is its row under
+ * the card, in the text column.
  *
  * @example
  * <WorkCard id="card-1" kind="decide" label="Decide" title="Discount for Acme" meta="Due today"
@@ -923,6 +914,7 @@ export function WorkCard({
   pending = false,
   error = false,
   leaving = false,
+  thread,
   className,
   ...props
 }: WorkCardProps) {
@@ -999,161 +991,172 @@ export function WorkCard({
       )}
       {...props}
     >
-      <Collapsible
-        open={open}
-        onOpenChange={(next) => onOpenChange(next)}
-        // The head's hover fill is a row in the list's inset card, so it takes the row corner.
-        className="min-h-0 overflow-hidden rounded-item"
-      >
-        <div
-          data-slot="work-card-head"
-          className={cn(
-            "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
-            open && "items-start pt-4",
-          )}
+      {/* One grid child: leaving collapses the card and its thread row together. */}
+      <div className="min-h-0 overflow-hidden">
+        <Collapsible
+          open={open}
+          onOpenChange={(next) => onOpenChange(next)}
+          // The head's hover fill is a row in the list's inset card, so it takes the row corner.
+          className="min-h-0 overflow-hidden rounded-item"
         >
-          <span
-            aria-hidden
-            data-slot="work-card-tile"
+          <div
+            data-slot="work-card-head"
             className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded-tile [&_svg]:size-3.5",
-              "bg-state-tile",
-              kind === "at_risk"
-                ? "text-warning-text"
-                : "text-muted-foreground",
-              open && "mt-0.5",
+              "group/work-card relative flex min-h-15 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-state-hover has-[[data-slot=work-card-trigger]:focus-visible]:bg-state-hover",
+              open && "items-start pt-4",
             )}
           >
-            <Icon />
-          </span>
-          {/* The whole head opens the card: the trigger's ::after covers it, the ⋯ sits above. */}
-          <CollapsibleTrigger
-            data-slot="work-card-trigger"
-            className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-['']"
-          >
-            {open ? (
-              <>
-                <span className="text-lg font-semibold break-words text-foreground">
-                  {title}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {label}
-                  {meta ? (
-                    <span className="hidden @max-[32.5rem]/work-card:inline">
-                      {" · "}
-                      {meta}
-                    </span>
-                  ) : null}
-                </span>
-              </>
-            ) : (
-              <>
-                <span
-                  title={title}
-                  className="truncate text-base font-medium text-foreground"
-                >
-                  {title}
-                </span>
-                <span className="truncate text-sm text-muted-foreground">
-                  {sub}
-                </span>
-              </>
-            )}
-          </CollapsibleTrigger>
-          {meta ? (
             <span
-              data-slot="work-card-meta"
+              aria-hidden
+              data-slot="work-card-tile"
               className={cn(
-                "shrink-0 text-sm whitespace-nowrap",
-                warn ? "text-warning-text" : "text-muted-foreground",
-                "@max-[32.5rem]/work-card:hidden",
-                open && "mt-1",
+                "flex size-6 shrink-0 items-center justify-center rounded-tile [&_svg]:size-3.5",
+                "bg-state-tile",
+                kind === "at_risk"
+                  ? "text-warning-text"
+                  : "text-muted-foreground",
+                open && "mt-0.5",
               )}
             >
-              {meta}
+              <Icon />
             </span>
-          ) : null}
-          {open && actions ? (
-            <div
-              data-slot="work-card-actions"
-              className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5 @max-[32.5rem]/work-card:order-last @max-[32.5rem]/work-card:my-0 @max-[32.5rem]/work-card:-ms-2 @max-[32.5rem]/work-card:basis-full @max-[32.5rem]/work-card:ps-9"
+            {/* The whole head opens the card: the trigger's ::after covers it, the ⋯ sits above. */}
+            <CollapsibleTrigger
+              data-slot="work-card-trigger"
+              className="flex min-w-0 flex-1 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:content-['']"
             >
-              {actions}
-            </div>
-          ) : null}
-          <ChevronDown
-            aria-hidden
-            data-slot="work-card-chevron"
-            className={cn(
-              "size-4 shrink-0 text-muted-foreground transition-transform duration-quick",
-              open && "mt-1.5 rotate-180",
-            )}
-          />
-        </div>
-        <CollapsibleContent
-          data-slot="work-card-body"
-          className="flex flex-col gap-3 ps-13 pe-4 pb-4"
-        >
-          {line ? (
-            <p className="text-sm text-muted-foreground">{line}</p>
-          ) : null}
-          {groups.length > 0 ? (
-            <dl
-              data-slot="work-card-facts"
-              className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm"
-            >
-              {groups.map((group, index) => (
-                <React.Fragment key={`${group.label}-${index}`}>
-                  <dt className="text-muted-foreground">{group.label}</dt>
-                  <dd className="flex min-w-0 flex-col gap-1 text-foreground">
-                    {group.values.map((value, at) => (
-                      <span key={at} className="min-w-0">
-                        {value}
+              {open ? (
+                <>
+                  <span className="text-lg font-semibold break-words text-foreground">
+                    {title}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {label}
+                    {meta ? (
+                      <span className="hidden @max-[32.5rem]/work-card:inline">
+                        {" · "}
+                        {meta}
                       </span>
-                    ))}
-                  </dd>
-                </React.Fragment>
-              ))}
-            </dl>
-          ) : null}
-          <div
-            data-slot="work-card-foot"
-            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1"
-          >
-            {!onAnswer || answers.length === 0 ? (
-              <span />
-            ) : (
-              <div
-                data-slot="work-card-answers"
-                inert={pending || undefined}
-                className={cn(pending && "opacity-50")}
-              >
-                {answers.length < 3 ? (
-                  <AnswerPair
-                    answers={answers}
-                    fields={fields}
-                    onAnswer={onAnswer}
-                    loadPeople={loadPeople}
-                  />
-                ) : (
-                  <RespondMenu
-                    answers={answers}
-                    fields={fields}
-                    onAnswer={onAnswer}
-                    loadPeople={loadPeople}
-                  />
+                    ) : null}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span
+                    title={title}
+                    className="truncate text-base font-medium text-foreground"
+                  >
+                    {title}
+                  </span>
+                  <span className="truncate text-sm text-muted-foreground">
+                    {sub}
+                  </span>
+                </>
+              )}
+            </CollapsibleTrigger>
+            {meta ? (
+              <span
+                data-slot="work-card-meta"
+                className={cn(
+                  "shrink-0 text-sm whitespace-nowrap",
+                  warn ? "text-warning-text" : "text-muted-foreground",
+                  "@max-[32.5rem]/work-card:hidden",
+                  open && "mt-1",
                 )}
+              >
+                {meta}
+              </span>
+            ) : null}
+            {open && actions ? (
+              <div
+                data-slot="work-card-actions"
+                className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5 @max-[32.5rem]/work-card:order-last @max-[32.5rem]/work-card:my-0 @max-[32.5rem]/work-card:-ms-2 @max-[32.5rem]/work-card:basis-full @max-[32.5rem]/work-card:ps-9"
+              >
+                {actions}
               </div>
-            )}
-            <HomeSourceChip source={source} />
+            ) : null}
+            <ChevronDown
+              aria-hidden
+              data-slot="work-card-chevron"
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform duration-quick",
+                open && "mt-1.5 rotate-180",
+              )}
+            />
           </div>
-          {error ? (
-            <p role="alert" className="text-sm text-destructive-text">
-              Couldn’t do that. Try again.
-            </p>
-          ) : null}
-        </CollapsibleContent>
-      </Collapsible>
+          <CollapsibleContent
+            data-slot="work-card-body"
+            className="flex flex-col gap-3 ps-13 pe-4 pb-4"
+          >
+            {line ? (
+              <p className="text-sm text-muted-foreground">{line}</p>
+            ) : null}
+            {groups.length > 0 ? (
+              <dl
+                data-slot="work-card-facts"
+                className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm"
+              >
+                {groups.map((group, index) => (
+                  <React.Fragment key={`${group.label}-${index}`}>
+                    <dt className="text-muted-foreground">{group.label}</dt>
+                    <dd className="flex min-w-0 flex-col gap-1 text-foreground">
+                      {group.values.map((value, at) => (
+                        <span key={at} className="min-w-0">
+                          {value}
+                        </span>
+                      ))}
+                    </dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            ) : null}
+            <div
+              data-slot="work-card-foot"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1"
+            >
+              {!onAnswer || answers.length === 0 ? (
+                <span />
+              ) : (
+                <div
+                  data-slot="work-card-answers"
+                  inert={pending || undefined}
+                  className={cn(pending && "opacity-50")}
+                >
+                  {answers.length < 3 ? (
+                    <AnswerPair
+                      answers={answers}
+                      fields={fields}
+                      onAnswer={onAnswer}
+                      loadPeople={loadPeople}
+                    />
+                  ) : (
+                    <RespondMenu
+                      answers={answers}
+                      fields={fields}
+                      onAnswer={onAnswer}
+                      loadPeople={loadPeople}
+                    />
+                  )}
+                </div>
+              )}
+              <HomeSourceChip source={source} />
+            </div>
+            {error ? (
+              <p role="alert" className="text-sm text-destructive-text">
+                Couldn’t do that. Try again.
+              </p>
+            ) : null}
+          </CollapsibleContent>
+        </Collapsible>
+        {thread != null ? (
+          <div
+            data-slot="work-card-thread"
+            className="min-w-0 ps-13 pe-4 pb-2.5"
+          >
+            {thread}
+          </div>
+        ) : null}
+      </div>
     </li>
   );
 }
