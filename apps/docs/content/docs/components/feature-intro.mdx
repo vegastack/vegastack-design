@@ -1,0 +1,72 @@
+---
+title: Feature Intro
+description: A module's first visit, shown once — the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.
+audience: public
+registry: feature-intro
+status: preview
+since: 0.178.0
+a11y: a headed section; the points are a list; decorative marks
+preview: featureIntro
+---
+
+## Install
+
+<InstallSteps name="feature-intro" />
+
+## Usage
+
+```tsx
+import { FeatureIntro } from "@/components/ui/feature-intro";
+import { Button } from "@/components/ui/button";
+
+<FeatureIntro
+  title="Introducing Agents"
+  subtitle="Teammates that take on the busywork and show their work."
+  stage={<img src="/intro/agents.png" alt="An agent's run with its steps" />}
+  points={points}
+  action={
+    <Button size="lg" shape="pill" className="px-6">
+      Open Agents
+    </Button>
+  }
+  note="Agents only see what you share with them."
+  once={{ storageKey: "intro.agents", seen, markSeen }}
+>
+  <AgentsPage />
+</FeatureIntro>;
+```
+
+`FeatureIntro` is a module's first visit: one centred block about 720px wide. A "New" badge, the
+title and one line; the product itself on a toned stage; a band of three points, each with its
+identity mark; one primary pill and one quiet line, usually about privacy. The
+[`feature-intro-01`](/docs/blocks/feature-intro-01) block is it drawn around a real Library page.
+
+`stage` takes a real screenshot (an `<img>` with its alt text, filling the frame from its top) or a
+scene built from the app's own parts. The frame rises from the stage and runs off its bottom edge.
+
+It is shown once per person. `once` works as [`EmptyHero`](/docs/components/empty-hero)'s `drawIn`:
+`seen` reads and `markSeen` writes the app's per-person store under `storageKey`. On the first visit
+the intro shows and is marked seen; after that `children`, the module itself, shows instead. Until
+the store has been read, nothing shows.
+
+<ComponentPreview name="featureIntro" file="components/preview/feature-intro.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/feature-intro.tsx"
+  name="FeatureIntroProps"
+/>
+
+## Accessibility
+
+- The title is the section's heading (`h1` by default; `headingLevel="h2"` inside a page that has its own).
+- The three points are a list; their marks are decorative.
+- A screenshot on the stage carries alt text that says what it shows; a scene built for the stage is decorative (`aria-hidden`).
+
+## Do / Don't
+
+<DoDont
+  do="Show the real product on the stage, and say in three points what it is for."
+  dont="Use it for steps to complete (MultiStepForm) or for a module with nothing in it yet (EmptyHero)."
+/>

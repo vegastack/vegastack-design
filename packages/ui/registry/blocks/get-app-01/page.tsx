@@ -3,11 +3,11 @@
 import { GetApp } from "./components/get-app";
 
 /**
- * `get-app-01` — the download page: web, Mac and phone as three equal cards, each a real slice of
+ * `get-app-01` — the download page: web, desktop (Mac and Windows) and phone as three equal cards, each a real slice of
  * VegaStack on a toned stage (the URL bar and Home's prompt; the Quick ask panel with ⌥ Space and a
  * call being recorded; a phone-shaped card with the QR code), one line through all three, and
- * icon buttons — the one for the device the page is open on is primary. Pass the store marks
- * through `icons`.
+ * icon buttons — the one for the device the page is open on is primary; Android here is not
+ * published yet, so it reads "Coming soon". Pass the store marks through `icons`.
  *
  * Server-safe: the page is; `GetApp` is the client leaf (it reads the platform).
  *
@@ -23,9 +23,8 @@ export default function Page() {
         qrValue="https://vegastack.com/get"
         links={{
           web: "/",
-          mac: "/download/mac",
+          desktop: { mac: "/download/mac", windows: "/download/windows" },
           ios: "/download/ios",
-          android: "/download/android",
         }}
       />
     </main>

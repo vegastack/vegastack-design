@@ -20,19 +20,15 @@ function Cite({ n }: { n: number }) {
 
 /**
  * The focal visual: a real Library page — its place, serif title, a paragraph with numbered
- * citations, the files it draws on (waiting in their type colours) and the Sources column —
- * rising from a toned stage and running off its bottom edge.
+ * citations, the files it draws on (waiting in their type colours) and the Sources column — for
+ * `FeatureIntro`'s stage, which raises it from the toned ground.
  *
  * @example
- * <FeatureIntro preview={<LibraryPreview />} … />
+ * <FeatureIntro stage={<LibraryPreview />} … />
  */
 export function LibraryPreview() {
   return (
-    <div
-      aria-hidden="true"
-      className="surface-grain stage-tone relative h-80 overflow-hidden rounded-overlay @xl/intro:h-64 px-4 pt-6 sm:px-10 sm:pt-8"
-    >
-      <div className="mx-auto flex h-[calc(100%+var(--spacing)*4)] max-w-2xl gap-5 rounded-t-card bg-raised p-5 text-start text-foreground shadow-lg sm:p-6">
+    <div aria-hidden="true" className="flex h-full gap-5 p-5 sm:p-6">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <span className="text-xs text-muted-foreground">
             Library · Care and service
@@ -78,7 +74,6 @@ export function LibraryPreview() {
             </div>
           ))}
         </div>
-      </div>
     </div>
   );
 }

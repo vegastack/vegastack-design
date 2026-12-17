@@ -2,7 +2,7 @@
 
 import { Library, Quote, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FeatureIntro } from "./components/feature-intro";
+import { FeatureIntro } from "@/components/ui/feature-intro";
 import { LibraryPreview } from "./components/library-preview";
 
 /**
@@ -10,7 +10,7 @@ import { LibraryPreview } from "./components/library-preview";
  * with the title, a real Library page on a toned stage, a band of three features with identity
  * marks, one primary pill and a quiet privacy line. Shown once, then the module itself.
  *
- * Server-safe: every part is presentational.
+ * The page is a server component; `FeatureIntro` is its one client part (the once-per-person read).
  *
  * @example
  * // app/feature-intro-01/page.tsx, straight after `shadcn add @vegastack/feature-intro-01`
@@ -22,8 +22,8 @@ export default function Page() {
       <FeatureIntro
         title="Introducing Library"
         subtitle="Everything your company knows, in one place your agents can read."
-        preview={<LibraryPreview />}
-        features={[
+        stage={<LibraryPreview />}
+        points={[
           {
             icon: <Library />,
             hue: "blue",

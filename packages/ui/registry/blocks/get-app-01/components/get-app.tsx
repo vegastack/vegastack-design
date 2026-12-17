@@ -10,12 +10,16 @@ import { usePlatform } from "@/components/ui/use-platform";
 import { VegaStackMark } from "@/components/ui/vegastack-mark";
 import { MacFragment, PhoneFragment, WebFragment } from "./app-fragments";
 
-/** Where each platform's button goes. */
+/**
+ * Where each platform's button goes. A desktop build or a store link that isn't published yet is
+ * left out: its button reads "Coming soon" and goes nowhere.
+ */
 export interface GetAppLinks {
   web: string;
-  mac: string;
-  ios: string;
-  android: string;
+  /** The desktop app's installers; the one for the device the page is open on is primary. */
+  desktop: { mac?: string; windows?: string };
+  ios?: string;
+  android?: string;
 }
 
 /** Props accepted by `GetApp`. */
@@ -33,11 +37,13 @@ export interface GetAppProps {
   icons?: { ios?: React.ReactNode; android?: React.ReactNode };
   /** The page title. @default "Get VegaStack" */
   title?: React.ReactNode;
-  /** One line under the title. @default "Your workspace and its agents, on the web, on your Mac and in your pocket." */
+  /** One line under the title. @default "Your workspace and its agents, on the web, on your computer and in your pocket." */
   subtitle?: React.ReactNode;
+  /** The app's own install notes under the cards (checksums, an unsigned installer's steps). @default undefined */
+  children?: React.ReactNode;
 }
 
-type Platform = "web" | "mac" | "ios" | "android";
+type Platform = "web" | "mac" | "windows" | "ios" | "android";
 
 /** Which button is primary: the one for the device this page is open on. */
 function useCurrentPlatform(): Platform {
@@ -48,7 +54,45 @@ function useCurrentPlatform(): Platform {
   }, []);
   if (android) return "android";
   if (os === "mac") return isTouch ? "ios" : "mac";
+  if (os === "windows") return "windows";
   return "web";
+}
+
+/** A button for a build or store link not published yet: it says so and goes nowhere. */
+function ComingSoon({
+  label,
+  icon,
+}: {
+  label: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <Button variant="secondary" className="flex-1" disabled>
+      {icon}
+      {label} · Coming soon
+    </Button>
+  );
+}
+
+/** One store's button: its link, or "Coming soon" when the link isn't published yet. */
+function StoreButton({
+  label,
+  href,
+  icon,
+  variant,
+}: {
+  label: string;
+  href: string | undefined;
+  icon: React.ReactNode;
+  variant: "default" | "secondary";
+}) {
+  if (!href) return <ComingSoon label={label} icon={icon} />;
+  return (
+    <Button variant={variant} className="flex-1" render={<a href={href} />}>
+      {icon}
+      {label}
+    </Button>
+  );
 }
 
 /** One platform: a toned stage with the product on it, and its buttons below. */
@@ -91,9 +135,10 @@ function PlatformCard({
 }
 
 /**
- * `GetApp` — the download page: three equal cards, web · Mac · phone, each a real slice of the
- * product on a toned stage, one line running through all three, and icon buttons below; the
- * button for the device this page is open on is the primary one.
+ * `GetApp` — the download page: three equal cards, web · desktop (Mac and Windows) · phone, each a
+ * real slice of the product on a toned stage, one line running through all three, and icon buttons
+ * below; the button for the device this page is open on is the primary one. A build or store link
+ * not published yet reads "Coming soon". `children` holds the app's own install notes.
  *
  * @example
  * <GetApp webAddress="vegastack.com" qrValue="https://vegastack.com/get" links={links} />
@@ -104,7 +149,8 @@ export function GetApp({
   webAddress,
   icons,
   title = "Get VegaStack",
-  subtitle = "Your workspace and its agents, on the web, on your Mac and in your pocket.",
+  subtitle = "Your workspace and its agents, on the web, on your computer and in your pocket.",
+  children,
 }: GetAppProps) {
   const current = useCurrentPlatform();
   const variant = (platform: Platform) =>
@@ -139,14 +185,32 @@ export function GetApp({
         <PlatformCard
           place={1}
           actions={
-            <Button
-              variant={variant("mac")}
-              className="flex-1"
-              render={<a href={links.mac} />}
-            >
-              <Download />
-              Download for Mac
-            </Button>
+            links.desktop.mac || links.desktop.windows ? (
+              <>
+                {links.desktop.mac ? (
+                  <Button
+                    variant={variant("mac")}
+                    className="flex-1"
+                    render={<a href={links.desktop.mac} />}
+                  >
+                    <Download />
+                    Mac
+                  </Button>
+                ) : null}
+                {links.desktop.windows ? (
+                  <Button
+                    variant={variant("windows")}
+                    className="flex-1"
+                    render={<a href={links.desktop.windows} />}
+                  >
+                    <Download />
+                    Windows
+                  </Button>
+                ) : null}
+              </>
+            ) : (
+              <ComingSoon label="Desktop app" icon={<Download />} />
+            )
           }
         >
           <MacFragment />
@@ -155,28 +219,32 @@ export function GetApp({
           place={2}
           actions={
             <>
-              <Button
+              <StoreButton
+                label="iOS"
+                href={links.ios}
+                icon={icons?.ios ?? <Smartphone />}
                 variant={variant("ios")}
-                className="flex-1"
-                render={<a href={links.ios} />}
-              >
-                {icons?.ios ?? <Smartphone />}
-                iOS
-              </Button>
-              <Button
+              />
+              <StoreButton
+                label="Android"
+                href={links.android}
+                icon={icons?.android ?? <Smartphone />}
                 variant={variant("android")}
-                className="flex-1"
-                render={<a href={links.android} />}
-              >
-                {icons?.android ?? <Smartphone />}
-                Android
-              </Button>
+              />
             </>
           }
         >
           <PhoneFragment qrValue={qrValue} />
         </PlatformCard>
       </div>
+      {children != null ? (
+        <div
+          data-slot="get-app-notes"
+          className="w-full max-w-md text-sm text-muted-foreground @3xl/get-app:max-w-5xl"
+        >
+          {children}
+        </div>
+      ) : null}
     </section>
   );
 }
