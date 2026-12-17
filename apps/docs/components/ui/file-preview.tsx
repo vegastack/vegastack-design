@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.176.0 sha256-QTo/XHjA1cz3ghK/UBnDqfdM/UUR2AxsmrJvO+8JG2M=
+// @vegastack file-preview@0.176.0 sha256-oI2yfZwqHTrIEwI5tHVZ+KHFdMuOUAVUSZpUMFHmuKw=
 
 "use client";
 
@@ -285,7 +285,7 @@ function FilePreviewCard({
           onClick={retry}
           className="relative h-auto px-0 text-foreground before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']"
         >
-          Retry
+          Try again
         </Button>
       </p>
     );

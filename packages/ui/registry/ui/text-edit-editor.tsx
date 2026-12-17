@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.176.0 sha256-ZgEqOKaop9h9Zdk2UfT9J5CkpEg3jc5QjkmcdbrK3Mk=
+// @vegastack text-edit@0.176.0 sha256-SXPPHtVC0OLComFGOGymBID2C8sivs5gy1GM8dM9XA0=
 
 "use client";
 
@@ -3067,7 +3067,12 @@ function failedUploadPlaceholder(
   const actions = document.createElement("span");
   actions.className = "flex shrink-0 items-center gap-1";
   actions.append(
-    button("Try again", `Try ${upload.name} again`, "outline", upload.failed.retry),
+    button(
+      "Try again",
+      `Try ${upload.name} again`,
+      "outline",
+      upload.failed.retry,
+    ),
     button("Remove", `Remove ${upload.name}`, "ghost", upload.failed.remove),
   );
   root.append(text, actions);

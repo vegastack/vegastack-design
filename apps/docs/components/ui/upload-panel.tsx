@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.176.0 sha256-s88vkJGh7H9x2hatj6l7QYWpFPdjVNtUvcQ7DbH78L4=
+// @vegastack upload-panel@0.176.0 sha256-YTCZCoqj76xKjB4XiiAM8vRvTzGmChdNXoYarRHivjo=
 
 "use client";
 
@@ -220,7 +220,7 @@ const DEFAULT_LABELS: UploadPanelLabels = {
   expand: "Expand uploads",
   close: "Close uploads",
   cancelAll: "Cancel all",
-  retryFailed: "Retry failed",
+  retryFailed: "Try failed files again",
   confirmTitle: (n) => `Cancel ${plural(n, "upload", "uploads")}?`,
   confirmDescription: "Files that finished uploading are kept.",
   keepUploading: "Keep uploading",
@@ -231,7 +231,7 @@ const DEFAULT_LABELS: UploadPanelLabels = {
   cancelledItem: "Cancelled",
   interrupted: "Interrupted",
   cancelItem: (name) => `Cancel ${name}`,
-  retryItem: (name) => `Retry ${name}`,
+  retryItem: (name) => `Try ${name} again`,
   chooseFile: "Choose file",
   showFiles: (name) => `Show files in ${name}`,
   folderProgress: (done, total) => `${done} of ${total} uploaded`,
@@ -511,7 +511,7 @@ export function UploadItem({
               aria-label={labels.retryItem(file.name)}
               onClick={() => onRetry(file.id)}
             >
-              Retry
+              Try again
             </Button>
           ) : null}
         </>
@@ -703,7 +703,7 @@ export function UploadGroup({
             aria-label={labels.retryItem(folder.name)}
             onClick={() => onRetry(folder.id)}
           >
-            Retry
+            Try again
           </Button>
         ) : null}
       </>

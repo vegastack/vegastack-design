@@ -1,4 +1,4 @@
-// @vegastack field-cell@0.176.0 sha256-0ZEgL6LptsAPVqBR1aH6noZk3E1JL0MKZCLQ09oQJmA=
+// @vegastack field-cell@0.176.0 sha256-8vFAk1zgKp/EOEoQ3SqvubLYJ7UcS5alprRifel8Dlo=
 
 "use client";
 
@@ -3522,7 +3522,7 @@ function usePropertySave(
           title: `Couldn't save ${label}`,
           description: error instanceof Error ? error.message : undefined,
           actionProps: {
-            children: "Retry",
+            children: "Try again",
             onClick: () => {
               toast.close(id);
               save(next);
