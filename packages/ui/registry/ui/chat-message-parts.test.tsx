@@ -90,3 +90,46 @@ test("settled: one muted sentence from the server; the answer is never folded; d
   expect(screen.container.textContent).toContain("Line 39 of the answer.");
   expect(screen.container.textContent).not.toMatch(/Show more/);
 });
+
+test("live line: thinking before the text, gone while it streams, back when the model thinks again, the tool's words while one runs, gone once the turn ends", async () => {
+  const liveLine = () =>
+    screen.container.querySelector('[data-slot="live-line"]');
+  const done = tool("c1", "output-available");
+  const screen = await render(<MessageParts message={message([])} live />);
+  expect(liveLine()?.textContent).toContain("Thinking");
+
+  await screen.rerender(
+    <MessageParts
+      message={message([
+        done,
+        { type: "text", text: "First part", state: "streaming" },
+      ])}
+      live
+    />,
+  );
+  expect(liveLine()).toBeNull();
+
+  const firstPart = { type: "text", text: "First part", state: "done" };
+  await screen.rerender(
+    <MessageParts message={message([done, firstPart])} live />,
+  );
+  expect(liveLine()?.textContent).toContain("Thinking");
+  expect(screen.container.textContent).toContain("First part");
+
+  await screen.rerender(
+    <MessageParts
+      message={message([done, firstPart, tool("c2", "input-available")])}
+      live
+    />,
+  );
+  expect(liveLine()?.textContent).toContain("LED downlights India");
+  expect(liveLine()?.textContent).not.toContain("Thinking");
+
+  await screen.rerender(
+    <MessageParts message={message([done, firstPart], { workedMs: 4000 })} />,
+  );
+  expect(liveLine()).toBeNull();
+  expect(
+    screen.container.querySelector('[data-slot="work-summary"]'),
+  ).not.toBeNull();
+});
