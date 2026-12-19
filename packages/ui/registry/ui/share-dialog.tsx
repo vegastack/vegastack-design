@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-vipz1afbE3Aa6Mu6RZVVeBO4G0/6l8v2qkGHjbdaQOs=
+// @vegastack share-dialog@0.176.0 sha256-FWaelfi8YTK2hjI/MZ+PRK3UyWW4UaGmPlyVN7DAUh8=
 
 "use client";
 
@@ -654,9 +654,15 @@ export function ShareDialog({
   // Without public links there is no Publish tab: Share shows, whatever was chosen.
   const tab = publicLinkAvailable ? chosenTab : "share";
   const publishShown = open && tab === "publish";
+  // The latest callback, called only on the turn into "shown": an inline `onPublishShown` that
+  // changes each render never calls again while the Publish tab stays up.
+  const onPublishShownRef = React.useRef(onPublishShown);
+  React.useLayoutEffect(() => {
+    onPublishShownRef.current = onPublishShown;
+  });
   React.useEffect(() => {
-    if (publishShown) onPublishShown?.();
-  }, [publishShown, onPublishShown]);
+    if (publishShown) onPublishShownRef.current?.();
+  }, [publishShown]);
 
   const [invitees, setInvitees] =
     React.useState<PeoplePickerOption[]>(defaultInvitees);
@@ -683,6 +689,7 @@ export function ShareDialog({
   const audienceActionId = React.useId();
   const [confirmReset, setConfirmReset] = React.useState(false);
   const publishLabelId = React.useId();
+  const publishWarningId = React.useId();
   const publishTabRef = React.useRef<HTMLButtonElement>(null);
   const panelsRef = React.useRef<HTMLDivElement>(null);
   // The two panels share one scrolling body: a new tab starts at its top, so a list scrolled on
@@ -1145,6 +1152,7 @@ export function ShareDialog({
         {canPublish ? (
           <Switch
             aria-labelledby={publishLabelId}
+            aria-describedby={publishWarning ? publishWarningId : undefined}
             checked={publicLink !== null}
             disabled={publicLinkPending}
             onCheckedChange={(checked) => {
@@ -1162,7 +1170,9 @@ export function ShareDialog({
         ) : null}
       </div>
       {publishWarning ? (
-        <div data-slot="share-publish-warning">{publishWarning}</div>
+        <div id={publishWarningId} data-slot="share-publish-warning">
+          {publishWarning}
+        </div>
       ) : null}
       {publicLink ? (
         <div className="flex flex-col gap-3">

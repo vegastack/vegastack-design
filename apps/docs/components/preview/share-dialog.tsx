@@ -236,12 +236,10 @@ export function shareDialogExposure(): ReactNode {
         publishWarning={
           <Alert variant="warning">
             <TriangleAlert aria-hidden />
-            <AlertTitle>
-              This recording may show bank or card details
-            </AlertTitle>
+            <AlertTitle>A page inside may show bank or card details</AlertTitle>
             <AlertDescription>
-              Anyone with the link could see it. Check the video, and trim or
-              blur that part before you publish if you need to.
+              Anyone with the link could see it. Check the pages before you
+              publish.
             </AlertDescription>
           </Alert>
         }
