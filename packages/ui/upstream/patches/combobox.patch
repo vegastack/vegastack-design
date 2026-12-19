@@ -1,5 +1,5 @@
 # component: combobox
-# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, FOC-16, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, FOC-18, COL-34
+# decisions: A11Y-16, A11Y-2, A11Y-3, A11Y-4, A11Y-9, API-19, API-26, API-27, API-31, API-34, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, OVL-29, LAY-28, FOC-18, COL-34
 # hunks:
 #   COL-34 (Regent operator 16-12-2026, via coordinator: "Yes all decisions approved as u
 #     recommended", MK24): a highlighted option inks its descendants in `accent-foreground` except
@@ -44,7 +44,7 @@
 #     `ItemDescriptionContext`, and sets `aria-describedby` on the option once an `ItemDescription`
 #     inside it registers, so a two-line option (`ItemContent` > `ItemTitle` + `ItemDescription`)
 #     reads its second line as the option's accessible description. A one-line option links nothing.
-#   FOC-1, FOC-3, FOC-6: `ComboboxChips` loses `focus-within:ring-3 focus-within:ring-ring/50` and
+#   FOC-13, FOC-16, FOC-6: `ComboboxChips` loses `focus-within:ring-3 focus-within:ring-ring/50` and
 #     keeps a `focus-within:border-ring/70` tint; `ComboboxChipsInput`'s `outline-none` becomes
 #     `outline-hidden`, so the FOC-7 forced-colours block has an outline to repaint. The
 #     single-line field's own focus chrome comes from `InputGroup`.
@@ -106,7 +106,7 @@
 #     never hidden with `display: none`, `hidden` or `aria-hidden` — Base UI documents that the root
 #     must stay mounted — so a consumer renders it as a sibling of `ComboboxList` and toggles its
 #     children.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the chips field carries `data-field-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the chips field carries `data-field-
 #     group` and no focus border: base.css paints the focus tint on it, and the invalid border holds
 #     in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.176.0 sha256-AT4ShW1Iurt1DB1UdycSGgzK8VnTKUNBSL9YMenUBfM=
+// @vegastack chat-composer@0.176.0 sha256-9IcOFHRWKATEn24NzvpOdyb9oOfnietHPhreoozfXPg=
 
 "use client";
 
@@ -666,7 +666,7 @@ export function ChatComposer({
           data-slot="chat-composer-box"
           data-rest={restKind}
           // A bordered field group around text entry: its border is the text's focus cue, and
-          // base.css hangs the forced-colours focus outline on it (FOC-3/FOC-14).
+          // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
           data-field-group=""
           data-disabled={disabled ? "" : undefined}
           data-dragging={dragging ? "" : undefined}

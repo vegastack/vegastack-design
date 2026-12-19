@@ -1,5 +1,5 @@
 # component: textarea
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FOC-14, API-40, FOC-16, BRD-12, MOT-16, FOC-17, FOC-18
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FOC-14, API-40, BRD-12, MOT-16, FOC-17, FOC-18
 # hunks:
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
@@ -13,7 +13,7 @@
 #     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6, FOC-8: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-16, FOC-6, FOC-8: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` becomes `outline-hidden` plus `focus:border-ring/70` — the
 #     text-entry border tint on `:focus`, and no glow.
 #   FOC-5: the invalid tint becomes `not-focus:aria-invalid:border-destructive` (and its dark
@@ -23,7 +23,7 @@
 #     `aria-invalid` from the Field, like Base UI's own Input; outside a `Field` nothing is wired
 #     (it still carries a generated `id`, exactly as Base UI's Input does).
 #     `Field.Control` is hook-backed, so the file gains `"use client"` (API-16's lowest leaf).
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): no `focus:` border tint and no `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): no `focus:` border tint and no `not-
 #     focus:` guard on the invalid border — the border never changes on focus (base.css's background
 #     tint is the cue), and the invalid border holds in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

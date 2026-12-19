@@ -1,5 +1,5 @@
 # component: item
-# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-1, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27
+# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-13, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27
 # hunks:
 #   LAY-27 (Regent operator 2026-12-15, polish micro-craft 1–3): a row of several lines holds
 #     `ItemActions` on its first line (`self-start` in a 20px box), the rule `ItemMedia` already
@@ -35,7 +35,7 @@
 #           text-muted-foreground`, polymorphic through `render`). `ItemGroup` reads a label that
 #           is its immediately preceding sibling after mount and points `aria-labelledby` at it;
 #           a caller's own `aria-label`/`aria-labelledby` always wins.
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
 #     focus-visible:ring-ring/50` is removed from `itemVariants`. `base.css` owns the one
 #     `:focus-visible` outline and nothing restates it; `outline-none` would suppress it.
 #   LAY-11: `line-clamp-1` is removed from `ItemTitle`. It sits on the same element as `flex`,

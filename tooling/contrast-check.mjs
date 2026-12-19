@@ -30,9 +30,10 @@
 //   It gates the TOKEN CONTRACT, not every composition a component can build from it. Upstream's
 //   soft status pattern — `bg-destructive/10 text-destructive` on the destructive Button, and the
 //   same shape on Alert and Field — composites to 3.99:1 in light with shadcn's own red, below the
-//   AA text floor. COL-13 and COL-17 are both decided as **shadcn**, so that composition ships as
-//   upstream wrote it; it is named in the Batch 1 report rather than silently gated away, and no
-//   VegaStack token can be retuned to fix it because `destructive` is adopted verbatim.
+//   AA text floor. base-nova decides the on-fill ink and the fill-as-text rule, so that
+//   composition ships as upstream wrote it; it is named in the Batch 1 report rather than
+//   silently gated away, and no VegaStack token can be retuned to fix it because `destructive`
+//   is adopted verbatim.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import {
   ACCENT_KEYS,
@@ -123,7 +124,7 @@ const NAV_SURFACES = [
 const NONTEXT = ["ring", "primary"];
 // Progress `tone` (API-41): a status fill on the bar's `state-tile` track is a non-text part too.
 const TRACK_FILLS = ["warning", "destructive"];
-// FOC-3: text entry darkens its BORDER to `input-focus` rather than painting an outline, because a raw
+// FOC-16: text entry darkens its BORDER to `input-focus` rather than painting an outline, because a raw
 // text field cannot tell a mouse click from a Tab. FOC-10 gates that border, composited at the
 // token's own alpha, at 3:1 on every neutral surface; FOC-14 holds the three steps in order.
 
@@ -845,7 +846,7 @@ export function checkTheme(css) {
       }
     }
 
-    // 4b. TEXT-ENTRY BORDER STEPS (FOC-3, FOC-10, FOC-14; WCAG 1.4.11 >= 3:1 at focus).
+    // 4b. TEXT-ENTRY BORDER STEPS (FOC-16, FOC-10, FOC-14; WCAG 1.4.11 >= 3:1 at focus).
     //     A text field cannot tell mouse from keyboard, so it signals focus with its border alone:
     //     `input-focus`, composited at its own alpha. That is the whole focus affordance of every
     //     Input, Textarea, OTP slot, Combobox, input group and boxed TextEdit, so it is measured, at

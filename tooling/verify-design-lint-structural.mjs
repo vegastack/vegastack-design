@@ -4,7 +4,7 @@
 // control exemption and every deliberate NON-violation, without depending on production source.
 //
 // REBUILT BY THE SHADCN RESET (Batch 1, 2026-09-18). Fourteen rules were deleted because their
-// decision row resolves to **shadcn** — `restated-focus`, `viewport-magic`, `hover-without-pressed`,
+// rule follows base-nova (no register row) — `restated-focus`, `viewport-magic`, `hover-without-pressed`,
 // `fill-token-as-text`, `standard-control-cursor`, `transition-pairing`, `raw-motion`,
 // `uppercase-mono`, `arbitrary-value`, `inline-style`, `raw-effect`, `raw-alpha`/`raw-opacity` and
 // the radius/size/z/type bans — and their specimens went with them. One rule was ADDED,
@@ -157,7 +157,7 @@ export function LiteralRules(_props: RenderlessProps) {
     );
   }
 
-  // ── no-focus-ring-glow (FOC-1 / FOC-6) ──────────────────────────────────────────────────────
+  // ── no-focus-ring-glow (FOC-6 / FOC-13) ──────────────────────────────────────────────────────
   // THE rule this reset adds, and the one most likely to be silently defeated: every future batch
   // starts by copying an upstream file that carries the glow verbatim, so a rule that stopped
   // firing would let the halo back in with no diff anywhere saying so. Each of the five forms
@@ -182,7 +182,7 @@ export function LiteralRules(_props: RenderlessProps) {
   if (glow.status === 0 || glowLines < 5) {
     console.error(`  observed ${glowLines} of 5 glow forms rejected`);
     fail(
-      "design-lint accepted a focus-ring glow — FOC-1/FOC-6 give this system ONE focus " +
+      "design-lint accepted a focus-ring glow — FOC-6/FOC-13 give this system ONE focus " +
         "affordance, the global :focus-visible outline in base.css",
       glow.output,
     );
@@ -206,7 +206,7 @@ export function LiteralRules(_props: RenderlessProps) {
   const hairline = run(glowDir);
   if (hairline.output.includes("[no-focus-ring-glow]")) {
     fail(
-      "design-lint rejected a RESTING box-shadow hairline — FOC-1/FOC-6 decide the focus " +
+      "design-lint rejected a RESTING box-shadow hairline — FOC-6/FOC-13 decide the focus " +
         "affordance, not every 0 0 0 shadow; upstream draws borders this way",
       hairline.output,
     );
@@ -785,15 +785,15 @@ export function NamedByItsOwnChildren() {
 
 export function Textarea(props: ComponentProps<'textarea'>) {
   return <><textarea {...props} />
-    <div className="transition-all duration-100 ease-in-out" />{/* upstream's own motion vocabulary (MOT-2/MOT-3 = shadcn) */}
-    <div className="rounded-card shadow-md bg-muted/50 opacity-50" />{/* a role corner (BRD-12); shadow, raw alpha and raw opacity are upstream's (BRD-3/BRD-4, COL-20's ladder half) */}
-    <div className="h-[18.4px] rounded-mark p-[3px]" />{/* upstream's own arbitrary values (DOC-10 = shadcn) — but NOT an arbitrary FONT SIZE, which TYP-18 rejects: it bypasses the --text-* namespace and so receives neither half of the ramp */}
+    <div className="transition-all duration-100 ease-in-out" />{/* upstream's own motion vocabulary (base-nova) */}
+    <div className="rounded-card shadow-md bg-muted/50 opacity-50" />{/* a role corner (BRD-12); shadow, raw alpha and raw opacity are upstream's (base-nova; COL-20's ladder half) */}
+    <div className="h-[18.4px] rounded-mark p-[3px]" />{/* upstream's own arbitrary values (base-nova) — but NOT an arbitrary FONT SIZE, which TYP-18 rejects: it bypasses the --text-* namespace and so receives neither half of the ramp */}
     <div className="rounded-[inherit] rounded-s-item rounded-e-control rounded-t-overlay rounded-tile rounded-none rounded-full" />{/* structural corners and directional role corners (BRD-12) */}
-    <div className="bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />{/* upstream's modal scrim (OVL-3 = shadcn) */}
+    <div className="bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />{/* upstream's modal scrim (base-nova) */}
     <div className="[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent" />{/* a hex in an ATTRIBUTE-SELECTOR VALUE targets recharts' own default so a token can replace it — COL-20 enforced, not broken (Batch 6) */}
-    <div className="text-4xl font-semibold" />{/* an upstream size step and a heavy weight are still upstream's (TYP-4/TYP-8 = shadcn). text-4xl now carries the ramp's own leading and -0.05em tracking, which is exactly why a LOCAL tracking utility beside it is rejected (TYP-15) */}
+    <div className="text-4xl font-semibold" />{/* an upstream size step and a heavy weight are still upstream's (base-nova). text-4xl now carries the ramp's own leading and -0.05em tracking, which is exactly why a LOCAL tracking utility beside it is rejected (TYP-15) */}
     <div className="tracking-widest" />{/* the ONE sanctioned tracking: the keyboard-shortcut hint idiom, a role the ramp does not cover */}
-    <div className="z-50 cursor-default" />{/* upstream's z band and its menu-item cursor (OVL-2/INT-10) */}
+    <div className="z-50 cursor-default" />{/* upstream's z band and its menu-item cursor (base-nova) */}
     <div className="bg-card state-layer" />{/* the one hover/press mechanism (COL-24, INT-4) */}
     <div className="outline-2 outline-offset-1 outline-ring" />{/* the KEPT forced-colours affordance: an outline, never a ring */}
     <div className="sr-only focus:not-sr-only focus:border focus:border-border aria-invalid:border-destructive border-t-2" />{/* a width, the resting border colour and an unconditional invalid border are not a focus border change (FOC-14) */}

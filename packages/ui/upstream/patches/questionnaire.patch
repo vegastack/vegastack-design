@@ -1,5 +1,5 @@
 # component: questionnaire
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-13, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, TYP-18, FOC-14, COL-24, INT-4, FOC-15, BRD-12, COL-27, MOT-16, FOC-17, FOC-18
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-13, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FRM-4, TYP-18, FOC-14, COL-24, INT-4, FOC-15, BRD-12, COL-27, MOT-16, FOC-17, FOC-18
 # hunks:
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
@@ -18,7 +18,7 @@
 #     arbitrary value receives neither half of the type ramp, and 10px is below every tier
 #     the system names. The box does not move: `kbd` already pairs `text-xs` with the same
 #     `h-5`/`min-w-5` geometry, so 12px in a `size-5` badge is proven here (MK, 2026-09-22).
-#   FOC-1, FOC-6 (choice): `QuestionnaireChoice` drops `has-[>input:focus-visible]:ring-3` and
+#   FOC-13, FOC-6 (choice): `QuestionnaireChoice` drops `has-[>input:focus-visible]:ring-3` and
 #     `has-[>input:focus-visible]:ring-ring/50` and KEEPS `has-[>input:focus-visible]:border-ring`.
 #     The real control here is an `opacity-0` input stretched over the whole card, so
 #     `base.css`'s outline paints on something invisible — the same shape `input-otp`'s hidden
@@ -29,7 +29,7 @@
 #   FRM-4 (choice): `data-disabled:pointer-events-none` is dropped, so a disabled choice stays
 #     hoverable and a Tooltip can explain it. The engine keeps the input's own `disabled`, so
 #     nothing becomes answerable; `data-disabled:cursor-not-allowed` is upstream's and stays.
-#   FOC-1, FOC-3, FOC-6, FOC-8, FOC-5, FRM-4 (input): `QuestionnaireInput` takes the same
+#   FOC-13, FOC-16, FOC-6, FOC-8, FOC-5, FRM-4 (input): `QuestionnaireInput` takes the same
 #     treatment `input.tsx` takes — `outline-none` becomes `outline-hidden` (so the FOC-7
 #     forced-colours block has an outline to repaint), `focus-visible:border-ring
 #     focus-visible:ring-3 focus-visible:ring-ring/50` becomes `focus:border-ring/70` (the 70%
@@ -52,7 +52,7 @@
 #   A11Y-13: `QuestionnaireError`'s `text-destructive` becomes `text-destructive-text` — the
 #     identical pair to Field's error copy, which the row names: the fill used as text ink on the
 #     page. Applied by precedent (as Batch 2 and 6 extended the row); flagged for MK.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the choice card takes
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the choice card takes
 #     `has-[>input:focus-visible]:bg-accent/50` instead of a border tint; the answer field drops
 #     `focus:border-ring/70` for base.css's tint; the invalid border holds in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

@@ -1,5 +1,5 @@
 # component: navigation-menu
-# decisions: API-16, BRD-1, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-29
+# decisions: API-16, BRD-1, DOC-1, DOC-2, FOC-13, FOC-6, FRM-4, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-29
 # hunks:
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
@@ -14,7 +14,7 @@
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-6: `outline-none focus-visible:ring-3 focus-visible:ring-ring/50
+#   FOC-13, FOC-6: `outline-none focus-visible:ring-3 focus-visible:ring-ring/50
 #     focus-visible:outline-1` goes from `navigationMenuTriggerStyle` and from
 #     `NavigationMenuLink`, and the pair
 #     `**:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none`

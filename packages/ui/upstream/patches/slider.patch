@@ -1,5 +1,5 @@
 # component: slider
-# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-30
+# decisions: A11Y-16, COL-24, DOC-1, DOC-2, FOC-13, FOC-6, FRM-4, LAY-30
 # hunks:
 #   LAY-30 (operator 16-12-2026 (Round 3, via coordinator), "Patch it (Recommended)"): a `Slider` that states its own `dir` wraps its root
 #     in Base UI's `DirectionProvider`, because Base UI places an edge-aligned thumb (and maps arrow
@@ -7,7 +7,7 @@
 #   COL-24 (polish #1193): the track fill is `bg-state-tile`, not `bg-muted` — translucent ink,
 #     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
 #     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
-#   FOC-1, FOC-6: the thumb's `ring-ring/50` colour and its three glow triggers (`hover:ring-3`,
+#   FOC-13, FOC-6: the thumb's `ring-ring/50` colour and its three glow triggers (`hover:ring-3`,
 #     `focus-visible:ring-3`, `active:ring-3`) are removed, along with
 #     `focus-visible:outline-hidden`, which would have suppressed the global outline on a control
 #     that is not text entry.

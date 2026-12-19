@@ -1,5 +1,5 @@
 # component: attachment
-# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-1, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14, MOT-19, API-60
+# decisions: A11Y-2, A11Y-13, API-16, API-28, DOC-1, DOC-2, FOC-13, FOC-6, API-36, COL-24, INT-4, BRD-12, BRD-14, MOT-19, API-60
 # hunks:
 #   API-60 (Regent operator, chat-artifacts A8 + A9, 16-12-2026: "One viewer per chat + sheet preview
 #     (Recommended)"): the preview scope takes the viewer's `loadPreview` and exports
@@ -17,7 +17,7 @@
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   API-36: `AttachmentSkeletons` (placeholder file rows) and tabular figures in
 #     `AttachmentDescription`.
-#   FOC-1, FOC-6: `attachmentVariants` drops `focus-within:ring-1 focus-within:ring-ring/50`,
+#   FOC-13, FOC-6: `attachmentVariants` drops `focus-within:ring-1 focus-within:ring-ring/50`,
 #     and `AttachmentTrigger` drops `outline-none`. Upstream's arrangement is the CARD wearing a
 #     ring on behalf of the invisible full-bleed trigger inside it, with the trigger's own
 #     affordance silenced; this system has one focus affordance and it belongs on the element

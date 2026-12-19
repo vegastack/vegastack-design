@@ -1,5 +1,5 @@
 # component: bubble
-# decisions: A11Y-2, A11Y-13, API-16, DOC-1, DOC-2, FOC-1, FOC-6, COL-24, INT-4, BRD-12, COL-27, API-52
+# decisions: A11Y-2, A11Y-13, API-16, DOC-1, DOC-2, FOC-13, FOC-6, COL-24, INT-4, BRD-12, COL-27, API-52
 # hunks:
 #   API-52: upstream's `secondary` and `tinted` variants are removed, with no alias. On this system's
 #     tokens both drew the same grey as `muted`; a person's own message is a filled bubble (`default`
@@ -12,7 +12,7 @@
 #     Ghost drops upstream's `rounded-none` (not a role) and keeps the bubble radius for its hover
 #     layer, so its content shows `overflow-visible`: with no padding the radius would otherwise
 #     clip the first glyph of each line.
-#   FOC-1, FOC-6: `BubbleContent` drops `[button,a]:outline-none`,
+#   FOC-13, FOC-6: `BubbleContent` drops `[button,a]:outline-none`,
 #     `[button,a]:focus-visible:border-ring`, `[button,a]:focus-visible:ring-3` and
 #     `[button,a]:focus-visible:ring-ring/50`. An interactive bubble takes `base.css`'s one 2px
 #     `:focus-visible` outline like every other control; upstream's `outline-none` would have

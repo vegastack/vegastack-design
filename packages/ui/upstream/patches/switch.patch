@@ -1,5 +1,5 @@
 # component: switch
-# decisions: DOC-1, DOC-2, FOC-1, FOC-12, FOC-5, FOC-6, FOC-14, A11Y-24, MOT-16, FOC-17
+# decisions: DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FOC-14, A11Y-24, MOT-16, FOC-17
 # hunks:
 #   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
 #     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
@@ -10,13 +10,13 @@
 #     `transition-colors` and the knob slides on `instant` with `standard`.
 #   A11Y-24 (widened MK 2026-10-26, Regent product-cohesion W1-DS2): on a coarse pointer the
 #     invisible `after:` hit area grows to at least 44px tall (`pointer-coarse:after:-inset-y-4`).
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` and the `aria-invalid` halo rings are removed.
 #   FOC-5: the invalid tint becomes `not-focus:aria-invalid:border-destructive` (and its dark
 #     counterpart), so focus outranks it.
 #   FOC-12: `group-has-[:focus-visible]/field-label:border-transparent` and `:ring-0` are removed
 #     with the choice card's ring they existed to cancel.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the invalid border drops its `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the invalid border drops its `not-
 #     focus:` guard, so it holds in every state and focus never changes the border.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)

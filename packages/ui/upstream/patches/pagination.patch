@@ -8,7 +8,7 @@
 #   VOI-1: upstream's lower-case `aria-label="pagination"` becomes "Pagination", overridable with
 #     `label`, and the ellipsis's "More pages" is overridable with `morePagesLabel`.
 #   Otherwise NO STYLING HUNK. `PaginationLink` wears the `Button` recipe, which already carries
-#     this system's focus, cursor and disabled behaviour (Batch 2), so pagination inherits FOC-1,
+#     this system's focus, cursor and disabled behaviour (Batch 2), so pagination inherits FOC-13,
 #     FOC-5, FOC-6 and FRM-4 rather than restating them. A11Y-2: audited — every control is a
 #     `Button` at `size="icon"` (32px) or `size="default"`, and `PaginationEllipsis` is
 #     `aria-hidden` and not a control. `pagination.test.tsx` measures both.

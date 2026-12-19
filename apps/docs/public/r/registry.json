@@ -2588,7 +2588,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.176.0",
-        "integrity": "sha256-mEUhR1RDgn1KI4MTPymIembQ3Y4I3N5bkQ5vzcaLaUg="
+        "integrity": "sha256-P3xUzYLDFt1m4y4XCj7InR761/3cs8KOvUlu5fa7SxA="
       }
     },
     {
@@ -22699,7 +22699,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-AT4ShW1Iurt1DB1UdycSGgzK8VnTKUNBSL9YMenUBfM="
+        "integrity": "sha256-9IcOFHRWKATEn24NzvpOdyb9oOfnietHPhreoozfXPg="
       }
     },
     {

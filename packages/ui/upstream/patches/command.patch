@@ -20,7 +20,7 @@
 #     geometry lane probes with a real `elementFromPoint`. The same correction Batch 3 applied to
 #     `ComboboxChipsInput` and the calendar's month/year dropdown. (Its focus affordance needed the
 #     matching half in `input-group.tsx`: upstream names this slot `command-input`, so the group's
-#     text-entry tint never saw it focus. FOC-3, recorded in `input-group.patch`.)
+#     text-entry tint never saw it focus. FOC-16, recorded in `input-group.patch`.)
 #   A11Y-3, A11Y-4: cmdk ships NO live region — grepping `cmdk@1.1.1`'s dist for `aria-live`
 #     returns nothing — so filtering a palette to two results, or to none, is silent. `Command`
 #     now renders one `useAnnouncer` region for its whole life (A11Y-4: mounted empty, keyed by a

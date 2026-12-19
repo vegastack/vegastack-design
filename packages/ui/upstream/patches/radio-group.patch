@@ -1,5 +1,5 @@
 # component: radio-group
-# decisions: A11Y-2, API-26, DOC-1, DOC-2, FOC-1, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, FOC-17
+# decisions: A11Y-2, API-26, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, FOC-17
 # hunks:
 #   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
 #     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
@@ -7,7 +7,7 @@
 #     `dark:aria-invalid:border-destructive/50` drops the unchecked radio's sole cue under 3:1.
 #   A11Y-24 (widened MK 2026-10-26, Regent product-cohesion W1-DS2): on a coarse pointer the
 #     invisible `after:` hit area grows to 44×44 (`pointer-coarse:after:-inset-3.5`).
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` and the `aria-invalid` halo rings are removed.
 #   FOC-5: the invalid tint and its checked counterpart become
 #     `not-focus:aria-invalid:border-destructive` and
@@ -28,7 +28,7 @@
 #     publishes the Field it sits in, and an item in that SAME Field renders without the
 #     inherited `aria-labelledby` (its own `aria-label` or label stays). An item in a Field of
 #     its own — the per-item pattern — still takes that Field's label.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the invalid border drops its `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the invalid border drops its `not-
 #     focus:` guard, so it holds in every state and focus never changes the border.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
