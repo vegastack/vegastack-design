@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" data-tone="green" aria-hidden="true">
+  <g data-layer="accent" fill="var(--illustration-accent)" stroke="none">
+    <circle cx="32" cy="22" r="15" />
+  </g>
+  <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="22" r="15" />
+    <path d="m25 22 5 5 9-10" />
+    <path d="M6 22h1M11 22h1M52 22h1M57 22h1" />
+  </g>
+</svg>

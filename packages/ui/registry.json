@@ -24595,6 +24595,35 @@
       }
     },
     {
+      "name": "illustration",
+      "type": "registry:ui",
+      "title": "Illustration",
+      "description": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/illustration.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
+        "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "logo",
       "type": "registry:ui",
       "title": "Logo",

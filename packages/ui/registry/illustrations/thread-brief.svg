@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" data-tone="agent" aria-hidden="true">
+  <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 11v4M13.5 15.5l2.8 2.8M34.5 15.5l-2.8 2.8M9 26h4M35 26h4" />
+    <path d="M6 36h36M12 41h24" />
+  </g>
+  <g data-layer="accent" fill="none" stroke="var(--illustration-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="26" r="7.5" />
+  </g>
+</svg>

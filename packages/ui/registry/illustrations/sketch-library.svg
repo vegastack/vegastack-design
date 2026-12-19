@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" data-tone="orange" aria-hidden="true">
+  <defs>
+    <filter id="vs-sketch" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="2.6" />
+    </filter>
+  </defs>
+  <g filter="url(#vs-sketch)">
+    <g data-layer="accent" fill="var(--illustration-accent)" stroke="none" transform="translate(4 4)">
+      <path d="M78.05 32.05L109.74 36.5A4 4 0 0 1 113.15 41.02L106.47 88.55A4 4 0 0 1 101.95 91.95L70.26 87.5A4 4 0 0 1 66.85 82.98L73.53 35.45A4 4 0 0 1 78.05 32.05Z" />
+    </g>
+    <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78.05 32.05L109.74 36.5A4 4 0 0 1 113.15 41.02L106.47 88.55A4 4 0 0 1 101.95 91.95L70.26 87.5A4 4 0 0 1 66.85 82.98L73.53 35.45A4 4 0 0 1 78.05 32.05Z" />
+      <path d="M49.16 31.83L80.99 28.48A4 4 0 0 1 85.38 32.04L90.4 79.78A4 4 0 0 1 86.84 84.17L55.01 87.52A4 4 0 0 1 50.62 83.96L45.6 36.22A4 4 0 0 1 49.16 31.83Z" />
+      <path d="M56 46h22M55 56h24M54 66h16" />
+    </g>
+  </g>
+</svg>

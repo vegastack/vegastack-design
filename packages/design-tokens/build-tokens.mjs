@@ -28,6 +28,7 @@ import {
 import { chartsDart } from "./charts.mjs";
 import { writePhoneContract } from "./phone-contract.mjs";
 import { writePhoneManifest } from "./phone-manifest.mjs";
+import { writePhoneIllustrations } from "../../tooling/gen-illustrations.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
 // SD's DTCG color pipeline stringifies oklch() with zero-padded components ("0.5050 0.0030 75.00").
@@ -683,6 +684,8 @@ writeFileSync(
 
 // DS-2.16: the phone pulls every artifact above through one manifest (phone-manifest.mjs).
 writePhoneContract(pkgVersion);
+// DS-2.23: the illustration set, two layers per drawing, the sketch wobble baked into the paths.
+writePhoneIllustrations("dist");
 const phoneArtifacts = writePhoneManifest(pkgVersion);
 
 console.log(

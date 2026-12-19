@@ -63,6 +63,7 @@ export function writePhoneManifest(version) {
   if (existsSync("dist/file_kinds.g.dart")) add("dart", "dist/file_kinds.g.dart", "lib/ds/file_kinds.g.dart");
   // DS-2.23: the illustration set with the sketch displacement baked into the paths.
   if (existsSync("dist/illustrations")) add("dir", "dist/illustrations", "assets/illustrations");
+  if (existsSync("dist/illustrations.g.dart")) add("dart", "dist/illustrations.g.dart", "lib/ds/illustrations.g.dart");
 
   mkdirSync("dist/phone", { recursive: true });
   for (const [from, to, dest] of COPIED) {

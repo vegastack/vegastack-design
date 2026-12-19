@@ -1,0 +1,64 @@
+---
+title: Illustration
+description: VegaStack's hand-drawn illustrations — ten sketches for empty states, four check-in drawings and three thread drawings — one ink and one accent.
+audience: public
+registry: illustration
+status: preview
+since: 0.183.0
+a11y: decorative, aria-hidden; the words beside it carry the meaning
+preview: illustration
+---
+
+## Install
+
+<InstallSteps name="illustration" />
+
+## Usage
+
+```tsx
+import { Illustration } from "@/components/ui/illustration";
+
+<Illustration name="sketch-inbox" />;
+<Illustration name="checkin-morning" size={64} />;
+<Illustration name="thread-result" size={40} />;
+```
+
+`Illustration` draws one drawing of the set by name. The ink takes the foreground colour; the one
+accent takes the drawing's own tag hue, or `accent` to change it. Sketches (160 × 120) sit over an
+empty state's words: monoline strokes roughened by one shared wobble filter, with the accent as a
+soft fill 4px down and right of the strokes. Check-in drawings (64 × 44) fill the accent under the
+line. Thread drawings (48 × 48) open an agent's brief, result or question: ink with one accent
+stroke in the agent's colour (`--agent`, else the unread blue), never three colours in one thread.
+
+<ComponentPreview name="illustration" file="components/preview/illustration.tsx" />
+
+## Examples
+
+### Check-in and thread drawings
+
+<ComponentPreview
+  name="illustrationLineArt"
+  file="components/preview/illustration.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/illustration.tsx"
+  name="IllustrationProps"
+/>
+
+## Accessibility
+
+- Every drawing is decorative (`aria-hidden`): the empty state's title and description, or the
+  message, say what it shows.
+- Nothing moves; the sketch's wobble is a still filter.
+
+<StatesTested name="illustration" />
+
+## Do / Don't
+
+<DoDont
+  do="Pick the drawing that names the module or moment the words describe."
+  dont="Paste an SVG into a screen or recolour the ink: add a drawing to the set through the illustrations skill."
+/>

@@ -341,6 +341,7 @@ export * from "./vegastack-mark";
 export * from "./icon-tile";
 export * from "./file-tile";
 export * from "./logo";
+export * from "./illustration";
 export * from "./project-ring";
 export * from "./place-tree";
 export * from "./place-chip";
