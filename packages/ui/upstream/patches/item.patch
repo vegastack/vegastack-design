@@ -11,7 +11,8 @@
 #     `ItemActions` on its first line (`self-start` in a 20px box), the rule `ItemMedia` already
 #     follows, so a chevron or count never centres on the whole block.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the row's colour transition is `duration-instant
-#     ease-standard` (upstream's `duration-100`).
+#     ease-standard` (upstream's `duration-100`); its fold reads `duration-layout` (DS-2.6 retires
+#     `duration-slow`).
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -57,7 +58,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..f60ce88 100644
+index edb2ea3..edae7bd 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,81 @@
@@ -242,7 +243,7 @@ index edb2ea3..f60ce88 100644
 +          itemVariants({ variant, size }),
 +          // API-29: the "just changed" flash — the selected wash, eased in; clear the flag after a
 +          // moment to return the row to rest.
-+          highlighted && "bg-state-selected duration-slow",
++          highlighted && "bg-state-selected duration-layout",
 +          className,
 +        ),
 +        children: control ? (

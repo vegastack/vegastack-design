@@ -1,9 +1,9 @@
 # component: skeleton
 # decisions: API-36, BRD-12, COL-24, MOT-19, DOC-2
 # hunks:
-#   COL-24 (polish #1193): the placeholder fill is `bg-state-tile`, not `bg-muted` — translucent ink,
-#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
-#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
+#   COL-24 (polish #1193; DS-2.14): the placeholder fill is the `skeleton` token (foreground 7% light,
+#     9% dark), set by `skeleton-sweep`, not `bg-muted` — translucent ink, so it stays one gated step
+#     off canvas, surface and raised alike; opaque `muted` (0.97) melts into the 0.982 `surface`.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-sweep` — one barely-there band
@@ -14,7 +14,7 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..5b7c04e 100644
+index b7f61b3..b9fdfa3 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
 @@ -1,13 +1,61 @@
@@ -26,7 +26,7 @@ index b7f61b3..5b7c04e 100644
      <div
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("skeleton-sweep rounded-inline bg-state-tile", className)}
++      className={cn("skeleton-sweep rounded-inline", className)}
        {...props}
      />
 -  )
