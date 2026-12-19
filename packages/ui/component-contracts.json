@@ -7991,6 +7991,15 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "CardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -8035,7 +8044,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/card",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/skeleton"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.43.0",
@@ -8113,6 +8122,15 @@
             {
               "name": "data-slot",
               "values": ["card-footer"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["card-skeleton"]
             }
           ],
           "cssVariables": []
@@ -17309,10 +17327,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/collapsible",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/disclosure-trigger"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "lucide-react@^1.47.0"
       ],
       "invariants": [
         "Controlled open drives the panel and every toggle is reported; a pinned open can't be toggled",
@@ -17341,8 +17360,16 @@
         "CollapsibleTrigger": {
           "attributes": [
             {
+              "name": "data-disclosure",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["collapsible-trigger"]
+              "values": ["collapsible-chevron", "collapsible-trigger"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["disclosure"]
             }
           ],
           "cssVariables": []
@@ -36022,6 +36049,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ItemSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -36082,7 +36118,8 @@
       "docsSlug": "/docs/components/item",
       "registryDependencies": [
         "@vegastack/separator",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -36156,6 +36193,10 @@
         "ItemTitle": {
           "attributes": [
             {
+              "name": "data-lines",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": ["item-title"]
             }
@@ -36211,6 +36252,19 @@
             {
               "name": "data-slot",
               "values": ["item-footer"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ItemSkeleton": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["item-skeleton"]
             }
           ],
           "cssVariables": []
@@ -36818,7 +36872,7 @@
       "engines": [],
       "docsSlug": "/docs/components/link-provider",
       "registryDependencies": [],
-      "npmDependencies": [],
+      "npmDependencies": ["@vegastack/design@^0.43.0"],
       "invariants": [
         "In-app vs other-origin URL classification and plain-click detection are correct",
         "AppLink, MarkdownView, chips and read-only TextEdit navigate in place only for in-app plain clicks",
@@ -44065,6 +44119,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "PageHeaderSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PageHeaderSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RowPageSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RowPageSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/page-header.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -44112,7 +44202,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/truncated-text",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/item",
+        "@vegastack/list-toolbar",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -44146,12 +44239,31 @@
                 "page-header-description",
                 "page-header-meta",
                 "page-header-tabs",
-                "page-header-title"
+                "page-header-title",
+                "page-header-toolbar"
               ]
             },
             {
               "name": "data-title-lines",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "PageHeaderSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["page-header-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "RowPageSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["row-page-skeleton"]
             }
           ],
           "cssVariables": []
@@ -51239,6 +51351,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "RecordPanelSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordPanelSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-layout-side.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -51458,6 +51588,15 @@
             {
               "name": "data-value",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordPanelSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["record-panel-skeleton"]
             }
           ],
           "cssVariables": []
@@ -55117,6 +55256,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "SettingsCardContent",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsCardContentProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -55214,7 +55371,16 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["flat"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SettingsCardContent": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["settings-card-content"]
             }
           ],
           "cssVariables": []
@@ -58842,6 +59008,10 @@
         "SkeletonText": {
           "attributes": [
             {
+              "name": "data-size",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": ["skeleton-text"]
             },
@@ -61506,6 +61676,15 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "TableSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/table.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -61551,7 +61730,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/table",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/skeleton"],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
@@ -61614,6 +61793,10 @@
         "TableHead": {
           "attributes": [
             {
+              "name": "data-numeric",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": ["table-head"]
             }
@@ -61622,6 +61805,10 @@
         },
         "TableCell": {
           "attributes": [
+            {
+              "name": "data-numeric",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["table-cell"]
@@ -61634,6 +61821,15 @@
             {
               "name": "data-slot",
               "values": ["table-caption"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "TableSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["table-skeleton"]
             }
           ],
           "cssVariables": []

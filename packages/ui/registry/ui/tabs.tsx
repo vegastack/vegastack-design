@@ -1,4 +1,4 @@
-// @vegastack tabs@0.176.0 sha256-wc6hd4vFxhZ9j0hEfQUEnmxJbNyzJTvLEDB9w00SAYg=
+// @vegastack tabs@0.176.0 sha256-JQxPx9c04U7xoO5Bx+o2BQza82ySjx4AP6rt/Vt/gJM=
 
 "use client";
 
@@ -377,19 +377,36 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
  * focus moves into the panel's content or leaves the panel, so the next keyboard arrival tints it
  * again.
  */
+/** LAY-34 (DS-2.31): the body stacks in a column, 16px apart unless `gap` says otherwise. */
+const BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
+
 function TabsContent({
   className,
+  gap = 4,
   onPointerDown,
   onFocus,
   onBlur,
   ...props
-}: TabsPrimitive.Panel.Props) {
+}: TabsPrimitive.Panel.Props & {
+  /** The space between the children, in spacing steps. @default 4 */
+  gap?: keyof typeof BODY_GAP;
+}) {
   // Set by a press and read by the focus it causes (pointerdown → mousedown → focus, one task).
   const pressed = React.useRef(false);
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm data-pointer-focus:bg-none", className)}
+      className={cn(
+        "flex flex-1 flex-col text-sm data-pointer-focus:bg-none",
+        BODY_GAP[gap] ?? BODY_GAP[4],
+        className,
+      )}
       onPointerDown={(event) => {
         pressed.current = true;
         setTimeout(() => {

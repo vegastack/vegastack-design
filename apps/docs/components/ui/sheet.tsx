@@ -1,4 +1,4 @@
-// @vegastack sheet@0.176.0 sha256-MVYREi/xwHDZGDi6M0jFMakHh2yZ4Tl9n3cmtRxKuzY=
+// @vegastack sheet@0.176.0 sha256-Jprs9a11GrAjbUe5eU9P71DC5C9pMlVs54pOmNoD/IM=
 
 "use client";
 
@@ -174,12 +174,25 @@ function SheetAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** LAY-34 (DS-2.31): the body stacks in a column, 16px apart unless `gap` says otherwise. */
+const BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
+
 function SheetBody({
   className,
   ref,
   tabIndex,
+  gap = 4,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  /** The space between the children, in spacing steps. @default 4 */
+  gap?: keyof typeof BODY_GAP;
+}) {
   // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
   // body holding fields or controls is reached through them and gains no stop.
   const [node, setNode] = React.useState<HTMLDivElement | null>(null);
@@ -193,7 +206,8 @@ function SheetBody({
       className={cn(
         // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
         // so content cut by the footer reads as "more", not a hard cut.
-        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto overscroll-contain px-4 focus-visible:-outline-offset-2",
+        "relative flex min-h-0 flex-1 scroll-fade-y flex-col overflow-y-auto overscroll-contain px-4 focus-visible:-outline-offset-2",
+        BODY_GAP[gap] ?? BODY_GAP[4],
         className,
       )}
       {...props}

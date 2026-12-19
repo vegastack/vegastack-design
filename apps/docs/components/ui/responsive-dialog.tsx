@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.176.0 sha256-utimJXskAFAfAVdDlpfIg4QAqqnl2CSOiBbkFbhjHHg=
+// @vegastack responsive-dialog@0.176.0 sha256-b4Bu+dpWWZUjIjgViISeHGqt+q6KMvBHKqrzXpH+jsk=
 
 "use client";
 
@@ -281,13 +281,35 @@ export function ResponsiveDialogDescription(
  * @example
  * <ResponsiveDialogBody>…long list…</ResponsiveDialogBody>
  */
-export function ResponsiveDialogBody(props: React.ComponentProps<"div">) {
+export function ResponsiveDialogBody({
+  gap = 4,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /**
+   * The space between the children, in spacing steps (LAY-34, DS-2.31): the body is a column,
+   * 16px apart by default, on the phone sheet and the desktop dialog alike. @default 4
+   */
+  gap?: 0 | 2 | 3 | 4 | 6;
+}) {
   return useResponsiveMobile() ? (
-    <SheetBody {...props} />
+    <SheetBody gap={gap} className={className} {...props} />
   ) : (
-    <DialogBody {...props} />
+    <DialogBody
+      className={cn("flex flex-col", DIALOG_BODY_GAP[gap], className)}
+      {...props}
+    />
   );
 }
+
+/** The desktop body's column gap, literal so a consumer's Tailwind scanner sees it. */
+const DIALOG_BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the sheet's bottom and clears

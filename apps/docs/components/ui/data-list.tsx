@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-GJVKa84abP8L1dDAzmSkbBCy0JQC5/mulGkIakA6fog=
+// @vegastack data-list@0.176.0 sha256-++M/+GPF2HoLzXIvU7gB1Mw+41BrJZDA1YBPRezh1r4=
 
 "use client";
 
@@ -543,6 +543,12 @@ export interface DataListProps<T> extends Omit<
    * @default 5
    */
   loadingRows?: number;
+  /**
+   * The rows arrive one after another (`motion-stagger`, 20ms apart, capped at the eighth) the
+   * first time the list shows them; a refresh, a sort or the next page shows at once (DS-2.31).
+   * Reduced motion keeps the fade and drops the movement. @default false
+   */
+  stagger?: boolean;
   /**
    * The copy of the design-system `Empty` shown when `data` is empty, not `loading` and nothing
    * is filtered — in the table, the grid and each board lane (an Inbox icon and "Nothing here"
@@ -1593,6 +1599,29 @@ function itemsLabel(count: number): string {
 }
 
 /**
+ * `stagger` (DS-2.31): the row bodies wear `motion-stagger` the first time rows show; once the
+ * entrance has played (eight steps of `duration-stagger-step` after `duration-quick`) they carry
+ * `data-stagger-done`, so later renders — a refresh, a sort, the next page — show at once.
+ */
+function useStaggerOnce(active: boolean) {
+  const [state, setState] = React.useState<"idle" | "playing" | "done">("idle");
+  React.useEffect(() => {
+    if (!active || state !== "idle") return;
+    setState("playing");
+  }, [active, state]);
+  React.useEffect(() => {
+    if (state !== "playing") return;
+    const timer = window.setTimeout(() => setState("done"), 400);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  if (state === "idle" && !active) return {};
+  return {
+    className: "motion-stagger",
+    "data-stagger-done": state === "done" ? "" : undefined,
+  };
+}
+
+/**
  * `DataList<T>` — a generic, typed data table with row selection, sortable
  * columns, a skeleton loading state, and an empty state. Built on
  * {@link Table} plus the shared `data-table-parts` chrome it has in common with
@@ -1720,6 +1749,7 @@ export function DataList<T>({
   onSortChange,
   loading = false,
   loadingRows = 5,
+  stagger = false,
   empty,
   emptyState,
   onRowClick: onRowClickProp,
@@ -1783,6 +1813,9 @@ export function DataList<T>({
   ...tableProps
 }: DataListProps<T>) {
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const staggerProps = useStaggerOnce(
+    stagger && !loading && rawData.length > 0,
+  );
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
   const lineLayout = compactLine ? "line" : mergedLayout;
@@ -3166,6 +3199,7 @@ export function DataList<T>({
               return (
                 <TableBody
                   key={group.id}
+                  {...staggerProps}
                   data-slot="data-list-section"
                   data-section={group.id}
                   data-collapsed={expanded ? undefined : ""}
@@ -3195,7 +3229,7 @@ export function DataList<T>({
               );
             })
           ) : (
-            <TableBody>
+            <TableBody {...staggerProps}>
               {withNested(data.map((_, index) => index)).map((index) =>
                 renderRow(data[index]!, index),
               )}

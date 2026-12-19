@@ -1355,7 +1355,7 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/skeleton"],
       "files": [
         {
           "path": "packages/ui/registry/ui/card.tsx",
@@ -1560,9 +1560,10 @@
       "categories": ["data-display"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/disclosure-trigger"],
       "files": [
         {
           "path": "packages/ui/registry/ui/collapsible.tsx",
@@ -14280,7 +14281,8 @@
       ],
       "registryDependencies": [
         "@vegastack/separator",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -15079,7 +15081,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/truncated-text",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/item",
+        "@vegastack/list-toolbar",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -17481,7 +17486,8 @@
         "whenToUse": "Display tabular data with header/body/footer rows — lists, comparisons, summaries.",
         "whenNotToUse": "Page layout or non-tabular content — use a grid/flex layout.",
         "version": "0.176.0"
-      }
+      },
+      "registryDependencies": ["@vegastack/skeleton"]
     },
     {
       "name": "tabs",
@@ -23114,7 +23120,7 @@
       "title": "Link Provider",
       "description": "One rule for every link: a plain click on an in-app link is the host router's navigation in the same tab, a modified click stays the browser's, another origin opens a new tab. Set once at the app root; every VegaStack link reads it.",
       "categories": ["navigation"],
-      "dependencies": [],
+      "dependencies": ["@vegastack/design@^0.43.0"],
       "registryDependencies": [],
       "files": [
         {

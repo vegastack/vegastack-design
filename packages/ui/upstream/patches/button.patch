@@ -1,6 +1,7 @@
 # component: button
-# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-13, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25, MOT-16
+# decisions: A11Y-12, A11Y-13, API-5, API-29, DOC-2, FOC-13, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, A11Y-24, COL-24, INT-4, BRD-12, COL-27, API-25, MOT-16, API-70
 # hunks:
+#   API-70 (DS-2.31): `variant="inline"` — no height, padding or fill, muted ink to foreground, a 44px touch target; a compound variant so it wins over every size.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes the properties a button
 #     changes (colours, shadow, opacity and the 1px press `translate`) on `instant` with `standard`.
 #   API-25: the exported recipe `buttonVariants` returns `cn`-merged classes (the cva recipe is
@@ -50,10 +51,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/button.tsx b/button.tsx
-index 1efb940..94ee9dd 100644
+index 1efb940..b4c9ca3 100644
 --- a/button.tsx
 +++ b/button.tsx
-@@ -1,57 +1,102 @@
+@@ -1,57 +1,117 @@
 -import { Button as ButtonPrimitive } from "@base-ui/react/button"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
@@ -87,6 +88,13 @@ index 1efb940..94ee9dd 100644
 -        link: "text-primary underline-offset-4 hover:underline",
 +          "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35",
 +        link: "text-ink underline-offset-4 hover:underline",
++        /**
++         * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",
++         * "Clear", "Add a note") — no height, padding or fill, muted ink that turns to foreground
++         * under the pointer, and a 44px hit area on touch. `link` stays for underlined prose links.
++         */
++        inline:
++          "text-muted-foreground hover:text-foreground aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-current",
        },
        size: {
          default:
@@ -120,6 +128,14 @@ index 1efb940..94ee9dd 100644
 +        pill: "rounded-capsule",
        },
      },
++    compoundVariants: [
++      {
++        // Last, so it wins over every size's height, padding and hit-area inset.
++        variant: "inline",
++        class:
++          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3 active:not-aria-[haspopup]:not-data-disabled:scale-100",
++      },
++    ],
      defaultVariants: {
        variant: "default",
        size: "default",

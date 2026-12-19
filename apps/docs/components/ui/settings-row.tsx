@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.176.0 sha256-mgJa2vQoEtI+O18TyxpYdjMm+IVcsrRAaQwGm8e4bJg=
+// @vegastack settings-row@0.176.0 sha256-GoB2T6Us/9OzwzUYwAnRHXAoqlUJz9iO+Mf/IcsSvfE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -194,12 +194,13 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
 /**
  * `SettingsCard` — the container that groups `SettingsRow`s into one surface.
  *
- * **It IS upstream's `Card`**, not a second card recipe: the radius and the `bg-card` ground come
- * from `card.tsx`, so a settings card and every other card on the page are the same object. A
- * resting surface separates by tone, not a line (BRD-14): the card drops its hairline
- * (`border-0`, `data-surface` gives forced colours its edge back) and its rows carry no dividers —
- * they separate by their own spacing, with a little room at the card's top and bottom
- * (`py-1.5 gap-0`).
+ * **It IS upstream's `Card`**, not a second card recipe: the radius comes from `card.tsx`, so a
+ * settings card and every other card on the page are the same object. One look (DS-2.31, the
+ * design's Settings): a tonal `bg-surface` card with no edge and no outline — `variant` is ignored
+ * (kept in the props until R2 so callers compile) and the `--surface-edge` outline is not drawn
+ * (`data-surface="flat"`; forced colours still give it an edge). Its rows carry no dividers — they
+ * separate by their own spacing, with a little room at the card's top and bottom (`py-1.5 gap-0`).
+ * Content that is not rows goes in `SettingsCardContent`.
  *
  * Pure presentational and server-safe — no hooks, no `'use client'` (`Card` has none either).
  *
@@ -208,13 +209,45 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
  *   <SettingsRow label="Email notifications"><Switch /></SettingsRow>
  * </SettingsCard>
  */
-export function SettingsCard({ className, ref, ...props }: SettingsCardProps) {
+export function SettingsCard({
+  className,
+  ref,
+  // Ignored: one look (DS-2.31). Removed from the type in R2 (DS-3.11).
+  variant: _variant,
+  ...props
+}: SettingsCardProps) {
   return (
     <Card
       ref={ref}
       data-slot="settings-card"
-      data-surface=""
-      className={cn("gap-0 border-0 py-1.5", className)}
+      data-surface="flat"
+      className={cn("gap-0 border-0 bg-surface py-1.5", className)}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `SettingsCardContent`. */
+export type SettingsCardContentProps = React.ComponentProps<"div">;
+
+/**
+ * `SettingsCardContent` — content in a `SettingsCard` that is not a row (a paragraph, a list, a
+ * preview, a form block), padded as a row is, so it lines up with the rows above and below and
+ * the app never restates `p-3`/`p-4` (DS-2.31).
+ *
+ * @example
+ * <SettingsCard>
+ *   <SettingsCardContent>These skills are always on for this agent.</SettingsCardContent>
+ * </SettingsCard>
+ */
+export function SettingsCardContent({
+  className,
+  ...props
+}: SettingsCardContentProps) {
+  return (
+    <div
+      data-slot="settings-card-content"
+      className={cn("flex flex-col gap-3 px-5 py-3.5 text-sm", className)}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.176.0 sha256-8n4xsdYvq+GR2eLuWPCLxxJwnGoGpPVjBSvmOlFoj3o=
+// @vegastack record-layout@0.176.0 sha256-fNRJxrrSERrXaBF8CNkWAgmvYJI1gAlLx59fmEU0JFc=
 
 "use client";
 
@@ -27,6 +27,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Kbd } from "@/components/ui/kbd";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PeekSheet } from "@/components/ui/peek";
 import {
   ShellTopBarFavorite,
@@ -877,6 +878,45 @@ export function RecordPanelDetails({
   ...props
 }: RecordPanelDetailsProps) {
   return <RecordPanelSection value="details" title={title} {...props} />;
+}
+
+/** Props for `RecordPanelSkeleton`. */
+export interface RecordPanelSkeletonProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** How many fact rows. @default 8 */
+  rows?: number;
+}
+
+/**
+ * `RecordPanelSkeleton` — the record panel's facts while they load (API-67, DS-2.31): `rows`
+ * label-and-value bars 12px apart, the panel's own rhythm, hidden from assistive technology. Put
+ * it where the facts go, usually inside `RecordPanelDetails`.
+ *
+ * @example
+ * <RecordPanelDetails><RecordPanelSkeleton /></RecordPanelDetails>
+ */
+export function RecordPanelSkeleton({
+  rows = 8,
+  className,
+  ...props
+}: RecordPanelSkeletonProps) {
+  return (
+    <div
+      aria-hidden
+      data-slot="record-panel-skeleton"
+      className={cn("grid gap-3 py-1", className)}
+      {...props}
+    >
+      {Array.from({ length: Math.max(0, rows) }, (_, i) => (
+        <div key={i} className="flex gap-3">
+          <Skeleton className="h-3.5 w-20 shrink-0" />
+          <Skeleton className="h-3.5 flex-1" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** Props for `RecordPanelAction`. */

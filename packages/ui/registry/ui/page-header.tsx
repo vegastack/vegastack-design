@@ -1,4 +1,4 @@
-// @vegastack page-header@0.176.0 sha256-AGXArMsKfj9lF7JjfdO4uzuMTryR6ILpev2OpPS3Oq8=
+// @vegastack page-header@0.176.0 sha256-G1CwqA1Lnd4D9RZuEqDEJZp6cZuzlzSiLmjd92qlovc=
 
 "use client";
 
@@ -8,6 +8,12 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ItemGroup, ItemSkeleton } from "@/components/ui/item";
+import {
+  ListToolbar,
+  type ListToolbarProps,
+} from "@/components/ui/list-toolbar";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
 
 /** Props accepted by `PageHeader`. */
@@ -108,6 +114,14 @@ export interface PageHeaderProps extends Omit<
    * @default undefined
    */
   tabs?: React.ReactNode;
+  /**
+   * A list page's toolbar row (DS-2.31, `ListPageHeader` merged in): `ListToolbar`'s props
+   * (search, filter, sort, layout, display, more, primary), its `primary` the page's one primary
+   * action. With a toolbar, `tabs` ride in the toolbar's own row above it, 24px under the title
+   * block (16px on a phone), as a list page lays them out.
+   * @default undefined
+   */
+  toolbar?: Omit<ListToolbarProps, "tabs" | "ref">;
 }
 
 /**
@@ -171,6 +185,7 @@ export function PageHeader({
   actions,
   secondaryMenu,
   tabs,
+  toolbar,
   className,
   children,
   ...props
@@ -289,7 +304,15 @@ export function PageHeader({
         ) : null}
       </div>
 
-      {tabs != null ? (
+      {toolbar ? (
+        <div
+          data-slot="page-header-toolbar"
+          // The list page rhythm: 24px under the title block (16px on a phone).
+          className="mt-4 w-full min-w-0 max-md:mt-2"
+        >
+          <ListToolbar {...toolbar} tabs={tabs} />
+        </div>
+      ) : tabs != null ? (
         <div
           data-slot="page-header-tabs"
           // The list page rhythm (ListToolbar's tabs row): 24px under the title block.
@@ -301,6 +324,95 @@ export function PageHeader({
 
       {children}
     </header>
+  );
+}
+
+/** Props accepted by `PageHeaderSkeleton`. */
+export interface PageHeaderSkeletonProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** Draws a description line under the title. @default false */
+  description?: boolean;
+  /** Draws the toolbar row (a list page). @default false */
+  toolbar?: boolean;
+}
+
+/**
+ * `PageHeaderSkeleton` — a page header's placeholder (API-67, DS-2.31): the title at the page
+ * title's height, an optional description and an optional toolbar row, in the header's own
+ * rhythm, hidden from assistive technology.
+ *
+ * @example
+ * <PageHeaderSkeleton description toolbar />
+ */
+export function PageHeaderSkeleton({
+  description = false,
+  toolbar = false,
+  className,
+  ...props
+}: PageHeaderSkeletonProps) {
+  return (
+    <div
+      aria-hidden
+      data-slot="page-header-skeleton"
+      className={cn("flex flex-col gap-2", className)}
+      {...props}
+    >
+      <SkeletonText size="title" />
+      {description ? <SkeletonText className="mt-1" /> : null}
+      {toolbar ? (
+        <div className="mt-4 flex items-center gap-2 max-md:mt-2">
+          <Skeleton className="h-8 w-56 rounded-control" />
+          <Skeleton className="ms-auto h-8 w-24 rounded-control" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Props accepted by `RowPageSkeleton`. */
+export interface RowPageSkeletonProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /** How many rows. @default 8 */
+  rows?: number;
+  /** The rows lead with a media box. @default true */
+  media?: boolean;
+  /** Draws the page header's toolbar row. @default true */
+  toolbar?: boolean;
+}
+
+/**
+ * `RowPageSkeleton` — a list page while it loads (API-67, DS-2.31): the page header's skeleton,
+ * then `rows` item rows, so the page keeps its layout when the rows arrive. Hidden from assistive
+ * technology; the page's region carries `aria-busy`.
+ *
+ * @example
+ * <ShellPage aria-busy><RowPageSkeleton rows={10} /></ShellPage>
+ */
+export function RowPageSkeleton({
+  rows = 8,
+  media = true,
+  toolbar = true,
+  className,
+  ...props
+}: RowPageSkeletonProps) {
+  return (
+    <div
+      aria-hidden
+      data-slot="row-page-skeleton"
+      className={cn("flex flex-col gap-6 max-md:gap-4", className)}
+      {...props}
+    >
+      <PageHeaderSkeleton toolbar={toolbar} />
+      <ItemGroup variant="flush">
+        {Array.from({ length: Math.max(0, rows) }, (_, i) => (
+          <ItemSkeleton key={i} media={media} description trailing />
+        ))}
+      </ItemGroup>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-// @vegastack alert@0.176.0 sha256-H5fbL8/w4Ri08iO3Mt1wvl8yeOk7TZFKxDKfcucpSOI=
+// @vegastack alert@0.176.0 sha256-+9sAg/eseqqDOYg+V/JNjMG0gYqiST+Zpi+KpCq4QYQ=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -114,7 +114,8 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
       data-accent="black"
       className={cn(
         // Narrow: a row under the text, the first ghost label on the text column.
-        "col-start-2 col-end-4 mt-2 -ms-2.5 flex flex-wrap items-center gap-1",
+        // LAY-34 (DS-2.31): actions 8px apart, so the app never restates the gap.
+        "col-start-2 col-end-4 mt-2 -ms-2.5 flex flex-wrap items-center gap-2",
         // Wide: its own column, centred on the first text line (a 32px button on a 20px line, its
         // 14px label on the text's baseline).
         "@md/alert:col-start-4 @md/alert:col-end-5 @md/alert:row-span-2 @md/alert:row-start-1 @md/alert:-mt-1.5 @md/alert:-mb-1.5 @md/alert:ms-4 @md/alert:flex-nowrap",

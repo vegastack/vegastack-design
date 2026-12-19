@@ -1,8 +1,9 @@
-// @vegastack link-provider@0.176.0 sha256-W69tt7UqIFoYT1sNIy8JxgqeAp/Y1HLDr7aol29QCAg=
+// @vegastack link-provider@0.176.0 sha256-4FiQidDT1HUumguEdXOuS83EFheH3a0Ha9hcHrC2F/Q=
 
 "use client";
 
 import * as React from "react";
+import { cn } from "@vegastack/design";
 
 /* ---
 WHY THIS EXISTS — one answer, app-wide, to "what does a click on this link do?".
@@ -229,7 +230,17 @@ export interface AppLinkProps extends React.ComponentProps<"a"> {
     href: string,
     event: React.MouseEvent<HTMLAnchorElement>,
   ) => void;
+  /**
+   * `quiet`: a link that reads as text — the foreground ink, underlined only under the pointer
+   * (DS-2.31), for a name or title that opens its record. `default` leaves the look to the host.
+   * @default "default"
+   */
+  variant?: "default" | "quiet";
 }
+
+/** The quiet link's look (DS-2.31): literal, so a consumer's Tailwind scanner sees it. */
+const QUIET_LINK =
+  "text-foreground underline-offset-4 hover:underline focus-visible:underline";
 
 /**
  * `AppLink` — an `<a>` that follows `LinkProvider`'s rule: a plain click on an in-app link is a
@@ -240,8 +251,21 @@ export interface AppLinkProps extends React.ComponentProps<"a"> {
  * <AppLink href="/tasks/42">TSK-42</AppLink>
  * <AppLink href="https://example.org">example.org</AppLink> // target="_blank"
  */
-export function AppLink({ href, onNavigate, onClick, ...props }: AppLinkProps) {
+export function AppLink({
+  href,
+  onNavigate,
+  onClick,
+  variant = "default",
+  className: classNameProp,
+  ...rest
+}: AppLinkProps) {
   const links = useLinkProvider();
+  const props = {
+    ...rest,
+    "data-variant": variant === "quiet" ? "quiet" : undefined,
+    className:
+      variant === "quiet" ? cn(QUIET_LINK, classNameProp) : classNameProp,
+  };
   if (href === undefined)
     return <a data-slot="app-link" onClick={onClick} {...props} />;
   const action = linkAction(

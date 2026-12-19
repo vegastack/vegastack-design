@@ -1,6 +1,8 @@
 # component: table
-# decisions: API-16, DOC-1, DOC-2, COL-24, INT-4, BRD-12, LAY-29
+# decisions: API-16, DOC-1, DOC-2, COL-24, INT-4, BRD-12, LAY-29, API-68, API-67
 # hunks:
+#   API-68 (DS-2.31): `TableHead`/`TableCell numeric` end-align a column of numbers in tabular figures.
+#   API-67 (DS-2.31): `TableSkeleton rows columns header`, the table's placeholder at its own row height.
 #   LAY-29 (operator 16-12-2026 (Round 3, via coordinator), "Edge fade (Recommended)"): `table-container` takes `scroll-fade-x`, so a
 #     table wider than its box fades at the edge with more past it instead of cutting mid-glyph.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -24,16 +26,17 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/table.tsx b/table.tsx
-index b3cb1fb..73a2db0 100644
+index b3cb1fb..07484e0 100644
 --- a/table.tsx
 +++ b/table.tsx
-@@ -1,13 +1,11 @@
+@@ -1,13 +1,12 @@
 -"use client"
 -
 -import * as React from "react"
 -import { cn } from "cn"
 +import * as React from "react";
 +import { cn } from "@vegastack/design";
++import { Skeleton } from "@/components/ui/skeleton";
  
  function Table({ className, ...props }: React.ComponentProps<"table">) {
    return (
@@ -44,7 +47,7 @@ index b3cb1fb..73a2db0 100644
      >
        <table
          data-slot="table"
-@@ -15,7 +13,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
+@@ -15,7 +14,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
          {...props}
        />
      </div>
@@ -53,7 +56,7 @@ index b3cb1fb..73a2db0 100644
  }
  
  function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-@@ -25,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+@@ -25,7 +24,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
        className={cn("[&_tr]:border-b", className)}
        {...props}
      />
@@ -62,7 +65,7 @@ index b3cb1fb..73a2db0 100644
  }
  
  function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
-@@ -35,7 +33,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+@@ -35,7 +34,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
        className={cn("[&_tr:last-child]:border-0", className)}
        {...props}
      />
@@ -71,7 +74,7 @@ index b3cb1fb..73a2db0 100644
  }
  
  function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-@@ -44,24 +42,21 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+@@ -44,50 +43,68 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
        data-slot="table-footer"
        className={cn(
          "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
@@ -99,12 +102,29 @@ index b3cb1fb..73a2db0 100644
 +  );
  }
  
- function TableHead({ className, ...props }: React.ComponentProps<"th">) {
-@@ -70,11 +65,11 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
++/**
++ * API-68 (DS-2.31): `numeric` — a column of numbers ends on the inline end and its figures are
++ * tabular, so digits line up down the column; the app never restates `text-end tabular-nums`.
++ */
++type NumericProps = {
++  /** A column of numbers: end-aligned, tabular figures. @default false */
++  numeric?: boolean;
++};
++
++function TableHead({
++  className,
++  numeric = false,
++  ...props
++}: React.ComponentProps<"th"> & NumericProps) {
+   return (
+     <th
        data-slot="table-head"
++      data-numeric={numeric ? "" : undefined}
        className={cn(
          "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0",
 -        className
++        numeric && "text-end tabular-nums",
 +        className,
        )}
        {...props}
@@ -113,12 +133,20 @@ index b3cb1fb..73a2db0 100644
 +  );
  }
  
- function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-@@ -83,11 +78,11 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
++function TableCell({
++  className,
++  numeric = false,
++  ...props
++}: React.ComponentProps<"td"> & NumericProps) {
+   return (
+     <td
        data-slot="table-cell"
++      data-numeric={numeric ? "" : undefined}
        className={cn(
          "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
 -        className
++        numeric && "text-end tabular-nums",
 +        className,
        )}
        {...props}
@@ -128,18 +156,83 @@ index b3cb1fb..73a2db0 100644
  }
  
  function TableCaption({
-@@ -100,7 +95,7 @@ function TableCaption({
+@@ -100,7 +117,71 @@ function TableCaption({
        className={cn("mt-4 text-sm text-muted-foreground", className)}
        {...props}
      />
 -  )
 +  );
++}
++
++/** Bar widths for `TableSkeleton`'s cells, cycled by column so the columns read apart. */
++const CELL_WIDTHS = ["w-40", "w-24", "w-16", "w-20", "w-12"];
++
++/**
++ * `TableSkeleton` — a table's placeholder at the table's own row height (API-67, DS-2.31): a
++ * header row and `rows` rows of `columns` cells, the first cell widest, hidden from assistive
++ * technology. Name the loading region around it.
++ *
++ * @example
++ * <TableSkeleton rows={8} columns={5} />
++ */
++function TableSkeleton({
++  rows = 5,
++  columns = 4,
++  header = true,
++  className,
++  ...props
++}: Omit<React.ComponentProps<"table">, "children"> & {
++  /** How many body rows. @default 5 */
++  rows?: number;
++  /** How many columns. @default 4 */
++  columns?: number;
++  /** Draws the header row. @default true */
++  header?: boolean;
++}) {
++  const cols = Array.from({ length: Math.max(1, columns) }, (_, i) => i);
++  return (
++    <Table
++      aria-hidden
++      data-slot="table-skeleton"
++      className={className}
++      {...props}
++    >
++      {header ? (
++        <TableHeader>
++          <TableRow>
++            {cols.map((i) => (
++              <TableHead key={i}>
++                <Skeleton className={cn("h-3", i === 0 ? "w-20" : "w-12")} />
++              </TableHead>
++            ))}
++          </TableRow>
++        </TableHeader>
++      ) : null}
++      <TableBody>
++        {Array.from({ length: Math.max(0, rows) }, (_, r) => (
++          <TableRow key={r}>
++            {cols.map((i) => (
++              <TableCell key={i} className="h-10">
++                <Skeleton
++                  className={cn(
++                    "h-3.5 max-w-full",
++                    CELL_WIDTHS[i % CELL_WIDTHS.length],
++                  )}
++                />
++              </TableCell>
++            ))}
++          </TableRow>
++        ))}
++      </TableBody>
++    </Table>
++  );
  }
  
  export {
-@@ -112,4 +107,4 @@ export {
+@@ -112,4 +193,5 @@ export {
    TableRow,
    TableCell,
    TableCaption,
 -}
++  TableSkeleton,
 +};

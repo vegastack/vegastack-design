@@ -1,4 +1,4 @@
-// @vegastack table@0.176.0 sha256-9FEGNtULKmQYFJuO0GJcMtt8qdjrNwA2zJUPrYdma/g=
+// @vegastack table@0.176.0 sha256-4W+zP/avx1oNT8EqLHH4iAmsQxkowXCfuyL7Hokv8TQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -160,9 +160,7 @@ function TableSkeleton({
           <TableRow>
             {cols.map((i) => (
               <TableHead key={i}>
-                <Skeleton
-                  className={cn("h-3", i === 0 ? "w-20" : "w-12")}
-                />
+                <Skeleton className={cn("h-3", i === 0 ? "w-20" : "w-12")} />
               </TableHead>
             ))}
           </TableRow>

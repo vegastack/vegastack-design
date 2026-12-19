@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-5tl4SEJebE+ppqrApZzRd1XvF+XfTJCMqsmSBuFIx8o=
+// @vegastack pick@0.183.0 sha256-A0JdRdGsVfq6Rd73t2+aGnqifB+pCWMXCmo+r46YkPc=
 
 "use client";
 
@@ -351,81 +351,81 @@ export function PickRows({
             : null;
         return (
           <React.Fragment key={option.id}>
-          {section ? (
-            <div
-              role="presentation"
-              data-slot="pick-section"
+            {section ? (
+              <div
+                role="presentation"
+                data-slot="pick-section"
+                className={cn(
+                  "text-muted-foreground",
+                  sheet ? "px-2 pt-3 pb-1 text-sm" : "px-2 pt-2 pb-0.5 text-xs",
+                )}
+              >
+                {section}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              role="option"
+              aria-selected={on}
+              data-pick-option=""
+              onClick={() => {
+                if (multiple) {
+                  const next = new Set(picked);
+                  if (on) next.delete(option.id);
+                  else next.add(option.id);
+                  onValueChange([...next]);
+                } else {
+                  onValueChange(option.id);
+                  close();
+                }
+              }}
               className={cn(
-                "text-muted-foreground",
-                sheet ? "px-2 pt-3 pb-1 text-sm" : "px-2 pt-2 pb-0.5 text-xs",
+                "flex w-full items-center text-start state-layer",
+                sheet
+                  ? "min-h-14 gap-3 rounded-block px-2 py-2 aria-selected:bg-foreground/5"
+                  : "min-h-9 gap-2.5 rounded-item px-2 py-1.5",
               )}
             >
-              {section}
-            </div>
-          ) : null}
-          <button
-            type="button"
-            role="option"
-            aria-selected={on}
-            data-pick-option=""
-            onClick={() => {
-              if (multiple) {
-                const next = new Set(picked);
-                if (on) next.delete(option.id);
-                else next.add(option.id);
-                onValueChange([...next]);
-              } else {
-                onValueChange(option.id);
-                close();
-              }
-            }}
-            className={cn(
-              "flex w-full items-center text-start state-layer",
-              sheet
-                ? "min-h-14 gap-3 rounded-block px-2 py-2 aria-selected:bg-foreground/5"
-                : "min-h-9 gap-2.5 rounded-item px-2 py-1.5",
-            )}
-          >
-            {option.lead ? (
-              <span
-                className={cn(
-                  "flex shrink-0 items-center justify-center",
-                  sheet ? "w-8" : "w-5",
-                )}
-              >
-                {option.lead}
-              </span>
-            ) : null}
-            <span className="min-w-0 flex-1">
-              <span
-                className={cn(
-                  "block truncate",
-                  sheet ? "text-base" : "text-small",
-                )}
-              >
-                {option.label}
-              </span>
-              {option.meta ? (
+              {option.lead ? (
                 <span
                   className={cn(
-                    "block truncate text-muted-foreground",
-                    sheet ? "text-sm" : "text-xs",
+                    "flex shrink-0 items-center justify-center",
+                    sheet ? "w-8" : "w-5",
                   )}
                 >
-                  {option.meta}
+                  {option.lead}
                 </span>
               ) : null}
-            </span>
-            {on ? (
-              <Check
-                aria-hidden
-                className={cn(
-                  "shrink-0",
-                  sheet ? "size-5 text-tag-blue-text" : "size-4",
-                )}
-              />
-            ) : null}
-          </button>
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    "block truncate",
+                    sheet ? "text-base" : "text-small",
+                  )}
+                >
+                  {option.label}
+                </span>
+                {option.meta ? (
+                  <span
+                    className={cn(
+                      "block truncate text-muted-foreground",
+                      sheet ? "text-sm" : "text-xs",
+                    )}
+                  >
+                    {option.meta}
+                  </span>
+                ) : null}
+              </span>
+              {on ? (
+                <Check
+                  aria-hidden
+                  className={cn(
+                    "shrink-0",
+                    sheet ? "size-5 text-tag-blue-text" : "size-4",
+                  )}
+                />
+              ) : null}
+            </button>
           </React.Fragment>
         );
       })}
@@ -659,7 +659,9 @@ export function PickDate({
             {...monthProps(sheet)}
             mode="range"
             selected={value && !(value instanceof Date) ? value : undefined}
-            defaultMonth={value && !(value instanceof Date) ? value.from : undefined}
+            defaultMonth={
+              value && !(value instanceof Date) ? value.from : undefined
+            }
             onSelect={(next) => {
               if (next?.from && next.to) {
                 onValueChange({ from: next.from, to: next.to });

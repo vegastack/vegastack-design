@@ -1,4 +1,4 @@
-// @vegastack illustration@0.183.0 sha256-ZsEcgeRm2f/uWqJdrlmVkv508R3ZWHTdUDSywD/Qo9k=
+// @vegastack illustration@0.183.0 sha256-MNlNH86iDHZjmxC/1Spc2RmdXa5bsJFjgL7RPcedp88=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -132,13 +132,7 @@ export function Illustration({
       {art.family === "sketch" ? (
         <>
           <defs>
-            <filter
-              id={filterId}
-              x="-10%"
-              y="-10%"
-              width="120%"
-              height="120%"
-            >
+            <filter id={filterId} x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence
                 type="fractalNoise"
                 baseFrequency="0.035"
@@ -171,7 +165,11 @@ export function Illustration({
         </>
       ) : art.family === "checkin" ? (
         <>
-          <g data-layer="accent" fill="var(--illustration-accent)" stroke="none">
+          <g
+            data-layer="accent"
+            fill="var(--illustration-accent)"
+            stroke="none"
+          >
             {art.accent}
           </g>
           <g

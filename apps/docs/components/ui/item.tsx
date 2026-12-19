@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-y+TzvNxMCR9K2yPVtwtvspaMqSqcs+5uJnPoOCEDpGc=
+// @vegastack item@0.176.0 sha256-D+K9KjEpYgTFquF3QuqD+ZrpCnvaVDUQZ1P0H4UkhkU=
 
 "use client";
 
@@ -9,6 +9,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn, mergeRefs } from "@vegastack/design";
 
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TruncationFocusProvider } from "@/components/ui/truncated-text";
 
 /**
@@ -232,7 +233,8 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        // LAY-34 (DS-2.31): `min-w-0`, so a long title truncates inside the row instead of pushing it.
+        "flex min-w-0 flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
         className,
       )}
       {...props}
@@ -240,16 +242,38 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * LAY-34 (DS-2.31): a row's title takes one line, or two with `lines={2}`, and ends in an
+ * ellipsis; the app never restates `truncate` or `wrap-anywhere`. Text alone clamps as a block; a
+ * title holding elements (an icon, a badge) stays a row of them and clips at the row's end.
+ */
+function ItemTitle({
+  className,
+  lines = 1,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** How many lines the title may take before its ellipsis. @default 1 */
+  lines?: 1 | 2;
+}) {
+  const text = typeof children === "string" || typeof children === "number";
   return (
     <div
       data-slot="item-title"
+      data-lines={lines}
       className={cn(
-        "flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        text
+          ? lines === 2
+            ? "line-clamp-2 block wrap-anywhere"
+            : "block truncate"
+          : "overflow-hidden",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </div>
   );
 }
 
@@ -437,7 +461,63 @@ function ItemGroupLabel({
   });
 }
 
+/**
+ * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the media box when
+ * the row has one, a title bar, an optional description bar and an optional trailing fact, hidden
+ * from assistive technology. Name the loading region around it.
+ *
+ * @example
+ * <ItemGroup aria-busy>{[0, 1, 2].map((i) => <ItemSkeleton key={i} media description />)}</ItemGroup>
+ */
+function ItemSkeleton({
+  size = "default",
+  media = false,
+  description = false,
+  trailing = false,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  /** The row's size, as `Item`'s. @default "default" */
+  size?: "default" | "sm" | "xs";
+  /** Draws the media box (an avatar, tile or mark). @default false */
+  media?: boolean;
+  /** Draws a description bar under the title. @default false */
+  description?: boolean;
+  /** Draws a trailing fact (a time, a count). @default false */
+  trailing?: boolean;
+}) {
+  // A11Y-7: inside an `ItemGroup` (a list) the placeholder is a list item, as a row is.
+  const inGroup = React.useContext(ItemGroupContext);
+  return (
+    <div
+      aria-hidden
+      role={inGroup ? "listitem" : undefined}
+      data-slot="item-skeleton"
+      data-size={size}
+      className={cn(itemVariants({ size }), "border-transparent", className)}
+      {...props}
+    >
+      {media ? (
+        <Skeleton
+          className={cn(
+            "shrink-0 rounded-tile",
+            size === "xs" ? "size-7" : size === "sm" ? "size-8" : "size-10",
+          )}
+        />
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <Skeleton className="h-3.5 w-[62%]" />
+        {description && size !== "xs" ? (
+          <Skeleton className="h-3 w-[44%]" />
+        ) : null}
+      </div>
+      {trailing ? <Skeleton className="h-3 w-8 shrink-0" /> : null}
+    </div>
+  );
+}
+
 export {
+  ItemSkeleton,
   ItemTrailing,
   Item,
   ItemMedia,
