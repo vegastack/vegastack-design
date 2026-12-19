@@ -138,6 +138,8 @@ describe("affected component closure", () => {
       "composer",
       // composer-chip's preview shows the pasted look in a ChatComposer's attachments row (main chat).
       "composer-chip",
+      // day-line's preview sets its lines between ThreadMessages, which read through a MarkdownView (DS-2.38).
+      "day-line",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
       "draft-block",
