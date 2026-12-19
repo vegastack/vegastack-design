@@ -433,6 +433,7 @@
   "components": [
     {
       "name": "accent",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Accent",
       "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
@@ -696,6 +697,7 @@
     },
     {
       "name": "accordion",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Accordion",
       "summary": "A vertically stacked set of interactive headings that each reveal a section of content — one open at a time, or several.",
@@ -847,6 +849,7 @@
     },
     {
       "name": "action-bar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Action Bar",
       "summary": "Floating contextual bar — status region + action children, CSS-only enter/exit, raised band. Bulk selection, unsaved changes, and batch progress are recipes over it.",
@@ -1044,6 +1047,7 @@
     },
     {
       "name": "activity-feed",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Activity Feed",
       "summary": "A record's history, Linear style: comment threads and activity events (\"Priya changed status from Open to Done · 2h\") in one list, with an All / Comments / Activity filter, an order toggle, one actor's runs of changes as one line (a chain of one field's values, or \"made 3 changes\" expanding), collapsible event groups, a New divider, a floating Jump to latest, J/K/X keyboard navigation and a skeleton.",
@@ -1503,6 +1507,7 @@
     },
     {
       "name": "add-filter-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Add Filter Menu",
       "summary": "+ Filter: one input (“Filter by…”) that narrows the field list and, when the page passes an AI filter and the text reads as a phrase, offers “Filter with AI” first; fields drill into their value pickers in the same popover.",
@@ -1683,6 +1688,7 @@
     },
     {
       "name": "agent-directory-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Directory Card",
       "summary": "One agent in the directory: its name the card's one link, status and verified mark, where it lives, its job, example asks, apps, maintainers and Chat; a grid card or a list row.",
@@ -1870,6 +1876,7 @@
     },
     {
       "name": "agent-edit-banner",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Edit Banner",
       "summary": "The strip under a document's header after an agent changed it: the agent's face, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Approve, Undo and a dismiss — with the approving, undoing, refused, created and read-only states and the other agents behind +N.",
@@ -2062,6 +2069,7 @@
     },
     {
       "name": "agent-face",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Face",
       "summary": "An agent's face: one of 18 preset characters in one of 9 palettes, the Pebble from 40px and the Dot below, showing nine states with CSS-only motion and a still pose under reduced motion.",
@@ -2249,6 +2257,7 @@
     },
     {
       "name": "agent-panel",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Panel",
       "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring, on four states: Queued, Working, Needs you, Done. An agent's name and card are AgentName.",
@@ -2588,6 +2597,7 @@
     },
     {
       "name": "contributor-row",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Contributor Row",
       "summary": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
@@ -2811,6 +2821,7 @@
     },
     {
       "name": "agent-question-form",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Question Form",
       "summary": "An agent asks one to five questions at once: options with their descriptions in view, the first recommended unless turned off, own words and a note per question, previews, steps and a review; and the read-only answers.",
@@ -3010,6 +3021,7 @@
     },
     {
       "name": "alert",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Alert",
       "summary": "A notice in one anatomy — icon on the first line, title, description, ghost actions toned by the variant, dismiss — in six variants (neutral default, four status families, agent) and two layouts (inline, banner); no border, a low-alpha tint with the family ink (COL-12, BRD-14, COL-32).",
@@ -3213,6 +3225,7 @@
     },
     {
       "name": "alert-dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Alert Dialog",
       "summary": "A modal that interrupts for a decision — an optional media slot, two sizes and an action/cancel footer.",
@@ -3532,6 +3545,7 @@
     },
     {
       "name": "ask-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Ask Card",
       "summary": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
@@ -3759,6 +3773,7 @@
     },
     {
       "name": "aspect-ratio",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Aspect Ratio",
       "summary": "Constrains its children to a given width-to-height ratio.",
@@ -3849,6 +3864,7 @@
     },
     {
       "name": "attachment",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Attachment",
       "summary": "A file chip / thumbnail card for chat, record-file and upload-queue surfaces — media slot, name + meta, idle/uploading/processing/error/done states, determinate progress, a muted tile, an actions row, a full-bleed trigger, and a scrolling or grid group.",
@@ -4219,6 +4235,7 @@
     },
     {
       "name": "audio-player",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Audio Player",
       "summary": "A compact custom audio transport with play/pause, skip, seek, a tappable speed control, and keyboard shortcuts — a single line on a wide player, two lines with an optional transcript control on a narrow, mobile-width player; a floating pill variant and a global AudioPlayerProvider + useGlobalPlayer that keep one recording playing across routes.",
@@ -4540,6 +4557,7 @@
     },
     {
       "name": "auto-save-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Auto Save Input",
       "summary": "An input that debounces edits and persists them via an async onSave, with an inline idle/saving/saved/error status; plus useAutoSave (debounced, serialised changed-fields save for a whole form) and AutoSaveIndicator.",
@@ -4803,6 +4821,7 @@
     },
     {
       "name": "avatar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Avatar",
       "summary": "A circular user or entity image with a fallback, a badge, and an overlapping group.",
@@ -5015,6 +5034,7 @@
     },
     {
       "name": "avatar-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Avatar Picker",
       "summary": "A person's avatar that opens a dialog to upload, change or remove their photo — the file is staged in a 128px drop circle and saved only on Update.",
@@ -5148,6 +5168,7 @@
     },
     {
       "name": "badge",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Badge",
       "summary": "A compact label or status chip — upstream's six variants plus our four status tones (COL-12).",
@@ -5264,6 +5285,7 @@
     },
     {
       "name": "block-header",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Block Header",
       "summary": "A live block's header row in a page — icon · title · controls (View ▾, Filter) · ⋯ · ↗ Open — with an empty state that hosts the source picker (\"Pick a table…\").",
@@ -5440,6 +5462,7 @@
     },
     {
       "name": "block-toolbar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Block Toolbar",
       "summary": "The one place a block's own controls sit — its top-right corner, 28px icon buttons, at most four and a ⋯ menu for the rest — shared by code blocks, images and diagrams.",
@@ -5606,6 +5629,7 @@
     },
     {
       "name": "block-view",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Block View",
       "summary": "The frame TextEdit and MarkdownView draw a fenced block in when a blockViews entry renders its language: label, Preview / Code, split on a wide editable block, Expand with pan and pinch, and a ⋯ menu.",
@@ -5836,6 +5860,7 @@
     },
     {
       "name": "board",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Board",
       "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, a subtle top-down fade on each lane, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
@@ -6144,6 +6169,7 @@
     },
     {
       "name": "board-card",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Board Card",
       "summary": "A work item as a board card — a round completion tick, a two-line title, a muted context line, and a bottom row with the due chip (destructive when overdue, warning when due today), the priority chip, a source icon and the assignee's avatar.",
@@ -6342,6 +6368,7 @@
     },
     {
       "name": "brand-logo",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Brand Logo",
       "summary": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, the kit's light or dark file by theme, where the kit permits it; else the provider's site icon through the host's favicon route; else its first letter on the muted tile; decorative beside its name or an image named by label. Server-safe; the site icon's load check is a client leaf.",
@@ -6542,6 +6569,7 @@
     },
     {
       "name": "breadcrumb",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Breadcrumb",
       "summary": "A hierarchical navigation trail — links, separators, the current page, and ellipsis collapse for long paths.",
@@ -6743,6 +6771,7 @@
     },
     {
       "name": "breadcrumb-cascade",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Breadcrumb Cascade",
       "summary": "Two additions to a breadcrumb trail for a file browser: BreadcrumbDropTarget, a crumb that takes rows dragged from a DataList, and BreadcrumbSiblings, a menu of a segment's siblings.",
@@ -7023,6 +7052,7 @@
     },
     {
       "name": "bubble",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Bubble",
       "summary": "A chat speech bubble - 5 token-driven variants (filled for a person, ghost for an agent's plain reply), start/end alignment, interactive content, and a floating reactions chip.",
@@ -7207,6 +7237,7 @@
     },
     {
       "name": "button",
+      "phone": "AppButton",
       "registryType": "registry:ui",
       "title": "Button",
       "summary": "Trigger an action — upstream's six variants and eight sizes, plus a loading state (API-5).",
@@ -7369,6 +7400,7 @@
     },
     {
       "name": "button-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Button Group",
       "summary": "Joins buttons, inputs, selects and dropdowns into one connected control group — horizontal or vertical, with a separator and a text addon.",
@@ -7503,6 +7535,7 @@
     },
     {
       "name": "calendar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Calendar",
       "summary": "A date-field calendar on React DayPicker — single, multiple and range selection.",
@@ -7663,6 +7696,7 @@
     },
     {
       "name": "card",
+      "phone": "AppCard",
       "registryType": "registry:ui",
       "title": "Card",
       "summary": "A content surface with composable header, content, footer and action parts.",
@@ -7871,6 +7905,7 @@
     },
     {
       "name": "carousel",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Carousel",
       "summary": "A slide track with previous and next controls — horizontal or vertical, any slide size or spacing, Embla options, events and plugins.",
@@ -8079,6 +8114,7 @@
     },
     {
       "name": "chart",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chart",
       "summary": "A themed Recharts wrapper — a ChartConfig that maps each series to a colour and a label, a bordered tooltip and legend, and Recharts' own built-in keyboard + screen-reader layer.",
@@ -8272,6 +8308,7 @@
     },
     {
       "name": "chat-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Card",
       "summary": "The chat's one card surface (ChatCard), one line of work (ChatRow) and a fold of work that opens and closes smoothly (ChatGroup).",
@@ -8500,6 +8537,7 @@
     },
     {
       "name": "chat-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Chip",
       "summary": "A compact pill for background work and counts on the chat card surface, with an attention tone that never fills.",
@@ -8604,6 +8642,7 @@
     },
     {
       "name": "chat-composer",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Chat Composer",
       "summary": "The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.",
@@ -9201,6 +9240,7 @@
     },
     {
       "name": "check-in-mic",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Check-in Mic",
       "summary": "The large mic of a check-in: 64px, primary at rest with Tap to speak and a keyboard switch; while it listens a stop square with two rings that follow the voice, the words above it as they come and the time under it.",
@@ -9332,6 +9372,7 @@
     },
     {
       "name": "chat-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Menu",
       "summary": "A menu with the chat's density: tight rows, a blue ✓ and a number shortcut in one right slot, submenus that open on hover or →.",
@@ -9542,6 +9583,7 @@
     },
     {
       "name": "chat-message-parts",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Message Parts",
       "summary": "One agent turn from its AI SDK parts: live line or summary, work log, Subagents, answer, cards.",
@@ -9706,6 +9748,7 @@
     },
     {
       "name": "chat-plan-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Plan Card",
       "summary": "A plan an agent wants approved, as a document inside the turn — steps, Will change, Won't, Needs your OK and what changed since the last version (ChatPlanCard) — and the line it settles into (PlanLine).",
@@ -9879,6 +9922,7 @@
     },
     {
       "name": "chat-question-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Question Card",
       "summary": "The agent's questions drawn whole — a pager, a close, the question as the title, full-width options with muted descriptions and no radios, Other, and a Next → / Submit button — with number keys (QuestionCard), and the line it settles into (QuestionLine).",
@@ -10049,6 +10093,7 @@
     },
     {
       "name": "chat-request-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Request Card",
       "summary": "An agent asking a person's OK, drawn from the server's stored offer: ChatRequestCard (Allow once, Always allow ▾ with its scopes, Decline with a note), RequestBundleCard for several asks at once, and RequestLine for a settled ask.",
@@ -10262,6 +10307,7 @@
     },
     {
       "name": "thread-block",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Thread Block",
       "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow), a fold of work (ChatGroup), and a conversation thread's line (ThreadLine, ThreadStateLine, ThreadMark) with its fixed words in labels (ThreadLabels).",
@@ -10692,6 +10738,7 @@
     },
     {
       "name": "thread-row",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Thread Row",
       "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order; with a conversation state, the thread's mark, a third state line, Stop/Resolve/Reopen on hover and labels for every fixed word.",
@@ -10942,6 +10989,7 @@
     },
     {
       "name": "thread-message",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Thread Message",
       "summary": "A person's message in a thread on its side, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
@@ -11207,6 +11255,7 @@
     },
     {
       "name": "draft-block",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Draft Block",
       "summary": "An agent's draft to send — an email, Slack message or event, edited in place with Send — or a text, WhatsApp or Teams message to send from your own app.",
@@ -11459,6 +11508,7 @@
     },
     {
       "name": "review-block",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Review Block",
       "summary": "Changes an agent proposes, before → after per field, with Apply, Edit and Discard, a pickable list and per-row results.",
@@ -11622,6 +11672,7 @@
     },
     {
       "name": "svg-block",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "SVG Block",
       "summary": "An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.",
@@ -11778,6 +11829,7 @@
     },
     {
       "name": "thread-request-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Thread Request Card",
       "summary": "An agent's permission request in a thread: Allow once, Always allow and Block in two widths, Decline with a note, and its settled line.",
@@ -12001,6 +12053,7 @@
     },
     {
       "name": "side-chat",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Side Chat",
       "summary": "A side thread over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
@@ -12220,6 +12273,7 @@
     },
     {
       "name": "chat-skeleton",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Skeleton",
       "summary": "A loading chat thread in its own shapes, and the round button back to the latest message.",
@@ -12354,6 +12408,7 @@
     },
     {
       "name": "chat-subagents",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Subagents",
       "summary": "A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.",
@@ -12544,6 +12599,7 @@
     },
     {
       "name": "chat-task-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat Task List",
       "summary": "An agent's task list as the turn's progress, with reasons inside skipped rows.",
@@ -12702,6 +12758,7 @@
     },
     {
       "name": "chat-user-bubble",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chat User Bubble",
       "summary": "The person's chat message: Markdown, images, a long message fading into Show more.",
@@ -12834,6 +12891,7 @@
     },
     {
       "name": "chat-work-log",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Chat Work Log",
       "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
@@ -13213,6 +13271,7 @@
     },
     {
       "name": "checkbox",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Checkbox",
       "summary": "A binary (or indeterminate) toggle on Base UI Checkbox, with a 24px invisible hit area (A11Y-2).",
@@ -13330,6 +13389,7 @@
     },
     {
       "name": "chip",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Chip",
       "summary": "The one labelled pill primitive — eleven decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
@@ -13494,6 +13554,7 @@
     },
     {
       "name": "chip-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chip Input",
       "summary": "Free-token entry field — Enter/comma/paste commits chips, Backspace removes, per-chip validation marks invalid entries instead of dropping them. InputGroup field chrome + real Tag chips.",
@@ -13627,6 +13688,7 @@
     },
     {
       "name": "choice-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Choice Card",
       "summary": "A radio option drawn as a card — icon, title, description and the radio — in a group that is two across from @sm and stacked below. A thin wrapper over the Field choice-card pattern.",
@@ -13760,6 +13822,7 @@
     },
     {
       "name": "cited-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Cited List",
       "summary": "An answer as numbered points, each a sentence followed by its sources as small muted chips — links by default, or any element through render.",
@@ -13922,6 +13985,7 @@
     },
     {
       "name": "code-block",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Code Block",
       "summary": "A code panel with a language header and copy affordance — the shared code surface for chat transcripts, docs, and examples.",
@@ -14108,6 +14172,7 @@
     },
     {
       "name": "collapsible",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Collapsible",
       "summary": "An interactive component which expands and collapses a panel, with an animated height and a trigger you supply.",
@@ -14241,6 +14306,7 @@
     },
     {
       "name": "color-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Color Picker",
       "summary": "A swatch-triggered popover presenting a grid of preset colors — pick one, fire onValueChange, mark the selection.",
@@ -14394,6 +14460,7 @@
     },
     {
       "name": "combobox",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Combobox",
       "summary": "A filterable listbox behind a text input — grouped items, an announced empty state and a chips mode.",
@@ -14820,6 +14887,7 @@
     },
     {
       "name": "command",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Command Menu",
       "summary": "A searchable command palette — filtered, grouped items with keyboard navigation, optionally inside a ⌘K dialog.",
@@ -15208,6 +15276,7 @@
     },
     {
       "name": "command-search",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Command Search",
       "summary": "The search palette's frame, results first — one row of scope chips with a More menu (and Include archived), results up to min(60dvh, 520px), an in-flight state that dims stale results under an input progress bar, Recent · Create · Places start sections, and a preview pane from 1280px.",
@@ -15493,6 +15562,7 @@
     },
     {
       "name": "comment-margin",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Comment Margin",
       "summary": "Comment cards laid beside the text they are about — level with their highlight, stacked without overlap, the active card aligned with its text — and a CommentPopover anchored to a highlight for narrow screens.",
@@ -15658,6 +15728,7 @@
     },
     {
       "name": "comments",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Comments",
       "summary": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), a bordered composer with a toolbar row and file drop, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
@@ -16178,6 +16249,7 @@
     },
     {
       "name": "composer-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Composer Chip",
       "summary": "A round toolbar chip for the chat composer: a toggle (Plan), a menu trigger with a chevron (the model), or read-only words, with an optional tooltip.",
@@ -16321,6 +16393,7 @@
     },
     {
       "name": "context-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Context Menu",
       "summary": "The same menu vocabulary opened by right-click, positioned at the pointer.",
@@ -16737,6 +16810,7 @@
     },
     {
       "name": "context-panel",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Context Panel",
       "summary": "What fills a chat's context window, adding up to it: share, a segmented bar, a legend, what's left, Continue in a new chat.",
@@ -16907,6 +16981,7 @@
     },
     {
       "name": "context-ring",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Context Ring",
       "summary": "How full a chat's context window is: a still 10px ring and its share, opening its ContextPanel on hover, focus or click.",
@@ -17066,6 +17141,7 @@
     },
     {
       "name": "copy-button",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Copy Button",
       "summary": "Copy a value to the clipboard with transient check feedback — a ghost icon button that swaps Copy → Check and fires onCopied.",
@@ -17172,6 +17248,7 @@
     },
     {
       "name": "cursor-pager",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Cursor Pager",
       "summary": "Previous and Next for keyset (cursor) paging — a range label and two buttons, with no page numbers and no total.",
@@ -17282,6 +17359,7 @@
     },
     {
       "name": "data-grid",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Data Grid",
       "summary": "The full-parity grid — client or host-sorted multi-key sort, frozen, resizable and windowed columns, header reorder, client or host grouping flattened into the row virtualiser, a summary row, cursor paging, and an APG grid keyboard layer with inline cell editing.",
@@ -17672,6 +17750,7 @@
     },
     {
       "name": "data-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Data List",
       "summary": "A generic, typed data table — configurable columns, row selection, sortable columns (indicator, custom compare and first direction, client or manual), a standard rowActions ⋯ column always last, untinted-link rows (no underline), loading, and Empty-based emptyState and noResults states.",
@@ -18222,6 +18301,7 @@
     },
     {
       "name": "data-list-pager",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Data List Pager",
       "summary": "A controlled paging footer for DataList — a tabular-numeral range summary, a rows-per-page Select, and a windowed Pagination that hides on a single page.",
@@ -18386,6 +18466,7 @@
     },
     {
       "name": "data-table-parts",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Data Table Parts",
       "summary": "The chrome DataList and DataGrid share — sort header, selection cells, skeleton rows, the empty row, column class rules, and the selection/sort/controlled-state hooks.",
@@ -19259,6 +19340,7 @@
     },
     {
       "name": "date-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Date Picker",
       "summary": "Pick a single date, a date and a time, or a date range from a calendar popover — token-styled, keyboard-navigable, with optional quick presets.",
@@ -19717,6 +19799,7 @@
     },
     {
       "name": "range-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Range Picker",
       "summary": "The analytics range control: the presets and always Custom range (within the last 365 days), Compare to previous period, and the note that days are counted in the workspace's time zone. Its value is AnalyticsRange, the object agents' tools take.",
@@ -19843,6 +19926,7 @@
     },
     {
       "name": "destination-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Destination Picker",
       "summary": "Choose where something goes — spaces, their folders, recents, search, refusals with a reason.",
@@ -19998,6 +20082,7 @@
     },
     {
       "name": "dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Dialog",
       "summary": "A modal overlay — backdrop, centred popup, a plain right-aligned footer and an optional close button; opens onto the first field or the popup, never the close ×.",
@@ -20301,6 +20386,7 @@
     },
     {
       "name": "diff-view",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Diff View",
       "summary": "What changed between two texts — changed lines, then the words inside them, removed struck through and added tinted — with the sanctioned diff engine in its own lazily loaded chunk; line-only above 200 KB.",
@@ -20406,6 +20492,7 @@
     },
     {
       "name": "digest-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Digest Group",
       "summary": "One group in a digest: title and count, an urgent mark, a header extra, one group action, the caller's rows and a controlled Show N more footer.",
@@ -20526,6 +20613,7 @@
     },
     {
       "name": "direction",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Direction",
       "summary": "Base UI's DirectionProvider and useDirection — the text-direction context components read.",
@@ -20612,6 +20700,7 @@
     },
     {
       "name": "display-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Display Menu",
       "summary": "The toolbar's Display tool: Layout and Sort once folded in, row height, group by, a Columns drill-in, the Show switches (archived, closed, subtasks) and Reset — one surface, no fills.",
@@ -20779,6 +20868,7 @@
     },
     {
       "name": "document-layout",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Document Layout",
       "summary": "A page read as a document — the title area and its meta lines, a 720px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
@@ -22155,6 +22245,7 @@
     },
     {
       "name": "drawer",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Drawer",
       "summary": "A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
@@ -22521,6 +22612,7 @@
     },
     {
       "name": "dropdown-menu",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Dropdown Menu",
       "summary": "An anchored action menu — items, submenus, checkboxes, radio groups, shortcuts and a destructive variant.",
@@ -22944,6 +23036,7 @@
     },
     {
       "name": "dropdown-menu-form",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Dropdown Menu Form",
       "summary": "The parts a DropdownMenu needs to hold a small form — a text input that keeps its keys, a switch row with a hint, and a menu that opens at a point.",
@@ -23182,6 +23275,7 @@
     },
     {
       "name": "dropzone",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Dropzone",
       "summary": "File acquisition surface — drop, click-to-browse, and paste — as a thin shell over use-file-drop; the surface is the named focusable control over a hidden picker-bridge input; data-dragging/data-drag-invalid styling flags.",
@@ -23321,6 +23415,7 @@
     },
     {
       "name": "editable-cell",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Editable Cell",
       "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
@@ -23586,6 +23681,7 @@
     },
     {
       "name": "effect-pill",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Effect Pill",
       "summary": "A small pill naming one plan step's effect (read, draft, change, send, remove, spend) with an icon, hued by reach; icon-only for narrow columns.",
@@ -23725,6 +23821,7 @@
     },
     {
       "name": "emoji-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Emoji Picker",
       "summary": "A popover with a quick row, search, a category bar, recents and a category-grouped grid of emoji that returns the selected character via onValueChange (curated set, loaded lazily).",
@@ -23899,6 +23996,7 @@
     },
     {
       "name": "empty",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Empty",
       "summary": "A zero-data placeholder — always an icon (the icon prop, Inbox by default), title, description and a content slot, with a compact sm size for inline empties. The one empty-state markup: DataList's emptyState and noResults (SearchX, \"No matches\", Clear filters) are built on it.",
@@ -24100,6 +24198,7 @@
     },
     {
       "name": "entry-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Entry List",
       "summary": "A short, compact list of plain entries in a sheet, dialog or popover: a line of text, its muted details and small actions at its end.",
@@ -24260,6 +24359,7 @@
     },
     {
       "name": "field",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Field",
       "summary": "The form-field scaffold — label, description, error, legend, separator and choice-card layouts.",
@@ -24637,6 +24737,7 @@
     },
     {
       "name": "field-cell",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Field Cell",
       "summary": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
@@ -25140,6 +25241,7 @@
     },
     {
       "name": "field-grid",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Field Grid",
       "summary": "A responsive one-to-three column grid of Fields by container width, plus FieldChoices: radios or checkboxes in a wrapping row.",
@@ -25316,6 +25418,7 @@
     },
     {
       "name": "file-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "File Card",
       "summary": "One file as a card row: thumbnail or type icon, name, description lines and a ⋯ actions menu — opening the file viewer, or the whole card a link (download, navigate); with UploadCard for a file uploading into the same list.",
@@ -25517,6 +25620,7 @@
     },
     {
       "name": "file-preview",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "File Preview",
       "summary": "A file in a chat answer previewed on the chat card — Markdown formatted, a CSV's first rows, a PDF's first page, an image — with Download, Open and a reasoned error with Retry.",
@@ -25624,6 +25728,7 @@
     },
     {
       "name": "file-viewer",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "File Viewer",
       "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
@@ -26064,6 +26169,7 @@
     },
     {
       "name": "filter-bar-managed",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Filter Builder",
       "summary": "The controlled nested and/or filter builder — host-injected field grammar (vocabulary + per-type value editors), depth and condition caps, focus-managed removal, and a removable FilterChip summary.",
@@ -26542,6 +26648,7 @@
     },
     {
       "name": "filter-row",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Filter Row",
       "summary": "The chips under a ListToolbar: pinned facets (ListFacet, PeopleFacet, DateRangeFilter — dashed while unset), the other chips, then + Filter and Clear, in one sideways-scrolling line that brings an opened chip into view; useAiFilterApplied toasts what an AI filter run added, with Undo.",
@@ -26940,6 +27047,7 @@
     },
     {
       "name": "floating-cell-editor",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Floating Cell Editor",
       "summary": "A grid cell's editor that opens over the cell instead of inside it — anchored at the cell's rect with a lock layer behind it.",
@@ -27085,6 +27193,7 @@
     },
     {
       "name": "folder-tree",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Folder Tree",
       "summary": "A Notion-style navigation tree for a file library — sections of folders, pages and files; folders that load their children on first open with loading, error, empty and Show all rows; one tab stop with tree arrow keys and typeahead; a ⋯ menu per row; pointer drag into a folder or section; and a folders-only picker mode for Move dialogs.",
@@ -27366,6 +27475,7 @@
     },
     {
       "name": "global-bar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Global Bar",
       "summary": "The app's 44px bar across the top of every page: leading (column toggle, back and forward, workspace switcher), a centred search trigger with ⌘K, and trailing (Ask with ⌘J, Help, account); the desktop app's draggable title row; hidden on phones.",
@@ -27642,6 +27752,7 @@
     },
     {
       "name": "health-indicator",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Health Indicator",
       "summary": "How work is going, as its latest update set it: a glyph and its words for On track, At risk, Off track and No update; never a fill.",
@@ -27776,6 +27887,7 @@
     },
     {
       "name": "chart-view",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chart View",
       "summary": "Draws a ChartSpec payload (bar, stacked bar, line, area, donut, ranked, heatmap, stat cards, table) from chart-scene's marks with hover and tap values, a dashed comparison, legend toggles, keyboard navigation with announcements, a table view, and the summary as its description; an invalid payload shows its summary.",
@@ -27971,6 +28083,7 @@
     },
     {
       "name": "chart-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Chart Card",
       "summary": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the whole takeaway, the chart large and its numbers, also drawn on its own (ChartFullScreen); provenance; and the AI disclosure and source line.",
@@ -28187,6 +28300,7 @@
     },
     {
       "name": "meter",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Meter",
       "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
@@ -28305,6 +28419,7 @@
     },
     {
       "name": "funnel-chart",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Funnel Chart",
       "summary": "How many reach each step: one bar per step against the first, the count and the share from the step before, worked out once from whole numbers; a list that reads in full.",
@@ -28415,6 +28530,7 @@
     },
     {
       "name": "stack-bar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Stack Bar",
       "summary": "Parts of one whole as one segmented bar with a row per part: its count and share, worked out once from whole numbers; colour by meaning, never order.",
@@ -28546,6 +28662,7 @@
     },
     {
       "name": "change-line",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Change Line",
       "summary": "One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.",
@@ -28661,6 +28778,7 @@
     },
     {
       "name": "cohort-grid",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Cohort Grid",
       "summary": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
@@ -28775,6 +28893,7 @@
     },
     {
       "name": "data-cells",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Data Cells",
       "summary": "Analytics cells for tables and lists: InlineBar (a value with a bar scaled to its column) and DeltaText (a change against the previous period, green when good, red when bad, with an arrow and words).",
@@ -28909,6 +29028,7 @@
     },
     {
       "name": "basis-badge",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Basis Badge",
       "summary": "A number's basis (Measured, Estimated, Billed, Included, Unknown, \"Estimated, price missing\", Written by the agent) as a 20px tag-hue label with its meaning in the title; Measured shows nothing unless asked.",
@@ -29026,6 +29146,7 @@
     },
     {
       "name": "heatmap",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Heatmap",
       "summary": "Counts over two dimensions (weekday × hour, agent × day) as a keyboard-navigable grid of cells in five quintile steps of the single-series chart ink, with row and column headers, a tooltip per cell and an optional legend.",
@@ -29176,6 +29297,7 @@
     },
     {
       "name": "help-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Help Menu",
       "summary": "The Help menu behind the shell rail's Help item — What's new (an unread dot), Docs, Keyboard shortcuts and Contact support, and the build version. Links render through your router's link.",
@@ -29304,6 +29426,7 @@
     },
     {
       "name": "hover-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Hover Card",
       "summary": "A preview surface that opens on hover or focus, with configurable delays and sides.",
@@ -29433,6 +29556,7 @@
     },
     {
       "name": "icon-glyph",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Icon Glyph",
       "summary": "A generic identity glyph with no entity, access or avatar semantics.",
@@ -29559,6 +29683,7 @@
     },
     {
       "name": "image",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Image",
       "summary": "A presentational framed image with aspect-ratio, rounding, a loading skeleton, and an error fallback.",
@@ -29703,6 +29828,7 @@
     },
     {
       "name": "inbox",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Inbox",
       "summary": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
@@ -30251,6 +30377,7 @@
     },
     {
       "name": "info-hint",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Info Hint",
       "summary": "A small muted info button that opens one sentence of explanation and an optional new-tab link in a popover; keyboard and touch accessible, named by its label.",
@@ -30367,6 +30494,7 @@
     },
     {
       "name": "inline-chip",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Inline Chip",
       "summary": "The one inline reference in running text — a person, an agent, a file or any record kind the host names (its icon and noun) — on the text's baseline at its size, every kind on one neutral chip told apart by its glyph and the reader themselves in blue, with restricted, deleted, trashed, former and loading states; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
@@ -30704,6 +30832,7 @@
     },
     {
       "name": "input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Input",
       "summary": "A styled Base UI input for every text-entry type: a bordered default whose border darkens subtly on focus with no fill, or a borderless ghost title field tinted on hover; sm, default and lg sizes.",
@@ -30813,6 +30942,7 @@
     },
     {
       "name": "input-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Input Group",
       "summary": "An input or textarea with addons — icons, text, buttons, kbd hints and spinners on one surface.",
@@ -31030,6 +31160,7 @@
     },
     {
       "name": "input-otp",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Input OTP",
       "summary": "A one-time-password field with per-character slots, driven by one hidden input.",
@@ -31192,6 +31323,7 @@
     },
     {
       "name": "item",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Item",
       "summary": "A composable row for list and feed content — media, title, description, actions — with a highlighted flash for a just-changed row.",
@@ -31508,6 +31640,7 @@
     },
     {
       "name": "kbd",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Kbd",
       "summary": "A keyboard-key chip, and a group that lays several of them out inline.",
@@ -31617,6 +31750,7 @@
     },
     {
       "name": "kpi-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "KPI Card",
       "summary": "A dashboard KPI tile — a large Stat in Card chrome with an optional hint, delta line, sparkline and whole-tile link — plus KpiGrid, the grid of tiles sized by its container width.",
@@ -31852,6 +31986,7 @@
     },
     {
       "name": "label",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Label",
       "summary": "A styled native label for form controls.",
@@ -31942,6 +32077,7 @@
     },
     {
       "name": "link-provider",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Link Provider",
       "summary": "One rule for every link, set once at the app root: an in-app link opens in place through the host router, a modified click stays the browser's, another origin opens a new tab.",
@@ -32133,6 +32269,7 @@
     },
     {
       "name": "list-toolbar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "List Toolbar",
       "summary": "The one header row of every list and table: the search left, the icon tools (Filter · Sort · Layout · Display · ⋯) right; scope tabs in their own row above and the filter row under it. Measures its own width and collapses in a fixed order.",
@@ -32493,6 +32630,7 @@
     },
     {
       "name": "load-more",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Load More",
       "summary": "The shared infinite-loading tail for keyset lists — a sentinel that fetches the next cursor page as the list nears its scroll edge, skeleton rows while it loads, an error line with Try again, and an optional end caption.",
@@ -32616,6 +32754,7 @@
     },
     {
       "name": "markdown-view",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Markdown View",
       "summary": "Render a markdown string to safe, token-styled HTML — headings (with optional ids and copy links), lists, code, blockquotes, links, GFM tables that fade at a scrolling edge, mention and file chips, callouts and toggles — XSS-safe; at the document type scale, a page's read view with comment highlights, an outline, per-reader toggles and find.",
@@ -33628,6 +33767,7 @@
     },
     {
       "name": "marker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Marker",
       "summary": "An inline conversation marker - status lines, system notes, and labelled dividers. 3 variants, Base UI render-polymorphic.",
@@ -33764,6 +33904,7 @@
     },
     {
       "name": "media-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Card",
       "summary": "A record as a card — an image, the title with its badge beside it, a meta line and a ⋯ menu — where the whole card is one link.",
@@ -33899,6 +34040,7 @@
     },
     {
       "name": "media-player-controls",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Player Controls",
       "summary": "The shared media transport — play/pause, skip, a chapter-segmented scrubber with comment and reaction pins and storyboard thumbnails, elapsed/duration, mute + volume, a speed menu, and one keyboard shortcut map (useMediaShortcuts) — composed by Audio Player and Video Player.",
@@ -34290,6 +34432,7 @@
     },
     {
       "name": "meeting-icon",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Meeting Icon",
       "summary": "A meeting's icon by its speakers — one person, a group — or the loading spinner while it records or is processed; plus the recording controls' words and glyphs.",
@@ -34489,6 +34632,7 @@
     },
     {
       "name": "member-list",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Member List",
       "summary": "The people in a team, a space or a share list — an add row (picker · optional role · Add) and 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯ with Remove) that scroll after eight.",
@@ -34684,6 +34828,7 @@
     },
     {
       "name": "members-stack",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Members Stack",
       "summary": "Who has access, drawn one way everywhere: 24px faces overlapped 6px, at most three and a \"+N\" pill of the same height, active people first; only you, everyone in a space and a team as their own forms; names on hover and one members popover. mode=\"viewers\" (RecordViewers) shows who has looked: the same 24px faces, a hue ring for who is viewing now, a popover grouped Viewing now / Viewed.",
@@ -34901,6 +35046,7 @@
     },
     {
       "name": "memory-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Memory Group",
       "summary": "What an agent remembered in one turn, as one quiet fold — Remembered 3 things · Personal memory — with Undo and Edit per note.",
@@ -35015,6 +35161,7 @@
     },
     {
       "name": "menubar",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Menubar",
       "summary": "A persistent horizontal bar of menus — application-style File / Edit / View navigation.",
@@ -35446,6 +35593,7 @@
     },
     {
       "name": "mermaid-block",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Mermaid Block",
       "summary": "A mermaid diagram drawn in the browser with the engine loaded lazily and its configuration pinned (strict security, SVG labels, dagre), in token colours for light and dark, keeping the last diagram that worked on an error — plus renderMermaid, useMermaidSvg and the ready blockViews entry for TextEdit and MarkdownView.",
@@ -35643,6 +35791,7 @@
     },
     {
       "name": "message",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Message",
       "summary": "Layout primitives for a conversation row - avatar anchoring, content column, header/footer slots, start/end alignment. Server-safe.",
@@ -35838,6 +35987,7 @@
     },
     {
       "name": "message-parts",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Message Parts",
       "summary": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions, a version switch and a fold.",
@@ -36606,6 +36756,7 @@
     },
     {
       "name": "message-scroller",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Message Scroller",
       "summary": "An auto-scrolling conversation viewport (not virtualised) - pins to the latest message, preserves position on prepend, tracks the anchor, and a floating scroll-to-end button.",
@@ -36837,6 +36988,7 @@
     },
     {
       "name": "meta-line",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Meta Line",
       "summary": "An icon + text meta line under a record title: wrapping facts such as type, date and time, duration and owner, in the muted ink.",
@@ -37011,6 +37163,7 @@
     },
     {
       "name": "section-header",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Section Header",
       "summary": "A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.",
@@ -37123,6 +37276,7 @@
     },
     {
       "name": "milestone-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Milestone List",
       "summary": "The ordered milestones of a piece of work: state diamond, name, weight chip when not 1, tasks done, a warning and the date; editors reorder by drag, long-press and keyboard, toggle done, open a row menu and add.",
@@ -37319,6 +37473,7 @@
     },
     {
       "name": "model-effort-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Model Effort Menu",
       "summary": "A chat's model and effort as quiet text opening one compact menu: models with numbers, an Effort submenu, More models.",
@@ -37486,6 +37641,7 @@
     },
     {
       "name": "multi-step-form",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Multi-Step Form",
       "summary": "A guarded, branching flow around a Stepper — conditional steps, sync and async advance guards, locking, reachability-derived deep links and resume, and a phone layout chosen from the same predicate. Owns no fields and no validator.",
@@ -37911,6 +38067,7 @@
     },
     {
       "name": "native-select",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Native Select",
       "summary": "The platform <select>, tokenized — the OS picker on mobile, with option groups.",
@@ -38053,6 +38210,7 @@
     },
     {
       "name": "nav-tree",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Nav Tree",
       "summary": "A column's navigation: titled sections of items left-aligned with their title, children indented one 12px step under their parent, counts, an inset rounded active state, a fold control at a parent's end, arrow-key navigation and a 44px touch size.",
@@ -38279,6 +38437,7 @@
     },
     {
       "name": "navigation-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Navigation Menu",
       "summary": "A collection of links for navigating websites — triggers that open one shared panel, and plain links styled to match.",
@@ -38523,6 +38682,7 @@
     },
     {
       "name": "notification-dot",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Notification Dot",
       "summary": "The one unread dot: an 8px solid circle, decorative, for unread rows, inbox items and nav items.",
@@ -38627,6 +38787,7 @@
     },
     {
       "name": "number-field",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Number Field",
       "summary": "Locale-aware numeric input on Base UI's NumberField in upstream's InputGroup chrome, with full-height flanking steppers.",
@@ -38750,6 +38911,7 @@
     },
     {
       "name": "option-list-editor",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Option List Editor",
       "summary": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — compact or page.",
@@ -38946,6 +39108,7 @@
     },
     {
       "name": "page-header",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Page Header",
       "summary": "The standardized header at the top of a page — back button, breadcrumb trail, title, description, actions and secondary menu — plus SectionHeading for in-page section titles (sm and md sizes, a muted eyebrow variant, trailing actions).",
@@ -39103,6 +39266,7 @@
     },
     {
       "name": "pagination",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Pagination",
       "summary": "Page navigation — previous/next, numbered page links, an ellipsis for long ranges, and the active page.",
@@ -39321,6 +39485,7 @@
     },
     {
       "name": "panel-search",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Panel Search",
       "summary": "The sticky, box-free search row a filtering popup puts at the top of its panel (decision OVL-11) — shared by EmojiPicker and ShortcutOverlay — plus the scrolling PanelList under it and the PanelActions footer for a searchable menu's static actions.",
@@ -39508,6 +39673,7 @@
     },
     {
       "name": "password-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Password Input",
       "summary": "A password field with a show/hide toggle, composed from InputGroup, forwarding native input props and the ref to the inner input.",
@@ -39622,6 +39788,7 @@
     },
     {
       "name": "peek",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Peek",
       "summary": "A record over the right of the page area without leaving its list; a bottom sheet with snap points on a phone.",
@@ -40074,6 +40241,7 @@
     },
     {
       "name": "people-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "People Picker",
       "summary": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line tells namesakes apart (\"Group · email\"), \"(you)\", group sizes, agents and people under their own headings (PEOPLE_AND_AGENTS_GROUPS), skeleton loading, footer actions and active people only.",
@@ -40354,6 +40522,7 @@
     },
     {
       "name": "permission-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Permission Menu",
       "summary": "An access level on a sharing row — a ghost trigger reading the level, a menu of levels with one-line descriptions and a check on the current one, an optional quiet Use the default, an optional destructive Remove access, and a read-only text mode for built-in rows.",
@@ -40523,6 +40692,7 @@
     },
     {
       "name": "permission-table",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Permission Table",
       "summary": "Targets in folding groups, each answered with one of the caller's options through a permission menu: inherited, mixed, locked and overridden states, a lock column, warnings, rules under their rows, search past 50 targets and rewordable labels.",
@@ -40737,6 +40907,7 @@
     },
     {
       "name": "person-avatar",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Person Avatar",
       "summary": "A person's avatar — the photo, else initials on their hue, else initials on the muted fallback — the one way every people surface draws a person; teams and workspaces are rounded squares, agents their faces (AgentFace). PersonName is the one way a person is named: it opens their card, reads Inactive for someone who left and draws an agent through AgentName.",
@@ -41034,6 +41205,7 @@
     },
     {
       "name": "person-hover-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Person Hover Card",
       "summary": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead. NameCard is the trigger PersonName and AgentName sit in; NoNameCards keeps names plain.",
@@ -41492,6 +41664,7 @@
     },
     {
       "name": "picker-panel",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Picker Panel",
       "summary": "A searchable, selectable item in an internal picker panel.",
@@ -41638,6 +41811,7 @@
     },
     {
       "name": "plan-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Plan Card",
       "summary": "An agent's plan put to the person: goal, steps with effect pills and touches, assumptions, won't do, will ask, risk, a version diff, per-step comments, four answers and settled lines.",
@@ -41918,6 +42092,7 @@
     },
     {
       "name": "popover",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Popover",
       "summary": "An anchored, dismissible surface for secondary content, with a header, title and description.",
@@ -42151,6 +42326,7 @@
     },
     {
       "name": "priority-icon",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Priority Icon",
       "summary": "A flag marking priority — urgent, high, medium, low, none — each in a semantic color with filled, outline or dashed fill.",
@@ -42283,6 +42459,7 @@
     },
     {
       "name": "progress",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Progress",
       "summary": "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.",
@@ -42471,6 +42648,7 @@
     },
     {
       "name": "property-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Property List",
       "summary": "Record-facts rows: an icon+label column beside a value column, as an accessible definition list.",
@@ -42706,6 +42884,7 @@
     },
     {
       "name": "provider",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Provider",
       "summary": "The single app-root wrapper — theme (next-themes), Base UI toasts, tooltip delays, and text direction in one mount-once component.",
@@ -42848,6 +43027,7 @@
     },
     {
       "name": "qr-code",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "QR Code",
       "summary": "A QR code for a value, drawn as one crisp SVG path — dark modules on a light rounded tile in both themes, with the standard quiet zone — encoded during render (server or client) by uqr; an empty or unencodable value draws the empty tile.",
@@ -42974,6 +43154,7 @@
     },
     {
       "name": "questionnaire",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Questionnaire",
       "summary": "A guided one-question-at-a-time form — choices, freeform answers, skip, shortcuts, validation, resume and conditional items, built on the @shadcn/react questionnaire state machine.",
@@ -43412,6 +43593,7 @@
     },
     {
       "name": "radio-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Radio Group",
       "summary": "Mutually-exclusive options with arrow-key navigation and a 24px invisible hit area (A11Y-2).",
@@ -43531,6 +43713,7 @@
     },
     {
       "name": "rail",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Rail",
       "summary": "The module rail down the app's start edge: about seven modules, each an icon over a short label with a compact count badge or a dot, and a bottom group.",
@@ -43802,6 +43985,7 @@
     },
     {
       "name": "reactions",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Reactions",
       "summary": "Slack-style emoji reactions: pills with counts that toggle, a hover card naming who reacted, and an add-reaction button with quick reactions.",
@@ -44042,6 +44226,7 @@
     },
     {
       "name": "recent-strip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Recent Strip",
       "summary": "One row of the records a person opened last — compact cards in a sideways strip with edge fades and roving arrow keys, a single line of chips on a phone, collapsible, with a same-shape skeleton.",
@@ -44212,6 +44397,7 @@
     },
     {
       "name": "record-aside",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Aside",
       "summary": "The cards of a record's details — titled sections of inline properties, people, linked records and full-width action rows.",
@@ -44664,6 +44850,7 @@
     },
     {
       "name": "record-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Chip",
       "summary": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record.",
@@ -44924,6 +45111,7 @@
     },
     {
       "name": "record-header",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Header",
       "summary": "One head for every record, on its page and in a peek.",
@@ -45118,6 +45306,7 @@
     },
     {
       "name": "record-layout",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Layout",
       "summary": "A record page: the main column, and the right-edge strip that opens one reference panel at a time.",
@@ -45845,6 +46034,7 @@
     },
     {
       "name": "record-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record List",
       "summary": "A numbered list of the records a change affects — a muted record-type icon, the name with a new-tab link after it, a badge and a description line — plus a footer that loads the next rows on scroll and keeps the numbering. For confirmation dialogs.",
@@ -46092,6 +46282,7 @@
     },
     {
       "name": "record-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Picker",
       "summary": "Pick records of the kinds the app passes in — search, kind filter, recents, folder browsing, refused rows — in a popover or a dialog.",
@@ -46315,6 +46506,7 @@
     },
     {
       "name": "recurrence-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Recurrence Picker",
       "summary": "The body of a repeat popover: presets, a custom editor (every n days, weeks, months or years; weekdays; month day; ends; time) and the host's preview of the next dates. Never computes a date.",
@@ -46568,6 +46760,7 @@
     },
     {
       "name": "relative-time",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Dates & Times",
       "summary": "One Intl-based dates & times module — formatRelative, formatDuration, formatDate, formatDateTime, formatDateRange, formatTimeOfDay, formatDueLabel, groupByDay, time-zone cookie + provider — and the RelativeTime, DateTime, Duration and DueLabel components with absolute-time tooltips.",
@@ -46842,6 +47035,7 @@
     },
     {
       "name": "request-status-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Request Status Chip",
       "summary": "Where a request stands, as one chip: the tone follows the lifecycle state, the words are the state's, the table's renamed label or a stage name.",
@@ -46983,6 +47177,7 @@
     },
     {
       "name": "resizable",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Resizable",
       "summary": "Accessible resizable panel groups and layouts with keyboard support — horizontal or vertical, nestable, with an optional visible grip.",
@@ -47127,6 +47322,7 @@
     },
     {
       "name": "resource-pill",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Resource Pill",
       "summary": "The person's own thing in an answer — its type icon and real title as an inline chip — never a numbered source.",
@@ -47263,6 +47459,7 @@
     },
     {
       "name": "responsive-dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Responsive Dialog",
       "summary": "One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.",
@@ -47568,6 +47765,7 @@
     },
     {
       "name": "route-tabs",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Route Tabs",
       "summary": "Tabs whose panels are pages — a named nav of links drawn as the segmented tabs, one URL per tab, with counts, an optimistic current tab while the next page loads, a panel that dims meanwhile, and a sideways-scrolling strip that keeps the current tab in view.",
@@ -47793,6 +47991,7 @@
     },
     {
       "name": "routine-row",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Routine Row",
       "summary": "One routine in a list: name and schedule, the next runs, owner and destination, the last run, Run now and a ⋯ with Skip next and Pause or Resume.",
@@ -47937,6 +48136,7 @@
     },
     {
       "name": "run-timeline",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Run Timeline",
       "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
@@ -48104,6 +48304,7 @@
     },
     {
       "name": "run-usage",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Run Usage",
       "summary": "What one agent run used: a chip under the answer (steps, context, cache, optional money), a panel by model with cache per step and Subagents, and a table with one row per model call.",
@@ -48413,6 +48614,7 @@
     },
     {
       "name": "scroll-area",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Scroll Area",
       "summary": "Augments native scroll functionality for custom, cross-browser styling — a viewport, an auto-hiding scrollbar, and a corner.",
@@ -48543,6 +48745,7 @@
     },
     {
       "name": "search-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Search Input",
       "summary": "A token-safe search field with a consistent clear action and controlled or uncontrolled native input semantics.",
@@ -48672,6 +48875,7 @@
     },
     {
       "name": "searchable-select",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Searchable Select",
       "summary": "The Select-shaped Combobox preset: a full-width trigger, an in-panel search field, a tick on the selected row (matched by key, so async options tick too), a standard person option (name plus muted email, both searched) and an optional clear control. Single or multiple, controlled through value/onValueChange.",
@@ -48887,6 +49091,7 @@
     },
     {
       "name": "select",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Select",
       "summary": "A dropdown for one value — trigger, grouped scrollable popup and item-aligned positioning.",
@@ -49197,6 +49402,7 @@
     },
     {
       "name": "separator",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Separator",
       "summary": "A thin rule dividing content — horizontal or vertical, built on Base UI.",
@@ -49288,6 +49494,7 @@
     },
     {
       "name": "settings-row",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Settings Row",
       "summary": "A borders-only settings layout — titled sections, bordered cards, label-plus-control rows whose controls share one width and right edge (controlSize), and a settings × channels switch matrix with its column names once.",
@@ -49547,6 +49754,7 @@
         "vrt": "required"
       },
       "name": "preview-card",
+      "phone": "n/a",
       "title": "Preview Card",
       "summary": "A designed card — title, one line, a living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; PreviewCardGrid, PreviewCardSkeleton and the mini previews.",
       "family": "display",
@@ -50166,6 +50374,7 @@
         "vrt": "required"
       },
       "name": "record-brief",
+      "phone": "n/a",
       "title": "Record Brief",
       "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
       "family": "ai",
@@ -50369,6 +50578,7 @@
         "vrt": "required"
       },
       "name": "record-overview",
+      "phone": "n/a",
       "title": "Record Overview",
       "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (the record's people as small cards: face, name, role, last touch and one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
       "family": "display",
@@ -50678,6 +50888,7 @@
         "vrt": "required"
       },
       "name": "create-sheet",
+      "phone": "n/a",
       "title": "Create Sheet",
       "summary": "Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
       "family": "overlay",
@@ -50823,6 +51034,7 @@
     },
     {
       "name": "share-dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Share Dialog",
       "summary": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Sheet on phones.",
@@ -51062,6 +51274,7 @@
     },
     {
       "name": "sheet",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Sheet",
       "summary": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
@@ -51422,6 +51635,7 @@
     },
     {
       "name": "shell",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Shell",
       "summary": "The frame every screen sits in — a 44px global bar across the top, then a 64px module rail, the module's resizable column, the page under its 48px top bar with fixed slots, and a phone bottom bar — laid out in CSS before hydration.",
@@ -52248,6 +52462,7 @@
     },
     {
       "name": "shell-assistant",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Shell Assistant",
       "summary": "The assistant's chat docked beside the page as a second card (the split view), opened from the global bar's Ask or ⌘J.",
@@ -52368,6 +52583,7 @@
     },
     {
       "name": "shortcut-overlay",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Shortcut Overlay",
       "summary": "The ?-triggered dialog listing keyboard shortcuts, rendered from a declaration registry (keys, label, category, when) — grouped, filterable, platform-aware via use-platform + Kbd.",
@@ -52528,6 +52744,7 @@
     },
     {
       "name": "shortcuts",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Shortcuts",
       "summary": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut, useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
@@ -52803,6 +53020,7 @@
     },
     {
       "name": "skeleton",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Skeleton",
       "summary": "A pulsing placeholder that reserves layout space while content loads.",
@@ -52925,6 +53143,7 @@
     },
     {
       "name": "slider",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Slider",
       "summary": "A number or range over a continuous track — horizontal or vertical, any number of thumbs.",
@@ -53030,6 +53249,7 @@
     },
     {
       "name": "sort-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Sort Menu",
       "summary": "The one-key sort: the fields, then the two directions worded by field type (Oldest first, A → Z, Low → high), with Reset while not at the page default.",
@@ -53179,6 +53399,7 @@
     },
     {
       "name": "sortable-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Sortable List",
       "summary": "Reorderable rows or tiles on ItemGroup/Item via use-drag-reorder — pointer drag with drop indicators, touch long-press, keyboard move mode, a remove button or a row menu, locked rows, a grid layout with bare tiles for attachments, and server-refusable moves. Controlled; the host owns the order.",
@@ -53379,6 +53600,7 @@
     },
     {
       "name": "source-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Source List",
       "summary": "The web pages an answer cites: a quiet Sources fold of one-line numbered rows, the citation card and the MarkdownView wiring.",
@@ -53570,6 +53792,7 @@
     },
     {
       "name": "space-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Space Picker",
       "summary": "SpaceChip — a space as a quiet property chip (tile, name, chevron), or an outlined one for a create dialog's header — and SpacePicker, that chip opening a searchable list of spaces, one line each, with My space first, a check on the current one and disabled rows that say why.",
@@ -53789,6 +54012,7 @@
     },
     {
       "name": "spinner",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Spinner",
       "summary": "An indeterminate loading indicator that inherits its host's ink.",
@@ -53880,6 +54104,7 @@
     },
     {
       "name": "stat",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Stat",
       "summary": "A labelled value block — muted label over a value, honest faint empty state, optional delta line. Two scales.",
@@ -54271,6 +54496,7 @@
     },
     {
       "name": "status-glyph",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Status Glyph",
       "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
@@ -54425,6 +54651,7 @@
     },
     {
       "name": "status-icon",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Status Icon",
       "summary": "A status's glyph by its group, refined by a semantic key, in the status's workspace hue.",
@@ -54612,6 +54839,7 @@
     },
     {
       "name": "status-line",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Status Line",
       "summary": "A slim inline status: info, progress (spinner) or error (destructive ink, role=alert), with an optional inline action.",
@@ -54724,6 +54952,7 @@
     },
     {
       "name": "stepper",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Stepper",
       "summary": "A bounded linear process as an ordered list — seven step states on a numbered rail that fills in behind you, aria-current=step, orientation chosen from the step count, and a compact summary below a container width.",
@@ -54963,6 +55192,7 @@
     },
     {
       "name": "suggestion-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Suggestion Menu",
       "summary": "The caret-anchored list an editor opens while you type a trigger (@, /, {{) — shared by TextEdit's slash and mention menus and TemplateEditor's placeholder picker — with rows that read exactly like ComboboxItem's, optional group headings, a status for empty, loading and error, a viewport flip, and one active index the editor's arrow keys and the pointer move.",
@@ -55175,6 +55405,7 @@
     },
     {
       "name": "switch",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Switch",
       "summary": "An on/off toggle for instant settings — two sizes and a 24px invisible hit area (A11Y-2).",
@@ -55284,6 +55515,7 @@
     },
     {
       "name": "table",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Table",
       "summary": "A responsive table component — caption, header, body, footer, row, head and cell parts over semantic table markup.",
@@ -55508,6 +55740,7 @@
     },
     {
       "name": "table-of-contents",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Table of Contents",
       "summary": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Sheet from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
@@ -55692,6 +55925,7 @@
     },
     {
       "name": "tabs",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Tabs",
       "summary": "Layered content sections — default (segmented) or line variants, compact size, optional leading icons and counts, horizontal or vertical, full keyboard navigation. Toolbar switches use default Tabs for scope (My tasks | Team tasks); a list's List/Board/Grid switch is ListToolbar's Layout tool. The one component that keeps a focus ring.",
@@ -55929,6 +56163,7 @@
     },
     {
       "name": "tag-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Tag Group",
       "summary": "Hue-tinted label chips on the tag palette, with +N overflow collapsing and removable tags.",
@@ -56067,6 +56302,7 @@
     },
     {
       "name": "task-inline",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Task Inline",
       "summary": "A task in running text — one box (its done state), the title that opens it, the assignee's avatar, a due chip and ↗ to its page — and MakeTaskPopover, which makes that task from a checklist line in place.",
@@ -56258,6 +56494,7 @@
     },
     {
       "name": "task-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Task List",
       "summary": "An agent's live checklist for a longer job: the live item and up to eleven to do in view, finished items (and groups, members nested) folded into one N done row and the rest into +N more, each fold opening in place, a waiting badge, Subagent progress, and a sticky progress bar.",
@@ -56548,6 +56785,7 @@
     },
     {
       "name": "template-editor",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Template Editor",
       "summary": "A plain-paragraph editor for text with placeholders: typing @ or {{ opens a searchable list of tokens, the one picked becomes an atomic inline chip, and the value is plain text with {{id}} tokens; optional single-line mode and as-you-type replacements for formulas.",
@@ -56727,6 +56965,7 @@
     },
     {
       "name": "terminal",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Terminal",
       "summary": "A dark mono command block with a phosphor prompt glyph and a composed copy button.",
@@ -56891,6 +57130,7 @@
     },
     {
       "name": "text-edit",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Text Edit",
       "summary": "A Tiptap-based, markdown-first rich-text editor with no toolbar and no fill — caret-only as a document, or boxed with a subtle focus border: a slash menu for blocks, a bubble menu for marks and block types, GFM tables with a menu and drag grips, block drag handles, callouts and toggles, @ mentions, image and file uploads, a heading outline, comment highlights, portaled menus, and one onCommit path.",
@@ -57590,6 +57830,7 @@
     },
     {
       "name": "agent-activity",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Agent Activity",
       "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
@@ -57812,6 +58053,7 @@
     },
     {
       "name": "text-spinner",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Text Spinner",
       "summary": "The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
@@ -57919,6 +58161,7 @@
     },
     {
       "name": "textarea",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Textarea",
       "summary": "A styled native textarea that grows with its content; focus darkens its border subtly with an ease and paints no fill.",
@@ -58033,6 +58276,7 @@
     },
     {
       "name": "thumbnail",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Thumbnail",
       "summary": "A small rounded, cover-fit image, 32 or 48px, with a fallback for records that have no image.",
@@ -58163,6 +58407,7 @@
     },
     {
       "name": "time-field",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Time Field",
       "summary": "A time of day as one typed field: \"HH:mm\" in and out, shown on the locale's 12- or 24-hour clock, stepped by the arrow keys within min and max.",
@@ -58284,6 +58529,7 @@
     },
     {
       "name": "timeline",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Timeline",
       "summary": "Dated work against the calendar: a sticky label column, status-coloured bars from start to end, milestone diamonds, a today line, Month and Quarter zoom, rows without dates under No dates, and a vertical list grouped by month under 40rem.",
@@ -58466,6 +58712,7 @@
     },
     {
       "name": "toast",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Toast",
       "summary": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions, promise toasts and the ten-second UndoToast.",
@@ -58870,6 +59117,7 @@
     },
     {
       "name": "toggle",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Toggle",
       "summary": "A two-state button that can be pressed on or off, with a loading state (API-5).",
@@ -58989,6 +59237,7 @@
     },
     {
       "name": "toggle-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Toggle Group",
       "summary": "Toggle buttons sharing one selection — single or multiple, horizontal or vertical.",
@@ -59142,6 +59391,7 @@
     },
     {
       "name": "tool-call-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Tool Call Chip",
       "summary": "An agent-activity chip — tool action label + muted result meta, optionally rendered as a button.",
@@ -59246,6 +59496,7 @@
     },
     {
       "name": "tool-permission-list",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Tool Permission List",
       "summary": "What an agent may do with one source's tools: Always allow, Needs approval or Blocked for All tools, per class and per tool, followed answers muted, Use the default, locks, an admin's lock toggle, an Applies to switch and the rules at this layer.",
@@ -59473,6 +59724,7 @@
     },
     {
       "name": "tooltip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Tooltip",
       "summary": "A floating label on hover or focus, portaled inside the theme scope (OVL-13).",
@@ -59630,6 +59882,7 @@
     },
     {
       "name": "transcript",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Transcript",
       "summary": "A timestamped, speaker-labelled transcript on MessageScroller's primitive - turns with a coloured speaker dot, the line playing at currentTime followed with a Back to current line button, seek from each timestamp, highlighted announced search, renaming a speaker from any turn, and progressive mounting of long transcripts.",
@@ -59864,6 +60117,7 @@
     },
     {
       "name": "truncated-text",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Truncated Text",
       "summary": "Truncate text to one line or N lines with an ellipsis, revealing the full text in a tooltip only when it overflows — with per-region control over the tab stop.",
@@ -60064,6 +60318,7 @@
     },
     {
       "name": "upload-panel",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Upload Panel",
       "summary": "The uploads card pinned bottom-end: a header naming the batch with time left, file and folder rows with progress rings, failures with Retry, interrupted rows with Choose file and destination links, a done card that dismisses itself, a confirm before cancelling, and a bottom sheet on phones. Controlled; the host engine uploads.",
@@ -60362,6 +60617,7 @@
     },
     {
       "name": "value-change",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Value Change",
       "summary": "An inline before → after diff of one value: the old value struck in a del, a muted arrow, the new value in an ins, with a spoken \"changed from A to B\".",
@@ -60480,6 +60736,7 @@
     },
     {
       "name": "version-compare",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Version Compare",
       "summary": "A document's version history at full size — the selected version (or its changes through DiffView) beside a day-grouped VersionList on resizable panels, with Restore and Copy pinned in a footer; on a phone the list first and the preview pushed in.",
@@ -60612,6 +60869,7 @@
     },
     {
       "name": "version-list",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Version List",
       "summary": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
@@ -60774,6 +61032,7 @@
     },
     {
       "name": "video-player",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Video Player",
       "summary": "A framed video player with the same grouped custom transport controls as Audio Player — a file or an HLS playlist (hls.js loaded lazily where the browser has no native HLS) with signed-URL renewal at the same position, skip ranges shown as edited time, chapters, captions, picture in picture and fullscreen, a poster, no autoplay, and a \"can't play\" card with Download.",
@@ -61051,6 +61310,7 @@
     },
     {
       "name": "view-tabs",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "View Tabs",
       "summary": "A table's saved views as a tab row: shared views, a divider, then the reader's own; a lock on locked views; a + menu for a grid or board view, shared or personal; the open view's actions; one Select below a narrow container.",
@@ -61217,6 +61477,7 @@
     },
     {
       "name": "connection-icon",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Connection Icon",
       "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server) on a 16px or 20px tile: a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon through the host's favicon route (iconUrl), MCP's logo or a plug when there is none or it fails; decorative. Server-safe.",
@@ -61336,6 +61597,7 @@
     },
     {
       "name": "link-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Link Chip",
       "summary": "An outside web page in running text: an InlineChip with the site's icon (SiteIcon through the host's favicon route, a globe when it fails) and the page's title or the site, opening in a new tab; the hover card shows the full address.",
@@ -61440,6 +61702,7 @@
     },
     {
       "name": "file-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "File Chip",
       "summary": "One file in a row: FileTypeIcon or a 20px thumbnail, the name and formatBytes size, Google's Docs, Sheets or Slides mark from resource-kind; a button (onOpen) or link (href); uploading shows a spinner, failed a warning icon and \"Upload failed\".",
@@ -61561,6 +61824,7 @@
     },
     {
       "name": "suggestion-chip",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Suggestion Chip",
       "summary": "A value the app proposes: a dashed SplitChip reading \"Suggested: {label}\" with a sparkle, a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.",
@@ -61675,6 +61939,7 @@
     },
     {
       "name": "stage-dot",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Stage Dot",
       "summary": "An 8px dot in a stage's hue, beside the stage's name in a list, on a board card or in an outline badge.",
@@ -61777,6 +62042,7 @@
     },
     {
       "name": "strength-bars",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Strength Bars",
       "summary": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover; strengthLevelFromBand maps the app's bands.",
@@ -61929,6 +62195,7 @@
     },
     {
       "name": "option-merge-dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Option Merge Dialog",
       "summary": "Merges one option into another of the same list: pick the target, see what moves per kind of record, confirm.",
@@ -62062,6 +62329,7 @@
     },
     {
       "name": "status-group-editor",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Status Group Editor",
       "summary": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
@@ -62286,6 +62554,7 @@
     },
     {
       "name": "quick-actions",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Quick Actions",
       "summary": "A person's quick actions on Home: a row of cards that scrolls sideways with snap and Edit always last, and the sheet where they switch actions on and order them (On Home in their order, More alphabetically, one Done).",
@@ -62518,6 +62787,7 @@
     },
     {
       "name": "streak-count",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Streak Count",
       "summary": "The check-in streak as a quiet count beside the check-in box, in a Group's members list and on a profile, and StreakDays: the four weeks behind it, kept, forgiven, missed and off days told apart.",
@@ -62692,6 +62962,7 @@
     },
     {
       "name": "activity-type-chips",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Activity Type Chips",
       "summary": "The type chips at the top of Log activity: the workspace's activity types in its order, an icon and a name each, one chosen and filled. Wraps; scrolls sideways on a phone width. ACTIVITY_TYPE_ICONS maps the seed keys to their icons.",
@@ -62820,6 +63091,7 @@
     },
     {
       "name": "list-error",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "List Error",
       "summary": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
@@ -62932,6 +63204,7 @@
     },
     {
       "name": "home",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Home",
       "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
@@ -63606,6 +63879,7 @@
     },
     {
       "name": "respond",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Respond",
       "summary": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
@@ -63887,6 +64161,7 @@
     },
     {
       "name": "snooze-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Snooze Menu",
       "summary": "The one Snooze menu: the server's choices with the time each returns at the row's end, then Pick a time, a calendar and a time field up to a limit with a button naming the time. A bottom sheet at phone width.",
@@ -64017,6 +64292,7 @@
     },
     {
       "name": "country-flag",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Country Flag",
       "summary": "A country's flag, 3:2 at 12px, from country-flag-icons — the flag set loaded in its own chunk the first time one is drawn; decoration beside the country's name or dial code.",
@@ -64120,6 +64396,7 @@
     },
     {
       "name": "phone-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Phone Input",
       "summary": "One phone number: a country picker with flag and dial code (search by name, code or dial code; the default and recent countries first), then the number — a typed + code picks the country; checked with parsePhone and formatted on blur and Enter, its refusal's words under it.",
@@ -64266,6 +64543,7 @@
     },
     {
       "name": "email-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Email Input",
       "summary": "One email address, checked with normaliseEmail on blur and Enter (the HTML rule with a dot in the domain), its refusal's words under it.",
@@ -64372,6 +64650,7 @@
     },
     {
       "name": "domain-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Domain Input",
       "summary": "One domain: a pasted URL becomes its bare host, a company's domain refuses free mail (normaliseDomain), its refusal's words under it.",
@@ -64478,6 +64757,7 @@
     },
     {
       "name": "multi-value-field",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Multi Value Field",
       "summary": "Several values of one kind, primary first: the host's input per row, a label per value, Primary on the primary row, Make primary and Remove in each row's ⋯, and Add — one empty row when there are none.",
@@ -64626,6 +64906,7 @@
     },
     {
       "name": "address-input",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Address Input",
       "summary": "One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.",
@@ -64748,6 +65029,7 @@
     },
     {
       "name": "contact-value",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Contact Value",
       "summary": "A stored phone, email, domain, URL or address as a link — the phone with its flag in national or international format — with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press; Do not contact hides Call, WhatsApp and Email; Needs repair for a number that didn't parse.",
@@ -64890,6 +65172,7 @@
     },
     {
       "name": "source-mark",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Source Mark",
       "summary": "The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.",
@@ -65083,6 +65366,7 @@
     },
     {
       "name": "touchpoint-item",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Touchpoint Item",
       "summary": "One entry on a record's Activity tab: the kind's icon tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
@@ -65253,6 +65537,7 @@
     },
     {
       "name": "activity-filters",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Activity Filters",
       "summary": "The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.",
@@ -65400,6 +65685,7 @@
     },
     {
       "name": "interaction-summary",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Interaction Summary",
       "summary": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
@@ -65663,6 +65949,7 @@
     },
     {
       "name": "confirm-row",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Confirm Row",
       "summary": "A proposed change with Dismiss and Confirm, its before → after (one or several lines) and source quote, in every state, with optional selection, meta fields and hover-only actions; ConfirmBox frames a new project with its rows; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
@@ -65976,6 +66263,7 @@
     },
     {
       "name": "contact-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Contact Menu",
       "summary": "A record header's Contact ▾: Call and WhatsApp per number, Email per address, then Copy for each; Do not contact leaves only Copy; nothing to show, no button.",
@@ -66135,6 +66423,7 @@
     },
     {
       "name": "agent-name-lazy",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Agent Name Lazy",
       "summary": "An agent's name as plain text that loads AgentName, and with it the agent's card, on the first hover or focus — FileCard's \"Made by\" name, so a page of file cards pays nothing up front for a card that is rarely opened.",
@@ -66263,6 +66552,7 @@
     },
     {
       "name": "status-picker",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Status Picker",
       "summary": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
@@ -66486,6 +66776,7 @@
     },
     {
       "name": "record-files",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Files",
       "summary": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
@@ -66667,6 +66958,7 @@
     },
     {
       "name": "message-media",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Message Media",
       "summary": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
@@ -66827,6 +67119,7 @@
     },
     {
       "name": "record-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Card",
       "summary": "A record a chat points at or an agent made — kind icon, title, one meta line and status — the whole card opening it, in default and compact sizes, with a quiet unavailable state for a deleted or unknown record.",
@@ -66993,6 +67286,7 @@
     },
     {
       "name": "media-group",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Group",
       "summary": "The pictures and videos one step made, laid out by count — one whole, two to four as a grid, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
@@ -67139,6 +67433,7 @@
     },
     {
       "name": "list-page-header",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "List Page Header",
       "summary": "A list page's head in its one order: the title, an optional one-line description, the scope tabs, then the toolbar with the page's one primary.",
@@ -67240,6 +67535,7 @@
     },
     {
       "name": "scope-tabs",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Scope Tabs",
       "summary": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
@@ -67353,6 +67649,7 @@
     },
     {
       "name": "new-button",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "New Button",
       "summary": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
@@ -67488,6 +67785,7 @@
     },
     {
       "name": "confirm-dialog",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Confirm Dialog",
       "summary": "The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.",
@@ -67635,6 +67933,7 @@
     },
     {
       "name": "record-menu",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Menu",
       "summary": "A row's or record's ⋯ from a list of actions: nothing with none, an icon button with one, a menu with two or more; destructive actions confirm; hover-revealed on fine pointers.",
@@ -67769,6 +68068,7 @@
     },
     {
       "name": "empty-hero",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Empty Hero",
       "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a sans headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
@@ -67936,6 +68236,7 @@
     },
     {
       "name": "feature-intro",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Feature Intro",
       "summary": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
@@ -68042,6 +68343,7 @@
     },
     {
       "name": "vegastack-mark",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "VegaStack Mark",
       "summary": "The canonical VegaStack V (or the wordmark) in currentColor, shared by web, desktop and phone, with an optional quiet arrival.",
@@ -68166,6 +68468,7 @@
     },
     {
       "name": "identity-mark",
+      "phone": "planned",
       "registryType": "registry:ui",
       "title": "Identity Mark",
       "summary": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
@@ -68363,6 +68666,7 @@
         "vrt": "required"
       },
       "name": "overview-grid",
+      "phone": "n/a",
       "title": "Overview Grid",
       "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
       "family": "display",
@@ -68692,6 +68996,7 @@
     },
     {
       "name": "identity-mark-picker",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Identity Mark Picker",
       "summary": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
@@ -68860,6 +69165,7 @@
         "vrt": "required"
       },
       "name": "template-card",
+      "phone": "n/a",
       "title": "Template Card",
       "summary": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
       "family": "display",
@@ -69006,6 +69312,7 @@
         "vrt": "required"
       },
       "name": "hero-panel",
+      "phone": "n/a",
       "title": "Hero Panel",
       "summary": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
       "family": "display",
@@ -69155,6 +69462,7 @@
         "vrt": "required"
       },
       "name": "deck-preview",
+      "phone": "n/a",
       "title": "Deck Preview",
       "summary": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover, the other slides as thumbnails, then Present first and Open. DeckSlideFace draws one 16:9 slide that steps its type with its width; DeckPresenter shows the deck full screen, a slide at a time (API-63).",
       "family": "media",
@@ -69379,6 +69687,7 @@
         "vrt": "required"
       },
       "name": "frame-strip",
+      "phone": "n/a",
       "title": "Frame Strip",
       "summary": "The stills an agent looked at in a recording, as a chat card: the header line (glyph · Frames · the recording · how many), then a strip of 16:9 stills (Thumbnail video) with their moments, 6 across a 720px column and 3 with a swipe on a phone. A still plays the recording from its moment; its expand button opens it in the viewer; an expired still is a muted tile that still plays (API-62).",
       "family": "media",

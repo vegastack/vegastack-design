@@ -1042,6 +1042,19 @@ for (const record of components) {
     typeof record.since === "string" && /^\d+\.\d+\.\d+$/.test(record.since),
     `component ${record.name}: since must be a semver version (found ${JSON.stringify(record.since)})`,
   );
+  // DS-2.19 (decision 77): every part names its phone twin. "AppX" is a widget the phone's
+  // lib/ds has (generated into dist/contract.g.dart; the phone's check-ds-boundary fails when it
+  // lacks one), "planned" a twin the contract names that isn't built yet, "n/a" none. A part with
+  // several twins lists them.
+  assert(
+    record.phone === "n/a" ||
+      record.phone === "planned" ||
+      (typeof record.phone === "string" && /^App[A-Z][A-Za-z0-9]*$/.test(record.phone)) ||
+      (Array.isArray(record.phone) &&
+        record.phone.length > 1 &&
+        record.phone.every((n) => typeof n === "string" && /^App[A-Z][A-Za-z0-9]*$/.test(n))),
+    `component ${record.name}: phone must be "AppName", ["AppA", "AppB"], "planned" or "n/a" (found ${JSON.stringify(record.phone)})`,
+  );
   const expectedDataAttributes = computeDataAttributes(record);
   if (writeDataAttributes) {
     record.dataAttributes = expectedDataAttributes;

@@ -24,6 +24,7 @@ import {
   toHex,
 } from "./accents.mjs";
 import { chartsDart } from "./charts.mjs";
+import { writePhoneContract } from "./phone-contract.mjs";
 import { writePhoneManifest } from "./phone-manifest.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
@@ -372,6 +373,7 @@ writeFileSync(
 );
 
 // DS-2.16: the phone pulls every artifact above through one manifest (phone-manifest.mjs).
+writePhoneContract(pkgVersion);
 const phoneArtifacts = writePhoneManifest(pkgVersion);
 
 console.log(
