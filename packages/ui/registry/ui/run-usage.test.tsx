@@ -61,3 +61,61 @@ test("totals stay blank when a call has no number, and cache counts every step",
     "1 of 3 steps read from the cache",
   );
 });
+
+test("cache writes the provider didn't report read Not reported, never 0", async () => {
+  const calls: RunUsageCall[] = [
+    {
+      id: "a",
+      model: "M",
+      purpose: "Step",
+      tokens: { new: 10, cacheWriteUnreported: true },
+    },
+    {
+      id: "b",
+      model: "N",
+      purpose: "Step",
+      tokens: { new: 10, cacheWrite12h: 40 },
+    },
+  ];
+  const screen = await render(
+    <div style={{ width: 1100 }}>
+      <RunUsageTable calls={calls} />
+      <RunUsagePanel
+        summary={{ steps: 2 }}
+        models={[
+          { model: "M", steps: 1, tokens: calls[0]!.tokens },
+          { model: "N", steps: 1, tokens: calls[1]!.tokens },
+        ]}
+      />
+    </div>,
+  );
+  const rows = screen.container.querySelectorAll("tbody tr");
+  expect(rows[0]!.textContent).toContain("Not reported");
+  expect(rows[1]!.textContent).toContain("40");
+  // Only some calls report their writes: the total stays blank rather than reading as exact.
+  const writeTotal = () =>
+    screen.container.querySelectorAll("tfoot td")[2]!.textContent;
+  expect(writeTotal()).toBe("");
+  const [m, n] = screen.container.querySelectorAll<HTMLElement>(
+    '[data-slot="run-usage-model"]',
+  );
+  expect(m!.textContent).toContain("Not reported");
+  expect(m!.textContent).not.toContain("Cache write (12 h)");
+  expect(n!.textContent).toContain("Cache write (12 h)");
+  expect(n!.textContent).not.toContain("Not reported");
+  // The flag wins over a stray count: never a partial number.
+  await screen.rerender(
+    <RunUsageTable
+      calls={[
+        {
+          ...calls[0]!,
+          tokens: { new: 10, cacheWrite: 5, cacheWriteUnreported: true },
+        },
+      ]}
+    />,
+  );
+  expect(screen.container.querySelector("tbody tr")!.textContent).not.toContain(
+    "5",
+  );
+  expect(writeTotal()).toBe("Not reported");
+});

@@ -78,6 +78,17 @@ time and cost, and a total row. Numbers are right-aligned in tabular figures.
   file="components/preview/run-usage.tsx"
 />
 
+### Cache writes
+
+Writes to the 5-minute and 1-hour caches each have a line; a 12-hour write gets its own line
+beside them when there is one. A provider that doesn't report its cache writes reads "Not
+reported", never 0 or "~", and the table's total stays blank while only some calls report them.
+
+<ComponentPreview
+  name="runUsageCacheWrites"
+  file="components/preview/run-usage.tsx"
+/>
+
 ### States
 
 An empty run, loading placeholders, and an error with Try again.
@@ -120,6 +131,7 @@ In a narrow column the panel's grids stack and the table scrolls sideways inside
 - The table has a caption, column headers and a row header on the total. When it is wider than its
   column it scrolls inside a region named by the caption, which takes focus only while it scrolls.
 - An estimated number shows "~" and is read as "about".
+- A number the provider didn't report is said in words, "Not reported".
 - Loading sets `aria-busy` and carries a status, "Loading usage"; the placeholders are hidden.
 
 | Key                                          | Action                                       |
