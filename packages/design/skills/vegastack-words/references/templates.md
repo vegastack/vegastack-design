@@ -9,7 +9,9 @@
   thread.
 - **A tab, panel or section**: one sentence of what will arrive and why nothing is fine, at most
   one action: "Nothing changed on what you follow." Never a bare "No updates".
-- **Filtered**: "No {things} match" + "Clear filters". Never "No results found".
+- **Filtered**: "No {things} match" + "Clear filters". Never "No results found". (copy.md has no
+  filtered-empty row; these are today's strings across threads, recordings and tables, kept by the
+  Plans round's "keep today's behaviour unless a decision changes it".)
 - **Search**: "Nothing matches "halo"." + "Ask {Assistant}".
 - **A record section** (Up next, Deals, People): "Nothing {state} · {Starter}" ("Nothing
   scheduled · Plan a follow-up"), or the section folds away. Never a heading over "No {things}".
