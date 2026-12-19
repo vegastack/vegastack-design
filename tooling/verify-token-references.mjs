@@ -111,6 +111,10 @@ const RUNTIME_VARIABLES = new Set([
   // `DocumentLayout` declares its sticky offset on its root (`[--document-layout-sticky-top:…]`);
   // its contents rail reads it inside that root. Layout geometry the layout owns, not a theme value.
   "--document-layout-sticky-top",
+  // `ThreadMessage`'s agent scope (COL-35) sets `--agent` from the agent's face; a thread drawing
+  // (`Illustration`, DS-2.23) inherits it for its accent stroke, falling back to `--unread` outside
+  // a thread. A per-agent runtime value set by a scope, not a theme value.
+  "--agent",
   // Its decision bar's sticky offset likewise (`[--document-layout-bar-top:0px]` on the root; a
   // host whose scroll container runs under a fixed top bar sets that bar's height on the layout),
   // read by `DocumentLayoutDecisionBar` in `document-layout-tools`.
