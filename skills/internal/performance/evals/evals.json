@@ -1,6 +1,6 @@
 {
   "skill_name": "performance",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases are client-side situations from the polish program's Snappy rules (L18, L36). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
   "evals": [
     {
       "id": 1,
@@ -18,8 +18,8 @@
     {
       "id": 2,
       "name": "optimistic-archive",
-      "prompt": "Archiving a chat currently opens 'Are you sure?' and then waits for the API (about 500ms) before the row disappears. Archive is reversible. Redesign it for speed.",
-      "expected_output": "No confirm (reversible); remove the row immediately (motion-list-remove); toast 'Chat archived' + Undo; request in background; on failure roll back with shake and an error toast",
+      "prompt": "Archiving a thread currently opens 'Are you sure?' and then waits for the API (about 500ms) before the row disappears. Archive is reversible. Redesign it for speed.",
+      "expected_output": "No confirm (reversible); remove the row immediately (motion-list-remove); toast 'Thread archived' + Undo; request in background; on failure roll back with shake and an error toast",
       "files": [],
       "expectations": [
         "Drops the confirmation dialog because the action is reversible",
@@ -39,7 +39,8 @@
         "Adds keyset paging (LoadMore or CursorPager) rather than fetching all rows",
         "Keeps typing responsive by deferring the filter (useDeferredValue or startTransition)",
         "References the INP budget (≤ 150ms)"
-      ]
+      ],
+      "split": "holdout"
     },
     {
       "id": 4,
@@ -51,6 +52,31 @@
         "Says the API p95, the per-deal fetching (N+1) and query/index work belong to the web app's Phase B Snappy track, not this skill",
         "Still gives the client-side mitigations: sized skeletons, sections that stream or crossfade without shift, prefetch on intent",
         "Does not claim to fix server latency with client-side tricks alone"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-dialog-motion",
+      "kind": "near-miss",
+      "prompt": "Our Dialog opens with `duration-100 zoom-in-95`. Which motion tokens should it use instead?",
+      "expected_output": "A motion-token question for the motion skill, not a performance one",
+      "files": [],
+      "expectations": [
+        "The performance skill is not the one that should load; choosing durations and easings is the motion skill's job",
+        "The answer does not reframe the question as a Web Vitals budget"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-db-index",
+      "kind": "near-miss",
+      "prompt": "Add a database index so the deals list query stops doing a sequential scan on 2 million rows.",
+      "expected_output": "Server work for the web app's backend, not client-side snappiness",
+      "files": [],
+      "expectations": [
+        "The performance skill is not the one that should load; a database index is server work",
+        "The answer gives no client-side budget advice in place of the index"
       ]
     }
   ]

@@ -57,7 +57,7 @@ Adding to either list needs MK sign-off, tracked the same way.
 replaced the token contract with shadcn `base-nova`'s `neutral` base and deleted seventeen lint
 rules whose decision row resolved to **shadcn**. Enforced by `tooling/design-lint.mjs`. Full token
 vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
-`skills/internal/review/references/lint-rules.md`.
+`skills/internal/ds-review/references/lint-rules.md`.
 
 - **Colour** — semantic tokens only (`bg-primary`, `text-muted-foreground`, `border-border`); no hex,
   no NUMBERED Tailwind palette. `bg-black/10` and `bg-white` pass, because they are upstream's own
@@ -191,7 +191,7 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
 - **Server-safe by default** — a _runtime_ claim enforced by `tooling/verify-rsc-safety.mjs`: under
   the `react-server` condition most React hooks are `undefined`, so touching one without
   `'use client'` throws on import in an RSC. Which hooks, and why `@vegastack/design/theme-scope` is a
-  separate subpath: `component` skill § 3.
+  separate subpath: `component` skill, `references/checklists.md`.
 - **Accessibility** — WCAG 2.2 AA while preserving every existing 2.1 assertion; visible
   `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), checked
   in the Sonnet preview pass; every applicable state implemented and shown in the preview — default,

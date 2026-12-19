@@ -22,12 +22,19 @@
 //   • public skill bodies reference NO repo-internal path — a consumer has no packages/,
 //     tooling/, apps/ or docs/ directory, so such a reference is a bug by construction
 //   • every relative link resolves to a real file inside the skill
-//   • SKILL.md stays under the spec's recommended 500-line ceiling
+//   • SKILL.md stays under 300 lines (the spec allows 500), and a reference over 300 lines has a
+//     `## Contents` table of contents
 //   • cross-tool discovery: .agents/skills/<name> AND .claude/skills/<name> exist as symlinks
 //     resolving to the canonical skill, for EVERY skill — and neither surface carries a stale
 //     or extra entry (a deleted skill leaving a dangling link is otherwise invisible)
-//   • the review skill's rule reference and tooling/design-lint.mjs agree on the rule id set,
-//     in both directions — the reference calls itself a mirror, so prove it
+//   • the ds-review skill's rule reference and tooling/design-lint.mjs agree on the rule id set,
+//     in both directions — the reference calls itself a mirror, so prove it — and its "deleted"
+//     table names no rule the script still runs
+//   • every skill ships evals/evals.json: ≥4 cases, ≥2 held out (`"split": "holdout"`) and ≥2
+//     near-miss trigger cases (`"kind": "near-miss"`, prompts that must NOT load the skill)
+//   • no skill line restates a register row: a line whose words match a row's "What we do" text (or
+//     one of its sentences) over 80% fails — skills cite the row's ID instead (one home per rule)
+//   • a public skill's `shadcn@<version>` matches the repo's pinned shadcn CLI
 //
 // Fails closed on an empty inventory: finding zero skills means the layout moved, not that
 // everything is valid. (A flat readdirSync was the source of truth before the audience split;
@@ -65,7 +72,18 @@ const ALLOWED_FRONTMATTER = new Set([
   "metadata",
   "allowed-tools",
 ]);
-const MAX_SKILL_LINES = 500; // spec recommendation — past this, split into references/
+const MAX_SKILL_LINES = 300; // ours (the spec allows 500) — past this, split into references/
+const TOC_AFTER_LINES = 300; // a longer reference opens with a table of contents
+const REGISTER = join(ROOT, "docs/plans/2026-09-18-shadcn-reset/decisions.md");
+const RESTATE_THRESHOLD = 0.8; // word-set Dice similarity above which a line restates a row
+const RESTATE_MIN_WORDS = 6; // content words; shorter lines are labels, not restatements
+const EVALS_MIN = 4;
+const EVALS_MIN_HOLDOUT = 2;
+const EVALS_MIN_NEAR_MISS = 2;
+const EVAL_SPLITS = new Set(["train", "holdout"]);
+const EVAL_KINDS = new Set(["trigger", "near-miss"]);
+const SHADCN_PIN = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
+  .devDependencies?.shadcn;
 
 // A public skill runs inside a consumer's repo, which has none of these directories.
 // Anchored so npm specifiers (@vegastack/design-tokens/theme.css) and URLs
@@ -128,6 +146,143 @@ function skillFiles(dir) {
     out.push(join(entry.parentPath ?? entry.path, entry.name));
   }
   return out;
+}
+
+// ── register rows, for the restatement check ─────────────────────────────────
+const STOP = new Set(
+  "a an and are as at be by for from in into is it its of on or the this that to with not no never".split(
+    " ",
+  ),
+);
+function words(text) {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // markdown links → their text
+      .replace(/[`*_>#|]/g, " ")
+      .split(/[^a-z0-9.%-]+/)
+      .map((w) => w.replace(/^[.-]+|[.-]+$/g, ""))
+      .filter((w) => w && !STOP.has(w)),
+  );
+}
+function dice(a, b) {
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared++;
+  return (2 * shared) / (a.size + b.size);
+}
+const splitCells = (line) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim());
+
+/** [{ id, set }] — each row's rule text and each of its sentences, as word sets. */
+function registerTexts() {
+  if (!existsSync(REGISTER)) {
+    problems.push(
+      `${relative(ROOT, REGISTER)} is missing — the restatement check is blind`,
+    );
+    return [];
+  }
+  const out = [];
+  let column = -1;
+  for (const line of readFileSync(REGISTER, "utf8").split("\n")) {
+    if (!line.startsWith("|")) continue;
+    const cells = splitCells(line);
+    if (/^ID$/i.test(cells[0])) {
+      column = cells.findIndex((c) => /^what we do$/i.test(c));
+      continue;
+    }
+    if (!/^[A-Z][A-Z0-9]*-\d+$/.test(cells[0])) continue;
+    const text =
+      column > 0 && cells[column]
+        ? cells[column]
+        : cells.slice(1).reduce((a, b) => (b.length > a.length ? b : a), "");
+    const pieces = [text, ...text.split(/(?<=[.;])\s+/)];
+    for (const piece of pieces) {
+      const set = words(piece);
+      if (set.size >= RESTATE_MIN_WORDS) out.push({ id: cells[0], set });
+    }
+  }
+  if (out.length === 0) {
+    problems.push(
+      `${relative(ROOT, REGISTER)}: no register rows parsed — the restatement check is blind`,
+    );
+  }
+  return out;
+}
+const REGISTER_TEXTS = registerTexts();
+
+/** The first register row a line restates, or null. */
+function restatedRow(line) {
+  const set = words(line);
+  if (set.size < RESTATE_MIN_WORDS) return null;
+  for (const row of REGISTER_TEXTS) {
+    const small = Math.min(set.size, row.set.size);
+    const large = Math.max(set.size, row.set.size);
+    // Dice can only exceed the threshold when the sizes are close enough.
+    if ((2 * small) / (small + large) <= RESTATE_THRESHOLD) continue;
+    const score = dice(set, row.set);
+    if (score > RESTATE_THRESHOLD) return { id: row.id, score };
+  }
+  return null;
+}
+
+/** Validate <skill>/evals/evals.json against the testability bar. */
+function checkEvals(id, name, dir) {
+  const file = join(dir, "evals", "evals.json");
+  if (!existsSync(file)) {
+    problems.push(
+      `${id}: no evals/evals.json — every skill ships ≥${EVALS_MIN} cases (≥${EVALS_MIN_HOLDOUT} held out, ≥${EVALS_MIN_NEAR_MISS} near-miss)`,
+    );
+    return;
+  }
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    problems.push(`${id}/evals/evals.json: not valid JSON (${error.message})`);
+    return;
+  }
+  if (data.skill_name !== name) {
+    problems.push(
+      `${id}/evals/evals.json: skill_name "${data.skill_name}" !== directory "${name}"`,
+    );
+  }
+  const cases = Array.isArray(data.evals) ? data.evals : [];
+  if (cases.length < EVALS_MIN) {
+    problems.push(
+      `${id}/evals/evals.json: ${cases.length} case(s) — at least ${EVALS_MIN} are required`,
+    );
+  }
+  let holdout = 0;
+  let nearMiss = 0;
+  cases.forEach((c, i) => {
+    const at = `${id}/evals/evals.json case ${c?.id ?? i + 1}`;
+    if (typeof c?.prompt !== "string" || !c.prompt.trim())
+      problems.push(`${at}: missing prompt`);
+    if (!Array.isArray(c?.expectations) || c.expectations.length === 0)
+      problems.push(`${at}: no expectations to grade against`);
+    if (c?.split !== undefined && !EVAL_SPLITS.has(c.split))
+      problems.push(
+        `${at}: split "${c.split}" is not one of ${[...EVAL_SPLITS].join(", ")}`,
+      );
+    if (c?.kind !== undefined && !EVAL_KINDS.has(c.kind))
+      problems.push(
+        `${at}: kind "${c.kind}" is not one of ${[...EVAL_KINDS].join(", ")}`,
+      );
+    if (c?.split === "holdout") holdout++;
+    if (c?.kind === "near-miss") nearMiss++;
+  });
+  if (holdout < EVALS_MIN_HOLDOUT)
+    problems.push(
+      `${id}/evals/evals.json: ${holdout} held-out case(s) — at least ${EVALS_MIN_HOLDOUT} need "split": "holdout"`,
+    );
+  if (nearMiss < EVALS_MIN_NEAR_MISS)
+    problems.push(
+      `${id}/evals/evals.json: ${nearMiss} near-miss case(s) — at least ${EVALS_MIN_NEAR_MISS} need "kind": "near-miss"`,
+    );
 }
 
 const skills = discoverSkills();
@@ -208,13 +363,47 @@ for (const [name, { dir, group }] of skills) {
     );
   }
 
+  checkEvals(id, name, dir);
+
   // ── body rules, across SKILL.md and every references/*.md ──────────────────
   for (const file of skillFiles(dir)) {
     const rel = relative(ROOT, file);
     const text = readFileSync(file, "utf8");
     const lines = text.split("\n");
 
+    if (
+      file !== join(dir, "SKILL.md") &&
+      lines.length > TOC_AFTER_LINES &&
+      !/^#{2,3} (Contents|Table of contents)\s*$/im.test(text)
+    ) {
+      problems.push(
+        `${rel}: ${lines.length} lines with no "## Contents" — a long reference needs a table of contents`,
+      );
+    }
+
+    // One home per rule: a skill cites a register row's ID and never restates its text.
+    let fenced = false;
+    for (let i = 0; i < lines.length; i++) {
+      if (/^\s*(```|~~~)/.test(lines[i])) fenced = !fenced;
+      if (fenced) continue;
+      const hit = restatedRow(lines[i]);
+      if (hit) {
+        problems.push(
+          `${rel}:${i + 1}: restates register row ${hit.id} (${Math.round(hit.score * 100)}% word match) — cite the ID instead`,
+        );
+      }
+    }
+
     if (group === "public") {
+      for (let i = 0; i < lines.length; i++) {
+        for (const m of lines[i].matchAll(/\bshadcn@(\d+\.\d+\.\d+)\b/g)) {
+          if (m[1] !== SHADCN_PIN) {
+            problems.push(
+              `${rel}:${i + 1}: shadcn@${m[1]} — the repo pins shadcn ${SHADCN_PIN}; a consumer must run the version the registry is built with`,
+            );
+          }
+        }
+      }
       for (const [re, label] of REPO_INTERNAL_PATTERNS) {
         for (let i = 0; i < lines.length; i++) {
           if (re.test(lines[i])) {
@@ -290,7 +479,7 @@ for (const surface of SURFACES) {
 
 // ── the audit rule reference must mirror the linter exactly ──────────────────
 const LINT = join(ROOT, "tooling/design-lint.mjs");
-const RULE_DOC = join(SKILLS, "internal/review/references/lint-rules.md");
+const RULE_DOC = join(SKILLS, "internal/ds-review/references/lint-rules.md");
 if (existsSync(LINT) && existsSync(RULE_DOC)) {
   const lintSrc = readFileSync(LINT, "utf8");
   const actual = new Set();
@@ -312,8 +501,28 @@ if (existsSync(LINT) && existsSync(RULE_DOC)) {
   ))
     actual.add(m[1]);
 
+  const ruleDoc = readFileSync(RULE_DOC, "utf8");
+  // The "deleted" table: its first column must name no rule the script still runs.
+  const deletedSection = /### Deleted by the reset[^\n]*\n([\s\S]*?)(?=\n### |\n## |$)/.exec(
+    ruleDoc,
+  );
+  if (!deletedSection) {
+    problems.push(
+      "skills/internal/ds-review/references/lint-rules.md: the \"Deleted by the reset\" section is missing",
+    );
+  } else {
+    for (const line of deletedSection[1].split("\n")) {
+      const m = /^\|\s*`([a-z][a-z0-9-]*)`\s*\|/.exec(line);
+      if (m && actual.has(m[1])) {
+        problems.push(
+          `skills/internal/ds-review/references/lint-rules.md: lists "${m[1]}" as deleted, but design-lint.mjs still runs it`,
+        );
+      }
+    }
+  }
+
   const documented = new Set();
-  for (const m of readFileSync(RULE_DOC, "utf8").matchAll(
+  for (const m of ruleDoc.matchAll(
     /\*\*`([a-z][a-z0-9-]*)`\*\*/g,
   ))
     documented.add(m[1]);
@@ -321,14 +530,14 @@ if (existsSync(LINT) && existsSync(RULE_DOC)) {
   for (const rule of actual) {
     if (!documented.has(rule)) {
       problems.push(
-        `skills/internal/review/references/lint-rules.md: rule "${rule}" is enforced but undocumented`,
+        `skills/internal/ds-review/references/lint-rules.md: rule "${rule}" is enforced but undocumented`,
       );
     }
   }
   for (const rule of documented) {
     if (!actual.has(rule)) {
       problems.push(
-        `skills/internal/review/references/lint-rules.md: documents "${rule}", which design-lint.mjs does not enforce`,
+        `skills/internal/ds-review/references/lint-rules.md: documents "${rule}", which design-lint.mjs does not enforce`,
       );
     }
   }
@@ -350,5 +559,5 @@ const internal = [...skills.values()].filter(
 ).length;
 console.log(
   `✓ skill-lint: ${skills.size} skills (${internal} internal, ${skills.size - internal} public) — ` +
-    "frontmatter, links, audience boundary, discovery symlinks, and design-lint rule parity all valid",
+    "frontmatter, links, audience boundary, discovery symlinks, evals, register restatements, and design-lint rule parity all valid",
 );

@@ -1,6 +1,6 @@
 ---
 name: component
-description: The authoring contract for adding a NEW component to the vegastack-design repo or changing an existing one — single-source-of-truth workflow, motion mechanism choice, naming/API canon, responsive and accessibility checklists, the four artefacts every PR carries, and the local verify loop. Use when asked to add, build, scaffold, update, change, fix, or refactor a component, hook, or block in this repo.
+description: The authoring contract for adding a NEW component to the vegastack-design repo or changing an existing one — the upstream-first loop, single source of truth, tokens, naming rules and API canon, the skeleton and phone-contract duties every part carries, responsive and accessibility checklists, the four artefacts every PR carries, and the local verify loop. Use when asked to add, build, scaffold, rename, update, change, fix, or refactor a component, hook, or block in this repo. Not for building app screens from existing parts (vegastack-ui), reviewing a branch (ds-review) or releasing (ds-release).
 ---
 
 # Authoring or changing a component
@@ -44,6 +44,14 @@ Deep reference, loaded on demand:
   arbitrary-value / inline-style contracts. Read before writing any class string.
 - [references/testing.md](references/testing.md) — what earns a test (DOC-13) and the browser-mode
   conventions for an invariant test.
+- [references/conventions.md](references/conventions.md) — where a new thing goes, and the checklist
+  before adding a prop.
+- [references/motion-mechanisms.md](references/motion-mechanisms.md) — Base UI lifecycle, keyed and
+  docked presence, animated-icon handles. Read before animating anything.
+- [references/checklists.md](references/checklists.md) — the responsive and accessibility checklists.
+  Read before opening the PR.
+- [references/pr-artefacts.md](references/pr-artefacts.md) — every file a component or block PR
+  touches, in dependency order.
 
 ## The per-component loop (upstream-backed components)
 
@@ -65,7 +73,7 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
 2. **Apply only the exceptions this component is assigned.**
    `packages/ui/upstream/exception-map.json` is the assignment: its `required` map lists, per
    decision ID, the components whose patch header must name it. In practice the recurring hunks are:
-   strip the `ring-3 ring-ring/50` focus glow (FOC-1/FOC-6), strip every focus-variant border
+   strip the `ring-3 ring-ring/50` focus glow (FOC-6/FOC-13), strip every focus-variant border
    colour so no border moves on focus or while open (FOC-14 — bar text entry's `…:border-input-focus`; invalid keeps
    `aria-invalid:border-destructive` in every state, with no `not-focus:` guard), delete upstream's `cursor-default` (INT-1), drop
    `disabled:pointer-events-none` (FRM-4), add the theme scope inside the portal (OVL-13), move a
@@ -77,9 +85,9 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
 
    ```
    # component: sheet
-   # decisions: FOC-1, FOC-6, OVL-13, DOC-2
+   # decisions: FOC-6, FOC-13, OVL-13, DOC-2
    # hunks:
-   #   1: drop the focus-visible ring glow (FOC-1, FOC-6)
+   #   1: drop the focus-visible ring glow (FOC-6, FOC-13)
    ```
 
    A **no-hunk** decision is legitimate and is recorded in the header with its reason — that is how
@@ -89,7 +97,7 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
    captures it. Tests hold invariants only (DOC-13): no render, class, variant or axe tests. Write a
    test only for a behaviour invariant (async once-per-press, data loss, security, keyboard or focus
    contract) and declare it in the record's `invariants`.
-5. **Docs page**, mirroring upstream's own section list — see § 6.
+5. **Docs page**, mirroring upstream's own section list — see § 5.
 6. **Contract record**, then `pnpm design:derived`.
 7. **`pnpm registry:build`**, then `pnpm check:component <name>`.
 
@@ -98,7 +106,7 @@ name an ID the register marks **ours**? does the page carry every section upstre
 
 `pnpm upstream:check` answers all three mechanically, and runs inside `pnpm lint`.
 
-## 0. Single source of truth
+## 0. Single source of truth (mechanics: [references/pr-artefacts.md](references/pr-artefacts.md))
 
 Every component exists in **three synced places**; you edit **one**:
 
@@ -114,12 +122,6 @@ pnpm run registry:build   # validate → build → stamp → header → verify-h
 
 Idempotent and fully local. **Never** hand-edit the copy-in or the JSON, and never fix component
 styling in `apps/docs/components/preview/*.tsx` — previews only COMPOSE the component.
-
-Two mechanics worth knowing. JSON payloads carry no provenance header — a `//` comment would break
-them, so `registry-header`/`verify-headers` skip `.json` files and item-level `meta.integrity`
-covers them instead. And `public/r` is pruned to current items on every build: `shadcn build` is
-additive-only, so a renamed or removed item's stale JSON would otherwise linger and could re-stamp a
-source file with a dead identity.
 
 Changing an existing component follows the same path: edit canonical → `registry:build` (the
 re-stamped integrity IS the change signal downstream) → affected tests → a targeted look at the page
@@ -147,39 +149,44 @@ Zero hardcoded visual values — enforced by `tooling/design-lint.mjs`. Full voc
   sideways strips show `scroll-fade-x` or arrows. Sizes, shadows, z-index, alpha and
   opacity are **plain Tailwind**: `h-8`, `size-4`, `shadow-md`, `z-50`, `bg-foreground/10`, `opacity-50`. The token families that used
   to own them are deleted.
-- Type SIZES are Tailwind's stock scale and `font-semibold`/`text-4xl` are ordinary utilities; the
-  role tokens (`text-h1`, `text-label`, `text-code`, `text-mono-label`) are gone. **The metrics are
-  not yours to set**: the `@theme` bridge owns line-height and letter-spacing for `text-lg` and up
-  and holds the copy tier at zero, so never write `tracking-tight` (it beats the ramp through
-  `var(--tw-tracking, …)`), never write an arbitrary `text-[13px]`, and never use `uppercase` —
-  sentence case, always. Mono is for code; a label or a sentence is `font-sans`.
+- Type comes from the type tokens: the stock steps plus 13 and 15 px (TYP-18) and the named display
+  steps (TYP-21); serif only where TYP-22 allows. **The metrics are not yours to set**: the `@theme`
+  bridge owns line-height and letter-spacing, so never write `tracking-*` (`raw-tracking`), never an
+  arbitrary `text-[13px]` (`arbitrary-text-size`), and never `uppercase` — sentence case, always.
+  Mono is for code; a label or a sentence is `font-sans`.
 - Motion reads tokens only (MOT-16): upstream's `transition-all duration-100 ease-in-out` becomes a
   MOT-16 hunk on `duration-quick|state|…` and `ease-enter|exit`; `polish-raw-motion` flags the rest.
+  Which token for which interaction is the `motion` skill; how to wire it is
+  [references/motion-mechanisms.md](references/motion-mechanisms.md).
 
-## 2. Motion mechanism matrix
+## 2. Naming
 
-| Mechanism                 | Use for                                                                                                                            | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Base UI lifecycle**     | Overlay/disclosure enter-exit (dialog, popover, dropdown, select, tooltip, accordion, tabs)                                        | `data-starting-style`/`data-ending-style` + a `transition-[…]` on the popup root — the reference pattern, do not reinvent it. **Since Batches 4 and 5 of the shadcn reset every shared overlay writes its own, because it IS upstream's file**: popover, hover-card, the two menus, menubar, select, combobox, tooltip, the four modal surfaces and navigation-menu each carry upstream's timings verbatim, and none of them composes `FloatingSurface` any more. Batch 7a retired that composer outright; its last two callers, `emoji-picker` and `shortcut-overlay`, own their popup chrome and share only the OVL-11 search row, which Batch 7c gave one owner in `panel-search.tsx` |
-| **Keyed presence**        | Mount-triggered one-shot arrivals (icon/text swap, badge pop, chat message arrival, skeleton→content reveal)                       | `motion-pop-in` (scale .9→1 + fade, `--ease-spring`) or `motion-enter-up` (fade + 4px rise) from `packages/design-tokens/src/utilities.css`; remount via a changing React `key` so the CSS animation replays                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Docked presence**       | A control parked at a viewport edge that stays mounted and flips `data-active` (bottom action bar, floating scroll-to-edge button) | `data-[active=true]:motion-dock-in` + `data-[active=false]:motion-dock-out` — 150ms in on `emphasized`, 100ms out on `exit`, translate + fade, **no scale** (an exit is never slower than its enter). The pair owns the timing, the fade and the parked `pointer-events: none`; state the travel DISTANCE yourself as ordinary `translate-*` utilities, because it is per-dock geometry and a `translate` in the utility would clobber a centred bar's composed transform                                                                                                                                                                                                                |
-| **Animated-icon handles** | Stroke-draw / complex icon motion (a success check drawing in)                                                                     | The `lucide-animated` mirrors under `registry/ui/icons/**` are data modules over one factory (`@vegastack/design/create-animated-icon`); each exposes an imperative `startAnimation()`/`stopAnimation()` on a React 19 ref prop — call it from your own handler. Attaching a ref also stands the icon's own hover/focus triggers down, so your handler is the only driver                                                                                                                                                                                                                                                                                                                |
+Four rules (API-64), for every file, export, prop and part (`check-retired-names.mjs` enforces 2 and 3
+on registry files):
 
-Do **not** hand-roll `pathLength` animation onto a plain `lucide-react` icon: it spreads props onto
-the SVG root only and never reaches the inner `<path>` (verified in its compiled source), and
-hand-authored inline `<svg>` is icon-rule-banned anyway.
+1. **A name says what the thing is**, in plain words — no jargon or implementation words (`lazy`, `managed`).
+2. **It uses the app's word** (`copy.md`): thread, never `chat`; helper, never `subagent`; automation, never `routine`; recording, never `meeting`; activity, never `touchpoint`.
+3. **The main export matches the file**: `thread-row.tsx` exports `ThreadRow`.
+4. **One name per job**: find the part that already does the job and extend it; a second name for it is drift.
 
-Contract for every new animated element:
+A rename is recorded once in `tooling/retired-names.json` (kept for good) and reaches every app
+through its pull; never keep the old name as an alias.
 
-- Honor `prefers-reduced-motion: reduce`. The global reset in `base.css` collapses `motion-*`
-  keyframes to their end state automatically (every keyframe's `to` equals the resting style) — as
-  long as a component-local override does not fight it.
-- `animate-spin`/`animate-pulse` are the only sanctioned raw Tailwind animation utilities. A
-  skeleton sweeps with `skeleton-sweep`, and the words of a live agent state with `shimmer-live`
-  (MOT-19), on their own span and only while the state is live; never hand-roll either.
-- Excluded by design, do not add speculatively: avatar hover-lift, card 3D tilt, FAB morph.
+## 3. What every part carries
 
-## 3. Naming and API canon
+- **Its skeleton.** A part that shows loaded content exports `<Name>Skeleton` from the same file, in
+  the final shape and size, so content replaces it with no shift.
+- **No hover-reserved slot.** A control that appears on hover or focus takes the place of an
+  existing trailing fact (the ⋯ swaps in over the time, `ItemTrailing swap`); never an empty
+  `opacity-0` box that keeps its width. On touch it lives in swipe or long-press.
+- **Its phone answer.** The contract record carries `phone: "<AppName>" | "n/a" | "planned"`, where
+  `AppName` is "App" + the web name in the phone's `lib/ds`; `verify-component-contracts` checks it
+  and `contract.g.dart` is generated from it. Changing the variants, sizes, states or copy keys of a
+  part with a phone twin changes the phone contract: say so in the PR.
+- **Hit areas and insets.** `hit-slop` on every control (A11Y-24); rows and row fills wear
+  `row-surface` (LAY-20); nested corners use `corner-scope` (BRD-9).
+
+## 4. API canon
 
 Before adding a prop, part, component or block to one that is ours, run the checklist and the
 decision tree in [references/conventions.md](references/conventions.md).
@@ -217,22 +224,15 @@ decision tree in [references/conventions.md](references/conventions.md).
   not a defect to work around). `presentational-client-boundary` lint rejects a directive with no
   concrete client requirement.
 
-  "Server-safe" is a _runtime_ claim, enforced by `tooling/verify-rsc-safety.mjs`. Under the
-  `react-server` condition React exports `createContext`, `useContext`, `useState`, `useRef`,
-  `useEffect`, `useLayoutEffect`, `useReducer`, `useImperativeHandle`, `useSyncExternalStore`,
-  `useTransition`, and `useDeferredValue` as **`undefined`** — so touching any of them, or importing
-  `@base-ui/react/use-render` (which calls `useRef` internally), without the directive throws a
-  `TypeError` on import in an RSC. `useCallback`, `useMemo`, `useId`, `use`, `forwardRef`, and `memo`
-  are available server-side. The same rule binds the published entries: `@vegastack/design`'s root
-  entry must stay RSC-importable, because server-safe components import `cn` from it — which is why
-  the client-only theme-scope plumbing lives at the `@vegastack/design/theme-scope` subpath and is
-  never re-exported from the root.
+  "Server-safe" is a runtime claim enforced by `tooling/verify-rsc-safety.mjs`; which hooks are
+  `undefined` under `react-server` is in [references/checklists.md](references/checklists.md).
 
 - **CVA** for variants, **`cn()`** from `@vegastack/design` for merging — its `twMerge` config
   extends the `font-size` classGroup with the custom type utilities so they merge correctly against
   `text-foreground`. Do not hand-roll class concatenation.
 - **Icons** — `lucide-react` (direct import is fine for internal chrome: chevrons, spinners) or
-  `Icon`/`BrandIcon` from `@vegastack/design/icons`. No other library (`icon-source`), no inline
+  `Icon`/`BrandIcon` from `@vegastack/design/icons`; app and company logos through `Logo`;
+  drawings through `Illustration` (ICO-1, ICO-3). No other library (`icon-source`), no inline
   `<svg>` as an icon (`inline-svg-icon`).
 - **Icon-only controls are `<Button size="icon">`** — plus `icon-xs`, `icon-sm` and `icon-lg`,
   upstream's four square tiers, each needing an explicit `aria-label`, which `icon-button-name`
@@ -240,232 +240,38 @@ decision tree in [references/conventions.md](references/conventions.md).
   is a lint guarantee rather than a type-level one. Every icon size is already a 10px rounded
   square (`rounded-icon`, BRD-12) and every other size a 10px rounded rectangle (`rounded-control`),
   except the 24px tier (`xs`, `icon-xs`), which is `rounded-segment` (8px); nested in a field they
-  take `rounded-segment`; inside a `capsule-scope` (the top bar, a floating bar, the composer) they
+  take `rounded-segment`; inside a `corner-scope` (the top bar, a floating bar, the composer) they
   become circles and capsules; `shape="pill"` makes one button a pill in a row of pills.
-- **Chevron policy** — `ChevronsUpDown` marks combobox-style triggers that filter/search (Combobox,
-  SearchableSelect, DataList sortable headers). `ChevronDown` marks select-style triggers
-  that open a fixed list (Select, DatePicker, ButtonGroup's menu trigger, Accordion — rotates
-  180°). Never mix the two within one trigger family.
-- **Size names are upstream's** — `default` is the tier name, with `xs`, `sm` and `lg` around it, plus
-  `icon`, `icon-xs`, `icon-sm` and `icon-lg` where a square tier exists. The old `xs · sm · md · lg`
-  vocabulary and the `--size-*` tokens behind it are deleted; heights are plain utilities (`h-6`,
-  `h-7`, `h-8`, `h-9`). A component that is ours and needs a size axis uses upstream's names, and most
-  of ours dropped the axis entirely rather than invent a private scale (`number-field`, `chip-input`,
-  `copy-button`).
+- **Chevron policy** — `ChevronsUpDown` on triggers that search (Combobox, SearchableSelect, sortable
+  headers); `ChevronDown` on triggers that open a fixed list (Select, DatePicker, Accordion). Never mix.
+- **Size names are upstream's**: `default` with `xs`, `sm` and `lg` around it, plus `icon`,
+  `icon-xs`, `icon-sm`, `icon-lg`; heights are plain utilities. A part of ours with a size axis uses
+  these names, and most need no axis at all.
 - **No native interactive HTML** — canonical components may not render native
   `<button>`/`<input>`/`<select>`/`<textarea>` without an exact per-tag count and rationale in
   `RAW_INTERACTIVE_EXEMPTIONS` (`raw-interactive-html`). Compose the VegaStack control instead.
 
-## 4. Responsive checklist
-
-- **`min-w-0`/`truncate` split** — a flex child that should truncate needs `min-w-0` on itself (flex
-  items default to `min-width: auto`, blocking shrink below content size); `truncate`/`line-clamp-*`
-  goes on an INNER span, never on the same element as `flex`/`inline-flex` (`flex` always wins the
-  display conflict and silently defeats the ellipsis — `flex-truncate-conflict` enforces this).
-  Pattern: `<div className="flex min-w-0 …"><span className="truncate">…</span></div>`.
-- **Unbounded text** — compose `TruncatedText`/`IconText`/`TableCellText` (`truncated-text.tsx`)
-  rather than hand-rolling overflow detection. It already handles hover-only expansion, keyboard
-  access, and the no-hover-device tap-to-toggle case.
-- **Container queries, not viewport breakpoints**, whenever responsive behavior should follow the
-  component's actual container — a settings row in a narrow sidebar card should stack even on a wide
-  viewport. Name your own container (`@container/my-component`) and write `@sm/my-component:flex-row`
-  (see `settings-row.tsx`, `shell.tsx`, `field.tsx`). Reach for a `ResizeObserver` variant only
-  if a container query genuinely cannot express it.
-- **CSS first, `useIsMobile` last.** The ladder is: a container query (follows the component's own
-  width) → a viewport breakpoint (follows the page) → `useMediaQuery`/`useIsMobile` from
-  `use-media-query.ts`. Only the third one costs a `'use client'` boundary and a hydration pass, so
-  it is reserved for branches CSS cannot express — mounting a different component tree (a modal
-  `Sheet` instead of a rail), enabling pointer drag, skipping a `requestAnimationFrame` loop. If both
-  branches render and only their layout differs, it is a CSS job.
-- **A JS media branch must DECLARE its server answer.** `useMediaQuery(query, { serverFallback })`
-  reports `serverFallback` on the server render and the client's hydration render, then reconciles.
-  The default `false` is a decision, not a neutral value: on a mobile-first surface it renders the
-  DESKTOP branch on a phone until hydration finishes. Pass `serverFallback: true` there. Never add a
-  second `matchMedia` subscription — `use-media-query.ts` is the system's only one, and
-  `usePrefersReducedMotion` is its named reduced-motion reader.
-- **Touch targets ≥24px** (WCAG 2.5.8) via an INVISIBLE hit-area, not a bigger visual control:
-  `relative` on the control plus `before:absolute before:-inset-N before:content-['']` sized so the
-  box is ≥24×24. Verify with a real `elementFromPoint` boundary probe — `getComputedStyle` alone can
-  lie (see [references/testing.md](references/testing.md)).
-- **Safe-area insets** — any surface pinned to a viewport edge adds `env(safe-area-inset-*)` alongside
-  its own spacing: `calc(var(--spacing) * N + env(safe-area-inset-top))` (see `toast.tsx`,
-  `sheet.tsx`). Zero cost where the env var is 0.
-- **`dvh` not `vh`** for viewport-relative heights that must survive mobile browser chrome
-  show/hide. `svh` is the deliberate exception for a shell that should collapse to the SMALLEST
-  viewport.
-- **Viewport clamps for popups** — menus/comboboxes/selects cap width at
-  `max-w-[var(--available-width)]` (a Base UI runtime var) so they never overflow a narrow viewport.
-
-## 5. Accessibility checklist
-
-- **WCAG 2.2 AA**, preserving every existing 2.1 assertion; every meaningfully-different UI state is
-  in the preview, where the Sonnet preview pass checks it.
-- **`:focus-visible` is centralized** — `base.css` provides a global background tint (`accent` at
-  50%, laid as an image over the fill), text entry included. A focus cue base.css cannot reach must
-  be restated as that same background tint, never a border: the OTP active slot's
-  `data-[active=true]:bg-accent/50`, the questionnaire choice card's `accent`/50 gradient, or Base
-  UI's `data-[highlighted]`/`data-[selected]`/`data-[focused]` background styling. A bordered field
-  group carries `data-field-group` so base.css tints the group; a caret-only editor declares
-  `data-focus-cue="caret"`. `outline-none` on a
-  genuinely non-focusable fixed viewport container (a dialog's outer positioner) is fine. There is
-  no file-level exemption list any more — the shadcn reset deleted it along with the rule that
-  read it — so a file that needs one is a stop-and-ask, not an entry to add.
-- **Live regions — use `useAnnouncer`; do not hand-roll one.** Destructure `announce` and
-  `Announcer` from `useAnnouncer()` (`registry/ui/use-announcer.ts`) and render ONE `Announcer`
-  element per component, mounted for its whole life. The hook owns the three things a hand-rolled region gets wrong: it is mounted
-  **empty from first paint** (a region inserted at the moment it gains text is often never
-  announced), its child is **keyed by a monotonic sequence** so repeating an identical string still
-  re-announces (a same-value `setState` is a React bail-out), and its state lives in the hook's own
-  store so an announcement re-renders the region rather than the host. It replaced five identical
-  `{text, seq}` copies in this registry — writing a sixth is the defect, not the fix. Announce the
-  **destination**, never every intermediate frame; `role="alert"` stays a separate, per-component
-  decision (polite `status` by default, `alert` only for destructive/warning content rendered after
-  mount). A visible status slot is never also the live region — it would announce its own icon
-  swaps. Base UI's `Combobox.Empty`/`Combobox.Status` are ALREADY live regions: they must stay
-  mounted — toggle their CHILDREN, never wrap the component in a conditional, and keep them as
-  SIBLINGS of the listbox (nesting `role="status"` inside `role="listbox"` trips
-  `aria-required-children`). Since Batch 4 of the shadcn reset, `command` is upstream's **cmdk**
-  build, and cmdk ships NO live region at all: the palette mounts one `useAnnouncer` region and
-  announces the filtered result count (A11Y-3/A11Y-4, `packages/ui/upstream/patches/command.patch`).
-  Upstream's `toast` needs no such hunk — Base UI's `Toast.Viewport` already IS one polite region,
-  mounted for the life of the toaster. (`sonner` carried the same exemption until it was retired
-  on 2026-09-22; Toast is now the only notification engine.)
-- **Live regions are polite by default; assertive is opt-in and rare (D23).** A region already in the
-  DOM at page load announces nothing, so `role="status"` is free on a static surface — while
-  `role="alert"` is ASSERTIVE and interrupts the screen reader mid-sentence. So a visible status
-  surface (Alert) is `role="status"` for every intent, and takes the assertive `alert` role only when
-  the caller passes an explicit `live` prop AND the intent is `destructive`/`warning` — i.e. the
-  message appeared after mount because of something the user did. **Page chrome present at load gets
-  no live role at all**: announcing it competes with the page's own heading.
-  Test the policy, not the markup: a static banner must resolve to `status`, a live destructive one
-  to `alert`.
-- **A role that requires a parent is licensed by a CONTEXT, never by a default.** `role="listitem"`
-  needs a `list` ancestor, `option` a `listbox`, `gridcell` a `grid`. A part that applies such a role
-  unconditionally is an axe `aria-required-parent` critical the moment anyone uses it standalone —
-  and the workaround it forces on consumers (`role="none"`) is the tell. Have the container provide a
-  React context and the child take the role only inside it; outside, render no role at all. `Item` /
-  `ItemGroup` is the reference case (B7-01).
-- **Keyboard** — every interactive affordance reachable and operable by keyboard alone. Base UI gives
-  this for free for its own interaction model; anything hand-rolled (a custom roving-tabindex group,
-  a hit-area expansion) declares its keyboard contract in `invariants` and carries its test.
-- **Auto-motion never fires on mount** — a cue reacts to a live transition, never to initial
-  state, so a form pre-rendered with server-side errors does not shake on first paint. Two
-  mechanisms are wrong (B7-03): a ref read during render (the effect that flips it schedules no
-  re-render, so the class lands on whatever unrelated re-render happens next), and replaying by
-  `key`-remount when a class toggle must reach the node. Hold the previous value in STATE, compare
-  it in an effect, and gate the cue on what the user can actually SEE changing, not on the raw prop.
-- **Cursor cues** — do not force `cursor-default` onto native standard controls or restate
-  `cursor-pointer` on a native link (`standard-control-cursor`); `cursor-default` on a text-entry
-  control destroys its I-beam affordance.
-
-## 6. What a PR carries
+## 5. What a PR carries
 
 **Four artefacts per PR: the source, its preview, its MDX page, and a changeset** (plus a test only
-for a declared invariant, DOC-13). Everything else in
-this list travels WITH one of those four — the preview and barrel entry belong to the page, the
-registry item and the contract record belong to the source — and none of them is a separate errand.
-When the change moves doctrine or instructions, the same PR updates `design.md`, the affected skill
-(and its mirror, via `pnpm gen`) or `AGENTS.md`/`docs/RUNBOOK.md`. Never leave them for a later PR.
+for a declared invariant, DOC-13). The registry item and the contract record travel with the source;
+the preview barrel entry and nav entry with the page. When the change moves doctrine or
+instructions, the same PR updates `design.md`, the affected skill, or `AGENTS.md`/`docs/RUNBOOK.md`.
 
-**A BLOCK carries the same four, in a different shape** (Batch 8 of the shadcn reset,
-2026-09-18). A block is a copy-once PAGE with no prop surface, so: its source is
-`packages/ui/registry/blocks/<name>/page.tsx` plus `components/*.tsx`, and those parts import each
-other RELATIVELY (`./components/<x>`) — never `@/components/<x>`, which upstream uses and which
-would make fifteen blocks fight over one flat `components/<x>.tsx` on install. It has no test
-unless it holds a declared invariant (DOC-13); its preview is what the Sonnet pass captures. Its page lives under `apps/docs/content/docs/blocks/` and is NOT
-under the docs canon. Its contract record goes in `contracts.blocks`, and a block whose source is
-upstream's (it is named in `vendor/shadcn/4.21.0/manifest.json`) is exempt from
-`verify-public-api-docs` for the same reason a migrated component is — adding JSDoc to upstream's
-file would be a hunk with no decision ID behind it.
+1. `packages/ui/registry/ui/<name>.tsx` (or a hook, a `registry:lib`, or a block's `page.tsx` +
+   relative `components/*`), JSDoc on every exported prop, a named `<Name>Props`.
+2. A test only for a behaviour invariant, listed in the record's `invariants` and `testFiles`.
+3. `apps/docs/components/preview/<name>.tsx` and its barrel entry.
+4. `apps/docs/content/docs/components/<name>.mdx`, to `design.md` § Docs canon; an upstream-backed
+   page mirrors upstream's sections and closes with `## Deviations`.
+5. The `registry.json` item, `registryDependencies` namespaced `@vegastack/<name>`.
+6. A changeset whose body opens with one section emoji.
+7. The contract record in `component-contracts.json` (with its `phone` field), then
+   `pnpm design:derived`.
 
-For component `<name>` (PascalCase `<Name>`), in dependency order:
+Every rule and exception for each of these: [references/pr-artefacts.md](references/pr-artefacts.md).
 
-1. **`packages/ui/registry/ui/<name>.tsx`** — or `.ts` for a pure hook (`type: registry:hook`).
-   A module with **no React in it at all** — a dataset, a lookup, an exported class-string recipe —
-   is a `registry:lib` instead: it lives in `packages/ui/registry/lib/<name>.ts`, targets
-   `@lib/<name>.ts`, is imported as `@/lib/<name>`, and is modeled in the contract's `libs` bucket
-   (family `lib`, wave `Libs`) with `docs: "shared-guide-only"` — no docs page, no preview, no VRT
-   route, and a test only for a declared invariant. `drag-item` is one. Reach for it
-   when two components would otherwise carry the same bulk data or the same class string.
-   `'use client'` only if interactive. JSDoc every exported prop (`@default` where relevant) so
-   `ApiTable` renders correctly; JSDoc the component with an `@example`. Export a named
-   `<Name>Props` and any `<name>Variants` CVA.
-2. **`packages/ui/registry/ui/<name>.test.tsx`** — only when the component holds a behaviour
-   invariant that can break silently (DOC-13); one test per invariant, listed in the record's
-   `invariants` and `testFiles`. See [references/testing.md](references/testing.md).
-3. **`apps/docs/components/preview/<name>.tsx`** — starts with `'use client';` (RSC-safety for
-   compound sub-part access, not just interactivity). Named example functions each wrapped in
-   `<Wrapper>`, importing from `@/components/ui/<name>`. Export `<name>()` plus
-   `<name>Variants()`/`<name>Sizes()`/`<name>States()` as applicable.
-4. **`apps/docs/content/docs/components/<name>.mdx`** — written to `design.md` § Docs canon, which
-   `tooling/content-lint.mjs` enforces. Frontmatter (row 0): `title`, `description`, `audience`,
-   `registry` (the item name — required, never inferred from the slug), `status`, `since`, `a11y`,
-   `preview`. Sections, in this order and no others:
-   Install (`<InstallSteps name="<name>" />`) → Usage → Scope (composites) →
-   Anatomy (`<Anatomy name="<name>" />`, required when the item exports more than one component
-   part) → Examples (`<ComponentPreview …/>`) → Playground (a curated `<…Playground />`, or the
-   Story explorer where none exists, or neither — never both, DD-3) → API Reference
-   (`<ApiTable path="../../packages/ui/registry/ui/<name>.tsx" name="<Name>Props" />`) →
-   Accessibility (keyboard table + `<StatesTested name="<name>" />`) → Do/Don't (`<DoDont …/>`) →
-   Deviations. The generated halves are never hand-typed.
-   **No `{@link}`** — MDX parses `{…}` as JS; use inline code.
-
-   **For an upstream-backed component the Examples section is not yours to shape.** Its `###`
-   headings are upstream's own docs sections, in upstream's order, taken from
-   `vendor/shadcn/4.21.0/docs/<name>.json`, and each one carries its own live
-   `<ComponentPreview name="…" />` whose fixture is built from upstream's example code (adapted only
-   for our import paths). `tooling/upstream/verify-variant-coverage.mjs` matches them occurrence by
-   occurrence in document order — so upstream's two same-titled `Custom Items` sections on `combobox`
-   need two headings and two different previews — and rejects a preview name the barrel does not
-   export. Upstream has a section we cannot support is a **stop-and-ask**, never a silent omission.
-
-   **The page then closes with `## Deviations`** (canon row 10): one bullet per decision ID the
-   component's patch implements, in the patch header's order, one line each. A component whose patch
-   is only the `cn` import says so and lists DOC-2 alone. Nothing follows it. A component that is
-   **ours** has no Deviations section and closes on Do / Don't instead.
-
-   **A component that is ours writes its own section list**, since there is no upstream page to
-   mirror, and it must be recorded in `packages/ui/upstream/ours.json`.
-
-5. **`registry.json` item** — `type`, `title`, `description`, `categories`, `dependencies`, and
-   **`registryDependencies` namespaced `@vegastack/<name>`**
-   for every other `@vegastack` component imported from `@/components/ui/*` (a bare `"toggle"`
-   resolves to shadcn's own radix component and overwrites ours). `files: [{ path: "…", type: "…",
-target: "@ui/<name>.tsx" }]` — the `@ui/` placeholder, never a hard-coded path, resolves to each
-   consumer's configured `aliases.ui`. `meta: { whenToUse, whenNotToUse, version }`.
-   `verify-registry-deps.mjs` fail-closes on phantom AND missing deps — let the gate catch drift
-   rather than hand-guessing _which_ deps to list.
-
-   It also checks version ranges, against the version `pnpm-lock.yaml` actually resolves for
-   `packages/ui` — so take each `dependencies` pin from `packages/ui/package.json`, which declares
-   that version, and never from a neighbouring registry item, which was stamped at a different time.
-   A pin that does not admit the installed version fails the gate by name. (Until 2026-09-18 the
-   check compared against the FLOOR of the workspace's own range, which a range always admits, so it
-   could only notice two declarations disagreeing — that is how `lucide-react` once shipped at both
-   `^1.20.0` and `^0.525.0` across a major boundary.)
-
-6. **A changeset** — `pnpm changeset`. Its body OPENS with one of the eight CHANGELOG section
-   emoji (`🧩 🔧 🗑 🛠 📦 📚 🐛 ⚠️`), which is how the release entry is assembled at version time;
-   `tooling/changeset-lint.mjs` fails the lint chain without one. Do **not** hand-edit
-   `/CHANGELOG.md` — `tooling/changelog-assemble.mjs` writes the entry once per release.
-7. **`apps/docs/components/preview/index.tsx`** barrel re-export + the nav entry in
-   `apps/docs/content/docs/components/meta.json` (pick the right group heading; see the file for the
-   convention).
-8. **The contract record** — add (for a new component) or UPDATE (for a change to variants, sizes,
-   states, motion, engines, invariants or test files) the component's record in
-   [`packages/ui/component-contracts.json`](../../../packages/ui/component-contracts.json), then run
-   `pnpm design:derived`. It refreshes the committed prose surfaces (the component matrix, the
-   public skill roster, the audit register, README § Inventory) — commit those
-   — and it writes the two **untracked build outputs**,
-   `apps/docs/lib/home-component-catalog.generated.ts` and
-   `apps/docs/components/animated-icon-gallery.generated.tsx` (`tooling/lib/derived-build-outputs.mjs`
-   is the list). `prepare:content` writes those, `.gitignore` excludes them, and there is nothing to
-   stage — the authority you commit is the contract record. No lane consumes a generated route list
-   any more: the visual check is the Sonnet preview pass over the preview barrel (DOC-13). Never
-   hand-edit a generated file, and never leave a skipped test (rejected by
-   `tooling/content-lint.mjs`).
-
-## 7. Verify
+## 6. Verify
 
 Local tests are optional feedback. `check:component` delegates to the affected planner: it runs the
 invariant tests of the component and its transitive reverse dependents plus their owned cross-cutting

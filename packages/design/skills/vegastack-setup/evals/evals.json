@@ -1,0 +1,83 @@
+{
+  "skill_name": "vegastack-setup",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-project",
+      "prompt": "Set up a new Next.js project on VegaStack and add the Button.",
+      "expected_output": "Install @vegastack/design, import preset.css (or theme+base), components.json with base style and the @vegastack registry using env credentials, provider with isolate, then verify --save, shadcn add with the pinned version, post-write verify",
+      "files": [],
+      "expectations": [
+        "Installs @vegastack/design and wires the Tailwind v4 CSS",
+        "Configures the @vegastack registry with the two CF Access variables from env, never committed",
+        "Adds the provider with body isolation",
+        "Adds Button through all three fail-closed steps, never a bare shadcn add"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "update-stale",
+      "prompt": "check-updates says three components have an update. Update them.",
+      "expected_output": "Per component: review --diff, fresh verify --save, shadcn add --overwrite, post-write verify against the new saved payload",
+      "files": [],
+      "expectations": [
+        "Reviews each with --diff first",
+        "Runs a fresh pre-write verify --save for each",
+        "Overwrites and runs the post-write verification against the new payload",
+        "Does not reuse an old saved payload"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "phone-pull",
+      "prompt": "How does the Flutter app get the new design tokens and illustrations?",
+      "expected_output": "scripts/pull-design-system.sh pins a release, reads phone-manifest.json, copies artifacts, merges retired names, runs checks; --from for an unreleased build; never edit pulled files",
+      "files": [],
+      "expectations": [
+        "Uses scripts/pull-design-system.sh",
+        "Says it reads the release's manifest to decide what to copy",
+        "Mentions --from for an unreleased build, for local work only",
+        "Says pulled files are never edited by hand"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 4,
+      "name": "old-skills",
+      "prompt": "Our repo still has .claude/skills/vegastack-design-system from last year. How do we get the current skills?",
+      "expected_output": "Run vegastack-design skills install: writes the current skills and removes the retired package-owned ones (vegastack-design-system, -audit, -consume, -brand), leaving the project's own skills alone",
+      "files": [],
+      "expectations": [
+        "Runs `pnpm exec vegastack-design skills install`",
+        "Says the install removes the retired package-owned skill directories",
+        "Says it never touches the project's own skills"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-pick-part",
+      "kind": "near-miss",
+      "prompt": "Which component should I use for a list of deals with filters?",
+      "expected_output": "Not this skill: choosing parts is vegastack-ui",
+      "files": [],
+      "expectations": [
+        "Not this skill: choosing parts is vegastack-ui",
+        "The answer does not walk through installation or registry auth"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-audit",
+      "kind": "near-miss",
+      "prompt": "Find every hard-coded hex colour in our app.",
+      "expected_output": "Not this skill: auditing is vegastack-audit",
+      "files": [],
+      "expectations": [
+        "Not this skill: auditing is vegastack-audit",
+        "The answer does not set up the project again"
+      ]
+    }
+  ]
+}

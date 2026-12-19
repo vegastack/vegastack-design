@@ -87,7 +87,7 @@ function includeWebkit(): Promise<boolean> {
     // `auto` exists for one reason: a developer Mac outside WebKit's ~26.2–26.5 window physically
     // cannot launch it, and failing the whole cross-engine lane there would be noise. CI is the
     // opposite case. The Linux runners launch all three engines (measured on vsk-node-05), and
-    // `AGENTS.md` and the ship skill describe the manual `all` audit as three-engine coverage.
+    // `AGENTS.md` and the ds-release skill describe the manual `all` audit as three-engine coverage.
     //
     // Under `auto`, a WebKit that stopped launching in CI would print a banner nobody reads and the
     // lane would quietly become two engines while still reporting a complete audit. CI therefore defaults to `require`

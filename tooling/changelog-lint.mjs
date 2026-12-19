@@ -4,7 +4,7 @@
 //   • section headings from the FIXED vocabulary only
 //   • every commit link's sha exists in this repo (git cat-file)
 //   • every /docs (or design.vegastack.com/docs) link resolves to a real content page
-// Wired into the docs lint chain; also run by the ship skill before releasing.
+// Wired into the docs lint chain; also run by the ds-release skill before releasing.
 //
 // The last two rules are exported as `proseProblems()` because a changeset body becomes a
 // CHANGELOG bullet verbatim: `tooling/changeset-lint.mjs` runs them at PR time so a dead docs link

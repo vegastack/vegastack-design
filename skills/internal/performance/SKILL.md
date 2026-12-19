@@ -1,17 +1,17 @@
 ---
 name: performance
-description: Client-side snappiness for VegaStack UI (design language L18 and L36) — the budgets (LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.02, route transition ≤ 200ms perceived), skeletons within 100ms with no layout shift, optimistic updates with Undo, virtualised long lists, image and media sizing, prefetch on intent, and animations that never block input. Use when building or reviewing a component, list, page shell, image, media, mutation or loading state; when something feels slow, janky, jumpy or laggy; when a capture pass records Web Vitals; or when asked "make this snappy". Server and API latency (p95, payload shaping, queries, indexes, RSC streaming, caching) belong to the web app's Phase B Snappy track, not here.
+description: Client-side snappiness for VegaStack UI — the budgets (LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.02, route transition ≤ 200ms perceived), skeletons within 100ms with no layout shift, optimistic updates with Undo, virtualised long lists, image and media sizing, prefetch on intent, and animations that never block input. Use when building or reviewing a component, list, page shell, image, media, mutation or loading state; when something feels slow, janky, jumpy or laggy; when a capture pass records Web Vitals; or when asked "make this snappy". Not for server and API latency (p95, payload shaping, queries, indexes, RSC streaming, caching: the web app's Phase B Snappy track) or for choosing motion tokens (motion).
 ---
 
 # Performance (client side)
 
-**Perceived speed is a design property** (L18). A page that misses a budget is a defect like any
-visual one (L36). This skill covers what the design system and the browser control. Server and API
+**Perceived speed is a design property.** A page that misses a budget is a defect like any
+visual one. This skill covers what the design system and the browser control. Server and API
 work (p95 ≤ 250ms reads / ≤ 400ms writes, view-shaped payloads, batched queries and indexes, RSC
 streaming, `use cache` and partial prerendering, realtime deltas) lives in the **web app's Phase B
 Snappy track** and its skill; point findings there instead of fixing them here.
 
-## Budgets (per page type, measured on regent-dev with the seed data)
+## Budgets (per page type, measured on the shared dev deployment with its seed data)
 
 | Metric           | Budget            | What breaks it on the client                                                                              |
 | ---------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
@@ -23,7 +23,7 @@ Snappy track** and its skill; point findings there instead of fixing them here.
 ## The six rules
 
 1. **Skeleton within 100ms, in the real shape.** Loading states render the final layout's boxes
-   (`Skeleton`, `ChatSkeleton`, `LoadMore`'s skeleton rows) at the final sizes, so content replaces
+   (`Skeleton`, each part's exported skeleton, `LoadMore`'s skeleton rows) at the final sizes, so content replaces
    them with **zero shift**, crossfading with `motion-stagger`. Never a centred spinner for a page or
    list; never a skeleton that is taller or shorter than what replaces it.
 2. **Optimistic with Undo.** A mutation changes the UI immediately; the request follows. Success has
@@ -43,7 +43,7 @@ Snappy track** and its skill; point findings there instead of fixing them here.
    can warm its record. Never prefetch a whole list's details eagerly.
 6. **Animations never block input.** Transform and opacity only (compositor); no JS animation loops
    on the main thread during input; a transition never delays a click handler or focus; route
-   transitions are interruptible. See `motion-craft`.
+   transitions are interruptible. See `motion`.
 
 ## Also
 
@@ -55,7 +55,7 @@ Snappy track** and its skill; point findings there instead of fixing them here.
 
 ## How to measure
 
-Record Web Vitals for every page the capture pass shoots (`craft-review`): Playwright with the
+Record Web Vitals for every page the capture pass shoots (`vegastack-screen-review`): Playwright with the
 `web-vitals` library or a `PerformanceObserver` for `largest-contentful-paint` and `layout-shift`,
 INP from an interaction script (open a menu, tick a row, type in search). Report each metric
 against its budget per page; a miss is a defect row with what · page · probable cause.

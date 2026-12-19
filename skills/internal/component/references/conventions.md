@@ -24,7 +24,7 @@ A block, when step 4 is the answer:
 - has no `href="#"` — a link goes somewhere real, or it is a button;
 - lays itself out with container queries, and uses `dvh` for any viewport height;
 - is sentence case, with the default copy the conventions table names;
-- imports its own parts relatively (`./components/<x>`), per `SKILL.md` § 6.
+- imports its own parts relatively (`./components/<x>`), per [pr-artefacts.md](pr-artefacts.md).
 
 ## Before you add a prop
 

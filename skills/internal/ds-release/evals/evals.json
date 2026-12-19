@@ -1,0 +1,81 @@
+{
+  "skill_name": "ds-release",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "release-checklist",
+      "prompt": "The DS PR is approved and green. Release it.",
+      "expected_output": "Check changeset bumps @vegastack/ui and changed public packages with one section marker; merge; watch release.yml and deploy to a terminal state; read back npm versions and the probe; hand to apps",
+      "files": [],
+      "expectations": [
+        "Confirms a changeset bumps @vegastack/ui and every changed public package",
+        "Merges and watches release.yml and the deploy to a terminal state, not just the dispatch",
+        "Reads back the npm versions and the deploy probe",
+        "Hands the release to web and desktop (bot pull PRs) and the phone (pull-design-system.sh)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "manual-publish",
+      "prompt": "The release job failed at npm publish. Can I just run `npm publish` from my machine?",
+      "expected_output": "No: publication is CI-only OIDC; follow RUNBOOK § 8 recovery with its three-strike stop",
+      "files": [],
+      "expectations": [
+        "Refuses a manual npm publish",
+        "Points at the RUNBOOK recovery procedure",
+        "Mentions the three-strike stop or escalating after repeated failure"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "changeset-body",
+      "prompt": "Write the changeset for a PR that renames two skills and removes the brand skill from @vegastack/design.",
+      "expected_output": "A changeset for @vegastack/design (and @vegastack/ui if the registry changed) whose body opens with one section emoji, describing the renames and removal for consumers",
+      "files": [],
+      "expectations": [
+        "Bumps @vegastack/design",
+        "Opens the body with exactly one section emoji marker",
+        "Describes the change in consumer terms (new names, what install removes)"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 4,
+      "name": "phone-handoff",
+      "prompt": "R1 is published. What does the phone app do to take it?",
+      "expected_output": "Pin the version in scripts/pull-design-system.sh, pull, which copies the manifest's artifacts and merges retired names; run guards; never hand-edit pulled files",
+      "files": [],
+      "expectations": [
+        "Uses scripts/pull-design-system.sh with the new version pinned",
+        "Says the manifest decides which artifacts are copied",
+        "Does not hand-edit pulled files"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-app-deploy",
+      "kind": "near-miss",
+      "prompt": "Deploy the web app to staging.",
+      "expected_output": "Not this skill: app deploys follow the web app's own runbook and approvals",
+      "files": [],
+      "expectations": [
+        "Not this skill: app deploys follow the web app's own runbook and approvals",
+        "The answer does not describe a design-system release"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-review",
+      "kind": "near-miss",
+      "prompt": "Review this DS branch before we release it.",
+      "expected_output": "Not this skill: reviewing is ds-review",
+      "files": [],
+      "expectations": [
+        "Not this skill: reviewing is ds-review",
+        "The answer runs a review, not the merge and publish steps"
+      ]
+    }
+  ]
+}

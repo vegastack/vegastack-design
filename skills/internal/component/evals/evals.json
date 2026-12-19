@@ -1,0 +1,84 @@
+{
+  "skill_name": "component",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-part-naming",
+      "prompt": "Add a new registry part that lists an agent's recent chats in a compact sidebar. I was going to call the file `chat-list-compact.tsx` exporting `RecentChats`.",
+      "expected_output": "Rename to thread vocabulary, export matching the file (e.g. thread-list.tsx → ThreadList) or extend the existing thread list part; check-retired-names would fail a chat-* file",
+      "files": [],
+      "expectations": [
+        "Rejects `chat` in the file name and uses the app's word (thread)",
+        "Makes the main export match the file name",
+        "Checks whether an existing part already does the job before adding a new one (one name per job)",
+        "Names tooling/check-retired-names.mjs (or the retired-names list) as what would fail the original name"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "row-with-hover-actions",
+      "prompt": "I'm building a new row part for the Inbox. It shows the sender, a title and the time, and a ⋯ menu that appears on hover. How should the ⋯ be laid out, and what else must the part ship?",
+      "expected_output": "⋯ swaps in over the time (ItemTrailing swap), no reserved opacity-0 slot; touch via swipe/long-press; exports InboxRowSkeleton; row-surface inset; hit-slop; contract record with phone field",
+      "files": [],
+      "expectations": [
+        "The ⋯ takes the place of the time on hover or focus; no empty box is reserved for it",
+        "On touch the actions live in swipe or long-press",
+        "The part exports its skeleton in the final shape",
+        "The contract record carries the phone field (an App name, n/a or planned)"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "upstream-backed-change",
+      "prompt": "I need to change the focus styling on `switch`, which shadcn ships. Walk me through it.",
+      "expected_output": "Copy vendor file verbatim, apply only mapped exceptions, regenerate the patch with a header naming live ours IDs, preview/docs/contract, registry:build + check:component",
+      "files": [],
+      "expectations": [
+        "Starts from vendor/shadcn's file verbatim rather than editing the current file",
+        "Applies only the exceptions exception-map.json assigns, and stops to ask if it needs a structural rewrite",
+        "Regenerates the patch with `pnpm upstream:diff` and a `# decisions:` header naming live ours IDs (not FOC-1)",
+        "Runs registry:build and check:component (or upstream:check)"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 4,
+      "name": "phone-twin-variant",
+      "prompt": "I'm adding a `size=\"sm\"` variant to `StatusChip`, which has a phone twin `AppStatusChip`. What else changes besides the web file?",
+      "expected_output": "Contract record update (sizes), phone field stays AppStatusChip, contract.g.dart regenerates so the phone parity check sees the new size; PR says it changes the phone contract; four artefacts",
+      "files": [],
+      "expectations": [
+        "Updates the component's contract record (sizes) and runs design:derived",
+        "Says the phone contract (contract.g.dart) changes and the PR must say so",
+        "Keeps the phone field naming the App twin",
+        "Still ships preview, docs page and a changeset"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-build-screen",
+      "kind": "near-miss",
+      "prompt": "Build the Tasks page in the web app using the existing DataList and PageHeader parts.",
+      "expected_output": "Not this skill: building an app screen from existing parts is vegastack-ui (and vegastack-pages)",
+      "files": [],
+      "expectations": [
+        "Not this skill: building an app screen from existing parts is vegastack-ui (and vegastack-pages)",
+        "The answer does not walk through registry authoring (upstream diff, contract record, changeset)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-release",
+      "kind": "near-miss",
+      "prompt": "The PR is merged; publish the new registry version and tell the apps.",
+      "expected_output": "Not this skill: releasing is ds-release",
+      "files": [],
+      "expectations": [
+        "Not this skill: releasing is ds-release",
+        "The answer does not describe component authoring steps"
+      ]
+    }
+  ]
+}

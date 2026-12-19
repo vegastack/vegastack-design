@@ -1,0 +1,81 @@
+{
+  "skill_name": "ds-review",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "patch-dead-id",
+      "prompt": "Review this patch header: `# decisions: FOC-1, TYP-4, OVL-13`. The patch strips the focus glow, sets font-semibold and adds the theme scope.",
+      "expected_output": "FOC-1 and TYP-4 are not live ours rows (retired/collapsed into base-nova); re-point the glow hunk to FOC-6/FOC-13, drop the TYP-4 hunk (weights follow base-nova); OVL-13 fine; upstream:check would fail",
+      "files": [],
+      "expectations": [
+        "Flags FOC-1 and TYP-4 as not live ours rows",
+        "Re-points the glow hunk to a live ID (FOC-6 or FOC-13)",
+        "Says a hunk with no live ours row is removed or needs the operator's decision, never a new invented row",
+        "Names `pnpm upstream:check` (verify-parity) as the gate"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "fail-open-gate",
+      "prompt": "A new gate script `verify-foo.mjs` reports success. How do you decide whether to trust it?",
+      "expected_output": "Prove it fails on a negative case (self-test or planted violation); a gate never seen failing is an assumption; high finding if it passes while broken",
+      "files": [],
+      "expectations": [
+        "Requires observing the gate fail on a planted negative case",
+        "Treats a gate that passes while its subject is broken as a high finding",
+        "Checks it fails closed on an empty inventory or unknown path"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "lint-doc-drift",
+      "prompt": "skill-lint fails: `lint-rules.md: documents \"raw-tracking\", which design-lint.mjs does not enforce`. What do you do?",
+      "expected_output": "The script is ground truth: if design-lint dropped raw-tracking, move it to the deleted table with its reason; if not, find why the parity extraction missed it",
+      "files": [],
+      "expectations": [
+        "Treats design-lint.mjs as the ground truth and the reference as the thing to re-sync",
+        "Checks whether the rule is really gone before editing either file",
+        "Keeps a deleted rule only in the deleted table, never as a live entry"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 4,
+      "name": "audit-stops-at-report",
+      "prompt": "Audit the registry for design-lint findings and report; do not change anything.",
+      "expected_output": "Run the gates, triage by rule id, verify each finding, classify high/medium/low, report file:line and stop without fixing",
+      "files": [],
+      "expectations": [
+        "Runs design-lint (and the other gates) before reading code",
+        "Cites each finding as file:line with the rule id and severity",
+        "Stops at the report and makes no edits"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-consumer-audit",
+      "kind": "near-miss",
+      "prompt": "Audit our web app for hard-coded colours and stale VegaStack component copies.",
+      "expected_output": "Not this skill: a consuming app is audited with vegastack-audit",
+      "files": [],
+      "expectations": [
+        "Not this skill: a consuming app is audited with vegastack-audit",
+        "The answer does not run this repo's gates (upstream:check, registry:build) on the app"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-screenshot",
+      "kind": "near-miss",
+      "prompt": "Here are two screenshots of the Inbox row in light and dark; does the spacing match the design?",
+      "expected_output": "Not this skill: judging captures is vegastack-screen-review",
+      "files": [],
+      "expectations": [
+        "Not this skill: judging captures is vegastack-screen-review",
+        "The answer does not turn into a code audit of the repo"
+      ]
+    }
+  ]
+}

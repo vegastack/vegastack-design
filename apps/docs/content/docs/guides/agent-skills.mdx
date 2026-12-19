@@ -71,15 +71,19 @@ npx --package=@vegastack/design vegastack-design skills list      # what this ve
 
 ## What you get
 
-| Skill                     | What it covers                                                                                                                                                                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `vegastack-design-system` | Component selection, the semantic token vocabulary, composition patterns for forms and overlays, and the do/don't rules. Includes the full component roster, generated from the design system's own contract — so it never drifts from what actually exists. |
-| `vegastack-consume`       | Project setup: the npm layer, Tailwind v4 CSS, the provider, registry auth, the fail-closed add flow, token overrides, and staying current.                                                                                                                  |
-| `vegastack-design-audit`  | A read-only audit of your app — hardcoded values, off-system utilities, raw HTML where a component exists, accessibility gaps, setup mistakes, and copied-in components that have drifted.                                                                   |
-| `vegastack-brand`         | Marketing and external visual identity. A deliberate stub until brand assets land — it exists so an agent says "not defined yet" instead of inventing a palette.                                                                                             |
+| Skill                     | What it covers                                                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vegastack-ui`            | Picking parts and tokens to build product UI, with the full component roster generated from the design system's own contract and the quality bar every screen meets. |
+| `vegastack-pages`         | Laying out a page: records, lists, forms, empty states, densities, where actions go.                                                                                 |
+| `vegastack-words`         | Every string a person sees: the glossary, voice, templates and the words never to use.                                                                               |
+| `vegastack-illustrations` | The drawing families, how to make and review one, and how the phone renders them.                                                                                    |
+| `vegastack-phone`         | The Flutter side: the `lib/ds` widgets and their web twins, `Design*` tokens, haptics and phone patterns.                                                            |
+| `vegastack-screen-review` | Comparing captures of a screen with its design, light and dark, across accents and states.                                                                           |
+| `vegastack-audit`         | A read-only audit of your app: hard-coded values, overrides on design-system parts, accessibility gaps, setup mistakes and drifted copies.                           |
+| `vegastack-setup`         | Project setup: the npm layer, Tailwind v4 CSS, the provider, registry access, the fail-closed add flow, token overrides, the phone pull, and staying current.        |
 
 Agents load a skill automatically when the work matches its description; you can also invoke one
-directly by name, for example `/vegastack-design-audit`.
+directly by name, for example `/vegastack-audit`.
 
 ## Updating
 
@@ -91,7 +95,10 @@ npx --package=@vegastack/design vegastack-design skills install --force
 ```
 
 `--force` is needed because the previously installed files exist and differ. If you have edited an
-installed skill, move your version aside first — `--force` overwrites it.
+installed skill, move your version aside first — `--force` overwrites it. An install also removes the
+skills this package used to ship under older names (`vegastack-design-system`,
+`vegastack-design-audit`, `vegastack-consume`, `vegastack-brand`); it never removes a skill it did not
+ship.
 
 ## Customising
 
@@ -102,7 +109,7 @@ rather than editing a `vegastack-` one:
 ```
 .claude/skills/
   my-project-conventions/SKILL.md   # yours
-  vegastack-design-system/SKILL.md  # ours — do not edit
+  vegastack-ui/SKILL.md             # ours — do not edit
 ```
 
 Every VegaStack skill directory is `vegastack-`-prefixed precisely so it can never collide with one

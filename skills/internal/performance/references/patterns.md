@@ -18,7 +18,7 @@
 | Rename inline       | Show the new name now (`EditableCell`/`AutoSaveInput`); status glyph pops in on save; rollback shakes |
 | Move to Trash       | Remove now; toast + Undo; no confirm dialog for a reversible action                                   |
 | Permanent delete    | `ConfirmDialog` (irreversible), then optimistic removal                                               |
-| Send a chat message | The message appears and lifts (`motion-send`) before the server answers                               |
+| Send a message      | The message appears and lifts (`motion-send`) before the server answers                               |
 
 ## Lists
 
