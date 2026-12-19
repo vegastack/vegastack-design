@@ -13,43 +13,44 @@ The design refresh rebuilt the skill set (decision 78) and asked for each skill 
 
 Pass rates are per expectation. Trigger accuracy counts trigger hits and correct near-miss rejections over all cases.
 
-| Skill | Cases (holdout · near-miss) | WITH | WITH holdout | WITHOUT | Trigger | Round 1 WITH |
-|---|---|---|---|---|---|---|
-| vegastack-ui | 6 (2 · 2) | 95% | 100% | 31% | 6/6 | 85% |
-| vegastack-audit | 6 (2 · 2) | 100% | 100% | 29% | 6/6 | 86% |
-| vegastack-screen-review | 13 (5 · 2) | 96% | 90% | 56% | 13/13 | 85% |
-| vegastack-pages | 10 (4 · 2) | 93% | 100% | 40% | 10/10 | 82% |
-| vegastack-words | 13 (5 · 2) | 98% | 94% | 55% | 13/13 | 98% |
-| vegastack-illustrations | 6 (2 · 2) | 100% | 100% | 20% | 6/6 | 89% |
-| vegastack-phone | 6 (2 · 2) | 100% | 100% | 6% | 6/6 | 82% |
-| vegastack-setup | 6 (2 · 2) | 100% | 100% | 13% | 6/6 | 100% |
-| component | 6 (2 · 2) | 95% | 88% | 19% | 6/6 | 95% |
-| motion | 8 (2 · 2) | 100% | 100% | 28% | 8/8 | 97% |
-| performance | 6 (2 · 2) | 100% | 100% | 27% | 6/6 | 95% |
-| ds-review | 6 (2 · 2) | 94% | 100% | 46% | 6/6 | 94% |
-| ds-release | 6 (2 · 2) | 100% | 100% | 23% | 6/6 | 82% |
+| Skill                   | Cases (holdout · near-miss) | WITH | WITH holdout | WITHOUT | Trigger | Round 1 WITH |
+| ----------------------- | --------------------------- | ---- | ------------ | ------- | ------- | ------------ |
+| vegastack-ui            | 6 (2 · 2)                   | 95%  | 100%         | 31%     | 6/6     | 85%          |
+| vegastack-audit         | 6 (2 · 2)                   | 100% | 100%         | 29%     | 6/6     | 86%          |
+| vegastack-screen-review | 13 (5 · 2)                  | 96%  | 90%          | 56%     | 13/13   | 85%          |
+| vegastack-pages         | 10 (4 · 2)                  | 93%  | 100%         | 40%     | 10/10   | 82%          |
+| vegastack-words         | 13 (5 · 2)                  | 98%  | 94%          | 55%     | 13/13   | 98%          |
+| vegastack-illustrations | 6 (2 · 2)                   | 100% | 100%         | 20%     | 6/6     | 89%          |
+| vegastack-phone         | 6 (2 · 2)                   | 100% | 100%         | 6%      | 6/6     | 82%          |
+| vegastack-setup         | 6 (2 · 2)                   | 100% | 100%         | 13%     | 6/6     | 100%         |
+| component               | 6 (2 · 2)                   | 95%  | 88%          | 19%     | 6/6     | 95%          |
+| motion                  | 8 (2 · 2)                   | 100% | 100%         | 28%     | 8/8     | 97%          |
+| performance             | 6 (2 · 2)                   | 100% | 100%         | 27%     | 6/6     | 95%          |
+| ds-review               | 6 (2 · 2)                   | 94%  | 100%         | 46%     | 6/6     | 94%          |
+| ds-release              | 6 (2 · 2)                   | 100% | 100%         | 23%     | 6/6     | 82%          |
 
 Every skill passes at 90% or above with the skill, and scores clearly lower without it, from 6% to 56%. Triggering was correct in all 98 cases.
 
 ## Scores (foundations-audit §4.1, 0–2 each, maximum 12)
 
-| Skill | Trigger | Size | Disclosure | Accuracy | Overlap | Testability | Total |
-|---|---|---|---|---|---|---|---|
-| vegastack-ui | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-audit | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-screen-review | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-pages | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-words | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-illustrations | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-phone | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| vegastack-setup | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| component | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| motion | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| performance | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| ds-review | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
-| ds-release | 2 | 2 | 2 | 2 | 2 | 2 | 12 |
+| Skill                   | Trigger | Size | Disclosure | Accuracy | Overlap | Testability | Total |
+| ----------------------- | ------- | ---- | ---------- | -------- | ------- | ----------- | ----- |
+| vegastack-ui            | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-audit         | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-screen-review | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-pages         | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-words         | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-illustrations | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-phone         | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| vegastack-setup         | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| component               | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| motion                  | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| performance             | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| ds-review               | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
+| ds-release              | 2       | 2    | 2          | 2        | 2       | 2           | 12    |
 
 Evidence for each criterion:
+
 - **Trigger:** every description is 540–833 characters, states what the skill does and when, and names its near-misses.
 - **Size:** every SKILL.md is 28–299 lines; skill-lint caps them at 300.
 - **Disclosure:** skill-lint requires every reference to be linked, and a table of contents in any reference over 300 lines.
