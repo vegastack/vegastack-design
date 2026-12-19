@@ -76,11 +76,15 @@ Keep the accent to about 15% of the drawing's area: one object, not the scene.
 
 - `<Illustration name="sketch-tasks" />`; `size` follows the family's use size. Pass `accent` only to
   override the tone (`"file:<kind>"`, `"primary"`, `"none"`).
-- **Empty states:** `<Empty art="sketch-…">` only where the design draws art; elsewhere
-  `tier="inline"` and no art. Never ASCII, dot-matrix or an icon tile standing in for a sketch.
+- **Empty states:** `<Empty art="sketch-…">` for a page or hero tier (its module's sketch);
+  `section` and `inline` tiers carry no art. Never ASCII, dot-matrix or an icon tile standing in
+  for a sketch. A moving background behind a hero moment is not an illustration: it is
+  `HeroSurface variant="aurora"` (no edge, still under reduced motion), with the sketch on top.
 - **Sheets:** the sketch above the serif title (TYP-22), body, then the primary and secondary pills.
 - **Agent messages:** a thread drawing opens a brief, a result or a question. The kind comes from the
-  message's metadata, never guessed from its text; any other message has none.
+  message's metadata, never guessed from its text; any other message has none. All three kinds share
+  one spec (viewBox `0 0 48 48`, ink 1.6, one accent stroke at 2) and one colour, the agent's: never
+  a hue per kind.
 - An illustration is decoration: the words beside it carry the meaning, so it stays
   `aria-hidden`. One illustration per view.
 
