@@ -16,7 +16,10 @@
 // <g data-layer="accent"> and one <g data-layer="ink">, and every shape inside one of them; the ink
 // layer is fill="none" stroke="currentColor" with round caps and joins; the accent layer paints
 // with var(--illustration-accent) only; no shape overrides its layer's paint or stroke width; at
-// most 24 shapes; no text, gradients, images, styles, scripts, or colour literals.
+// most 24 shapes; no text, gradients, images, styles, scripts, or colour literals. The root <svg>
+// carries only xmlns, viewBox, data-tone and aria-hidden; no element but the two layers (and the
+// sketch wrapper's filter) sets paint, and no element has a style attribute. Layer order: accent
+// then ink for sketch and check-in (the fill sits under the line work), ink then accent for thread.
 //
 //   node tooling/illustration-lint.mjs                 the registry set and the skill's references
 //   node tooling/illustration-lint.mjs <file.svg>…     the given files
@@ -76,9 +79,16 @@ const FAMILIES = {
     accent: "fill",
     offset: "translate(4 4)",
     filter: true,
+    order: ["accent", "ink"], // the offset fill sits under the line work
   },
-  checkin: { viewBox: "0 0 64 44", ink: "1.8", accent: "fill" },
+  checkin: {
+    viewBox: "0 0 64 44",
+    ink: "1.8",
+    accent: "fill",
+    order: ["accent", "ink"],
+  },
   thread: {
+    order: ["ink", "accent"], // the agent-coloured stroke draws over the ink
     viewBox: "0 0 48 48",
     ink: "1.6",
     accent: "stroke",
@@ -87,6 +97,40 @@ const FAMILIES = {
   },
 };
 const MAX_SHAPES = 24;
+// The root <svg> carries these and nothing else: no colour, style, size or paint of its own.
+const ROOT_ATTRS = new Set(["xmlns", "viewBox", "data-tone", "aria-hidden"]);
+// Paint, anywhere in the tree. Only the two layers set paint (and the sketch wrapper its filter).
+const PAINT = new Set([
+  "fill",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-miterlimit",
+  "opacity",
+  "fill-opacity",
+  "stroke-opacity",
+  "color",
+  "stop-color",
+  "stop-opacity",
+  "flood-color",
+  "flood-opacity",
+  "lighting-color",
+  "paint-order",
+  "mix-blend-mode",
+  "filter",
+  "mask",
+  "clip-path",
+]);
+const LAYER_PAINT = new Set([
+  "fill",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+]);
 // Paint attributes a shape inside a layer may not set: the layer owns them.
 const LAYER_OWNED = [
   "fill",
@@ -185,6 +229,11 @@ function lint(file) {
       `data-tone must be one tag hue (${[...TONES].join(", ")}), is "${tone ?? "missing"}"`,
     );
   }
+  for (const k of Object.keys(svg.attrs))
+    if (!ROOT_ATTRS.has(k))
+      out.push(
+        `<svg ${k}="${svg.attrs[k]}">: the root carries only ${[...ROOT_ATTRS].join(", ")}`,
+      );
   if (svg.attrs["aria-hidden"] !== "true")
     out.push(
       'root needs aria-hidden="true": an illustration is decoration; the words beside it carry the meaning',
@@ -213,6 +262,22 @@ function lint(file) {
         );
       if (k.startsWith("on"))
         out.push(`<${el.name} ${k}>: event handlers are not allowed`);
+      if (k === "style")
+        out.push(
+          `<${el.name} style="${v}">: style attributes are not allowed; paint belongs to the layers`,
+        );
+      if (PAINT.has(k)) {
+        const isLayer = el.name === "g" && "data-layer" in el.attrs;
+        const isWrapper =
+          family === "sketch" &&
+          el.name === "g" &&
+          k === "filter" &&
+          v === "url(#vs-sketch)";
+        if (!(isLayer && LAYER_PAINT.has(k)) && !isWrapper)
+          out.push(
+            `<${el.name} ${k}="${v}">: paint is set only on the ink and accent layers`,
+          );
+      }
     }
   }
 
@@ -267,6 +332,15 @@ function lint(file) {
     );
   for (const g of other)
     out.push(`unknown layer "${g.attrs["data-layer"]}" (ink or accent)`);
+  if (accent.length === 1 && ink.length === 1) {
+    const order = layers
+      .map((g) => g.attrs["data-layer"])
+      .filter((n) => n === "accent" || n === "ink");
+    if (order.join() !== spec.order.join())
+      out.push(
+        `${family}: layers go ${spec.order.join(" then ")} (found ${order.join(" then ")})`,
+      );
+  }
   for (const g of layers) {
     for (let p = g.parent; p && p !== svg; p = p.parent)
       if (p.attrs["data-layer"])
