@@ -22936,7 +22936,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0",
-        "integrity": "sha256-KJnwH7eKLC/2ZWmex0NrDMjsMFsbo+uAmsKV+DVRiXk="
+        "integrity": "sha256-JbPm1pAm7C4FLiET8eVC0NgmKFFgeTPHdAN3abeUVgo="
       }
     },
     {
@@ -23660,7 +23660,11 @@
         "@vegastack/thread-task-list",
         "@vegastack/work-log",
         "@vegastack/markdown-view",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle",
+        "@vegastack/reactions"
       ],
       "files": [
         {
@@ -23673,7 +23677,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.176.0",
-        "integrity": "sha256-hVEmQqZtX/dLE6qfzDz/dzVAY+XO1J2EgF/RddGzc9c="
+        "integrity": "sha256-aHwc2Im5qvpfD3ujbIKPohJGkgbIh2Q8EVLp34IcXrI="
       }
     },
     {

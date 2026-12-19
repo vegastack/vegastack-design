@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 One action row per reply (DS-2.38). `ReplyRow` merges `ThreadReplyActions` and `MessageActions`: one row on a reply's last message, 6 px under the content with the buttons' inset pulled back so the first glyph lines up with the text. It draws Copy · Try again · 👍 · 👎 · ⋯ (Quote, React, Add to page, and who answered, `model`) from `text`, `onRetry`, `rating`/`onRate`, `onQuote`, `onReact` and `onAddToPage`; an action without its handler is not shown, so a reader who may not act sees Copy alone, and `pending` holds Try again, 👍 and 👎 while a write is in flight. The latest answer's row is in view (`reveal="always"`, now the default); an older reply's shows on hover inside the turn gap without reserving a row (`reveal="hover"`). A host's own rating flow goes in as children. `MessageActions` keeps today's container and `ThreadReplyActions` its React · Copy · Quote · Retry until R2. Your bubble's time · Copy · Edit are 28 px buttons, the last glyph flush with the bubble's edge.

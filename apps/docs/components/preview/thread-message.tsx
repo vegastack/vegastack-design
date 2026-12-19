@@ -17,8 +17,8 @@ import {
   ThreadDayDivider,
   ThreadJumpToLatest,
   ThreadMessage,
-  ThreadReplyActions,
 } from "@/components/ui/thread-message";
+import { ReplyRow } from "@/components/ui/message-parts";
 
 const DAY = 86_400_000;
 const priya = { id: "p1", name: "Priya Shah" };
@@ -48,14 +48,14 @@ export function threadMessage(): ReactNode {
           time="2:02 PM"
           onEdit={() => {}}
         />
-        <div className="group/thread-reply flex flex-col gap-1">
+        <div className="group/thread-reply relative flex flex-col">
           <MarkdownView typeScale="compact">{REPLY}</MarkdownView>
-          <ThreadReplyActions
+          <ReplyRow
             text={REPLY}
-            onReact={() => {}}
-            onQuote={() => {}}
             onRetry={() => {}}
-            revealOnHover={false}
+            onRate={() => {}}
+            onQuote={() => {}}
+            onReact={() => {}}
           />
         </div>
         <ThreadMessage text="And Mumbai too." queued />

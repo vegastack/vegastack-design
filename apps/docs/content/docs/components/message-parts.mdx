@@ -46,7 +46,14 @@ import { SourceList } from "@/components/ui/source-list";
     <MarkdownView typeScale="reading" citation={cite}>{answer}</MarkdownView>
     <SourceList sources={sources} />
     <div className="flex items-center gap-2">
-      <ReplyRow>{/* Copy, Try again, 👍, 👎 */}</ReplyRow>
+      <ReplyRow
+        text={answer.text}
+        onRetry={retry}
+        rating={rating}
+        onRate={rate}
+        onQuote={quote}
+        model="Answered by Sonnet 5.5 · Medium"
+      />
       <MessageTime date={answer.createdAt} reveal="hover" />
     </div>
   </MessageContent>
@@ -85,6 +92,25 @@ through the one `useAnnouncer` region.
 
 <ComponentPreview
   name="messageParts"
+  file="components/preview/message-parts.tsx"
+/>
+
+### One action row per reply: ReplyRow
+
+`ReplyRow` is a reply's one action row, on its last message, 6 under the content: Copy · Try again ·
+👍 · 👎 · ⋯ (Quote, React, Add to page, and who answered). The buttons' inset is pulled back, so the
+first glyph lines up with the text. The latest answer's row stays in view (`reveal="always"`, the
+default); an older reply's shows on hover or focus inside the turn gap (`reveal="hover"`), so no row
+is reserved. The reply's root (`Message`, or anything carrying `group/thread-reply`) is `relative`.
+
+An action without its handler is not shown: a reader who may not act gets Copy alone, and a host
+with its own rating flow (a "What went wrong?" step under 👎) leaves out `onRate` and passes its
+toggles as children, in the ratings' place. `pending` holds Try again, 👍 and 👎 while a write is
+in flight. `MessageActions` (a container for the host's own buttons) and `ThreadReplyActions` stay
+until R2.
+
+<ComponentPreview
+  name="messagePartsReplyRow"
   file="components/preview/message-parts.tsx"
 />
 
@@ -434,11 +460,10 @@ muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`
   also announced itself would be read twice.
 - A step's status and a plan item's state are read out from `statusLabels` and `stateLabels`, since
   the icon alone shows them.
-- `ReplyRow` keeps its buttons in the Tab order while hidden: focus reveals them. It makes
-  every button in it one 24px square with a 14px icon, the size of the answer's text (28px and 16px
-  with a coarse pointer or below `sm`, where that text is 16px), whatever size it was given and whether or not a `TooltipTrigger` or `PopoverTrigger` wraps it, so Copy, Try again, 👍
-  and 👎 are always one style. Put only icon buttons in the row. `MessageTime reveal="hover"`
-  reveals the same way.
+- `ReplyRow` is a group named "Reply actions". An older reply's row keeps its buttons in the Tab
+  order while hidden: focus reveals them, and so does an open ⋯. 👍 and 👎 are toggles
+  (`aria-pressed`); `pending` sets `aria-busy` on the row. `MessageTime reveal="hover"` reveals the
+  same way.
 - `MessageActivity` and each step with children are disclosures: buttons with
   `aria-expanded`, opened by Enter or Space, nested ones included. A step's status is read before it
   ("Failed: Opened ies.org"). The live timer is hidden from screen readers while it ticks; the

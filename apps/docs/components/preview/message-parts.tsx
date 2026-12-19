@@ -5,18 +5,14 @@ import {
   BookOpen,
   Brain,
   CalendarDays,
-  CopyIcon,
   FileText,
   Globe,
   Mail,
   Pencil,
   Users,
-  RefreshCcwIcon,
   Search,
   Sparkles,
   SquareCheck,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/message-parts` (dogfoods the registry) → auto-scanned.
@@ -33,6 +29,7 @@ import {
   MessageParts,
   type ChatMessageLike,
   ReplyRow,
+  type ReplyRating,
   MessageActivity,
   MessageActivityFold,
   MessageActivityGroup,
@@ -56,7 +53,6 @@ import {
 import type { ChatDetail } from "@/components/ui/work-log";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { SourceList } from "@/components/ui/source-list";
-import { Toggle } from "@/components/ui/toggle";
 
 const assistant = { name: "Assistant", kind: "agent" as const };
 
@@ -70,23 +66,20 @@ function AgentHeader({ name = "Assistant" }: { name?: string }): ReactNode {
 }
 
 function Actions({ reveal }: { reveal?: "hover" | "always" }): ReactNode {
-  // Ghost buttons for actions, toggles for the rating — the row makes every one the same 24px
-  // square with a 14px icon (28px and 16px on touch).
+  // The reply's one row: Copy · Try again · 👍 · 👎 · ⋯ (Quote, React, Add to page, who answered).
+  const [rating, setRating] = useState<ReplyRating>(null);
   return (
-    <ReplyRow reveal={reveal}>
-      <Button size="icon-sm" variant="ghost" aria-label="Copy">
-        <CopyIcon aria-hidden />
-      </Button>
-      <Button size="icon-sm" variant="ghost" aria-label="Try again">
-        <RefreshCcwIcon aria-hidden />
-      </Button>
-      <Toggle aria-label="Good answer">
-        <ThumbsUpIcon aria-hidden />
-      </Toggle>
-      <Toggle aria-label="Bad answer">
-        <ThumbsDownIcon aria-hidden />
-      </Toggle>
-    </ReplyRow>
+    <ReplyRow
+      reveal={reveal}
+      text={ANSWER}
+      onRetry={() => {}}
+      rating={rating}
+      onRate={setRating}
+      onQuote={() => {}}
+      onReact={() => {}}
+      onAddToPage={() => {}}
+      model="Answered by Sonnet 5.5 · Medium"
+    />
   );
 }
 
@@ -213,7 +206,7 @@ export function messageParts(): ReactNode {
             <Answer />
             <SourceList sources={WEB_SOURCES.slice(0, 3)} />
             <div className="flex items-center gap-2">
-              <Actions reveal="always" />
+              <Actions />
               <MessageTime date={TEN_MINUTES_AGO} now={NOW} reveal="hover" />
             </div>
           </MessageContent>
@@ -1038,6 +1031,47 @@ export function messagePartsTurnError(): ReactNode {
     <Wrapper className="items-start justify-start bg-background">
       <div className="w-full max-w-180">
         <MessageParts message={message} onRetry={() => {}} />
+      </div>
+    </Wrapper>
+  );
+}
+
+export function messagePartsReplyRow(): ReactNode {
+  // One row per reply, on its last message: the latest answer's in view; an older reply's shows on
+  // hover inside the turn gap (no row reserved); a reader who may only read gets Copy alone.
+  return (
+    <Wrapper className="items-start justify-start">
+      <div className="flex w-full max-w-170 flex-col gap-10">
+        <Message>
+          <MessageContent>
+            <p>An older answer: hover it for its row.</p>
+            <Actions reveal="hover" />
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <p>The latest answer keeps its row in view.</p>
+            <Actions />
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <p>A reader who may not act sees Copy alone.</p>
+            <ReplyRow text="A reader who may not act sees Copy alone." />
+          </MessageContent>
+        </Message>
+        <Message>
+          <MessageContent>
+            <p>While a rating saves, the writes hold.</p>
+            <ReplyRow
+              text="While a rating saves, the writes hold."
+              onRetry={() => {}}
+              rating="up"
+              onRate={() => {}}
+              pending
+            />
+          </MessageContent>
+        </Message>
       </div>
     </Wrapper>
   );

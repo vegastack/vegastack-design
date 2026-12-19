@@ -6,7 +6,7 @@ import { Button } from "./button";
 import { Message, MessageContent } from "./message";
 import { Toggle } from "./toggle";
 import {
-  ReplyRow,
+  MessageActions,
   MessageActivity,
   MessageActivityNote,
   MessageNotice,
@@ -56,9 +56,9 @@ test("actions show on hover or focus and hold their place while hidden", async (
     <Message data-testid="message">
       <MessageContent>
         <p>An answer.</p>
-        <ReplyRow>
+        <MessageActions>
           <Button size="icon-xs" variant="ghost" aria-label="Copy" />
-        </ReplyRow>
+        </MessageActions>
       </MessageContent>
     </Message>,
   );

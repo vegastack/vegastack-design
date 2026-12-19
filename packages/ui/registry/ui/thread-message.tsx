@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.178.0 sha256-KJnwH7eKLC/2ZWmex0NrDMjsMFsbo+uAmsKV+DVRiXk=
+// @vegastack thread-message@0.178.0 sha256-JbPm1pAm7C4FLiET8eVC0NgmKFFgeTPHdAN3abeUVgo=
 
 "use client";
 
@@ -48,7 +48,7 @@ import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
  * ThreadMessage — a person's message in a thread. Your own sit on the right in a soft tint of the
  * agent's own colour (COL-35, decision 71); other people's on the left under their name, on the
  * quiet muted ground. AgentScope sets that colour for everything inside a thread.
- * ThreadReplyActions are an agent reply's actions (React, Copy, Quote, Retry), QuotedReplyChip the
+ * ThreadReplyActions (old, merged into `ReplyRow`) are an agent reply's actions, QuotedReplyChip the
  * composer's chip for a quoted reply, and ThreadDayDivider the day that stays in view while the
  * thread scrolls.
  * ----------------------------------------------------------------------------------------------*/
@@ -393,7 +393,7 @@ function ThreadMessage({
           data-slot="thread-message-actions"
           className={cn(
             "absolute top-full flex items-center gap-0.5 pt-1.5 text-xs text-muted-foreground opacity-0 transition-opacity duration-instant group-focus-within/thread-message:opacity-100 group-hover/thread-message:opacity-100 pointer-coarse:opacity-100",
-            own ? "end-0 -me-1" : "start-0 -ms-1",
+            own ? "end-0 -me-1.5" : "start-0 -ms-1.5",
           )}
         >
           {own && time != null ? (
@@ -403,14 +403,14 @@ function ThreadMessage({
             <CopyButton
               value={markdownAsShown(text, chipResolver)}
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               copyLabel="Copy message"
             />
           ) : null}
           {own && onEdit ? (
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               aria-label="Edit message"
               onClick={onEdit}
             >
@@ -423,7 +423,10 @@ function ThreadMessage({
   );
 }
 
-/** Props accepted by `ThreadReplyActions`. */
+/**
+ * Props accepted by `ThreadReplyActions`.
+ * @deprecated Use `ReplyRowProps` from message-parts (DS-2.38); retires in R2.
+ */
 export interface ThreadReplyActionsProps extends Omit<
   React.ComponentProps<"div">,
   "children"
@@ -449,6 +452,8 @@ export interface ThreadReplyActionsProps extends Omit<
  * failed. The caller supplies the handlers; an action without one is left out. They show on hover
  * or focus of the reply (always on touch) when the reply's root carries `group/thread-reply`.
  *
+ * @deprecated Merged into `ReplyRow` (message-parts, DS-2.38): Copy · Try again · 👍 · 👎 · ⋯ with
+ * Quote and React; retires in R2.
  * @example
  * <div className="group/thread-reply">
  *   <MarkdownView>{reply.text}</MarkdownView>

@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.176.0 sha256-hVEmQqZtX/dLE6qfzDz/dzVAY+XO1J2EgF/RddGzc9c=
+// @vegastack message-parts@0.176.0 sha256-aHwc2Im5qvpfD3ujbIKPohJGkgbIh2Q8EVLp34IcXrI=
 
 "use client";
 
@@ -12,7 +12,14 @@ import {
   CircleMinus,
   CircleX,
   CornerDownRight,
+  Ellipsis,
+  FilePlus2,
   Minus,
+  Quote,
+  RotateCcw,
+  SmilePlus,
+  ThumbsDown,
+  ThumbsUp,
   X,
   FileText,
 } from "lucide-react";
@@ -20,11 +27,24 @@ import { cn, proseReading } from "@vegastack/design";
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { formatDuration } from "@/lib/date-time";
 import {
@@ -32,9 +52,15 @@ import {
   type RelativeTimeProps,
 } from "@/components/ui/relative-time";
 import { Separator } from "@/components/ui/separator";
-import { useShownText } from "@/components/ui/inline-chip";
+import {
+  markdownAsShown,
+  useInlineChipResolver,
+  useShownText,
+} from "@/components/ui/inline-chip";
+import { QUICK_REACTIONS } from "@/components/ui/reactions";
 import { SiteIcon } from "@/components/ui/source-list";
 import { Spinner } from "@/components/ui/spinner";
+import { Toggle } from "@/components/ui/toggle";
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import {
@@ -540,72 +566,212 @@ export function MessageDisclaimer({
  * ReplyRow
  * ----------------------------------------------------------------------------------------------*/
 
+/** A rating of a reply: 👍 (`up`), 👎 (`down`), or none. */
+export type ReplyRating = "up" | "down" | null;
+
 /** Props accepted by `ReplyRow`. */
 export interface ReplyRowProps extends React.ComponentProps<"div"> {
   /**
-   * `hover` — shown while the pointer is over the message or focus is inside it, and always on a
-   * touch screen. `always` — for the last message, where the next step is likely one of these.
-   * @default "hover"
+   * `always` — the latest answer's row, in view, 6 under the content. `hover` — an older reply's:
+   * it sits in the gap under the reply (the turn gap, so no row is reserved) and shows while the
+   * pointer is over the reply or focus is inside it, always on a touch screen. The reply's root
+   * (`Message`, or any element carrying `group/thread-reply`) must be `relative`.
+   * @default "always"
    */
   reveal?: "hover" | "always";
-  /** Names the group of buttons. @default "Message actions" */
+  /** Names the group of buttons. @default "Reply actions" */
   label?: string;
+  /** The reply's text, as Markdown, for Copy (chips copy as the reader sees them); none, or blank, hides Copy. @default undefined */
+  text?: string;
+  /** Asks the agent for this answer again. Without it, Try again is not shown. @default undefined */
+  onRetry?: () => void;
+  /** The reader's rating, pressing 👍 or 👎. @default null */
+  rating?: ReplyRating;
+  /**
+   * Rates the reply (`null` takes the rating back). Without it, 👍 and 👎 are not shown, so a reader
+   * who may not rate never sees them; a host with its own rating flow passes its toggles as children.
+   * @default undefined
+   */
+  onRate?: (next: ReplyRating) => void;
+  /** ⋯ › Quote: quotes the reply into the composer (`QuotedReplyChip`). @default undefined */
+  onQuote?: () => void;
+  /** ⋯ › React: reacts with the picked emoji. @default undefined */
+  onReact?: (emoji: string) => void;
+  /** ⋯ › Add to page: keeps the answer on a page. @default undefined */
+  onAddToPage?: () => void;
+  /** ⋯'s last line, muted: who answered ("Answered by Sonnet 5.5 · Medium"). @default undefined */
+  model?: React.ReactNode;
+  /**
+   * A write is in flight (a rating saving, a retry starting): Try again, 👍 and 👎 hold disabled;
+   * Copy and ⋯ stay.
+   * @default false
+   */
+  pending?: boolean;
+  /** More actions, in the ratings' place (a host's own 👍 · 👎 with a "What went wrong?" step). @default undefined */
+  children?: React.ReactNode;
 }
 
 /**
  * Shown while the pointer is over the `Message` or focus is inside it, always on a touch screen —
- * `ReplyRow reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
+ * `MessageActions reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
  */
 const REVEAL_ON_HOVER =
   "opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
 /**
- * One button style in the actions row, whatever size a host passes: every button in it (a `Button`,
- * `CopyButton` or `Toggle`, bare or inside a `TooltipTrigger` or `PopoverTrigger`, which rename its
- * `data-slot`) is a 24px square with a 14px icon, the size of the answer's text, and 28px with a
- * 16px icon where that text is 16px (a coarse pointer or below `sm`), so Copy, Retry, 👍 and 👎
- * always match. The buttons touch: the space between two icons is the squares' own. The rules
- * outrank a button's own size rules (an `icon-xs` button's 12px icon,
- * a `Toggle`'s 32px height, the padding beside a `data-icon` icon: `:not([hidden])` lifts the
- * padding rule past `has-data-[icon=…]:ps-*`); an icon given its own `size-*` class keeps it.
+ * An older reply's row: out of the flow, in the gap under the reply, so it reserves no row; shown on
+ * hover or focus of the reply (a `Message` or a `group/thread-reply` root), its own open menu, and
+ * always on touch.
  */
-const ONE_BUTTON_SIZE =
-  "[&_button]:size-6 [&_button]:min-w-6 [&_button:not([hidden])]:px-0 [&_button]:rounded-segment [&_button_svg:not([class*='size-'])]:size-3.5 pointer-coarse:[&_button]:size-7 pointer-coarse:[&_button]:min-w-7 pointer-coarse:[&_button_svg:not([class*='size-'])]:size-4 max-sm:[&_button]:size-7 max-sm:[&_button]:min-w-7 max-sm:[&_button_svg:not([class*='size-'])]:size-4";
+const REPLY_ROW_ON_HOVER =
+  "absolute start-0 top-full z-10 opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 group-hover/thread-reply:opacity-100 group-focus-within/thread-reply:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
 /**
- * `ReplyRow` — Copy, Retry and the rest, in a row under the message. Pass a ghost `Button`
- * for an action and a `Toggle` for a rating (👍, 👎), icon-only; the row makes every button the same
- * 24px square with a 14px icon (28px and 16px on touch), whatever size it was given or whatever
- * trigger wraps it. Their
- * place is kept while they are hidden, so the conversation never jumps. Hover reveals them across
- * the whole `Message`; outside one, only over the row itself.
+ * `ReplyRow` — an agent reply's one action row, on its last message: Copy · Try again · 👍 · 👎 · ⋯
+ * (Quote, React, Add to page, and who answered). It sits 6 under the content with the buttons' inset
+ * pulled back, so the first glyph lines up with the text. The latest answer's row is in view
+ * (`reveal="always"`); older replies show theirs on hover inside the turn gap (`reveal="hover"`).
+ * An action without its handler is not shown, so a reader who may not act sees only Copy; `pending`
+ * holds the writes while one is in flight.
  *
  * @example
- * <ReplyRow>
- *   <Button size="icon-sm" variant="ghost" aria-label="Copy"><Copy aria-hidden /></Button>
- *   <Toggle aria-label="Good answer"><ThumbsUp aria-hidden /></Toggle>
- * </ReplyRow>
+ * <ReplyRow text={reply.text} onRetry={retry} rating={rating} onRate={rate}
+ *   onQuote={quote} model="Answered by Sonnet 5.5 · Medium" />
  */
 export function ReplyRow({
-  reveal = "hover",
-  label = "Message actions",
+  reveal = "always",
+  label = "Reply actions",
+  text,
+  onRetry,
+  rating = null,
+  onRate,
+  onQuote,
+  onReact,
+  onAddToPage,
+  model,
+  pending = false,
   className,
+  children,
   ...props
 }: ReplyRowProps) {
+  const chipResolver = useInlineChipResolver();
+  const more = Boolean(onQuote || onReact || onAddToPage || model);
   return (
     <div
-      data-slot="message-actions"
+      data-slot="reply-row"
       data-reveal={reveal}
       role="group"
       aria-label={label}
+      aria-busy={pending || undefined}
       className={cn(
-        "flex min-w-0 items-center text-muted-foreground",
-        ONE_BUTTON_SIZE,
-        reveal === "hover" && REVEAL_ON_HOVER,
+        "-ms-1.5 mt-1.5 flex min-w-0 items-center gap-0.5 text-muted-foreground",
+        reveal === "hover" && REPLY_ROW_ON_HOVER,
         className,
       )}
       {...props}
-    />
+    >
+      {text?.trim() ? (
+        <CopyButton
+          value={markdownAsShown(text, chipResolver)}
+          variant="ghost"
+          size="icon-sm"
+          copyLabel="Copy"
+        />
+      ) : null}
+      {onRetry ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Try again"
+          disabled={pending}
+          onClick={onRetry}
+        >
+          <RotateCcw aria-hidden="true" strokeWidth={1.5} />
+        </Button>
+      ) : null}
+      {onRate ? (
+        <>
+          <Toggle
+            size="sm"
+            aria-label="Helpful"
+            pressed={rating === "up"}
+            disabled={pending}
+            onPressedChange={(on) => onRate(on ? "up" : null)}
+            className="size-7 px-0"
+          >
+            <ThumbsUp aria-hidden="true" strokeWidth={1.5} className="size-4" />
+          </Toggle>
+          <Toggle
+            size="sm"
+            aria-label="Not helpful"
+            pressed={rating === "down"}
+            disabled={pending}
+            onPressedChange={(on) => onRate(on ? "down" : null)}
+            className="size-7 px-0"
+          >
+            <ThumbsDown
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="size-4"
+            />
+          </Toggle>
+        </>
+      ) : null}
+      {children}
+      {more ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="ghost" size="icon-sm" aria-label="More" />}
+          >
+            <Ellipsis aria-hidden="true" strokeWidth={1.5} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            {onQuote ? (
+              <DropdownMenuItem onClick={onQuote}>
+                <Quote aria-hidden="true" strokeWidth={1.5} />
+                Quote
+              </DropdownMenuItem>
+            ) : null}
+            {onReact ? (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <SmilePlus aria-hidden="true" strokeWidth={1.5} />
+                  React
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {QUICK_REACTIONS.map((emoji) => (
+                    <DropdownMenuItem
+                      key={emoji}
+                      onClick={() => onReact(emoji)}
+                    >
+                      {emoji}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ) : null}
+            {onAddToPage ? (
+              <DropdownMenuItem onClick={onAddToPage}>
+                <FilePlus2 aria-hidden="true" strokeWidth={1.5} />
+                Add to page
+              </DropdownMenuItem>
+            ) : null}
+            {model ? (
+              <>
+                {onQuote || onReact || onAddToPage ? (
+                  <DropdownMenuSeparator />
+                ) : null}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    {model}
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
+              </>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </div>
   );
 }
 
@@ -1608,14 +1774,65 @@ export function MessageActivityResults({
   );
 }
 
-// The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).
+// The old name, published beside the new one for one release (P43); it retires in R2 (DS-3.11).
+// It keeps today's shape: a container for the host's own buttons, its place held while hidden.
+
 /**
- * @deprecated Renamed `ReplyRow` (DS-2.9); retires in R2.
- * @example <ReplyRow>…</ReplyRow>
+ * Props accepted by `MessageActions`.
+ * @deprecated Use `ReplyRowProps` (DS-2.38); retires in R2.
  */
-export const MessageActions = ReplyRow;
-/** @deprecated Renamed `ReplyRowProps` (DS-2.9); retires in R2. */
-export type MessageActionsProps = ReplyRowProps;
+export interface MessageActionsProps extends React.ComponentProps<"div"> {
+  /**
+   * `hover` — shown while the pointer is over the message or focus is inside it, and always on a
+   * touch screen. `always` — for the last message, where the next step is likely one of these.
+   * @default "hover"
+   */
+  reveal?: "hover" | "always";
+  /** Names the group of buttons. @default "Message actions" */
+  label?: string;
+}
+
+/**
+ * One button style in the actions row, whatever size a host passes: every button in it (a `Button`,
+ * `CopyButton` or `Toggle`, bare or inside a `TooltipTrigger` or `PopoverTrigger`, which rename its
+ * `data-slot`) is a 24px square with a 14px icon, and 28px with a 16px icon on a coarse pointer or
+ * below `sm`, so Copy, Retry, 👍 and 👎 always match. An icon given its own `size-*` class keeps it.
+ */
+const ONE_BUTTON_SIZE =
+  "[&_button]:size-6 [&_button]:min-w-6 [&_button:not([hidden])]:px-0 [&_button]:rounded-segment [&_button_svg:not([class*='size-'])]:size-3.5 pointer-coarse:[&_button]:size-7 pointer-coarse:[&_button]:min-w-7 pointer-coarse:[&_button_svg:not([class*='size-'])]:size-4 max-sm:[&_button]:size-7 max-sm:[&_button]:min-w-7 max-sm:[&_button_svg:not([class*='size-'])]:size-4";
+
+/**
+ * `MessageActions` — the host's own buttons in a row under the message, their place kept while
+ * hidden. Merged into `ReplyRow`, which draws the row's actions itself.
+ *
+ * @deprecated Use `ReplyRow` (DS-2.38); retires in R2.
+ * @example
+ * <MessageActions>
+ *   <Button size="icon-sm" variant="ghost" aria-label="Copy"><Copy aria-hidden /></Button>
+ * </MessageActions>
+ */
+export function MessageActions({
+  reveal = "hover",
+  label = "Message actions",
+  className,
+  ...props
+}: MessageActionsProps) {
+  return (
+    <div
+      data-slot="message-actions"
+      data-reveal={reveal}
+      role="group"
+      aria-label={label}
+      className={cn(
+        "flex min-w-0 items-center text-muted-foreground",
+        ONE_BUTTON_SIZE,
+        reveal === "hover" && REVEAL_ON_HOVER,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
 /* ------------------------------------------------------------------------------------------------
  * MessageParts — one agent turn, drawn straight from its AI SDK `UIMessage` parts.

@@ -19712,7 +19712,11 @@
         "@vegastack/thread-task-list",
         "@vegastack/work-log",
         "@vegastack/markdown-view",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/copy-button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/toggle",
+        "@vegastack/reactions"
       ],
       "files": [
         {
