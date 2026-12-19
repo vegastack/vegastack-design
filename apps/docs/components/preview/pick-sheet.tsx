@@ -10,8 +10,8 @@ import { PickSheet } from "@/components/ui/pick-sheet";
 function PickSheetExample() {
   const [who, setWho] = useState("priya");
   const people = [
-    { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels" },
-    { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune" },
+    { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels", section: "Likely" },
+    { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune", section: "Everyone" },
   ];
   return (
     <Wrapper>

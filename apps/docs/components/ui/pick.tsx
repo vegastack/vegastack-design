@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-ip+mm3FKfu3Dw7+ZbiUT+EVm9l3cAQ7JTiQu3Wvr5W4=
+// @vegastack pick@0.183.0 sha256-5tl4SEJebE+ppqrApZzRd1XvF+XfTJCMqsmSBuFIx8o=
 
 "use client";
 
@@ -302,6 +302,11 @@ export interface PickRowOption {
   meta?: React.ReactNode;
   /** A face, a mark, a logo. @default undefined */
   lead?: React.ReactNode;
+  /**
+   * The group it's listed under ("Likely", "Everyone"). A label is drawn where the group
+   * changes. @default undefined
+   */
+  section?: string;
 }
 
 /** Props accepted by `PickRows`. */
@@ -338,11 +343,27 @@ export function PickRows({
       aria-multiselectable={multiple || undefined}
       className="flex flex-col"
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const on = picked.has(option.id);
+        const section =
+          option.section && option.section !== options[index - 1]?.section
+            ? option.section
+            : null;
         return (
+          <React.Fragment key={option.id}>
+          {section ? (
+            <div
+              role="presentation"
+              data-slot="pick-section"
+              className={cn(
+                "text-muted-foreground",
+                sheet ? "px-2 pt-3 pb-1 text-sm" : "px-2 pt-2 pb-0.5 text-xs",
+              )}
+            >
+              {section}
+            </div>
+          ) : null}
           <button
-            key={option.id}
             type="button"
             role="option"
             aria-selected={on}
@@ -379,7 +400,7 @@ export function PickRows({
               <span
                 className={cn(
                   "block truncate",
-                  sheet ? "text-base" : "text-sm",
+                  sheet ? "text-base" : "text-small",
                 )}
               >
                 {option.label}
@@ -405,6 +426,7 @@ export function PickRows({
               />
             ) : null}
           </button>
+          </React.Fragment>
         );
       })}
     </div>
@@ -516,6 +538,74 @@ const sameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
+/**
+ * The picker's month, as drawn: the title at the start and the arrows at the end, one-letter
+ * weekdays, no days of the next or last month, today in blue, past days faded, the pick a filled
+ * foreground circle (not the accent). 28px rows on the web, 40px in the sheet.
+ */
+function monthProps(sheet: boolean) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return {
+    weekStartsOn: 1 as const,
+    showOutsideDays: false,
+    className: cn(
+      "w-full bg-transparent p-0 pb-1",
+      sheet ? "[--cell-size:--spacing(10)]" : "[--cell-size:--spacing(7)]",
+    ),
+    formatters: {
+      formatWeekdayName: (date: Date) =>
+        date.toLocaleDateString(undefined, { weekday: "narrow" }),
+    },
+    modifiers: { past: { before: today } },
+    modifiersClassNames: { past: "text-muted-foreground/50" },
+    classNames: {
+      root: "w-full",
+      months: "relative flex flex-col",
+      month: "flex w-full flex-col",
+      nav: cn(
+        "absolute end-0 top-0 flex items-center gap-2 text-muted-foreground",
+        sheet ? "h-8 pe-1" : "h-6",
+      ),
+      button_previous:
+        "grid size-5 place-items-center rounded-capsule outline-none state-layer aria-disabled:opacity-50 [&>svg]:size-4",
+      button_next:
+        "grid size-5 place-items-center rounded-capsule outline-none state-layer aria-disabled:opacity-50 [&>svg]:size-4",
+      month_caption: cn(
+        "flex items-center justify-start font-medium",
+        sheet ? "h-8 px-1 text-chat" : "h-6 text-xs",
+      ),
+      caption_label: "select-none",
+      month_grid: "w-full border-collapse",
+      weekdays: "grid grid-cols-7",
+      weekday: cn(
+        "h-6 text-center leading-6 font-normal text-muted-foreground select-none",
+        sheet ? "text-small" : "text-2xs",
+      ),
+      weeks: "flex flex-col gap-0.5",
+      week: "grid grid-cols-7",
+      day: cn(
+        "group/day relative grid place-items-center p-0 text-center tabular-nums select-none",
+        sheet ? "h-10 text-base" : "h-7 text-xs",
+      ),
+      day_button: cn(
+        "aspect-auto min-w-0 p-0 text-[length:inherit] font-normal",
+        sheet ? "size-9" : "size-6",
+        "group-data-[today=true]/day:font-semibold group-data-[today=true]/day:text-tag-blue-text group-[[data-today=true]:not([data-selected=true])]/day:border-0",
+        "data-[selected-single=true]:bg-foreground data-[selected-single=true]:font-medium data-[selected-single=true]:text-background",
+        "data-[range-start=true]:bg-foreground data-[range-start=true]:text-background data-[range-end=true]:bg-foreground data-[range-end=true]:text-background data-[range-middle=true]:bg-transparent",
+      ),
+      range_start: "bg-foreground/7 rounded-s-capsule",
+      range_middle: "bg-foreground/7",
+      range_end: "bg-foreground/7 rounded-e-capsule",
+      today: "",
+      outside: "invisible",
+      disabled: "text-muted-foreground opacity-50",
+      hidden: "invisible",
+    },
+  };
+}
+
 /** Props accepted by `PickDate`. */
 export interface PickDateProps {
   /** Relative chips first ("Today", "Tomorrow", "Fri", "Next week"). */
@@ -566,9 +656,10 @@ export function PickDate({
       >
         {range ? (
           <Calendar
+            {...monthProps(sheet)}
             mode="range"
-            weekStartsOn={1}
             selected={value && !(value instanceof Date) ? value : undefined}
+            defaultMonth={value && !(value instanceof Date) ? value.from : undefined}
             onSelect={(next) => {
               if (next?.from && next.to) {
                 onValueChange({ from: next.from, to: next.to });
@@ -578,8 +669,8 @@ export function PickDate({
           />
         ) : (
           <Calendar
+            {...monthProps(sheet)}
             mode="single"
-            weekStartsOn={1}
             selected={single ?? undefined}
             defaultMonth={single ?? undefined}
             onSelect={(next) => {

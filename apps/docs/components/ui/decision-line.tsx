@@ -1,4 +1,4 @@
-// @vegastack decision-line@0.183.0 sha256-tyWGQPG+WqVlyWOnBmSAMxWA9gxoASHCiN0yPQTLc4s=
+// @vegastack decision-line@0.183.0 sha256-BxGXrlIGzVYD9XTQmWe5EgYNhQgZ5xtZnnG5kQe2+iU=
 
 "use client";
 
@@ -76,7 +76,7 @@ export function DecisionLine({
       data-slot="decision-line"
       {...props}
       className={cn(
-        "flex min-w-0 items-start gap-2 text-sm leading-5 text-muted-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-quick",
+        "flex min-w-0 items-start gap-2 text-small text-muted-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:duration-quick",
         className,
       )}
     >

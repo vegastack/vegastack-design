@@ -23,9 +23,10 @@ const trigger = (value: ReactNode, fill: "sure" | "check" = "sure") => (
 );
 
 const PEOPLE = [
-  { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels" },
-  { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune" },
-  { id: "meera", label: "Meera Iyer", meta: "Purchase" },
+  { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels", section: "Likely" },
+  { id: "me", label: "Me", meta: "You, if it's yours", section: "Likely" },
+  { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune", section: "Everyone" },
+  { id: "meera", label: "Meera Iyer", meta: "Purchase", section: "Everyone" },
 ].map((p) => ({
   ...p,
   lead: <PersonAvatar person={{ name: p.label }} size="xs" />,
@@ -84,7 +85,12 @@ function PickBodiesExample() {
           onValueChange={(v) => setChannel(v as string)}
         />
       </Pick>
-      <Pick trigger={trigger("Fri 11 Dec", "check")} question="When is it due?">
+      <Pick
+        trigger={trigger("Fri 11 Dec", "check")}
+        question="When is it due?"
+        current="Fri 11 Dec"
+        size="md"
+      >
         <PickDate
           presets={[
             { label: "Today", value: day(0) },

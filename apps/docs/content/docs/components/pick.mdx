@@ -23,7 +23,7 @@ import { Pick, PickRows } from "@/components/ui/pick";
 </Pick>;
 ```
 
-`Pick` asks one question about one value. The value is the trigger; the popover shows the question, the current answer at its right, one body, then "None fits" (`allowEmpty`) and "Something else" (`onSomethingElse`), a free answer in your words. A single pick closes it. `PickSheet` is the same on a phone.
+`Pick` asks one question about one value. The value is the trigger; the popover shows the question, the current answer at its right, one body, then "None fits" (`allowEmpty`) and "Something else" (`onSomethingElse`), a free answer in your words. A single pick closes it. `PickSheet` is the same on a phone. Give `PickRows` options a `section` ("Likely", "Everyone") and a label is drawn where the group changes.
 
 <ComponentPreview name="pick" file="components/preview/pick.tsx" />
 
@@ -35,7 +35,7 @@ import { Pick, PickRows } from "@/components/ui/pick";
 
 ### Bodies
 
-`PickChoice`, `PickDate`, `PickAmount`, `PickScale`, `PickTone` and `PickColour`; `PickStyle` takes thumbnails.
+`PickChoice`, `PickDate`, `PickAmount`, `PickScale`, `PickTone` and `PickColour`; `PickStyle` takes thumbnails. `PickDate`'s month is the picker's own: the title at the start and the arrows at the end, one-letter weekdays, only this month's days, today in blue, past days faded, and the pick a filled circle in the foreground colour.
 
 <ComponentPreview name="pickBodies" file="components/preview/pick.tsx" />
 
