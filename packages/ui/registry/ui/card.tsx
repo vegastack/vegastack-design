@@ -6,6 +6,7 @@ import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@vegastack/design";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function Card({
   className,
@@ -91,11 +92,35 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * LAY-34 (DS-2.31): a body slot stacks its children in a column, 16px apart by default, and takes
+ * `gap` for another step; the app never re-stacks it with `flex flex-col gap-N`. Literal classes,
+ * so a consumer's Tailwind scanner sees them.
+ */
+const BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
+
+function CardContent({
+  className,
+  gap = 4,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** The space between the children, in spacing steps. @default 4 */
+  gap?: keyof typeof BODY_GAP;
+}) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
+      className={cn(
+        "flex flex-col px-(--card-spacing)",
+        BODY_GAP[gap] ?? BODY_GAP[4],
+        className,
+      )}
       {...props}
     />
   );
@@ -114,6 +139,54 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * `CardSkeleton` — a card's placeholder (API-67, DS-2.31): the card's own surface and padding, a
+ * title bar, an optional description bar and `lines` lines of body, hidden from assistive
+ * technology. Name the loading region around it.
+ *
+ * @example
+ * <CardSkeleton lines={3} />
+ */
+function CardSkeleton({
+  lines = 2,
+  description = false,
+  size = "default",
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  /** How many body lines. @default 2 */
+  lines?: number;
+  /** Draws a description bar under the title. @default false */
+  description?: boolean;
+  /** The card's size, as `Card`'s. @default "default" */
+  size?: "default" | "sm";
+}) {
+  return (
+    <Card
+      aria-hidden
+      size={size}
+      data-slot="card-skeleton"
+      className={className}
+      {...props}
+    >
+      <CardHeader>
+        <Skeleton className="h-4 w-32" />
+        {description ? <Skeleton className="h-3.5 w-48 max-w-full" /> : null}
+      </CardHeader>
+      {lines > 0 ? (
+        <CardContent gap={2}>
+          {Array.from({ length: lines }, (_, i) => (
+            <Skeleton
+              key={i}
+              className={cn("h-3.5", i % 2 === 0 ? "w-full" : "w-3/4")}
+            />
+          ))}
+        </CardContent>
+      ) : null}
+    </Card>
+  );
+}
+
 export {
   Card,
   CardHeader,
@@ -122,4 +195,5 @@ export {
   CardAction,
   CardDescription,
   CardContent,
+  CardSkeleton,
 };

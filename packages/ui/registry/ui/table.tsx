@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
@@ -61,12 +62,27 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+/**
+ * API-68 (DS-2.31): `numeric` — a column of numbers ends on the inline end and its figures are
+ * tabular, so digits line up down the column; the app never restates `text-end tabular-nums`.
+ */
+type NumericProps = {
+  /** A column of numbers: end-aligned, tabular figures. @default false */
+  numeric?: boolean;
+};
+
+function TableHead({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<"th"> & NumericProps) {
   return (
     <th
       data-slot="table-head"
+      data-numeric={numeric ? "" : undefined}
       className={cn(
         "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0",
+        numeric && "text-end tabular-nums",
         className,
       )}
       {...props}
@@ -74,12 +90,18 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  numeric = false,
+  ...props
+}: React.ComponentProps<"td"> & NumericProps) {
   return (
     <td
       data-slot="table-cell"
+      data-numeric={numeric ? "" : undefined}
       className={cn(
         "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+        numeric && "text-end tabular-nums",
         className,
       )}
       {...props}
@@ -100,6 +122,72 @@ function TableCaption({
   );
 }
 
+/** Bar widths for `TableSkeleton`'s cells, cycled by column so the columns read apart. */
+const CELL_WIDTHS = ["w-40", "w-24", "w-16", "w-20", "w-12"];
+
+/**
+ * `TableSkeleton` — a table's placeholder at the table's own row height (API-67, DS-2.31): a
+ * header row and `rows` rows of `columns` cells, the first cell widest, hidden from assistive
+ * technology. Name the loading region around it.
+ *
+ * @example
+ * <TableSkeleton rows={8} columns={5} />
+ */
+function TableSkeleton({
+  rows = 5,
+  columns = 4,
+  header = true,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"table">, "children"> & {
+  /** How many body rows. @default 5 */
+  rows?: number;
+  /** How many columns. @default 4 */
+  columns?: number;
+  /** Draws the header row. @default true */
+  header?: boolean;
+}) {
+  const cols = Array.from({ length: Math.max(1, columns) }, (_, i) => i);
+  return (
+    <Table
+      aria-hidden
+      data-slot="table-skeleton"
+      className={className}
+      {...props}
+    >
+      {header ? (
+        <TableHeader>
+          <TableRow>
+            {cols.map((i) => (
+              <TableHead key={i}>
+                <Skeleton
+                  className={cn("h-3", i === 0 ? "w-20" : "w-12")}
+                />
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+      ) : null}
+      <TableBody>
+        {Array.from({ length: Math.max(0, rows) }, (_, r) => (
+          <TableRow key={r}>
+            {cols.map((i) => (
+              <TableCell key={i} className="h-10">
+                <Skeleton
+                  className={cn(
+                    "h-3.5 max-w-full",
+                    CELL_WIDTHS[i % CELL_WIDTHS.length],
+                  )}
+                />
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 export {
   Table,
   TableHeader,
@@ -109,4 +197,5 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableSkeleton,
 };

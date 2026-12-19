@@ -16,32 +16,52 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
 const TEXT_WIDTHS = ["w-48", "w-full", "w-3/4"];
 
 /**
- * `SkeletonText` — placeholder lines while text loads: `text`, 16px bars of varied widths 12px
- * apart (a few lines of a panel); `rows`, full-width 20px bars 8px apart (a list's rows). Hidden
+ * API-67 (DS-2.31): a bar's height and the gap between bars follow the line they stand for — the
+ * cap height of the text size inside its line box — so a placeholder sits where its text will.
+ */
+const TEXT_SIZES = {
+  xs: { bar: "h-3", gap: "gap-1" },
+  sm: { bar: "h-3.5", gap: "gap-1.5" },
+  base: { bar: "h-4", gap: "gap-2" },
+  title: { bar: "h-7", gap: "gap-1" },
+} as const;
+
+/**
+ * `SkeletonText` — placeholder lines while text loads: `text`, bars of varied widths sized from
+ * the text they stand for (`size`); `rows`, full-width 20px bars 8px apart (a list's rows). Hidden
  * from assistive technology; name the loading region around it.
  *
  * @example
  * <SkeletonText lines={3} />
+ * <SkeletonText size="title" />
  */
 function SkeletonText({
-  lines = 3,
+  lines = 1,
+  size = "sm",
   variant = "text",
   className,
   ...props
 }: React.ComponentProps<"div"> & {
-  /** How many lines. @default 3 */
+  /** How many lines. @default 1 */
   lines?: number;
+  /**
+   * The text the lines stand for: `xs` 12px, `sm` 13px body, `base` 15px, `title` a page title.
+   * `rows` ignores it. @default "sm"
+   */
+  size?: keyof typeof TEXT_SIZES;
   /** `text` lines of varied width, or full-width `rows`. @default "text" */
   variant?: "text" | "rows";
 }) {
+  const text = TEXT_SIZES[size] ?? TEXT_SIZES.sm;
   return (
     <div
       aria-hidden
       data-slot="skeleton-text"
       data-variant={variant}
+      data-size={variant === "text" ? size : undefined}
       className={cn(
         "flex flex-col",
-        variant === "text" ? "gap-3" : "gap-2",
+        variant === "text" ? text.gap : "gap-2",
         className,
       )}
       {...props}
@@ -51,7 +71,12 @@ function SkeletonText({
           key={index}
           className={
             variant === "text"
-              ? cn("h-4", TEXT_WIDTHS[index % TEXT_WIDTHS.length])
+              ? cn(
+                  text.bar,
+                  lines === 1
+                    ? "w-48 max-w-full"
+                    : TEXT_WIDTHS[index % TEXT_WIDTHS.length],
+                )
               : "h-5 w-full rounded-item"
           }
         />
