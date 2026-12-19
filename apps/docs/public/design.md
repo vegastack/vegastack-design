@@ -2805,7 +2805,7 @@ display / product / doc type scale, and the `<family>-subtle`/`-hover`/`-active`
 design-lint rules went with them — the radius cap, the shadow ban, the weight ladder, the
 `transition-colors` ban, `hover-without-pressed`, the uppercase-mono rule, the off-scale-text rule,
 the alpha/opacity role rules and the z-band rules among them. The complete rule-by-rule state is
-`skills/internal/review/references/lint-rules.md`, and the token vocabulary is
+`skills/internal/ds-review/references/lint-rules.md`, and the token vocabulary is
 `skills/internal/component/references/tokens.md`; both are gated against the script by
 `tooling/skill-lint.mjs`.
 

@@ -131,7 +131,7 @@ Every PR gets one independent review. Codex is the default:
 codex exec -s read-only "Review this branch against origin/main for correctness and security; report high/medium/low with file:line and a fix" < /dev/null
 ```
 
-Close stdin (`< /dev/null`) or the command waits forever. If Codex is unavailable, run the `review` skill in
+Close stdin (`< /dev/null`) or the command waits forever. If Codex is unavailable, run the `ds-review` skill in
 a Claude subagent and say so in the PR. Verify every finding against the source, then put the findings and
 their resolutions in the PR description.
 

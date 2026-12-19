@@ -1,5 +1,8 @@
 # performance eval results
 
+On 20-12-2026 cases 3 and 4 became held out, two near-miss cases were added and case 2 moved to
+thread vocabulary; the run below predates that and is kept as history until the next run.
+
 Run 15-12-2026 · model: Claude Sonnet (fresh subagent per case, loaded only this skill: SKILL.md + references/, no evals/) · graded strictly by the coordinator agent (Opus 5.5) against `expectations[]`.
 
 **Pass rate: 4/4.**

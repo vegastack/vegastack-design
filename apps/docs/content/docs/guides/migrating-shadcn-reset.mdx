@@ -1159,8 +1159,8 @@ rg -n 'toast\.(success|error|warning|info|loading|custom|dismiss)\(|toastManager
 rg -n 'import \{[^}]*\b(Button|Badge|Alert|Card|Dialog|Sheet|Input|Table|Field|Select|Combobox|Progress|Empty|Kbd|Avatar|Spinner|Toast)[A-Za-z]*Props\b' --glob '!components/ui/**'
 ```
 
-If your project is a design-system consumer rather than a plain app, the `vegastack-design-audit`
-agent skill runs all of these plus the focus-glow and status-ink checks and reports them with
+If your project is a design-system consumer rather than a plain app, the `vegastack-audit` agent
+skill runs all of these plus the focus-glow and status-ink checks and reports them with
 severities — see [Agent skills](/docs/guides/agent-skills).
 
 ## 13. If you see X, it means Y

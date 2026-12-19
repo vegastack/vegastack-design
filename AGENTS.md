@@ -41,8 +41,8 @@ Build rules, enforced by `design-lint` and the verify scripts, with detail in `d
 | You are about to…                          | Do this                                                                                                                            |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Add or change a component, hook or block   | `component` skill (first question: does upstream ship it?)                                                                         |
-| Review or audit                            | `review` skill                                                                                                                     |
-| Release, deploy, recover, pull into an app | `docs/RUNBOOK.md` (the `ship` skill points there)                                                                                  |
+| Review or audit                            | `ds-review` skill (a consumer app: `vegastack-audit`; captures: `vegastack-screen-review`)                                         |
+| Release, deploy, recover, pull into an app | `docs/RUNBOOK.md` (the `ds-release` skill points there)                                                                            |
 | A red CI run                               | the named failing stage; `docs/RUNBOOK.md` § What CI runs                                                                          |
 | Runners, schedules, cross-repo CI          | [web's `docs/ci-architecture.md`](https://github.com/vegastack/vegastack-ai-platform-web-app/blob/develop/docs/ci-architecture.md) |
 | Write a docs page                          | `design.md` § Docs canon, `docs/decisions.md` § Docs authoring                                                                     |

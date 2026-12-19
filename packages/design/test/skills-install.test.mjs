@@ -23,7 +23,12 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = join(HERE, "..");
 const SKILLS = join(PKG, "skills");
-const { main } = await import(join(PKG, "bin/skills.mjs"));
+const { main, RETIRED_SKILLS } = await import(join(PKG, "bin/skills.mjs"));
+// Any bundled skill will do for the conflict tests; naming one would tie them to a skill's name.
+const SAMPLE = readdirSync(SKILLS, { withFileTypes: true })
+  .filter((e) => e.isDirectory())
+  .map((e) => e.name)
+  .sort()[0];
 
 let failures = 0;
 const tmpRoots = [];
@@ -164,7 +169,7 @@ test("--codex installs only the Codex surface", () => {
 
 test("refuses to overwrite a differing file, and leaves it untouched", () => {
   const dir = scratch();
-  const target = join(dir, ".claude/skills/vegastack-design-system/SKILL.md");
+  const target = join(dir, `.claude/skills/${SAMPLE}/SKILL.md`);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, "MY OWN VERSION\n");
 
@@ -180,30 +185,28 @@ test("refuses to overwrite a differing file, and leaves it untouched", () => {
 
 test("a refused install writes nothing at all — not even the non-conflicting files", () => {
   const dir = scratch();
-  const target = join(dir, ".claude/skills/vegastack-design-system/SKILL.md");
+  const target = join(dir, `.claude/skills/${SAMPLE}/SKILL.md`);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, "MY OWN VERSION\n");
 
   run(["install", "--dir", dir, "--claude"]);
   assert.deepEqual(
     filesUnder(join(dir, ".claude/skills")),
-    ["vegastack-design-system/SKILL.md"],
+    [`${SAMPLE}/SKILL.md`],
     "a conflict in one file must not let sibling files land half-installed",
   );
 });
 
 test("--force overwrites a differing file", () => {
   const dir = scratch();
-  const target = join(dir, ".claude/skills/vegastack-design-system/SKILL.md");
+  const target = join(dir, `.claude/skills/${SAMPLE}/SKILL.md`);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, "MY OWN VERSION\n");
 
   const { code } = run(["install", "--dir", dir, "--claude", "--force"]);
   assert.equal(code, 0);
   assert.ok(
-    readFileSync(target).equals(
-      readFileSync(join(SKILLS, "vegastack-design-system/SKILL.md")),
-    ),
+    readFileSync(target).equals(readFileSync(join(SKILLS, SAMPLE, "SKILL.md"))),
     "--force did not restore the bundled content",
   );
 });
@@ -212,7 +215,7 @@ test("refuses to write through a symlinked skill directory", () => {
   const dir = scratch();
   const elsewhere = scratch();
   mkdirSync(join(dir, ".claude/skills"), { recursive: true });
-  symlinkSync(elsewhere, join(dir, ".claude/skills/vegastack-design-system"));
+  symlinkSync(elsewhere, join(dir, ".claude/skills", SAMPLE));
 
   const { code, output } = run(["install", "--dir", dir, "--claude"]);
   assert.equal(code, 1);
@@ -238,6 +241,161 @@ test("refuses to write through a symlinked surface directory", () => {
     0,
     "wrote through the symlink into another directory",
   );
+});
+
+// Byte-exact copies of two retired skills as this package once shipped them.
+const SHIPPED = JSON.parse(
+  readFileSync(join(HERE, "retired-skill-fixtures.json"), "utf8"),
+).skills;
+
+/** Plant a genuine shipped copy of a retired skill. */
+function plantShipped(dir, surface, skill) {
+  const target = join(dir, surface, skill);
+  for (const [rel, content] of Object.entries(SHIPPED[skill])) {
+    mkdirSync(dirname(join(target, rel)), { recursive: true });
+    writeFileSync(join(target, rel), content);
+  }
+  return target;
+}
+
+/** Plant a skill directory of the project's own, whose SKILL.md declares `name`. */
+function plantOwn(dir, surface, folder, name, body = "") {
+  const target = join(dir, surface, folder);
+  mkdirSync(target, { recursive: true });
+  writeFileSync(
+    join(target, "SKILL.md"),
+    `---\nname: ${name}\ndescription: planted for the test\n---\n${body}`,
+  );
+  return target;
+}
+
+test("install removes shipped copies of retired skills, on both surfaces", () => {
+  for (const skill of Object.keys(SHIPPED)) {
+    assert.ok(
+      RETIRED_SKILLS.includes(skill),
+      `${skill} is not in RETIRED_SKILLS`,
+    );
+    assert.ok(!existsSync(join(SKILLS, skill)), `${skill} is still bundled`);
+  }
+  const dir = scratch();
+  const planted = [];
+  for (const surface of [".claude/skills", ".agents/skills"])
+    for (const skill of Object.keys(SHIPPED))
+      planted.push(plantShipped(dir, surface, skill));
+
+  const { code, output } = run(["install", "--dir", dir]);
+  assert.equal(code, 0);
+  for (const path of planted)
+    assert.ok(!existsSync(path), `${path} was not removed`);
+  assert.match(output, /Removed retired skills/);
+  // and the install itself still happened
+  assert.deepEqual(filesUnder(join(dir, ".claude/skills")), filesUnder(SKILLS));
+});
+
+test("a retired skill the consumer modified is kept", () => {
+  const dir = scratch();
+  const edited = plantShipped(dir, ".claude/skills", "vegastack-consume");
+  writeFileSync(
+    join(edited, "SKILL.md"),
+    readFileSync(join(edited, "SKILL.md"), "utf8") + "\nOur own note.\n",
+  );
+  const extra = plantShipped(dir, ".agents/skills", "vegastack-brand");
+  writeFileSync(join(extra, "ours.md"), "an added file\n");
+
+  const { code, output } = run(["install", "--dir", dir]);
+  assert.equal(code, 0);
+  assert.ok(existsSync(join(edited, "SKILL.md")), "removed an edited copy");
+  assert.ok(
+    existsSync(join(extra, "ours.md")),
+    "removed a copy with an added file",
+  );
+  assert.match(output, /kept: modified or not ours/);
+});
+
+test("a consumer's own skill is kept, even one that mentions a retired name", () => {
+  const dir = scratch();
+  // the retired name appears in the body, not in the opening frontmatter
+  const mention = plantOwn(
+    dir,
+    ".claude/skills",
+    "vegastack-brand",
+    "our-brand-notes",
+    "Old notes: name: vegastack-brand\n",
+  );
+  const own = plantOwn(dir, ".claude/skills", "deploy", "deploy");
+
+  const { code, output } = run(["install", "--dir", dir, "--claude"]);
+  assert.equal(code, 0);
+  assert.ok(existsSync(join(mention, "SKILL.md")), "removed a lookalike");
+  assert.ok(existsSync(join(own, "SKILL.md")), "removed a project skill");
+  assert.match(output, /kept: modified or not ours/);
+});
+
+test("a retired skill whose SKILL.md is a symlink is kept", () => {
+  const dir = scratch();
+  const elsewhere = scratch();
+  const real = plantShipped(elsewhere, "", "vegastack-brand");
+  const target = join(dir, ".claude/skills/vegastack-brand");
+  mkdirSync(target, { recursive: true });
+  symlinkSync(join(real, "SKILL.md"), join(target, "SKILL.md"));
+
+  run(["install", "--dir", dir, "--claude"]);
+  assert.ok(existsSync(join(target, "SKILL.md")), "removed a linked SKILL.md");
+  assert.ok(existsSync(join(real, "SKILL.md")), "deleted the link's target");
+});
+
+test("install never removes a retired skill through a symlinked directory", () => {
+  const dir = scratch();
+  const elsewhere = scratch();
+  plantShipped(elsewhere, "", "vegastack-consume");
+  mkdirSync(join(dir, ".claude/skills"), { recursive: true });
+  symlinkSync(
+    join(elsewhere, "vegastack-consume"),
+    join(dir, ".claude/skills/vegastack-consume"),
+  );
+
+  run(["install", "--dir", dir, "--claude"]);
+  assert.ok(
+    existsSync(join(elsewhere, "vegastack-consume/SKILL.md")),
+    "deleted through the symlink",
+  );
+});
+
+test("--dry-run reports a retired skill and keeps it", () => {
+  const dir = scratch();
+  const planted = plantShipped(dir, ".claude/skills", "vegastack-brand");
+  const { code, output } = run([
+    "install",
+    "--dir",
+    dir,
+    "--claude",
+    "--dry-run",
+  ]);
+  assert.equal(code, 0);
+  assert.match(output, /remove {2}\.claude\/skills\/vegastack-brand\//);
+  assert.ok(existsSync(join(planted, "SKILL.md")), "dry run removed a file");
+});
+
+test("a refused install removes nothing", () => {
+  const dir = scratch();
+  const planted = plantShipped(dir, ".claude/skills", "vegastack-consume");
+  const target = join(dir, `.claude/skills/${SAMPLE}/SKILL.md`);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, "MY OWN VERSION\n");
+
+  const { code } = run(["install", "--dir", dir, "--claude"]);
+  assert.equal(code, 1);
+  assert.ok(
+    existsSync(join(planted, "SKILL.md")),
+    "a refused install removed a skill",
+  );
+});
+
+test("a repeated surface flag installs once", () => {
+  const dir = scratch();
+  const { code } = run(["install", "--dir", dir, "--claude", "--claude"]);
+  assert.equal(code, 0);
+  assert.deepEqual(filesUnder(join(dir, ".claude/skills")), filesUnder(SKILLS));
 });
 
 test("rejects a target directory that does not exist", () => {

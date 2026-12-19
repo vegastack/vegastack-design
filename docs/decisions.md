@@ -15,7 +15,7 @@ One line each; the rationale is in the cited plan or ledger, which are historica
 - **A release creates no git tag and no GitHub release** (2026-09-04, reaffirmed 2026-09-09) — Changesets writes versions and changelogs into the release commit, and the same workflow calls `npm publish --no-provenance` directly. Neither step creates a tag or release, and nothing consumes one: npm versions plus `meta.integrity` are the release markers. The `@vegastack/design@0.1.1`–`0.3.1` tags are residue of the old path; do not backfill. Detail: `docs/RUNBOOK.md` § 5.
 - **PR CI is full-static plus deterministic affected Chromium** (2026-09-15, `docs/plans/2026-09-15-deterministic-affected-ci-and-one-instruction-shipping.md`). `component-contracts.json` owns source/test/preview/cross-cutting ownership; registry dependencies are reconciled against imports; `affected-tests.mjs` walks transitive reverse dependents and fails unknown paths. Broad inputs run named contracts plus fixed geometry canaries. The complete component suite is manual-only (`pnpm test:full --engines chromium|all`) and no automatic main, publish, or deploy workflow repeats PR tests.
 - **Job containers are required on every job** (R2, 2026-09-08; the mac mini retired 29-10-2026) — the pinned `mcr.microsoft.com/playwright` image, whose tag is derived from `pnpm-lock.yaml`, is what makes a Linux box interchangeable, so `tooling/verify-workflows.mjs` requires it on every job.
-- **No committed screenshot lane or baseline** — affected CI runs `packages/ui/test/geometry.browser.test.tsx` only for selected preview fixtures while retaining its global CSS/token and metadata guards. During `/ship`, the agent may create temporary targeted captures in light/dark and narrow/wide for judgment; none is committed or treated as a CI result.
+- **No committed screenshot lane or baseline** — affected CI runs `packages/ui/test/geometry.browser.test.tsx` only for selected preview fixtures while retaining its global CSS/token and metadata guards. During `/ds-release`, the agent may create temporary targeted captures in light/dark and narrow/wide for judgment; none is committed or treated as a CI result.
 - **Two contract-derived docs files are build outputs, not commits** (R4, 2026-09-08) — see § Single source of truth; the registry copy-in and `public/r/*` stay committed, and the distribution decision is untouched. **The changelog is assembled per version, not edited per PR** (R5, 2026-09-08) — a PR writes a changeset carrying one section marker, `tooling/changelog-assemble.mjs` writes the `/CHANGELOG.md` entry at version time, and `sync-changelog.mjs` regenerates the docs page.
 - **30-10-2026 (MK) — a merge releases.** `release.yml` cuts the version commit and pushes it to `main` as the `vegastack-design-release` GitHub App (the ruleset's only bypass actor); the Version Packages PR is gone, and "require branches to be up to date" is off.
 
@@ -57,7 +57,7 @@ Adding to either list needs MK sign-off, tracked the same way.
 replaced the token contract with shadcn `base-nova`'s `neutral` base and deleted seventeen lint
 rules whose decision row resolved to **shadcn**. Enforced by `tooling/design-lint.mjs`. Full token
 vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
-`skills/internal/review/references/lint-rules.md`.
+`skills/internal/ds-review/references/lint-rules.md`.
 
 - **Colour** — semantic tokens only (`bg-primary`, `text-muted-foreground`, `border-border`); no hex,
   no NUMBERED Tailwind palette. `bg-black/10` and `bg-white` pass, because they are upstream's own
@@ -191,7 +191,7 @@ vocabulary: `skills/internal/component/references/tokens.md`. Rule by rule:
 - **Server-safe by default** — a _runtime_ claim enforced by `tooling/verify-rsc-safety.mjs`: under
   the `react-server` condition most React hooks are `undefined`, so touching one without
   `'use client'` throws on import in an RSC. Which hooks, and why `@vegastack/design/theme-scope` is a
-  separate subpath: `component` skill § 3.
+  separate subpath: `component` skill, `references/checklists.md`.
 - **Accessibility** — WCAG 2.2 AA while preserving every existing 2.1 assertion; visible
   `:focus-visible` background tint (text entry: a subtle border change and no fill, FOC-14), checked
   in the Sonnet preview pass; every applicable state implemented and shown in the preview — default,
