@@ -19,7 +19,10 @@ here. This skill only adds the release checklist:
 5. Read back `npm view @vegastack/design version`, `npm view @vegastack/design-tokens version` and the deploy
    probe; report the merged SHA, versions and probe result.
 6. Hand the release to the apps: the web and desktop bot pull PRs (`pnpm ds:pull`), and the phone's
-   `scripts/pull-design-system.sh` with the new version pinned.
+   `scripts/pull-design-system.sh` with the new version pinned. On the phone the release's
+   `phone-manifest.json` (in `@vegastack/design-tokens`) decides which artifacts are copied and
+   where; the script merges the retired names and runs the spec checks. In every app a pulled copy
+   is never edited by hand: a fix goes into the design system and ships in the next release.
 
 Never publish by hand: npm publication is CI-only, token-free OIDC. Recovery and its three-strike stop are in
 RUNBOOK § 8.
