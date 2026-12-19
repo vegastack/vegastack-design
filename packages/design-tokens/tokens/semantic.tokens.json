@@ -1690,10 +1690,10 @@
   "duration-quick": {
     "$type": "duration",
     "$value": {
-      "value": 160,
+      "value": 180,
       "unit": "ms"
     },
-    "$description": "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`."
+    "$description": "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`. DS-2.6: 180 (was 160)."
   },
   "duration-quick-exit": {
     "$type": "duration",
@@ -1730,10 +1730,10 @@
   "duration-panel": {
     "$type": "duration",
     "$value": {
-      "value": 120,
+      "value": 280,
       "unit": "ms"
     },
-    "$description": "A peek or a record page's side panel opening: it slides in (a docked panel grows and the page re-centres), quick enough to read as a response to the click, and only for a person's action. Pairs with `ease-enter` (an ease-out curve); it closes on `duration-quick-exit` with `ease-exit`, never slower than it opened. Reduced motion drops both to none."
+    "$description": "DS-2.6 (contract §1.7): a peek, a panel or a sheet coming in, 280 ms on spring-sheet; it leaves in duration-panel-exit (160)."
   },
   "duration-stream-word": {
     "$type": "duration",
@@ -3521,5 +3521,103 @@
       "unit": "ms"
     },
     "$description": "DS-2.3: a tooltip closes at once."
+  },
+  "duration-panel-exit": {
+    "$type": "duration",
+    "$value": {
+      "value": 160,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: a peek, a panel or a sheet leaving."
+  },
+  "duration-complete-hold": {
+    "$type": "duration",
+    "$value": {
+      "value": 600,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: a done row holds this long before it collapses."
+  },
+  "duration-stagger-step": {
+    "$type": "duration",
+    "$value": {
+      "value": 20,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: each item of a list entering starts this much after the one before, up to stagger-max items."
+  },
+  "duration-page": {
+    "$type": "duration",
+    "$value": {
+      "value": 200,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: the page content's entrance (with page-lift); the shell never moves."
+  },
+  "duration-spin": {
+    "$type": "duration",
+    "$value": {
+      "value": 1000,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: one turn of a spinner (animate-spin)."
+  },
+  "duration-breath": {
+    "$type": "duration",
+    "$value": {
+      "value": 2400,
+      "unit": "ms"
+    },
+    "$description": "DS-2.6: one breath of a waiting mark (8 × duration-loader-dots)."
+  },
+  "page-lift": {
+    "$type": "dimension",
+    "$value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "$description": "DS-2.6: the page content rises this far as it enters."
+  },
+  "drawer-radius": {
+    "$type": "dimension",
+    "$value": {
+      "value": 44,
+      "unit": "px"
+    },
+    "$description": "DS-2.6: the corner the pushed screen takes while a phone drawer is open (kit/phone.tsx:374)."
+  },
+  "stagger-max": {
+    "$type": "string",
+    "$value": "8",
+    "$description": "DS-2.6: the stagger stops after this many items; the rest enter together."
+  },
+  "motion-spring-sheet": {
+    "$type": "string",
+    "$value": "linear(0, 0.05, 0.16, 0.291, 0.42, 0.536, 0.636, 0.719, 0.786, 0.838, 0.879, 0.91, 0.934, 0.952, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
+    "$description": "DS-2.6: a sheet's spring (mass 1, stiffness 420, damping 40) as a CSS linear() easing; the phone builds a SpringDescription from the same three numbers.",
+    "$extensions": {
+      "com.vegastack.spring": {
+        "mass": 1,
+        "stiffness": 420,
+        "damping": 40
+      }
+    }
+  },
+  "motion-spring-drawer": {
+    "$type": "string",
+    "$value": "linear(0, 0.051, 0.164, 0.301, 0.438, 0.562, 0.668, 0.755, 0.823, 0.876, 0.915, 0.944, 0.964, 0.978, 0.988, 0.994, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1.001, 1)",
+    "$description": "DS-2.6: a phone drawer's spring (mass 1, stiffness 360, damping 34), scaling the pushed screen to drawer-scale with drawer-radius corners.",
+    "$extensions": {
+      "com.vegastack.spring": {
+        "mass": 1,
+        "stiffness": 360,
+        "damping": 34
+      }
+    }
+  },
+  "drawer-scale": {
+    "$type": "string",
+    "$value": "0.92",
+    "$description": "DS-2.6: the pushed screen's scale while a phone drawer is open."
   }
 }

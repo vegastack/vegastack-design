@@ -1638,7 +1638,7 @@
 }
 
 @utility motion-pop-in {
-  animation: vs-pop-in var(--duration-fast) var(--motion-ease-spring);
+  animation: vs-pop-in var(--duration-quick) var(--motion-ease-spring);
 }
 
 @keyframes vs-enter-up {
@@ -1653,7 +1653,7 @@
 }
 
 @utility motion-enter-up {
-  animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard);
+  animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1666,7 +1666,7 @@
  * page. Reduced motion collapses it to the end state: shown at once.
  * ------------------------------------------------------------------------- */
 @utility motion-reveal {
-  animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard)
+  animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard)
     var(--reveal-delay, 150ms) both;
 }
 
@@ -1690,7 +1690,7 @@
 }
 
 @utility motion-shake {
-  animation: vs-shake var(--duration-slow) var(--motion-ease-standard);
+  animation: vs-shake var(--duration-layout) var(--motion-ease-standard);
 }
 
 @keyframes vs-flash {
@@ -1711,7 +1711,7 @@
 }
 
 @utility motion-flash {
-  animation: vs-flash var(--duration-slow) var(--motion-ease-standard);
+  animation: vs-flash var(--duration-layout) var(--motion-ease-standard);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1720,7 +1720,7 @@
  *
  * Put it on the PARENT; each direct child plays `vs-enter-up` (the same keyframes
  * and timing as `motion-enter-up`) a step after the one before. The step is a
- * quarter of `--duration-fast` (~37ms), overridable per call-site with
+ * quarter of `--duration-quick` (~37ms), overridable per call-site with
  * `[--vs-stagger-step:60ms]`; children past the twelfth share the twelfth's
  * delay, so a long list never waits more than ~0.4s for its tail. `both` fill
  * keeps a waiting child hidden until its turn. Remount (a changing `key`) to
@@ -1729,49 +1729,49 @@
  * ------------------------------------------------------------------------- */
 @utility motion-stagger {
   & > * {
-    animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard) both;
+    animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard) both;
     animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 11
+      var(--vs-stagger-step, var(--duration-quick) / 4) * 11
     );
   }
   & > :first-child {
     animation-delay: 0s;
   }
   & > :nth-child(2) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 1);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 1);
   }
   & > :nth-child(3) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 2);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 2);
   }
   & > :nth-child(4) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 3);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 3);
   }
   & > :nth-child(5) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 4);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 4);
   }
   & > :nth-child(6) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 5);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 5);
   }
   & > :nth-child(7) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 6);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 6);
   }
   & > :nth-child(8) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 7);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 7);
   }
   & > :nth-child(9) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 8);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 8);
   }
   & > :nth-child(10) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 9);
+    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 9);
   }
   & > :nth-child(11) {
     animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 10
+      var(--vs-stagger-step, var(--duration-quick) / 4) * 10
     );
   }
   & > :nth-child(12) {
     animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 11
+      var(--vs-stagger-step, var(--duration-quick) / 4) * 11
     );
   }
 }
@@ -2394,7 +2394,7 @@
  * `@utility`: the two states carry different timing, which is the whole point.
  *
  * The doctrine these encode: **an exit is never slower than its enter.** Both
- * bars previously entered at `duration-base` and left at `duration-slow` with a
+ * bars previously entered at `duration-state` and left at `duration-layout` with a
  * `scale-95`, so dismissing one took half again as long as summoning it and the
  * bar shrank as it went. Vercel, Linear and Base UI's own defaults all leave at
  * or faster than they arrive. Enter is 150ms `emphasized`; exit is 100ms `exit`;
@@ -2420,7 +2420,7 @@
  * ------------------------------------------------------------------------- */
 @utility motion-dock-in {
   transition-property: translate, opacity;
-  transition-duration: var(--duration-fast);
+  transition-duration: var(--duration-quick);
   transition-timing-function: var(--motion-ease-emphasized);
   opacity: 1;
 }

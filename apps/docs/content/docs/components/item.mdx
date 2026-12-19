@@ -263,7 +263,7 @@ or long-press (API-66).
 Upstream's file plus `packages/ui/upstream/patches/item.patch`. Every hunk:
 
 - **API-29** — `Item` takes `highlighted`: `data-highlighted` and the `bg-state-selected` wash eased in
-  over `duration-slow`, the "just changed" flash.
+  over `duration-layout`, the "just changed" flash.
 - **A11Y-7** — `ItemGroup` licenses `role="listitem"` on the items inside it, through context, and
   hides the separator's rule from assistive tech. `role="list"` admits only `listitem` children, so
   upstream's own composition is a critical `aria-required-children` violation as shipped. A row

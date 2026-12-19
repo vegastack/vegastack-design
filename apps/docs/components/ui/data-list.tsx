@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-wqDLOUBsI/cWLN2bwijCq0+Jf502okY2dQIomNJKmkA=
+// @vegastack data-list@0.176.0 sha256-QnTq/QMf20CCUh7RHZz7o1pHdfRC9AZ4nzOVUsxXCeg=
 
 "use client";
 
@@ -2331,7 +2331,7 @@ export function DataList<T>({
           // A highlighted row (`rowProps` → `highlighted`) eases into the selected wash: the cells'
           // `row-fill` shapes transition their colour; reduced motion drops the ease (global reset).
           highlighted &&
-            "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-slow",
+            "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-layout",
           // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring or a
           // bar): the row takes the soft focus tint in place of its hover wash.
           FOCUS_ROW_CLASS,

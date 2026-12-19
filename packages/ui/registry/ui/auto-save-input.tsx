@@ -1,4 +1,4 @@
-// @vegastack auto-save-input@0.176.0 sha256-Stznn3Aauj49Ya6QOPSq5LH2ghBHRKH/Alekgz9vZlM=
+// @vegastack auto-save-input@0.176.0 sha256-RkAOP/mRLrHVvY12VHklsUPP8L4Q4BS/hPYVyApMM+c=
 
 "use client";
 
@@ -759,7 +759,7 @@ export interface AutoSaveIndicatorProps extends Omit<
  * (warning ink, a cloud-off icon). It is a polite live region, mounted empty while idle.
  *
  * `variant="icon"` is the same status as a single icon inside a field: each state pops in
- * (fade plus a 0.9 → 1 scale, `motion-pop-in`), a saved check fades out over `duration-slow`
+ * (fade plus a 0.9 → 1 scale, `motion-pop-in`), a saved check fades out over `duration-layout`
  * when the host clears it, and the 16px box is always reserved so nothing shifts. Reduced
  * motion collapses every transition (MOT-5).
  *
@@ -843,7 +843,7 @@ export function AutoSaveIndicator({
         <span
           aria-hidden
           className={cn(
-            "flex size-4 items-center justify-center transition-opacity duration-slow ease-(--motion-ease-exit)",
+            "flex size-4 items-center justify-center transition-opacity duration-layout ease-(--motion-ease-exit)",
             status === "idle" && "opacity-0",
           )}
         >

@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-f7IC87iR47VeVhGtFp4jEe3n8mgUeXoAEvIX35rGOcE=
+// @vegastack home@0.179.0 sha256-HxvaUpeQ8yhL9TLYmxOwOg8hsShsi2bdEHa41BVVOWU=
 
 "use client";
 
@@ -144,12 +144,12 @@ function HomeMenu({
 }
 
 /**
- * A leaving card fades on `duration-fast` and its row collapses to nothing: the outer element (no
+ * A leaving card fades on `duration-quick` and its row collapses to nothing: the outer element (no
  * padding of its own) shrinks its one grid row to `0fr`, and its child clips. It is `inert`, so it
  * leaves the tab order at once.
  */
 const LEAVING_CLASS =
-  "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,flex-basis,margin,opacity] duration-fast ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
+  "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,flex-basis,margin,opacity] duration-quick ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
 
 /* ------------------------------------------------------------------ frame */
 

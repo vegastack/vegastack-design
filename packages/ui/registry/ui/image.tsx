@@ -1,4 +1,4 @@
-// @vegastack image@0.176.0 sha256-xvCTfsRRCXPqD7MloxKowCyPnHwxOf1QZPKl+EeUfxY=
+// @vegastack image@0.176.0 sha256-0DTFO3FEhBV5xjeDRJL7O/OeZJSJkBC/RXwnwI8UEWk=
 
 "use client";
 
@@ -221,7 +221,7 @@ export function Image({
           data-slot="image-placeholder"
           style={{ backgroundImage: `url("${placeholder}")` }}
           className={cn(
-            "absolute inset-0 scale-110 bg-cover bg-center blur-lg transition-opacity duration-fast ease-standard",
+            "absolute inset-0 scale-110 bg-cover bg-center blur-lg transition-opacity duration-quick ease-standard",
             status === "loaded" ? "opacity-0" : "opacity-100",
           )}
         />
@@ -248,7 +248,7 @@ export function Image({
           }}
           className={cn(
             "relative size-full object-cover",
-            fade && "transition-opacity duration-fast ease-standard",
+            fade && "transition-opacity duration-quick ease-standard",
             fade && status !== "loaded" && "opacity-0",
           )}
         />

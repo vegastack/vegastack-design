@@ -51,6 +51,7 @@
     "./files.dart": "./dist/files.dart",
     "./hero.dart": "./dist/hero.dart",
     "./contract.g.dart": "./dist/contract.g.dart",
+    "./haptics.dart": "./dist/haptics.dart",
     "./phone-manifest.json": "./dist/phone-manifest.json",
     "./package.json": "./package.json"
   },

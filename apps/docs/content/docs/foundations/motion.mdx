@@ -15,7 +15,7 @@ not an optional one.
 
 ## Tokens
 
-- **Duration** — `--duration-fast` (150ms), `--duration-base` (200ms), `--duration-slow` (300ms)
+- **Duration** — `--duration-quick` (150ms), `--duration-state` (200ms), `--duration-layout` (300ms)
 - **Easing** — `--ease-standard`, `--ease-emphasized`, `--ease-exit`, `--ease-spring` (a `linear()`
   spring with a tiny ~1.05 overshoot — the arrival/success curve), `--ease-enter` — bridged from
   `--motion-ease-*`
@@ -180,24 +180,31 @@ The raw duration tokens live under `--duration-*`, but the `@theme inline` block
 
 ```css
 @theme inline {
-  --transition-duration-fast: var(--duration-fast);
-  --transition-duration-base: var(--duration-base);
-  --transition-duration-slow: var(--duration-slow);
-  /* MOT-14 — the chat set */
+  /* MOT-14 — the motion set (DS-2.6: quick is 180, panel 280 in and 160 out) */
   --transition-duration-instant: var(--duration-instant);
   --transition-duration-quick: var(--duration-quick);
   --transition-duration-quick-exit: var(--duration-quick-exit);
   --transition-duration-state: var(--duration-state);
   --transition-duration-state-exit: var(--duration-state-exit);
   --transition-duration-layout: var(--duration-layout);
+  --transition-duration-panel: var(--duration-panel);
+  --transition-duration-panel-exit: var(--duration-panel-exit);
+  --transition-duration-page: var(--duration-page);
+  /* DS-2.6 — springs as linear() easings */
+  --ease-spring-sheet: var(--motion-spring-sheet);
+  --ease-spring-drawer: var(--motion-spring-drawer);
 }
 ```
+
+`duration-fast`, `duration-base` and `duration-slow` ship until R2 for apps not yet moved; they
+read as `duration-quick`, `duration-state` and `duration-layout` (`vegastack-design rename` moves
+them).
 
 That bridge is what lets you write the named `duration-*` utility instead of an arbitrary value —
 both compile to the same `150ms`:
 
 ```tsx
-<div className="transition-opacity ease-standard duration-fast" />
+<div className="transition-opacity ease-standard duration-quick" />
 ```
 
 ## Reduced motion

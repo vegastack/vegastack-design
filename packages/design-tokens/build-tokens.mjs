@@ -413,12 +413,30 @@ const motionRows = [
   "state-exit",
   "layout",
   "panel",
+  "panel-exit",
   "stream-word",
+  "loader-frame",
+  "loader-dots",
+  "indeterminate",
+  "complete-hold",
+  "stagger-step",
+  "page",
 ];
+const SOURCE = JSON.parse(readFileSync("tokens/semantic.tokens.json", "utf8"));
+const springOf = (token) => {
+  const s = SOURCE[token].$extensions["com.vegastack.spring"];
+  return `SpringDescription(mass: ${s.mass.toFixed(1)}, stiffness: ${s.stiffness.toFixed(1)}, damping: ${s.damping.toFixed(1)})`;
+};
+const springPoints = (token) =>
+  /linear\(([^)]+)\)/
+    .exec(String(light[token]))[1]
+    .split(",")
+    .map((x) => Number(x.trim()));
+const seconds = (token) => `Duration(milliseconds: ${ms(token)})`;
 writeFileSync(
   "dist/motion.dart",
-  dartHeader("MOT-14, MOT-16, LAY-27") +
-    `import 'package:flutter/animation.dart' show Cubic;\n\n` +
+  dartHeader("MOT-14, MOT-16, LAY-27, DS-2.6") +
+    `import 'package:flutter/animation.dart' show Cubic;\nimport 'package:flutter/physics.dart' show SpringDescription;\n\n` +
     `/// The motion durations (milliseconds) and easings, and the layout measures (logical pixels).\n` +
     `abstract final class DesignMotion {\n` +
     motionRows
@@ -428,13 +446,24 @@ writeFileSync(
     ["standard", "enter", "exit", "emphasized"]
       .map((e) => `  static const ${e} = ${curve(`motion-ease-${e}`)};`)
       .join("\n") +
+    `\n  /// DS-2.6: the spring ease (\`motion-ease-spring\`) as linear() points for a piecewise curve.\n` +
+    `  static const springEasePoints = [0.0, 0.5, 1.05, 0.98, 1.0];\n  static const springEaseStops = [0.0, 0.6, 0.8, 0.9, 1.0];\n` +
+    `  static const springSheet = ${springOf("motion-spring-sheet")};\n` +
+    `  static const springDrawer = ${springOf("motion-spring-drawer")};\n` +
+    `  /// The same springs sampled at 25 even steps (the CSS linear() easings).\n` +
+    `  static const springSheetPoints = [${springPoints("motion-spring-sheet").join(", ")}];\n` +
+    `  static const springDrawerPoints = [${springPoints("motion-spring-drawer").join(", ")}];\n` +
+    `  static const drawerScale = ${light["drawer-scale"]};\n  static const drawerRadius = ${px("drawer-radius")};\n` +
+    `  static const staggerMax = ${light["stagger-max"]};\n  static const pageLift = ${px("page-lift")};\n` +
+    `  static const heroPeriod = ${seconds("hero-period")};\n  static const heroConicPeriod = ${seconds("hero-conic-period")};\n` +
+    `  static const skeletonPeriod = ${seconds("skeleton-period")};\n  static const workingShimmerPeriod = ${seconds("working-shimmer-period")};\n` +
+    `  static const spinPeriod = ${seconds("duration-spin")};\n  static const breathPeriod = ${seconds("duration-breath")};\n` +
     `\n}\n\nabstract final class DesignLayout {\n` +
     `  static const readingWidth = ${px("container-reading")};\n` +
     `  static const pageWidth = ${px("container-page")};\n` +
     `  static const panelWidth = ${px("spacing-panel")};\n` +
     `  static const pageBarHeight = ${px("spacing-page-bar")};\n}\n`,
 );
-
 
 // 9. DS-2.2–2.5: colours, files, hero, space, shadows and behaviour for every platform, from the
 // DTCG sources above. Dart carries each colour as ARGB with its alpha (Flutter composites at
@@ -461,7 +490,9 @@ writeFileSync(
         (mode) =>
           `  static const ${mode} = DesignColors(\n` +
           colorNames
-            .map((k) => `    ${dartName(k)}: ${dartColor(compactModel[mode][k])},`)
+            .map(
+              (k) => `    ${dartName(k)}: ${dartColor(compactModel[mode][k])},`,
+            )
             .join("\n") +
           `\n  );`,
       )
@@ -503,7 +534,6 @@ const heroSet = (mode) => {
     `    illustrationAccentAlpha: ${mode === "light" ? "1.0" : "0.3"},\n  )`
   );
 };
-const seconds = (token) => (ms(token) / 1000).toFixed(1);
 writeFileSync(
   "dist/hero.dart",
   dartHeader("DS-2.5") +
@@ -530,16 +560,34 @@ writeFileSync(
   dartHeader("DS-2.3, LAY-33") +
     `/// Spacing on the phone, in logical pixels (DS-2.3).\n` +
     `abstract final class DesignSpace {\n  static const unit = 4.0;\n` +
-    [["xxs", 4], ["xs", 8], ["sm", 12], ["md", 16], ["lg", 20], ["xl", 24], ["xxl", 32], ["xxxl", 40]]
+    [
+      ["xxs", 4],
+      ["xs", 8],
+      ["sm", 12],
+      ["md", 16],
+      ["lg", 20],
+      ["xl", 24],
+      ["xxl", 32],
+      ["xxxl", 40],
+    ]
       .map(([n, v]) => `  static const ${n} = ${v.toFixed(1)};`)
       .join("\n") +
     `\n` +
     [
-      ["row", "space-row"], ["card", "space-card"], ["section", "space-section"], ["gutter", "space-gutter"],
-      ["rowInset", "row-inset"], ["rowInsetCard", "row-inset-card"], ["threadTurn", "thread-turn"],
-      ["threadSame", "thread-same"], ["threadMore", "thread-more"], ["threadDayAfter", "thread-day-after"],
-      ["bubblePaddingX", "bubble-padding-x"], ["bubblePaddingY", "bubble-padding-y"],
-      ["scrollEdge", "scroll-edge"], ["scrollEdgeX", "scroll-edge-x"],
+      ["row", "space-row"],
+      ["card", "space-card"],
+      ["section", "space-section"],
+      ["gutter", "space-gutter"],
+      ["rowInset", "row-inset"],
+      ["rowInsetCard", "row-inset-card"],
+      ["threadTurn", "thread-turn"],
+      ["threadSame", "thread-same"],
+      ["threadMore", "thread-more"],
+      ["threadDayAfter", "thread-day-after"],
+      ["bubblePaddingX", "bubble-padding-x"],
+      ["bubblePaddingY", "bubble-padding-y"],
+      ["scrollEdge", "scroll-edge"],
+      ["scrollEdgeX", "scroll-edge-x"],
     ]
       .map(([n, t]) => `  static const ${n} = ${space(t)};`)
       .join("\n") +
@@ -547,10 +595,19 @@ writeFileSync(
 );
 const SHADOWS = {
   sm: [[0, 1, 3, 0, 0.06]],
-  field: [[0, 1, 2, 0, 0.04], [0, 4, 12, -2, 0.08]],
+  field: [
+    [0, 1, 2, 0, 0.04],
+    [0, 4, 12, -2, 0.08],
+  ],
   lift: [[0, 2, 12, 0, 0.06]],
-  overlay: [[0, 4, 16, 0, 0.08], [0, 1, 3, 0, 0.06]],
-  floating: [[0, 4, 12, 0, 0.14], [0, 1, 3, 0, 0.08]],
+  overlay: [
+    [0, 4, 16, 0, 0.08],
+    [0, 1, 3, 0, 0.06],
+  ],
+  floating: [
+    [0, 4, 12, 0, 0.14],
+    [0, 1, 3, 0, 0.08],
+  ],
 };
 const boxShadow = ([x, y, blur, spread, a], color) =>
   `BoxShadow(offset: Offset(${x.toFixed(1)}, ${y.toFixed(1)}), blurRadius: ${blur.toFixed(1)}, spreadRadius: ${spread.toFixed(1)}, color: ${color ?? argb(formatOklch([0, 0, 0], a))})`;
@@ -562,7 +619,10 @@ writeFileSync(
     `/// Elevation (DS-2.3): light casts soft shadows; dark draws a 1 px hairline instead (T16).\n` +
     `abstract final class DesignShadows {\n` +
     Object.entries(SHADOWS)
-      .map(([n, layers]) => `  static const ${n} = [${layers.map((l) => boxShadow(l)).join(", ")}];`)
+      .map(
+        ([n, layers]) =>
+          `  static const ${n} = [${layers.map((l) => boxShadow(l)).join(", ")}];`,
+      )
       .join("\n") +
     `\n  static const darkHairline = [${hairline}];\n` +
     `  /// Phone glass chrome: 0 8 24 -8, black 16% light / 60% dark, under a 0.5 px edge and an inset highlight.\n` +
@@ -597,10 +657,28 @@ writeFileSync(
   "../design/src/behaviour.generated.ts",
   `// AUTO-GENERATED from @vegastack/design-tokens (behaviour-* tokens, DS-2.3) — do not edit.\n` +
     `export const BEHAVIOUR = {\n` +
-    BEHAVIOUR.map(([n, t, u]) =>
-      `  ${u === "ms" ? `${n}Ms` : n}: ${u === "ms" ? ms(t) : parseFloat(String(light[t]))},`,
+    BEHAVIOUR.map(
+      ([n, t, u]) =>
+        `  ${u === "ms" ? `${n}Ms` : n}: ${u === "ms" ? ms(t) : parseFloat(String(light[t]))},`,
     ).join("\n") +
     `\n} as const;\n`,
+);
+
+// 10. DS-2.7: the haptics table for the phone.
+const HAPTICS = JSON.parse(readFileSync("tokens/haptics.json", "utf8"));
+for (const [moment, kind] of Object.entries(HAPTICS.moments))
+  if (!HAPTICS.kinds.includes(kind))
+    throw new Error(`haptics.json: ${moment} plays unknown kind "${kind}"`);
+writeFileSync(
+  "dist/haptics.dart",
+  dartHeader("DS-2.7") +
+    `/// The haptic a moment plays (DS-2.7). \`none\` plays nothing.\n` +
+    `enum HapticKind { ${HAPTICS.kinds.join(", ")} }\n\n` +
+    `abstract final class DesignHaptics {\n` +
+    Object.entries(HAPTICS.moments)
+      .map(([moment, kind]) => `  static const ${moment} = HapticKind.${kind};`)
+      .join("\n") +
+    `\n}\n`,
 );
 
 // DS-2.16: the phone pulls every artifact above through one manifest (phone-manifest.mjs).

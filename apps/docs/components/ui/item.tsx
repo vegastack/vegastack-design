@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-y2e+UwemoWX4SybcstwxkNPENeGYP+3B4ROSrulpY1I=
+// @vegastack item@0.176.0 sha256-y+TzvNxMCR9K2yPVtwtvspaMqSqcs+5uJnPoOCEDpGc=
 
 "use client";
 
@@ -160,7 +160,7 @@ function Item({
           itemVariants({ variant, size }),
           // API-29: the "just changed" flash — the selected wash, eased in; clear the flag after a
           // moment to return the row to rest.
-          highlighted && "bg-state-selected duration-slow",
+          highlighted && "bg-state-selected duration-layout",
           className,
         ),
         children: control ? (

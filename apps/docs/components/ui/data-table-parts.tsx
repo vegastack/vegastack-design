@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.176.0 sha256-P3xUzYLDFt1m4y4XCj7InR761/3cs8KOvUlu5fa7SxA=
+// @vegastack data-table-parts@0.176.0 sha256-KOlE7LsRFBLAJ67kWsTepJICJsjcrKMtXgNOEC5awno=
 
 "use client";
 
@@ -747,7 +747,7 @@ export function SortHeaderButton({
             ? "text-foreground"
             : // Inactive: reserved but invisible; a fine-pointer hover on the header (or the
               // button) or keyboard focus fades it in muted. Touch never hovers, so it stays hidden.
-              "text-muted-foreground opacity-0 transition-opacity duration-fast ease-standard pointer-fine:group-hover/sort:opacity-100 pointer-fine:group-hover/sort-head:opacity-100 group-focus-visible/sort:opacity-100",
+              "text-muted-foreground opacity-0 transition-opacity duration-quick ease-standard pointer-fine:group-hover/sort:opacity-100 pointer-fine:group-hover/sort-head:opacity-100 group-focus-visible/sort:opacity-100",
         )}
       >
         {direction ? (

@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 102784
-      sha256: "ee98b6a95a29c56305be8a8ac88fc0839a5f92018c627c2271b2dfdd20ca44a0"
+      bytes: 105631
+      sha256: "afc24b74014110a442238316bd5f5755e014bf1582422366378c9254b159ddfc"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 50391
@@ -312,9 +312,25 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.24)"
       description: "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle — the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
+    drawer-radius:
+      type: "dimension"
+      value: "44px"
+      description: "DS-2.6: the corner the pushed screen takes while a phone drawer is open (kit/phone.tsx:374)."
+    drawer-scale:
+      type: "string"
+      value: "0.92"
+      description: "DS-2.6: the pushed screen's scale while a phone drawer is open."
     duration-base:
       type: "duration"
       value: "200ms"
+    duration-breath:
+      type: "duration"
+      value: "2400ms"
+      description: "DS-2.6: one breath of a waiting mark (8 × duration-loader-dots)."
+    duration-complete-hold:
+      type: "duration"
+      value: "600ms"
+      description: "DS-2.6: a done row holds this long before it collapses."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -338,14 +354,22 @@ themes:
       type: "duration"
       value: "80ms"
       description: "MOT-14: one frame of the TextSpinner's Strike (`working`: the bolt fills, holds and clears in 17 frames)."
+    duration-page:
+      type: "duration"
+      value: "200ms"
+      description: "DS-2.6: the page content's entrance (with page-lift); the shell never moves."
     duration-panel:
       type: "duration"
-      value: "120ms"
-      description: "A peek or a record page's side panel opening: it slides in (a docked panel grows and the page re-centres), quick enough to read as a response to the click, and only for a person's action. Pairs with `ease-enter` (an ease-out curve); it closes on `duration-quick-exit` with `ease-exit`, never slower than it opened. Reduced motion drops both to none."
-    duration-quick:
+      value: "280ms"
+      description: "DS-2.6 (contract §1.7): a peek, a panel or a sheet coming in, 280 ms on spring-sheet; it leaves in duration-panel-exit (160)."
+    duration-panel-exit:
       type: "duration"
       value: "160ms"
-      description: "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`."
+      description: "DS-2.6: a peek, a panel or a sheet leaving."
+    duration-quick:
+      type: "duration"
+      value: "180ms"
+      description: "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`. DS-2.6: 180 (was 160)."
     duration-quick-exit:
       type: "duration"
       value: "120ms"
@@ -353,6 +377,14 @@ themes:
     duration-slow:
       type: "duration"
       value: "300ms"
+    duration-spin:
+      type: "duration"
+      value: "1000ms"
+      description: "DS-2.6: one turn of a spinner (animate-spin)."
+    duration-stagger-step:
+      type: "duration"
+      value: "20ms"
+      description: "DS-2.6: each item of a list entering starts this much after the one before, up to stagger-max items."
     duration-state:
       type: "duration"
       value: "220ms"
@@ -871,6 +903,14 @@ themes:
     motion-ease-standard:
       type: "cubicBezier"
       value: "cubic-bezier(0.2, 0, 0, 1)"
+    motion-spring-drawer:
+      type: "string"
+      value: "linear(0, 0.051, 0.164, 0.301, 0.438, 0.562, 0.668, 0.755, 0.823, 0.876, 0.915, 0.944, 0.964, 0.978, 0.988, 0.994, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1.001, 1)"
+      description: "DS-2.6: a phone drawer's spring (mass 1, stiffness 360, damping 34), scaling the pushed screen to drawer-scale with drawer-radius corners."
+    motion-spring-sheet:
+      type: "string"
+      value: "linear(0, 0.05, 0.16, 0.291, 0.42, 0.536, 0.636, 0.719, 0.786, 0.838, 0.879, 0.91, 0.934, 0.952, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.999, 1)"
+      description: "DS-2.6: a sheet's spring (mass 1, stiffness 420, damping 40) as a CSS linear() easing; the phone builds a SpringDescription from the same three numbers."
     muted:
       type: "color"
       value: "oklch(0.97 0 0)"
@@ -889,6 +929,10 @@ themes:
       type: "color"
       value: "oklch(0.5 0 0)"
       description: "COL-27: the icon on `nav-selected`. Black: `muted-foreground`. An accent: `primary-text`."
+    page-lift:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.6: the page content rises this far as it enters."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -1219,6 +1263,10 @@ themes:
       type: "color"
       value: "oklch(0.52 0.16 142)"
       description: "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43° and ΔE_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
+    stagger-max:
+      type: "string"
+      value: "8"
+      description: "DS-2.6: the stagger stops after this many items; the rest enter together."
     state-focus:
       type: "color"
       value: "oklch(0.55 0.19 256 / 0.13)"
@@ -1705,9 +1753,25 @@ themes:
     drawer-handle:
       type: "color"
       value: "oklch(0.985 0 0 / 0.24)"
+    drawer-radius:
+      type: "dimension"
+      value: "44px"
+      description: "DS-2.6: the corner the pushed screen takes while a phone drawer is open (kit/phone.tsx:374)."
+    drawer-scale:
+      type: "string"
+      value: "0.92"
+      description: "DS-2.6: the pushed screen's scale while a phone drawer is open."
     duration-base:
       type: "duration"
       value: "200ms"
+    duration-breath:
+      type: "duration"
+      value: "2400ms"
+      description: "DS-2.6: one breath of a waiting mark (8 × duration-loader-dots)."
+    duration-complete-hold:
+      type: "duration"
+      value: "600ms"
+      description: "DS-2.6: a done row holds this long before it collapses."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -1731,14 +1795,22 @@ themes:
       type: "duration"
       value: "80ms"
       description: "MOT-14: one frame of the TextSpinner's Strike (`working`: the bolt fills, holds and clears in 17 frames)."
+    duration-page:
+      type: "duration"
+      value: "200ms"
+      description: "DS-2.6: the page content's entrance (with page-lift); the shell never moves."
     duration-panel:
       type: "duration"
-      value: "120ms"
-      description: "A peek or a record page's side panel opening: it slides in (a docked panel grows and the page re-centres), quick enough to read as a response to the click, and only for a person's action. Pairs with `ease-enter` (an ease-out curve); it closes on `duration-quick-exit` with `ease-exit`, never slower than it opened. Reduced motion drops both to none."
-    duration-quick:
+      value: "280ms"
+      description: "DS-2.6 (contract §1.7): a peek, a panel or a sheet coming in, 280 ms on spring-sheet; it leaves in duration-panel-exit (160)."
+    duration-panel-exit:
       type: "duration"
       value: "160ms"
-      description: "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`."
+      description: "DS-2.6: a peek, a panel or a sheet leaving."
+    duration-quick:
+      type: "duration"
+      value: "180ms"
+      description: "MOT-14: menus, popovers and tooltips in; a live line crossfading to done; a check appearing. Pairs with `ease-enter`. DS-2.6: 180 (was 160)."
     duration-quick-exit:
       type: "duration"
       value: "120ms"
@@ -1746,6 +1818,14 @@ themes:
     duration-slow:
       type: "duration"
       value: "300ms"
+    duration-spin:
+      type: "duration"
+      value: "1000ms"
+      description: "DS-2.6: one turn of a spinner (animate-spin)."
+    duration-stagger-step:
+      type: "duration"
+      value: "20ms"
+      description: "DS-2.6: each item of a list entering starts this much after the one before, up to stagger-max items."
     duration-state:
       type: "duration"
       value: "220ms"
@@ -2226,6 +2306,14 @@ themes:
     motion-ease-standard:
       type: "cubicBezier"
       value: "cubic-bezier(0.2, 0, 0, 1)"
+    motion-spring-drawer:
+      type: "string"
+      value: "linear(0, 0.051, 0.164, 0.301, 0.438, 0.562, 0.668, 0.755, 0.823, 0.876, 0.915, 0.944, 0.964, 0.978, 0.988, 0.994, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1.001, 1)"
+      description: "DS-2.6: a phone drawer's spring (mass 1, stiffness 360, damping 34), scaling the pushed screen to drawer-scale with drawer-radius corners."
+    motion-spring-sheet:
+      type: "string"
+      value: "linear(0, 0.05, 0.16, 0.291, 0.42, 0.536, 0.636, 0.719, 0.786, 0.838, 0.879, 0.91, 0.934, 0.952, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.999, 1)"
+      description: "DS-2.6: a sheet's spring (mass 1, stiffness 420, damping 40) as a CSS linear() easing; the phone builds a SpringDescription from the same three numbers."
     muted:
       type: "color"
       value: "oklch(0.269 0 0)"
@@ -2241,6 +2329,10 @@ themes:
     nav-selected-icon:
       type: "color"
       value: "oklch(0.708 0 0)"
+    page-lift:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.6: the page content rises this far as it enters."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -2543,6 +2635,10 @@ themes:
     stage-won:
       type: "color"
       value: "oklch(0.72 0.19 142)"
+    stagger-max:
+      type: "string"
+      value: "8"
+      description: "DS-2.6: the stagger stops after this many items; the rest enter together."
     state-focus:
       type: "color"
       value: "oklch(0.72 0.15 256 / 0.18)"

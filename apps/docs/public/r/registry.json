@@ -1123,7 +1123,7 @@
         "whenToUse": "Settings-style fields that save on pause without a Save button — names, slugs, inline fields.",
         "whenNotToUse": "Form submission with a Save button, secrets, or one-time codes.",
         "version": "0.176.0",
-        "integrity": "sha256-Stznn3Aauj49Ya6QOPSq5LH2ghBHRKH/Alekgz9vZlM="
+        "integrity": "sha256-RkAOP/mRLrHVvY12VHklsUPP8L4Q4BS/hPYVyApMM+c="
       }
     },
     {
@@ -2192,7 +2192,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.176.0",
-        "integrity": "sha256-wqDLOUBsI/cWLN2bwijCq0+Jf502okY2dQIomNJKmkA="
+        "integrity": "sha256-QnTq/QMf20CCUh7RHZz7o1pHdfRC9AZ4nzOVUsxXCeg="
       }
     },
     {
@@ -2633,7 +2633,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.176.0",
-        "integrity": "sha256-P3xUzYLDFt1m4y4XCj7InR761/3cs8KOvUlu5fa7SxA="
+        "integrity": "sha256-KOlE7LsRFBLAJ67kWsTepJICJsjcrKMtXgNOEC5awno="
       }
     },
     {
@@ -17463,7 +17463,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.176.0",
-        "integrity": "sha256-xvCTfsRRCXPqD7MloxKowCyPnHwxOf1QZPKl+EeUfxY="
+        "integrity": "sha256-0DTFO3FEhBV5xjeDRJL7O/OeZJSJkBC/RXwnwI8UEWk="
       }
     },
     {
@@ -17584,7 +17584,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-y2e+UwemoWX4SybcstwxkNPENeGYP+3B4ROSrulpY1I="
+        "integrity": "sha256-y+TzvNxMCR9K2yPVtwtvspaMqSqcs+5uJnPoOCEDpGc="
       }
     },
     {
@@ -23983,7 +23983,7 @@
         "whenToUse": "A video on a page — a stored file, or a recording served as an HLS playlist with renewing signed URLs, chapters, captions and an edit previewed as skipped ranges.",
         "whenNotToUse": "Opening a stored file full screen (FileViewer), caption editing, or multi-rendition streaming with a quality picker.",
         "version": "0.176.0",
-        "integrity": "sha256-XyhR4ZmpZI5qmfk2pX1aIxd5kcmy3i2n73blk9+Pw2c="
+        "integrity": "sha256-0zC3S7mINSLD8O89oiyg/fkOG/IL9SLvv861IEb7Y1c="
       }
     },
     {
@@ -27851,7 +27851,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.179.0",
-        "integrity": "sha256-f7IC87iR47VeVhGtFp4jEe3n8mgUeXoAEvIX35rGOcE="
+        "integrity": "sha256-HxvaUpeQ8yhL9TLYmxOwOg8hsShsi2bdEHa41BVVOWU="
       }
     },
     {
