@@ -1,10 +1,10 @@
-// @vegastack chip@0.176.0 sha256-XZCjPN3OT4611buMbDU7UhFK/fOJXDPkytsBf2Ug4wc=
+// @vegastack chip@0.176.0 sha256-YJl+LCiaHtN92pmEttltRK2m6d0PmKhGAhj0krvxIL0=
 
 "use client";
 
 import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
-import { X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 
@@ -91,6 +91,34 @@ const SIZE_CLASSES: Record<ChipSize, string> = {
   md: "min-h-8 gap-1 px-2.5 text-sm font-medium has-data-[slot=chip-remove]:pe-1 [&_svg:not([class*='size-'])]:size-3.5",
 };
 
+/**
+ * What the chip holds. `default` — a label (a tag, a filter, a selected value). The three field
+ * looks hold a field's value in a composer's chip row (New task: Place · Assignee · Due · More;
+ * `ComposerChipRow`), each usually a picker's trigger: `value` — the value as it was filled;
+ * `placeholder` — no value yet, the field's name muted; `suggested` — a value VegaStack proposed,
+ * marked with a sparkle until the person keeps or changes it.
+ */
+export type ChipVariant = "default" | "value" | "placeholder" | "suggested";
+
+/** The 13/20 field type (`text-small`, TYP-21); the fallbacks are its values until it ships. */
+const SMALL_TYPE =
+  "text-[length:var(--text-small,0.8125rem)] leading-[var(--text-small--line-height,1.25rem)]";
+
+/**
+ * A field chip (`value`, `placeholder`, `suggested`): the soft neutral wash with no edge, the
+ * `rounded-segment` corner (a dialog's corner less its padding), a 6 px gap to its glyph. As a
+ * picker's trigger it takes the hover wash, and a deeper one while its picker is open.
+ */
+const FIELD =
+  "rounded-segment border-transparent bg-foreground/5 font-normal text-foreground aria-haspopup:hover:bg-foreground/8 aria-expanded:bg-foreground/10";
+const FIELD_SIZE: Record<ChipSize, string> = {
+  sm: cn(
+    "min-h-7 gap-1.5 px-2.5 has-data-[slot=chip-remove]:pe-0.5 [&_svg:not([class*='size-'])]:size-3.5",
+    SMALL_TYPE,
+  ),
+  md: "min-h-8 gap-1.5 px-3 text-sm has-data-[slot=chip-remove]:pe-1 [&_svg:not([class*='size-'])]:size-4",
+};
+
 /** Props accepted by `Chip`. */
 export interface ChipProps extends Omit<
   React.ComponentPropsWithRef<"span">,
@@ -101,6 +129,12 @@ export interface ChipProps extends Omit<
    * @default 'neutral'
    */
   hue?: ChipHue;
+  /**
+   * What the chip holds: a label (`default`), or a field's `value`, `placeholder` or
+   * `suggested` value in a composer's chip row. The field looks are neutral; `hue` is ignored.
+   * @default 'default'
+   */
+  variant?: ChipVariant;
   /**
    * Tier. `sm` is the inline tag tier (28px); `md` is the standalone control tier (32px)
    * that lines up with Buttons and Inputs.
@@ -158,10 +192,17 @@ export interface ChipProps extends Omit<
  * <Chip size="md" active onRemove={clearStatus} removeLabel="Remove Status filter">
  *   Status: Active
  * </Chip>
+ * @example
+ * <ComposerChipRow aria-label="Task details">
+ *   <Chip variant="value" render={<PopoverTrigger />}><CalendarDays />Fri 11 Dec</Chip>
+ *   <Chip variant="suggested" render={<PopoverTrigger />}>Orchid Hotels</Chip>
+ *   <Chip variant="placeholder" render={<PopoverTrigger />}><Flag />Priority</Chip>
+ * </ComposerChipRow>
  */
 export function Chip({
   className,
   hue = "neutral",
+  variant = "default",
   size = "sm",
   active = false,
   onRemove,
@@ -178,20 +219,37 @@ export function Chip({
     ref,
     props: {
       "data-slot": dataSlot ?? "chip",
-      "data-hue": hue,
+      "data-hue": variant === "default" ? hue : undefined,
+      "data-variant": variant,
       "data-size": size,
       "data-active": active ? "" : undefined,
       className: cn(
         "inline-flex w-fit max-w-full min-w-0 shrink-0 items-center rounded-chip border whitespace-nowrap",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-        SIZE_CLASSES[size],
-        active && hue === "neutral" ? ACTIVE_NEUTRAL : HUE_CLASSES[hue],
+        variant === "default"
+          ? cn(
+              SIZE_CLASSES[size],
+              active && hue === "neutral" ? ACTIVE_NEUTRAL : HUE_CLASSES[hue],
+            )
+          : cn(
+              FIELD_SIZE[size],
+              FIELD,
+              variant === "placeholder" && "text-muted-foreground",
+            ),
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       ),
       children: (
         <>
           {children}
+          {variant === "suggested" ? (
+            <Sparkles
+              role="img"
+              aria-label="Suggested"
+              data-slot="chip-suggested"
+              className="size-3 text-tag-purple-text"
+            />
+          ) : null}
           {onRemove ? (
             <ChipRemove
               aria-label={removeLabel ?? "Remove"}
@@ -248,5 +306,35 @@ export function ChipRemove({
     >
       {children ?? <X className="size-3" aria-hidden />}
     </Button>
+  );
+}
+
+/** Props accepted by `ComposerChipRow`. */
+export type ComposerChipRowProps = React.ComponentPropsWithRef<"div">;
+
+/**
+ * `ComposerChipRow` — the one line of field chips under a composer's title (New task: Place ·
+ * Assignee · Due · More), 6 px apart. Chips never wrap: a row too long for its width scrolls
+ * sideways under an edge fade. Name it (`aria-label`) when the chips are the form's fields.
+ *
+ * @example
+ * <ComposerChipRow aria-label="Task details">
+ *   <Chip variant="value" render={<PopoverTrigger />}>Me</Chip>
+ *   <Chip variant="placeholder" render={<PopoverTrigger />}>Due</Chip>
+ * </ComposerChipRow>
+ */
+export function ComposerChipRow({ className, ...props }: ComposerChipRowProps) {
+  return (
+    <div
+      role={
+        props["aria-label"] || props["aria-labelledby"] ? "group" : undefined
+      }
+      data-slot="composer-chip-row"
+      className={cn(
+        "relative flex min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-none scroll-fade-x",
+        className,
+      )}
+      {...props}
+    />
   );
 }

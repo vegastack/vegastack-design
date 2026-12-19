@@ -1592,7 +1592,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.176.0",
-        "integrity": "sha256-XZCjPN3OT4611buMbDU7UhFK/fOJXDPkytsBf2Ug4wc="
+        "integrity": "sha256-YJl+LCiaHtN92pmEttltRK2m6d0PmKhGAhj0krvxIL0="
       }
     },
     {
@@ -17589,7 +17589,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.178.0",
-        "integrity": "sha256-+tl4W42HIGV17yrqtqO/92Sn3+1yPOhOBooYBM2ZvF4="
+        "integrity": "sha256-fygvG9N+flsPv2hNtED1qDSupbqellX/zIO6JHHjsd8="
       }
     },
     {
@@ -22300,7 +22300,7 @@
       "name": "thread-message",
       "type": "registry:ui",
       "title": "Thread Message",
-      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
+      "description": "A person's message in a thread (own on the right in the agent's tint, others' on the left under their name), the agent scope that sets the tint, an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
       "categories": [
         "chat"
       ],
@@ -22321,7 +22321,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/agent-face"
       ],
       "files": [
         {
@@ -22331,10 +22332,39 @@
         }
       ],
       "meta": {
-        "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
+        "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0",
-        "integrity": "sha256-IWQb6sWpR7Jmk4R9KcbejLIKr4fT7K2RBkINlf3erRk="
+        "integrity": "sha256-pvhJvo8P8AqTaQPy+YEfz6rSqJ2QB0Cbm7pbSivhO+Q="
+      }
+    },
+    {
+      "name": "day-line",
+      "type": "registry:ui",
+      "title": "Day Line",
+      "description": "The one line a thread draws per day (Today, Yesterday, the date) and New since you left, which replaces the day line it lands on (New · Today). Both carry data-turn=\"day\" for the thread rhythm.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/relative-time",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/day-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/day-line.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
+        "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
+        "version": "0.182.0",
+        "integrity": "sha256-P3R0xncNDnvMbw0psMnTYZEK/QFPlAZYAYMmFcU9GEg="
       }
     },
     {

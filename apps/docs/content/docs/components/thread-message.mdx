@@ -17,10 +17,18 @@ preview: threadMessage
 
 ```tsx
 import {
+  AgentScope,
   ThreadDayDivider,
   ThreadMessage,
   ThreadReplyActions,
 } from "@/components/ui/thread-message";
+
+<AgentScope agent={agent}>
+  <div className="thread-rhythm">
+    <ThreadMessage text={ask.text} time="09:12" onEdit={edit} />
+    …
+  </div>
+</AgentScope>
 
 <ThreadDayDivider date={day} />
 <ThreadMessage side="other" author={priya} text={message.text} time="1:58 PM" />
@@ -28,9 +36,17 @@ import {
 <ThreadReplyActions text={reply.text} onReact={react} onQuote={quote} onRetry={retry} />
 ```
 
-Your own messages sit on the right in the bubble; other people's sit on the left under their name
-and time. A long message is clipped with Show more; a message waiting its turn says Queued. Your
-own carry Edit then Copy; others' carry Copy. An agent's reply is plain full-width text with
+Your own messages sit on the right in a bubble tinted with the agent's own colour: `AgentScope`
+sets `--agent` and `--agent-hi` from the agent's face, and the bubble takes 8% of it in light and
+15% in dark (outside a scope, the accent). Other people's sit on the left under their name and
+time, on the muted ground. Messages read at the chat size (`typeScale="chat"`, 15/24). The bubble
+is padded 16 × 10 with 20 px corners and at most 82% wide. A long message clamps at nine lines
+(`clampLines`) with a fade in its own tint, and Show more opens it in place. A message sent while
+the agent works is a transparent bubble with a hairline and "Read at its next step · Take back".
+Your own show the time, Copy and Edit 6 under the bubble on hover, flush with its edge, inside
+the turn gap; others' show Copy. Put the thread's items in a `thread-rhythm` list: each says what
+it is (`data-turn`) and the list spaces the turns (40 between turns, 8 between your messages, 14
+between the agent's, 16 under a `DayLine`). An agent's reply is plain full-width text with
 `ThreadReplyActions` under it: React, Copy, Quote and Try again, shown on hover. Quoting a reply puts
 a `QuotedReplyChip` — "Quoting Scout" and one line of the text — above the composer's text.
 `ThreadDayDivider` is sticky at the top of the scroller and reads Today, Yesterday or the date.
@@ -51,6 +67,20 @@ a raised layer in the bottom fade just above the composer.
 
 ## Examples
 
+### A thread in its agent's colour
+
+<ComponentPreview
+  name="threadMessageThread"
+  file="components/preview/thread-message.tsx"
+/>
+
+### One colour per agent
+
+<ComponentPreview
+  name="threadMessageColour"
+  file="components/preview/thread-message.tsx"
+/>
+
 ### Quoting a reply
 
 <ComponentPreview
@@ -70,6 +100,11 @@ a raised layer in the bottom fade just above the composer.
 <ApiTable
   path="../../packages/ui/registry/ui/thread-message.tsx"
   name="ThreadMessageProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-message.tsx"
+  name="AgentScopeProps"
 />
 
 <ApiTable

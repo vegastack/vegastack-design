@@ -320,6 +320,7 @@ export * from "./side-chat";
 export * from "./svg-block";
 export * from "./thread-block";
 export * from "./thread-message";
+export * from "./day-line";
 export * from "./thread-request-card";
 export * from "./thread-row";
 export * from "./list-page-header";

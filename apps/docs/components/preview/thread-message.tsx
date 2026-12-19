@@ -9,7 +9,10 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
+import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
+import { DayLine, NewLine } from "@/components/ui/day-line";
 import {
+  AgentScope,
   QuotedReplyChip,
   ThreadDayDivider,
   ThreadJumpToLatest,
@@ -107,6 +110,111 @@ export function threadMessageJump(): ReactNode {
           </MessageScroller>
         </MessageScrollerProvider>
       </div>
+    </Wrapper>
+  );
+}
+
+/* ---------------------------------------------------------------- the refresh (DS-2.38) */
+
+const ASSISTANT = {
+  name: "Assistant",
+  face: { v: 1, preset: "squish", palette: "violet" } satisfies AgentFaceSpec,
+};
+const QUOTE_CHECK = {
+  name: "Quote check",
+  face: { v: 1, preset: "nut", palette: "orange" } satisfies AgentFaceSpec,
+};
+
+/** The agent's turn as a thread draws it: its name 4 above its answer at the chat size. */
+function AgentAnswer({
+  agent,
+  children,
+  name = true,
+}: {
+  agent: { name: string; face: AgentFaceSpec };
+  children: string;
+  name?: boolean;
+}) {
+  return (
+    <div data-turn="agent">
+      {name ? (
+        <div className="mb-1 flex h-5 items-center gap-2 text-xs font-medium">
+          <AgentFace face={agent.face} size={16} label="" />
+          {agent.name}
+        </div>
+      ) : null}
+      <MarkdownView className="text-[length:var(--text-chat,0.9375rem)] leading-[var(--text-chat--line-height,1.5rem)] [&_p]:my-3">
+        {children}
+      </MarkdownView>
+    </div>
+  );
+}
+
+const LONG = Array.from(
+  { length: 6 },
+  (_, i) =>
+    `Line ${i + 1}: the Halo lobby needs the revised fixture schedule, the east-wall walk notes and Rohit's comments before Thursday.`,
+).join("\n\n");
+
+/** A thread in its agent's colour: one day line, the rhythm between turns, New replacing a day line, a clamped and a queued message. */
+export function threadMessageThread(): ReactNode {
+  return (
+    <Wrapper className="items-start bg-background">
+      <AgentScope agent={QUOTE_CHECK}>
+        <div className="thread-rhythm w-full max-w-180">
+          <DayLine date={Date.now() - DAY} time="16:40" />
+          <ThreadMessage
+            text="Is the 12% discount on Q-212 safe?"
+            time="09:12"
+            onEdit={() => {}}
+          />
+          <AgentAnswer agent={QUOTE_CHECK}>
+            Yes. After 12% off the margin is **21.4%**, above the 18% floor.
+            Line 2 uses the ₹1,980 Priya agreed on the call.
+          </AgentAnswer>
+          <NewLine date={Date.now()} />
+          <ThreadMessage text={LONG} time="09:20" />
+          <ThreadMessage text="Also check line 7." time="09:21" />
+          <AgentAnswer agent={QUOTE_CHECK}>
+            Checking line 7 against Price list v7.
+          </AgentAnswer>
+          <ThreadMessage
+            text="And post the result in #sales-quotes."
+            queued
+            onTakeBack={() => {}}
+          />
+        </div>
+      </AgentScope>
+    </Wrapper>
+  );
+}
+
+/** Your bubble takes each agent's own colour (8% light, 15% dark); outside an agent scope, the accent. */
+export function threadMessageColour(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-3 items-start gap-6 bg-background">
+      {[ASSISTANT, QUOTE_CHECK, null].map((agent) => (
+        <AgentScope key={agent?.name ?? "none"} agent={agent}>
+          <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex items-center gap-2 text-xs font-medium">
+              {agent ? (
+                <AgentFace face={agent.face} size={20} label="" />
+              ) : null}
+              {agent?.name ?? "No agent (the accent)"}
+            </div>
+            <div className="thread-rhythm">
+              <ThreadMessage text="What should I get done before Thursday's Halo call?" />
+              <div data-turn="agent">
+                <MarkdownView className="text-[length:var(--text-chat,0.9375rem)] leading-[var(--text-chat--line-height,1.5rem)]">
+                  Confirm line 2 with Priya, send the revised Q-212, and read
+                  Rohit's notes from Monday.
+                </MarkdownView>
+              </div>
+              <ThreadMessage text="Thanks. Keep me posted if anything changes before then." />
+            </div>
+          </div>
+        </AgentScope>
+      ))}
     </Wrapper>
   );
 }

@@ -84,6 +84,20 @@ On the phone the Flutter twin follows the same rule: the glyph is a
 `WidgetSpan(alignment: PlaceholderAlignment.middle)` of the same box size, moved by
 `(xHeight − capHeight) / 2` from the text style's font metrics with a `Transform.translate`.
 
+### Mentions in an answer
+
+In a thread's chat text (15/24) every mention is one chip: a person or an agent by their face, a
+company by its mark, a record or a file by a monochrome glyph (`icon`). The chip is 1.34em tall —
+20 px at 15 px text — centred in the 24 px line, with 6 px corners, so a paragraph of mentions keeps
+its line spacing; the label sits on the sentence's baseline and the glyph on the cap height.
+`kind="person"` is the same kind as `user`. `plain` drops the ground and padding for the work
+log's steps.
+
+<ComponentPreview
+  name="inlineChipMentions"
+  file="components/preview/inline-chip.tsx"
+/>
+
 ### Headings, lists and wrapping
 
 The chip is an inline-block, not an inline-flex one: its label is ordinary text on the line's

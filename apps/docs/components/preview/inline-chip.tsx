@@ -484,3 +484,60 @@ export function inlineChipYou(): ReactNode {
     </Wrapper>
   );
 }
+
+/**
+ * Mentions in an answer at the chat size (15/24): people and agents by their face, a company by
+ * its mark, records and files by a monochrome glyph; every label on the sentence's baseline, the
+ * chip 1.34em tall inside the 24 px line. `plain` is the work log's step chip.
+ */
+export function inlineChipMentions(): ReactNode {
+  const chat =
+    "max-w-120 text-[length:var(--text-chat,0.9375rem)] leading-[var(--text-chat--line-height,1.5rem)] [&>p+p]:mt-3";
+  return (
+    <Wrapper className="flex-col items-start bg-background">
+      <div className={chat}>
+        <p>
+          I asked{" "}
+          <InlineChip
+            kind="person"
+            label="Priya Nair"
+            person={{
+              name: "Priya Nair",
+              email: "priya@acme.com",
+              hue: "pink",
+            }}
+          />{" "}
+          to confirm line 2 on{" "}
+          <InlineChip kind="record" label="Q-212" icon={<FileText />} /> for{" "}
+          <InlineChip kind="company" label="Halo Hotels" icon={<Building2 />} />
+          . Once she does,{" "}
+          <InlineChip
+            kind="agent"
+            label="Sales agent"
+            avatar={{
+              name: "Sales agent",
+              kind: "agent",
+              face: { v: 1, preset: "orbit", palette: "blue" },
+            }}
+          />{" "}
+          drafts the follow-up.
+        </p>
+        <p>
+          The prices come from{" "}
+          <InlineChip kind="file" label="Price list v7.xlsx" />, and the driver
+          hum is logged as{" "}
+          <InlineChip
+            kind="record"
+            label="Fix reception pendants"
+            icon={<ListTodo />}
+          />
+          .
+        </p>
+      </div>
+      <div className="text-sm text-muted-foreground">
+        Plain (the work log): Updated{" "}
+        <InlineChip plain kind="record" label="Q-212" icon={<FileText />} />
+      </div>
+    </Wrapper>
+  );
+}

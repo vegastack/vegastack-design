@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 922,
-    "components": 312,
+    "totalRegistryItems": 923,
+    "components": 313,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 90,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 66,
+    "AI/chat": 67,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -323,6 +323,7 @@
       "context-panel",
       "context-ring",
       "contributor-row",
+      "day-line",
       "digest-group",
       "draft-block",
       "effect-pill",
@@ -10992,13 +10993,32 @@
       "phone": "planned",
       "registryType": "registry:ui",
       "title": "Thread Message",
-      "summary": "A person's message in a thread on its side, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
+      "summary": "A person's message in a thread on its side (yours in the agent's tint), the agent scope, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/thread-message.tsx"],
       "publicSymbols": [
+        {
+          "name": "AgentScope",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "AgentScopeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-message.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
         {
           "name": "QuotedReplyChip",
           "kind": "component",
@@ -11139,7 +11159,7 @@
       "responsive": {
         "status": "modeled",
         "risks": ["text-truncation-and-flex-shrink"],
-        "rationale": "Messages take at most 85% (90% under 640px); the quote chip cuts its text by width."
+        "rationale": "Messages take at most 82%; the quote chip cuts its text by width."
       },
       "motion": {
         "status": "covered",
@@ -11163,7 +11183,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/agent-face"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11184,6 +11205,19 @@
       },
       "previewModule": "thread-message",
       "dataAttributes": {
+        "AgentScope": {
+          "attributes": [
+            {
+              "name": "data-palette",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["agent-scope"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ThreadMessage": {
           "attributes": [
             {
@@ -11207,10 +11241,16 @@
                 "thread-message-body",
                 "thread-message-content",
                 "thread-message-fade",
+                "thread-message-files",
                 "thread-message-images",
                 "thread-message-more",
-                "thread-message-queued"
+                "thread-message-queued",
+                "thread-message-take-back"
               ]
+            },
+            {
+              "name": "data-turn",
+              "values": ["you"]
             }
           ],
           "cssVariables": ["--vs-bubble-lines"]
@@ -11247,6 +11287,129 @@
             {
               "name": "data-count",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "day-line",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Day Line",
+      "summary": "The one line a thread draws per day, and New since you left, which replaces the day line it lands on (New · Today); both carry data-turn for the thread rhythm.",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/day-line.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DayLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/day-line.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "DayLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/day-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "NewLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/day-line.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "NewLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/day-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No local CVA; NewLine with a date carries the day."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One 16px line; the thread rhythm spaces it."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["today", "yesterday", "date", "new", "new-with-day"],
+          "evidence": "packages/ui/registry/ui/day-line.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["separator-named"],
+          "evidence": "packages/ui/registry/ui/day-line.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["day", "new", "new-with-day"],
+          "evidence": "packages/ui/registry/ui/day-line.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [],
+        "rationale": "One centred line; New's hairlines take the width either side of its label."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Static lines; nothing moves."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/day-line",
+      "registryDependencies": [
+        "@vegastack/relative-time",
+        "@vegastack/date-time"
+      ],
+      "npmDependencies": ["@vegastack/design@^0.43.0"],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "day-line",
+      "dataAttributes": {
+        "DayLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["day-line"]
+            },
+            {
+              "name": "data-turn",
+              "values": ["day"]
             }
           ],
           "cssVariables": []
@@ -13454,6 +13617,34 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "ChipVariant",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ComposerChipRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/chip.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source forwards the ref to this JSX/Base UI render target."
+          }
+        },
+        {
+          "name": "ComposerChipRowProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -13475,6 +13666,11 @@
               "yellow"
             ],
             "evidence": "packages/ui/registry/ui/chip.tsx: HUE_CLASSES record keyed by ChipHue"
+          },
+          {
+            "name": "variant",
+            "values": ["default", "placeholder", "suggested", "value"],
+            "evidence": "packages/ui/registry/ui/chip.tsx: ChipVariant (the field looks take FIELD and FIELD_SIZE)"
           }
         ]
       },
@@ -13541,11 +13737,29 @@
       },
       "previewModule": "chip",
       "dataAttributes": {
+        "Chip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["chip-suggested"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ChipRemove": {
           "attributes": [
             {
               "name": "data-slot",
               "values": ["chip-remove"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerChipRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-chip-row"]
             }
           ],
           "cssVariables": []

@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import * as React from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/chip` (dogfoods the registry) → auto-scanned.
-import { Chip } from "@/components/ui/chip";
+import { Chip, ComposerChipRow } from "@/components/ui/chip";
+import { CalendarDays, Flag, MoreHorizontal, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -118,6 +119,53 @@ export function shapeTokens(): ReactNode {
       <Avatar>
         <AvatarFallback>MK</AvatarFallback>
       </Avatar>
+    </Wrapper>
+  );
+}
+
+/**
+ * The field chips of a composer's chip row (New task): a filled `value`, a `suggested` value with
+ * its sparkle, a `placeholder` naming the empty field, and one whose picker is open.
+ */
+export function chipField(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      <ComposerChipRow aria-label="Task details" className="w-full max-w-120">
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          <UserRound aria-hidden />
+          Me
+        </Chip>
+        <Chip
+          variant="suggested"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          <CalendarDays aria-hidden />
+          Fri 11 Dec
+        </Chip>
+        <Chip
+          variant="value"
+          render={<button type="button" aria-haspopup="dialog" aria-expanded />}
+        >
+          Orchid Hotels
+        </Chip>
+        <Chip
+          variant="placeholder"
+          render={<button type="button" aria-haspopup="dialog" />}
+        >
+          <Flag aria-hidden />
+          Priority
+        </Chip>
+        <Chip
+          variant="placeholder"
+          render={<button type="button" aria-haspopup="menu" />}
+        >
+          <MoreHorizontal aria-hidden />
+          More
+        </Chip>
+      </ComposerChipRow>
     </Wrapper>
   );
 }

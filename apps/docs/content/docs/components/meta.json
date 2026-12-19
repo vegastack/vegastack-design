@@ -272,6 +272,7 @@
     "thread-block",
     "thread-row",
     "thread-message",
+    "day-line",
     "thread-request-card",
     "draft-block",
     "review-block",

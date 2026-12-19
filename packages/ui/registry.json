@@ -18491,7 +18491,7 @@
       "name": "thread-message",
       "type": "registry:ui",
       "title": "Thread Message",
-      "description": "A person's message in a thread (own on the right, others' on the left under their name), an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
+      "description": "A person's message in a thread (own on the right in the agent's tint, others' on the left under their name), the agent scope that sets the tint, an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18510,7 +18510,8 @@
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/agent-face"
       ],
       "files": [
         {
@@ -18520,9 +18521,33 @@
         }
       ],
       "meta": {
-        "whenToUse": "People's messages in a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
+        "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0"
+      }
+    },
+    {
+      "name": "day-line",
+      "type": "registry:ui",
+      "title": "Day Line",
+      "description": "The one line a thread draws per day (Today, Yesterday, the date) and New since you left, which replaces the day line it lands on (New · Today). Both carry data-turn=\"day\" for the thread rhythm.",
+      "categories": ["chat"],
+      "dependencies": ["@vegastack/design@^0.43.0"],
+      "registryDependencies": [
+        "@vegastack/relative-time",
+        "@vegastack/date-time"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/day-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/day-line.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The day and the New line between a thread's messages, inside a thread-rhythm list.",
+        "whenNotToUse": "A sticky day band in a message scroller (ThreadDayDivider) or a section heading in a list.",
+        "version": "0.182.0"
       }
     },
     {

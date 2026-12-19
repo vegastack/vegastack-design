@@ -1469,6 +1469,12 @@
       "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no thread message. chat-user-bubble rebuilt with own and other sides, plus reply actions, the quoted-reply chip, the sticky day divider and Jump to latest composing upstream's message-scroller button; no patch."
     },
+    "day-line": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh, DS-2.38 (contract docs/plans/2026-12-20-refresh-contract.md §3.2; LAY-33 thread rhythm)",
+      "rationale": "Upstream ships no thread day line. A quiet day label and the New line that replaces it, both separators carrying data-turn for the thread rhythm, reading the zone from our relative-time provider; no patch."
+    },
     "draft-block": {
       "disposition": "keep",
       "family": "chat",

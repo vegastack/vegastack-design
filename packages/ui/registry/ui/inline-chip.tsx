@@ -1,4 +1,4 @@
-// @vegastack inline-chip@0.178.0 sha256-+tl4W42HIGV17yrqtqO/92Sn3+1yPOhOBooYBM2ZvF4=
+// @vegastack inline-chip@0.178.0 sha256-fygvG9N+flsPv2hNtED1qDSupbqellX/zIO6JHHjsd8=
 
 "use client";
 
@@ -54,10 +54,12 @@ import {
  * ----------------------------------------------------------------------------------------------*/
 
 /**
- * What an inline chip points at: a person (`user`), a member's agent, a file (a file link's chip),
- * or any kind the host names and draws (`InlineChipResolver.kinds`).
+ * What an inline chip points at: a person (`person`, or its stored name `user`), a member's agent,
+ * a company, a record, a file (a file link's chip), or any kind the host names and draws
+ * (`InlineChipResolver.kinds`). `person` and `user` are one kind.
  */
-export type InlineChipKind = "user" | "agent" | "file" | (string & {});
+export type InlineChipKind =
+  "person" | "user" | "agent" | "company" | "record" | "file" | (string & {});
 
 /** How the host names and draws one of its kinds (`InlineChipResolver.kinds`). */
 export interface InlineChipKindConfig {
@@ -484,7 +486,16 @@ export function inlineChipHeadingText(
  * kind: the muted ink on the muted ground, gated at 4.5:1.
  */
 const SELF_TONE = "bg-tag-blue-subtle [--inline-chip-ink:var(--tag-blue-text)]";
-const RECORD_TONE = "bg-muted [--inline-chip-ink:var(--foreground)]";
+const RECORD_TONE =
+  "bg-foreground/6 [--inline-chip-ink:var(--foreground)] data-interactive:hover:bg-foreground/10 dark:bg-foreground/9 dark:data-interactive:hover:bg-foreground/14";
+/**
+ * `plain` (the work log's steps): no ground and no padding, the label in the foreground at 80%;
+ * the glyph and the baseline are the chip's own.
+ */
+const PLAIN =
+  "bg-transparent ps-0 pe-0 has-data-[slot=inline-chip-avatar]:ps-0 data-interactive:hover:bg-transparent dark:bg-transparent dark:data-interactive:hover:bg-transparent";
+const PLAIN_INK =
+  "[--inline-chip-ink:color-mix(in_oklab,var(--foreground)_80%,transparent)]";
 const MUTED_TONE =
   "bg-muted font-normal [--inline-chip-ink:var(--muted-foreground)]";
 
@@ -493,17 +504,19 @@ const TAG =
   "h-auto px-1.5 py-px align-baseline leading-none font-normal text-muted-foreground";
 
 /**
- * The chip's box: one unbroken inline-block line, padded 4px each side, the `rounded-inline` corner, cut
- * with an ellipsis at the line's width. It is an inline target in running text (WCAG 2.5.8's
- * inline exception), so the `before:` hit area clipped with it is a nicety, not the target. It never
- * spellchecks (a name is not a misspelling) and is atomic text in an editor. The ink is a
- * custom property worn by an inner span, so a prose root's link colour (`[&_a]:text-…`, which
- * out-specifies a class on the `<a>`) never reaches the label; `inlineChipProseClassName` undoes
- * the prose underline. A `before:` hit area, 1px past the 22px box each way, makes a 24px target without moving
- * anything.
+ * The chip's box (thread ds, "Mentions in text"): one unbroken inline-block line whose own line box
+ * holds the label, so the label sits on the sentence's baseline. It is 1.34em tall (20 px at 15 px
+ * text, 21 at 16): the cap height plus about 4.5 px above and below, centred in a 24 px line, so it
+ * never pushes the line apart. The `rounded-inline` corner (6 px); 0.3em either side of a glyph,
+ * 0.2em before a round one (a face, an avatar), so it sits optically even. Cut with an ellipsis at
+ * the line's width. It is an inline target in running text (WCAG 2.5.8's inline exception), so the
+ * `before:` hit area clipped with it is a nicety, not the target. It never spellchecks (a name is
+ * not a misspelling) and is atomic text in an editor. The ink is a custom property worn by an
+ * inner span, so a prose root's link colour (`[&_a]:text-…`, which out-specifies a class on the
+ * `<a>`) never reaches the label; `inlineChipProseClassName` undoes the prose underline.
  */
 const CHIP =
-  "relative inline-block max-w-full overflow-x-clip text-ellipsis -my-px whitespace-nowrap rounded-inline px-1 py-px font-medium no-underline transition-colors before:absolute before:inset-x-0 before:-inset-y-px before:content-[''] data-loading:animate-pulse data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
+  "relative inline-block max-w-full overflow-x-clip text-ellipsis whitespace-nowrap rounded-inline ps-[0.3em] pe-[0.3em] align-baseline leading-[1.34em] font-medium no-underline transition-colors has-data-[slot=inline-chip-avatar]:ps-[0.2em] before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] data-loading:animate-pulse data-interactive:cursor-pointer data-interactive:hover:underline data-interactive:hover:decoration-(--inline-chip-ink)/40 data-interactive:hover:underline-offset-2";
 
 /**
  * The glyph box (`glyph-box inline-glyph`, design-tokens): one square for every kind, centred on the label's
@@ -553,6 +566,18 @@ export interface InlineChipProps extends Omit<
   kind: InlineChipKind;
   /** The name shown. */
   label: string;
+  /**
+   * The chip's glyph, in place of its kind's: a company's mark, a record's monochrome kind glyph.
+   * A person's avatar, a done check and a restricted lock still win.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+  /**
+   * No ground and no padding, the label at 80% (a step in the work log). Its glyph and baseline
+   * are the chip's own.
+   * @default false
+   */
+  plain?: boolean;
   /**
    * The record's key before the label (a task's `#889`), in mono, muted, 4px to the label.
    * @default undefined
@@ -708,8 +733,10 @@ function safeUrl(value: string): string {
  * <InlineChip kind="file" label="spec.pdf" contentType="application/pdf" onOpen={openViewer} />
  */
 export function InlineChip({
-  kind,
+  kind: kindProp,
   label: storedLabel,
+  icon: iconProp,
+  plain = false,
   recordKey,
   targetId = "",
   href: hrefProp,
@@ -735,6 +762,8 @@ export function InlineChip({
   onKeyDown,
   ...props
 }: InlineChipProps) {
+  // `person` is the contract's name for the stored `user` kind: one kind, one behaviour.
+  const kind = kindProp === "person" ? "user" : kindProp;
   const resolver = React.useContext(InlineChipContext);
   // Its own state when given any; else the provider's, so every surface shows a record alike.
   const own =
@@ -880,6 +909,8 @@ export function InlineChip({
     <Lock />
   ) : trashed ? (
     <Trash2 />
+  ) : iconProp != null && !deleted ? (
+    iconProp
   ) : (
     ((!own && !deleted ? given?.icon : undefined) ??
     kindEntry(resolver?.kinds, kind)?.icon ??
@@ -922,7 +953,7 @@ export function InlineChip({
         data-slot="inline-chip-icon"
         className={ICON}
       />
-    ) : kind === "file" && !restricted && !trashed ? (
+    ) : kind === "file" && iconProp == null && !restricted && !trashed ? (
       <FileTypeIcon
         contentType={contentType}
         name={label}
@@ -972,6 +1003,8 @@ export function InlineChip({
       CHIP,
       "group/inline-chip",
       muted ? MUTED_TONE : self ? SELF_TONE : RECORD_TONE,
+      plain && PLAIN,
+      plain && !muted && !self && PLAIN_INK,
       className,
     ),
     ...(blocked ? withoutIdentifying(props) : props),
