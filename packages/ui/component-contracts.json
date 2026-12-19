@@ -67966,6 +67966,7 @@
     },
     {
       "name": "made-card",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Made Card",
       "summary": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
@@ -68093,6 +68094,7 @@
     },
     {
       "name": "record-changes",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Record Changes",
       "summary": "The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.",
