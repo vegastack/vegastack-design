@@ -125,6 +125,27 @@ test("live line: thinking before the text, gone while it streams, back when the 
   expect(liveLine()?.textContent).toContain("LED downlights India");
   expect(liveLine()?.textContent).not.toContain("Thinking");
 
+  // The guard itself: a call still running before the finished text keeps the line away, and so
+  // does a newer text part that streams after a finished one.
+  await screen.rerender(
+    <MessageParts
+      message={message([tool("c2", "input-available"), firstPart])}
+      live
+    />,
+  );
+  expect(liveLine()).toBeNull();
+  await screen.rerender(
+    <MessageParts
+      message={message([
+        done,
+        firstPart,
+        { type: "text", text: "Second part", state: "streaming" },
+      ])}
+      live
+    />,
+  );
+  expect(liveLine()).toBeNull();
+
   await screen.rerender(
     <MessageParts message={message([done, firstPart], { workedMs: 4000 })} />,
   );
