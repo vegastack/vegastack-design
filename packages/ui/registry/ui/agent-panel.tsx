@@ -531,7 +531,7 @@ const DEFAULT_LABELS: AgentPanelLabels = {
   approve: "Approve",
   decline: "Decline",
   retry: "Try again",
-  reconnect: "Reconnect",
+  reconnect: "Sign in again",
   markDone: "Mark task done",
   stoppedBy: (person) => `Stopped by ${person}`,
   changesStay: (count) =>
