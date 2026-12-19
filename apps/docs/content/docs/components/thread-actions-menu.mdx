@@ -1,0 +1,94 @@
+---
+title: Thread Actions Menu
+description: A thread page's one ⋯ — Rename, favourites, Notify me when done, Share, Export, Save to, details and Delete, in a fixed order.
+audience: public
+registry: thread-actions-menu
+status: preview
+since: 0.183.0
+a11y: A named ⋯ button opening a menu; Notify me when done is a checkbox item
+preview: threadActionsMenu
+---
+
+## Install
+
+<InstallSteps name="thread-actions-menu" />
+
+## Usage
+
+```tsx
+import { ThreadActionsMenu } from "@/components/ui/thread-actions-menu";
+
+<ThreadActionsMenu
+  favourite={thread.favourite}
+  sharedWith={thread.members.length}
+  notify={thread.notify}
+  onRename={rename}
+  onFavouriteChange={setFavourite}
+  onNotifyChange={setNotify}
+  onShare={share}
+  onExport={exportThread}
+  onSaveTo={saveTo}
+  onDetails={openDetails}
+  onDelete={remove}
+/>;
+```
+
+The thread page's header carries one ⋯, the same on web and phone, in a fixed order: Rename · Add
+to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete. On
+a thread shared with you the last item is Leave (`shared`). Once the thread is shared, Share reads
+"Shared with 2 people" (`sharedWith`); a favourite reads "Remove from favourites"; Notify me when
+done carries its check while it is on (`notify`). There are no Mute items.
+
+An item shows only when its callback is given, so a host that may not offer an action leaves its
+callback out. Delete asks nothing: the host deletes and shows a 10 s Undo toast ("Thread deleted").
+The trigger is a ghost `icon-sm` ⋯ named "Thread actions"; pass `trigger` for another.
+
+<ComponentPreview
+  name="threadActionsMenu"
+  file="components/preview/thread-actions-menu.tsx"
+/>
+
+## Examples
+
+### A temporary thread
+
+A temporary thread is in no list and never saved: no Rename, Add to favourites, Share, Export
+thread or Save to….
+
+<ComponentPreview
+  name="threadActionsMenuTemporary"
+  file="components/preview/thread-actions-menu.tsx"
+/>
+
+### Shared with you
+
+A favourite thread someone shared with you, notifying when done: Remove from favourites, Shared with
+2 people, and Leave.
+
+<ComponentPreview
+  name="threadActionsMenuShared"
+  file="components/preview/thread-actions-menu.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-actions-menu.tsx"
+  name="ThreadActionsMenuProps"
+/>
+
+## Accessibility
+
+- The ⋯ is a button named "Thread actions" that opens a menu; arrow keys move through the items,
+  Escape closes it and returns focus to the button.
+- Notify me when done is a checkbox item (`menuitemcheckbox`), so its state is read with it.
+- Delete and Leave are last and in the destructive ink.
+
+<StatesTested name="thread-actions-menu" />
+
+## Do / Don't
+
+<DoDont
+  do="Leave out the callbacks for what this person may not do; the item goes with it."
+  dont="Add Mute items, or a confirm before Delete: the Undo toast is the safety net."
+/>

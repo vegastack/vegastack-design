@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 971,
-    "components": 359,
+    "totalRegistryItems": 972,
+    "components": 360,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -28,7 +28,7 @@
     "Data display": 100,
     "Content/marketing": 15,
     "Shared internals": 8,
-    "AI/chat": 82,
+    "AI/chat": 83,
     "Hooks": 17,
     "Block": 19,
     "Animated icons": 467
@@ -356,6 +356,7 @@
       "context-ring",
       "contributor-row",
       "day-line",
+      "thread-actions-menu",
       "deck-preview",
       "digest-group",
       "draft-block",
@@ -12468,6 +12469,114 @@
             {
               "name": "data-turn",
               "values": ["day"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "thread-actions-menu",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Thread Actions Menu",
+      "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/thread-actions-menu.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ThreadActionsMenu",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-actions-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ThreadActionsMenu takes no ref; a custom trigger keeps its own."
+          }
+        },
+        {
+          "name": "ThreadActionsMenuProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-actions-menu.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One menu; shared, temporary, favourite and notify change its items, not its look."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "DropdownMenu's popup at 240 px; the trigger is Button's icon-sm."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "closed",
+            "open",
+            "temporary",
+            "shared",
+            "favourite",
+            "notify-on",
+            "items-gated-by-callback"
+          ],
+          "evidence": "packages/ui/registry/ui/thread-actions-menu.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-trigger", "menu", "checkbox-item"],
+          "evidence": "packages/ui/registry/ui/thread-actions-menu.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["closed", "open", "destructive-last"],
+          "evidence": "packages/ui/registry/ui/thread-actions-menu.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A popup anchored to its trigger; DropdownMenu keeps it in the viewport."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Motion is DropdownMenu's own."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/thread-actions-menu",
+      "registryDependencies": ["@vegastack/button", "@vegastack/dropdown-menu"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "thread-actions-menu",
+      "dataAttributes": {
+        "ThreadActionsMenu": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-actions-menu", "thread-actions-menu-trigger"]
             }
           ],
           "cssVariables": []

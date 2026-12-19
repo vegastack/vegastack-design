@@ -319,6 +319,7 @@ export * from "./milestone-list";
 export * from "./accent";
 export * from "./draft-block";
 export * from "./placeholder";
+export * from "./thread-actions-menu";
 export * from "./request-card";
 export * from "./question-card";
 export * from "./review-block";

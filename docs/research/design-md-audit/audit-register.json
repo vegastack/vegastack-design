@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "73e58048eb08e48763b10f5c8371fb8604e0f40ffe54f051524b9fc510a5dd1a",
+  "contractSha256": "ed3bd800070cf21899dc245d67e336bf00b27d52e6cf6e20b3152bcf0a1e7521",
   "expectedCounts": {
-    "totalRegistryItems": 971,
-    "components": 359,
+    "totalRegistryItems": 972,
+    "components": 360,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -601,6 +601,17 @@
         "packages/ui/registry/ui/day-line.tsx"
       ],
       "docsSlug": "/docs/components/day-line",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "thread-actions-menu",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/thread-actions-menu.tsx"
+      ],
+      "docsSlug": "/docs/components/thread-actions-menu",
       "contractStatus": "reconciled"
     },
     {

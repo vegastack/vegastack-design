@@ -22940,6 +22940,37 @@
       }
     },
     {
+      "name": "thread-actions-menu",
+      "type": "registry:ui",
+      "title": "Thread Actions Menu",
+      "description": "A thread page's one ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave on a thread shared with you), in that order; a temporary thread hides what it can't do and an item without its callback is not shown.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/thread-actions-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/thread-actions-menu.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The ⋯ in a thread page's header (web and phone), and the thread headers the apps draw.",
+        "whenNotToUse": "A row's ⋯ in a thread list (ThreadRow's menu) or a record's actions (RecordMenu).",
+        "version": "0.183.0",
+        "integrity": "sha256-98OqjN2DbC5ir+NFtJCJNC75rBv22h1JiXmp28YK2uI="
+      }
+    },
+    {
       "name": "day-line",
       "type": "registry:ui",
       "title": "Day Line",
