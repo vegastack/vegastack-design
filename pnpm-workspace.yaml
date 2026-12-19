@@ -37,10 +37,12 @@ overrides:
   # not pin 0.35.2.
   "miniflare>sharp": "^0.35.4"
 
-  # One Base UI for the graph: Fumadocs UI 17 asks for ^1.9, which put a second copy beside the
-  # system's pinned 1.8.0 (DS-2.12 relies on its data-instant); every part and member Fumadocs uses
+  # One Base UI for the graph: Fumadocs UI 17, @fumadocs/story and fumadocs-twoslash ask for ^1.9, which put a second copy beside the
+  # system's pinned 1.8.0 (DS-2.12 relies on its data-instant); every part and member they use
   # is in 1.8.0. Remove when the DS moves to Base UI >=1.9.
   "fumadocs-ui>@base-ui/react": "1.8.0"
+  "@fumadocs/story>@base-ui/react": "1.8.0"
+  "fumadocs-twoslash>@base-ui/react": "1.8.0"
 
 allowBuilds:
   esbuild: true
