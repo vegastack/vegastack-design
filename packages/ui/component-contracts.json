@@ -77682,7 +77682,7 @@
         "vrt": "required"
       },
       "previewModule": "project-ring",
-      "phone": "planned",
+      "phone": "AppProjectRing",
       "dataAttributes": {
         "ProjectRing": {
           "attributes": [
@@ -77817,7 +77817,7 @@
         "vrt": "required"
       },
       "previewModule": "place-tree",
-      "phone": "planned",
+      "phone": "AppPlaceTree",
       "dataAttributes": {
         "PlaceTree": {
           "attributes": [
@@ -77921,7 +77921,7 @@
         "vrt": "required"
       },
       "previewModule": "place-chip",
-      "phone": "planned",
+      "phone": "AppPlaceChip",
       "dataAttributes": {
         "PlaceChip": {
           "attributes": [
