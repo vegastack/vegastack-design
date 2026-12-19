@@ -44,6 +44,13 @@
     "./surfaces.dart": "./dist/surfaces.dart",
     "./stages.dart": "./dist/stages.dart",
     "./motion.dart": "./dist/motion.dart",
+    "./colors.dart": "./dist/colors.dart",
+    "./space.dart": "./dist/space.dart",
+    "./shadows.dart": "./dist/shadows.dart",
+    "./behaviour.dart": "./dist/behaviour.dart",
+    "./files.dart": "./dist/files.dart",
+    "./hero.dart": "./dist/hero.dart",
+    "./contract.g.dart": "./dist/contract.g.dart",
     "./phone-manifest.json": "./dist/phone-manifest.json",
     "./package.json": "./package.json"
   },

@@ -26720,7 +26720,7 @@
         "whenToUse": "Transactional and notification email from a server — a comment, an assignment, a daily digest, an invite or a password reset — rendered with renderEmail and sent by your mail provider.",
         "whenNotToUse": "Marketing newsletters with images and multi-column layouts, or an in-app notification — use the Inbox and Toast components.",
         "version": "0.176.0",
-        "integrity": "sha256-J0/bIlwh/4PmRgQgOT8ZQLT45s+y2b0c3Hw17/f4SCk="
+        "integrity": "sha256-sIPv5VFtTkhk2wpq6LeKQE7Lhn/GBVQLXfEYt5DS6Ec="
       }
     },
     {

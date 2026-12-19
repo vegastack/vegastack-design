@@ -42,8 +42,8 @@ export function parseOklch(text) {
   };
 }
 
-/** OKLCH → 8-bit sRGB channels (clipped). */
-export function toRgb8([L, C, H]) {
+/** OKLCH → gamma-encoded sRGB channels 0..1 (clipped). The one converter: CSS, Dart and email. */
+export function toGamma([L, C, H]) {
   const hr = (H * Math.PI) / 180;
   const a = C * Math.cos(hr);
   const b = C * Math.sin(hr);
@@ -58,7 +58,26 @@ export function toRgb8([L, C, H]) {
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ].map((c) => Math.round(gamma(c) * 255));
+  ].map(gamma);
+}
+
+/** OKLCH → 8-bit sRGB channels (clipped). */
+export function toRgb8(components) {
+  return toGamma(components).map((c) => Math.round(c * 255));
+}
+
+/**
+ * DS-2.2: a colour as 8-bit sRGB, a translucent one composited over `under` (8-bit channels) —
+ * the one function every flat output (email, a Dart solid) composites with.
+ */
+export function compositeRgb8(components, alpha = 1, under) {
+  const rgb = toGamma(components);
+  if (alpha >= 1) return rgb.map((c) => Math.round(c * 255));
+  if (!under)
+    throw new Error("a translucent token needs a surface to composite over");
+  return rgb.map((c, i) =>
+    Math.round((alpha * c + (1 - alpha) * (under[i] / 255)) * 255),
+  );
 }
 const hexByte = (n) => n.toString(16).padStart(2, "0");
 /** `#rrggbb`, or `#rrggbbaa` for a translucent colour. */

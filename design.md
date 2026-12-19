@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 76095
-      sha256: "fe50f6f2dd3b16035f8b5ee36ca1d98eca1d37a18abf56a4685d00ff6063cf2d"
+      bytes: 102784
+      sha256: "ee98b6a95a29c56305be8a8ac88fc0839a5f92018c627c2271b2dfdd20ca44a0"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 36734
-      sha256: "b3345cfb81aabf6063ff8572047c2bb7bcc764c4d2f9561bca12a96e3ed2807e"
+      bytes: 50391
+      sha256: "54e652a19a3acf376d33ae48f51b66903aafb83211ba43c5e6d2129cd9a93d68"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -43,6 +43,46 @@ themes:
     background:
       type: "color"
       value: "oklch(1 0 0)"
+    behaviour-autosave-debounce:
+      type: "duration"
+      value: "800ms"
+      description: "DS-2.3: typing settles this long before an autosave."
+    behaviour-collision-padding:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: how close a popup may come to the viewport edge."
+    behaviour-feedback-revert:
+      type: "duration"
+      value: "1500ms"
+      description: "DS-2.3: a Copied/Saved confirmation reverts after this."
+    behaviour-hover-close-delay:
+      type: "duration"
+      value: "300ms"
+      description: "DS-2.3: and this long to close."
+    behaviour-hover-open-delay:
+      type: "duration"
+      value: "700ms"
+      description: "DS-2.3: a hover card waits this long to open."
+    behaviour-offset-attached:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.3: a popup attached to its trigger sits this far away."
+    behaviour-offset-detached:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: a detached popup's offset."
+    behaviour-search-debounce:
+      type: "duration"
+      value: "300ms"
+      description: "DS-2.3: typing settles this long before a search (every platform; the phone's 250 goes)."
+    behaviour-tooltip-close-delay:
+      type: "duration"
+      value: "0ms"
+      description: "DS-2.3: a tooltip closes at once."
+    behaviour-tooltip-open-delay:
+      type: "duration"
+      value: "250ms"
+      description: "DS-2.3: the first tooltip waits this long; neighbours open at once."
     border:
       type: "color"
       value: "oklch(0.922 0 0)"
@@ -54,6 +94,14 @@ themes:
       type: "color"
       value: "oklch(0.46 0.17 148)"
       description: "The PAGE-READABLE brand ink, LIGHT half — the same role every chromatic family ships as `<family>-text`. `brand` itself is a 3.5:1 MARKER value (a live dot, a sparkline endpoint, a terminal prompt glyph) and fails WCAG 1.4.3 as a label, so any brand-coloured TEXT reads through this token instead. Gated at 4.5:1 by contrast-check over background, card, popover, muted, accent, secondary and sidebar."
+    bubble-padding-x:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3: a bubble's inline padding."
+    bubble-padding-y:
+      type: "dimension"
+      value: "10px"
+      description: "DS-2.3: a bubble's block padding."
     canvas:
       type: "color"
       value: "oklch(1 0 0)"
@@ -177,6 +225,14 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: a done or success check. The ink `primary` had before accents; no accent ever changes it."
+    container-page:
+      type: "dimension"
+      value: "1200px"
+      description: "DS-2.3: the public page width."
+    container-reading:
+      type: "dimension"
+      value: "720px"
+      description: "DS-2.3: the reading measure (max-w-reading, LAY-27)."
     control-boundary:
       type: "color"
       value: "oklch(0.145 0 0 / 0.46)"
@@ -201,6 +257,10 @@ themes:
       type: "dimension"
       value: "0.375rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+    corner-composer-inner:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.3: a composer's attachment tile and inner controls (phone 16)."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -225,13 +285,17 @@ themes:
       type: "dimension"
       value: "1.5rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 24px: dialogs, alert dialogs, drawers, sheets (top corners), the grown composer and floating desktop windows. Read it as `rounded-overlay`."
+    corner-popover:
+      type: "dimension"
+      value: "24px"
+      description: "DS-2.3: a popover or menu (= corner-overlay on web; phone 26)."
     corner-segment:
       type: "dimension"
       value: "0.5rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18 and 2026-11-19, corner shapes round 2): 8px, the control corner minus its 2px inset: a control nested in a control — TabsList triggers, Menubar items, buttons inside an InputGroup — so the corners stay concentric; also the 24px compact controls (Button `xs`, `icon-xs`), where 10px would read as a pill. Read it as `rounded-segment`."
     corner-tile:
       type: "dimension"
-      value: "25%"
+      value: "28%"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
@@ -478,6 +542,163 @@ themes:
     face-violet-mark:
       type: "color"
       value: "oklch(0.545 0.21 293.2)"
+    file-archive:
+      type: "color"
+      value: "oklch(0.6 0.12 86)"
+      description: "DS-2.4: a archive file's tile — ink, subtle fill and text are tag-yellow's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-archive-subtle:
+      type: "color"
+      value: "oklch(0.955 0.028 86)"
+    file-archive-text:
+      type: "color"
+      value: "oklch(0.51 0.1 86)"
+    file-audio:
+      type: "color"
+      value: "oklch(0.6 0.16 356)"
+      description: "DS-2.4: a audio file's tile — ink, subtle fill and text are tag-pink's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-audio-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 356)"
+    file-audio-text:
+      type: "color"
+      value: "oklch(0.51 0.15 356)"
+    file-code:
+      type: "color"
+      value: "oklch(0.62 0.16 128)"
+      description: "DS-2.4: a code file's ink — lime one step deeper than tag-lime in light (tag-lime is 2.96:1 on its fill); tag-lime in dark."
+    file-code-subtle:
+      type: "color"
+      value: "oklch(0.955 0.035 128)"
+    file-code-text:
+      type: "color"
+      value: "oklch(0.51 0.13 128)"
+    file-doc:
+      type: "color"
+      value: "oklch(0.6 0.16 256)"
+      description: "DS-2.4: a doc file's tile — ink, subtle fill and text are tag-blue's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-doc-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 256)"
+    file-doc-text:
+      type: "color"
+      value: "oklch(0.51 0.15 256)"
+    file-folder:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+      description: "DS-2.4: a folder file's tile — ink, subtle fill and text are tag-gray's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-folder-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    file-folder-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
+    file-image:
+      type: "color"
+      value: "oklch(0.6 0.16 295)"
+      description: "DS-2.4: a image file's tile — ink, subtle fill and text are tag-purple's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-image-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 295)"
+    file-image-text:
+      type: "color"
+      value: "oklch(0.51 0.15 295)"
+    file-link:
+      type: "color"
+      value: "oklch(0.6 0.16 256)"
+      description: "DS-2.4: a link file's tile — ink, subtle fill and text are tag-blue's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-link-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 256)"
+    file-link-text:
+      type: "color"
+      value: "oklch(0.51 0.15 256)"
+    file-mono:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.05)"
+      description: "DS-2.4: the neutral file tile on thread surfaces (`FileTile mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink."
+    file-mono-ink:
+      type: "color"
+      value: "oklch(0.5 0 0)"
+    file-other:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+      description: "DS-2.4: a other file's tile — ink, subtle fill and text are tag-gray's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-other-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    file-other-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
+    file-page:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+      description: "DS-2.4: a page file's tile — ink, subtle fill and text are tag-gray's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-page-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    file-page-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
+    file-pdf:
+      type: "color"
+      value: "oklch(0.6 0.16 25)"
+      description: "DS-2.4: a pdf file's tile — ink, subtle fill and text are tag-red's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-pdf-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 25)"
+    file-pdf-text:
+      type: "color"
+      value: "oklch(0.51 0.15 25)"
+    file-sheet:
+      type: "color"
+      value: "oklch(0.6 0.16 150)"
+      description: "DS-2.4: a sheet file's tile — ink, subtle fill and text are tag-green's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-sheet-subtle:
+      type: "color"
+      value: "oklch(0.955 0.028 150)"
+    file-sheet-text:
+      type: "color"
+      value: "oklch(0.51 0.14 150)"
+    file-skill:
+      type: "color"
+      value: "oklch(0.6 0.16 295)"
+      description: "DS-2.4: a skill file's tile — ink, subtle fill and text are tag-purple's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-skill-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 295)"
+    file-skill-text:
+      type: "color"
+      value: "oklch(0.51 0.15 295)"
+    file-slides:
+      type: "color"
+      value: "oklch(0.6 0.15 52)"
+      description: "DS-2.4: a slides file's tile — ink, subtle fill and text are tag-orange's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-slides-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 52)"
+    file-slides-text:
+      type: "color"
+      value: "oklch(0.51 0.13 52)"
+    file-table:
+      type: "color"
+      value: "oklch(0.6 0.11 226)"
+      description: "DS-2.4: a table file's tile — ink, subtle fill and text are tag-cyan's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-table-subtle:
+      type: "color"
+      value: "oklch(0.955 0.028 226)"
+    file-table-text:
+      type: "color"
+      value: "oklch(0.51 0.09 226)"
+    file-video:
+      type: "color"
+      value: "oklch(0.6 0.16 323)"
+      description: "DS-2.4: a video file's tile — ink, subtle fill and text are tag-magenta's (ink 3:1 on the fill, text 4.5:1; contrast-check)."
+    file-video-subtle:
+      type: "color"
+      value: "oklch(0.955 0.028 323)"
+    file-video-text:
+      type: "color"
+      value: "oklch(0.51 0.15 323)"
     font-family-display:
       type: "fontFamily"
       value: "Geist, sans-serif"
@@ -505,8 +726,16 @@ themes:
       description: "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. RESERVED: the HIG dimming layer for the clear glass style over bright content. VegaStack uses the regular style, so nothing reads it yet. Theme-invariant."
     glass-edge:
       type: "color"
-      value: "oklch(0.145 0 0 / 0.12)"
-      description: "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. The hairline edge of a glass surface: the foreground at 12% (`color-mix(in oklch, var(--foreground) 12%, transparent)` written as a token), in both themes. `surface-glass` draws it as a 1px border under `prefers-contrast: more`, where the surface also turns opaque. Read it as `border-glass-edge`."
+      value: "oklch(0 0 0 / 0.07)"
+      description: "Glass edge (DS-2.2, was 12%): a 0.5 px hairline, black 7% light and white 7% dark. On the desktop app's floating windows it sits on a native OS glass backing; on the phone it edges the glass chrome."
+    glass-fill:
+      type: "color"
+      value: "oklch(1 0 0 / 0.7)"
+      description: "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 60% dark; blur 24, saturate 1.8."
+    glass-highlight:
+      type: "color"
+      value: "oklch(1 0 0 / 0.9)"
+      description: "DS-2.2: glass chrome's inset top highlight (0.5 px): white 90% light, white 12% dark."
     glass-ink:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -515,6 +744,62 @@ themes:
       type: "color"
       value: "oklch(0.269 0 0)"
       description: "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. Secondary ink on glass. Darker than `muted-foreground` on purpose: neutral-500 measures under 4.5:1 on the light worst-case glass backdrop, so this takes neutral-800, gated the same way as `glass-ink`. Read it as `text-glass-ink-muted`."
+    glass-shadow:
+      type: "color"
+      value: "oklch(0 0 0 / 0.16)"
+      description: "DS-2.2: glass chrome's shadow colour (0 8 24 -8): black 16% light, 60% dark."
+    hero-a:
+      type: "color"
+      value: "oklch(0.6 0.16 256)"
+      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55%."
+    hero-b:
+      type: "color"
+      value: "oklch(0.6 0.16 295)"
+      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45%."
+    hero-c:
+      type: "color"
+      value: "oklch(0.6 0.11 226)"
+      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40%."
+    hero-conic-period:
+      type: "duration"
+      value: "14000ms"
+      description: "DS-2.5/2.6: the conic ring's turn, linear."
+    hero-ink:
+      type: "color"
+      value: "oklch(0.145 0 0)"
+      description: "DS-2.5: text on a hero ground."
+    hero-ink-muted:
+      type: "color"
+      value: "oklch(0.269 0 0)"
+      description: "DS-2.5: secondary text on a hero ground (= glass-ink-muted), gated 4.5:1 on every composed stop (contrast-check)."
+    hero-lilac-a:
+      type: "color"
+      value: "oklch(0.96 0.022 297.4)"
+      description: "DS-2.5: the lilac hero (`tone=\"lilac\"`)."
+    hero-lilac-b:
+      type: "color"
+      value: "oklch(0.906 0.049 295.6)"
+    hero-lilac-c:
+      type: "color"
+      value: "oklch(0.843 0.084 295.2)"
+    hero-period:
+      type: "duration"
+      value: "18000ms"
+      description: "DS-2.5/2.6: the aurora's drift."
+    hero-warm-a:
+      type: "color"
+      value: "oklch(0.6 0.15 52)"
+      description: "DS-2.5: the warm hero (`tone=\"warm\"`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
+    hero-warm-b:
+      type: "color"
+      value: "oklch(0.6 0.16 356)"
+    hero-warm-c:
+      type: "color"
+      value: "oklch(0.6 0.16 295)"
+    illustration-fill-offset:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.5: an illustration's accent fill sits 4 px down-right of its strokes, with no stroke of its own."
     info:
       type: "color"
       value: "oklch(0.55 0.19 256)"
@@ -604,6 +889,26 @@ themes:
       type: "color"
       value: "oklch(0.5 0 0)"
       description: "COL-27: the icon on `nav-selected`. Black: `muted-foreground`. An accent: `primary-text`."
+    pattern-dot:
+      type: "dimension"
+      value: "1px"
+      description: "DS-2.5: a dot's size."
+    pattern-dots-gap:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.5: the dot grid."
+    pattern-dots-ink:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.14)"
+      description: "DS-2.5: the dot pattern's ink — foreground 14%; 1 px dots on a 14 px grid, masked 135° to 70%."
+    pattern-iso-gap:
+      type: "dimension"
+      value: "18px"
+      description: "DS-2.5: the iso grid."
+    pattern-iso-ink:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.08)"
+      description: "DS-2.5: the iso pattern's ink — foreground 8%; 1 px lines at 30°/150° every 18 px, masked 225° to 65%."
     popover:
       type: "color"
       value: "oklch(1 0 0)"
@@ -648,6 +953,46 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "COL-27: the accent as readable ink on a neutral surface or on its own 10%/20% tint. Never a done check (`check`) and never a link in text (`link`)."
+    priority-high:
+      type: "color"
+      value: "oklch(0.6 0.15 52)"
+      description: "DS-2.2: an alias of tag-orange — a task's state or priority reads one hue on every platform."
+    priority-high-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 52)"
+    priority-high-text:
+      type: "color"
+      value: "oklch(0.51 0.13 52)"
+    priority-low:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+      description: "DS-2.2: an alias of tag-gray — a task's state or priority reads one hue on every platform."
+    priority-low-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    priority-low-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
+    priority-medium:
+      type: "color"
+      value: "oklch(0.6 0.16 256)"
+      description: "DS-2.2: an alias of tag-blue — a task's state or priority reads one hue on every platform."
+    priority-medium-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 256)"
+    priority-medium-text:
+      type: "color"
+      value: "oklch(0.51 0.15 256)"
+    priority-urgent:
+      type: "color"
+      value: "oklch(0.6 0.16 25)"
+      description: "DS-2.2: an alias of tag-red — a task's state or priority reads one hue on every platform."
+    priority-urgent-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 25)"
+    priority-urgent-text:
+      type: "color"
+      value: "oklch(0.51 0.15 25)"
     radius:
       type: "dimension"
       value: "0.625rem"
@@ -664,14 +1009,46 @@ themes:
       type: "color"
       value: "oklch(0.205 0 0)"
       description: "FOC-2 (ours): the focus ring is the near-black/near-white INK, not shadcn's mid-grey (0.708 light / 0.556 dark). FOC-1 paints it as one global 2px `:focus-visible` outline, so it is the whole focus affordance and has to carry real contrast."
+    row-inset:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: a row's surface sits this far in from its list's edge (row-surface)."
+    row-inset-card:
+      type: "dimension"
+      value: "6px"
+      description: "DS-2.3: the row inset inside a settings card."
     scrim:
       type: "color"
       value: "oklch(0 0 0)"
       description: "THEME-INVARIANT photo scrim: the dark wash a tile's image wears under a corner control (Attachment tiles, SortableList grid handle/actions, AvatarPicker's edit overlay, all through the tile-overlay recipe). Opaque on purpose and always read through an opacity modifier — `bg-scrim/40` at rest, `bg-scrim/60` on hover or open — the same way the status families take `/10`-`/30`. Identical in both themes, because it lies over a photograph, not over the page. Not AA-gated: it carries icons over arbitrary imagery, not text; text over media reads through `media-scrim`."
+    scrim-drawer:
+      type: "color"
+      value: "oklch(0 0 0 / 0.15)"
+      description: "DS-2.2 (contract r2-9): the dim over the screen a phone drawer pushes aside — 15% light, 40% dark."
     scrim-foreground:
       type: "color"
       value: "oklch(1 0 0)"
       description: "Theme-invariant ink drawn on `scrim`: the icon (and pencil) colour of every tile-overlay control. Not overridden in dark on purpose."
+    scrim-menu:
+      type: "color"
+      value: "oklch(0 0 0 / 0.2)"
+      description: "DS-2.2: the dim under a phone menu (kit/phone.tsx:357). Theme-invariant."
+    scrim-palette:
+      type: "color"
+      value: "oklch(0 0 0 / 0.4)"
+      description: "DS-2.2: the dim under command search. Theme-invariant."
+    scrim-sheet:
+      type: "color"
+      value: "oklch(0 0 0 / 0.35)"
+      description: "DS-2.2: the dim under a sheet (kit/phone.tsx:325). Theme-invariant."
+    scroll-edge:
+      type: "dimension"
+      value: "28px"
+      description: "DS-2.5: the top fade under a scrolled header."
+    scroll-edge-x:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.5: the fade at both ends of a horizontal scroller."
     scrollbar-thumb:
       type: "color"
       value: "oklch(0.145 0 0 / 0.2)"
@@ -774,10 +1151,46 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.205 0 0)"
+    skeleton:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.07)"
+      description: "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; the band (skeleton-highlight) sweeps over it."
     skeleton-highlight:
       type: "color"
       value: "oklch(0.145 0 0 / 0.025)"
       description: "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
+    skeleton-period:
+      type: "duration"
+      value: "1600ms"
+      description: "DS-2.5/2.6: one sweep of the skeleton band."
+    space-card:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3: a card's padding."
+    space-gutter:
+      type: "dimension"
+      value: "24px"
+      description: "DS-2.3: the page gutter (40 from 1280 wide; phone 16)."
+    space-gutter-wide:
+      type: "dimension"
+      value: "40px"
+      description: "DS-2.3: the page gutter from 1280 wide."
+    space-row:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: the gap between rows in a list."
+    space-section:
+      type: "dimension"
+      value: "32px"
+      description: "DS-2.3: between page sections (phone 24)."
+    spacing-page-bar:
+      type: "dimension"
+      value: "48px"
+      description: "DS-2.3: the page bar's height."
+    spacing-panel:
+      type: "dimension"
+      value: "320px"
+      description: "DS-2.3: a side panel's width."
     stage-1:
       type: "color"
       value: "oklch(0.546 0.245 262.88)"
@@ -948,6 +1361,66 @@ themes:
     tag-yellow-text:
       type: "color"
       value: "oklch(0.51 0.1 86)"
+    task-done:
+      type: "color"
+      value: "oklch(0.6 0.16 150)"
+      description: "DS-2.2: an alias of tag-green — a task's state or priority reads one hue on every platform."
+    task-done-subtle:
+      type: "color"
+      value: "oklch(0.955 0.028 150)"
+    task-done-text:
+      type: "color"
+      value: "oklch(0.51 0.14 150)"
+    task-in-progress:
+      type: "color"
+      value: "oklch(0.6 0.16 256)"
+      description: "DS-2.2: an alias of tag-blue — a task's state or priority reads one hue on every platform."
+    task-in-progress-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 256)"
+    task-in-progress-text:
+      type: "color"
+      value: "oklch(0.51 0.15 256)"
+    task-overdue:
+      type: "color"
+      value: "oklch(0.6 0.16 25)"
+      description: "DS-2.2: an alias of tag-red — a task's state or priority reads one hue on every platform."
+    task-overdue-subtle:
+      type: "color"
+      value: "oklch(0.955 0.02 25)"
+    task-overdue-text:
+      type: "color"
+      value: "oklch(0.51 0.15 25)"
+    task-upcoming:
+      type: "color"
+      value: "oklch(0.6 0 0)"
+      description: "DS-2.2: an alias of tag-gray — a task's state or priority reads one hue on every platform."
+    task-upcoming-subtle:
+      type: "color"
+      value: "oklch(0.955 0 0)"
+    task-upcoming-text:
+      type: "color"
+      value: "oklch(0.51 0 0)"
+    thread-day-after:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3 (LAY-33): after a day divider."
+    thread-hairline:
+      type: "color"
+      value: "oklch(0.145 0 0 / 0.1)"
+      description: "DS-2.2 (renamed from chat-hairline, which ships until R2): a thread card's hairline, guide lines inside a fold and dividers inside a card — the foreground at 10% in both themes."
+    thread-more:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.3 (LAY-33): before a follow-up by the same speaker after a pause."
+    thread-same:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3 (LAY-33): between two messages of the same speaker."
+    thread-turn:
+      type: "dimension"
+      value: "40px"
+      description: "DS-2.3 (LAY-33): between turns of a thread."
     unread:
       type: "color"
       value: "oklch(0.55 0.19 256)"
@@ -962,6 +1435,10 @@ themes:
     warning-text:
       type: "color"
       value: "oklch(0.462 0.1 70)"
+    working-shimmer-period:
+      type: "duration"
+      value: "2400ms"
+      description: "DS-2.5/2.6: the working shimmer on text, linear; still under reduced motion."
   dark:
     accent:
       type: "color"
@@ -972,6 +1449,46 @@ themes:
     background:
       type: "color"
       value: "oklch(0.145 0 0)"
+    behaviour-autosave-debounce:
+      type: "duration"
+      value: "800ms"
+      description: "DS-2.3: typing settles this long before an autosave."
+    behaviour-collision-padding:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: how close a popup may come to the viewport edge."
+    behaviour-feedback-revert:
+      type: "duration"
+      value: "1500ms"
+      description: "DS-2.3: a Copied/Saved confirmation reverts after this."
+    behaviour-hover-close-delay:
+      type: "duration"
+      value: "300ms"
+      description: "DS-2.3: and this long to close."
+    behaviour-hover-open-delay:
+      type: "duration"
+      value: "700ms"
+      description: "DS-2.3: a hover card waits this long to open."
+    behaviour-offset-attached:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.3: a popup attached to its trigger sits this far away."
+    behaviour-offset-detached:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: a detached popup's offset."
+    behaviour-search-debounce:
+      type: "duration"
+      value: "300ms"
+      description: "DS-2.3: typing settles this long before a search (every platform; the phone's 250 goes)."
+    behaviour-tooltip-close-delay:
+      type: "duration"
+      value: "0ms"
+      description: "DS-2.3: a tooltip closes at once."
+    behaviour-tooltip-open-delay:
+      type: "duration"
+      value: "250ms"
+      description: "DS-2.3: the first tooltip waits this long; neighbours open at once."
     border:
       type: "color"
       value: "oklch(1 0 0 / 0.1)"
@@ -983,6 +1500,14 @@ themes:
       type: "color"
       value: "oklch(0.86 0.21 148)"
       description: "The page-readable brand ink, DARK half. On the dark ground the marker value already measures 12.2:1 as a label, so brand-text and brand carry the SAME value here — the split exists because the light half cannot."
+    bubble-padding-x:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3: a bubble's inline padding."
+    bubble-padding-y:
+      type: "dimension"
+      value: "10px"
+      description: "DS-2.3: a bubble's block padding."
     canvas:
       type: "color"
       value: "oklch(0.145 0 0)"
@@ -1095,6 +1620,14 @@ themes:
     check:
       type: "color"
       value: "oklch(0.922 0 0)"
+    container-page:
+      type: "dimension"
+      value: "1200px"
+      description: "DS-2.3: the public page width."
+    container-reading:
+      type: "dimension"
+      value: "720px"
+      description: "DS-2.3: the reading measure (max-w-reading, LAY-27)."
     control-boundary:
       type: "color"
       value: "oklch(0.985 0 0 / 0.37)"
@@ -1119,6 +1652,10 @@ themes:
       type: "dimension"
       value: "0.375rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-12-15, polish Sales feedback: “generally we use squircles”): 6px: a tag, badge or value chip shown inside a form, a panel or a row (a Type of “Company”, “Primary”, a status chip, a record chip) is a small rounded rectangle, the same family as the controls beside it; a 20–24px chip at 6px reads as a squircle, never a pill. Counts, floating or standalone items and the filter row's chips stay capsules (`rounded-capsule`). Read it as `rounded-chip`."
+    corner-composer-inner:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.3: a composer's attachment tile and inner controls (phone 16)."
     corner-control:
       type: "dimension"
       value: "0.625rem"
@@ -1143,13 +1680,17 @@ themes:
       type: "dimension"
       value: "1.5rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): 24px: dialogs, alert dialogs, drawers, sheets (top corners), the grown composer and floating desktop windows. Read it as `rounded-overlay`."
+    corner-popover:
+      type: "dimension"
+      value: "24px"
+      description: "DS-2.3: a popover or menu (= corner-overlay on web; phone 26)."
     corner-segment:
       type: "dimension"
       value: "0.5rem"
       description: "BRD-12 (ours, operator 2026-11-16, corner system; amended 2026-11-18 and 2026-11-19, corner shapes round 2): 8px, the control corner minus its 2px inset: a control nested in a control — TabsList triggers, Menubar items, buttons inside an InputGroup — so the corners stay concentric; also the 24px compact controls (Button `xs`, `icon-xs`), where 10px would read as a pill. Read it as `rounded-segment`."
     corner-tile:
       type: "dimension"
-      value: "25%"
+      value: "28%"
       description: "BRD-12 (ours, operator 2026-11-16, corner system): a square media tile — icon tiles, thumbnails, logos, group and workspace avatars — is rounded at a quarter of its size at every size. Read it as `rounded-tile`."
     destructive:
       type: "color"
@@ -1392,6 +1933,147 @@ themes:
     face-violet-mark:
       type: "color"
       value: "oklch(0.71 0.158 292.8)"
+    file-archive:
+      type: "color"
+      value: "oklch(0.72 0.14 86)"
+    file-archive-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 86)"
+    file-archive-text:
+      type: "color"
+      value: "oklch(0.75 0.13 86)"
+    file-audio:
+      type: "color"
+      value: "oklch(0.72 0.15 356)"
+    file-audio-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 356)"
+    file-audio-text:
+      type: "color"
+      value: "oklch(0.75 0.13 356)"
+    file-code:
+      type: "color"
+      value: "oklch(0.78 0.19 128)"
+    file-code-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 128)"
+    file-code-text:
+      type: "color"
+      value: "oklch(0.8 0.17 128)"
+    file-doc:
+      type: "color"
+      value: "oklch(0.72 0.14 256)"
+    file-doc-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 256)"
+    file-doc-text:
+      type: "color"
+      value: "oklch(0.75 0.13 256)"
+    file-folder:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    file-folder-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    file-folder-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
+    file-image:
+      type: "color"
+      value: "oklch(0.72 0.15 295)"
+    file-image-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 295)"
+    file-image-text:
+      type: "color"
+      value: "oklch(0.75 0.13 295)"
+    file-link:
+      type: "color"
+      value: "oklch(0.72 0.14 256)"
+    file-link-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 256)"
+    file-link-text:
+      type: "color"
+      value: "oklch(0.75 0.13 256)"
+    file-mono:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.08)"
+    file-mono-ink:
+      type: "color"
+      value: "oklch(0.708 0 0)"
+    file-other:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    file-other-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    file-other-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
+    file-page:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    file-page-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    file-page-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
+    file-pdf:
+      type: "color"
+      value: "oklch(0.72 0.15 25)"
+    file-pdf-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 25)"
+    file-pdf-text:
+      type: "color"
+      value: "oklch(0.75 0.13 25)"
+    file-sheet:
+      type: "color"
+      value: "oklch(0.72 0.15 150)"
+    file-sheet-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 150)"
+    file-sheet-text:
+      type: "color"
+      value: "oklch(0.75 0.13 150)"
+    file-skill:
+      type: "color"
+      value: "oklch(0.72 0.15 295)"
+    file-skill-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 295)"
+    file-skill-text:
+      type: "color"
+      value: "oklch(0.75 0.13 295)"
+    file-slides:
+      type: "color"
+      value: "oklch(0.72 0.15 52)"
+    file-slides-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 52)"
+    file-slides-text:
+      type: "color"
+      value: "oklch(0.75 0.13 52)"
+    file-table:
+      type: "color"
+      value: "oklch(0.72 0.13 226)"
+    file-table-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 226)"
+    file-table-text:
+      type: "color"
+      value: "oklch(0.75 0.13 226)"
+    file-video:
+      type: "color"
+      value: "oklch(0.72 0.15 323)"
+    file-video-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 323)"
+    file-video-text:
+      type: "color"
+      value: "oklch(0.75 0.13 323)"
     font-family-display:
       type: "fontFamily"
       value: "Geist, sans-serif"
@@ -1419,13 +2101,67 @@ themes:
       description: "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. RESERVED: the HIG dimming layer for the clear glass style over bright content. VegaStack uses the regular style, so nothing reads it yet. Theme-invariant."
     glass-edge:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.12)"
+      value: "oklch(1 0 0 / 0.07)"
+    glass-fill:
+      type: "color"
+      value: "oklch(0.269 0 0 / 0.6)"
+    glass-highlight:
+      type: "color"
+      value: "oklch(1 0 0 / 0.12)"
     glass-ink:
       type: "color"
       value: "oklch(0.985 0 0)"
     glass-ink-muted:
       type: "color"
       value: "oklch(0.922 0 0)"
+    glass-shadow:
+      type: "color"
+      value: "oklch(0 0 0 / 0.6)"
+    hero-a:
+      type: "color"
+      value: "oklch(0.72 0.14 256)"
+    hero-b:
+      type: "color"
+      value: "oklch(0.72 0.15 295)"
+    hero-c:
+      type: "color"
+      value: "oklch(0.72 0.13 226)"
+    hero-conic-period:
+      type: "duration"
+      value: "14000ms"
+      description: "DS-2.5/2.6: the conic ring's turn, linear."
+    hero-ink:
+      type: "color"
+      value: "oklch(0.985 0 0)"
+    hero-ink-muted:
+      type: "color"
+      value: "oklch(0.922 0 0)"
+    hero-lilac-a:
+      type: "color"
+      value: "oklch(0.252 0.05 292.6)"
+    hero-lilac-b:
+      type: "color"
+      value: "oklch(0.314 0.088 291.4)"
+    hero-lilac-c:
+      type: "color"
+      value: "oklch(0.376 0.126 290.2)"
+    hero-period:
+      type: "duration"
+      value: "18000ms"
+      description: "DS-2.5/2.6: the aurora's drift."
+    hero-warm-a:
+      type: "color"
+      value: "oklch(0.72 0.15 52)"
+    hero-warm-b:
+      type: "color"
+      value: "oklch(0.72 0.15 356)"
+    hero-warm-c:
+      type: "color"
+      value: "oklch(0.72 0.15 295)"
+    illustration-fill-offset:
+      type: "dimension"
+      value: "4px"
+      description: "DS-2.5: an illustration's accent fill sits 4 px down-right of its strokes, with no stroke of its own."
     info:
       type: "color"
       value: "oklch(0.72 0.15 256)"
@@ -1505,6 +2241,24 @@ themes:
     nav-selected-icon:
       type: "color"
       value: "oklch(0.708 0 0)"
+    pattern-dot:
+      type: "dimension"
+      value: "1px"
+      description: "DS-2.5: a dot's size."
+    pattern-dots-gap:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.5: the dot grid."
+    pattern-dots-ink:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.14)"
+    pattern-iso-gap:
+      type: "dimension"
+      value: "18px"
+      description: "DS-2.5: the iso grid."
+    pattern-iso-ink:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.08)"
     popover:
       type: "color"
       value: "oklch(0.205 0 0)"
@@ -1543,6 +2297,42 @@ themes:
     primary-text:
       type: "color"
       value: "oklch(0.922 0 0)"
+    priority-high:
+      type: "color"
+      value: "oklch(0.72 0.15 52)"
+    priority-high-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 52)"
+    priority-high-text:
+      type: "color"
+      value: "oklch(0.75 0.13 52)"
+    priority-low:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    priority-low-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    priority-low-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
+    priority-medium:
+      type: "color"
+      value: "oklch(0.72 0.14 256)"
+    priority-medium-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 256)"
+    priority-medium-text:
+      type: "color"
+      value: "oklch(0.75 0.13 256)"
+    priority-urgent:
+      type: "color"
+      value: "oklch(0.72 0.15 25)"
+    priority-urgent-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 25)"
+    priority-urgent-text:
+      type: "color"
+      value: "oklch(0.75 0.13 25)"
     radius:
       type: "dimension"
       value: "0.625rem"
@@ -1558,14 +2348,45 @@ themes:
       type: "color"
       value: "oklch(0.922 0 0)"
       description: "FOC-2 (ours) — the dark half of the ink ring."
+    row-inset:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: a row's surface sits this far in from its list's edge (row-surface)."
+    row-inset-card:
+      type: "dimension"
+      value: "6px"
+      description: "DS-2.3: the row inset inside a settings card."
     scrim:
       type: "color"
       value: "oklch(0 0 0)"
       description: "THEME-INVARIANT photo scrim: the dark wash a tile's image wears under a corner control (Attachment tiles, SortableList grid handle/actions, AvatarPicker's edit overlay, all through the tile-overlay recipe). Opaque on purpose and always read through an opacity modifier — `bg-scrim/40` at rest, `bg-scrim/60` on hover or open — the same way the status families take `/10`-`/30`. Identical in both themes, because it lies over a photograph, not over the page. Not AA-gated: it carries icons over arbitrary imagery, not text; text over media reads through `media-scrim`."
+    scrim-drawer:
+      type: "color"
+      value: "oklch(0 0 0 / 0.4)"
     scrim-foreground:
       type: "color"
       value: "oklch(1 0 0)"
       description: "Theme-invariant ink drawn on `scrim`: the icon (and pencil) colour of every tile-overlay control. Not overridden in dark on purpose."
+    scrim-menu:
+      type: "color"
+      value: "oklch(0 0 0 / 0.2)"
+      description: "DS-2.2: the dim under a phone menu (kit/phone.tsx:357). Theme-invariant."
+    scrim-palette:
+      type: "color"
+      value: "oklch(0 0 0 / 0.4)"
+      description: "DS-2.2: the dim under command search. Theme-invariant."
+    scrim-sheet:
+      type: "color"
+      value: "oklch(0 0 0 / 0.35)"
+      description: "DS-2.2: the dim under a sheet (kit/phone.tsx:325). Theme-invariant."
+    scroll-edge:
+      type: "dimension"
+      value: "28px"
+      description: "DS-2.5: the top fade under a scrolled header."
+    scroll-edge-x:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.5: the fade at both ends of a horizontal scroller."
     scrollbar-thumb:
       type: "color"
       value: "oklch(0.985 0 0 / 0.2)"
@@ -1663,9 +2484,44 @@ themes:
     sidebar-ring:
       type: "color"
       value: "oklch(0.922 0 0)"
+    skeleton:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.09)"
     skeleton-highlight:
       type: "color"
-      value: "oklch(0.985 0 0 / 0.11)"
+      value: "oklch(0.985 0 0 / 0.17)"
+    skeleton-period:
+      type: "duration"
+      value: "1600ms"
+      description: "DS-2.5/2.6: one sweep of the skeleton band."
+    space-card:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3: a card's padding."
+    space-gutter:
+      type: "dimension"
+      value: "24px"
+      description: "DS-2.3: the page gutter (40 from 1280 wide; phone 16)."
+    space-gutter-wide:
+      type: "dimension"
+      value: "40px"
+      description: "DS-2.3: the page gutter from 1280 wide."
+    space-row:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3: the gap between rows in a list."
+    space-section:
+      type: "dimension"
+      value: "32px"
+      description: "DS-2.3: between page sections (phone 24)."
+    spacing-page-bar:
+      type: "dimension"
+      value: "48px"
+      description: "DS-2.3: the page bar's height."
+    spacing-panel:
+      type: "dimension"
+      value: "320px"
+      description: "DS-2.3: a side panel's width."
     stage-1:
       type: "color"
       value: "oklch(0.623 0.214 259.81)"
@@ -1820,6 +2676,61 @@ themes:
     tag-yellow-text:
       type: "color"
       value: "oklch(0.75 0.13 86)"
+    task-done:
+      type: "color"
+      value: "oklch(0.72 0.15 150)"
+    task-done-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 150)"
+    task-done-text:
+      type: "color"
+      value: "oklch(0.75 0.13 150)"
+    task-in-progress:
+      type: "color"
+      value: "oklch(0.72 0.14 256)"
+    task-in-progress-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 256)"
+    task-in-progress-text:
+      type: "color"
+      value: "oklch(0.75 0.13 256)"
+    task-overdue:
+      type: "color"
+      value: "oklch(0.72 0.15 25)"
+    task-overdue-subtle:
+      type: "color"
+      value: "oklch(0.275 0.05 25)"
+    task-overdue-text:
+      type: "color"
+      value: "oklch(0.75 0.13 25)"
+    task-upcoming:
+      type: "color"
+      value: "oklch(0.72 0 0)"
+    task-upcoming-subtle:
+      type: "color"
+      value: "oklch(0.275 0 0)"
+    task-upcoming-text:
+      type: "color"
+      value: "oklch(0.75 0 0)"
+    thread-day-after:
+      type: "dimension"
+      value: "16px"
+      description: "DS-2.3 (LAY-33): after a day divider."
+    thread-hairline:
+      type: "color"
+      value: "oklch(0.985 0 0 / 0.1)"
+    thread-more:
+      type: "dimension"
+      value: "14px"
+      description: "DS-2.3 (LAY-33): before a follow-up by the same speaker after a pause."
+    thread-same:
+      type: "dimension"
+      value: "8px"
+      description: "DS-2.3 (LAY-33): between two messages of the same speaker."
+    thread-turn:
+      type: "dimension"
+      value: "40px"
+      description: "DS-2.3 (LAY-33): between turns of a thread."
     unread:
       type: "color"
       value: "oklch(0.72 0.15 256)"
@@ -1832,6 +2743,10 @@ themes:
     warning-text:
       type: "color"
       value: "oklch(0.776 0.15 70)"
+    working-shimmer-period:
+      type: "duration"
+      value: "2400ms"
+      description: "DS-2.5/2.6: the working shimmer on text, linear; still under reduced motion."
 recipes:
   button-primary:
     background: "{primary}"

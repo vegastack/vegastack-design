@@ -264,6 +264,8 @@ StyleDictionary.registerFormat({
       "  --radius-bubble: var(--corner-bubble);",
       "  --radius-overlay: var(--corner-overlay);",
       "  --radius-tile: var(--corner-tile);",
+      "  --radius-popover: var(--corner-popover);",
+      "  --radius-composer-inner: var(--corner-composer-inner);",
       "}\n",
     ].join("\n");
   },

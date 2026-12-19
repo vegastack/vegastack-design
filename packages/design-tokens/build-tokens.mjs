@@ -22,6 +22,8 @@ import {
   accentsTs,
   buildAccents,
   toHex,
+  parseOklch,
+  formatOklch,
 } from "./accents.mjs";
 import { chartsDart } from "./charts.mjs";
 import { writePhoneContract } from "./phone-contract.mjs";
@@ -394,6 +396,11 @@ writeFileSync(
     `  static const dark = ${stageSet("dark")};\n}\n`,
 );
 const ms = (token) => parseInt(String(light[token]), 10);
+const px = (token) => {
+  const v = String(light[token]);
+  const n = parseFloat(v);
+  return (v.endsWith("rem") ? n * 16 : n).toFixed(1);
+};
 const curve = (token) => {
   const m = /cubic-bezier\(([^)]+)\)/.exec(String(light[token]));
   return m ? `Cubic(${m[1]})` : null;
@@ -421,7 +428,179 @@ writeFileSync(
     ["standard", "enter", "exit", "emphasized"]
       .map((e) => `  static const ${e} = ${curve(`motion-ease-${e}`)};`)
       .join("\n") +
-    `\n}\n\nabstract final class DesignLayout {\n  static const readingWidth = 720.0;\n  static const panelWidth = 320.0;\n  static const pageBarHeight = 48.0;\n}\n`,
+    `\n}\n\nabstract final class DesignLayout {\n` +
+    `  static const readingWidth = ${px("container-reading")};\n` +
+    `  static const pageWidth = ${px("container-page")};\n` +
+    `  static const panelWidth = ${px("spacing-panel")};\n` +
+    `  static const pageBarHeight = ${px("spacing-page-bar")};\n}\n`,
+);
+
+
+// 9. DS-2.2–2.5: colours, files, hero, space, shadows and behaviour for every platform, from the
+// DTCG sources above. Dart carries each colour as ARGB with its alpha (Flutter composites at
+// paint); flat outputs (email) composite through accents.mjs's compositeRgb8.
+const dartColor = argb;
+const isColor = (v) => typeof v === "string" && v.startsWith("oklch(");
+const colorNames = Object.keys(compactModel.light).filter((k) =>
+  isColor(compactModel.light[k]),
+);
+const dartName = (k) => k.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+const colorFields = colorNames.map(dartName);
+writeFileSync(
+  "dist/colors.dart",
+  dartHeader("DS-2.2, COL-35") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// Every semantic colour and tag, light and dark (DS-2.2). Translucent colours keep their alpha.\n` +
+    `final class DesignColors {\n  const DesignColors({\n` +
+    colorFields.map((f) => `    required this.${f},`).join("\n") +
+    `\n  });\n\n` +
+    colorFields.map((f) => `  final Color ${f};`).join("\n") +
+    `\n\n` +
+    ["light", "dark"]
+      .map(
+        (mode) =>
+          `  static const ${mode} = DesignColors(\n` +
+          colorNames
+            .map((k) => `    ${dartName(k)}: ${dartColor(compactModel[mode][k])},`)
+            .join("\n") +
+          `\n  );`,
+      )
+      .join("\n\n") +
+    `\n\n  /// COL-35: your bubble's ground is the agent colour (or unread) at this share over background.\n` +
+    `  static const bubbleTintLight = 0.08;\n  static const bubbleTintDark = 0.15;\n}\n`,
+);
+const FILE_KINDS = Object.keys(light)
+  .filter((k) => /^file-[a-z]+$/.test(k) && k !== "file-mono")
+  .map((k) => k.slice(5));
+const fileSet = (mode) =>
+  `(\n` +
+  FILE_KINDS.map(
+    (kind) =>
+      `    ${kind}: (ink: ${argb(compactModel[mode][`file-${kind}`])}, subtle: ${argb(compactModel[mode][`file-${kind}-subtle`])}, text: ${argb(compactModel[mode][`file-${kind}-text`])}),`,
+  ).join("\n") +
+  `\n    mono: (ink: ${argb(compactModel[mode]["file-mono-ink"])}, subtle: ${argb(compactModel[mode]["file-mono"])}, text: ${argb(compactModel[mode]["muted-foreground"])}),\n  )`;
+writeFileSync(
+  "dist/files.dart",
+  dartHeader("DS-2.4") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// A file tile's ink, subtle fill and text per kind (FileTileKind), light and dark (DS-2.4).\n` +
+    `abstract final class DesignFileColors {\n  static const light = ${fileSet("light")};\n\n  static const dark = ${fileSet("dark")};\n}\n`,
+);
+const alphaOf = (text) => parseOklch(text).alpha;
+const withAlpha = (text, a) => {
+  const { components } = parseOklch(text);
+  return argb(formatOklch(components, a));
+};
+const heroSet = (mode) => {
+  const m = compactModel[mode];
+  return (
+    `(\n` +
+    `    a: ${withAlpha(m["hero-a"], 0.55)},\n    b: ${withAlpha(m["hero-b"], 0.45)},\n    c: ${withAlpha(m["hero-c"], 0.4)},\n` +
+    `    ink: ${argb(m["hero-ink"])},\n    inkMuted: ${argb(m["hero-ink-muted"])},\n` +
+    `    lilacA: ${argb(m["hero-lilac-a"])},\n    lilacB: ${argb(m["hero-lilac-b"])},\n    lilacC: ${argb(m["hero-lilac-c"])},\n` +
+    `    warmA: ${withAlpha(m["hero-warm-a"], 0.3)},\n    warmB: ${withAlpha(m["hero-warm-b"], 0.26)},\n    warmC: ${withAlpha(m["hero-warm-c"], 0.26)},\n` +
+    `    dotsInk: ${argb(m["pattern-dots-ink"])},\n    isoInk: ${argb(m["pattern-iso-ink"])},\n` +
+    `    illustrationAccentAlpha: ${mode === "light" ? "1.0" : "0.3"},\n  )`
+  );
+};
+const seconds = (token) => (ms(token) / 1000).toFixed(1);
+writeFileSync(
+  "dist/hero.dart",
+  dartHeader("DS-2.5") +
+    `import 'dart:ui' show Color;\n\n` +
+    `/// Hero grounds, patterns and illustration fills (DS-2.5). Stops carry the alpha they are laid at.\n` +
+    `abstract final class DesignHero {\n  static const light = ${heroSet("light")};\n\n  static const dark = ${heroSet("dark")};\n\n` +
+    `  /// Aurora fields: (x, y) centre and (w, h) size as fractions; each fades to clear at 70%.\n` +
+    `  static const auroraFields = [(x: 0.2, y: 0.3, w: 0.6, h: 0.8), (x: 0.8, y: 0.2, w: 0.5, h: 0.7), (x: 0.6, y: 1.0, w: 0.7, h: 0.6)];\n` +
+    `  static const auroraSizes = [1.8, 1.6, 1.7];\n  static const auroraSaturate = 1.05;\n  static const auroraGrain = 0.18;\n` +
+    `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to 62%).\n` +
+    `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: 0.5, y: 0.55, solidTo: 0.62);\n` +
+    `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
+    `  static const grainSoftWashes = [(hue: 'orange', alpha: 0.3, x: 0.0, y: 0.0), (hue: 'pink', alpha: 0.26, x: 1.0, y: 1.0)];\n` +
+    `  /// The grain texture: noise at 0.35 alpha laid at 30% (multiply light, screen dark).\n  static const grainAlpha = 0.35;\n  static const grainOpacity = 0.3;\n` +
+    `  static const dot = ${px("pattern-dot")};\n  static const dotsGap = ${px("pattern-dots-gap")};\n  static const isoGap = ${px("pattern-iso-gap")};\n` +
+    `  static const illustrationFillOffset = ${px("illustration-fill-offset")};\n` +
+    `  static const period = Duration(milliseconds: ${ms("hero-period")});\n  static const conicPeriod = Duration(milliseconds: ${ms("hero-conic-period")});\n}\n`,
+);
+const PHONE_SPACE = { "space-section": 24, "space-gutter": 16 };
+const space = (token) =>
+  PHONE_SPACE[token] !== undefined ? PHONE_SPACE[token].toFixed(1) : px(token);
+writeFileSync(
+  "dist/space.dart",
+  dartHeader("DS-2.3, LAY-33") +
+    `/// Spacing on the phone, in logical pixels (DS-2.3).\n` +
+    `abstract final class DesignSpace {\n  static const unit = 4.0;\n` +
+    [["xxs", 4], ["xs", 8], ["sm", 12], ["md", 16], ["lg", 20], ["xl", 24], ["xxl", 32], ["xxxl", 40]]
+      .map(([n, v]) => `  static const ${n} = ${v.toFixed(1)};`)
+      .join("\n") +
+    `\n` +
+    [
+      ["row", "space-row"], ["card", "space-card"], ["section", "space-section"], ["gutter", "space-gutter"],
+      ["rowInset", "row-inset"], ["rowInsetCard", "row-inset-card"], ["threadTurn", "thread-turn"],
+      ["threadSame", "thread-same"], ["threadMore", "thread-more"], ["threadDayAfter", "thread-day-after"],
+      ["bubblePaddingX", "bubble-padding-x"], ["bubblePaddingY", "bubble-padding-y"],
+      ["scrollEdge", "scroll-edge"], ["scrollEdgeX", "scroll-edge-x"],
+    ]
+      .map(([n, t]) => `  static const ${n} = ${space(t)};`)
+      .join("\n") +
+    `\n}\n`,
+);
+const SHADOWS = {
+  sm: [[0, 1, 3, 0, 0.06]],
+  field: [[0, 1, 2, 0, 0.04], [0, 4, 12, -2, 0.08]],
+  lift: [[0, 2, 12, 0, 0.06]],
+  overlay: [[0, 4, 16, 0, 0.08], [0, 1, 3, 0, 0.06]],
+  floating: [[0, 4, 12, 0, 0.14], [0, 1, 3, 0, 0.08]],
+};
+const boxShadow = ([x, y, blur, spread, a], color) =>
+  `BoxShadow(offset: Offset(${x.toFixed(1)}, ${y.toFixed(1)}), blurRadius: ${blur.toFixed(1)}, spreadRadius: ${spread.toFixed(1)}, color: ${color ?? argb(formatOklch([0, 0, 0], a))})`;
+const hairline = `BoxShadow(spreadRadius: 1.0, color: ${argb(compactModel.dark["thread-hairline"])})`;
+writeFileSync(
+  "dist/shadows.dart",
+  dartHeader("DS-2.3, T16") +
+    `import 'package:flutter/painting.dart' show BoxShadow, Offset;\nimport 'dart:ui' show Color;\n\n` +
+    `/// Elevation (DS-2.3): light casts soft shadows; dark draws a 1 px hairline instead (T16).\n` +
+    `abstract final class DesignShadows {\n` +
+    Object.entries(SHADOWS)
+      .map(([n, layers]) => `  static const ${n} = [${layers.map((l) => boxShadow(l)).join(", ")}];`)
+      .join("\n") +
+    `\n  static const darkHairline = [${hairline}];\n` +
+    `  /// Phone glass chrome: 0 8 24 -8, black 16% light / 60% dark, under a 0.5 px edge and an inset highlight.\n` +
+    `  static const glassLight = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.light["glass-shadow"]))}];\n` +
+    `  static const glassDark = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.dark["glass-shadow"]))}];\n}\n`,
+);
+const BEHAVIOUR = [
+  ["feedbackRevert", "behaviour-feedback-revert", "ms"],
+  ["autosaveDebounce", "behaviour-autosave-debounce", "ms"],
+  ["searchDebounce", "behaviour-search-debounce", "ms"],
+  ["hoverOpenDelay", "behaviour-hover-open-delay", "ms"],
+  ["hoverCloseDelay", "behaviour-hover-close-delay", "ms"],
+  ["tooltipOpenDelay", "behaviour-tooltip-open-delay", "ms"],
+  ["tooltipCloseDelay", "behaviour-tooltip-close-delay", "ms"],
+  ["offsetAttached", "behaviour-offset-attached", "px"],
+  ["offsetDetached", "behaviour-offset-detached", "px"],
+  ["collisionPadding", "behaviour-collision-padding", "px"],
+];
+writeFileSync(
+  "dist/behaviour.dart",
+  dartHeader("DS-2.3") +
+    `/// Interaction timings and popup offsets, one value on every platform (DS-2.3).\n` +
+    `abstract final class DesignBehaviour {\n` +
+    BEHAVIOUR.map(([n, t, u]) =>
+      u === "ms"
+        ? `  static const ${n} = Duration(milliseconds: ${ms(t)});`
+        : `  static const ${n} = ${px(t)};`,
+    ).join("\n") +
+    `\n}\n`,
+);
+writeFileSync(
+  "../design/src/behaviour.generated.ts",
+  `// AUTO-GENERATED from @vegastack/design-tokens (behaviour-* tokens, DS-2.3) — do not edit.\n` +
+    `export const BEHAVIOUR = {\n` +
+    BEHAVIOUR.map(([n, t, u]) =>
+      `  ${u === "ms" ? `${n}Ms` : n}: ${u === "ms" ? ms(t) : parseFloat(String(light[t]))},`,
+    ).join("\n") +
+    `\n} as const;\n`,
 );
 
 // DS-2.16: the phone pulls every artifact above through one manifest (phone-manifest.mjs).

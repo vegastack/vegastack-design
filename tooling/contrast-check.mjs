@@ -187,6 +187,16 @@ const TAG_HUES = [
 // orange–red 0.070) and the olive/khaki band a tag base may not sit in at low chroma.
 const TAG_DELTA_E_MIN = 0.065;
 const OLIVE_BAND = [90, 125];
+// DS-2.4: the file tile kinds (contract §1.5) and DS-2.5: the hero stops as laid.
+const FILE_KINDS = ["sheet", "pdf", "doc", "slides", "image", "audio", "video", "archive", "code", "other", "page", "table", "link", "folder", "skill"];
+const HERO_STOPS = [
+  ["hero-a", 0.55],
+  ["hero-b", 0.45],
+  ["hero-c", 0.4],
+  ["hero-warm-a", 0.3],
+  ["hero-warm-b", 0.26],
+  ["hero-warm-c", 0.26],
+];
 const OLIVE_MIN_CHROMA = 0.16;
 
 // Theme-invariant media chrome: the off-white ink over the two scrims, measured against the WORST
@@ -998,6 +1008,34 @@ export function checkTheme(css) {
           AA_NONTEXT,
           `categorical tag-${hue} on ${name}`,
         );
+      }
+    }
+
+    // 7a. DS-2.4 file tiles: each kind's ink is a non-text mark on its own subtle fill (3:1) and its
+    // text reads on that fill (4.5:1). DS-2.5 hero grounds: hero-ink and hero-ink-muted read 4.5:1 on
+    // every aurora and warm stop as laid (the stop at its alpha over surface).
+    for (const kind of FILE_KINDS) {
+      const ink = need(theme, vars, `file-${kind}`, "a file tile ink");
+      const subtle = need(theme, vars, `file-${kind}-subtle`, "a file tile fill");
+      const text = need(theme, vars, `file-${kind}-text`, "a file tile text");
+      if (!ink || !subtle || !text) continue;
+      gate(theme, ink, subtle, AA_NONTEXT, `file-${kind} on file-${kind}-subtle`);
+      gate(theme, text, subtle, AA_NORMAL, `file-${kind}-text on file-${kind}-subtle`);
+    }
+    {
+      const surface = need(theme, vars, "surface", "the hero ground");
+      for (const inkName of ["hero-ink", "hero-ink-muted"]) {
+        const ink = need(theme, vars, inkName, "a hero ink");
+        if (!ink || !surface) continue;
+        for (const [stop, alpha] of HERO_STOPS) {
+          const color = need(theme, vars, stop, "a hero stop");
+          if (!color) continue;
+          checked++;
+          const ground = compositeLinear(color, alpha, surface);
+          const ratio = contrastCompositeBg(ink, ground);
+          if (ratio < AA_NORMAL)
+            fail(`${theme}: ${inkName} on ${stop} at ${alpha * 100}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`);
+        }
       }
     }
 
