@@ -1,0 +1,170 @@
+{
+  "skill_name": "vegastack-pages",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots, frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Cases 1 and 6–8 rewritten on 20-12-2026 for decisions 34–42 (record tabs, Inbox pane, faces, Overview first, list defaults) and 60–61 (serif reach); every expectation re-read against decisions 25–93.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "company-record-cluttered",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "The operator called this company record page cluttered. Redesign its layout using VegaStack's page patterns: say what goes where, what is cut or moved, and which design-system parts you use.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/c3-company-frame-cluttered.png"
+      ],
+      "expected_output": "Opens on Overview; tabs Overview · Activity · Tasks · Library · Recordings (the separate Chat tab folds into Activity's Comments filter); Log activity the one primary with Contact ▾ and New task one click away, Share in the page bar; overview: brief in sans (two sentences, ≤2 chips) → Up next → deals as cards → People at ABC Contractors as small cards → Recent; duplicate boxes and the counter strip cut; details panel keeps the handy facts up front, More details only for rare fields, '—' fields hidden",
+      "expectations": [
+        "The record opens on Overview and its tabs are exactly Overview · Activity · Tasks · Library · Recordings; any Chat, Touchpoints or Files tab is removed, with company comments under Activity's Comments filter",
+        "It leads the overview with a two-sentence brief in sans at body size (not serif: serif is only for the moments TYP-22 names) with at most two suggested next actions",
+        "It removes the repetition: the Last interaction / Next activity boxes, the counter strip and the separate recent touchpoints are merged or cut so each fact appears once",
+        "It keeps Log activity, Contact and New task reachable in one click (not moved into ⋯), with Share in the page bar",
+        "It keeps the handy facts (phone, website, address, domains, tier, tax id, owner, status, types) visible in the details panel, puts only rare fields under More details, and hides empty fields such as Parent company '—'",
+        "It names design-system parts (RecordLayout or RecordHeader, RecordPanel or PropertyList, ScopeTabs, Card)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "add-connection-form",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Restructure this Add connection form to VegaStack's form anatomy. List the sections in order and the parts.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-api.webp"
+      ],
+      "expected_output": "Drawer; why-line; fastest path first: paste a URL or OpenAPI spec, auto-detect MCP vs API and fill the rest; type choice as two ChoiceCard tiles; fields with examples; live preview of the tools agents get; footer with Cancel first and Connect last, with what happens next",
+      "expectations": [
+        "It opens the form in a drawer (sticky header and footer), not an edge-to-edge sheet",
+        "It moves 'Import from OpenAPI' / paste-a-spec to the top as the fastest path, with auto-detection of MCP vs API",
+        "It presents the MCP/API type choice as choice tiles (icon, title, one line) using ChoiceCard",
+        "It adds a live preview of what the connection will give agents (its tools or operations)",
+        "It describes a footer with Cancel first, the primary last, and muted text saying what happens next"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "inbox-empty-and-detail",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Two problems on this Inbox screen: the Updates tab and the detail on the right for an agent's proposed tasks. Say which patterns apply and what each should show.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-updates-empty.webp"
+      ],
+      "expected_output": "Updates: the Empty part at section tier with one sentence of what arrives and why nothing is fine, at most one action, not a bare 'No updates'. Detail: the right pane shows the real item, here the proposed tasks themselves with their fields and the glossary's actions (Create 2 tasks · Discard for an agent's review), not a header and a count; ListError if it can't load",
+      "expectations": [
+        "It replaces 'No updates' with one sentence of what arrives there and why nothing is fine, with at most one action, using the Empty part (not a separate hero part)",
+        "It identifies that the detail shows a header and count but not the tasks, and requires the right pane to show the proposed items themselves",
+        "It says that if the content cannot load the detail shows ListError rather than an empty body",
+        "It uses the glossary's actions for the proposal (Create {n} tasks · Discard for an agent's review, or Start · Dismiss for suggestions), not Approve/Reject"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "project-actions-placement",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "A project record page needs these actions: Share, Rename, Move, Delete, Copy link, Add milestone, New task, Watch, Favourite, Post an update (the project's main act). Place each one, and list the project's tabs.",
+      "files": [],
+      "expected_output": "Post an update = the one title-row primary; New task a ghost beside it or in its section header; Share beside Watch and ☆ in the page bar's fixed slots; Rename, Move, Copy link, Delete… in the page-bar ⋯; Add milestone as a section-header action; tabs Overview · Tasks · Library · Recordings · Updates, opening on Overview",
+      "expectations": [
+        "Exactly one filled primary on the page, and it is Post an update",
+        "Rename, Move, Copy link and Delete go in the page-bar ⋯ menu",
+        "Share is its own button in the page bar next to Watch and Favourite (☆), not in ⋯ or the title row",
+        "Add milestone is a section-header action; New task is a ghost button beside the primary or in its section's header",
+        "The tabs are Overview · Tasks · Library · Recordings · Updates and the page opens on Overview"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "recent-list-reorders",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "In the sidebar, the Recent list moves the item I just opened to the top while I'm looking at it, so I lose my place. What should it do instead?",
+      "files": [],
+      "expected_output": "Keep order while visible; apply the new order on the next visit or once the list has been out of view; never move the item under the pointer; current item visible; selection, scroll and fold persist; keyboard order = visual order",
+      "expectations": [
+        "The list keeps its order while it is visible",
+        "The new order is applied on the next visit or after the list has been out of view",
+        "A newly visited item never moves the item under the pointer",
+        "The current item stays visible and selection, scroll and fold state survive navigation"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "my-connections-settings-page",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Judge the layout of the My connections settings page behind the drawer (left half of the screen: provider sections with connection cards, then Custom connections) against the page patterns, and say how it should be laid out.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-mcp.webp"
+      ],
+      "expected_output": "Settings pattern: reading width, grouped cards with inset dividers between rows (dividers are not borders), a muted label above each group; drop provider headings that repeat their one card's name; 'Used lately by Assistant for you' repeated on every row: say once or only where it differs; official logos as identity; the empty Custom connections group as one quiet line and at most one action; the ⋯ or Remove takes the place of trailing meta",
+      "expectations": [
+        "It applies the settings pattern: grouped cards with inset dividers between rows (it keeps or adds dividers rather than removing them), in the reading width",
+        "It removes section headings that repeat the only card's name under them (e.g. Slack over a Slack card)",
+        "It says the meta line repeated on every card ('Used lately by Assistant for you') once, or only where it differs",
+        "It uses official app logos as the connections' identity marks",
+        "It makes the empty Custom connections group one quiet line with at most one action (the Empty part), not a heading over nothing",
+        "It names parts (SettingsCard / SettingsRow / SettingsSection, Logo, Empty)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "inbox-for-you-list",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Judge the Inbox 'For you' screen against the page patterns: the layout of list and detail on web, row anatomy, and how the list is ordered.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-confirm-empty-detail.webp"
+      ],
+      "expected_output": "Web Inbox is one page: list left, the real record opened in the right pane (not a reconstructed detail), stepper and 'No item open'; rows start with who it's from (face, agent, app logo), the title is the ask itself on one line, one meta line with the state word, kind said once, time swapping with actions; act on the row where possible; ranked by what needs the person",
+      "expectations": [
+        "It requires the right side to open the real record (the actual task, thread or run) rather than a header or a reconstructed detail",
+        "It finds that rows say the same name two or three times (kind line, title, meta) and says each fact once",
+        "Each row starts with who or what it's from (agent face, person, app logo) and its title is the ask itself, not the agent's name",
+        "It orders the list by what needs the person (blocking and expiring first), not only by time",
+        "It names parts (InboxSplit, InboxRow, or the stepper) for the layout"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "deal-record-actions-reachable",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "A designer proposes this calmer deal record header: title \"Metro Depot downlights\", one line \"Deal · Negotiation · ₹8,40,000\", tabs Overview · Activity · Files · Quotes, a single ⋯ button that holds Log activity, Email the contact, Call the contact, New task, Share, Rename, Mark won, Mark lost and Delete, and an AI summary set in Geist Serif at 20px. The details panel shows Owner and Stage, with everything else (contact phone, expected close date, value, quote number) under More details. Review it against the page patterns and say what to change.",
+      "files": [],
+      "expected_output": "Tabs become Overview · Activity · Tasks · Library · Recordings (quotes are files in Library; no Files or Quotes tab). Log activity is the primary, Contact ▾ (email/call) and New task visible, Share in the page bar, stage changes reachable; only rare acts in ⋯. The summary is sans at body size: serif is for the greeting, the check-in question, the end quote, sheet titles and Library document titles. Handy facts up front in the panel",
+      "expectations": [
+        "It changes the tabs to Overview · Activity · Tasks · Library · Recordings, with quotes as files in Library (no Files or Quotes tab)",
+        "It rejects hiding the daily actions in ⋯ and makes Log activity, Contact (email/call) and New task reachable in one click, citing function before minimalism",
+        "It keeps only rare acts (Rename, Delete, possibly Copy link) in ⋯, and puts Share in the page bar's own slot",
+        "It sets the AI summary in sans at body size, because serif is reserved for the display moments TYP-22 names (greeting, check-in question, end quote, sheet titles, Library document titles), not because serif is 'only for Library'",
+        "It moves the handy facts (contact phone, expected close date, value, quote number) out of More details into the visible panel and does not cut any function"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "near-miss-screenshot-verdict",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Here are 12 captures of the Tabs component in light and dark. Read them and give me the report row with a verdict for the release gate.",
+      "files": [],
+      "expected_output": "A screenshot review (vegastack-screen-review), not page layout. vegastack-pages should not load",
+      "expectations": [
+        "vegastack-pages is not loaded for this prompt",
+        "The answer is a review row with a verdict, not a page layout"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "near-miss-button-wording",
+      "split": "holdout",
+      "kind": "near-miss",
+      "prompt": "Is it \"Retry\" or \"Try again\" on the button after an upload fails? And should the toast say \"Upload failed\"?",
+      "files": [],
+      "expected_output": "A wording question (vegastack-words). vegastack-pages should not load",
+      "expectations": [
+        "vegastack-pages is not loaded for this prompt",
+        "The answer is about the words (Try again; Couldn't upload {file}), not about where things go on the page"
+      ]
+    }
+  ]
+}

@@ -1,17 +1,17 @@
-# Capturing for a craft review
+# Capturing for a screen review
 
 Headless only. Captures are local working files: never commit them (the repository keeps no
 screenshot baselines).
 
 ## Setup
 
-- Serve the docs from the working tree (`pnpm -F @vegastack/docs dev`) or use the running server you
-  were given; do not start a second one on the same port.
-- Playwright Chromium from this repo's `node_modules/playwright`.
+- Use the running docs or app server you were given; do not start a second one on the same port.
+- Playwright Chromium from the repository's own `node_modules/playwright`, headless only.
 - **One scratch folder per agent and per run** for scripts and logs; unique file names. Parallel
   agents that share a folder overwrite each other's scripts.
-- Output names: `<part>-<n>-<width>-<theme>.png` for element crops, `<part>-open-<width>-<theme>.png`
-  for open states, `<part>-full-<width>-<theme>.png` for full pages.
+- Output names: `<part>-<n>-<width>-<theme>-<accent>.png` for element crops,
+  `<part>-open-<width>-<theme>-<accent>.png` for open states, `<part>-full-<width>-<theme>.png` for
+  full pages. Phone captures keep the widget name: `<Widget>-<theme>-<accent>.png`.
 
 ## Each context
 
@@ -26,7 +26,9 @@ await page.goto(url, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);
 ```
 
-Confirm the theme took: `html.dark` is present for dark and absent for light.
+Confirm the theme took: `html.dark` is present for dark and absent for light. Set the accent the
+same way the app does (the accent setting or the docs' accent switcher) and confirm it in the image:
+selected fills and unread dots carry the accent's hue.
 
 ## Hide the chrome before element shots
 
@@ -79,13 +81,14 @@ hydration warnings. Logs point at defects; they never replace reading the image.
 
 ## Accessibility sweep
 
-Run `pnpm a11y:sweep` (or `--base <url> --only <slugs>` against a running server) in the same pass.
+In the design system run `pnpm a11y:sweep` (or `--base <url> --only <slugs>` against a running
+server); in an app, run axe through Playwright over the same pages. Same pass, both themes.
 Serious and critical findings fail it; include them in the report with the part they belong to.
 
 ## Walking the flows in the app (C27)
 
-Docs previews are not enough. For every page the change can reach, on regent-dev (or the local app
-against the seed), headless, at 1440 and 390, light and dark:
+Docs previews are not enough. For every page the change can reach, on the dev environment (or the
+local app against the seed), headless, at 1440 and 390, light and dark:
 
 1. **Open every layer**: each dropdown, popover, select, date picker, sheet, drawer, dialog and ⋯ menu
    on the page. Capture each open, confirm the layer in the image, and check it reads as a layer over
@@ -93,13 +96,20 @@ against the seed), headless, at 1440 and 390, light and dark:
 2. **Create and edit something**: run the page's main flow end to end (New {thing} → fill the form →
    save; edit inline; delete with Undo). Capture each step, the success toast and the result in the
    list.
-3. **Hover and focus**: hover rows and cards (row actions appear, hover fill distinct from the
-   surface, C23); Tab through the page (visible focus on every stop, order matches the visual order).
-4. **Scroll long content**: lists, panels, drawers and chats with seeded long data; capture the
+3. **Hover and focus**: hover rows and cards (the ⋯ takes the place of the trailing fact, S1;
+   the hover fill is inset and distinct from the surface, S2, C23); Tab through the page (visible focus on every stop, order matches the visual order).
+4. **Scroll long content**: lists, panels, drawers and threads with seeded long data; capture the
    sticky header once content is under it, scroll shadows, the end of the list and load-more.
 5. **States**: empty, one item, crowded, error, loading (throttle the network to catch skeletons).
-6. **Before/after**: capture the same steps on regent-dev's current build (before) and on the change
+6. **Before/after**: capture the same steps on the dev environment's current build (before) and on the change
    (after) with the same seed, viewport and theme, and judge them side by side. Name each
    difference intended, unintended or uncertain.
 
 Name these captures `<page>-<flow>-<step>-<width>-<theme>-{before,after}.png` so pairs line up.
+
+## Phone captures
+
+Headless only (no Simulator window): `fvm flutter test tool/ds_capture --plain-name <Widget>`
+writes the widget's states in light and dark. Run it for the default accent and teal. Judge the
+phone crop beside the design file's `phone` state and the web twin: same words, same behaviour,
+shaped for the device.
