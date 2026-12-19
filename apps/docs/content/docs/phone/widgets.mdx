@@ -4,14 +4,17 @@ description: The phone app's lib/ds map — each web part and its App twin, gene
 audience: public
 ---
 
-Each part with a phone twin records it in the component contract (`component-contracts.json`, its
-`phone` field: the widget and its file). This table is generated from it at build time, and the
-phone's parity check fails when a recorded twin is missing from `lib/ds`.
+Each part records its phone twin in the component contract (`component-contracts.json`, its
+`phone` field): the widget or widgets that draw it, `planned` while the phone hasn't built it, or
+`n/a` for a web-only part. This table is generated from it at build time, each widget's file is its
+name in snake case under `lib/ds`, and the phone's parity check fails when a named widget is
+missing there.
 
 <PhoneWidgetMap />
 
-A component page whose part has a twin shows **Web · Phone** tabs, with the twin's headless
-capture in light and dark.
+A component page shows **Web · Phone** tabs only when its frontmatter declares `phone:` (the
+widget, and optionally a `capture`). A page without it shows no tabs, whatever the contract says.
+The capture is optional: without one, the Phone tab names the widget and no picture.
 
 ## Naming
 

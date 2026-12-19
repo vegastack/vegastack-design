@@ -236,19 +236,23 @@ const OWN_COMPONENTS: Record<string, MarkdownComponent> = {
     );
   }),
   PhoneWidgetMap: markdown(() => {
-    const rows = getPhoneWidgets();
-    if (rows.length === 0)
-      return block("No phone twins are recorded in the contract yet.");
-    return block(
-      [
-        "| Web part | Phone widget | File |",
-        "| --- | --- | --- |",
-        ...rows.map(
-          (row) =>
-            `| [${row.title}](${row.docsSlug}) | \`${row.widget}\` | \`${row.file}\` |`,
-        ),
-      ].join("\n"),
-    );
+    const { rows, planned } = getPhoneWidgets();
+    const table =
+      rows.length === 0
+        ? "No phone twins are built yet."
+        : [
+            "| Web part | Phone widget | File |",
+            "| --- | --- | --- |",
+            ...rows.map(
+              (row) =>
+                `| [${row.title}](${row.docsSlug}) | \`${row.widget}\` | \`${row.file}\` |`,
+            ),
+          ].join("\n");
+    const later =
+      planned.length > 0
+        ? `\n\nPlanned, not built yet (${planned.length}): ${planned.join(", ")}.`
+        : "";
+    return block(table + later);
   }),
   StatesTested: markdown((props) => {
     const states = getStatesTested(attr(props, "name")!);
