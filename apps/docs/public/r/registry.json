@@ -28411,6 +28411,7 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/button",
         "@vegastack/fill-value"
       ],
       "files": [
@@ -28424,7 +28425,7 @@
         "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
         "whenNotToUse": "After sending (DecisionsSent).",
         "version": "0.183.0",
-        "integrity": "sha256-SeFU8VXzjPc5SrRLkh+rwdt6SnO4xPWfEkzEC9ys7kM="
+        "integrity": "sha256-tyWGQPG+WqVlyWOnBmSAMxWA9gxoASHCiN0yPQTLc4s="
       }
     },
     {

@@ -71089,7 +71089,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/decision-line",
-      "registryDependencies": ["@vegastack/fill-value"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/fill-value"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.43.0",

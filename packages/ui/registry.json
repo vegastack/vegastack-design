@@ -23666,7 +23666,7 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": ["@vegastack/fill-value"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/fill-value"],
       "files": [
         {
           "path": "packages/ui/registry/ui/decision-line.tsx",

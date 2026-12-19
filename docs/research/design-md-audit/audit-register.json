@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "54e512338957f8dec6c92fdf4c813e86226038c4ec472f2772f208a515f121d7",
+  "contractSha256": "6a3085665815f1150ebb7310e3cf34436419fa2cd59ae5a77bcc90e065b6cc00",
   "expectedCounts": {
-    "totalRegistryItems": 923,
-    "components": 313,
+    "totalRegistryItems": 936,
+    "components": 326,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3496,6 +3496,149 @@
         "packages/ui/registry/ui/logo.tsx"
       ],
       "docsSlug": "/docs/components/logo",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "project-ring",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/project-ring.tsx"
+      ],
+      "docsSlug": "/docs/components/project-ring",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "place-tree",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/place-tree.tsx"
+      ],
+      "docsSlug": "/docs/components/place-tree",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "place-chip",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/place-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/place-chip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "underline",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/underline.tsx"
+      ],
+      "docsSlug": "/docs/components/underline",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "fill-value",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/fill-value.tsx"
+      ],
+      "docsSlug": "/docs/components/fill-value",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "decision-line",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/decision-line.tsx"
+      ],
+      "docsSlug": "/docs/components/decision-line",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "leave-empty",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/leave-empty.tsx"
+      ],
+      "docsSlug": "/docs/components/leave-empty",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "pick",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/pick.tsx"
+      ],
+      "docsSlug": "/docs/components/pick",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "pick-sheet",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/pick-sheet.tsx"
+      ],
+      "docsSlug": "/docs/components/pick-sheet",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "form-row",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/form-row.tsx"
+      ],
+      "docsSlug": "/docs/components/form-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "fill-from-text",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/fill-from-text.tsx"
+      ],
+      "docsSlug": "/docs/components/fill-from-text",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "decisions-sent",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/decisions-sent.tsx"
+      ],
+      "docsSlug": "/docs/components/decisions-sent",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "first-line",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/first-line.tsx"
+      ],
+      "docsSlug": "/docs/components/first-line",
       "contractStatus": "reconciled"
     },
     {

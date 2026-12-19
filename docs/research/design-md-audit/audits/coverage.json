@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "54e512338957f8dec6c92fdf4c813e86226038c4ec472f2772f208a515f121d7",
+  "contractSha256": "6a3085665815f1150ebb7310e3cf34436419fa2cd59ae5a77bcc90e065b6cc00",
   "inventory": {
-    "expected": 923,
-    "actual": 923,
-    "unique": 923
+    "expected": 936,
+    "actual": 936,
+    "unique": 936
   },
   "classes": {
-    "components": 313,
+    "components": 326,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -49,8 +49,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 49,
-      "actual": 49,
+      "expected": 60,
+      "actual": 60,
       "members": [
         "accent",
         "activity-type-chips",
@@ -64,6 +64,8 @@
         "color-picker",
         "combobox",
         "date-picker",
+        "decision-line",
+        "decisions-sent",
         "destination-picker",
         "domain-input",
         "dropzone",
@@ -72,9 +74,14 @@
         "field",
         "field-cell",
         "field-grid",
+        "fill-from-text",
+        "fill-value",
         "filter-bar-managed",
+        "first-line",
+        "form-row",
         "input-group",
         "input-otp",
+        "leave-empty",
         "multi-value-field",
         "native-select",
         "number-field",
@@ -82,6 +89,9 @@
         "password-input",
         "people-picker",
         "phone-input",
+        "pick",
+        "pick-sheet",
+        "place-chip",
         "range-picker",
         "record-chip",
         "record-picker",
@@ -100,12 +110,13 @@
         "template-editor",
         "text-edit",
         "time-field",
+        "underline",
         "upload-panel"
       ]
     },
     "Navigation/layout": {
-      "expected": 29,
-      "actual": 29,
+      "expected": 30,
+      "actual": 30,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -126,6 +137,7 @@
         "nav-tree",
         "navigation-menu",
         "pagination",
+        "place-tree",
         "rail",
         "record-layout",
         "resizable",
@@ -175,8 +187,8 @@
       ]
     },
     "Data display": {
-      "expected": 90,
-      "actual": 90,
+      "expected": 91,
+      "actual": 91,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -242,6 +254,7 @@
         "permission-table",
         "person-hover-card",
         "preview-card",
+        "project-ring",
         "property-list",
         "qr-code",
         "quick-actions",
@@ -965,7 +978,7 @@
       ]
     }
   },
-  "componentRoutes": 306,
+  "componentRoutes": 319,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }
