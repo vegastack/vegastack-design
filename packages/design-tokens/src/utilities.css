@@ -2550,20 +2550,11 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Spark gradient: the subtle purple -> blue pair for "new" / AI-flavoured accents (e.g. a
- * What's new icon). Built from the theme-aware tag hues, so it follows light and dark.
- *   - gradient-spark         : background-image fill.
- *   - stop-spark-from / -to  : `stop-color` for the <stop>s of an SVG <linearGradient>, to give a
- *                              stroked icon the same gradient (stroke="url(#id)").
+ * Spark stops: the subtle purple -> blue pair for "new" / AI-flavoured accents (e.g. a What's new
+ * icon), as `stop-color` for the <stop>s of an SVG <linearGradient> (stroke="url(#id)"). Built from
+ * the theme-aware tag hues, so it follows light and dark. (`gradient-spark`, the fill, had no user
+ * and is gone, DS-2.8.)
  * ------------------------------------------------------------------------------------------- */
-@utility gradient-spark {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-tag-purple),
-    var(--color-tag-blue)
-  );
-}
-
 @utility stop-spark-from {
   stop-color: var(--color-tag-purple);
 }
