@@ -1,6 +1,8 @@
 # component: command
-# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28
+# decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28, OVL-35
 # hunks:
+#   OVL-35 (DS-2.35, design Search ds line): `CommandDialog` is an opaque `bg-popover` surface over its own
+#     `scrim-palette` (40%), passed to the dialog's scrim through `overlayClassName`.
 #   LAY-28 (operator 16-12-2026 (Round 3, via coordinator), "Build it in (Recommended)"): the list fades at the edges it runs past,
 #     `scroll-fade-y`, so no call site adds it.
 #     `[--scroll-fade-b-inset:var(--command-actions-height)]` stops the bottom fade above a sticky
@@ -92,7 +94,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..c83987e 100644
+index 5cb64c9..7f9e59e 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -407,7 +409,7 @@ index 5cb64c9..c83987e 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +289,53 @@ function CommandDialog({
+@@ -55,29 +289,55 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -421,6 +423,8 @@ index 5cb64c9..c83987e 100644
          showCloseButton={showCloseButton}
 +        size={size}
 +        style={style}
++        // OVL-35: the palette is an opaque `bg-popover` surface over its own 40% scrim.
++        overlayClassName="bg-scrim-palette dark:bg-scrim-palette"
        >
 -        {children}
 +        <CommandDialogSizeContext.Provider value={size}>
@@ -470,7 +474,7 @@ index 5cb64c9..c83987e 100644
            )}
            {...props}
          />
-@@ -86,36 +344,293 @@ function CommandInput({
+@@ -86,36 +346,293 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -771,7 +775,7 @@ index 5cb64c9..c83987e 100644
  }
  
  function CommandGroup({
-@@ -126,45 +641,81 @@ function CommandGroup({
+@@ -126,45 +643,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -862,7 +866,7 @@ index 5cb64c9..c83987e 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +727,70 @@ function CommandShortcut({
+@@ -176,21 +729,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

@@ -1,4 +1,4 @@
-// @vegastack dialog@0.176.0 sha256-dOHcBaMKgsDjU6hzcyYb6Hg/Uf1ozh0X/6cBUCC0L5U=
+// @vegastack dialog@0.176.0 sha256-fbK8L56gAQ4yBR9efJrcC4hguqRKjtAX8EYVEZMn/pU=
 
 "use client";
 
@@ -79,11 +79,14 @@ function DialogContent({
   showCloseButton = true,
   size = "default",
   closeLabel = "Close",
+  overlayClassName,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
   size?: "sm" | "default" | "md" | "lg" | "xl" | "page" | "fullscreen";
   closeLabel?: string;
+  /** OVL-35: classes on the dialog's scrim (the command palette's `scrim-palette`). */
+  overlayClassName?: string;
 }) {
   const modal = React.useContext(DialogModalContext);
   const popupRef = useModalInert<HTMLDivElement>({
@@ -98,7 +101,7 @@ function DialogContent({
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         ref={mergedRef}
         initialFocus={() => initialFocusTarget(nodeRef.current)}

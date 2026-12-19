@@ -1,6 +1,12 @@
 # component: item
-# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-13, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27
+# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-13, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27, API-65, API-66
 # hunks:
+#   API-65 (DS-2.35, design Search ds line): `Item` takes `media`, one of the system's marks (IconTile,
+#     FileTile, Logo, an avatar), drawn in `ItemMedia variant="mark"` and sized from the row (40 · 32 at
+#     `sm` · 28 at `xs`).
+#   API-66 (DS-2.33, slop 1–2): `ItemTrailing` holds the row's trailing fact; with `swap` the fact and its
+#     ⋯ share one grid box, the ⋯ shown on hover, focus-within or an open menu (never on touch, where the
+#     host uses swipe or long-press), so no gutter is reserved. Replaces the retired API-33.
 #   LAY-27 (Regent operator 2026-12-15, polish micro-craft 1–3): a row of several lines holds
 #     `ItemActions` on its first line (`self-start` in a 20px box), the rule `ItemMedia` already
 #     follows, so a chevron or count never centres on the whole block.
@@ -51,7 +57,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..196d35e 100644
+index edb2ea3..f60ce88 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,81 @@
@@ -147,7 +153,7 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemSeparator({
-@@ -28,48 +86,82 @@ function ItemSeparator({
+@@ -28,48 +86,94 @@ function ItemSeparator({
      <Separator
        data-slot="item-separator"
        orientation="horizontal"
@@ -202,11 +208,19 @@ index edb2ea3..196d35e 100644
    render,
 +  children,
 +  highlighted = false,
++  media,
    ...props
 -}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
 -  return useRender({
 +}: useRender.ComponentProps<"div"> &
-+  VariantProps<typeof itemVariants> & { highlighted?: boolean }) {
++  VariantProps<typeof itemVariants> & {
++    highlighted?: boolean;
++    /**
++     * API-65: the row's leading mark (`IconTile`, `FileTile`, `Logo`, an avatar), sized from the
++     * row: 40px, 32px at `sm`, 28px at `xs`.
++     */
++    media?: React.ReactNode;
++  }) {
 +  const inGroup = React.useContext(ItemGroupContext);
 +  // A11Y-7 (amended): a row rendered as anything but a `div` — a link, a button — owns a role
 +  // of its own, and `listitem` would overwrite it. Such a row keeps its role and the `listitem`
@@ -233,10 +247,14 @@ index edb2ea3..196d35e 100644
 +        ),
 +        children: control ? (
 +          <TruncationFocusProvider focusable={false}>
++            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
 +            {children}
 +          </TruncationFocusProvider>
 +        ) : (
-+          children
++          <>
++            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
++            {children}
++          </>
 +        ),
        },
 -      props
@@ -244,7 +262,7 @@ index edb2ea3..196d35e 100644
      ),
      render,
      state: {
-@@ -77,25 +169,32 @@ function Item({
+@@ -77,25 +181,34 @@ function Item({
        variant,
        size,
      },
@@ -270,6 +288,8 @@ index edb2ea3..196d35e 100644
          image:
 -          "size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
 +          "size-10 overflow-hidden rounded-tile group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
++        // API-65: one of the system's marks (IconTile, FileTile, Logo, an avatar), sized from the row.
++        mark: "size-10 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-7 *:size-full",
        },
      },
      defaultVariants: {
@@ -282,7 +302,7 @@ index edb2ea3..196d35e 100644
  
  function ItemMedia({
    className,
-@@ -109,7 +208,7 @@ function ItemMedia({
+@@ -109,7 +222,7 @@ function ItemMedia({
        className={cn(itemMediaVariants({ variant, className }))}
        {...props}
      />
@@ -291,7 +311,7 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -118,11 +217,11 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -118,11 +231,11 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-content"
        className={cn(
          "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
@@ -305,7 +325,7 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
-@@ -130,35 +229,84 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+@@ -130,35 +243,142 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="item-title"
        className={cn(
@@ -318,9 +338,8 @@ index edb2ea3..196d35e 100644
      />
 -  )
 +  );
- }
- 
--function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
++}
++
 +/**
 + * API-19 — a row that owns an accessible description (a command option, a menu item, a select
 + * option) provides a register function here; an `ItemDescription` inside it reports its `id`,
@@ -347,8 +366,9 @@ index edb2ea3..196d35e 100644
 +  const [id, setId] = React.useState("");
 +  const register = React.useCallback((next?: string) => setId(next ?? ""), []);
 +  return { id, register: own ? null : register };
-+}
-+
+ }
+ 
+-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
 +function ItemDescription({
 +  className,
 +  id: idProp,
@@ -396,10 +416,68 @@ index edb2ea3..196d35e 100644
      />
 -  )
 +  );
++}
++
++/**
++ * API-66: a row's trailing fact (a time, a count) and its ⋯ share one box. At rest the fact shows;
++ * on hover, focus within the row or while the ⋯ menu is open the ⋯ takes its place, so no gutter
++ * is ever kept for it. On touch the ⋯ is not drawn: the host puts its actions in swipe or
++ * long-press. Without `swap` the fact and the action sit side by side.
++ */
++function ItemTrailing({
++  swap = false,
++  action,
++  className,
++  children,
++  ...props
++}: React.ComponentProps<"div"> & {
++  /** The fact and the ⋯ share one box (API-66). */
++  swap?: boolean;
++  /** The row's ⋯ (a menu trigger). */
++  action?: React.ReactNode;
++}) {
++  if (!swap || !action)
++    return (
++      <div
++        data-slot="item-trailing"
++        className={cn(
++          "flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
++          className,
++        )}
++        {...props}
++      >
++        {children}
++        {action}
++      </div>
++    );
++  return (
++    <div
++      data-slot="item-trailing"
++      data-swap=""
++      className={cn(
++        "grid shrink-0 place-items-center text-xs text-muted-foreground tabular-nums *:col-start-1 *:row-start-1 group-has-data-[slot=item-description]/item:self-start",
++        className,
++      )}
++      {...props}
++    >
++      <span
++        data-slot="item-trailing-fact"
++        className="transition-opacity duration-instant pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0 pointer-fine:group-has-data-popup-open/item:opacity-0"
++      >
++        {children}
++      </span>
++      <span
++        data-slot="item-trailing-action"
++        className="flex opacity-0 transition-opacity duration-instant pointer-coarse:hidden group-hover/item:opacity-100 group-focus-within/item:opacity-100 group-has-data-popup-open/item:opacity-100"
++      >
++        {action}
++      </span>
++    </div>
++  );
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +315,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +387,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -413,7 +491,7 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,11 +328,39 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +400,54 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -455,7 +533,9 @@ index edb2ea3..196d35e 100644
  }
  
  export {
-@@ -193,9 +369,12 @@ export {
++  ItemTrailing,
+   Item,
+   ItemMedia,
    ItemContent,
    ItemActions,
    ItemGroup,

@@ -9,14 +9,19 @@ import {
   Building2Icon,
   FlagIcon,
   InboxIcon,
+  MoreHorizontalIcon,
   PlusIcon,
   ShieldAlertIcon,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/item` (dogfoods the registry) → auto-scanned.
+import { FileTile } from "@/components/ui/file-tile";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Logo } from "@/components/ui/logo";
 import {
   Item,
   ItemActions,
+  ItemTrailing,
   ItemContent,
   ItemDescription,
   ItemFooter,
@@ -750,6 +755,57 @@ export function itemLines(): ReactNode {
             </ItemActions>
           </Item>
         ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+/** API-65 and API-66: a mark in the `media` slot; the time gives way to ⋯ on hover or focus. */
+export function itemMediaTrailing(): ReactNode {
+  const more = (name: string) => (
+    <Button variant="ghost" size="icon-xs" aria-label={`More for ${name}`}>
+      <MoreHorizontalIcon />
+    </Button>
+  );
+  return (
+    <Wrapper className="block">
+      <ItemGroup className="mx-auto max-w-md">
+        <Item
+          size="sm"
+          media={<FileTile name="Q3 forecast.xlsx" aria-hidden />}
+          render={<a href="#forecast" />}
+        >
+          <ItemContent>
+            <ItemTitle>Q3 forecast.xlsx</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("Q3 forecast.xlsx")}>
+            2h
+          </ItemTrailing>
+        </Item>
+        <Item
+          size="sm"
+          media={<Logo name="Halo Hotels" aria-hidden />}
+          render={<a href="#halo" />}
+        >
+          <ItemContent>
+            <ItemTitle>Halo Hotels</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("Halo Hotels")}>
+            Mon
+          </ItemTrailing>
+        </Item>
+        <Item
+          size="sm"
+          media={<IconTile icon={<FlagIcon />} tone="green" />}
+          render={<a href="#task" />}
+        >
+          <ItemContent>
+            <ItemTitle>Send Halo the lobby fixture schedule</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("the task")}>
+            15:00
+          </ItemTrailing>
+        </Item>
       </ItemGroup>
     </Wrapper>
   );

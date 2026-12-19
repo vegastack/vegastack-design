@@ -1858,7 +1858,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.176.0",
-        "integrity": "sha256-NSoXyzzi9CwUKQYJJAL+DecduOkY0da5zZCXMELMsNg="
+        "integrity": "sha256-2YFuXAlBcH+P1jwIGeKc6qGFFpumiQl6bgBmMePoPkc="
       }
     },
     {
@@ -2780,7 +2780,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.176.0",
-        "integrity": "sha256-dOHcBaMKgsDjU6hzcyYb6Hg/Uf1ozh0X/6cBUCC0L5U="
+        "integrity": "sha256-fbK8L56gAQ4yBR9efJrcC4hguqRKjtAX8EYVEZMn/pU="
       }
     },
     {
@@ -17583,7 +17583,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-pLaDArrbM9eFId23FrMrM/OnJWLDvDzXmhVWWVrxGG8="
+        "integrity": "sha256-y2e+UwemoWX4SybcstwxkNPENeGYP+3B4ROSrulpY1I="
       }
     },
     {

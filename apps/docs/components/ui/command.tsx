@@ -1,4 +1,4 @@
-// @vegastack command@0.176.0 sha256-NSoXyzzi9CwUKQYJJAL+DecduOkY0da5zZCXMELMsNg=
+// @vegastack command@0.176.0 sha256-2YFuXAlBcH+P1jwIGeKc6qGFFpumiQl6bgBmMePoPkc=
 
 "use client";
 
@@ -299,6 +299,8 @@ function CommandDialog({
         showCloseButton={showCloseButton}
         size={size}
         style={style}
+        // OVL-35: the palette is an opaque `bg-popover` surface over its own 40% scrim.
+        overlayClassName="bg-scrim-palette dark:bg-scrim-palette"
       >
         <CommandDialogSizeContext.Provider value={size}>
           {children}

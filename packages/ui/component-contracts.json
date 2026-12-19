@@ -35189,6 +35189,15 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
+        },
+        {
+          "name": "ItemTrailing",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/item.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -35343,6 +35352,23 @@
             {
               "name": "data-slot",
               "values": ["item-actions"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ItemTrailing": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "item-trailing",
+                "item-trailing-action",
+                "item-trailing-fact"
+              ]
+            },
+            {
+              "name": "data-swap",
+              "values": [""]
             }
           ],
           "cssVariables": []

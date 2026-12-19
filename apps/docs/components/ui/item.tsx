@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-pLaDArrbM9eFId23FrMrM/OnJWLDvDzXmhVWWVrxGG8=
+// @vegastack item@0.176.0 sha256-y2e+UwemoWX4SybcstwxkNPENeGYP+3B4ROSrulpY1I=
 
 "use client";
 
@@ -129,9 +129,17 @@ function Item({
   render,
   children,
   highlighted = false,
+  media,
   ...props
 }: useRender.ComponentProps<"div"> &
-  VariantProps<typeof itemVariants> & { highlighted?: boolean }) {
+  VariantProps<typeof itemVariants> & {
+    highlighted?: boolean;
+    /**
+     * API-65: the row's leading mark (`IconTile`, `FileTile`, `Logo`, an avatar), sized from the
+     * row: 40px, 32px at `sm`, 28px at `xs`.
+     */
+    media?: React.ReactNode;
+  }) {
   const inGroup = React.useContext(ItemGroupContext);
   // A11Y-7 (amended): a row rendered as anything but a `div` — a link, a button — owns a role
   // of its own, and `listitem` would overwrite it. Such a row keeps its role and the `listitem`
@@ -157,10 +165,14 @@ function Item({
         ),
         children: control ? (
           <TruncationFocusProvider focusable={false}>
+            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
             {children}
           </TruncationFocusProvider>
         ) : (
-          children
+          <>
+            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
+            {children}
+          </>
         ),
       },
       props,
@@ -190,6 +202,8 @@ const itemMediaVariants = cva(
         icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
           "size-10 overflow-hidden rounded-tile group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+        // API-65: one of the system's marks (IconTile, FileTile, Logo, an avatar), sized from the row.
+        mark: "size-10 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-7 *:size-full",
       },
     },
     defaultVariants: {
@@ -311,6 +325,64 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * API-66: a row's trailing fact (a time, a count) and its ⋯ share one box. At rest the fact shows;
+ * on hover, focus within the row or while the ⋯ menu is open the ⋯ takes its place, so no gutter
+ * is ever kept for it. On touch the ⋯ is not drawn: the host puts its actions in swipe or
+ * long-press. Without `swap` the fact and the action sit side by side.
+ */
+function ItemTrailing({
+  swap = false,
+  action,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** The fact and the ⋯ share one box (API-66). */
+  swap?: boolean;
+  /** The row's ⋯ (a menu trigger). */
+  action?: React.ReactNode;
+}) {
+  if (!swap || !action)
+    return (
+      <div
+        data-slot="item-trailing"
+        className={cn(
+          "flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {action}
+      </div>
+    );
+  return (
+    <div
+      data-slot="item-trailing"
+      data-swap=""
+      className={cn(
+        "grid shrink-0 place-items-center text-xs text-muted-foreground tabular-nums *:col-start-1 *:row-start-1 group-has-data-[slot=item-description]/item:self-start",
+        className,
+      )}
+      {...props}
+    >
+      <span
+        data-slot="item-trailing-fact"
+        className="transition-opacity duration-instant pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0 pointer-fine:group-has-data-popup-open/item:opacity-0"
+      >
+        {children}
+      </span>
+      <span
+        data-slot="item-trailing-action"
+        className="flex opacity-0 transition-opacity duration-instant pointer-coarse:hidden group-hover/item:opacity-100 group-focus-within/item:opacity-100 group-has-data-popup-open/item:opacity-100"
+      >
+        {action}
+      </span>
+    </div>
+  );
+}
+
 function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -366,6 +438,7 @@ function ItemGroupLabel({
 }
 
 export {
+  ItemTrailing,
   Item,
   ItemMedia,
   ItemContent,
