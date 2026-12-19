@@ -1,4 +1,4 @@
-// @vegastack search-field@0.183.0 sha256-zkARQ+mVjsJ4/IMvgPcbo1T6OLMsqjWHqhuRwUIj4z0=
+// @vegastack search-field@0.183.0 sha256-XaKTvs0zFUeAJrtJFggdH7HUfjOLOtLjUwaNm4MkG7Q=
 
 "use client";
 
@@ -20,14 +20,15 @@ input and the top bar's capsule are the same part at three sizes and three looks
 const SIZE = {
   sm: "h-7 text-sm",
   default: "h-8",
-  lg: "h-10 text-base",
+  // The Search page's field (design `screens/search.tsx` Field): 48px, 16px text.
+  lg: "h-12 text-base [&_[data-slot=input-group-addon]:first-child]:ps-3.5",
 } as const;
 
 const VARIANT = {
   default: "",
   // A tonal capsule with no edge (the top bar's Search, a hero's field).
   capsule:
-    "rounded-capsule border-transparent bg-foreground/5 hover:border-transparent dark:bg-foreground/8",
+    "rounded-capsule border-transparent bg-foreground/4 shadow-[inset_0_0_0_0.5px_var(--border)] hover:border-transparent dark:bg-foreground/8",
   // The palette's input: no box of its own, the palette's surface is the field.
   command:
     "rounded-none border-0 bg-transparent hover:border-transparent dark:bg-transparent",
@@ -35,7 +36,7 @@ const VARIANT = {
 
 /** Props accepted by `SearchField`. */
 export interface SearchFieldProps extends SearchInputProps {
-  /** `sm` 28px in a dense toolbar, `default` 32px, `lg` 40px for the palette or a page's search. @default "default" */
+  /** `sm` 28px in a dense toolbar, `default` 32px, `lg` 48px for the palette or a page's search. @default "default" */
   size?: keyof typeof SIZE;
   /** `default` the bordered field, `capsule` a tonal pill, `command` the palette's borderless input. @default "default" */
   variant?: keyof typeof VARIANT;

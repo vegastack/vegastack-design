@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.176.0 sha256-ho1keRtK8AJVR+20kBfBwI8Q3M3N/MoJpXVhmuk32ow=
+// @vegastack person-avatar@0.176.0 sha256-PssYz5YIUko4OBhuGFWtQJDXeSdY/v5WOksD61XdBuk=
 
 "use client";
 
@@ -182,7 +182,8 @@ export function personAccessibleName(
  * The initials, the icon and an agent's face scale with the step, so a caller never resizes an
  * avatar with a `className`.
  */
-export type PersonAvatarSize = "2xs" | "xs" | "sm" | "default" | "lg" | "xl";
+export type PersonAvatarSize =
+  "2xs" | "xs" | "sm" | "md" | "default" | "lg" | "xl";
 
 /**
  * Per step: the box (Avatar's own tiers set none), the icon (about 60% of the shape), the
@@ -217,6 +218,13 @@ const STEP: Record<
   sm: {
     box: "",
     icon: "[&_svg]:size-3.5",
+    initials: "",
+    indicator: "size-2",
+    square: "rounded-tile after:rounded-tile",
+  },
+  md: {
+    box: "size-7",
+    icon: "[&_svg]:size-4",
     initials: "",
     indicator: "size-2",
     square: "rounded-tile after:rounded-tile",
@@ -262,6 +270,7 @@ const STEP_PX: Record<PersonAvatarSize, number> = {
   "2xs": 16,
   xs: 20,
   sm: 24,
+  md: 28,
   default: 32,
   lg: 40,
   xl: 64,
@@ -339,6 +348,7 @@ function useImageStatus(src: string | undefined) {
  */
 const ACTING_FOR: Partial<Record<PersonAvatarSize, string>> = {
   sm: "size-3",
+  md: "size-3",
   default: "size-3.5",
   lg: "size-4",
   xl: "size-6",
@@ -355,7 +365,7 @@ export interface PersonAvatarProps extends Omit<
     "name" | "email" | "image" | "hue" | "kind" | "face" | "status"
   >;
   /**
-   * The size step: `2xs` 16px, `xs` 20px, `sm` 24px, `default` 32px, `lg` 40px, `xl` 64px.
+   * The size step: `2xs` 16px, `xs` 20px, `sm` 24px, `md` 28px, `default` 32px, `lg` 40px, `xl` 64px.
    * Initials, icons and faces scale with it — never resize an avatar with a `className`.
    * @default "sm"
    */

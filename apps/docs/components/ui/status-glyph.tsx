@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.176.0 sha256-AsqxUwKJtSjGHudUapwTT9Gpi4JBSbNnxp3Wz0PJudI=
+// @vegastack status-glyph@0.176.0 sha256-qf9ucUc7uvSzt0dVr0vCYDDyJcYRZJxRaxRGx/e6NRA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -205,7 +205,7 @@ function StateGlyph({
         style={box}
         className={cn("grid shrink-0 place-items-center", className)}
       >
-        <span className="block size-[62.5%] rounded-full bg-tag-blue" />
+        <span className="block size-[62.5%] rounded-full bg-unread" />
       </span>
     );
   return (

@@ -19122,7 +19122,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.176.0",
-        "integrity": "sha256-ho1keRtK8AJVR+20kBfBwI8Q3M3N/MoJpXVhmuk32ow="
+        "integrity": "sha256-PssYz5YIUko4OBhuGFWtQJDXeSdY/v5WOksD61XdBuk="
       }
     },
     {
@@ -22137,7 +22137,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.176.0",
-        "integrity": "sha256-AsqxUwKJtSjGHudUapwTT9Gpi4JBSbNnxp3Wz0PJudI="
+        "integrity": "sha256-qf9ucUc7uvSzt0dVr0vCYDDyJcYRZJxRaxRGx/e6NRA="
       }
     },
     {
@@ -29824,7 +29824,7 @@
         "whenToUse": "Any search or filter box.",
         "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-zkARQ+mVjsJ4/IMvgPcbo1T6OLMsqjWHqhuRwUIj4z0="
+        "integrity": "sha256-XaKTvs0zFUeAJrtJFggdH7HUfjOLOtLjUwaNm4MkG7Q="
       }
     }
   ]
