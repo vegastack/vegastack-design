@@ -1645,7 +1645,7 @@
 @keyframes vs-enter-up {
   from {
     opacity: 0;
-    translate: 0 calc(var(--spacing) * 1);
+    translate: 0 calc(var(--spacing) * var(--motion-travel, 1));
   }
   to {
     opacity: 1;
@@ -3563,7 +3563,7 @@
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce), print {
-    animation: none;
+    animation-play-state: paused;
   }
 }
 @utility surface-conic {
@@ -3592,7 +3592,7 @@
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce), print {
-    animation: none;
+    animation-play-state: paused;
   }
 }
 @utility surface-grain-soft {
@@ -3671,10 +3671,9 @@
   color: transparent;
   animation: vs-work-shimmer var(--working-shimmer-period) linear infinite;
 
+  /* Reduced motion: a still frame of the shimmer (MOT-5). */
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    background: none;
-    color: var(--color-muted-foreground);
+    animation-play-state: paused;
   }
 }
 

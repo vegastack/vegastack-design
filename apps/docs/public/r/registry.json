@@ -198,7 +198,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-+CvaI58wUtNSrUM/WmAkj8KAec152jVDlhGCtbQbOIU="
+        "integrity": "sha256-AC0wDonQ+rBHJ3+PF1WZyY/rGtrmlMLfPm1hxwyIfNw="
       }
     },
     {
@@ -27339,7 +27339,7 @@
         "whenToUse": "An in-page state change should cross-fade or morph instead of jumping — switching a view, reordering, opening a detail pane.",
         "whenNotToUse": "A component's own enter/exit (use Base UI's lifecycle styles or the motion-* utilities), or anything that must animate in every browser.",
         "version": "0.133.0",
-        "integrity": "sha256-YBK/txwvxshlH1rtq/sPX1wuZhY/3x1sFe8RwVr052M="
+        "integrity": "sha256-SdIFZ3jA88RAglIRpjE2PeFmL91L/mIFPq29ke04YUM="
       }
     },
     {

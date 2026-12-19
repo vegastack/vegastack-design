@@ -1,4 +1,4 @@
-// @vegastack use-view-transition@0.133.0 sha256-YBK/txwvxshlH1rtq/sPX1wuZhY/3x1sFe8RwVr052M=
+// @vegastack use-view-transition@0.133.0 sha256-SdIFZ3jA88RAglIRpjE2PeFmL91L/mIFPq29ke04YUM=
 
 "use client";
 
@@ -23,7 +23,7 @@ The CSS side of reduced motion is already owned by `base.css` (MOT-5), which neu
 
 NEXT.JS — `router.push` is asynchronous, so a route change cannot finish inside `flushSync`.
 Pass an async `update` that resolves when the new route has rendered (see the docs guide), or use
-Next's `experimental.viewTransition` flag with React's `<ViewTransition>`; this helper covers the
+React's `<ViewTransition>` (Next 16.3+ App Router, no flag); this helper covers the
 in-page state changes (switching a view, reordering a list, opening a detail pane).
 --- */
 

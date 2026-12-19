@@ -40,7 +40,7 @@ const showSpinner = useDelayedPending(isSaving);
 `Shell` wraps the page in React's `<ViewTransition>` where the app's React has it (Next's App
 Router, with no flag since Next 16.3): on a route change the content rises 4 px and fades in
 over `duration-page` (200 ms) while the rail, column and bars hold still. Elsewhere the page simply
-swaps. Reduced motion turns it off (`base.css`).
+swaps. Under reduced motion it only fades (`base.css`). The rules ship in `base.css`.
 
 ## View transitions
 
