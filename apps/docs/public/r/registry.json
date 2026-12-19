@@ -1858,7 +1858,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.176.0",
-        "integrity": "sha256-2YFuXAlBcH+P1jwIGeKc6qGFFpumiQl6bgBmMePoPkc="
+        "integrity": "sha256-kCki+aMLW5EjrA/8rxEdKv2eJgXdOW0SOXBHnuJs7W4="
       }
     },
     {
@@ -2192,7 +2192,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.176.0",
-        "integrity": "sha256-QnTq/QMf20CCUh7RHZz7o1pHdfRC9AZ4nzOVUsxXCeg="
+        "integrity": "sha256-oLeTd3TMnHaS7A1vENVKEHcdpIYJ1JRI6FJ2McYZOB0="
       }
     },
     {
@@ -2780,7 +2780,7 @@
         "whenToUse": "Modal interactions requiring full attention — confirmations, focused forms, destructive-action prompts. size sm/default/lg/xl steps the width; put long content in DialogBody so the header and footer stay in view.",
         "whenNotToUse": "Non-blocking feedback (Toast), inline contextual content (Popover/Tooltip), or a swipeable bottom panel (Drawer).",
         "version": "0.176.0",
-        "integrity": "sha256-fbK8L56gAQ4yBR9efJrcC4hguqRKjtAX8EYVEZMn/pU="
+        "integrity": "sha256-TASjmcIKr3vGta+cnx3VPIMS7aqi+9Bk/1qRNqrUWPY="
       }
     },
     {
@@ -17523,7 +17523,7 @@
         "whenToUse": "A text control that needs an affordance on the same surface — a search icon, a currency prefix, a reveal button, a character counter.",
         "whenNotToUse": "A control whose affordance belongs outside the field — use a Field description or a ButtonGroup.",
         "version": "0.176.0",
-        "integrity": "sha256-pBf35oCbNdPXa0wbyPxrVcr3OSzMv53gZ6bfmdtIyNY="
+        "integrity": "sha256-vydN2OaGhGSLnG98qGdi+Ty31Gc09ACVZuqkJjfM5g4="
       }
     },
     {
@@ -18536,7 +18536,7 @@
         "whenToUse": "Rich, interactive content anchored to a control — a small form, a picker, a details card.",
         "whenNotToUse": "A short label (Tooltip), a list of actions (DropdownMenu), or anything that must block the page (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-5Gm29wsNTxgRZMUC8PReBH2PrDRC2VIVcKYZYLdwcmY="
+        "integrity": "sha256-S1aGcwNMu3K7pYDpXlMYoYA8JgVkR37Gw7Ve5VsFde0="
       }
     },
     {
@@ -22894,7 +22894,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.177.0",
-        "integrity": "sha256-qbkohOcS1se6dIGHY/L0tXX5/5VGUOL1or/lFDbLujQ="
+        "integrity": "sha256-qi2ZIVORm4lA5ClonFqwuw2IbwYrQJayET9jWYO6cuA="
       }
     },
     {

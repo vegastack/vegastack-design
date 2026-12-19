@@ -1,6 +1,8 @@
 # component: dialog
 # decisions: A11Y-9, API-21, BRD-1, DOC-1, DOC-2, FOC-13, OVL-13, OVL-16, OVL-18, VOI-1, LAY-17, TYP-19, OVL-23, OVL-25, BRD-12, MOT-16, OVL-31, OVL-35
 # hunks:
+#   MOT-16 (DS-2.15): the backdrop keeps its faded end state while the popup's own exit runs
+#     (`data-closed:fill-mode-forwards`), so it never snaps back to full dark.
 #   OVL-35 (DS-2.35): `DialogContent` takes `overlayClassName`, classes on its scrim, so the command
 #     palette lays `scrim-palette` there.
 #   OVL-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Cancel first, action last (Recommended)"): `DialogFooter`'s
@@ -76,7 +78,7 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/dialog.tsx b/dialog.tsx
-index 0b42f3f..ce5601b 100644
+index 0b42f3f..d6e4ba6 100644
 --- a/dialog.tsx
 +++ b/dialog.tsx
 @@ -1,26 +1,42 @@
@@ -143,7 +145,7 @@ index 0b42f3f..ce5601b 100644
        className={cn(
 -        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
 -        className
-+        "fixed inset-0 isolate z-50 bg-black/20 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
++        "fixed inset-0 isolate z-50 bg-black/20 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards",
 +        className,
        )}
        {...props}

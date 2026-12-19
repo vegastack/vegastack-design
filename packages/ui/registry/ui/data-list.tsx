@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-QnTq/QMf20CCUh7RHZz7o1pHdfRC9AZ4nzOVUsxXCeg=
+// @vegastack data-list@0.176.0 sha256-oLeTd3TMnHaS7A1vENVKEHcdpIYJ1JRI6FJ2McYZOB0=
 
 "use client";
 
@@ -2323,7 +2323,7 @@ export function DataList<T>({
             : undefined
         }
         className={cn(
-          "group/data-list-row",
+          "group/data-list-row [content-visibility:auto] [contain-intrinsic-size:auto_2.75rem]",
           // Hover is a faint wash only (the row-state ladder in `data-table-parts`): `TableRow`
           // already carries its `row-fill` (`ROW_HOVER_CLASS`), so the row does not repeat it.
           clickable &&

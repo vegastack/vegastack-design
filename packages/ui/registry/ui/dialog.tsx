@@ -1,4 +1,4 @@
-// @vegastack dialog@0.176.0 sha256-fbK8L56gAQ4yBR9efJrcC4hguqRKjtAX8EYVEZMn/pU=
+// @vegastack dialog@0.176.0 sha256-TASjmcIKr3vGta+cnx3VPIMS7aqi+9Bk/1qRNqrUWPY=
 
 "use client";
 
@@ -50,7 +50,7 @@ function DialogOverlay({
       forceRender
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/20 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/20 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 data-closed:fill-mode-forwards",
         className,
       )}
       {...props}

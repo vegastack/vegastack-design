@@ -1,4 +1,4 @@
-// @vegastack input-group@0.176.0 sha256-pBf35oCbNdPXa0wbyPxrVcr3OSzMv53gZ6bfmdtIyNY=
+// @vegastack input-group@0.176.0 sha256-vydN2OaGhGSLnG98qGdi+Ty31Gc09ACVZuqkJjfM5g4=
 
 "use client";
 
@@ -159,7 +159,7 @@ function InputGroupTextarea({
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none field-sizing-content disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
         className,
       )}
       {...props}

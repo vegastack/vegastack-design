@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.177.0 sha256-qbkohOcS1se6dIGHY/L0tXX5/5VGUOL1or/lFDbLujQ=
+// @vegastack thread-row@0.177.0 sha256-qi2ZIVORm4lA5ClonFqwuw2IbwYrQJayET9jWYO6cuA=
 
 "use client";
 
@@ -568,7 +568,7 @@ function ThreadRow({
       data-state={state?.kind}
       data-origin={origin?.kind}
       className={cn(
-        "group/thread-row relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer",
+        "group/thread-row relative flex min-w-0 items-start gap-2 rounded-item px-3 py-2 state-layer [content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]",
         "has-[[data-slot=thread-row-link]:focus-visible]:bg-state-hover data-selected:bg-state-selected",
         className,
       )}

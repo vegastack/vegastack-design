@@ -3722,3 +3722,38 @@
     box-shadow: 0 0 0 1px var(--thread-hairline);
   }
 }
+
+/* DS-2.15: a pinned footer lifts the Toaster so a toast never covers it. A footer that stays on
+   screen carries `data-toaster-lift` (MultiStepForm's sticky actions count); the Toaster reads
+   `--toaster-offset-bottom`. */
+:root:has(
+  [data-toaster-lift],
+  [data-slot="multi-step-form-actions"][data-sticky="true"]
+) {
+  --toaster-offset-bottom: 4.5rem;
+}
+@media (max-width: 48rem) {
+  :root:has([data-slot="multi-step-form-actions"][data-sticky="narrow"]) {
+    --toaster-offset-bottom: 4.5rem;
+  }
+}
+
+/* COL-35 (DS-2.2): your bubble's ground — the agent's colour (`--agent`, `--agent-hi` in dark) at
+   8% light / 15% dark over the background; outside an agent scope, `unread`. It sets
+   `--bubble-tint` on the element, so a clamp fade inside reads the same colour. */
+@utility bubble-tint {
+  --bubble-tint: color-mix(
+    in oklab,
+    var(--agent, var(--unread)) 8%,
+    var(--background)
+  );
+  background-color: var(--bubble-tint);
+
+  @variant dark {
+    --bubble-tint: color-mix(
+      in oklab,
+      var(--agent-hi, var(--unread)) 15%,
+      var(--background)
+    );
+  }
+}

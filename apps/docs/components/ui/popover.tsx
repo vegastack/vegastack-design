@@ -1,4 +1,4 @@
-// @vegastack popover@0.176.0 sha256-5Gm29wsNTxgRZMUC8PReBH2PrDRC2VIVcKYZYLdwcmY=
+// @vegastack popover@0.176.0 sha256-S1aGcwNMu3K7pYDpXlMYoYA8JgVkR37Gw7Ve5VsFde0=
 
 "use client";
 
@@ -73,7 +73,7 @@ function PopoverContent({
           data-slot="popover-content"
           className={cn(
             POPOVER_SIZES[size],
-            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            "z-50 flex origin-(--transform-origin) flex-col gap-2.5 overscroll-contain rounded-card bg-popover p-2.5 text-sm wrap-break-word text-popover-foreground shadow-md border border-popover-border surface-popup outline-hidden data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
             className,
           )}
           {...props}
