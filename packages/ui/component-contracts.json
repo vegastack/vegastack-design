@@ -77424,7 +77424,13 @@
       },
       "sizes": {
         "status": "observed",
-        "dimensions": ["size"]
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["18", "20", "24", "28", "32", "36", "40", "44"],
+            "evidence": "packages/ui/registry/ui/icon-tile.tsx: IconTileSize (default 36)"
+          }
+        ]
       },
       "states": {
         "behavior": {
@@ -77547,7 +77553,13 @@
       },
       "sizes": {
         "status": "observed",
-        "dimensions": ["size"]
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["18", "20", "24", "28", "32", "36", "40", "44"],
+            "evidence": "packages/ui/registry/ui/file-tile.tsx: FileTile size is an IconTileSize (default 40)"
+          }
+        ]
       },
       "states": {
         "behavior": {
@@ -77675,7 +77687,13 @@
       },
       "sizes": {
         "status": "observed",
-        "dimensions": ["size"]
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["12", "14", "16", "18", "20", "24", "28", "32", "36", "40", "56"],
+            "evidence": "packages/ui/registry/ui/logo.tsx: LogoSize (default 24)"
+          }
+        ]
       },
       "states": {
         "behavior": {
@@ -79436,7 +79454,13 @@
       },
       "sizes": {
         "status": "observed",
-        "dimensions": ["size"]
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["sm", "default", "lg"],
+            "evidence": "packages/ui/registry/ui/search-field.tsx: size sm 28px, default 32px, lg 48px"
+          }
+        ]
       },
       "states": {
         "behavior": {
