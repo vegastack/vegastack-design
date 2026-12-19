@@ -14544,7 +14544,7 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/icon-tile"],
       "files": [
         {
           "path": "packages/ui/registry/ui/meta-line.tsx",

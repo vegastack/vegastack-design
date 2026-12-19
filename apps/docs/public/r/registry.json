@@ -17878,7 +17878,9 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/icon-tile"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/meta-line.tsx",
@@ -17890,7 +17892,7 @@
         "whenToUse": "The facts line under a record's title — type, date and time, duration, who recorded it.",
         "whenNotToUse": "Labelled key/value details (PropertyList) or status (Badge, StatusLine).",
         "version": "0.176.0",
-        "integrity": "sha256-YiCj+6oGUm3FxAulC/CHj+fTkOZh8FOIR5gA8Uv2VSc="
+        "integrity": "sha256-K+Mc/kyhVhYals44V5JMda+oLToUINxCQisyr/Xw3uI="
       }
     },
     {
@@ -21698,7 +21700,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.176.0",
-        "integrity": "sha256-zEc0ac1LZt92XKy65MPiShHtpCpm97WAoQt8Thfhhi4="
+        "integrity": "sha256-ZVVxrdthqqPRRlyzewvlzeR6IESpG//yYeYb4LvNMKg="
       }
     },
     {

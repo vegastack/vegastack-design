@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Calendar, Clock, Mic, Video } from "lucide-react";
+import { Calendar, Clock, FlaskConical, Mic, Video } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { MetaLine, MetaLineItem } from "@/components/ui/meta-line";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 
 export function metaLine(): ReactNode {
@@ -55,6 +56,37 @@ export function metaLineStatus(): ReactNode {
           Mahesh Kumar
         </MetaLineItem>
         <MetaLineItem icon={<Calendar />}>Closes 30 Dec</MetaLineItem>
+      </MetaLine>
+    </Wrapper>
+  );
+}
+
+/** Status as words: the word in its colour, the reason after a dot. */
+export function metaLineStatusWords(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start">
+      <MetaLine
+        status={{
+          state: "needs",
+          word: "Needs you",
+          reason: "Should I hold the reply until Friday?",
+        }}
+      />
+      <MetaLine
+        status={{
+          state: "working",
+          word: "Working",
+          reason: "Comparing three quotes",
+          icon: <StatusGlyph state="working" size={14} label={null} />,
+        }}
+      />
+      <MetaLine
+        status={{ state: "done", word: "Done", reason: "Sent to Priya" }}
+      />
+      <MetaLine
+        status={{ word: "In R&D", tone: "purple", icon: <FlaskConical /> }}
+      >
+        <MetaLineItem>Aurora 24W</MetaLineItem>
       </MetaLine>
     </Wrapper>
   );

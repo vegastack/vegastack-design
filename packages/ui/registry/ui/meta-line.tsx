@@ -1,10 +1,112 @@
-// @vegastack meta-line@0.176.0 sha256-YiCj+6oGUm3FxAulC/CHj+fTkOZh8FOIR5gA8Uv2VSc=
+// @vegastack meta-line@0.176.0 sha256-K+Mc/kyhVhYals44V5JMda+oLToUINxCQisyr/Xw3uI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import type { TagHue } from "@/components/ui/icon-tile";
+
+/** A status's state in a meta line: its colour when no `tone` is given. */
+export type MetaState = "needs" | "working" | "done" | "failed" | "muted";
+
+/** A status said in words at the start of a meta line: "Needs you · Should I hold the reply?". */
+export interface MetaLineStatus {
+  /** The state, which picks the word's colour (needs you amber, working the accent). @default "muted" */
+  state?: MetaState;
+  /** The status word ("Needs you", "In R&D"). */
+  word: string;
+  /** Why, after a dot, in the muted ink. @default undefined */
+  reason?: React.ReactNode;
+  /** A colour that overrides the state's: a semantic tone or a tag hue. @default undefined */
+  tone?: "warning" | "info" | "success" | "destructive" | "muted" | TagHue;
+  /** A glyph before the word (a `StatusGlyph`, an icon). @default undefined */
+  icon?: React.ReactNode;
+}
+
+// Static literals, so the class scanner sees every ink.
+const STATE_INK: Record<MetaState, string> = {
+  needs: "text-tag-orange-text",
+  working: "text-primary-text",
+  done: "text-tag-green-text",
+  failed: "text-destructive-text",
+  muted: "text-muted-foreground",
+};
+const TONE_INK: Record<NonNullable<MetaLineStatus["tone"]>, string> = {
+  warning: "text-warning-text",
+  info: "text-info-text",
+  success: "text-success-text",
+  destructive: "text-destructive-text",
+  muted: "text-muted-foreground",
+  blue: "text-tag-blue-text",
+  cyan: "text-tag-cyan-text",
+  green: "text-tag-green-text",
+  lime: "text-tag-lime-text",
+  yellow: "text-tag-yellow-text",
+  orange: "text-tag-orange-text",
+  red: "text-tag-red-text",
+  pink: "text-tag-pink-text",
+  magenta: "text-tag-magenta-text",
+  purple: "text-tag-purple-text",
+  gray: "text-tag-gray-text",
+};
+
+/** The ink a status word takes: its `tone`, else its state's. */
+export function metaStatusInk(
+  status: Pick<MetaLineStatus, "state" | "tone">,
+): string {
+  return status.tone
+    ? TONE_INK[status.tone]
+    : STATE_INK[status.state ?? "muted"];
+}
+
+/**
+ * `MetaStatus` — a status said in words: an optional glyph, the word in its colour, and the reason
+ * after a dot, on one truncating line. `MetaLine`'s `status` and `StatusChip variant="meta"` draw it.
+ *
+ * @example
+ * <MetaStatus state="needs" word="Needs you" reason="Should I hold the reply?" />
+ */
+export function MetaStatus({
+  state,
+  word,
+  reason,
+  tone,
+  icon,
+  className,
+  ...props
+}: MetaLineStatus & Omit<React.ComponentProps<"span">, "children">) {
+  return (
+    <span
+      data-slot="meta-status"
+      data-state={state ?? "muted"}
+      {...props}
+      className={cn(
+        "flex h-5 min-w-0 items-center gap-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        className,
+      )}
+    >
+      {icon ? (
+        <span aria-hidden className="flex shrink-0 items-center">
+          {icon}
+        </span>
+      ) : null}
+      <span className="min-w-0 truncate leading-5">
+        <span className={cn("font-medium", metaStatusInk({ state, tone }))}>
+          {word}
+        </span>
+        {reason ? (
+          <span className="text-muted-foreground"> · {reason}</span>
+        ) : null}
+      </span>
+    </span>
+  );
+}
 
 /** Props accepted by `MetaLine`. */
 export interface MetaLineProps extends React.ComponentProps<"div"> {
+  /**
+   * A status in words, first on the line: `{ state, word, reason, tone, icon }` (slop 11).
+   * @default undefined
+   */
+  status?: MetaLineStatus;
   /**
    * `MetaLineItem`s.
    * @default undefined
@@ -19,12 +121,20 @@ export interface MetaLineProps extends React.ComponentProps<"div"> {
  * 20px box centred on the text's line, so a dot, an avatar and a name share one centre line.
  *
  * @example
+ * <MetaLine status={{ state: "needs", word: "Needs you", reason: "Should I hold the reply?" }} />
+ *
+ * @example
  * <MetaLine>
  *   <MetaLineItem icon={<Video />}>Video call</MetaLineItem>
  *   <MetaLineItem icon={<Calendar />}>25 Sep, 10:30</MetaLineItem>
  * </MetaLine>
  */
-export function MetaLine({ className, ...props }: MetaLineProps) {
+export function MetaLine({
+  status,
+  className,
+  children,
+  ...props
+}: MetaLineProps) {
   return (
     <div
       data-slot="meta-line"
@@ -33,7 +143,10 @@ export function MetaLine({ className, ...props }: MetaLineProps) {
         className,
       )}
       {...props}
-    />
+    >
+      {status ? <MetaStatus {...status} /> : null}
+      {children}
+    </div>
   );
 }
 

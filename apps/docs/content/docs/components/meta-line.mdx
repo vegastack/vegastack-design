@@ -43,6 +43,17 @@ between facts, in the muted ink one step below the title.
 
 <ComponentPreview name="metaLine" file="components/preview/meta-line.tsx" />
 
+### Status in words
+
+`status` says a state in words first on the line: the word in its colour (needs you amber, working
+the accent, done green, failed red) and the reason after a dot, muted. `tone` overrides the colour
+with a semantic tone or a tag hue (a product's "In R&D" purple); `icon` leads the word.
+
+<ComponentPreview
+  name="metaLineStatusWords"
+  file="components/preview/meta-line.tsx"
+/>
+
 ### Status and owner
 
 A status dot and a 20px avatar are marks like an icon: each sits in a 20px box centred on the

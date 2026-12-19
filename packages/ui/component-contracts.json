@@ -36881,6 +36881,42 @@
             "status": "not-applicable",
             "rationale": "MetaLineItem does not forward a stable public ref; its root node is incidental."
           }
+        },
+        {
+          "name": "MetaLineStatus",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MetaState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MetaStatus",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "metaStatusInk",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/meta-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -36925,7 +36961,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/meta-line",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/icon-tile"],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
@@ -36940,6 +36976,19 @@
       },
       "previewModule": "meta-line",
       "dataAttributes": {
+        "MetaStatus": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["meta-status"]
+            },
+            {
+              "name": "data-state",
+              "values": ["muted"]
+            }
+          ],
+          "cssVariables": []
+        },
         "MetaLine": {
           "attributes": [
             {
@@ -54256,6 +54305,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "StatusGlyphState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/status-glyph.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
