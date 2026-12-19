@@ -78,6 +78,31 @@ Every part is judged twice: is it **correct** (register, slop list, C1–C19, C2
 and "nothing broken" are fails: write `defect` with the gate it fails and what would give it life
 (the focal point, the live signal, the identity mark, the ranking).
 
+## Every defect carries its fix
+
+A row that names a defect without the fix sends the builder back to guess. Write the fix the rules
+give:
+
+- **Missing combinations are the first defect.** A stateful part (tabs, rail, nav tree, switcher,
+  row, chip) shot in the default accent only cannot be `good`: the row says teal and the accent ×
+  state matrix are still to capture, and the verdict waits for them.
+- **Fix inside the approved layout.** An old-school page keeps the layout a decision chose (Spaces a
+  grid of tiles, decision 42; Library Recent a list, decision 33; Deals a list, decision 38) and gets
+  its life from content: place icons on tonal tiles instead of emoji (ICO-12), a live signal per
+  tile, a ranking for the person (recent activity, who or what is working, what needs them).
+- **Say-once (C22):** name the lines that repeat the fact, say which one keeps it (the needs line
+  carries the ask; the summary says something else), and write the rewritten lines. A card that
+  states each fact once passes, however busy.
+- **Surfaces (C23–C26):** the card's edge is judged against the canvas, never the preview frame's
+  own outline. The fix is the register's: a larger tone step, the shadow BRD-3 allows, or the edge
+  BRD-14 names, never an ad hoc border.
+- **Signals:** a status is the amber word with its reason in the meta line ("Needs you · reason",
+  COL-25), never a coloured dot; the blue dot means unread and nothing else.
+- **Comparison:** every check names the design-file state it compared against and a real page with
+  seeded data, beside the docs preview.
+- **Words in a fix** come from copy.md through `vegastack-words` (an empty Projects list reads
+  "Start your first project", never "No projects yet").
+
 ## The report
 
 One row per part, appended as you go so a crash loses nothing:
