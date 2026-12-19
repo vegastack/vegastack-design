@@ -8,13 +8,14 @@ description: Build product UI with the VegaStack design system — pick the righ
 Base UI + Tailwind v4 + OKLCH semantic tokens on shadcn's `base-nova` style. Parts are copied in
 from a private shadcn registry; the token layer and runtime are public npm. Rules live once, in the
 design system's rule register, and are cited here by ID (`COL-24`); the live contract of any part is
-its page at <https://design.vegastack.com/docs/components>.
+its page at `https://design.vegastack.com/docs/components/<name>` (for example
+<https://design.vegastack.com/docs/components/button>).
 
 Read [references/quality-bar.md](references/quality-bar.md) before designing a screen: it holds the
 principles and the slop list every screen is checked against. Read
 [references/components.md](references/components.md) when choosing between parts: it is the whole
 roster, grouped by family, one line each. Query the registry for `meta.whenToUse` /
-`meta.whenNotToUse` on close calls: `pnpm dlx shadcn@latest list @vegastack`.
+`meta.whenNotToUse` on close calls: `pnpm dlx shadcn@4.21.0 list @vegastack`.
 
 ## Pick a part
 

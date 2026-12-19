@@ -245,6 +245,12 @@ function checkEvals(id, name, dir) {
     problems.push(`${id}/evals/evals.json: not valid JSON (${error.message})`);
     return;
   }
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    problems.push(
+      `${id}/evals/evals.json: the root must be an object with "skill_name" and "evals"`,
+    );
+    return;
+  }
   if (data.skill_name !== name) {
     problems.push(
       `${id}/evals/evals.json: skill_name "${data.skill_name}" !== directory "${name}"`,
@@ -396,10 +402,11 @@ for (const [name, { dir, group }] of skills) {
 
     if (group === "public") {
       for (let i = 0; i < lines.length; i++) {
-        for (const m of lines[i].matchAll(/\bshadcn@(\d+\.\d+\.\d+)\b/g)) {
+        // Any spelling: an exact version, `@latest`, a tag, or a range all count.
+        for (const m of lines[i].matchAll(/\bshadcn@([^\s`'")\]]+)/g)) {
           if (m[1] !== SHADCN_PIN) {
             problems.push(
-              `${rel}:${i + 1}: shadcn@${m[1]} — the repo pins shadcn ${SHADCN_PIN}; a consumer must run the version the registry is built with`,
+              `${rel}:${i + 1}: shadcn@${m[1]} — use shadcn@${SHADCN_PIN}, the version the registry is built with (no tags, ranges or @latest)`,
             );
           }
         }
