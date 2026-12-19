@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-OQFpalEc/NuYfy9b7VFtxC0+ZH/wKnL7K0hLIhw8TkY=
+// @vegastack share-dialog@0.176.0 sha256-RMox2vUJBfOWs8NhbXbtjnsPWWTjOOxfibO55Fh/Wmg=
 
 "use client";
 
@@ -399,6 +399,32 @@ export interface ShareDialogProps {
    * for a retry — the host shows its own error. @default undefined
    */
   onInvite?: (invite: ShareInvite) => void | boolean | Promise<void | boolean>;
+  /** The invite message, controlled. Omit for the dialog's own state. @default undefined */
+  message?: string;
+  /**
+   * Called on every change to the invite message (typing, paste, the clear after an invite).
+   * @default undefined
+   */
+  onMessageChange?: (message: string) => void;
+  /**
+   * The people and groups chosen to invite, controlled. When set, `defaultInvitees` is ignored and
+   * the chips show exactly this list; the dialog never replaces it on its own. @default undefined
+   */
+  invitees?: readonly PeoplePickerOption[];
+  /**
+   * Called when the viewer adds or removes an invitee, and when the chips clear after an invite.
+   * @default undefined
+   */
+  onInviteesChange?: (invitees: PeoplePickerOption[]) => void;
+  /** The level an invite is sent at, controlled (a `levels[].value`). @default undefined */
+  inviteLevel?: string;
+  /** Called when the viewer picks another invite level. @default undefined */
+  onInviteLevelChange?: (level: string) => void;
+  /**
+   * Host content under the invite message, in invite mode: a "Suggested:" line, say. The dialog
+   * adds spacing only. @default undefined
+   */
+  inviteAssist?: React.ReactNode;
   /**
    * The most characters the invite message may hold (`String.length`, as a server counts it).
    * Nothing typed or pasted is cut: a `n/max` count shows under the message from 80% of it, and
@@ -473,6 +499,17 @@ export interface ShareDialogProps {
    * @default undefined
    */
   publishExposure?: React.ReactNode;
+  /**
+   * A warning under the Publish row (what the item may show to anyone with the link). Shown
+   * only, beside the switch: it never disables or confirms anything.
+   * @default undefined
+   */
+  publishWarning?: React.ReactNode;
+  /**
+   * Called each time the Publish tab shows while the dialog is open (opening on it included):
+   * load what only the Publish tab needs, such as `publishWarning`. @default undefined
+   */
+  onPublishShown?: () => void;
   /**
    * "Who can see this": the summary at the top of the Share tab, a collapsible closed at first —
    * load its rows in `onAudienceOpenChange`. Its heading is `labels.audienceHeading(audienceCount)`.
@@ -588,6 +625,13 @@ export function ShareDialog({
   defaultInvitees = [],
   defaultInviteLevel,
   onInvite,
+  message: messageProp,
+  onMessageChange,
+  invitees: inviteesProp,
+  onInviteesChange,
+  inviteLevel: inviteLevelProp,
+  onInviteLevelChange,
+  inviteAssist,
   messageMaxLength,
   messageMaxLengthMessage,
   onLevelChange,
@@ -607,6 +651,8 @@ export function ShareDialog({
   onStopPublicLink,
   onPublishRequest,
   publishExposure,
+  publishWarning,
+  onPublishShown,
   audience,
   audienceCount,
   onAudienceOpenChange,
@@ -640,9 +686,31 @@ export function ShareDialog({
   }
   // Without public links there is no Publish tab: Share shows, whatever was chosen.
   const tab = publicLinkAvailable ? chosenTab : "share";
+  const publishShown = open && tab === "publish";
+  // The latest callback, called only on the turn into "shown": an inline `onPublishShown` that
+  // changes each render never calls again while the Publish tab stays up.
+  const onPublishShownRef = React.useRef(onPublishShown);
+  React.useLayoutEffect(() => {
+    onPublishShownRef.current = onPublishShown;
+  });
+  React.useEffect(() => {
+    if (publishShown) onPublishShownRef.current?.();
+  }, [publishShown]);
 
-  const [invitees, setInvitees] =
+  // Each invite field is the host's when its value prop is set (a controlled input), else the
+  // dialog's own; its `on…Change` is called either way.
+  const [ownInvitees, setOwnInvitees] =
     React.useState<PeoplePickerOption[]>(defaultInvitees);
+  // A controlled list is copied once per value, so nothing the dialog hands on can mutate it.
+  const controlledInvitees = React.useMemo(
+    () => (inviteesProp ? [...inviteesProp] : undefined),
+    [inviteesProp],
+  );
+  const invitees = controlledInvitees ?? ownInvitees;
+  const setInvitees = (next: PeoplePickerOption[]) => {
+    if (inviteesProp === undefined) setOwnInvitees(next);
+    onInviteesChange?.(next);
+  };
   // Re-sync the chips when `defaultInvitees` changes — by ids, so a fresh array with the same
   // people each render is not a change and never clobbers what the viewer has edited since.
   const defaultInviteesKey = defaultInvitees
@@ -650,15 +718,25 @@ export function ShareDialog({
     .join("\u0000");
   const [syncedInviteesKey, setSyncedInviteesKey] =
     React.useState(defaultInviteesKey);
-  if (syncedInviteesKey !== defaultInviteesKey) {
+  if (inviteesProp === undefined && syncedInviteesKey !== defaultInviteesKey) {
     setSyncedInviteesKey(defaultInviteesKey);
-    setInvitees(defaultInvitees);
+    setOwnInvitees(defaultInvitees);
   }
-  const [inviteLevel, setInviteLevel] = React.useState(
+  const [ownInviteLevel, setOwnInviteLevel] = React.useState(
     defaultInviteLevel ?? levels.at(-1)?.value ?? "",
   );
+  const inviteLevel = inviteLevelProp ?? ownInviteLevel;
+  const setInviteLevel = (next: string) => {
+    if (inviteLevelProp === undefined) setOwnInviteLevel(next);
+    onInviteLevelChange?.(next);
+  };
   const [notify, setNotify] = React.useState(true);
-  const [message, setMessage] = React.useState("");
+  const [ownMessage, setOwnMessage] = React.useState("");
+  const message = messageProp ?? ownMessage;
+  const setMessage = (next: string) => {
+    if (messageProp === undefined) setOwnMessage(next);
+    onMessageChange?.(next);
+  };
   const [inviting, setInviting] = React.useState(false);
   const [confirmStop, setConfirmStop] = React.useState(false);
   const [audienceOpen, setAudienceOpen] = React.useState(false);
@@ -666,6 +744,7 @@ export function ShareDialog({
   const audienceActionId = React.useId();
   const [confirmReset, setConfirmReset] = React.useState(false);
   const publishLabelId = React.useId();
+  const publishWarningId = React.useId();
   const publishTabRef = React.useRef<HTMLButtonElement>(null);
   const panelsRef = React.useRef<HTMLDivElement>(null);
   // The two panels share one scrolling body: a new tab starts at its top, so a list scrolled on
@@ -826,6 +905,9 @@ export function ShareDialog({
             />
           ) : null}
         </div>
+      ) : null}
+      {inviteAssist ? (
+        <div data-slot="share-invite-assist">{inviteAssist}</div>
       ) : null}
     </div>
   );
@@ -1128,6 +1210,7 @@ export function ShareDialog({
         {canPublish ? (
           <Switch
             aria-labelledby={publishLabelId}
+            aria-describedby={publishWarning ? publishWarningId : undefined}
             checked={publicLink !== null}
             disabled={publicLinkPending}
             onCheckedChange={(checked) => {
@@ -1144,6 +1227,11 @@ export function ShareDialog({
           />
         ) : null}
       </div>
+      {publishWarning ? (
+        <div id={publishWarningId} data-slot="share-publish-warning">
+          {publishWarning}
+        </div>
+      ) : null}
       {publicLink ? (
         <div className="flex flex-col gap-3">
           <div className="flex min-w-0 items-center gap-2">
