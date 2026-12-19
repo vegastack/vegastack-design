@@ -76,10 +76,12 @@ another part. A missing variant is a design-system change, not an app override.
   needs, suggested bulb, done check, queued, failed) and `MetaLine status={{ state, word, reason }}`
   ("Needs you · reason" in amber). `StatusChip variant="meta"` renders the same in a cell. `Badge`
   is for counts and Beta. Every check is drawn in the `check` ink, never green.
-- Every empty region is `Empty`: `tier` `hero · page · section · inline`, `art` (an illustration
-  name, only where the design draws one), `preset` `no-results` (with "Clear filters") or `error`
+- Every empty region is `Empty`: `tier` `hero · page · section · inline`, `art`, `preset` `no-results` (with "Clear filters") or `error`
   (`role="alert"`, "Try again"), one `action`. Never a bare `<p>No …</p>`. Words follow
-  vegastack-words.
+  vegastack-words. A `page` or `hero` empty state takes its module's hand-drawn sketch as `art`
+  (decision 27): Library `sketch-library`, Tasks `sketch-tasks`, Inbox `sketch-inbox`, Recordings
+  `sketch-recordings`, Search `sketch-search` (the full set is in vegastack-illustrations); a
+  `section` or `inline` one has no art. Never dot-matrix, ASCII or an icon tile in its place.
 - Loading is the part's own skeleton (`PageHeaderSkeleton`, `ItemSkeleton`, `CardSkeleton`,
   `TableSkeleton rows`, `SkeletonText`), never a sized `Skeleton` you shaped by hand. A spinner waits
   ~300 ms before showing and stays ≥ 500 ms (`useDelayedPending`).
@@ -170,7 +172,9 @@ the utility, never a raw value (COL-20).
 - **Type:** never an arbitrary size (`text-[13px]`: use `text-small`), a local `tracking-*` (TYP-6)
   or `uppercase` (TYP-7). Numbers are `tabular-nums` in the regular font; `font-mono` is for code and
   identifiers. Serif only at display moments: the greeting line, the check-in question, the
-  end-of-page quote, sheet titles, Library document titles (TYP-22; never a UI label).
+  end-of-page quote, sheet titles, Library document titles (TYP-22; never a UI label). The greeting
+  is split: "Morning, MK." is serif (`text-display-sm`), the day's sentence after it is sans body
+  text (decision 60); one serif heading for both is wrong.
 - **Overriding a token:** redefine the runtime variable (`:root { --primary: … }`), never a
   `--color-*` bridge variable.
 - Plain Tailwind is on-system for size, shadow, z-index, alpha, weight and transitions (`h-8`,
