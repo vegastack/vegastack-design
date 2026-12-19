@@ -1,0 +1,46 @@
+---
+title: Decisions Sent
+description: "What smart input decided, after: one quiet row each under a sent message, you chose on the ones set by hand."
+audience: public
+registry: decisions-sent
+status: preview
+since: 0.183.0
+a11y: a list
+preview: decisionsSent
+---
+
+## Install
+
+<InstallSteps name="decisions-sent" />
+
+## Usage
+
+```tsx
+import { DecisionsSent } from "@/components/ui/decisions-sent";
+
+<DecisionsSent decisions={decisions} />;
+```
+
+`DecisionsSent` lists the decisions under a sent message: a glyph and the words, "you chose" on the ones set by hand, the glyph amber on an unsure one. It takes `DecisionLine`'s decisions.
+
+<ComponentPreview
+  name="decisionsSent"
+  file="components/preview/decisions-sent.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/decisions-sent.tsx"
+  name="DecisionsSentProps"
+/>
+
+## Accessibility
+
+- It is a list; glyphs are decorative.
+
+<StatesTested name="decisions-sent" />
+
+## Do / Don't
+
+<DoDont do="Keep each row to its value." dont="Repeat the whole message." />

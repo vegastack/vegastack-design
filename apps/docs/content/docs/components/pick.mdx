@@ -1,0 +1,78 @@
+---
+title: Pick
+description: "Smart input's picker: one question with the current answer, one body of options (people, choices, a date, an amount, a scale, a tone, a style, a colour), then Something else."
+audience: public
+registry: pick
+status: preview
+since: 0.183.0
+a11y: a popover; ↑ ↓ move between options; Esc closes
+preview: pick
+---
+
+## Install
+
+<InstallSteps name="pick" />
+
+## Usage
+
+```tsx
+import { Pick, PickRows } from "@/components/ui/pick";
+
+<Pick trigger={<button>Priya</button>} question="Who's it for?">
+  <PickRows options={people} value={assignee} onValueChange={setAssignee} />
+</Pick>;
+```
+
+`Pick` asks one question about one value. The value is the trigger; the popover shows the question, the current answer at its right, one body, then "None fits" (`allowEmpty`) and "Something else" (`onSomethingElse`), a free answer in your words. A single pick closes it. `PickSheet` is the same on a phone.
+
+<ComponentPreview name="pick" file="components/preview/pick.tsx" />
+
+## Examples
+
+### Bodies
+
+`PickChoice`, `PickDate`, `PickAmount`, `PickScale`, `PickTone` and `PickColour`; `PickStyle` takes thumbnails.
+
+<ComponentPreview name="pickBodies" file="components/preview/pick.tsx" />
+
+## API Reference
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickProps" />
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickRowsProps" />
+
+<ApiTable
+  path="../../packages/ui/registry/ui/pick.tsx"
+  name="PickChoiceProps"
+/>
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickDateProps" />
+
+<ApiTable
+  path="../../packages/ui/registry/ui/pick.tsx"
+  name="PickAmountProps"
+/>
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickScaleProps" />
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickToneProps" />
+
+<ApiTable path="../../packages/ui/registry/ui/pick.tsx" name="PickStyleProps" />
+
+<ApiTable
+  path="../../packages/ui/registry/ui/pick.tsx"
+  name="PickColourProps"
+/>
+
+## Accessibility
+
+- People and records are a listbox; chips and swatches are toggle buttons; the tone pad is a slider moved by the arrow keys.
+
+<StatesTested name="pick" />
+
+## Do / Don't
+
+<DoDont
+  do="Ask one question per picker, in the person's words."
+  dont="Stack several values in one picker."
+/>

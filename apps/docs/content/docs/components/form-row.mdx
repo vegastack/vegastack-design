@@ -1,0 +1,48 @@
+---
+title: Form Row
+description: "A row of a form that fills itself: the label, then the value as it was filled."
+audience: public
+registry: form-row
+status: preview
+since: 0.183.0
+a11y: a label beside its value
+preview: formRow
+---
+
+## Install
+
+<InstallSteps name="form-row" />
+
+## Usage
+
+```tsx
+import { FormRow } from "@/components/ui/form-row";
+
+<FormRow label="Due">
+  <FillValue fill="check">Fri 25 Dec</FillValue>
+</FormRow>;
+```
+
+`FormRow` lays out one field of a smart form: the label 120px wide, then the value (a value chip, a picker's trigger). Under the `sm` breakpoint the label sits above.
+
+<ComponentPreview name="formRow" file="components/preview/form-row.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/form-row.tsx"
+  name="FormRowProps"
+/>
+
+## Accessibility
+
+- Pair the label with its control's accessible name when the value is a picker's trigger.
+
+<StatesTested name="form-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the value as it was filled, with `FillValue`."
+  dont="Hide who decided a value."
+/>

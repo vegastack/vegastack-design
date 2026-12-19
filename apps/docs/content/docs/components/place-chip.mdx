@@ -1,0 +1,51 @@
+---
+title: Place Chip
+description: "The one place picker: a chip for where an item lives, a space or a project inside it, opening the place tree."
+audience: public
+registry: place-chip
+status: preview
+since: 0.183.0
+a11y: a button that opens a listbox
+preview: placeChip
+---
+
+## Install
+
+<InstallSteps name="place-chip" />
+
+## Usage
+
+```tsx
+import { PlaceChip } from "@/components/ui/place-chip";
+
+<PlaceChip
+  spaces={spaces}
+  value={place}
+  onValueChange={setPlace}
+  fill="sure"
+/>;
+```
+
+`PlaceChip` replaces separate Space and Project pickers (decision 83): one chip names the place ("Sales › Halo Pune rollout") with its mark, filled the way smart input filled it, and opens `PlaceTree` in a `Pick`. Picking a project picks its space.
+
+<ComponentPreview name="placeChip" file="components/preview/place-chip.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/place-chip.tsx"
+  name="PlaceChipProps"
+/>
+
+## Accessibility
+
+- The chip is a button; its picker is a listbox of places.
+
+<StatesTested name="place-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Default it to the place the person started from, else their default space."
+  dont="Ask for a space and a project in two fields."
+/>

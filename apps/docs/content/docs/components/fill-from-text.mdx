@@ -1,0 +1,49 @@
+---
+title: Fill From Text
+description: "The optional sentence above a form: it fills only the empty fields."
+audience: public
+registry: fill-from-text
+status: preview
+since: 0.183.0
+a11y: a described text field
+preview: fillFromText
+---
+
+## Install
+
+<InstallSteps name="fill-from-text" />
+
+## Usage
+
+```tsx
+import { FillFromText } from "@/components/ui/fill-from-text";
+
+<FillFromText onFill={(text) => smart.fill(text)} />;
+```
+
+`FillFromText` takes a sentence in the person's words and fills the form's empty fields from it; a field already filled, by the person or by smart input, is left as it is. Enter fills; Shift+Enter breaks the line.
+
+<ComponentPreview
+  name="fillFromText"
+  file="components/preview/fill-from-text.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/fill-from-text.tsx"
+  name="FillFromTextProps"
+/>
+
+## Accessibility
+
+- The field is described by its hint line.
+
+<StatesTested name="fill-from-text" />
+
+## Do / Don't
+
+<DoDont
+  do="Offer it above long forms."
+  dont="Overwrite a field the person filled."
+/>

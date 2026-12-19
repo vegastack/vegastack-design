@@ -1,0 +1,46 @@
+---
+title: Leave Empty
+description: "A picker's None fits row: leaves the field empty, because an empty field beats a wrong guess."
+audience: public
+registry: leave-empty
+status: preview
+since: 0.183.0
+a11y: a button
+preview: leaveEmpty
+---
+
+## Install
+
+<InstallSteps name="leave-empty" />
+
+## Usage
+
+```tsx
+import { LeaveEmpty } from "@/components/ui/leave-empty";
+
+<LeaveEmpty onSelect={() => setAssignee(null)} />;
+```
+
+`LeaveEmpty` is the row in a picker that leaves its field empty. `Pick` shows it with `allowEmpty`.
+
+<ComponentPreview name="leaveEmpty" file="components/preview/leave-empty.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/leave-empty.tsx"
+  name="LeaveEmptyProps"
+/>
+
+## Accessibility
+
+- It is a button with `aria-pressed` when the field is empty.
+
+<StatesTested name="leave-empty" />
+
+## Do / Don't
+
+<DoDont
+  do="Offer it wherever no option may fit."
+  dont="Pre-fill a guess when nothing fits."
+/>

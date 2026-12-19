@@ -23522,6 +23522,342 @@
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.183.0"
       }
+    },
+    {
+      "name": "project-ring",
+      "type": "registry:ui",
+      "title": "Project Ring",
+      "description": "A project's mark: a ring in its hue that fills as its tasks close; paused is dashed, done a filled disc with a check.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/project-ring.tsx",
+          "type": "registry:ui",
+          "target": "@ui/project-ring.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A project in a list, a picker, a breadcrumb or the Spaces column.",
+        "whenNotToUse": "A space (PlaceIcon) or a percentage chart (ProgressCell).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "place-tree",
+      "type": "registry:ui",
+      "title": "Place Tree",
+      "description": "Spaces holding their active projects: a searchable picker with a suggested place, or the Spaces column with All spaces and All projects.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/project-ring",
+        "@vegastack/pick",
+        "@vegastack/icon-tile"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/place-tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/place-tree.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Picking where an item lives, or the Spaces column's tree.",
+        "whenNotToUse": "A generic file or page tree (NavTree, FolderTree).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "place-chip",
+      "type": "registry:ui",
+      "title": "Place Chip",
+      "description": "The one place picker: a chip for where an item lives, a space or a project inside it, opening the place tree.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/fill-value",
+        "@vegastack/pick",
+        "@vegastack/project-ring",
+        "@vegastack/place-tree"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/place-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/place-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Where an item lives on a create or edit form.",
+        "whenNotToUse": "Separate space and project pickers (retired by decision 83).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "underline",
+      "type": "registry:ui",
+      "title": "Underline",
+      "description": "The look of a word smart input will interpret or a value it decided: dotted when sure, amber to check, plain when you set it.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/underline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/underline.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A decided value or an interpreted word in smart input.",
+        "whenNotToUse": "A link (AppLink) or a placeholder in a draft (Placeholder).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "fill-value",
+      "type": "registry:ui",
+      "title": "Fill Value",
+      "description": "A field's value by who decided it: smart input sure (dotted), unsure (amber, Check this), you (plain with a lock), or empty.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/underline", "@vegastack/tooltip"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/fill-value.tsx",
+          "type": "registry:ui",
+          "target": "@ui/fill-value.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any field smart input may fill.",
+        "whenNotToUse": "A field smart input never touches (plain text).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "decision-line",
+      "type": "registry:ui",
+      "title": "Decision Line",
+      "description": "One quiet line of what smart input decided: each value dotted, at most three then +n more, amber Check this when one is unsure.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/fill-value"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/decision-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/decision-line.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
+        "whenNotToUse": "After sending (DecisionsSent).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "leave-empty",
+      "type": "registry:ui",
+      "title": "Leave Empty",
+      "description": "A picker's None fits row: leaves the field empty, because an empty field beats a wrong guess.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/leave-empty.tsx",
+          "type": "registry:ui",
+          "target": "@ui/leave-empty.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Inside a picker where nothing may fit.",
+        "whenNotToUse": "Clearing a filled field outside a picker.",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "pick",
+      "type": "registry:ui",
+      "title": "Pick",
+      "description": "Smart input's picker: one question with the current answer, one body of options, then Something else.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/popover",
+        "@vegastack/calendar",
+        "@vegastack/slider",
+        "@vegastack/leave-empty"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/pick.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pick.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Changing one value smart input decided, or filling one field.",
+        "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "pick-sheet",
+      "type": "registry:ui",
+      "title": "Pick Sheet",
+      "description": "Pick on a phone: the same question, body, None fits and Something else, in a bottom sheet with larger rows.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/drawer", "@vegastack/pick"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/pick-sheet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pick-sheet.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A picker on the mobile web app.",
+        "whenNotToUse": "A laptop (Pick).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "form-row",
+      "type": "registry:ui",
+      "title": "Form Row",
+      "description": "A row of a form that fills itself: the label, then the value as it was filled.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/form-row.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-row.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A smart form's field row.",
+        "whenNotToUse": "A standard form field with validation (Field).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "fill-from-text",
+      "type": "registry:ui",
+      "title": "Fill From Text",
+      "description": "The optional sentence above a form: it fills only the empty fields.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/fill-from-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/fill-from-text.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Above a long form that smart input can fill.",
+        "whenNotToUse": "The composer (Composer).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "decisions-sent",
+      "type": "registry:ui",
+      "title": "Decisions Sent",
+      "description": "What smart input decided, after: one quiet row each under a sent message, you chose on the ones set by hand.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/decision-line"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/decisions-sent.tsx",
+          "type": "registry:ui",
+          "target": "@ui/decisions-sent.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Under a sent message.",
+        "whenNotToUse": "Before sending (DecisionLine).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "first-line",
+      "type": "registry:ui",
+      "title": "First Line",
+      "description": "A record's first activity line when made from a sentence: who made it and how, the time, and each decision.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/decisions-sent",
+        "@vegastack/decision-line"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/first-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/first-line.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record's first activity when made from a sentence.",
+        "whenNotToUse": "Later activity (ActivityFeed).",
+        "version": "0.183.0"
+      }
     }
   ]
 }

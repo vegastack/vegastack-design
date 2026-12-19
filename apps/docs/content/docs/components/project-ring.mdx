@@ -1,0 +1,60 @@
+---
+title: Project Ring
+description: "A project's mark everywhere: a ring in its hue that fills as its tasks close; paused is dashed, done a filled disc with a check."
+audience: public
+registry: project-ring
+status: preview
+since: 0.183.0
+a11y: an image named by its progress; `label={null}` beside the words
+preview: projectRing
+---
+
+## Install
+
+<InstallSteps name="project-ring" />
+
+## Usage
+
+```tsx
+import { ProjectRing } from "@/components/ui/project-ring";
+
+<ProjectRing done={7} total={10} hue="orange" />;
+```
+
+`ProjectRing` is a project's icon in lists, pickers, breadcrumbs and the Spaces column (decision 92), so a project never looks like a space: spaces keep their square mark. The ring fills as the project's tasks close. A row adds the progress in words ("7 of 10").
+
+<ComponentPreview
+  name="projectRing"
+  file="components/preview/project-ring.tsx"
+/>
+
+## Examples
+
+### Sizes
+
+16 in running text, 20 in a row, 36 on a phone row.
+
+<ComponentPreview
+  name="projectRingSizes"
+  file="components/preview/project-ring.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/project-ring.tsx"
+  name="ProjectRingProps"
+/>
+
+## Accessibility
+
+- It is an image named by its progress ("7 of 10 done", "paused"). Pass `label={null}` where the words sit beside it.
+
+<StatesTested name="project-ring" />
+
+## Do / Don't
+
+<DoDont
+  do="Show the progress in words beside the ring in a row."
+  dont="Use a ring for a space, or colour it by health: the hue is the project's own."
+/>

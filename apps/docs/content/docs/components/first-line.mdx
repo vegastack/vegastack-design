@@ -1,0 +1,53 @@
+---
+title: First Line
+description: "A record's first activity line when made from a sentence: who made it and how, the time, and each decision."
+audience: public
+registry: first-line
+status: preview
+since: 0.183.0
+a11y: presentational
+preview: firstLine
+---
+
+## Install
+
+<InstallSteps name="first-line" />
+
+## Usage
+
+```tsx
+import { FirstLine } from "@/components/ui/first-line";
+
+<FirstLine
+  activity={
+    <>
+      <b>You</b> created this from one sentence
+    </>
+  }
+  decisions={decisions}
+/>;
+```
+
+`FirstLine` opens a record's activity when it was made from a sentence: who and how, the time, and its decisions in `DecisionsSent`'s rows.
+
+<ComponentPreview name="firstLine" file="components/preview/first-line.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/first-line.tsx"
+  name="FirstLineProps"
+/>
+
+## Accessibility
+
+- The glyph is decorative; the words say how it was made.
+
+<StatesTested name="first-line" />
+
+## Do / Don't
+
+<DoDont
+  do="Show it only on the record's first activity."
+  dont="Repeat it on later changes."
+/>

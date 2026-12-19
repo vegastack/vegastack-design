@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 310,
+    "total": 324,
     "fromExtras": 40
   },
   "items": {
@@ -1778,6 +1778,84 @@
       "family": "display",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
       "rationale": "Upstream has no logo. One part for the design's CompanyMark and BrandLogo tiles (ds-cleanup §1.8, §5.2): official mark, site icon, monogram; replaces BrandLogo, BrandFavicon, SiteIcon and the link-chip favicon, kept until R2 (P43); no patch."
+    },
+    "project-ring": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no project mark. Decision 92 and the design's ProjectRing (kit/patterns.tsx); replaces PlaceIcon's project kind and the ProgressCell bar for projects (queued); no patch."
+    },
+    "place-tree": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no place tree. Decisions 83, 84 and the design's PlaceTree (tasks-parts.tsx); no patch."
+    },
+    "place-chip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no place picker. Decision 83: one chip replaces the space and project pickers; no patch."
+    },
+    "underline": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no smart-input underline. smart-input.md Underline as drawn in screens/smart-parts.tsx; no patch."
+    },
+    "fill-value": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no filled-value look. The web app's Suggested (src/shared/smart-input/suggested.tsx) moves into the DS as FillValue with the design's fills; no patch."
+    },
+    "decision-line": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The web app's DecisionLine moves into the DS with the design's look; no patch."
+    },
+    "leave-empty": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md LeaveEmpty; no patch."
+    },
+    "pick": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no question picker. smart-input.md pickers as drawn in screens/smart-parts.tsx; composes popover, calendar and slider; no patch."
+    },
+    "pick-sheet": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md PickSheet; composes drawer; no patch."
+    },
+    "form-row": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's FRow (smart-parts.tsx) as FormRow; no patch."
+    },
+    "fill-from-text": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md Fill from text; no patch."
+    },
+    "decisions-sent": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's DecisionsSent (smart-parts.tsx); no patch."
+    },
+    "first-line": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's FirstLine (smart-parts.tsx); no patch."
     }
   }
 }

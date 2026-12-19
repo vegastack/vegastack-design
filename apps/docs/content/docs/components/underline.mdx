@@ -1,0 +1,46 @@
+---
+title: Underline
+description: "The look of a word smart input will interpret or a value it decided: dotted when sure, amber to check, plain when you set it."
+audience: public
+registry: underline
+status: preview
+since: 0.183.0
+a11y: presentational
+preview: underline
+---
+
+## Install
+
+<InstallSteps name="underline" />
+
+## Usage
+
+```tsx
+import { Underline } from "@/components/ui/underline";
+
+Remind <Underline>Rohit</Underline> <Underline mark="check">next week</Underline>;
+```
+
+`Underline` marks a word in your own text that smart input will interpret, or a value it decided: dotted in the text's ink when sure, amber when it wants you to check, plain when you set it by hand. `open` draws the soft wash of an open picker with a spread shadow, so the text never moves. `underlineClass` gives the same look to a part's own element.
+
+<ComponentPreview name="underline" file="components/preview/underline.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/underline.tsx"
+  name="UnderlineProps"
+/>
+
+## Accessibility
+
+- The underline is a look only; the picker it opens carries the semantics. Amber is never the only cue: a value to check also says "Check this".
+
+<StatesTested name="underline" />
+
+## Do / Don't
+
+<DoDont
+  do="Use it on decided values and interpreted words only."
+  dont="Underline a placeholder: a draft's placeholder is solid, never dotted."
+/>

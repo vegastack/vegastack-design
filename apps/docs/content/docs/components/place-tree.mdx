@@ -1,0 +1,58 @@
+---
+title: Place Tree
+description: "Spaces holding their active projects: a searchable picker with a suggested place, or the Spaces column with All spaces and All projects."
+audience: public
+registry: place-tree
+status: preview
+since: 0.183.0
+a11y: a listbox (picker) or a tree of links
+preview: placeTree
+---
+
+## Install
+
+<InstallSteps name="place-tree" />
+
+## Usage
+
+```tsx
+import { PlaceTree } from "@/components/ui/place-tree";
+
+<PlaceTree spaces={spaces} value={place} onValueChange={setPlace} />;
+```
+
+`PlaceTree` is the one tree of places (decisions 83, 84): each space holds its active projects, marked by their `ProjectRing`. Favourites start open; the rest fold to a chevron and their project count. With `onValueChange` it is a picker: a search field, an optional suggested place with its reason, and a tick on the current place. Without it, nodes with `href` are links and All spaces and All projects lead.
+
+<ComponentPreview name="placeTree" file="components/preview/place-tree.tsx" />
+
+## Examples
+
+### Navigation
+
+The Spaces column: All spaces, All projects, then each space with its projects.
+
+<ComponentPreview
+  name="placeTreeNav"
+  file="components/preview/place-tree.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/place-tree.tsx"
+  name="PlaceTreeProps"
+/>
+
+## Accessibility
+
+- As a picker it is a listbox; ↑ ↓ move between places inside a `Pick`.
+- Each fold control says whether it opens or folds the space.
+
+<StatesTested name="place-tree" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass favourites so the spaces a person works in start open."
+  dont="Nest deeper than a space and its projects."
+/>

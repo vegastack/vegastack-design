@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 923,
-    "components": 313,
+    "totalRegistryItems": 936,
+    "components": 326,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -22,10 +22,10 @@
   },
   "expectedWaveCounts": {
     "Core controls": 26,
-    "Forms/editing": 49,
-    "Navigation/layout": 29,
+    "Forms/editing": 60,
+    "Navigation/layout": 30,
     "Overlays": 30,
-    "Data display": 90,
+    "Data display": 91,
     "Content/marketing": 15,
     "Shared internals": 7,
     "AI/chat": 67,
@@ -111,7 +111,18 @@
       "domain-input",
       "multi-value-field",
       "address-input",
-      "status-picker"
+      "status-picker",
+      "place-chip",
+      "underline",
+      "fill-value",
+      "decision-line",
+      "leave-empty",
+      "pick",
+      "pick-sheet",
+      "form-row",
+      "fill-from-text",
+      "decisions-sent",
+      "first-line"
     ],
     "Navigation/layout": [
       "accordion",
@@ -142,7 +153,8 @@
       "global-bar",
       "rail",
       "list-page-header",
-      "scope-tabs"
+      "scope-tabs",
+      "place-tree"
     ],
     "Overlays": [
       "action-bar",
@@ -266,7 +278,8 @@
       "template-card",
       "icon-tile",
       "file-tile",
-      "logo"
+      "logo",
+      "project-ring"
     ],
     "Content/marketing": [
       "alert",
@@ -70399,6 +70412,1645 @@
             {
               "name": "data-state",
               "values": ["image", "mark", "monogram"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "project-ring",
+      "registryType": "registry:ui",
+      "title": "Project Ring",
+      "summary": "A project's mark: a ring in its hue that fills as its tasks close; paused is dashed, done a filled disc with a check.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/project-ring.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ProjectRingProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/project-ring.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ProjectRing",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/project-ring.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "ProjectRing does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": ["size"]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/project-ring.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled", "decorative"],
+          "evidence": "packages/ui/registry/ui/project-ring.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["empty", "progress", "paused", "done"],
+          "evidence": "packages/ui/registry/ui/project-ring.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/project-ring",
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "project-ring",
+      "phone": "planned",
+      "dataAttributes": {
+        "ProjectRing": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["project-ring"]
+            },
+            {
+              "name": "data-state",
+              "values": ["active", "done", "paused"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "place-tree",
+      "registryType": "registry:ui",
+      "title": "Place Tree",
+      "summary": "Spaces holding their active projects: a searchable picker with a suggested place, or the Spaces column with All spaces and All projects.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/place-tree.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PlaceRef",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceProject",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceNode",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceTreeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceTree",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-tree.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PlaceTree does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["picker", "navigation", "search", "fold"],
+          "evidence": "packages/ui/registry/ui/place-tree.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["listbox", "tree"],
+          "evidence": "packages/ui/registry/ui/place-tree.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["suggested", "picked", "folded"],
+          "evidence": "packages/ui/registry/ui/place-tree.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/place-tree",
+      "registryDependencies": [
+        "@vegastack/project-ring",
+        "@vegastack/pick",
+        "@vegastack/icon-tile"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "place-tree",
+      "phone": "planned",
+      "dataAttributes": {
+        "PlaceTree": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["place-tree"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "place-chip",
+      "registryType": "registry:ui",
+      "title": "Place Chip",
+      "summary": "The one place picker: a chip for where an item lives, a space or a project inside it, opening the place tree.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/place-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PlaceChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PlaceChip does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/place-chip.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["button"],
+          "evidence": "packages/ui/registry/ui/place-chip.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["sure", "check", "plain", "empty"],
+          "evidence": "packages/ui/registry/ui/place-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/place-chip",
+      "registryDependencies": [
+        "@vegastack/fill-value",
+        "@vegastack/pick",
+        "@vegastack/project-ring",
+        "@vegastack/place-tree"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "place-chip",
+      "phone": "planned",
+      "dataAttributes": {
+        "PlaceChip": {
+          "attributes": [
+            {
+              "name": "data-fill",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["place-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "underline",
+      "registryType": "registry:ui",
+      "title": "Underline",
+      "summary": "The look of a word smart input will interpret or a value it decided: dotted when sure, amber to check, plain when you set it.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/underline.tsx"],
+      "publicSymbols": [
+        {
+          "name": "UnderlineMark",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/underline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "underlineClass",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/underline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UnderlineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/underline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "Underline",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/underline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Underline does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["mark"]
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/underline.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["presentational"],
+          "evidence": "packages/ui/registry/ui/underline.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["sure", "check", "set", "open"],
+          "evidence": "packages/ui/registry/ui/underline.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/underline",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "underline",
+      "phone": "n/a",
+      "dataAttributes": {
+        "Underline": {
+          "attributes": [
+            {
+              "name": "data-mark",
+              "values": []
+            },
+            {
+              "name": "data-open",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["underline"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "fill-value",
+      "registryType": "registry:ui",
+      "title": "Fill Value",
+      "summary": "A field's value by who decided it: smart input sure (dotted), unsure (amber, Check this), you (plain with a lock), or empty.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/fill-value.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Fill",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SuggestionMark",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "fillOf",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FillValueProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FillValue",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-value.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FillValue does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["fill"]
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/fill-value.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/fill-value.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "sure",
+            "check",
+            "set",
+            "empty",
+            "plain",
+            "ai-off",
+            "compact"
+          ],
+          "evidence": "packages/ui/registry/ui/fill-value.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/fill-value",
+      "registryDependencies": ["@vegastack/underline", "@vegastack/tooltip"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "fill-value",
+      "phone": "planned",
+      "dataAttributes": {}
+    },
+    {
+      "name": "decision-line",
+      "registryType": "registry:ui",
+      "title": "Decision Line",
+      "summary": "One quiet line of what smart input decided: each value dotted, at most three then +n more, amber Check this when one is unsure.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/decision-line.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Decision",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/decision-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DecisionLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/decision-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DecisionLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/decision-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "DecisionLine does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["collapsed", "expanded", "accept", "dismiss"],
+          "evidence": "packages/ui/registry/ui/decision-line.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["group"],
+          "evidence": "packages/ui/registry/ui/decision-line.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["sure", "check"],
+          "evidence": "packages/ui/registry/ui/decision-line.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["fade-in"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Still under prefers-reduced-motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/decision-line",
+      "registryDependencies": ["@vegastack/fill-value"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "decision-line",
+      "phone": "planned",
+      "dataAttributes": {
+        "DecisionLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["decision-line"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "leave-empty",
+      "registryType": "registry:ui",
+      "title": "Leave Empty",
+      "summary": "A picker's None fits row: leaves the field empty, because an empty field beats a wrong guess.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/leave-empty.tsx"],
+      "publicSymbols": [
+        {
+          "name": "LeaveEmptyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/leave-empty.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "LeaveEmpty",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/leave-empty.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "LeaveEmpty does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/leave-empty.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["button"],
+          "evidence": "packages/ui/registry/ui/leave-empty.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "selected"],
+          "evidence": "packages/ui/registry/ui/leave-empty.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/leave-empty",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "leave-empty",
+      "phone": "n/a",
+      "dataAttributes": {
+        "LeaveEmpty": {
+          "attributes": [
+            {
+              "name": "data-pick-option",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["leave-empty"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "pick",
+      "registryType": "registry:ui",
+      "title": "Pick",
+      "summary": "Smart input's picker: one question with the current answer, one body of options, then Something else.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/pick.tsx"],
+      "publicSymbols": [
+        {
+          "name": "usePickContext",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickSomethingElse",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickSomethingElse does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "Pick",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Pick does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickSheetContext",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickSheetContext does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickSheetBody",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickSheetBody does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickRowOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickRowsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickRows",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickRows does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickChoiceProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickChoice",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickChoice does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickDateProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickDate",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickDate does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickAmountProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickAmount",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickAmount does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickScaleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickScale",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickScale does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickToneAxis",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickToneProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickTone",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickTone does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickStyleProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickStyle",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickStyle does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "PickColourProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickColour",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickColour does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open", "single", "multiple", "something-else"],
+          "evidence": "packages/ui/registry/ui/pick.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["listbox", "toggle", "slider"],
+          "evidence": "packages/ui/registry/ui/pick.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "rows",
+            "choice",
+            "date",
+            "amount",
+            "scale",
+            "tone",
+            "style",
+            "colour"
+          ],
+          "evidence": "packages/ui/registry/ui/pick.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/pick",
+      "registryDependencies": [
+        "@vegastack/popover",
+        "@vegastack/calendar",
+        "@vegastack/slider",
+        "@vegastack/leave-empty"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "pick",
+      "phone": "n/a",
+      "dataAttributes": {
+        "PickSomethingElse": {
+          "attributes": [
+            {
+              "name": "data-pick-option",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PickRows": {
+          "attributes": [
+            {
+              "name": "data-pick-option",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PickStyle": {
+          "attributes": [
+            {
+              "name": "data-pick-option",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PickColour": {
+          "attributes": [
+            {
+              "name": "data-pick-option",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "pick-sheet",
+      "registryType": "registry:ui",
+      "title": "Pick Sheet",
+      "summary": "Pick on a phone: the same question, body, None fits and Something else, in a bottom sheet with larger rows.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/pick-sheet.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PickSheetProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/pick-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PickSheet",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/pick-sheet.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PickSheet does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["closed", "open"],
+          "evidence": "packages/ui/registry/ui/pick-sheet.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["dialog"],
+          "evidence": "packages/ui/registry/ui/pick-sheet.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/pick-sheet.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/pick-sheet",
+      "registryDependencies": ["@vegastack/drawer", "@vegastack/pick"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "pick-sheet",
+      "phone": "planned",
+      "dataAttributes": {}
+    },
+    {
+      "name": "form-row",
+      "registryType": "registry:ui",
+      "title": "Form Row",
+      "summary": "A row of a form that fills itself: the label, then the value as it was filled.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/form-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FormRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/form-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FormRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/form-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FormRow does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/form-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/form-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "stacked"],
+          "evidence": "packages/ui/registry/ui/form-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "The label stacks above the value under the sm breakpoint."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/form-row",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "form-row",
+      "phone": "n/a",
+      "dataAttributes": {
+        "FormRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["form-row"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "fill-from-text",
+      "registryType": "registry:ui",
+      "title": "Fill From Text",
+      "summary": "The optional sentence above a form: it fills only the empty fields.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/fill-from-text.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FillFromTextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/fill-from-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FillFromText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/fill-from-text.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FillFromText does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "pending"],
+          "evidence": "packages/ui/registry/ui/fill-from-text.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["described"],
+          "evidence": "packages/ui/registry/ui/fill-from-text.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["empty", "typed"],
+          "evidence": "packages/ui/registry/ui/fill-from-text.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/fill-from-text",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "fill-from-text",
+      "phone": "n/a",
+      "dataAttributes": {
+        "FillFromText": {
+          "attributes": [
+            {
+              "name": "data-pending",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["fill-from-text"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "decisions-sent",
+      "registryType": "registry:ui",
+      "title": "Decisions Sent",
+      "summary": "What smart input decided, after: one quiet row each under a sent message, you chose on the ones set by hand.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/decisions-sent.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DecisionsSentProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/decisions-sent.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DecisionsSent",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/decisions-sent.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "DecisionsSent does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/decisions-sent.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["list"],
+          "evidence": "packages/ui/registry/ui/decisions-sent.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["sure", "check", "set"],
+          "evidence": "packages/ui/registry/ui/decisions-sent.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/decisions-sent",
+      "registryDependencies": ["@vegastack/decision-line"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "decisions-sent",
+      "phone": "n/a",
+      "dataAttributes": {
+        "DecisionsSent": {
+          "attributes": [
+            {
+              "name": "data-fill",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["decisions-sent"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "first-line",
+      "registryType": "registry:ui",
+      "title": "First Line",
+      "summary": "A record's first activity line when made from a sentence: who made it and how, the time, and each decision.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/first-line.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FirstLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/first-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FirstLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/first-line.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FirstLine does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Props, not a variant axis."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One size, or sized by its container."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/first-line.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["presentational"],
+          "evidence": "packages/ui/registry/ui/first-line.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/first-line.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/first-line",
+      "registryDependencies": [
+        "@vegastack/decisions-sent",
+        "@vegastack/decision-line"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "first-line",
+      "phone": "n/a",
+      "dataAttributes": {
+        "FirstLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["first-line"]
             }
           ],
           "cssVariables": []
