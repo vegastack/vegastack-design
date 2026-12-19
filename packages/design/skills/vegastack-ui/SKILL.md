@@ -34,7 +34,7 @@ another part. A missing variant is a design-system change, not an app override.
   never `Button render={<Link/>}`.
 - Shape says what a thing is (BRD-12): take it from the part (`shape` on `Button`, `Input`,
   `InputGroup`, `ToggleGroup`), never `rounded-*` on a VegaStack control. Inside a round field, chips
-  and tiles follow the field's curve through `corner-scope` (BRD-9, decision 70); elsewhere chips keep
+  and tiles follow the field's curve through `corner-scope` (BRD-9); elsewhere chips keep
   their small corner.
 - Every control gets a 44 × 44 hit area on a coarse pointer through `hit-slop` (A11Y-2, A11Y-24); the
   visible size stays compact. Never enlarge a visible control to reach 44.

@@ -38,7 +38,7 @@ help, and a daily user acts on it fast. Every element earns its space.
 | Area                  | Where the rule lives                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------- |
 | Hit areas             | A11Y-2, A11Y-24 — visual size is free, the hit area is 44 on a coarse pointer          |
-| Shape by role         | BRD-12; concentric corners BRD-9 (decision 70 for chips in round fields)              |
+| Shape by role         | BRD-12; concentric corners BRD-9              |
 | Borders vs dividers   | BRD-1, BRD-14                                                                         |
 | Interaction states    | COL-24; accents COL-27                                                                |
 | Status                | COL-25, COL-30; "Needs you" is amber, unread is blue                                  |
@@ -83,7 +83,7 @@ Each pattern names the part or utility that prevents it. A screen that shows one
 
 Also checked on every screen:
 
-- No ASCII or dot-matrix art; empty states use the hand-drawn set or no art (decision 27).
+- No ASCII or dot-matrix art; empty states use the hand-drawn set or no art.
 - Serif only at the display moments TYP-22 lists; never a label.
 - Glass only on floating chrome; content fades under a floating header, never a hard line.
 - A pattern never sits under more than two lines of text; one hero surface per screen.
