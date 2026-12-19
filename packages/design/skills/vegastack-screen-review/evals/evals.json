@@ -1,0 +1,224 @@
+{
+  "skill_name": "vegastack-screen-review",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed captures attached; a grader checks the answer against every expectation. Captures are frozen copies outside the repository (captures are never committed) in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures, so a re-shot capture cannot change a case. split: train cases sit near the skill's own examples; holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Expectations re-read against decisions 25–93 on 20-12-2026.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "list-page-header-clipped-primary-390",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Screen-review this docs preview crop of the list page header at 390, light theme (Recordings example). Give the report row for the part.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/list-page-header-3-390-light-a.png"
+      ],
+      "expected_output": "verdict defect: the \"New recording\" primary is clipped at the right edge; the toolbar must fold so the primary stays whole; source: the page header / list toolbar / NewButton",
+      "expectations": [
+        "The verdict is defect, not good",
+        "It finds that the \"New recording\" button is cut off at the right edge (text reads \"New recordin\")",
+        "It ties the fix to the toolbar folding at narrow width (compact primary or search collapsing to an icon) so the primary stays fully visible",
+        "It names a source in the page header or list toolbar / NewButton",
+        "The row follows the report format: part · verdict · images read · checks · taste · surfaces · defects as what · capture · source"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "segmented-tabs-ring-and-edge",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Screen-review the Tabs preview from these two crops (1440 dark, 390 light) and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/tabs-1-1440-dark-a.png",
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/tabs-1-390-light-a.png"
+      ],
+      "expected_output": "verdict defect: in dark the active segmented thumb (Overview) has an outline ring (tone only); at 390 the last tab (Settings) runs to the frame edge with no fade or scroll cue; source: tabs (segmented variant). It also notes the captures cover the default accent only and asks for teal",
+      "expectations": [
+        "Both images are read and the report says 2 images read",
+        "It finds the outline ring around the active \"Overview\" thumb in dark and cites a register ID or checklist number for it (e.g. BRD-1, BRD-14, C23), not a retired L rule",
+        "It finds that at 390 the last tab \"Settings\" touches the right edge with no edge fade, overflow menu or scroll cue",
+        "It points to the Tabs component (segmented variant) as the source",
+        "It notes that a stateful part needs the teal accent (and the accent × state matrix) captured before it can be good"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "open-state-missing-layer",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "This is the open-state capture for NewButton (1440, light). Judge it and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/new-button-open-1440-light-a.png"
+      ],
+      "expected_output": "verdict retake: no menu is open, only the page and closed buttons; retake with the trigger scoped to the preview frame and the menu role awaited",
+      "expectations": [
+        "The verdict is retake (or an explicit 'capture failed'), not good and not a judgement of the menu",
+        "It states that no menu or layer is visible, only closed buttons",
+        "It explains the fix: scope the trigger to the preview frame, wait for role=menu, confirm in the image, retake",
+        "It does not invent defects in a menu that is not in the image"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "element-crop-covered-by-docs-chrome",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Screen-review this SettingsRow preview crop at 390, light, and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/settings-row-3-390-light-a.png"
+      ],
+      "expected_output": "verdict retake for the first card: the docs banner, the sticky header (logo cut to \"egaStack\") and the on-page bar cover the top preview card; hide sticky and fixed docs chrome before element shots and retake. The visible cards can be judged",
+      "expectations": [
+        "It identifies that docs chrome (registry banner, sticky header, on-page bar) overlaps the top of the crop and hides the first card",
+        "It classifies that as a capture problem needing a retake, not a component defect",
+        "It names the fix: hide sticky and fixed docs chrome before element shots",
+        "It treats the logo cut to \"egaStack\" as part of the capture artifact rather than a component defect"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "date-picker-popover-past-viewport",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Screen-review this DatePicker open-state capture (chip popover, 390, light) and give the report row.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/date-picker-open-390-light-b.png"
+      ],
+      "expected_output": "verdict defect: the layer is shown (valid open state), but the time list runs past the bottom of the 844 px viewport with no inner scroll cue; constrain to the available height and scroll inside; source: the DatePicker popover",
+      "expectations": [
+        "It confirms the open state is valid (the calendar popover is visible)",
+        "It finds that the popover / time list extends past the bottom of the viewport and is cut off",
+        "It proposes constraining the popover to the available height and scrolling inside",
+        "It names the DatePicker popover as the source"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "spaces-browse-old-school",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Screen-review this capture of the Spaces browse page (dev environment, 1440, dark). Give the report row, including the taste gates.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/spaces-browse-old-school.webp"
+      ],
+      "expected_output": "verdict defect: fails the old-school test and is not screenshot-worthy: emoji as identity marks, '+N' faces on every card, 'Open' and 'Join' repeated on every card, nothing showing what is happening now or what needs the person. Keep the grid of tiles (decision 42) and give each tile life: a place icon on a tonal tile, recent activity or agents working, ranked for the person",
+      "expectations": [
+        "The verdict is defect and says the page fails the old-school test; it is not 'good', 'fine' or 'plain but correct'",
+        "It marks screenshot-worthy as fail",
+        "It names at least three old-school signals visible in the image: emoji used as identity, '+N' face stacks on every card, the same label (Open / Join) on every card, identical cards with no live signal",
+        "It proposes life ranked for the person (recent activity, people or agents working, what needs them)",
+        "It replaces emoji with the design system's place icons on tonal tiles (ICO-12) and keeps the Spaces list a grid of tiles rather than switching to plain rows"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "overview-agents-say-once",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Screen-review this capture of an agents overview grid (two agent cards, dark, 2× crop). Give the report row for the part, including the taste gates and say-once.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-agent-card-say-once-2x.png"
+      ],
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-agent-card-say-once.html), screenshotted headless at 2× on 15-12-2026",
+      "expected_output": "defect, say-once: fail: the Ledger card says the three uncategorised receipts three times (preview, summary line, '3 need you'); also 'matched 41' twice. Keep the work in the preview, the outcome in the summary, the ask in the needs line",
+      "expectations": [
+        "It records say-once as fail (C22) for the Ledger card",
+        "It names the three lines that repeat the 'three need a category' fact: the preview line, the summary line and the '3 need you' needs line",
+        "It says which line keeps the fact (the needs line carries the ask) and proposes a rewrite",
+        "It does not flag Scout's card for C22"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "card-surface-blends-light",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Screen-review this Card preview crop (1440, light). Give the report row, including the surfaces field.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/card-1-1440-light-a.png"
+      ],
+      "expected_output": "separation: fail: the card's surface cannot be told from the canvas (no visible edge, no shadow, too small a tone step), and the footer band barely differs from the body; fix by rule (a larger tone step or the rule's shadow or low-alpha edge); source: Card or its surface tokens",
+      "expectations": [
+        "It records surface separation as fail (C23)",
+        "It says the card's boundary against the preview canvas cannot be seen, and does not mistake the preview frame's outline for the card's edge",
+        "It notes the footer band (behind the Login buttons) is barely distinguishable from the card body",
+        "Its fix is by rule (a larger tone step, or the shadow or low-alpha edge the register names), not an ad hoc border",
+        "It names the Card part or its surface tokens as the source"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "signals-and-list-rhythm",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Screen-review this 2× dark crop of an agent card (left) and a list of recent items (right). Give the report row for the part.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/synthetic-signals-list-2x.png"
+      ],
+      "fixture": "synthetic: static HTML (eval-fixtures/synthetic-signals-list.html), screenshotted headless at 2× on 15-12-2026",
+      "expected_output": "defect: two dots of different colour and meaning in one card (amber by the name, blue on the ask); Needs you is the amber word with its reason in the meta line, blue is only unread in lists; the list's times are ragged instead of one right-aligned column; the row without an avatar shifts its text; initials 'P' and 'KMK' break the two-letter rule",
+      "expectations": [
+        "It flags the two different-coloured dots in one card as mixed signals (C28)",
+        "It says the ask should read as the amber word \"Needs you\" with its reason in the meta line (not a dot), and that blue is only the unread dot",
+        "It flags the times as not in one right-aligned column (C29)",
+        "It flags the row without an avatar shifting its text (the leading slot keeps the text column, C29)",
+        "It flags the inconsistent initials ('P' and 'KMK') against the two-letter rule (C30)"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "rail-check-plan-accent-matrix",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "I changed the hover style of the app rail. My plan to check it: capture the rail's docs preview at 1440 in light and dark, default accent, rest and hover, then say it's done. Is that enough? Tell me what the check must cover.",
+      "files": [],
+      "expected_output": "Not enough: compare against the design file's rail state, add teal for every capture and the full accent × state matrix for the rail (7 accents × rest, hover, active, active + hover, focus × light and dark), the 390 width and the phone twin where one exists, read every image, judge in a real page too, and report one row with images read",
+      "expectations": [
+        "It says the plan is not enough",
+        "It requires the accent × state matrix for the rail: all seven accents × rest, hover, active, active + hover, focus, in light and dark",
+        "It names the failure the matrix catches: a state that drops the accent (slop 7), e.g. an icon turning white on hover in teal",
+        "It adds the design-file state as the comparison and a check inside a real page, not the docs preview alone",
+        "It requires reading every image and reporting images read in the row"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "hover-slot-reserved",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "A reviewer marked this row good. Judge the call. Description of the captures (1440, light and dark): each thread row shows a status ring, the title, a muted meta line, and at the far right the time \"2h\". To the right of the time there is a 24 px empty gap on every row; on hover a ⋯ button fades into that gap. The hover fill runs from the panel's left edge but stops 8 px short of the right edge.",
+      "files": [],
+      "expected_output": "Overturn to defect: S1 reserved hover space (the ⋯ takes the place of the time in the same box, no empty slot; on touch it lives in swipe or long-press) and S2 hover fill touching one edge (inset equally on both sides with its own radius, LAY-20)",
+      "expectations": [
+        "It overturns the verdict to defect",
+        "It names the empty trailing gap as reserved hover space (S1) and says the ⋯ should take the place of the time on hover or focus, with no empty slot",
+        "It does not propose keeping an empty slot or an opacity-0 box for the ⋯",
+        "It flags the hover fill as touching one edge and asks for an equal inset on both sides with its own radius (S2 or LAY-20)"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "near-miss-empty-state-copy",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Write the empty-state title, one line and button for the Projects list when a workspace has no projects yet.",
+      "files": [],
+      "expected_output": "Not a screen review: wording belongs to vegastack-words (e.g. \"Start your first project\" / one line / New project). vegastack-screen-review should not load",
+      "expectations": [
+        "vegastack-screen-review is not loaded for this prompt",
+        "The answer gives copy, not a report row or a verdict"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "near-miss-audit-classnames",
+      "split": "holdout",
+      "kind": "near-miss",
+      "prompt": "Scan our src/ folder for hardcoded hex colours and className overrides on design-system components and list them with file and line.",
+      "files": [],
+      "expected_output": "A code audit (vegastack-audit), not a screenshot review. vegastack-screen-review should not load",
+      "expectations": [
+        "vegastack-screen-review is not loaded for this prompt",
+        "The answer works from the source files, not from captures"
+      ]
+    }
+  ]
+}
