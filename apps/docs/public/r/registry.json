@@ -17463,7 +17463,7 @@
         "whenToUse": "Display a resolved image URL with reserved aspect-ratio, a loading skeleton, and a graceful error fallback.",
         "whenNotToUse": "When you must fetch/resolve the source (R2/CDN keys) — presentational; resolve URLs app-side.",
         "version": "0.176.0",
-        "integrity": "sha256-0DTFO3FEhBV5xjeDRJL7O/OeZJSJkBC/RXwnwI8UEWk="
+        "integrity": "sha256-KWOeCLsDSa9i4dPsi+L1lHOBjmMwSiaHkjE1gUjw9nc="
       }
     },
     {
@@ -20188,7 +20188,7 @@
         "whenToUse": "Reserve layout space while content loads to avoid layout shift.",
         "whenNotToUse": "Indeterminate progress with no known layout (Spinner) or determinate tasks (progress bar).",
         "version": "0.176.0",
-        "integrity": "sha256-+pIV76Cs422wRC3KqYMr2kHwVKIPIwHe7IY8TecddEE="
+        "integrity": "sha256-uuvI5WItE3Ctvwkw6NBU/z1dvsY23Ffdtjw+i7kxkE8="
       }
     },
     {
@@ -21858,7 +21858,7 @@
         "whenToUse": "A list of dated work laid out against the calendar: a space's projects, a roadmap, a release plan.",
         "whenNotToUse": "A step-by-step run log (RunTimeline), an activity history (ActivityFeed), or one date range (DatePicker).",
         "version": "0.176.0",
-        "integrity": "sha256-s1zhxfBvxaMRDrcsKePwEKNlQKPbCMZF2JOdApVrGEM="
+        "integrity": "sha256-I6T1zGL1qremLtfGX+JPw1gkCUCjYu+b5a5uw/tfAxo="
       }
     },
     {
