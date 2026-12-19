@@ -9,6 +9,7 @@ import type { MDXComponents } from "mdx/types";
 import { getApiDocs, noOwnPropsSentence } from "@/lib/api-table";
 import { readFixtureSource } from "@/lib/fixture-source";
 import { lookupDataAttributes } from "@/components/api-table";
+import { getPhoneWidgets } from "@/lib/contracts";
 import {
   getInstallSteps,
   getAnatomy,
@@ -25,7 +26,8 @@ import {
 
 /**
  * Runtime half of the agent export (DS-01). `remarkLLMs` runs with `output: "function"`
- * (`source.config.ts`), so `getText("processed", { components })` renders the page's MDX elements
+ * (`lib/collections.ts`), so `getText("processed")` of a page got with these `components` as its
+ * props (`getLLMText`) renders the page's MDX elements
  * through `renderToMarkdown`; this module is that `components` map. Elements that read the file
  * system or run the type generator use the SAME data path the React components use —
  * `getApiDocs`, `readFixtureSource`, the contract readers — so the `.md` route, `llms-full.txt` and
@@ -231,6 +233,21 @@ const OWN_COMPONENTS: Record<string, MarkdownComponent> = {
             }`,
         )
         .join("\n"),
+    );
+  }),
+  PhoneWidgetMap: markdown(() => {
+    const rows = getPhoneWidgets();
+    if (rows.length === 0)
+      return block("No phone twins are recorded in the contract yet.");
+    return block(
+      [
+        "| Web part | Phone widget | File |",
+        "| --- | --- | --- |",
+        ...rows.map(
+          (row) =>
+            `| [${row.title}](${row.docsSlug}) | \`${row.widget}\` | \`${row.file}\` |`,
+        ),
+      ].join("\n"),
     );
   }),
   StatesTested: markdown((props) => {

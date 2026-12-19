@@ -33,6 +33,8 @@ export async function Command({ command }: { command: string }) {
     code: command,
     lang: "bash",
     themes: { light: "github-light", dark: "github-dark" },
+    // A named region (DC-12): Fumadocs 17's scroller has no role of its own.
+    codeblock: { viewportProps: { role: "region", "aria-label": "Command" } },
   });
 }
 

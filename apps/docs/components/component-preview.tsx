@@ -75,7 +75,7 @@ export async function ComponentPreview({
         </Tab>
         {file ? (
           <Tab value="Code">
-            <CodeBlock>{codeNode}</CodeBlock>
+            <CodeBlock viewportProps={{ role: "region", "aria-label": "Code" }}>{codeNode}</CodeBlock>
           </Tab>
         ) : null}
       </Tabs>

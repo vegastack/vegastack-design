@@ -57,6 +57,18 @@ export interface ContractRecord {
   /** The canonical files the item ships (a component split across files lists each). */
   sourceFiles?: string[];
   dataAttributes?: Record<string, ContractDataAttributes>;
+  /**
+   * The phone twin (decision 77, "contract, not code"): its widget in the phone repo's `lib/ds`
+   * (`App` + the web name) and the file it lives in. Absent until the twin exists.
+   */
+  phone?: ContractPhoneTwin;
+}
+
+export interface ContractPhoneTwin {
+  /** `AppButton` */
+  widget: string;
+  /** `lib/ds/app_button.dart` */
+  file: string;
 }
 
 interface ContractInventory {
@@ -80,6 +92,25 @@ interface RegistryIndex {
 
 let inventory: ContractInventory | undefined;
 let registry: RegistryIndex | undefined;
+
+/**
+ * The phone's `lib/ds` map: every item with a phone twin, A–Z by its web title. Generated from
+ * `component-contracts.json`, so it lists exactly the twins the contract records.
+ */
+export function getPhoneWidgets(): (ContractPhoneTwin & {
+  name: string;
+  title: string;
+  docsSlug: string;
+})[] {
+  const { components, blocks } = getContractInventory();
+  return [...components, ...blocks]
+    .flatMap((record) =>
+      record.phone
+        ? [{ ...record.phone, name: record.name, title: record.title, docsSlug: record.docsSlug }]
+        : [],
+    )
+    .sort((a, b) => a.title.localeCompare(b.title, "en"));
+}
 
 export function getContractInventory(): ContractInventory {
   inventory ??= JSON.parse(readFileSync(CONTRACTS_PATH, "utf8"));

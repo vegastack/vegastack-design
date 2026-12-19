@@ -1,0 +1,49 @@
+---
+title: Patterns
+description: Grain, dots, isometric lines and mesh — quiet textures for a card with character, one per card and never behind dense content.
+audience: public
+---
+
+A card with character carries a pattern; every other card is a soft surface with no texture
+(decision 28, COL-31). Patterns are `Card pattern`, or the `surface-*` utilities for a surface that
+is not a card.
+
+```tsx
+<Card pattern="grain">…</Card>
+```
+
+| `pattern` | Utility         | What it draws                                                                     |
+| --------- | --------------- | --------------------------------------------------------------------------------- |
+| `grain`   | `surface-grain` | static noise: alpha 0.35 at 30% opacity, `multiply` in light, `screen` in dark      |
+| `dots`    | `surface-dots`  | 1px dots on a 14px grid in foreground at 14%, fading out at 135° by 70%          |
+| `iso`     | `surface-iso`   | 30° and 150° lines, 1px every 18px in foreground at 8%, fading out at 225° by 65% |
+| `mesh`    | `surface-mesh`  | a soft gradient mesh                                                              |
+
+Their values are tokens (`pattern-grain-alpha`, `pattern-grain-opacity`, `pattern-dots-ink`,
+`pattern-dot`, `pattern-dots-gap`, `pattern-iso-ink`, `pattern-iso-gap`), the same on the phone
+(`DesignHero.` in Dart).
+
+## Where a pattern goes
+
+- **Grain** is the default texture: an agent's card, a featured card, an empty view's canvas.
+- **Dots** and **iso** mark a card that stands for a structure: a project, a space, a template.
+- **Mesh** is for a card that previews something visual.
+
+A pattern sits under the card's content and never under text it competes with: no patterns on
+lists, tables, forms, menus or running text, and one pattern per card.
+
+## How it behaves
+
+- It is a layer under the content (`isolation: isolate`), so it never covers text or catches a
+  pointer.
+- It never animates. Print and forced colours drop it.
+
+<DoDont
+  do="Give a card with character one pattern through Card pattern."
+  dont="Texture a list, a table, a form or a block of text, stack two patterns, or animate one."
+/>
+
+## Related
+
+- [Grain](/docs/foundations/grain)
+- [Hero surfaces](/docs/foundations/hero-surfaces) — the one moving surface.

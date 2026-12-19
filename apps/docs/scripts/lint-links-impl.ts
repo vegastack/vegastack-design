@@ -12,8 +12,9 @@ import {
 } from "next-validate-link";
 import { source } from "@/lib/source";
 
-function getHeadings(page: (typeof source)["$inferPage"]): string[] {
-  return page.data.toc.map((item) => item.url.slice(1));
+async function getHeadings(page: (typeof source)["$inferPage"]): Promise<string[]> {
+  const { toc } = await page.data.load();
+  return toc.map((item) => item.url.slice(1));
 }
 
 async function getFiles(): Promise<FileObject[]> {
@@ -32,10 +33,12 @@ async function getFiles(): Promise<FileObject[]> {
 const scanned = await scanURLs({
   preset: "next",
   populate: {
-    "docs/[[...slug]]": source.getPages().map((page) => ({
-      value: { slug: page.slugs },
-      hashes: getHeadings(page),
-    })),
+    "docs/[[...slug]]": await Promise.all(
+      source.getPages().map(async (page) => ({
+        value: { slug: page.slugs },
+        hashes: await getHeadings(page),
+      })),
+    ),
   },
 });
 

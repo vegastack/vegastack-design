@@ -17,8 +17,7 @@
     "incremental": true,
     "ignoreDeprecations": "6.0",
     "paths": {
-      "@/*": ["./*"],
-      "collections/*": ["./.source/*"]
+      "@/*": ["./*"]
     },
     "plugins": [{ "name": "next" }]
   },

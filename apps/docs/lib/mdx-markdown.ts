@@ -3,10 +3,10 @@ import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier";
 import { classifyMdxElement, unknownElementError } from "./mdx-manifest";
 
 /**
- * Compile-time half of the agent export (DS-01). `remarkLLMs` (fumadocs-core 16.17) runs with
+ * Compile-time half of the agent export (DS-01). `remarkLLMs` (fumadocs-core 17) runs with
  * `output: "function"`: the processed markdown keeps every capitalised MDX element as JSX, and
  * `lib/markdown-export.ts` renders each one to markdown through `renderToMarkdown` when a route
- * calls `getText("processed", { components })`.
+ * calls `getText("processed")` on the page got with them as its props.
  *
  * This filter is the compile-time gate. Every JSX element name is classified by
  * `classifyMdxElement()`, and an unclassified one THROWS here, at build time, so an element the

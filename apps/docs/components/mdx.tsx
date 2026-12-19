@@ -1,5 +1,7 @@
 import type * as React from "react";
 import defaultMdxComponents from "fumadocs-ui/mdx";
+import { PhoneWidgetMap } from "@/components/phone-widget-map";
+import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
 import * as TabsComponents from "fumadocs-ui/components/tabs";
 import { Steps, Step } from "fumadocs-ui/components/steps";
 import { Files, File, Folder } from "fumadocs-ui/components/files";
@@ -79,9 +81,23 @@ function ProseTable(props: React.ComponentProps<"table">) {
   );
 }
 
+/**
+ * A code block whose scroller is a named region (DC-12): Fumadocs 17's viewport is a focusable
+ * `div` with no role, so a screen reader reached a tab stop it could not name.
+ */
+function ProseCodeBlock(props: React.ComponentProps<"pre">) {
+  const label = typeof props.title === "string" && props.title ? props.title : "Code";
+  return (
+    <CodeBlock {...props} viewportProps={{ role: "region", "aria-label": label }}>
+      <Pre>{props.children}</Pre>
+    </CodeBlock>
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    pre: ProseCodeBlock,
     table: ProseTable,
     ...TabsComponents,
     ...Twoslash,
@@ -96,6 +112,7 @@ export function getMDXComponents(components?: MDXComponents) {
     InstallSteps,
     Anatomy,
     StatesTested,
+    PhoneWidgetMap,
     ComponentPreview,
     StoryExplorer,
     RegistryInstallCallout,

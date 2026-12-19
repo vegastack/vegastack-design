@@ -1,4 +1,4 @@
-import { docs, internalDocs } from "collections/server";
+import { docs, internalDocs } from "./collections";
 import { loader } from "fumadocs-core/source";
 import { docsRoute, internalRoute } from "./shared";
 import { agentMarkdownComponents } from "./markdown-export";
@@ -45,11 +45,12 @@ export function getPageImage(page: PublicPage) {
  * `/llms.mdx/**` staging route, and `llms-full.txt`.
  */
 export async function getLLMText(page: MarkdownPage) {
-  const { title, description, status, since, a11y, registry } = page.data;
+  const { title, description, status, since, a11y, registry, phone } = page.data;
   const facts = [
     status ? `Status: ${status}` : undefined,
     since ? `Since: ${since}` : undefined,
     a11y ? `Accessibility pattern: ${a11y}` : undefined,
+    phone ? `Phone: \`${phone.widget}\`` : undefined,
     registry
       ? `Install: \`pnpm dlx shadcn@latest add @vegastack/${registry}\``
       : undefined,
@@ -61,8 +62,11 @@ export async function getLLMText(page: MarkdownPage) {
   ]
     .filter(Boolean)
     .join("\n\n");
-  const body = await page.data.getText("processed", {
-    components: agentMarkdownComponents,
+  // The page again with the agent components as its props: its processed Markdown renders them.
+  const from = page.url.startsWith(internalRoute) ? internalSource : source;
+  const withComponents = from.getPage(page.slugs, {
+    props: { components: agentMarkdownComponents },
   });
+  const body = await (withComponents ?? page).data.getText("processed");
   return `${header}\n\n${body}\n`;
 }

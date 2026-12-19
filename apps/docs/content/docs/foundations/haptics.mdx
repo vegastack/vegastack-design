@@ -1,0 +1,42 @@
+---
+title: Haptics
+description: The phone's haptic for each moment — a tick for a choice, success for send and complete, warning before a destructive confirm, nothing on scroll.
+audience: public
+---
+
+On the phone, a haptic confirms that something happened, once, at the moment it happens. The table
+is a token file (`tokens/haptics.json`), generated into Dart as `DesignHaptics.<moment>`; widgets
+call the moment, never a raw haptic.
+
+| Moment                              | Haptic    |
+| ----------------------------------- | --------- |
+| `toggle`, `picker`, `segment`, `chip` | selection |
+| `swipeThreshold`                    | selection |
+| `swipeCommit`                       | none      |
+| `pullToRefreshArmed`                | selection |
+| `send`                              | success   |
+| `complete` (complete or approve)    | success   |
+| `destructiveConfirm`                | warning, at the confirm tap |
+| `error` (a rollback or an error)    | error     |
+| `recordingStart` / `recordingStop`  | heavy / medium |
+| `sheetSnap`                         | light     |
+| `drawerOpen`                        | light     |
+| `scroll`, `pageChange`, `typing`    | none      |
+
+## Rules
+
+- **One moment, one haptic.** A swipe ticks when it crosses its threshold, and the commit adds
+  nothing.
+- **Never on navigation or scroll.** Moving around is not an event.
+- **Notifications** use the operating system's own haptics.
+- The web has no haptics; the same moments show through motion
+  ([Choreography](/docs/foundations/choreography)).
+
+<DoDont
+  do="Call DesignHaptics.send when a message goes, and DesignHaptics.destructiveConfirm at the confirm tap."
+  dont="Fire a haptic on a page change, a scroll or every keystroke, or call HapticFeedback directly."
+/>
+
+## Related
+
+- [Phone](/docs/phone) — the phone's design system.

@@ -1,0 +1,61 @@
+---
+title: Illustrations
+description: Three families of hand-drawn line art for empty states, check-ins and agent messages, each with its own grid, stroke and one accent layer.
+audience: public
+---
+
+VegaStack draws its quiet moments by hand: an empty list, a check-in, an agent's brief (decision
+27). Every drawing is one `Illustration`, named from a fixed set of 17, so the same moment looks the
+same on the web and the phone.
+
+```tsx
+<Illustration name="sketch-inbox" size={150} />
+```
+
+## Three families
+
+| Family              | Names                                                                                                                  | Grid          | Stroke            | Where                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------- | --------------------------------------- |
+| **Sketch**          | `sketch-tasks`, `-inbox`, `-library`, `-recordings`, `-agent`, `-search`, `-permission`, `-connect`, `-sales`, `-spaces` | 160 × 120     | 2.25, round       | empty states and sheets                  |
+| **Check-in**        | `checkin-morning`, `-evening`, `-done`, `-question`                                                                    | 64 × 44       | 1.8, round        | the check-in card and its thread         |
+| **Thread**          | `thread-brief`, `-result`, `-question`                                                                                 | 48 × 48       | ink 1.6, accent 2 | an agent's message, matching its kind    |
+
+The two question drawings are different pictures, so their names carry their family:
+`checkin-question` and `thread-question`.
+
+## Ink and one accent
+
+Each drawing is two layers: **ink** in the foreground colour, and **one accent fill**, offset 4px
+down and right with no stroke of its own (`illustration-fill-offset`). The sketches add a slight
+hand wobble through one shared displacement filter.
+
+- The accent is `illustration-accent`: the tone's `-subtle` fill in light, its `-text` colour at
+  30% in dark.
+- Pass `accent` (a tag hue) to pick the tone; inside an agent's thread the accent takes the agent's
+  colour (`--agent`).
+- No text, no gradients, no second accent, and at most 24 paths: `illustration-lint` holds every
+  drawing to its family's grid and strokes.
+
+## Using them
+
+- **Empty states** take a sketch through `Empty art` ([Empty states](/docs/foundations/empty-states)).
+- **Sheets** open with a sketch above a serif title.
+- **An agent's message** may open with the thread drawing of its kind: a brief, a finished result,
+  a question.
+- The drawing is decorative (`aria-hidden`): the title beside it carries the meaning.
+
+<DoDont
+  do="Pick a drawing from the set by its name and let the accent follow the tone or the agent."
+  dont="Draw a new illustration inline, scale a Lucide icon up as art, or colour both layers."
+/>
+
+## Phone
+
+`AppIllustration` draws the same 17 assets as two layers, ink and accent, so Flutter can colour the
+accent with the agent's colour. Flutter ignores SVG filters, so the generator bakes the sketch
+wobble into the phone's paths.
+
+## Related
+
+- [Empty states](/docs/foundations/empty-states)
+- [Hero surfaces](/docs/foundations/hero-surfaces) — the other moments with character.

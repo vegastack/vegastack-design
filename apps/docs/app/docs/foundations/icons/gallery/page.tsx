@@ -45,8 +45,8 @@ export default function AnimatedIconGalleryPage() {
           __html: serializeStructuredData(structuredData),
         }}
       />
-      <DocsPage id="content" toc={[]} full>
-        <DocsTitle>{title}</DocsTitle>
+      <DocsPage toc={[]} full>
+        <DocsTitle id="content">{title}</DocsTitle>
         <DocsDescription className="mb-0">{description}</DocsDescription>
         <DocsBody>
           <p>

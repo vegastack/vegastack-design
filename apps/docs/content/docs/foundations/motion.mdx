@@ -15,7 +15,8 @@ not an optional one.
 
 ## Tokens
 
-- **Duration** — `--duration-quick` (150ms), `--duration-state` (200ms), `--duration-layout` (300ms)
+- **Duration** — the named set below. `--duration-fast`, `-base` and `-slow` stay until R2 as
+  aliases of `quick`, `state` and `layout`; new code uses the named steps.
 - **Easing** — `--ease-standard`, `--ease-emphasized`, `--ease-exit`, `--ease-spring` (a `linear()`
   spring with a tiny ~1.05 overshoot — the arrival/success curve), `--ease-enter` — bridged from
   `--motion-ease-*`
@@ -32,10 +33,10 @@ it in agent UI.
 | Token                                      | Value         | Easing                     | Used for                                                                                           |
 | ------------------------------------------ | ------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | `duration-instant`                         | 100ms         | `ease-standard`            | hover and press fills, icon colour, a toggle's knob                                                |
-| `duration-quick` / `duration-quick-exit`   | 160ms / 120ms | `ease-enter` / `ease-exit` | menus, popovers, tooltips (opacity, scale .98→1, 4px from the trigger); a check appearing          |
+| `duration-quick` / `duration-quick-exit`   | 180ms / 120ms | `ease-enter` / `ease-exit` | menus, popovers, tooltips (opacity, scale .98→1, 4px from the trigger); a check appearing          |
 | `duration-state` / `duration-state-exit`   | 220ms / 160ms | `ease-enter` / `ease-exit` | a fold opening and closing, its chevron, Send↔Stop, a card settling to its line, Show more         |
 | `duration-layout`                          | 280ms         | `ease-enter`               | a new message or card arriving (opacity + 6px rise), a side sheet sliding in                       |
-| `duration-panel`                           | 120ms         | `ease-enter`               | a peek or a record's side panel opening, for a person's click (it closes on `duration-quick-exit`) |
+| `duration-panel` / `duration-panel-exit`   | 280ms / 160ms | `spring-sheet` / `ease-exit` | a peek, a record's side panel or a sheet opening for a person's click, and closing               |
 | `--duration-stream-word`                   | 180ms         | `ease-enter`               | a streamed word fading in, prose only (never code, tables or maths)                                |
 | `--duration-loader-frame` / `-loader-dots` | 80ms / 300ms  | steps                      | one frame of the [`TextSpinner`](/docs/components/text-spinner) bolt: Strike / Pulse               |
 
@@ -50,6 +51,26 @@ are animation lengths, read as `var(--duration-*)`; the others are also `duratio
 - **One moving thing per turn**: the live line's bolt spinner. A running row is a still ◐.
 - `CollapsibleContent` animates its height both ways on `duration-state` / `duration-state-exit`,
   so every fold built on it — `ChatGroup` among them — opens and closes smoothly.
+
+## Springs, holds and loops
+
+Sheets, panels and the phone drawer move on springs, not curves (MOT-8); a few moments hold or
+loop at a named period. Each is a token on the web (springs as CSS `linear()`) and in Dart
+(`DesignMotion.`, springs as `SpringDescription`).
+
+| Token                                 | Value                                                     | Use                                                     |
+| ------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| `spring-sheet`                        | mass 1, stiffness 420, damping 40                         | a sheet, a side panel or a peek opening (`duration-panel`) |
+| `spring-drawer`                       | mass 1, stiffness 360, damping 34; scale 0.92, radius 44  | the phone drawer: the screen slides right and scales    |
+| `duration-complete-hold`              | 600ms                                                     | a completed row holds, then collapses                   |
+| `duration-stagger-step`, `stagger-max` | 20ms, 8 items                                            | a list's first load, once ([Choreography](/docs/foundations/choreography)) |
+| `duration-page`, `page-lift`          | 200ms, 4px                                                | a page change: the content only, the shell stays still  |
+| `hero-period` / `hero-conic-period`   | 18s / 14s                                                 | a [hero surface](/docs/foundations/hero-surfaces) drifting |
+| `skeleton-period`                     | 1.6s                                                      | the one skeleton shimmer                                |
+| `working-shimmer-period`              | 2.4s                                                      | the live step of a working agent                        |
+| `spin-period` / `breath-period`       | 1s / 2.4s                                                 | a spinner, a breathing status                           |
+
+Every loop is still under reduced motion: a hero shows its resting frame, a skeleton a plain fill.
 
 ## The spec
 
@@ -69,7 +90,7 @@ two measured exceptions); an exit is never slower than its entry.
 | Optimistic save             | no motion on success; `motion-pop-in` on the status glyph; a rollback shakes (`motion-shake`) with an error toast                                                                          | `EditableCell`, `AutoSaveInput`                             |
 | Skeleton → content          | `motion-stagger` crossfade, never a height jump                                                                                                                                            | every list                                                  |
 | Toasts                      | `layout` in on `enter`, `quick-exit` out on `exit`; a swipe follows the finger                                                                                                             | `Toast`                                                     |
-| Drag                        | lift with a shadow on `instant`; settle on `spring` (the only sanctioned spring)                                                                                                           | `Board`, `SortableList`                                     |
+| Drag                        | lift with a shadow on `instant`; settle on `ease-spring`                                                                                                                                   | `Board`, `SortableList`                                     |
 | Routes                      | React `<ViewTransition>` with Link `transitionTypes`; crossfade on `quick`; a record's title morphs from its list row; no directional slides on desktop web; reduced motion keeps the fade | [View transitions](/docs/utilities/motion#view-transitions) |
 | Numbers                     | `tabular-nums`; a changed value fades and rises 4px on `quick` (`motion-number`, remount with a `key`); no odometers                                                                       | counts, totals                                              |
 | Sending                     | the sent message lifts from the composer into the thread (`motion-send`, 8px on `state`)                                                                                                   | the composer                                                |
@@ -180,28 +201,21 @@ The raw duration tokens live under `--duration-*`, but the `@theme inline` block
 
 ```css
 @theme inline {
-  /* MOT-14 — the motion set (DS-2.6: quick is 180, panel 280 in and 160 out) */
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  /* MOT-14 — the chat set */
   --transition-duration-instant: var(--duration-instant);
   --transition-duration-quick: var(--duration-quick);
   --transition-duration-quick-exit: var(--duration-quick-exit);
   --transition-duration-state: var(--duration-state);
   --transition-duration-state-exit: var(--duration-state-exit);
   --transition-duration-layout: var(--duration-layout);
-  --transition-duration-panel: var(--duration-panel);
-  --transition-duration-panel-exit: var(--duration-panel-exit);
-  --transition-duration-page: var(--duration-page);
-  /* DS-2.6 — springs as linear() easings */
-  --ease-spring-sheet: var(--motion-spring-sheet);
-  --ease-spring-drawer: var(--motion-spring-drawer);
 }
 ```
 
-`duration-fast`, `duration-base` and `duration-slow` ship until R2 for apps not yet moved; they
-read as `duration-quick`, `duration-state` and `duration-layout` (`vegastack-design rename` moves
-them).
-
 That bridge is what lets you write the named `duration-*` utility instead of an arbitrary value —
-both compile to the same `150ms`:
+both compile to the same `180ms`:
 
 ```tsx
 <div className="transition-opacity ease-standard duration-quick" />

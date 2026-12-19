@@ -1,8 +1,13 @@
 ---
-title: Desktop glass
-description: One utility and four tokens for VegaStack desktop windows that sit on the operating system's own glass.
+title: Glass
+description: Glass is for floating chrome only — the desktop's windows on the system's own material, and the phone's floating buttons, menus and tab bar.
 audience: public
 ---
+
+Glass is only for floating chrome: never a page, a card or a dialog. The desktop and the phone each
+have their own.
+
+## Desktop
 
 The VegaStack desktop app draws its floating windows (the recording pill, quick ask, the tray
 popover and the call prompt) on the operating system's own glass material: Liquid Glass
@@ -58,7 +63,7 @@ depends on what the material happens to show.
 | ------------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
 | `--glass-ink`       | `foreground` (neutral-950 / -50) | Text and icons on glass: `text-glass-ink`, set by `surface-glass`                        |
 | `--glass-ink-muted` | neutral-800 / neutral-200        | Secondary text on glass: `text-glass-ink-muted`                                          |
-| `--glass-edge`      | the foreground at 12%            | The hairline edge: `border-glass-edge`, drawn by `surface-glass` under Increase Contrast |
+| `--glass-edge`      | 0.5px: black 7% · white 7%       | The hairline edge: `border-glass-edge`, drawn by `surface-glass` under Increase Contrast |
 | `--glass-dim`       | black at 35%, both themes        | Reserved: the dimming layer for the clear glass style. VegaStack uses the regular style  |
 
 **Why `--glass-ink-muted` is not `muted-foreground`.** Text on glass sits on whatever the material
@@ -78,3 +83,20 @@ Apple publishes; it is checked on macOS and Windows hardware before the desktop 
   do="Set data-native-glass only after the native material is attached behind the window."
   dont="Set data-native-glass by default or from CSS, or read text-muted-foreground on a glass surface."
 />
+
+## Phone
+
+The phone's floating chrome is glass: the round buttons and capsules over a root page's title, the
+tab bar, pull-down menus and the search field at the bottom (MANDATE › Phone patterns). It is drawn
+by `AppIconButton glass`, `AppCapsuleGroup`, `AppTabBar` and `AppDropdownMenu` from four tokens:
+
+| Token             | Light                       | Dark                      |
+| ----------------- | --------------------------- | ------------------------- |
+| `glass-fill`      | `background` at 70%; blur 24, saturate 1.8 | `neutral-800` at 60% |
+| `glass-edge`      | 0.5px, black 7%             | 0.5px, white 7%           |
+| `glass-highlight` | inset top 0.5px, white 90%  | white 12%                 |
+| `glass-shadow`    | `0 8 24 -8`, black 16%      | black 60%                 |
+
+With **Reduce Transparency** on, the fill is opaque (`background`, or `neutral-800` in dark) and the
+blur is dropped, so text never depends on what scrolls underneath.
+

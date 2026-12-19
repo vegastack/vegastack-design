@@ -1,0 +1,20 @@
+---
+title: Phone widgets
+description: The phone app's lib/ds map — each web part and its App twin, generated from the component contract so it lists exactly the twins that exist.
+audience: public
+---
+
+Each part with a phone twin records it in the component contract (`component-contracts.json`, its
+`phone` field: the widget and its file). This table is generated from it at build time, and the
+phone's parity check fails when a recorded twin is missing from `lib/ds`.
+
+<PhoneWidgetMap />
+
+A component page whose part has a twin shows **Web · Phone** tabs, with the twin's headless
+capture in light and dark.
+
+## Naming
+
+- The widget is `App` + the web name: `Button` → `AppButton`, `Empty` → `AppEmpty`.
+- The file is the widget's name in snake case under `lib/ds`: `lib/ds/app_button.dart`.
+- A web part merged into another merges on the phone too; a retired name is retired on both.
