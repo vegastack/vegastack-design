@@ -236,8 +236,8 @@ that catch bugs nobody can see in review.
     compiled cascade), silently defeating the ellipsis. Correct pattern: `flex min-w-0` on the
     container, `truncate` on an inner span. (LAY-11.)
 22. **`restated-motion-reduce`** — `motion-reduce:transition-none`, `motion-reduce:animate-none`,
-    `motion-reduce:duration-0` or `motion-reduce:transition-duration-*`. base.css already collapses
-    animation and transition duration to 0.01ms under `prefers-reduced-motion`. Scoped on purpose:
+    `motion-reduce:duration-0` or `motion-reduce:transition-duration-*`. base.css already drops movement
+    under `prefers-reduced-motion` and keeps opacity fades. Scoped on purpose:
     `motion-reduce:transform-none` and other END-STATE suppressions are NOT restatements — they
     remove the displacement itself, which the global reset does not — and stay legal. (MOT-5.)
 23. **`class-whitespace`** — a leading, trailing or doubled space inside a class string. Invisible in
