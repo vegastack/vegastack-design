@@ -29,7 +29,20 @@ left sidebar, details panel frame); everything inside the page follows the appro
 | Failed to load             | "Couldn't load {things}" + Try again; never a header over nothing                                                                        | `ListError`                                                                        |
 
 Each pattern in full, with the rules that settle edge cases (tabs per record kind, the details
-panel, the Inbox, boards, forms, empties): [references/patterns.md](references/patterns.md).
+panel, the Inbox, boards, forms, empties): [references/patterns.md](references/patterns.md). Open
+it before judging a record, an Inbox, a board or a settings page; these are the calls most often
+missed:
+
+- **Record tabs** are fixed per kind. Contact, lead, deal and company: Overview · Activity · Tasks ·
+  Library · Recordings, with a company's comments as Activity's Comments filter, never a tab.
+  Quotes, contracts and any other document stay files in the record's Library (P4), never a
+  Quotes tab or Overview cards.
+- **Details panel:** the handy facts up front (phones, website, address, value, expected close,
+  reference numbers); More details holds only rare fields; empty fields are hidden, never "—".
+- **Any detail or list that fails to load** shows `ListError` ("Couldn't load {things}" + Try
+  again), never an empty body under its header.
+- **Settings:** drop a section heading that only repeats the one card's name under it (no "Slack"
+  over a Slack card), and say a meta line once for the group, or only on the card where it differs.
 
 ## Rules that shape every pattern
 
