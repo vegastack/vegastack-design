@@ -15,6 +15,9 @@
 //                                 under it fails as stale.
 //   }
 //
+// It also holds the registry's file-name rules (API-64): no banned word in a registry file name,
+// and a component file named after its main export, each with a shrink-only allowlist below.
+//
 // History is not walked: CHANGELOG.md, .changeset/ and docs/plans/ sit outside the roots, and the
 // docs changelog page is generated from CHANGELOG.md. It runs inside `pnpm lint`.
 //
@@ -124,6 +127,140 @@ for (const entry of entries)
         `${LIST}: "${entry.name}" allows ${a.path}, which no longer holds it (stale)`,
       );
 
+// ── Registry file names (API-64, DS-5.2) ─────────────────────────────────────────────────────
+// 1. A registry file name uses the glossary word: no path segment under packages/ui/registry may
+//    start with a banned word (an implementation word or a word the glossary replaced).
+// 2. A component file's main export is its name: some export of `registry/ui/<name>.tsx`, lower-
+//    cased with the hyphens dropped, starts with `<name>`.
+// Each allowlist names the task that removes the file. Both lists only shrink: an entry whose file
+// is gone, or now passes, fails as stale. DS-4.2 asserts the banned-word list empty.
+const REGISTRY = "packages/ui/registry/";
+const BANNED_WORDS = [
+  "chat",
+  "subagent",
+  "routine",
+  "meeting",
+  "touchpoint",
+  "lazy",
+  "managed",
+];
+const BANNED_FILE_ALLOW = new Map([
+  ["agent-name-lazy", "DS-2.9 renames it to names"],
+  ["chat-card", "DS-2.40 retires it"],
+  ["chat-chip", "DS-2.9 renames it to work-chip"],
+  ["chat-composer", "DS-2.9 renames it to composer"],
+  ["chat-menu", "DS-2.29 merges it into DropdownMenu"],
+  ["chat-message-parts", "DS-2.9 merges it into message-parts"],
+  ["chat-plan-card", "DS-2.40 retires it"],
+  ["chat-question-card", "DS-2.40 retires it"],
+  ["chat-request-card", "DS-2.40 retires it"],
+  ["chat-skeleton", "DS-2.9 renames it to thread-skeleton"],
+  ["chat-subagents", "DS-2.9 renames it to helpers"],
+  ["chat-task-list", "DS-2.9 renames it to thread-task-list"],
+  ["chat-user-bubble", "DS-2.30 retires it"],
+  ["chat-work-log", "DS-2.9 renames it to work-log"],
+  ["filter-bar-managed", "DS-2.9 renames it to filter-builder"],
+  ["meeting-icon", "DS-2.9 renames it to recording-icon"],
+  ["routine-row", "DS-2.29 retires it"],
+  ["sample-meeting", "review-split-01 sample data; rename to sample-recording (no task yet)"],
+  ["side-chat", "retired in R3 after BE-6.18 removes the app copy"],
+  ["touchpoint-item", "DS-2.9 renames it to activity-item"],
+]);
+const EXPORT_NAME_ALLOW = new Map([
+  ["agent-name-lazy", "DS-2.9 renames it to names"],
+  ["audio-player-global", "family module of audio-player"],
+  ["brand-logo-client", "client half of brand-logo; DS-2.22 replaces it with Logo"],
+  ["breadcrumb-cascade", "family module of breadcrumb"],
+  ["breadcrumb-drop-target", "family module of breadcrumb"],
+  ["chart-view", "family module of chart"],
+  ["chat-message-parts", "DS-2.9 merges it into message-parts"],
+  ["chat-question-card", "DS-2.40 retires it"],
+  ["chat-subagents", "DS-2.9 renames it to helpers"],
+  ["chat-user-bubble", "DS-2.30 retires it"],
+  ["chat-work-log", "DS-2.9 renames it to work-log"],
+  ["comments", "family module"],
+  ["data-cells", "DS-2.9 renames it to number-cells"],
+  ["data-table-parts", "family module (DS-2.9 keeps it)"],
+  ["document-layout-tools", "family module of document-layout"],
+  ["dropdown-menu-form", "family module of dropdown-menu"],
+  ["field-cell-contact", "family module of field-cell"],
+  ["file-viewer-office", "family module of file-viewer"],
+  ["filter-bar-managed", "DS-2.9 renames it to filter-builder"],
+  ["global-bar-client", "client half of global-bar (DS-2.9: top-bar)"],
+  ["markdown-view-client", "client half of markdown-view"],
+  ["message-parts", "family module"],
+  ["provider", "family module"],
+  ["rail-client", "client half of rail"],
+  ["reactions-feedback", "family module of reactions"],
+  ["record-layout-side", "DS-2.9 renames it to record-panel"],
+  ["row-actions", "family module"],
+  ["shell-assistant", "DS-2.9 renames it to assistant-panel"],
+  ["shell-client", "client half of shell"],
+  ["shell-scripts", "family module of shell"],
+  ["shortcuts", "family module"],
+  ["thread-block-rows", "family module (DS-2.9 renames its exports)"],
+  ["use-mobile", "DS-2.29 merges it into use-media-query"],
+  ["video-player-hls", "family module of video-player"],
+]);
+const bannedSegment = new RegExp(
+  `(?:^|-)(${BANNED_WORDS.join("|")})`,
+  "u",
+);
+const stemOf = (segment) => segment.split(".")[0];
+const registryFiles = files.filter((f) => f.startsWith(REGISTRY));
+const bannedSeen = new Set();
+for (const file of registryFiles) {
+  for (const segment of file.slice(REGISTRY.length).split("/")) {
+    const stem = stemOf(segment);
+    const word = bannedSegment.exec(stem)?.[1];
+    if (!word) continue;
+    if (BANNED_FILE_ALLOW.has(stem)) {
+      bannedSeen.add(stem);
+      continue;
+    }
+    findings.push(
+      `${file}  file name "${stem}" uses "${word}", a word registry file names may not use (API-64); use the glossary word`,
+    );
+  }
+}
+for (const stem of BANNED_FILE_ALLOW.keys())
+  if (!bannedSeen.has(stem))
+    findings.push(
+      `tooling/check-retired-names.mjs: BANNED_FILE_ALLOW lists "${stem}", which no registry file carries (stale)`,
+    );
+
+const EXPORTED =
+  /export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)|export\s+\{([^}]*)\}/gu;
+const exportSeen = new Set();
+for (const file of registryFiles) {
+  const m = /^packages\/ui\/registry\/ui\/([^/]+)\.tsx?$/u.exec(file);
+  if (!m || m[1].includes(".") || !existsSync(file)) continue;
+  const stem = m[1];
+  const names = [];
+  for (const e of readFileSync(file, "utf8").matchAll(EXPORTED)) {
+    if (e[1]) names.push(e[1]);
+    else
+      for (const part of e[2].split(","))
+        if (part.trim() && !part.trim().startsWith("type "))
+          names.push(part.split(/\s+as\s+/u).at(-1).trim());
+  }
+  const flat = stem.replaceAll("-", "");
+  const matches = names.some((n) => n.toLowerCase().startsWith(flat));
+  if (EXPORT_NAME_ALLOW.has(stem)) {
+    if (!matches) exportSeen.add(stem);
+    continue;
+  }
+  if (!matches)
+    findings.push(
+      `${file}  no export is named after the file (API-64): rename the file to its main export, in kebab case`,
+    );
+}
+for (const stem of EXPORT_NAME_ALLOW.keys())
+  if (!exportSeen.has(stem))
+    findings.push(
+      `tooling/check-retired-names.mjs: EXPORT_NAME_ALLOW lists "${stem}", which is gone or now named after its export (stale)`,
+    );
+
 const all = [...problems, ...findings];
 if (all.length) {
   for (const line of all) console.error(line);
@@ -131,5 +268,5 @@ if (all.length) {
   process.exit(1);
 }
 console.log(
-  `✓ check-retired-names: ${entries.length} retired names, none in use.`,
+  `✓ check-retired-names: ${entries.length} retired names, none in use; registry file names clean (${BANNED_FILE_ALLOW.size} banned-word and ${EXPORT_NAME_ALLOW.size} export-name files allowed).`,
 );
