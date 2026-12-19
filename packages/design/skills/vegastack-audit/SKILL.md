@@ -106,6 +106,9 @@ open each):
 - **Reserved hover slot:** `opacity-0 … group-hover:opacity-100` on a ⋯ or action group with a
   fixed width or `min-w-*` — the ⋯ must swap with a trailing fact (`ItemTrailing swap`). **warning**
 - **Edge-touching fills:** a row part with `-mx-*`, or a hover fill with no inset. **warning**
+- **Opaque hover:** `hover:bg-muted`, `hover:bg-accent`, `hover:bg-secondary` (any alpha) on a row,
+  item or control is a finding on its own, accent or not: a hover is the translucent `state-layer`
+  utility, which reads the same on every ground and in both themes (COL-24, INT-4). **warning**
 - **Big buttons:** `size="lg"` (or `default` in a row, card or thread ask) more than once per screen.
   **warning**
 - **Chrome that says nothing:** a label or chip naming the agent above a composer. **warning**
@@ -117,7 +120,8 @@ open each):
 - **Static hero placeholder:** a hero input (Ask, Search, New task) with a fixed `placeholder` where
   `typePlaceholder` examples exist. **info**
 - **Badges for status:** `Badge variant="warning|info|success|destructive"` carrying a status word in
-  a row or header. **warning** (COL-25)
+  a row or header. **warning** (COL-25). Flag the word too: "Needs input" is "Needs you", written in
+  the row's meta line with its reason (`MetaLine`, amber word and glyph), never a badge.
 - Also: ASCII or dot-matrix empty art, serif on a UI label (TYP-22), emoji as an icon (ICO-12), a
   hand-written `<svg>` icon (ICO-3), a second icon library (ICO-1), `<p>No …</p>` instead of `Empty`.
 
