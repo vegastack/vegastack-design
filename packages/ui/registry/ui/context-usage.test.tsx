@@ -51,7 +51,7 @@ test("measured tokens the parts don't name are Other", async () => {
   expect(legend[5]).toEqual(["Left", "170k", "85.0%"]);
 });
 
-test("Continue in a new chat ends the panel, busy while its promise runs; held before the first answer", async () => {
+test("Continue in a new thread ends the panel, busy while its promise runs; held before the first answer", async () => {
   let done: () => void = () => {};
   const summarize = vi.fn(() => new Promise<void>((r) => (done = r)));
   const screen = await render(
@@ -62,7 +62,7 @@ test("Continue in a new chat ends the panel, busy while its promise runs; held b
       onSummarize={summarize}
     />,
   );
-  const button = page.getByRole("button", { name: "Continue in a new chat" });
+  const button = page.getByRole("button", { name: "Continue in a new thread" });
   const panel = screen.container.querySelector("[data-slot=context-usage]")!;
   expect(panel.lastElementChild).toBe(button.element());
   await button.click();
