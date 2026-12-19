@@ -1,0 +1,163 @@
+---
+title: Request Card
+description: Something an agent asks in a thread or a task — a permission, a reminder, a blocked step — with the server's answers as small pills, settling into one line.
+audience: public
+registry: request-card
+status: preview
+since: 0.183.0
+a11y: Busy while answering; menu items read each answer with its line
+preview: requestCard
+---
+
+## Install
+
+<InstallSteps name="request-card" />
+
+## Usage
+
+```tsx
+import { RequestCard } from "@/components/ui/request-card";
+
+<RequestCard
+  logo={<Logo provider="slack" name="Slack" />}
+  label={request.label}
+  title={request.title}
+  facts={request.facts}
+  hint={request.hint}
+  answers={request.answers}
+  waitingFor={request.canAnswer ? undefined : request.waitingFor}
+  onAnswer={(id, note) => answer(request.id, id, note)}
+/>;
+```
+
+The card draws only the answers the server sends, in its order and with its words. A permission
+(the default `kind`) splits them into two groups: the allow group and the deny group. Each group is
+one small pill wearing its first answer's label, filled for the allow group, and its ▾ lists the
+group's answers. Deny ▾ adds Deny with a note, then the Block widths in destructive ink. A group of
+one answer is a plain pill that answers at once (an every-time ask). A reminder, a blocked step or
+an agent's ask shows each answer as its own small pill. The card is transparent with a hairline and
+never tinted.
+
+A reader who can't answer sees `waitingFor` ("Waiting for Priya") in place of the pills; an empty
+`answers` draws none. While an answer is on its way, from this card or `pending` from elsewhere, the
+pills hold; `disabled` holds them too. If an answer fails they free and a line says so; the
+server's `error` ("Already answered by Priya.") reads the same way. Once answered the card is one
+muted line: the server's words with ✓ or ✗, then Done, Running or Couldn't finish with Try again,
+and "Saved for … Agent permissions" under it when a rule was saved.
+
+<ComponentPreview
+  name="requestCard"
+  file="components/preview/request-card.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="request-card" />
+
+## Examples
+
+### Allowed three times
+
+The server lists Always allow first, so it leads the allow group and is the filled pill; the hint
+says why.
+
+<ComponentPreview
+  name="requestCardRepeat"
+  file="components/preview/request-card.tsx"
+/>
+
+### Every time
+
+<ComponentPreview
+  name="requestCardEveryTime"
+  file="components/preview/request-card.tsx"
+/>
+
+### From an automation
+
+<ComponentPreview
+  name="requestCardAutomation"
+  file="components/preview/request-card.tsx"
+/>
+
+### Waiting for someone else
+
+<ComponentPreview
+  name="requestCardWaiting"
+  file="components/preview/request-card.tsx"
+/>
+
+### Answering and a failed answer
+
+<ComponentPreview
+  name="requestCardStates"
+  file="components/preview/request-card.tsx"
+/>
+
+### Settled
+
+<ComponentPreview
+  name="requestCardAllowed"
+  file="components/preview/request-card.tsx"
+/>
+
+<ComponentPreview
+  name="requestCardSaved"
+  file="components/preview/request-card.tsx"
+/>
+
+<ComponentPreview
+  name="requestCardRunning"
+  file="components/preview/request-card.tsx"
+/>
+
+<ComponentPreview
+  name="requestCardFailed"
+  file="components/preview/request-card.tsx"
+/>
+
+<ComponentPreview
+  name="requestCardDenied"
+  file="components/preview/request-card.tsx"
+/>
+
+### Reminders, blocked steps and agents' asks
+
+<ComponentPreview
+  name="requestCardKinds"
+  file="components/preview/request-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/request-card.tsx"
+  name="RequestCardProps"
+/>
+
+## Accessibility
+
+- The card is busy (`aria-busy`) while an answer is on its way; a failed answer is an alert.
+- Each menu item reads its answer, then its line.
+- <kbd>Esc</kbd> in the deny note goes back to the pills, with focus on Deny.
+- When the card settles its settled words are announced, and if focus was in the card it moves to
+  the settled line.
+
+| Key                                 | Action                     |
+| ----------------------------------- | -------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Answer, or open a group    |
+| <kbd>Esc</kbd>                      | Close the menu or the note |
+
+<StatesTested name="request-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Draw the server's answers in the server's order, with its words."
+  dont="Add an answer, rename one or reorder them in the client."
+/>
+
+<DoDont
+  do="Show waitingFor to a reader who can't answer."
+  dont="Draw pills the reader may not press."
+/>

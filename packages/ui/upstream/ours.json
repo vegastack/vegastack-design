@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 357,
+    "total": 360,
     "fromExtras": 40
   },
   "items": {
@@ -2050,6 +2050,24 @@
       "family": "form",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
       "rationale": "Upstream has no search field. Merges search-input, panel-search and command-search's field into one part with size and variant (Search ds line); search-input stays until R2 (P43); no patch."
+    },
+    "request-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream ships no agent-ask card. One card for a permission ask, a reminder, a blocked step and an agent ask: the server's answers as small pills (permission grouped into Allow ▾ / Deny ▾), a hairline, no tint; replaces thread-request-card, chat-request-card and ask-card (kept until R2); no patch."
+    },
+    "question-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream's questionnaire is a review-step form with no per-question Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
+    },
+    "placeholder": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream ships no inline draft gap. A placeholder in a draft's text (decision 75): muted with a solid underline until filled, the trigger of its Pick; no patch."
     }
   }
 }

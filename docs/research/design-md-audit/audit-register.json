@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "322933c4f51e8895cfd0791cfbfabd0fd02ffa88e17525de7847364a66f1cffe",
+  "contractSha256": "15c1b0e18838138c3243d4777dc6e15d44d5e0b71f7672ea2a7fc9eeedda7a79",
   "expectedCounts": {
-    "totalRegistryItems": 967,
-    "components": 356,
+    "totalRegistryItems": 970,
+    "components": 359,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 19,
@@ -612,6 +612,39 @@
         "packages/ui/registry/ui/draft-block.tsx"
       ],
       "docsSlug": "/docs/components/draft-block",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "placeholder",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/placeholder.tsx"
+      ],
+      "docsSlug": "/docs/components/placeholder",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "request-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/request-card.tsx"
+      ],
+      "docsSlug": "/docs/components/request-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "question-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/question-card.tsx"
+      ],
+      "docsSlug": "/docs/components/question-card",
       "contractStatus": "reconciled"
     },
     {

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 967,
-    "components": 356,
+    "totalRegistryItems": 970,
+    "components": 359,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 19,
@@ -28,7 +28,7 @@
     "Data display": 100,
     "Content/marketing": 15,
     "Shared internals": 8,
-    "AI/chat": 79,
+    "AI/chat": 82,
     "Hooks": 16,
     "Block": 19,
     "Animated icons": 467
@@ -404,7 +404,10 @@
       "thread-task-list",
       "svg-image",
       "assistant-panel",
-      "context-usage"
+      "context-usage",
+      "placeholder",
+      "request-card",
+      "question-card"
     ],
     "Hooks": [
       "use-announcer",
@@ -12475,7 +12478,7 @@
       "phone": "planned",
       "registryType": "registry:ui",
       "title": "Draft Block",
-      "summary": "An agent's draft to send — an email, Slack message or event, edited in place with Send — or a text, WhatsApp or Teams message to send from your own app.",
+      "summary": "An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.",
       "status": "stable",
       "since": "0.166.0",
       "family": "chat",
@@ -12598,6 +12601,33 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "DraftFieldId",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DraftAction",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "DraftPlaceholder",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/draft-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -12622,7 +12652,14 @@
             "discarded",
             "error",
             "read-only",
-            "offline"
+            "offline",
+            "reopened",
+            "editable-fields",
+            "host-actions",
+            "placeholder-empty",
+            "placeholder-filled",
+            "send-waits-on-placeholder",
+            "fill-it"
           ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx + packages/ui/registry/ui/draft-block.test.tsx"
         },
@@ -12644,7 +12681,12 @@
             "sending-bolt",
             "attachments",
             "clamped",
-            "read-only"
+            "read-only",
+            "inline-rows",
+            "cc-bcc-link",
+            "placeholder",
+            "send-check",
+            "settled-row"
           ],
           "evidence": "packages/ui/registry/ui/draft-block.tsx"
         }
@@ -12684,9 +12726,11 @@
         "@vegastack/alert",
         "@vegastack/copy-button",
         "@vegastack/dropdown-menu",
-        "@vegastack/file-chip",
         "@vegastack/text-spinner",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/file-tile",
+        "@vegastack/file-kind",
+        "@vegastack/placeholder"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12717,6 +12761,546 @@
             {
               "name": "data-slot",
               "values": ["draft-block-fold"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "placeholder",
+      "registryType": "registry:ui",
+      "title": "Placeholder",
+      "summary": "A gap in a draft you're about to send: muted words on a faint wash with a solid underline until it is filled, then the value in ink; pressing it opens its picker, whose open state it wears.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/placeholder.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Placeholder",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Placeholder spreads its props on the button, so a Pick trigger's ref reaches it; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "PlaceholderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One look; empty and filled follow value."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Inline: it takes the size of the text around it."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["empty", "filled", "open", "disabled"],
+          "evidence": "packages/ui/registry/ui/placeholder.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["button-in-text", "named-while-empty"],
+          "evidence": "packages/ui/registry/ui/placeholder.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["empty", "filled", "open"],
+          "evidence": "packages/ui/registry/ui/placeholder.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Inline in running text."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The wash and underline colour change on duration-quick, 0ms under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/placeholder",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "placeholder",
+      "dataAttributes": {
+        "Placeholder": {
+          "attributes": [
+            {
+              "name": "data-empty",
+              "values": [""]
+            },
+            {
+              "name": "data-open",
+              "values": []
+            },
+            {
+              "name": "data-placeholder-id",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["placeholder"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
+    },
+    {
+      "name": "request-card",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Request Card",
+      "summary": "Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/request-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RequestCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "element",
+            "rationale": "The ref reaches the card, or its settled line once settled."
+          }
+        },
+        {
+          "name": "RequestCardAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestCardAnswerId",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestCardFact",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestCardKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RequestCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/request-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["permission", "reminder", "blocked", "agent-ask"],
+            "evidence": "packages/ui/registry/ui/request-card.tsx"
+          }
+        ],
+        "rationale": "kind picks grouped Allow and Deny pills (permission) or one pill per answer; no CVA."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fixed structural sizing; pills are Button size sm, shape pill."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "grouped",
+            "every-time",
+            "waiting",
+            "answering",
+            "disabled",
+            "error",
+            "deny-note",
+            "settled",
+            "saved",
+            "result-running",
+            "result-done",
+            "result-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/request-card.tsx + packages/ui/registry/ui/request-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["busy", "alert-error", "announced-settle", "focus-return"],
+          "evidence": "packages/ui/registry/ui/request-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["open", "waiting", "settled"],
+          "evidence": "packages/ui/registry/ui/request-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The pills wrap to a second line on a narrow card; no pill shrinks."
+      },
+      "motion": {
+        "status": "covered",
+        "mechanisms": ["keyed-presence"],
+        "reducedMotion": {
+          "status": "covered",
+          "rationale": "The settled line fades in through state tokens; Running pulses and stops under reduced motion (motion-reduce:animate-none)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/request-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/answer-menu",
+        "@vegastack/use-announcer"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "invariants": [
+        "A failed, pending or disabled answer holds then frees the pills; one press sends once",
+        "A reader who cannot answer sees waitingFor and no pills",
+        "Escape leaves the deny note with focus back on Deny; settling announces and keeps focus"
+      ],
+      "testFiles": ["packages/ui/registry/ui/request-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "request-card",
+      "dataAttributes": {
+        "RequestCard": {
+          "attributes": [
+            {
+              "name": "data-action",
+              "values": ["retry"]
+            },
+            {
+              "name": "data-answer",
+              "values": []
+            },
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-result",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "request-card",
+                "request-card-answers",
+                "request-card-error",
+                "request-card-facts",
+                "request-card-footnote",
+                "request-card-hint",
+                "request-card-label",
+                "request-card-logo",
+                "request-card-note",
+                "request-card-result",
+                "request-card-saved",
+                "request-card-settled",
+                "request-card-settled-words",
+                "request-card-title",
+                "request-card-waiting"
+              ]
+            },
+            {
+              "name": "data-status",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "question-card",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Question Card",
+      "summary": "An agent asks one question at a time: dots and \"2 of 3\", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/question-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "QuestionCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Takes no ref: it renders the stepper or, once a thread question settles, its line."
+          }
+        },
+        {
+          "name": "QuestionAnswers",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Takes no ref: a read-only list rendered from props."
+          }
+        },
+        {
+          "name": "QuestionCardProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionAnswersProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionData",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionItem",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionFormQuestion",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionFormOption",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionFormAnswer",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "QuestionFormLabels",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/question-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "data-mode",
+            "values": ["thread", "form"]
+          }
+        ],
+        "rationale": "thread answers the data-question part and settles into a line; form answers a batch together."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "Fills its container (the 680px thread column)."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "one-question",
+            "several",
+            "skip-one",
+            "skip-all",
+            "single-select",
+            "multi-select",
+            "something-else",
+            "notes",
+            "preview",
+            "sending",
+            "error",
+            "sent",
+            "disabled",
+            "pending",
+            "answered",
+            "skipped",
+            "recommended",
+            "fallback"
+          ],
+          "evidence": "packages/ui/registry/ui/question-card.tsx + packages/ui/registry/ui/question-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labelled-radiogroup",
+            "labelled-checkbox-group",
+            "number-key-shortcuts-on-focused-card",
+            "focus-on-question-change",
+            "alert-on-error",
+            "aria-busy"
+          ],
+          "evidence": "packages/ui/registry/ui/question-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "open",
+            "first",
+            "middle",
+            "last",
+            "something-else-open",
+            "answered-line",
+            "answered-fold",
+            "skipped-line",
+            "disabled"
+          ],
+          "evidence": "packages/ui/registry/ui/question-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Options, descriptions and the fallback line wrap; the preview scrolls sideways in its own box."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The step dot widths, the marks and the settle fade use motion tokens, which are 0ms under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/question-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/question-option-row",
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "invariants": [
+        "Thread answers go once, keyed by question id; a skipped question has no key, and Skip with nothing answered skips them all",
+        "A form sends one answer per question: options, trimmed own words and notes; an onSubmit error keeps it editable; disabled locks every answer",
+        "Number keys pick only in the card that holds focus; a new interactionId starts clean"
+      ],
+      "testFiles": ["packages/ui/registry/ui/question-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "question-card",
+      "dataAttributes": {
+        "QuestionAnswers": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["question-answer", "question-answers"]
             }
           ],
           "cssVariables": []
@@ -46034,7 +46618,7 @@
         },
         {
           "name": "PlanCardProps",
-          "kind": "interface",
+          "kind": "type",
           "source": "packages/ui/registry/ui/plan-card.tsx",
           "ref": {
             "status": "not-applicable",
@@ -46112,6 +46696,51 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "PlanCardPermissionProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/plan-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlanCardThreadProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/plan-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlanData",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/plan-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlanEffect",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/plan-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PLAN_EFFECTS",
+          "kind": "const",
+          "source": "packages/ui/registry/ui/plan-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -46156,7 +46785,18 @@
             "settled",
             "show-plan",
             "waiting",
-            "error"
+            "error",
+            "thread-mode",
+            "thread-approve-run",
+            "thread-approve-ask",
+            "thread-approve-one",
+            "keep-planning-note",
+            "reject-note",
+            "thread-read-only",
+            "thread-settled-line",
+            "thread-show-plan",
+            "changed-toggle",
+            "one-decision-per-version"
           ],
           "evidence": "packages/ui/registry/ui/plan-card.tsx + packages/ui/registry/ui/plan-card.test.tsx"
         },
@@ -46167,13 +46807,24 @@
             "answers-described-by-title",
             "settled-line-announced",
             "step-comment-names",
-            "focus-returns-on-cancel"
+            "focus-returns-on-cancel",
+            "thread-region-named-by-title",
+            "menu-item-descriptions"
           ],
           "evidence": "packages/ui/registry/ui/plan-card.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["pending", "diff", "request-changes", "settled", "narrow"],
+          "values": [
+            "pending",
+            "diff",
+            "request-changes",
+            "settled",
+            "narrow",
+            "thread-checklist",
+            "thread-pills",
+            "thread-settled"
+          ],
           "evidence": "packages/ui/registry/ui/plan-card.tsx"
         }
       },
@@ -46197,9 +46848,13 @@
       "docsSlug": "/docs/components/plan-card",
       "registryDependencies": [
         "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/effect-pill",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/item",
         "@vegastack/person-avatar",
+        "@vegastack/status-glyph",
         "@vegastack/textarea",
         "@vegastack/use-announcer"
       ],
@@ -46212,7 +46867,11 @@
         "While busy, the pressed answer spins and the others are disabled (no double answer)",
         "Request changes waits for a note, sends overall and step notes together, returns focus on cancel",
         "A settled answer is announced only on change; a keyboard answer moves focus to Show plan",
-        "A new plan version clears old notes; an answer from elsewhere never moves focus"
+        "A new plan version clears old notes; an answer from elsewhere never moves focus",
+        "Thread: one decision per version — a press holds every answer until a new state or version",
+        "Thread: with nothing that needs an OK there is one Approve (ask_before_changes)",
+        "Thread: without handlers the plan is read-only (Waiting for approval, no answers)",
+        "Thread: Reject carries its note from inside Keep planning"
       ],
       "testFiles": ["packages/ui/registry/ui/plan-card.test.tsx"],
       "coverage": {
@@ -46224,72 +46883,7 @@
         "vrt": "required"
       },
       "previewModule": "plan-card",
-      "dataAttributes": {
-        "PlanCard": {
-          "attributes": [
-            {
-              "name": "data-answer",
-              "values": [
-                "accept",
-                "accept-allow",
-                "reject",
-                "request-changes",
-                "send-changes"
-              ]
-            },
-            {
-              "name": "data-change",
-              "values": []
-            },
-            {
-              "name": "data-effect",
-              "values": []
-            },
-            {
-              "name": "data-icon-tone",
-              "values": [""]
-            },
-            {
-              "name": "data-risk",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "plan-card",
-                "plan-card-actions",
-                "plan-card-changes",
-                "plan-card-eyebrow",
-                "plan-card-fold",
-                "plan-card-goal",
-                "plan-card-header",
-                "plan-card-notes",
-                "plan-card-revision",
-                "plan-card-risk",
-                "plan-card-status",
-                "plan-card-step",
-                "plan-card-step-change",
-                "plan-card-step-comment",
-                "plan-card-step-detail",
-                "plan-card-step-note",
-                "plan-card-steps",
-                "plan-card-title",
-                "plan-card-toggle",
-                "plan-card-will-ask"
-              ]
-            },
-            {
-              "name": "data-state",
-              "values": []
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
+      "dataAttributes": {}
     },
     {
       "name": "popover",

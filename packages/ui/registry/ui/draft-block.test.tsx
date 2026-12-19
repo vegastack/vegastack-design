@@ -21,7 +21,7 @@ test("while it sends the block is busy and its buttons hold; a failure says why 
     />,
   );
   expect(
-    screen.container.querySelector('[data-slot="thread-block"]'),
+    screen.container.querySelector('[data-slot="draft-block"]'),
   ).toHaveAttribute("aria-busy", "true");
   const send = screen.container.querySelector<HTMLButtonElement>(
     '[data-action="send"]',

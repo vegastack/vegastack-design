@@ -1,0 +1,190 @@
+---
+title: Question Card
+description: An agent asks one question at a time — dots and "2 of 3", grouped option rows, Something else, Skip and Next, then Send or Send all; in a thread or as a form.
+audience: public
+registry: question-card
+status: preview
+since: 0.183.0
+a11y: named radio or checkbox groups, keyed choices, focus follows the question
+preview: questionCard
+---
+
+## Install
+
+<InstallSteps name="question-card" />
+
+## Usage
+
+```tsx
+import { QuestionAnswers, QuestionCard } from "@/components/ui/question-card";
+
+// In a thread: the `data-question` part.
+<QuestionCard
+  mode="thread"
+  data={questions}
+  fallback="If nobody answers by Wed 16 Dec, it goes with the recommended answers."
+  onSubmit={(answers) => answer(questions.interactionId, answers)}
+  onSkip={skip}
+/>;
+
+// A batch answered together.
+<QuestionCard
+  mode="form"
+  questions={batch}
+  disabled={!mayAnswer}
+  onSubmit={async (answers) => {
+    const sent = await answerAgent(answers);
+    return sent ? null : "Couldn't send your answers. Try again.";
+  }}
+/>;
+```
+
+`mode="thread"` sends the answers keyed by question id (a skipped question has no key) and holds
+until its answered or skipped state replaces it; a send that throws lets the person try again.
+`mode="form"` sends one answer per question, `{ selected, other?, notes? }`: resolve with an error
+to show it, which keeps the card editable, or with `null` once sent, which keeps it locked.
+`QuestionAnswers` reads a form's answers back.
+
+<ComponentPreview
+  name="questionCard"
+  file="components/preview/question-card.tsx"
+/>
+
+## Scope
+
+- One question at a time. Several show their dots and "2 of 3"; a tap on an earlier dot goes back.
+- In a thread, Skip skips that question only and moves on; Skip with nothing answered skips them
+  all (`onSkip`). A form has no Skip: every question needs an answer.
+- "Recommended" shows only where the agent sent one (a thread item's `recommended`, a form's
+  `recommended`); the fallback line shows only when the agent sent a date (`fallback`).
+- "Something else" opens a field in place for the person's own words.
+- `disabled` locks a form for a reader who may not answer, or once answered elsewhere; `pending`
+  holds either mode while the host sends; `error` shows the host's reason.
+
+## Anatomy
+
+<Anatomy name="question-card" />
+
+## Examples
+
+### One question
+
+Skip and Send.
+
+<ComponentPreview
+  name="questionCardOne"
+  file="components/preview/question-card.tsx"
+/>
+
+### The middle question
+
+<ComponentPreview
+  name="questionCardMiddle"
+  file="components/preview/question-card.tsx"
+/>
+
+### The last question
+
+Send all, with the fallback date the agent sent.
+
+<ComponentPreview
+  name="questionCardLast"
+  file="components/preview/question-card.tsx"
+/>
+
+### Something else
+
+<ComponentPreview
+  name="questionCardSomethingElse"
+  file="components/preview/question-card.tsx"
+/>
+
+### Answered
+
+Answered or skipped, a thread's card settles into one quiet line ("✓ You answered: …"), or a fold
+for several questions.
+
+<ComponentPreview
+  name="questionCardAnswered"
+  file="components/preview/question-card.tsx"
+/>
+
+### Form
+
+Several answers per question, own words and a note.
+
+<ComponentPreview
+  name="questionCardForm"
+  file="components/preview/question-card.tsx"
+/>
+
+### Locked
+
+<ComponentPreview
+  name="questionCardFormDisabled"
+  file="components/preview/question-card.tsx"
+/>
+
+### Answers
+
+<ComponentPreview
+  name="questionCardAnswers"
+  file="components/preview/question-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-card.tsx"
+  name="QuestionCardProps"
+/>
+
+### QuestionData
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-card.tsx"
+  name="QuestionData"
+/>
+
+### QuestionItem
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-card.tsx"
+  name="QuestionItem"
+/>
+
+### QuestionFormQuestion
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-card.tsx"
+  name="QuestionFormQuestion"
+/>
+
+### QuestionAnswers
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-card.tsx"
+  name="QuestionAnswersProps"
+/>
+
+## Accessibility
+
+- The options are a radio group (or a checkbox group for several answers) named by the question.
+- Focus moves to the new question's picked option, else its first, when the question changes.
+- Number keys belong to the card that holds focus, so two open cards never both pick.
+- A failed send shows its reason as an alert.
+
+| Key                         | Action                                             |
+| --------------------------- | -------------------------------------------------- |
+| <kbd>1</kbd>–<kbd>9</kbd>   | Pick an option (the last number is Something else) |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between options; one answer picks as it moves |
+| <kbd>Enter</kbd>            | Pick and move on, or send on the last question     |
+
+<StatesTested name="question-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Ask one thing per question and say in one sentence what each option means."
+  dont="Leave a blank in an answer for the person to fill: ask it here (decision 75)."
+/>

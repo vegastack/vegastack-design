@@ -1,0 +1,76 @@
+---
+title: Placeholder
+description: A gap in a draft you're about to send — muted words with a solid underline until it is filled, then the value in ink.
+audience: public
+registry: placeholder
+status: preview
+since: 0.183.0
+a11y: A button named for what it asks while empty; its picker's state while open
+preview: placeholder
+---
+
+## Install
+
+<InstallSteps name="placeholder" />
+
+## Usage
+
+```tsx
+import { Placeholder } from "@/components/ui/placeholder";
+
+<p>
+  The quote holds for{" "}
+  <Placeholder id="hold" label="how long" onFill={openPicker} />.
+</p>;
+```
+
+A placeholder is what an agent couldn't settle in a draft you're about to send (decision 75). It
+appears only inside drafts, never in an agent's answer: there, the agent asks through a
+[Question Card](/docs/components/question-card). Empty, it is the muted `label` on a faint wash with
+a solid underline; filled (`value`), it is the value in ink with a faint solid line, and it can still
+change until you send. Solid, never dotted, so a placeholder never reads as a value smart input
+decided ([Underline](/docs/components/underline)).
+
+Pressing it calls `onFill(id)`, which opens its picker; as the trigger of a
+[Pick](/docs/components/pick) it opens that picker itself, and while the picker is open it wears the
+same wash as an open underline, drawn with a spread shadow so the text never moves (`open` draws it
+by hand).
+
+<ComponentPreview
+  name="placeholder"
+  file="components/preview/placeholder.tsx"
+/>
+
+## Examples
+
+### In a draft, with its picker
+
+The anchors `{{ph:<id>}}` in a [Draft Block](/docs/components/draft-block)'s text become
+placeholders, each in its picker; Send waits while one is empty.
+
+<ComponentPreview
+  name="draftBlockPlaceholders"
+  file="components/preview/draft-block.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/placeholder.tsx"
+  name="PlaceholderProps"
+/>
+
+## Accessibility
+
+- A real button in the running text: Tab reaches it, Enter or Space opens its picker.
+- Empty, its name says what it asks ("how long, to fill"); filled, its name is the value.
+- The open wash is a spread shadow, so nothing in the sentence moves when the picker opens.
+
+<StatesTested name="placeholder" />
+
+## Do / Don't
+
+<DoDont
+  do="Put a placeholder in a draft for what the agent couldn't settle, and let Send wait for it."
+  dont="Leave a blank in an agent's answer, or draw a decided value as a placeholder."
+/>

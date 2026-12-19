@@ -22972,7 +22972,7 @@
       "name": "draft-block",
       "type": "registry:ui",
       "title": "Draft Block",
-      "description": "An agent's draft to send, edited in place: an email, a Slack message or a calendar event, with Send, Save as draft and Discard, settling into the server's line.",
+      "description": "An agent's draft to send, transparent with a hairline: an email, a Slack message or a calendar event with inline label and value rows, every field editable in place (the host decides which), placeholders that Send waits on, Send · Save as draft · ⋯ Don't send, settling into the server's line.",
       "categories": [
         "chat"
       ],
@@ -23001,9 +23001,11 @@
         "@vegastack/alert",
         "@vegastack/copy-button",
         "@vegastack/dropdown-menu",
-        "@vegastack/file-chip",
         "@vegastack/text-spinner",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/file-tile",
+        "@vegastack/file-kind",
+        "@vegastack/placeholder"
       ],
       "files": [
         {
@@ -23014,9 +23016,103 @@
       ],
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
-        "whenNotToUse": "A request for permission (ThreadRequestCard) or a composer for the person's own message (ChatComposer).",
+        "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.178.0",
-        "integrity": "sha256-FXr42hMsau/9WYdYj7GBMBSrLfrosXFf+F417kOBpMo="
+        "integrity": "sha256-Nd0x0RZTfwJ2VX9ma78g+Qmr7nCw85A0jiPYe09fI1k="
+      }
+    },
+    {
+      "name": "placeholder",
+      "type": "registry:ui",
+      "title": "Placeholder",
+      "description": "A gap in a draft you're about to send: muted words with a solid underline until it is filled, then the value in ink; pressing it opens its picker.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/placeholder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/placeholder.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A gap the agent couldn't fill inside a draft about to be sent (DraftBlock placeholders).",
+        "whenNotToUse": "A value smart input decided (Underline, FillValue), or anything in an agent's answer.",
+        "version": "0.183.0",
+        "integrity": "sha256-+71Vq1DGg9Z9N1TvrPIIc6IcqEPtg1cxfnTwDoUFTow="
+      }
+    },
+    {
+      "name": "request-card",
+      "type": "registry:ui",
+      "title": "Request Card",
+      "description": "Something an agent asks in a thread or a task: a permission (the server answers grouped into small Allow ▾ and Deny ▾ pills, a group of one as a plain pill), a reminder, a blocked step or an agent ask (one small pill per answer); a hint, Waiting for someone who can answer, and one settled line with the result and a saved rule. Replaces thread-request-card, chat-request-card and ask-card.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/answer-menu",
+        "@vegastack/use-announcer"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/request-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/request-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
+        "whenNotToUse": "The Inbox opened item or a Home card, which answer through RespondMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
+        "version": "0.183.0",
+        "integrity": "sha256-lJnKKpNnskauGS+Ja3JsXZL5wqPhGL4BYthc78C+KJM="
+      }
+    },
+    {
+      "name": "question-card",
+      "type": "registry:ui",
+      "title": "Question Card",
+      "description": "An agent asks one question at a time: dots and \"2 of 3\", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
+      "categories": [
+        "chat"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/question-option-row",
+        "@vegastack/textarea",
+        "@vegastack/thread-block"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/question-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/question-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
+        "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
+        "version": "0.183.0",
+        "integrity": "sha256-5mnopR1NHjiEsyDZa3UlSJoeWqKvyvF3jsxkHu+aziA="
       }
     },
     {
@@ -23229,7 +23325,7 @@
       "name": "plan-card",
       "type": "registry:ui",
       "title": "Plan Card",
-      "description": "An agent's plan before it acts: goal, numbered steps with effects and what they touch, assumptions, what it won't do, what it will ask, risk, and Accept, Accept and allow these in this chat, Request changes or Reject.",
+      "description": "An agent's plan before it acts, in two modes: a permission request (goal, steps with effects and what they touch, assumptions, what it won't do, what it will ask, risk; Accept, Accept and allow, Request changes or Reject) or the plan inside a thread (a hairline checklist; Approve and run, Approve, ask before changes, Keep planning).",
       "categories": [
         "chat"
       ],
@@ -23240,9 +23336,13 @@
       ],
       "registryDependencies": [
         "@vegastack/agent-face",
+        "@vegastack/badge",
         "@vegastack/button",
-        "@vegastack/effect-pill",
+        "@vegastack/collapsible",
+        "@vegastack/dropdown-menu",
+        "@vegastack/item",
         "@vegastack/person-avatar",
+        "@vegastack/status-glyph",
         "@vegastack/textarea",
         "@vegastack/use-announcer"
       ],
@@ -23254,10 +23354,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.",
+        "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.; mode=\"thread\" for a plan inside an agent's turn (was ChatPlanCard)",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.176.0",
-        "integrity": "sha256-hHBt9bCVoDzSVOAwWl6UrnHxm8d7Je0rK5BhQmPPuBk="
+        "integrity": "sha256-EI0B3QwR34FaE0Fr8wOnlnBzRQc/muyAP9F4jD5Ye2w="
       }
     },
     {

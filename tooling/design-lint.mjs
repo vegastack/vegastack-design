@@ -599,6 +599,14 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     },
   ],
   [
+    "registry/ui/placeholder.tsx",
+    {
+      counts: { button: 1 },
+      rationale:
+        "raw-interactive-html, a draft's placeholder (DS-2.40, decision 75): a gap inside running text that keeps the sentence's baseline, wraps with it and wears a solid underline; Button's box, height and padding would break the sentence",
+    },
+  ],
+  [
     "registry/ui/pick.tsx",
     {
       counts: { button: 5, input: 2 },
