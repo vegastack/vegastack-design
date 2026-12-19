@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "bc1b40543c1f70f34e92c60abb4fd24c7f4dba47c83cf65441ac6e513d8955d4",
+  "contractSha256": "0413f72d5148520b4bd8875f73e7f84efda4f3d2828b3482abd1dfceff509226",
   "expectedCounts": {
-    "totalRegistryItems": 919,
-    "components": 309,
+    "totalRegistryItems": 922,
+    "components": 312,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -3452,6 +3452,39 @@
         "packages/ui/registry/ui/frame-strip.tsx"
       ],
       "docsSlug": "/docs/components/frame-strip",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "icon-tile",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/icon-tile.tsx"
+      ],
+      "docsSlug": "/docs/components/icon-tile",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "file-tile",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/file-tile.tsx"
+      ],
+      "docsSlug": "/docs/components/file-tile",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "logo",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/logo.tsx"
+      ],
+      "docsSlug": "/docs/components/logo",
       "contractStatus": "reconciled"
     },
     {

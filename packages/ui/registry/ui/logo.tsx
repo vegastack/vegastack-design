@@ -1,0 +1,215 @@
+// @vegastack logo@0.183.0 sha256-GQkceePJ4BYkGW5FvOexiVb3HBzRDJ9/czs2Uj4Muhw=
+
+"use client";
+
+import * as React from "react";
+import { cn } from "@vegastack/design";
+import { BrandIcon } from "@vegastack/design/icons";
+import {
+  brandIconUrl,
+  brandSource,
+  type Brand,
+} from "@/components/ui/brand-logo";
+import { IconTile, type TagHue } from "@/components/ui/icon-tile";
+
+/* ---
+`Logo` is a company's or a provider's logo on a logo plate (ICO-11): a provider's official mark
+where its kit allows (`provider`), else a site's own icon (`src`, else the host app's favicon route
+for `domain` or the provider's site), on a white plate with a hairline inset ring, dimmed a little
+with a light ring in dark. Until the image has loaded, and when there is none or it fails, the
+name's monogram shows in a tag hue: a letter first, never a grey box.
+--- */
+
+/** The logo sizes, in px. */
+export type LogoSize = 14 | 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 56;
+
+const SIZE: Record<LogoSize, string> = {
+  14: "size-3.5",
+  16: "size-4",
+  18: "size-4.5",
+  20: "size-5",
+  24: "size-6",
+  28: "size-7",
+  32: "size-8",
+  36: "size-9",
+  40: "size-10",
+  56: "size-14",
+};
+
+// The monogram's letter, about half the plate.
+const LETTER: Record<LogoSize, string> = {
+  14: "text-2xs",
+  16: "text-2xs",
+  18: "text-2xs",
+  20: "text-2xs",
+  24: "text-xs",
+  28: "text-xs",
+  32: "text-sm",
+  36: "text-sm",
+  40: "text-base",
+  56: "text-xl",
+};
+
+const HUES: TagHue[] = [
+  "blue",
+  "cyan",
+  "green",
+  "lime",
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "magenta",
+  "purple",
+];
+
+/** A stable hue for a name, so a company's monogram keeps its colour everywhere. */
+function hueOf(name: string): TagHue {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return HUES[h % HUES.length]!;
+}
+
+/** "halohotels.in", "https://www.halohotels.in/x" → "halohotels.in". */
+function hostOf(domain: string): string | null {
+  const raw = domain.trim().toLowerCase();
+  if (!raw) return null;
+  try {
+    const host = new URL(raw.includes("://") ? raw : `https://${raw}`).hostname;
+    return host.replace(/^www\./, "") || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Props accepted by `Logo`. */
+export interface LogoProps extends Omit<
+  React.ComponentProps<"span">,
+  "children"
+> {
+  /** A provider (`slack`, `github`, `google-drive`…): its official mark, else its site icon. @default undefined */
+  provider?: Brand;
+  /** A company's site ("halohotels.in"): its icon through the host app's favicon route. @default undefined */
+  domain?: string | null;
+  /** The company's or provider's name: the accessible name and the monogram's letter. */
+  name: string;
+  /** A stored logo URL, which wins over `domain`. @default undefined */
+  src?: string | null;
+  /** `tile` is the rounded logo plate; `circle` for a person-like row. @default "tile" */
+  shape?: "tile" | "circle";
+  /** The plate's size in px. @default 24 */
+  size?: LogoSize;
+  /**
+   * Where a site's icon is served from, given the site and its page. The web app's own route by
+   * default; the desktop app and the docs site point elsewhere.
+   * @default (site) => `/api/favicon?site=${encodeURIComponent(site)}`
+   */
+  iconUrl?: (site: string, page: string) => string;
+}
+
+/**
+ * `Logo` — a company's or a provider's logo on a logo plate, with its monogram while it loads and
+ * when there is none. An image named by `name`; pass `aria-hidden` when the name sits beside it.
+ *
+ * @example
+ * <Logo domain="halohotels.in" name="Halo Hotels" size={32} />
+ *
+ * @example
+ * <Logo provider="slack" name="Slack" size={28} aria-hidden />
+ */
+export function Logo({
+  provider,
+  domain,
+  name,
+  src,
+  shape = "tile",
+  size = 24,
+  iconUrl = brandIconUrl,
+  className,
+  ...props
+}: LogoProps) {
+  const brand = provider
+    ? brandSource(provider, Math.round(size * 0.68))
+    : null;
+  const host = domain ? hostOf(domain) : null;
+  const imageSrc =
+    src ||
+    (host ? iconUrl(host, `https://${host}/`) : null) ||
+    (brand && !brand.mark ? iconUrl(brand.site, brand.page) : null);
+
+  const [state, setState] = React.useState<{
+    src: string | null;
+    status: "loaded" | "failed";
+  } | null>(null);
+  const loaded = state?.src === imageSrc && state.status === "loaded";
+  const failed = state?.src === imageSrc && state.status === "failed";
+  const showMark = !!brand?.mark;
+  const plate = showMark || (imageSrc && loaded);
+
+  return (
+    <span
+      data-slot="logo"
+      data-shape={shape}
+      data-size={size}
+      data-state={showMark ? "mark" : loaded ? "image" : "monogram"}
+      role="img"
+      aria-label={name}
+      {...props}
+      className={cn(
+        "relative inline-grid shrink-0 place-items-center overflow-hidden leading-none select-none",
+        shape === "circle" ? "rounded-full" : "rounded-tile",
+        SIZE[size],
+        plate &&
+          "bg-white shadow-[inset_0_0_0_0.5px_color-mix(in_oklch,var(--foreground)_10%,transparent)] dark:shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] dark:[&>*]:opacity-90",
+        className,
+      )}
+    >
+      {showMark ? (
+        <BrandIcon
+          icon={brand!.mark!}
+          variant="light"
+          aria-label=""
+          className={brand!.ownClearSpace ? "size-full" : "size-[68%]"}
+        />
+      ) : (
+        <>
+          {!loaded && (
+            <IconTile
+              aria-hidden
+              icon={(brand?.name ?? name).trim().charAt(0).toUpperCase()}
+              tone={hueOf(brand?.name ?? name)}
+              className={cn(
+                "absolute inset-0 size-full",
+                LETTER[size],
+                shape === "circle" && "rounded-full",
+              )}
+            />
+          )}
+          {imageSrc && !failed && (
+            <img
+              src={imageSrc}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className={cn(
+                "relative size-[68%] object-contain",
+                !loaded && "opacity-0",
+              )}
+              // An image that loaded or failed before hydration fires no event for React.
+              ref={(node) => {
+                if (!node?.complete || state?.src === imageSrc) return;
+                setState({
+                  src: imageSrc,
+                  status: node.naturalWidth > 0 ? "loaded" : "failed",
+                });
+              }}
+              onLoad={() => setState({ src: imageSrc, status: "loaded" })}
+              onError={() => setState({ src: imageSrc, status: "failed" })}
+            />
+          )}
+        </>
+      )}
+    </span>
+  );
+}

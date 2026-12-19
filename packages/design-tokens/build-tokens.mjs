@@ -24,6 +24,7 @@ import {
   toHex,
 } from "./accents.mjs";
 import { chartsDart } from "./charts.mjs";
+import { writePhoneManifest } from "./phone-manifest.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
 // SD's DTCG color pipeline stringifies oklch() with zero-padded components ("0.5050 0.0030 75.00").
@@ -182,7 +183,7 @@ writeFileSync("dist/utilities.css", readFileSync("src/utilities.css", "utf8")); 
 
 // 5. BRD-12 (amended 2026-11-18): the corner roles for every platform, from one source. Web reads
 // the CSS variables; the desktop app reads `corner-*` from this package; the Flutter app pulls
-// dist/corners.dart (scripts/pull-design-tokens.sh in the mobile repo). A capsule is 999 (any
+// dist/corners.dart (scripts/pull-design-system.sh in the mobile repo). A capsule is 999 (any
 // control is fully round at it) and a tile is a fraction of its size.
 const pkgVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
 const platforms = JSON.parse(
@@ -245,7 +246,7 @@ const dartTable = (name, table) =>
 writeFileSync(
   "dist/corners.dart",
   `// GENERATED from @vegastack/design-tokens ${pkgVersion} (BRD-12) — do not edit.\n` +
-    `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n` +
+    `// Pull a release with scripts/pull-design-system.sh; change a value in the design system.\n\n` +
     `/// The corner roles on a touch platform, in logical pixels. A capsule is ${CAPSULE}.\n` +
     dartTable("DesignCorners", corners.touch),
 );
@@ -258,7 +259,7 @@ writeFileSync("dist/charts.dart", chartsDart(compactModel, pkgVersion));
 // in em), pulled like corners.dart.
 const dartHeader = (rows) =>
   `// GENERATED from @vegastack/design-tokens ${pkgVersion} (${rows}) — do not edit.\n` +
-  `// Pull a release with scripts/pull-design-tokens.sh; change a value in the design system.\n\n`;
+  `// Pull a release with scripts/pull-design-system.sh; change a value in the design system.\n\n`;
 const firstFamily = (value) =>
   value
     .split(",")[0]
@@ -370,6 +371,9 @@ writeFileSync(
     `\n}\n\nabstract final class DesignLayout {\n  static const readingWidth = 720.0;\n  static const panelWidth = 320.0;\n  static const pageBarHeight = 48.0;\n}\n`,
 );
 
+// DS-2.16: the phone pulls every artifact above through one manifest (phone-manifest.mjs).
+const phoneArtifacts = writePhoneManifest(pkgVersion);
+
 console.log(
-  "tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/surfaces.dart, dist/stages.dart, dist/motion.dart, src/tokens.ts, src/accents.ts",
+  `tokens built: dist/theme.css, dist/base.css, dist/tokens.json, dist/corners.json, dist/corners.dart, dist/accents.json, dist/accents.dart, dist/charts.dart, dist/type.dart, dist/surfaces.dart, dist/stages.dart, dist/motion.dart, src/tokens.ts, src/accents.ts, dist/phone-manifest.json (${phoneArtifacts} phone artifacts)`,
 );
