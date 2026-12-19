@@ -1,0 +1,33 @@
+{
+  "$description": "DS-2.7 (ds-cleanup §5.7, foundations-audit P2): which haptic each moment plays on the phone, one table. `none` plays nothing. Scroll, page changes and typing never play one; a swipe plays at its threshold, never on commit; a destructive action plays at the confirm tap. The build writes dist/haptics.dart (`DesignHaptics.<moment>` → `HapticKind`).",
+  "kinds": [
+    "none",
+    "selection",
+    "light",
+    "medium",
+    "heavy",
+    "success",
+    "warning",
+    "error"
+  ],
+  "moments": {
+    "toggle": "selection",
+    "picker": "selection",
+    "segment": "selection",
+    "chip": "selection",
+    "swipeThreshold": "selection",
+    "swipeCommit": "none",
+    "send": "success",
+    "complete": "success",
+    "destructiveConfirm": "warning",
+    "error": "error",
+    "pullToRefreshArmed": "selection",
+    "recordingStart": "heavy",
+    "recordingStop": "medium",
+    "sheetSnap": "light",
+    "drawerOpen": "light",
+    "scroll": "none",
+    "pageChange": "none",
+    "typing": "none"
+  }
+}
