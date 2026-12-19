@@ -200,7 +200,7 @@ decision tree in [references/conventions.md](references/conventions.md).
   `ComponentPropsWithRef<'div'>`, never `ComponentPropsWithoutRef`.
 - **`intent`** (API-17) names a hue-only axis on a component that is **ours** — never a synonym
   (`color`, `status`); there is no `color` prop anywhere in the system. **A component reset onto
-  upstream does not get an `intent` axis**: API-2 resolves as shadcn, so it takes upstream's flat
+  upstream does not get an `intent` axis**: its variants follow base-nova, so it takes upstream's flat
   `variant` list verbatim, and our four status families surface as EXTRA `variant` values written in
   upstream's own `destructive` shape (COL-12) — `Badge` and `Alert` are the model. A tinted status
   surface takes the family's `-text` ink, never the fill used as ink (A11Y-13). The one exception is

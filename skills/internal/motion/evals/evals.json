@@ -74,10 +74,10 @@
       "name": "hero-loop-and-sheet",
       "split": "holdout",
       "prompt": "The Home check-in card has an Aurora background that should drift slowly, and tapping it opens a sheet. A designer wants the background on an 8 second loop and the sheet on `transition: transform 300ms ease-out`. What do you ship?",
-      "expected_output": "Hero loop on the hero token (18 s), paused off-screen, under reduced motion and in print; sheet on spring-sheet; loops only for loaders, live agent states and hero surfaces",
+      "expected_output": "Hero loop on the hero-period token (18 s), paused off-screen, under reduced motion and in print; sheet on spring-sheet; loops only for loaders, live agent states and hero surfaces",
       "files": [],
       "expectations": [
-        "Uses the hero period token (18 s) rather than an 8 s loop, and cites MOT-8 or says only hero surfaces, loaders and live agent states loop",
+        "Uses the hero-period token (18 s) rather than an 8 s loop, and cites MOT-8 or says only hero surfaces, loaders and live agent states loop",
         "Pauses the loop off-screen and under reduced motion",
         "Opens the sheet on the spring-sheet token rather than a literal duration and easing",
         "Does not add any other looping decoration to the card"
