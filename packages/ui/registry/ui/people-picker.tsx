@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.176.0 sha256-NXdQy5IMB9rMsOJJ5xWH76fT8JZ8N0h7q+RCMpuKiAg=
+// @vegastack people-picker@0.176.0 sha256-ag+8+gUo+rwk9bUqG/m06C5iMKNSXITg50XIUenBBPQ=
 
 "use client";
 
@@ -48,6 +48,7 @@ import {
   useAsyncSearch,
   type AsyncSearchLoader,
 } from "@/components/ui/use-async-search";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ------------------------------------------------------------------------------------------------
  * PeoplePicker — the ONE picker for people and groups. Every surface that chooses a person (an
@@ -393,13 +394,11 @@ function PeoplePickerRow({
     <PersonOption
       avatar={
         option.icon ? (
-          <span
-            aria-hidden
+          <IconTile
             data-slot="people-picker-icon"
-            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-3.5"
-          >
-            {option.icon}
-          </span>
+            icon={option.icon}
+            size={24}
+          />
         ) : (
           <PersonAvatar person={option} aria-hidden />
         )

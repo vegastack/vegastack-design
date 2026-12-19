@@ -3291,7 +3291,8 @@
         "@vegastack/responsive-dialog",
         "@vegastack/upload-progress",
         "@vegastack/use-announcer",
-        "@vegastack/use-mobile"
+        "@vegastack/use-mobile",
+        "@vegastack/file-tile"
       ],
       "files": [
         {
@@ -15331,7 +15332,8 @@
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -15960,7 +15962,8 @@
         "@vegastack/badge",
         "@vegastack/skeleton",
         "@vegastack/status-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/text-edit-grammar",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -20208,7 +20211,8 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -22861,7 +22865,8 @@
         "@vegastack/switch",
         "@vegastack/use-roving-focus",
         "@vegastack/use-mobile",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -23685,7 +23690,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/strength-bars"
+        "@vegastack/strength-bars",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {

@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.176.0 sha256-a5cLJ99s7x9GnxsyMPt2nzKlqd+8apF+e2XRJoFHelw=
+// @vegastack quick-actions@0.176.0 sha256-d3QvuK/BG0jbdEnLip/6Ix2/xUmScfQQsRxtUgvSa6k=
 
 "use client";
 
@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { useIsMobile } from "@/components/ui/use-mobile";
 import type { DragReorderMove } from "@/components/ui/use-drag-reorder";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ---
 Each person's quick actions on Home: a row of cards that scrolls sideways with Edit always last,
@@ -433,12 +434,7 @@ export function QuickActionsEditor({
 
   const row = (action: QuickActionOption) => (
     <span className="flex min-w-0 items-center gap-3">
-      <span
-        aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-tile bg-state-tile text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
-      >
-        {action.icon}
-      </span>
+      <IconTile icon={action.icon} size={32} className="text-foreground" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">{action.label}</span>
         {action.sublabel ? (

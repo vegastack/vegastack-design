@@ -3717,7 +3717,8 @@
         "@vegastack/responsive-dialog",
         "@vegastack/upload-progress",
         "@vegastack/use-announcer",
-        "@vegastack/use-mobile"
+        "@vegastack/use-mobile",
+        "@vegastack/file-tile"
       ],
       "files": [
         {
@@ -3730,7 +3731,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.178.0",
-        "integrity": "sha256-Nsulu6hlYIBCS45bcIut9rm2CYRfFu8F2rQn+t9uw4o="
+        "integrity": "sha256-fo9yHqf71KDt8K4/MrUYwbIKrcc/+fiAGQMHBjIsKXE="
       }
     },
     {
@@ -18760,7 +18761,8 @@
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -18773,7 +18775,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.176.0",
-        "integrity": "sha256-NXdQy5IMB9rMsOJJ5xWH76fT8JZ8N0h7q+RCMpuKiAg="
+        "integrity": "sha256-ag+8+gUo+rwk9bUqG/m06C5iMKNSXITg50XIUenBBPQ="
       }
     },
     {
@@ -19463,7 +19465,8 @@
         "@vegastack/badge",
         "@vegastack/skeleton",
         "@vegastack/status-chip",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/text-edit-grammar",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -19476,7 +19479,7 @@
         "whenToUse": "An AI SDK data-resource part, and every record an agent created, in a chat answer.",
         "whenNotToUse": "An inline mention in prose (ResourcePill, InlineChip), a record in a list or grid page (DataList, MediaCard).",
         "version": "0.178.0",
-        "integrity": "sha256-lO7MOI7QIDOV6OeErRxG/EVcbwgQ2m+1h/VTdY5fp3Q="
+        "integrity": "sha256-AlaeDrMtYTERY8TAfFZSIbhgX7DoDXQlp1/imW25S7g="
       }
     },
     {
@@ -24239,7 +24242,8 @@
         "@vegastack/switch",
         "@vegastack/tabs",
         "@vegastack/textarea",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -24252,7 +24256,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.182.0",
-        "integrity": "sha256-TLRq0fRC6wkbuueAE67qY5X89+BEljY7THiSnnhIpVs="
+        "integrity": "sha256-RrTu/JAiYZhqi3ICWLmFsLhH19hevlYDYrJ1cgwjNWA="
       }
     },
     {
@@ -27513,7 +27517,8 @@
         "@vegastack/switch",
         "@vegastack/use-roving-focus",
         "@vegastack/use-mobile",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -27526,7 +27531,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.176.0",
-        "integrity": "sha256-a5cLJ99s7x9GnxsyMPt2nzKlqd+8apF+e2XRJoFHelw="
+        "integrity": "sha256-d3QvuK/BG0jbdEnLip/6Ix2/xUmScfQQsRxtUgvSa6k="
       }
     },
     {
@@ -28424,7 +28429,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/stat",
-        "@vegastack/strength-bars"
+        "@vegastack/strength-bars",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -28437,7 +28443,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.182.0",
-        "integrity": "sha256-GQRVkb6QjXZyH593jYDeH1t5vZtqFGlsQitn6dFpzFs="
+        "integrity": "sha256-X/7z3uTdJAkanel6U/50D/j866icbQee32jWlQ/DYew="
       }
     },
     {

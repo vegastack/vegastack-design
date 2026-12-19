@@ -1,4 +1,4 @@
-// @vegastack contact-history@0.182.0 sha256-GQRVkb6QjXZyH593jYDeH1t5vZtqFGlsQitn6dFpzFs=
+// @vegastack contact-history@0.182.0 sha256-X/7z3uTdJAkanel6U/50D/j866icbQee32jWlQ/DYew=
 
 "use client";
 
@@ -21,6 +21,7 @@ import {
   strengthLevelFromBand,
   type StrengthBand,
 } from "@/components/ui/strength-bars";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ---
 `ContactHistory` is how a company, contact, lead or deal has been in touch, from what the
@@ -95,8 +96,6 @@ export interface NextActivity {
 // One tile: the record page's hairline card, its icon tile at the start (the inbox row's recipe).
 const TILE_CLASS =
   "flex min-w-0 items-start gap-3 rounded-card border border-border px-3 py-2.5";
-const ICON_TILE_CLASS =
-  "flex size-7 shrink-0 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-4";
 const TILES_GRID_CLASS =
   "grid min-w-0 grid-cols-1 gap-2 @lg/interaction-tiles:grid-cols-3";
 
@@ -150,9 +149,7 @@ export function InteractionTiles({
         data-tile={key}
         className={TILE_CLASS}
       >
-        <span aria-hidden className={ICON_TILE_CLASS}>
-          <Icon />
-        </span>
+        <IconTile icon={<Icon />} size={28} />
         <Stat className="flex-1">
           <StatLabel>{label}</StatLabel>
           {value ? (

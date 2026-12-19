@@ -1,4 +1,4 @@
-// @vegastack record-card@0.178.0 sha256-lO7MOI7QIDOV6OeErRxG/EVcbwgQ2m+1h/VTdY5fp3Q=
+// @vegastack record-card@0.178.0 sha256-AlaeDrMtYTERY8TAfFZSIbhgX7DoDXQlp1/imW25S7g=
 
 "use client";
 
@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip, type StatusChipProps } from "@/components/ui/status-chip";
 import { mentionStateLabel, withoutIdentifying } from "@/lib/text-edit-grammar";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordCard — a record as a card in a chat (L7): what an agent's AI SDK `data-resource` part
@@ -200,24 +201,21 @@ export function RecordCard({
         : null;
 
   const tile = (
-    <span
-      aria-hidden
+    <IconTile
       data-slot="record-card-icon"
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        compact ? "size-6 [&_svg:not([class*='size-'])]:size-3.5" : "size-8",
-      )}
-    >
-      {state === "restricted" ? (
-        <Lock />
-      ) : state === "trashed" ? (
-        <Trash2 />
-      ) : state === "unavailable" ? (
-        <Ban />
-      ) : (
-        (icon ?? <Link2 />)
-      )}
-    </span>
+      size={compact ? 24 : 32}
+      icon={
+        state === "restricted" ? (
+          <Lock />
+        ) : state === "trashed" ? (
+          <Trash2 />
+        ) : state === "unavailable" ? (
+          <Ban />
+        ) : (
+          (icon ?? <Link2 />)
+        )
+      }
+    />
   );
 
   // The title is the card's one control: a link (or a button for `onOpen` alone) whose box
