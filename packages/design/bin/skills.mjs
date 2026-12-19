@@ -144,7 +144,10 @@ function plainFiles(dir) {
       if (stat.isDirectory()) {
         if (!walk(child)) return false;
       } else if (stat.isFile()) {
-        out.push({ rel: relative(dir, child).split(sep).join("/"), abs: child });
+        out.push({
+          rel: relative(dir, child).split(sep).join("/"),
+          abs: child,
+        });
       } else return false;
     }
     return true;
@@ -158,7 +161,8 @@ function isShippedCopy(dir, skill) {
   if (!files || files.length === 0) return false;
   const skillMd = files.find((f) => f.rel === "SKILL.md");
   if (!skillMd) return false;
-  if (frontmatterName(readFileSync(skillMd.abs, "utf8")) !== skill) return false;
+  if (frontmatterName(readFileSync(skillMd.abs, "utf8")) !== skill)
+    return false;
   const shipped = shippedFiles(skill);
   return files.every(({ rel, abs }) =>
     (shipped[rel] ?? []).includes(
@@ -337,9 +341,7 @@ function install(argv) {
 
   const retired = retiredInstalls(opts);
   for (const path of retired.skipped) {
-    console.error(
-      `kept: modified or not ours — ${path}`,
-    );
+    console.error(`kept: modified or not ours — ${path}`);
   }
 
   if (planned.length === 0 && retired.found.length === 0) {
@@ -417,8 +419,7 @@ function install(argv) {
   for (const skill of skills) console.log(`  ${skill}`);
   if (removed.length) {
     console.log("\nRemoved retired skills this package used to ship:");
-    for (const dir of removed)
-      console.log(`  ${relative(opts.dir, dir)}`);
+    for (const dir of removed) console.log(`  ${relative(opts.dir, dir)}`);
   }
   console.log(
     "\nRestart your agent if it was already running, so it picks up the new directory.",

@@ -121,21 +121,24 @@ let examples;
 let voice;
 try {
   glossary = sections(copy, "Glossary");
-for (const added of sections(copy, "Added 18-12 (consistency review)"))
-  glossary.push({ ...added, title: "Added 18-12" });
-for (const added of sections(additions, "Glossary additions")) {
-  const into = glossary.find((section) => section.title === added.title);
-  if (into) {
-    if (into.head.length !== added.head.length)
-      throw new Error(
-        `gen-glossary: "${added.title}" columns differ from copy.md's`,
-      );
-    into.rows.push(...added.rows);
-  } else glossary.push(added);
-}
+  for (const added of sections(copy, "Added 18-12 (consistency review)"))
+    glossary.push({ ...added, title: "Added 18-12" });
+  for (const added of sections(additions, "Glossary additions")) {
+    const into = glossary.find((section) => section.title === added.title);
+    if (into) {
+      if (into.head.length !== added.head.length)
+        throw new Error(
+          `gen-glossary: "${added.title}" columns differ from copy.md's`,
+        );
+      into.rows.push(...added.rows);
+    } else glossary.push(added);
+  }
   never = sections(additions, "Never list")[0];
   examples = sections(copy, "Copy examples");
-  voice = copy.split("## Voice")[1]?.split(/\n---\n|\n## /)[0]?.trim();
+  voice = copy
+    .split("## Voice")[1]
+    ?.split(/\n---\n|\n## /)[0]
+    ?.trim();
 } catch (error) {
   invalid(error.message.replace(/^gen-glossary: /, ""));
 }

@@ -271,7 +271,10 @@ function plantOwn(dir, surface, folder, name, body = "") {
 
 test("install removes shipped copies of retired skills, on both surfaces", () => {
   for (const skill of Object.keys(SHIPPED)) {
-    assert.ok(RETIRED_SKILLS.includes(skill), `${skill} is not in RETIRED_SKILLS`);
+    assert.ok(
+      RETIRED_SKILLS.includes(skill),
+      `${skill} is not in RETIRED_SKILLS`,
+    );
     assert.ok(!existsSync(join(SKILLS, skill)), `${skill} is still bundled`);
   }
   const dir = scratch();
@@ -302,7 +305,10 @@ test("a retired skill the consumer modified is kept", () => {
   const { code, output } = run(["install", "--dir", dir]);
   assert.equal(code, 0);
   assert.ok(existsSync(join(edited, "SKILL.md")), "removed an edited copy");
-  assert.ok(existsSync(join(extra, "ours.md")), "removed a copy with an added file");
+  assert.ok(
+    existsSync(join(extra, "ours.md")),
+    "removed a copy with an added file",
+  );
   assert.match(output, /kept: modified or not ours/);
 });
 
