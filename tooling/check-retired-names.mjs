@@ -162,14 +162,20 @@ const BANNED_FILE_ALLOW = new Map([
   ["filter-bar-managed", "DS-2.9 renames it to filter-builder"],
   ["meeting-icon", "DS-2.9 renames it to recording-icon"],
   ["routine-row", "DS-2.29 retires it"],
-  ["sample-meeting", "review-split-01 sample data; rename to sample-recording (no task yet)"],
+  [
+    "sample-meeting",
+    "review-split-01 sample data; rename to sample-recording (no task yet)",
+  ],
   ["side-chat", "retired in R3 after BE-6.18 removes the app copy"],
   ["touchpoint-item", "DS-2.9 renames it to activity-item"],
 ]);
 const EXPORT_NAME_ALLOW = new Map([
   ["agent-name-lazy", "DS-2.9 renames it to names"],
   ["audio-player-global", "family module of audio-player"],
-  ["brand-logo-client", "client half of brand-logo; DS-2.22 replaces it with Logo"],
+  [
+    "brand-logo-client",
+    "client half of brand-logo; DS-2.22 replaces it with Logo",
+  ],
   ["breadcrumb-cascade", "family module of breadcrumb"],
   ["breadcrumb-drop-target", "family module of breadcrumb"],
   ["chart-view", "family module of chart"],
@@ -202,10 +208,7 @@ const EXPORT_NAME_ALLOW = new Map([
   ["use-mobile", "DS-2.29 merges it into use-media-query"],
   ["video-player-hls", "family module of video-player"],
 ]);
-const bannedSegment = new RegExp(
-  `(?:^|-)(${BANNED_WORDS.join("|")})`,
-  "u",
-);
+const bannedSegment = new RegExp(`(?:^|-)(${BANNED_WORDS.join("|")})`, "u");
 const stemOf = (segment) => segment.split(".")[0];
 const registryFiles = files.filter((f) => f.startsWith(REGISTRY));
 const bannedSeen = new Set();
@@ -242,7 +245,12 @@ for (const file of registryFiles) {
     else
       for (const part of e[2].split(","))
         if (part.trim() && !part.trim().startsWith("type "))
-          names.push(part.split(/\s+as\s+/u).at(-1).trim());
+          names.push(
+            part
+              .split(/\s+as\s+/u)
+              .at(-1)
+              .trim(),
+          );
   }
   const flat = stem.replaceAll("-", "");
   const matches = names.some((n) => n.toLowerCase().startsWith(flat));

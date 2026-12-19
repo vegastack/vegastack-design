@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.176.0 sha256-mEUhR1RDgn1KI4MTPymIembQ3Y4I3N5bkQ5vzcaLaUg=
+// @vegastack data-table-parts@0.176.0 sha256-P3xUzYLDFt1m4y4XCj7InR761/3cs8KOvUlu5fa7SxA=
 
 "use client";
 
@@ -323,7 +323,7 @@ export function columnCellClass(
     alignClass(columnAlignOf(column)),
     // Both directions are spelled out, not just the nowrap one. Batch 5 of the shadcn reset put
     // `Table` back on upstream's file, whose `TableCell` is `whitespace-nowrap` by default
-    // (LAY-6 resolves as **shadcn**), so a column that wants to wrap has to say so or `cn`'s
+    // (base-nova), so a column that wants to wrap has to say so or `cn`'s
     // merge leaves upstream's class standing.
     fill
       ? cn(

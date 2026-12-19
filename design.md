@@ -14,8 +14,8 @@ generated:
       sha256: "6ecea2bf4a2bf6783d1f53da37057218b37d209be9d7aa6d69b569c813fd24d8"
     config:
       path: "tooling/design-md.config.mjs"
-      bytes: 3330
-      sha256: "c46b2b0291b87e18f0a06e1297be7dc8c66b71718a8cbe5e6a3f8d29a4742b34"
+      bytes: 3318
+      sha256: "4588c26a32f5db3b8e776b3f33a73e6f844e0334e65707b405ffb398d6e14ce0"
     primitives:
       path: "packages/design-tokens/tokens/primitives.tokens.json"
       bytes: 3105
