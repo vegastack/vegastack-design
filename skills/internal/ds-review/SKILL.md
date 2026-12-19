@@ -92,7 +92,9 @@ finding: parity, coverage and the JSDoc exemption all used to read one hand-main
    too: it refuses to write a patch whose header carries no `# decisions:` line.
 
 **What to attack here.** A patch header naming an ID that is not a live **ours** row (the register
-holds only `ours` rows; everything else follows base-nova under its one header line). A hunk that
+holds only `ours` rows; everything else follows base-nova under its one header line). The fix names
+the live row that replaced it (FOC-1 → FOC-13, FOC-3 → FOC-16, FOC-4 → FOC-14, BRD-11 → BRD-12);
+a hunk whose behaviour has no live row is dropped or goes to the operator, never a new row. A hunk that
 implements nothing on its own header. A `no hunk` claim with no test pinning the engine behaviour it
 leans on. An exception assigned in `exception-map.json` that a component's patch silently does not
 carry. A `ring-3` or `focus-visible:ring-*` reintroduced by a careless upstream copy — `design-lint`'s
