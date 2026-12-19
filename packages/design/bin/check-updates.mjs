@@ -22,15 +22,22 @@
 //   npx vegastack-design check-updates
 //   npx vegastack-design check-updates --filter button,dialog --json
 //   npx vegastack-design check-updates --fail-on-update     # CI drift gate (exit 1 if stale)
-import { readFileSync, readdirSync, lstatSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  lstatSync,
+  existsSync,
+  realpathSync,
+} from "node:fs";
 import { join, resolve, basename, relative, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   itemHash,
   rewriteRegistryAliases,
   stripShadcnLeadingCommentPrologue,
 } from "./verify-registry-item.mjs";
 import { fetchRegistryWithRetry } from "./registry-fetch.mjs";
+import { destination, projectDirs, readOwnedRecord } from "./owned-files.mjs";
 
 const ITEM_NAME_SOURCE = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const VERSION_SOURCE =
@@ -63,8 +70,21 @@ Options:
   --fail-on-update    Exit 1 if any component has an update (for CI)
   --registry <url>    Override registry URL template (…/{name}.json)
   --cwd <path>        Project root holding components.json (default: cwd)
+  --rename-map <file> The migration manifest (default: the rename-map.json this CLI ships)
   --no-color          Disable ANSI colors
   -h, --help          Show this help
+
+Every installed copy is resolved against the complete registry index: its current owner is the
+item that ships its target; its previous owner is components.owned.json (the owned-files --json
+output a pull saves), else its provenance header. Per item, status is current, update, drift,
+removed (the registry no longer has it), new (a replacement for an installed item, per the
+release's rename-map.json, not installed yet) or error, with:
+  files     the installed copies it owns now (for a removed item: the ones to delete)
+  obsolete  copies it owned that no item ships any more (delete them)
+  moved     { file, to }: copies another item ships now (install that item)
+  replacedBy  the items rename-map.json names as its replacement (install them)
+--json also lists every obsolete path and every move ({ file, from, to }) at the top level.
+Paths are relative to --cwd.
 
 Config: reads the @vegastack registry url + headers from components.json; \${ENV} placeholders expand
 from .env.local / .env or the shell; falls back to VEGASTACK_REGISTRY + CF_ACCESS_CLIENT_ID/SECRET.
@@ -81,6 +101,7 @@ function parseArgs(argv) {
     dir: null,
     cwd: ".",
     registry: null,
+    renameMap: null,
     help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -93,7 +114,8 @@ function parseArgs(argv) {
       a === "--dir" ||
       a === "--cwd" ||
       a === "--registry" ||
-      a === "--filter"
+      a === "--filter" ||
+      a === "--rename-map"
     ) {
       const value = argv[i + 1];
       if (!value || value.startsWith("-"))
@@ -102,6 +124,7 @@ function parseArgs(argv) {
       if (a === "--dir") out.dir = value;
       else if (a === "--cwd") out.cwd = value;
       else if (a === "--registry") out.registry = value;
+      else if (a === "--rename-map") out.renameMap = value;
       else out.filter = value;
     } else throw new UsageError(`unknown option: ${a}`);
   }
@@ -464,7 +487,7 @@ function readInstalled(file, root, kind = "ui") {
         relativePath,
         name: m[1],
         content,
-        header: { version: m[2], hash: `sha256-${m[3]}` },
+        header: { name: m[1], version: m[2], hash: `sha256-${m[3]}` },
       }
     : { file, relativePath, name, content, header: null };
 }
@@ -496,21 +519,6 @@ function expectedVariantsForCompare(content, label, aliases, fileType) {
     aliases,
   );
   return new Set([exact, stripped]);
-}
-
-const TARGET_ROOTS = [
-  ["@ui/", "ui"],
-  ["@lib/", "lib"],
-  ["@hooks/", "hooks"],
-];
-
-/** A registry file's install location as `<root kind>/<path>`, or undefined for other targets. */
-function targetPath(file) {
-  if (typeof file?.target !== "string") return undefined;
-  for (const [prefix, kind] of TARGET_ROOTS)
-    if (file.target.startsWith(prefix))
-      return `${kind}/${file.target.slice(prefix.length)}`;
-  return undefined;
 }
 
 async function mapLimit(values, limit, fn) {
@@ -558,6 +566,31 @@ function makeColor(enabled) {
 // through this, including the `could not reach the registry at ${url}` line that echoed the token.
 function terminalText(value) {
   return redact(value).replace(/[\u0000-\u001f\u007f-\u009f]/g, "\uFFFD");
+}
+
+/**
+ * The migration manifest (`rename-map.json`, shipped beside this CLI; DS-1.1): for every release,
+ * `parts` maps an old item to its replacement and `files` an old file name (no extension) to the
+ * item that now ships it. Read as old name → Set of replacements across every release.
+ */
+function readRenameMap(path) {
+  const file = path
+    ? resolve(path)
+    : fileURLToPath(new URL("./rename-map.json", import.meta.url));
+  const out = { parts: new Map(), files: new Map() };
+  if (!path && !existsSync(file)) return out;
+  let map;
+  try {
+    map = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    throw new Error(`the rename map ${file} is not readable JSON`);
+  }
+  for (const release of Object.values(map?.maps ?? {}))
+    for (const kind of ["parts", "files"])
+      for (const [from, to] of Object.entries(release?.[kind] ?? {}))
+        if (typeof to === "string" && ITEM_NAME_RE.test(to))
+          out[kind].set(from, new Set([...(out[kind].get(from) ?? []), to]));
+  return out;
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────────────────────────
@@ -632,7 +665,6 @@ export async function main(argv) {
     return 2;
   }
   const remote = new Map();
-  const targetOwners = new Map();
   for (const item of index.items ?? []) {
     if (
       !item ||
@@ -653,88 +685,140 @@ export async function main(argv) {
       return 2;
     }
     remote.set(item.name, item);
-    for (const file of item.files) {
-      const target = targetPath(file);
-      if (!target) continue;
-      if (targetOwners.has(target)) {
+  }
+
+  let renames;
+  try {
+    renames = readRenameMap(opts.renameMap);
+  } catch (err) {
+    console.error(`✗ ${terminalText(err.message)}`);
+    return 2;
+  }
+  let record;
+  try {
+    record = readOwnedRecord(cwd);
+  } catch (err) {
+    console.error(`✗ ${terminalText(err.message)}`);
+    return 2;
+  }
+
+  // One canonical map of every registry destination in this project → its item, through the
+  // resolver owned-files uses: a target is judged by where it lands, never by how it is spelled.
+  const aliases = componentsJson?.aliases ?? {};
+  const dirs = projectDirs(cwd, aliases, dir);
+  const destOwner = new Map(); // absolute path → item name
+  const itemDests = new Map(); // item name → [{ path, entry }]
+  for (const item of remote.values()) {
+    const dests = [];
+    for (const entry of item.files) {
+      const path = destination(cwd, dirs, entry.target);
+      if (!path) continue;
+      const owner = destOwner.get(path);
+      if (owner && owner !== item.name) {
         console.error(
           "✗ registry index maps more than one item to the same @ui target",
         );
         return 2;
       }
-      targetOwners.set(target, item.name);
+      destOwner.set(path, item.name);
+      dests.push({ path, entry });
     }
+    itemDests.set(item.name, dests);
   }
 
-  // scan for installed VegaStack components:
-  //  - headered files (our own tooling / older CLIs preserve the provenance line) — always included
-  //  - headerless files whose basename matches a registry item — the REAL `shadcn add` strips
-  //    the header, so this is the normal consumer case
-  //  - headerless files NOT in the index are skipped (they're the consumer's own components)
-  let installedFiles;
+  // Installed copies: headered files in the scanned folders, every registry destination that is
+  // installed (with --dir: only inside that folder), and every copy the ownership record names.
+  // Each has a current owner (the item whose destination it is) and a previous owner (the
+  // record's item; before the project has a record, its provenance header's). A copy whose owner
+  // changed is `moved`; one no item ships any more is `obsolete`; a previous owner the index no
+  // longer has is `removed`. A headerless, unrecorded file no item ships is the app's own.
+  const scanRoots = opts.dir
+    ? [dir]
+    : [dir, ...resolveExtraRoots(cwd, componentsJson, dir).map((r) => r.dir)];
+  const candidates = new Set();
   try {
-    installedFiles = [
-      ...walk(dir).map((file) => readInstalled(file, dir, "ui")),
-      ...(opts.dir ? [] : resolveExtraRoots(cwd, componentsJson, dir)).flatMap(
-        ({ kind, dir: extra }) =>
-          walk(extra).map((file) => readInstalled(file, extra, kind)),
-      ),
-    ];
+    for (const scanRoot of scanRoots)
+      for (const file of walk(scanRoot)) candidates.add(file);
   } catch (err) {
     console.error(`✗ ${terminalText(err.message)}`);
     return 2;
   }
-  const grouped = new Map();
-  for (const installedFile of installedFiles.filter(Boolean)) {
-    const itemName = installedFile.header
-      ? installedFile.name
-      : targetOwners.get(installedFile.relativePath);
-    if (!itemName) continue;
-    const group = grouped.get(itemName) ?? { name: itemName, files: [] };
-    group.files.push(installedFile);
-    grouped.set(itemName, group);
+  for (const path of destOwner.keys())
+    if (!opts.dir || path.startsWith(dir + sep)) candidates.add(path);
+  // A recorded copy counts inside the same boundary as the scan: with --dir, only inside that
+  // folder (the registry's destinations are remapped there too), so a copy outside it is neither
+  // judged obsolete nor allowed to make an empty --dir look checked.
+  for (const rel of record?.keys() ?? []) {
+    const path = resolve(cwd, rel);
+    if (path.startsWith(cwd + sep) && (!opts.dir || path.startsWith(dir + sep)))
+      candidates.add(path);
   }
-  let installed = [...grouped.values()];
-  if (opts.filter) {
-    const res = opts.filter.split(",").map((s) => globToRe(s.trim()));
-    installed = installed.filter((c) => res.some((re) => re.test(c.name)));
-  }
-  if (installed.length === 0) {
-    // `--fail-on-update` is the CI drift gate. Exiting 0 here would make it FAIL OPEN: a project
-    // whose components live outside the default path (any monorepo, any package-based layout, or a
-    // wrong `--dir`) would get a permanently green gate that checked nothing at all. Zero components
-    // under an explicit gate is a misconfiguration, not a clean bill of health — say so and fail.
-    // Without the gate flag this stays informational and exits 0, since "no components yet" is a
-    // legitimate state for a project mid-setup.
-    const gateOnEmpty = opts.failOnUpdate === true;
-    if (opts.json)
-      console.log(
-        JSON.stringify(
-          {
-            registry: idxUrl,
-            checked: 0,
-            updates: 0,
-            items: [],
-            ...(gateOnEmpty ? { error: "no-components-found" } : {}),
-          },
-          null,
-          2,
-        ),
-      );
-    else if (gateOnEmpty)
-      console.error(
-        `✗ no VegaStack components found in ${terminalText(dir)}, but --fail-on-update was set.\n` +
-          `  A drift gate that scans nothing passes vacuously, so this is an error, not a pass.\n` +
-          `  Point it at the right directory (\`--dir <path>\`) or drop --fail-on-update.`,
-      );
-    else
-      console.log(
-        `No VegaStack components found in ${terminalText(dir)}. (Add some with \`shadcn add @vegastack/<name>\`.)`,
-      );
-    return gateOnEmpty ? 1 : 0;
+  const realRoots = [cwd, ...scanRoots].map((root) => {
+    try {
+      return realpathSync(root);
+    } catch {
+      return root;
+    }
+  });
+  const projectPath = (file) => relative(cwd, file).split(sep).join("/");
+  const installedFiles = [];
+  for (const file of candidates) {
+    try {
+      if (!lstatSync(file).isFile()) continue;
+      const real = realpathSync(file);
+      if (!realRoots.some((root) => real.startsWith(root + sep))) continue;
+    } catch {
+      continue; // not installed (or deleted since the record was written)
+    }
+    const copy = readInstalled(file, cwd);
+    if (!copy) continue;
+    const path = projectPath(file);
+    const before = record
+      ? (record.get(path) ?? null)
+      : (copy.header?.name ?? null);
+    const now = destOwner.get(file) ?? null;
+    if (!before && !now) continue;
+    installedFiles.push({ ...copy, path, before, now });
   }
 
-  const aliases = componentsJson?.aliases ?? {};
+  const grouped = new Map();
+  const groupFor = (name) => {
+    const group = grouped.get(name) ?? { name, files: [] };
+    grouped.set(name, group);
+    return group;
+  };
+  const obsoleteBy = new Map(); // previous owner → project paths no item ships any more
+  const movedFrom = new Map(); // previous owner → [{ file, to }]
+  const headerVersion = new Map(); // previous owner → installed version, from a header
+  for (const installedFile of installedFiles) {
+    const { path, before, now, header } = installedFile;
+    if (header && header.name === before)
+      headerVersion.set(before, headerVersion.get(before) ?? header.version);
+    if (now) {
+      groupFor(now).files.push(installedFile);
+      if (before && before !== now)
+        movedFrom.set(before, [
+          ...(movedFrom.get(before) ?? []),
+          { file: path, to: now },
+        ]);
+    } else {
+      obsoleteBy.set(before, [...(obsoleteBy.get(before) ?? []), path]);
+    }
+  }
+  // A surviving item that lost or gave away files keeps a row (its remaining files are compared);
+  // one the index no longer has becomes a `removed` row.
+  const removedNames = [];
+  for (const name of new Set([...obsoleteBy.keys(), ...movedFrom.keys()])) {
+    if (remote.has(name)) groupFor(name);
+    else removedNames.push(name);
+  }
+  const keep = opts.filter
+    ? (() => {
+        const res = opts.filter.split(",").map((s) => globToRe(s.trim()));
+        return (name) => res.some((re) => re.test(name));
+      })()
+    : () => true;
+  const installed = [...grouped.values()].filter((group) => keep(group.name));
 
   // Resolve each installed file by comparing alias-normalized CONTENT against the verified current
   // item. A provenance header is identity/version metadata only: trusting it without reading the
@@ -747,25 +831,11 @@ export async function main(argv) {
   async function resolveStatus(group) {
     const r = remote.get(group.name);
     const firstHeader = group.files.find(({ header }) => header)?.header;
-    if (!r)
-      return {
-        name: group.name,
-        current: firstHeader?.version ?? null,
-        latest: null,
-        status: "missing",
-      };
-
-    const expectedTargets = (r.files ?? []).map(targetPath).filter(Boolean);
-    const installedByTarget = new Map(
-      group.files.map((file) => [file.relativePath, file]),
+    const dests = itemDests.get(group.name) ?? [];
+    const installedByPath = new Map(
+      group.files.map((file) => [file.file, file]),
     );
-    const missingTargets = expectedTargets.filter(
-      (target) => !installedByTarget.has(target),
-    );
-    const unexpectedTargets = group.files.filter(
-      (file) => !expectedTargets.includes(file.relativePath),
-    );
-    if (missingTargets.length || unexpectedTargets.length) {
+    if (dests.some(({ path }) => !installedByPath.has(path))) {
       return {
         name: group.name,
         current: firstHeader?.version ?? null,
@@ -782,23 +852,29 @@ export async function main(argv) {
       if (item.name !== group.name || !Array.isArray(item.files)) {
         throw new Error("registry item identity/files contract mismatch");
       }
-      const fetchedTargets = item.files.map(targetPath).filter(Boolean);
-      const sortedFetchedTargets = [...fetchedTargets].sort();
-      const sortedExpectedTargets = [...expectedTargets].sort();
+      const targetsOf = (files) =>
+        files
+          .map((entry) => entry?.target)
+          .filter((target) => typeof target === "string")
+          .sort();
+      const fetchedTargets = targetsOf(item.files);
+      const expectedTargets = targetsOf(r.files);
       if (
         new Set(fetchedTargets).size !== fetchedTargets.length ||
-        sortedFetchedTargets.length !== sortedExpectedTargets.length ||
-        sortedFetchedTargets.some(
-          (target, index) => target !== sortedExpectedTargets[index],
-        )
+        fetchedTargets.length !== expectedTargets.length ||
+        fetchedTargets.some((target, i) => target !== expectedTargets[i])
       ) {
         throw new Error(
           "registry item file-target set does not match the registry index contract",
         );
       }
+      const fetchedByTarget = new Map(
+        item.files.map((entry) => [entry.target, entry]),
+      );
       if (
-        item.files.some(
-          (entry) => targetPath(entry) && typeof entry.content !== "string",
+        dests.some(
+          ({ entry }) =>
+            typeof fetchedByTarget.get(entry.target)?.content !== "string",
         )
       ) {
         throw new Error("registry item contains a non-string component file");
@@ -810,25 +886,15 @@ export async function main(argv) {
       ) {
         throw new Error("registry item integrity does not match the index");
       }
-      let same = true;
-      for (const entry of item.files ?? []) {
-        const target = targetPath(entry);
-        if (!target) continue;
-        const local = installedByTarget.get(target);
-        const expectedVariants = expectedVariantsForCompare(
-          entry.content ?? "",
-          target,
+      const same = dests.every(({ path, entry }) => {
+        const fetched = fetchedByTarget.get(entry.target);
+        return expectedVariantsForCompare(
+          fetched.content,
+          fetched.target,
           aliases,
-          entry.type,
-        );
-        if (
-          !local ||
-          !expectedVariants.has(normalizeForCompare(local.content, aliases))
-        ) {
-          same = false;
-          break;
-        }
-      }
+          fetched.type,
+        ).has(normalizeForCompare(installedByPath.get(path).content, aliases));
+      });
       const headerMatchesCurrent = group.files.every(
         ({ header }) =>
           !header || (r.meta?.integrity && header.hash === r.meta.integrity),
@@ -850,16 +916,131 @@ export async function main(argv) {
     }
   }
 
-  const rows = (await mapLimit(installed, 8, resolveStatus)).sort((a, b) => {
-    const rank = { error: 0, update: 1, drift: 1, current: 2, missing: 3 };
-    return rank[a.status] - rank[b.status] || a.name.localeCompare(b.name);
-  });
+  const movesOf = (name) => movedFrom.get(name) ?? [];
+  const rows = [
+    ...(await mapLimit(installed, 8, async (group) => ({
+      ...(await resolveStatus(group)),
+      files: group.files.map(({ path }) => path).sort(),
+      obsolete: (obsoleteBy.get(group.name) ?? []).sort(),
+      moved: movesOf(group.name),
+    }))),
+    // Its files are the copies no item ships any more: a pull deletes them and never asks the
+    // registry for this name. A copy that moved to another item is that item's now.
+    ...removedNames.filter(keep).map((name) => ({
+      name,
+      current: headerVersion.get(name) ?? null,
+      latest: null,
+      status: "removed",
+      note: "not in the registry (removed or renamed)",
+      files: (obsoleteBy.get(name) ?? []).sort(),
+      obsolete: (obsoleteBy.get(name) ?? []).sort(),
+      moved: movesOf(name),
+    })),
+  ];
+  // The release's migration manifest (rename-map.json): an installed item another one replaces
+  // names it in `replacedBy`, and a replacement this project does not have yet is a `new` row, so
+  // a pull installs it beside the old item (P43: published beside, retired later).
+  const installedNames = new Set(rows.map((row) => row.name));
+  const added = new Map();
+  for (const row of rows) {
+    const next = new Set(
+      [...(renames.parts.get(row.name) ?? [])].filter((name) =>
+        remote.has(name),
+      ),
+    );
+    for (const file of row.obsolete) {
+      const stem = file
+        .split("/")
+        .at(-1)
+        .replace(/\.[^.]+$/, "");
+      for (const name of renames.files.get(stem) ?? [])
+        if (remote.has(name)) next.add(name);
+    }
+    row.replacedBy = [...next].sort();
+    for (const name of next)
+      if (!installedNames.has(name) && keep(name))
+        added.set(name, [...(added.get(name) ?? []), row.name]);
+  }
+  for (const [name, replaces] of added)
+    rows.push({
+      name,
+      current: null,
+      latest: remote.get(name).meta.version,
+      status: "new",
+      note: `replaces ${replaces.sort().join(", ")}`,
+      files: [],
+      obsolete: [],
+      moved: [],
+      replacedBy: [],
+      replaces: replaces.sort(),
+    });
+  const rank = {
+    error: 0,
+    update: 1,
+    drift: 1,
+    new: 1,
+    current: 2,
+    removed: 3,
+  };
+  rows.sort(
+    (a, b) => rank[a.status] - rank[b.status] || a.name.localeCompare(b.name),
+  );
+
+  if (rows.length === 0) {
+    // `--fail-on-update` is the CI drift gate. Exiting 0 here would make it FAIL OPEN: a project
+    // whose components live outside the default path (any monorepo, any package-based layout, or a
+    // wrong `--dir`) would get a permanently green gate that checked nothing at all. Zero components
+    // under an explicit gate is a misconfiguration, not a clean bill of health — say so and fail.
+    // Without the gate flag this stays informational and exits 0, since "no components yet" is a
+    // legitimate state for a project mid-setup.
+    const gateOnEmpty = opts.failOnUpdate === true;
+    if (opts.json)
+      console.log(
+        JSON.stringify(
+          {
+            registry: idxUrl,
+            checked: 0,
+            updates: 0,
+            items: [],
+            obsolete: [],
+            moved: [],
+            ...(gateOnEmpty ? { error: "no-components-found" } : {}),
+          },
+          null,
+          2,
+        ),
+      );
+    else if (gateOnEmpty)
+      console.error(
+        `✗ no VegaStack components found in ${terminalText(dir)}, but --fail-on-update was set.\n` +
+          `  A drift gate that scans nothing passes vacuously, so this is an error, not a pass.\n` +
+          `  Point it at the right directory (\`--dir <path>\`) or drop --fail-on-update.`,
+      );
+    else
+      console.log(
+        `No VegaStack components found in ${terminalText(dir)}. (Add some with \`shadcn add @vegastack/<name>\`.)`,
+      );
+    return gateOnEmpty ? 1 : 0;
+  }
+
+  const obsolete = rows.flatMap((row) => row.obsolete).sort();
+  const moved = rows
+    .flatMap((row) =>
+      row.moved.map(({ file, to }) => ({ file, from: row.name, to })),
+    )
+    .sort((a, b) => a.file.localeCompare(b.file));
 
   // A removed/renamed installed item is actionable drift too: silently treating it as current
-  // leaves dead, unmaintained code in the consumer and defeats --fail-on-update.
+  // leaves dead, unmaintained code in the consumer and defeats --fail-on-update. So is a copy left
+  // behind by a shrunk item, one another item now ships, and a replacement not installed yet.
   const updates = rows.filter(
     (r) =>
-      r.status === "update" || r.status === "drift" || r.status === "missing",
+      r.status === "update" ||
+      r.status === "drift" ||
+      r.status === "removed" ||
+      r.status === "new" ||
+      r.obsolete.length > 0 ||
+      r.moved.length > 0,
   );
   const errors = rows.filter((r) => r.status === "error");
 
@@ -872,6 +1053,8 @@ export async function main(argv) {
           updates: updates.length,
           errors: errors.length,
           items: rows,
+          obsolete,
+          moved,
         },
         null,
         2,
@@ -900,13 +1083,14 @@ export async function main(argv) {
     update: color.yellow("⬆"),
     drift: color.yellow("≈"),
     current: color.green("✓"),
-    missing: color.dim("?"),
+    removed: color.dim("?"),
+    new: color.yellow("+"),
   };
   for (const r of rows) {
     const ver =
       r.status === "update"
         ? `${r.current} → ${r.latest ?? "?"}`
-        : r.status === "drift"
+        : r.status === "drift" || r.status === "new"
           ? `→ ${r.latest ?? "?"}`
           : (r.current ?? r.latest ?? "—");
     const note =
@@ -920,13 +1104,27 @@ export async function main(argv) {
             ? color.yellow(
                 "differs from registry (update or local edits — review with --diff)",
               )
-            : r.status === "current"
-              ? color.dim("up to date")
-              : color.dim("not in registry (renamed/removed)");
+            : r.status === "new"
+              ? color.yellow(`new: ${terminalText(r.note)} (install it)`)
+              : r.status === "current"
+                ? color.dim("up to date")
+                : color.dim("not in registry (renamed/removed)");
     console.log(
       `  ${GLYPH[r.status]}  ${r.name.padEnd(nameW)}  ${String(ver).padEnd(16)}  ${note}`,
     );
   }
+  for (const file of obsolete)
+    console.log(
+      color.yellow(
+        `  obsolete  ${terminalText(file)}  (no registry item ships it any more; delete it)`,
+      ),
+    );
+  for (const move of moved)
+    console.log(
+      color.yellow(
+        `  moved     ${terminalText(move.file)}  ${move.from} → ${move.to} (install ${move.to})`,
+      ),
+    );
   console.log("");
   if (errors.length) {
     console.log(
@@ -935,8 +1133,13 @@ export async function main(argv) {
       ),
     );
   } else if (updates.length) {
-    const refreshable = updates.find((row) => row.status !== "missing");
-    const removed = updates.filter((row) => row.status === "missing");
+    const refreshable = updates.find(
+      (row) =>
+        row.status === "update" ||
+        row.status === "drift" ||
+        row.status === "new",
+    );
+    const removed = updates.filter((row) => row.status === "removed");
     console.log(color.bold(`${updates.length} actionable change(s) found.`));
     if (refreshable) {
       console.log("Review & apply registry updates (repeat per component):");
@@ -1023,6 +1226,15 @@ export async function fetchRegistryIndex({
   return { url: shown, items: index.items };
 }
 
+/**
+ * Exit once stdout has drained: `process.exit()` right after a large `--json` print cuts a pipe
+ * off at 64 KB (the reader gets truncated JSON).
+ */
+export function exitAfterFlush(code) {
+  // Never resolves: an awaiting caller stops here until the process exits.
+  return new Promise(() => process.stdout.write("", () => process.exit(code)));
+}
+
 export { terminalText, PROVENANCE_RE, ITEM_NAME_RE };
 
 // standalone execution (so `node check-updates.mjs` works; the dispatcher imports main() instead)
@@ -1030,5 +1242,5 @@ if (
   import.meta.url === pathToFileURL(process.argv[1] ?? "").href ||
   basename(process.argv[1] ?? "") === "check-updates.mjs"
 ) {
-  main(process.argv.slice(2)).then((code) => process.exit(code));
+  main(process.argv.slice(2)).then(exitAfterFlush);
 }
