@@ -58752,7 +58752,7 @@
     },
     {
       "name": "skeleton",
-      "phone": "planned",
+      "phone": "AppSkeleton",
       "registryType": "registry:ui",
       "title": "Skeleton",
       "summary": "A pulsing placeholder that reserves layout space while content loads.",
