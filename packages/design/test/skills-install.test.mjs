@@ -30,7 +30,9 @@ const SAMPLE = readdirSync(SKILLS, { withFileTypes: true })
   .map((e) => e.name)
   .sort()[0];
 // The retired names this build no longer bundles (all of them, once a rename has shipped).
-const RETIRED = RETIRED_SKILLS.filter((name) => !existsSync(join(SKILLS, name)));
+const RETIRED = RETIRED_SKILLS.filter(
+  (name) => !existsSync(join(SKILLS, name)),
+);
 
 let failures = 0;
 const tmpRoots = [];
@@ -208,9 +210,7 @@ test("--force overwrites a differing file", () => {
   const { code } = run(["install", "--dir", dir, "--claude", "--force"]);
   assert.equal(code, 0);
   assert.ok(
-    readFileSync(target).equals(
-      readFileSync(join(SKILLS, SAMPLE, "SKILL.md")),
-    ),
+    readFileSync(target).equals(readFileSync(join(SKILLS, SAMPLE, "SKILL.md"))),
     "--force did not restore the bundled content",
   );
 });
@@ -314,13 +314,14 @@ test("install never removes a retired skill through a symlink", () => {
 
 test("--dry-run reports a retired skill and keeps it", () => {
   const dir = scratch();
-  const planted = plantSkill(
+  const planted = plantSkill(dir, ".claude/skills", RETIRED[0], RETIRED[0]);
+  const { code, output } = run([
+    "install",
+    "--dir",
     dir,
-    ".claude/skills",
-    RETIRED[0],
-    RETIRED[0],
-  );
-  const { code, output } = run(["install", "--dir", dir, "--claude", "--dry-run"]);
+    "--claude",
+    "--dry-run",
+  ]);
   assert.equal(code, 0);
   assert.match(output, new RegExp(`remove {2}\\.claude/skills/${RETIRED[0]}/`));
   assert.ok(existsSync(join(planted, "SKILL.md")), "dry run removed a file");
@@ -340,7 +341,10 @@ test("a refused install removes nothing", () => {
 
   const { code } = run(["install", "--dir", dir, "--claude"]);
   assert.equal(code, 1);
-  assert.ok(existsSync(join(planted, "SKILL.md")), "a refused install removed a skill");
+  assert.ok(
+    existsSync(join(planted, "SKILL.md")),
+    "a refused install removed a skill",
+  );
 });
 
 test("rejects a target directory that does not exist", () => {

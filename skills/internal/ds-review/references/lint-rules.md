@@ -330,35 +330,35 @@ that catch bugs nobody can see in review.
 
 `tooling/skill-lint.mjs` fails any rule in the first column that `design-lint.mjs` still runs.
 
-| Deleted rule | Why |
-| --- | --- |
-| `removed-radius-xl` | corners are policed by role in `no-radius-ramp` (BRD-12) |
-| `raw-control-size` | control heights follow base-nova |
-| `raw-icon-size` | icon sizes follow base-nova |
-| `direct-lucide-size` | icon sizes follow base-nova |
-| `raw-z-index` | z-index follows base-nova |
-| `raw-alpha` | the alpha ladder is gone |
-| `raw-opacity` | the opacity ladder is gone |
-| `alpha-opacity-role` | the alpha and opacity ladders are gone |
-| `opacity-alpha-role` | the alpha and opacity ladders are gone |
-| `off-scale-text` | named steps are TYP-21's; size literals are `arbitrary-text-size` |
-| `raw-heavy-weight` | weights follow base-nova |
-| `raw-effect` | shadows follow base-nova; where they belong is BRD-3 |
-| `faint-text-role` | the token is gone |
-| `uppercase-mono` | replaced by `uppercase-transform` (TYP-7) |
-| `arbitrary-value` | arbitrary values follow base-nova |
-| `inline-style` | inline styles follow base-nova |
-| `transition-pairing` | replaced by motion tokens, `polish-raw-motion` (MOT-16) |
-| `raw-motion` | replaced by `polish-raw-motion` (MOT-16) |
-| `color-transition` | replaced by `polish-raw-motion` (MOT-16) |
-| `transition-all` | replaced by `polish-raw-motion` (MOT-16) |
-| `outline-none` | follows base-nova |
-| `standard-control-cursor` | cursor on native controls follows base-nova |
-| `restated-focus` | replaced by `no-focus-ring-glow` |
-| `viewport-magic` | follows base-nova |
-| `hover-without-pressed` | the pressed step is the `state-layer` utility (INT-4) |
-| `fill-token-as-text` | follows base-nova |
-| `field-group-pairing` | its trigger, `fieldControlGroup`, was deleted with the shared recipes; the geometry lane measures the forced-colours outline on a real focused addon field |
+| Deleted rule              | Why                                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `removed-radius-xl`       | corners are policed by role in `no-radius-ramp` (BRD-12)                                                                                                   |
+| `raw-control-size`        | control heights follow base-nova                                                                                                                           |
+| `raw-icon-size`           | icon sizes follow base-nova                                                                                                                                |
+| `direct-lucide-size`      | icon sizes follow base-nova                                                                                                                                |
+| `raw-z-index`             | z-index follows base-nova                                                                                                                                  |
+| `raw-alpha`               | the alpha ladder is gone                                                                                                                                   |
+| `raw-opacity`             | the opacity ladder is gone                                                                                                                                 |
+| `alpha-opacity-role`      | the alpha and opacity ladders are gone                                                                                                                     |
+| `opacity-alpha-role`      | the alpha and opacity ladders are gone                                                                                                                     |
+| `off-scale-text`          | named steps are TYP-21's; size literals are `arbitrary-text-size`                                                                                          |
+| `raw-heavy-weight`        | weights follow base-nova                                                                                                                                   |
+| `raw-effect`              | shadows follow base-nova; where they belong is BRD-3                                                                                                       |
+| `faint-text-role`         | the token is gone                                                                                                                                          |
+| `uppercase-mono`          | replaced by `uppercase-transform` (TYP-7)                                                                                                                  |
+| `arbitrary-value`         | arbitrary values follow base-nova                                                                                                                          |
+| `inline-style`            | inline styles follow base-nova                                                                                                                             |
+| `transition-pairing`      | replaced by motion tokens, `polish-raw-motion` (MOT-16)                                                                                                    |
+| `raw-motion`              | replaced by `polish-raw-motion` (MOT-16)                                                                                                                   |
+| `color-transition`        | replaced by `polish-raw-motion` (MOT-16)                                                                                                                   |
+| `transition-all`          | replaced by `polish-raw-motion` (MOT-16)                                                                                                                   |
+| `outline-none`            | follows base-nova                                                                                                                                          |
+| `standard-control-cursor` | cursor on native controls follows base-nova                                                                                                                |
+| `restated-focus`          | replaced by `no-focus-ring-glow`                                                                                                                           |
+| `viewport-magic`          | follows base-nova                                                                                                                                          |
+| `hover-without-pressed`   | the pressed step is the `state-layer` utility (INT-4)                                                                                                      |
+| `fill-token-as-text`      | follows base-nova                                                                                                                                          |
+| `field-group-pairing`     | its trigger, `fieldControlGroup`, was deleted with the shared recipes; the geometry lane measures the forced-colours outline on a real focused addon field |
 
 ### Adjacent gates, not design-lint rules
 

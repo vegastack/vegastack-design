@@ -503,12 +503,13 @@ if (existsSync(LINT) && existsSync(RULE_DOC)) {
 
   const ruleDoc = readFileSync(RULE_DOC, "utf8");
   // The "deleted" table: its first column must name no rule the script still runs.
-  const deletedSection = /### Deleted by the reset[^\n]*\n([\s\S]*?)(?=\n### |\n## |$)/.exec(
-    ruleDoc,
-  );
+  const deletedSection =
+    /### Deleted by the reset[^\n]*\n([\s\S]*?)(?=\n### |\n## |$)/.exec(
+      ruleDoc,
+    );
   if (!deletedSection) {
     problems.push(
-      "skills/internal/ds-review/references/lint-rules.md: the \"Deleted by the reset\" section is missing",
+      'skills/internal/ds-review/references/lint-rules.md: the "Deleted by the reset" section is missing',
     );
   } else {
     for (const line of deletedSection[1].split("\n")) {
@@ -522,9 +523,7 @@ if (existsSync(LINT) && existsSync(RULE_DOC)) {
   }
 
   const documented = new Set();
-  for (const m of ruleDoc.matchAll(
-    /\*\*`([a-z][a-z0-9-]*)`\*\*/g,
-  ))
+  for (const m of ruleDoc.matchAll(/\*\*`([a-z][a-z0-9-]*)`\*\*/g))
     documented.add(m[1]);
 
   for (const rule of actual) {

@@ -12,13 +12,13 @@
 
 ## Mutations
 
-| Action              | Optimistic behaviour                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Tick a task done    | Strike and remove now; toast "Task completed" + Undo; request in background                           |
-| Rename inline       | Show the new name now (`EditableCell`/`AutoSaveInput`); status glyph pops in on save; rollback shakes |
-| Move to Trash       | Remove now; toast + Undo; no confirm dialog for a reversible action                                   |
-| Permanent delete    | `ConfirmDialog` (irreversible), then optimistic removal                                               |
-| Send a message      | The message appears and lifts (`motion-send`) before the server answers                               |
+| Action           | Optimistic behaviour                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Tick a task done | Strike and remove now; toast "Task completed" + Undo; request in background                           |
+| Rename inline    | Show the new name now (`EditableCell`/`AutoSaveInput`); status glyph pops in on save; rollback shakes |
+| Move to Trash    | Remove now; toast + Undo; no confirm dialog for a reversible action                                   |
+| Permanent delete | `ConfirmDialog` (irreversible), then optimistic removal                                               |
+| Send a message   | The message appears and lifts (`motion-send`) before the server answers                               |
 
 ## Lists
 
