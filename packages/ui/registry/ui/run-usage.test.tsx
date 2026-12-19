@@ -93,9 +93,9 @@ test("cache writes the provider didn't report read Not reported, never 0", async
   expect(rows[0]!.textContent).toContain("Not reported");
   expect(rows[1]!.textContent).toContain("40");
   // Only some calls report their writes: the total stays blank rather than reading as exact.
-  expect(screen.container.querySelector("tfoot")!.textContent).not.toContain(
-    "40",
-  );
+  const writeTotal = () =>
+    screen.container.querySelectorAll("tfoot td")[2]!.textContent;
+  expect(writeTotal()).toBe("");
   const [m, n] = screen.container.querySelectorAll<HTMLElement>(
     '[data-slot="run-usage-model"]',
   );
@@ -103,4 +103,19 @@ test("cache writes the provider didn't report read Not reported, never 0", async
   expect(m!.textContent).not.toContain("Cache write (12 h)");
   expect(n!.textContent).toContain("Cache write (12 h)");
   expect(n!.textContent).not.toContain("Not reported");
+  // The flag wins over a stray count: never a partial number.
+  await screen.rerender(
+    <RunUsageTable
+      calls={[
+        {
+          ...calls[0]!,
+          tokens: { new: 10, cacheWrite: 5, cacheWriteUnreported: true },
+        },
+      ]}
+    />,
+  );
+  expect(screen.container.querySelector("tbody tr")!.textContent).not.toContain(
+    "5",
+  );
+  expect(writeTotal()).toBe("Not reported");
 });

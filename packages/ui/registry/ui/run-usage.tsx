@@ -273,9 +273,8 @@ function words(
 const allWrites = (t: RunUsageTokens) =>
   (t.cacheWrite ?? 0) + (t.cacheWrite1h ?? 0) + (t.cacheWrite12h ?? 0);
 
-/** Writes the provider never reported and none counted: "Not reported", never 0. */
-const writesUnreported = (t: RunUsageTokens) =>
-  !!t.cacheWriteUnreported && allWrites(t) === 0;
+/** Writes the provider never reported: "Not reported", never 0 and never a partial count. */
+const writesUnreported = (t: RunUsageTokens) => !!t.cacheWriteUnreported;
 
 /** A number, with "~" before it when it was estimated (read as "about"). */
 function Num({
@@ -648,6 +647,7 @@ export function RunUsagePanel({
                       className={cn(
                         "grid grid-cols-2 gap-x-3 gap-y-2 @md/run-usage:grid-cols-5",
                         entry.tokens.cacheWrite12h &&
+                          !writesUnreported(entry.tokens) &&
                           "@md/run-usage:grid-cols-6",
                       )}
                     >
@@ -679,7 +679,8 @@ export function RunUsagePanel({
                           </Num>
                         )}
                       </Stat>
-                      {entry.tokens.cacheWrite12h ? (
+                      {entry.tokens.cacheWrite12h &&
+                      !writesUnreported(entry.tokens) ? (
                         <Stat label={l.cacheWrite12h}>
                           <Num basis={entry.basis} estimatedLabel={est}>
                             {f.tokens(entry.tokens.cacheWrite12h)}

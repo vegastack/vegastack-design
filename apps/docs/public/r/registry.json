@@ -22661,7 +22661,7 @@
         "whenToUse": "Show what an agent run used: the chip under an answer, the panel in a run drawer, the table of model calls for maintainers and admins.",
         "whenNotToUse": "Workspace-wide spend over time (a chart) or a single context gauge in the composer (ContextRing).",
         "version": "0.176.0",
-        "integrity": "sha256-x9D5ff0uzZc+v1qeR2E01R4eV6U5n0q5FpQbTEzkOMY="
+        "integrity": "sha256-dbsOK+ukEQ30TRDbJqx164Xg2MKm0oKlYt1tCYHtu4w="
       }
     },
     {
