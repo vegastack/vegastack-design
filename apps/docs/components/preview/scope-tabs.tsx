@@ -117,3 +117,24 @@ export function scopeTabsFolded(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `variant="capsule"`: no track, pill tabs, the current one a soft fill (Search's scope). */
+export function scopeTabsCapsule(): ReactNode {
+  const [scope, setScope] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="capsule"
+        value={scope}
+        onValueChange={setScope}
+        items={[
+          { value: "all", label: "All", count: 11 },
+          { value: "tasks", label: "Tasks", count: 4 },
+          { value: "rec", label: "Recordings", count: 1 },
+          { value: "lib", label: "Library", count: 3 },
+          { value: "sales", label: "Sales", count: 3 },
+        ]}
+      />
+    </Wrapper>
+  );
+}

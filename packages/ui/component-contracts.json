@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 966,
-    "components": 355,
+    "totalRegistryItems": 967,
+    "components": 356,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 19,
@@ -22,7 +22,7 @@
   },
   "expectedWaveCounts": {
     "Core controls": 27,
-    "Forms/editing": 63,
+    "Forms/editing": 64,
     "Navigation/layout": 31,
     "Overlays": 32,
     "Data display": 100,
@@ -126,7 +126,8 @@
       "first-line",
       "status-chip",
       "filter-builder",
-      "accent-scope"
+      "accent-scope",
+      "search-field"
     ],
     "Navigation/layout": [
       "accordion",
@@ -73931,6 +73932,10 @@
             {
               "name": "data-slot",
               "values": ["scope-tabs-tab"]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -78455,6 +78460,111 @@
             {
               "name": "data-slot",
               "values": ["first-line"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "search-field",
+      "registryType": "registry:ui",
+      "title": "Search Field",
+      "summary": "The one search field: a list's filter, a panel's search, the palette's input and the top bar's capsule, at three sizes and three looks.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/search-field.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SearchFieldProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/search-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "SearchField",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/search-field.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SearchField does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["variant"]
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": ["size"]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["empty", "typed", "committed", "collapsible"],
+          "evidence": "packages/ui/registry/ui/search-field.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled"],
+          "evidence": "packages/ui/registry/ui/search-field.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "capsule", "command"],
+          "evidence": "packages/ui/registry/ui/search-field.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/search-field",
+      "registryDependencies": ["@vegastack/search-input"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "search-field",
+      "phone": "planned",
+      "dataAttributes": {
+        "SearchField": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": []
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []

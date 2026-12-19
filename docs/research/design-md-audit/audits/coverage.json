@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "41ae599c2265153e5c840acc8dc4848a66f80eaa36c0e07c3ab653905b6d9dda",
+  "contractSha256": "9635923f4d706c4be48363970879a2a581c1b34f82f839cd4f92cfe142838d10",
   "inventory": {
-    "expected": 966,
-    "actual": 966,
-    "unique": 966
+    "expected": 967,
+    "actual": 967,
+    "unique": 967
   },
   "classes": {
-    "components": 355,
+    "components": 356,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 19,
@@ -50,8 +50,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 63,
-      "actual": 63,
+      "expected": 64,
+      "actual": 64,
       "members": [
         "accent",
         "accent-scope",
@@ -99,6 +99,7 @@
         "record-chip",
         "record-picker",
         "recurrence-picker",
+        "search-field",
         "search-input",
         "searchable-select",
         "select",
@@ -1008,7 +1009,7 @@
       ]
     }
   },
-  "componentRoutes": 347,
+  "componentRoutes": 348,
   "blockRoutes": 26,
   "modeledExemptions": 3
 }

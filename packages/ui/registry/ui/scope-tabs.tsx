@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.178.0 sha256-GoZx2yZQcLOpzCuV6z9DgQxle12SLAytPnDnVKIInbk=
+// @vegastack scope-tabs@0.178.0 sha256-0HlNLNAWbfSUcVs3RbmWtCUCr/uxsqQ0J8BYoKLOSFc=
 
 "use client";
 
@@ -108,11 +108,28 @@ export interface ScopeTabsProps {
    */
   children?: React.ReactNode;
   /**
+   * `capsule`: no track; each tab a pill, the current one a soft fill (the Search page's scope, a
+   * hero's switcher), its corner concentric with the row. `default`: the segmented track.
+   * @default "default"
+   */
+  variant?: "default" | "capsule";
+  /**
    * Extra classes on the root.
    * @default undefined
    */
   className?: string;
 }
+
+/**
+ * The capsule look, laid on the shared tab list from here (the `tabs` primitive keeps its two
+ * variants): no track, pill tabs 32px tall, the sliding indicator a soft foreground fill.
+ */
+const CAPSULE = [
+  "[&_[data-slot=tabs-list]]:h-8 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:rounded-capsule [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+  "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
+  "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
+].join(" ");
 
 const defaultFormat = (n: number) => n.toLocaleString("en");
 
@@ -178,8 +195,10 @@ export function ScopeTabs({
   label = "Scope",
   formatCount = defaultFormat,
   children,
+  variant = "default",
   className,
 }: ScopeTabsProps) {
+  const capsule = variant === "capsule";
   const linkMode = items.length > 0 && items.every((item) => item.href);
 
   if (linkMode) {
@@ -191,12 +210,13 @@ export function ScopeTabs({
     return (
       <RouteTabs
         data-scope-tabs="link"
+        data-variant={variant}
         label={label}
         overflow="menu"
         currentHref={current}
         linkRender={linkRender}
         formatCount={formatCount}
-        className={cn("w-full", className)}
+        className={cn("w-full", capsule && CAPSULE, className)}
         tabs={items.map((item) => ({
           href: item.href as string,
           // RouteTabs draws the count itself; the label carries the icon.
@@ -220,12 +240,13 @@ export function ScopeTabs({
   return (
     <Tabs
       data-scope-tabs="state"
+      data-variant={variant}
       value={value}
       defaultValue={
         value === undefined ? (defaultValue ?? items[0]?.value) : undefined
       }
       onValueChange={(next) => onValueChange?.(String(next))}
-      className={cn("w-full min-w-0", className)}
+      className={cn("w-full min-w-0", capsule && CAPSULE, className)}
     >
       <TabsList overflow="menu" aria-label={label}>
         {items.map((item) => (

@@ -1,6 +1,6 @@
 ---
 title: Pick
-description: "Smart input's picker: one question with the current answer, one body of options (people, choices, a date, an amount, a scale, a tone, a style, a colour), then Something else."
+description: "Smart input's picker: one question, one body of options (people, choices, a date, an amount, a tone, a colour), then Something else."
 audience: public
 registry: pick
 status: preview
@@ -26,6 +26,10 @@ import { Pick, PickRows } from "@/components/ui/pick";
 `Pick` asks one question about one value. The value is the trigger; the popover shows the question, the current answer at its right, one body, then "None fits" (`allowEmpty`) and "Something else" (`onSomethingElse`), a free answer in your words. A single pick closes it. `PickSheet` is the same on a phone.
 
 <ComponentPreview name="pick" file="components/preview/pick.tsx" />
+
+## Anatomy
+
+<Anatomy name="pick" />
 
 ## Examples
 

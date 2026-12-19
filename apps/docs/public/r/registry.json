@@ -28561,7 +28561,7 @@
         "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
         "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
         "version": "0.178.0",
-        "integrity": "sha256-GoZx2yZQcLOpzCuV6z9DgQxle12SLAytPnDnVKIInbk="
+        "integrity": "sha256-0HlNLNAWbfSUcVs3RbmWtCUCr/uxsqQ0J8BYoKLOSFc="
       }
     },
     {
@@ -29665,6 +29665,35 @@
         "whenNotToUse": "Later activity (ActivityFeed).",
         "version": "0.183.0",
         "integrity": "sha256-nDDC0NX8OywwMr3CbGVULLE9dfClpm7TGYShJA+7k2s="
+      }
+    },
+    {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search Field",
+      "description": "The one search field: a list's filter, a panel's search, the palette's input and the top bar's capsule, at three sizes and three looks.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/search-input"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/search-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/search-field.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any search or filter box.",
+        "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
+        "version": "0.183.0",
+        "integrity": "sha256-zkARQ+mVjsJ4/IMvgPcbo1T6OLMsqjWHqhuRwUIj4z0="
       }
     }
   ]

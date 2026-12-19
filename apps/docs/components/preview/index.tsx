@@ -376,3 +376,4 @@ export * from "./recording-icon";
 export * from "./svg-image";
 export * from "./accent-scope";
 export * from "./answer-menu";
+export * from "./search-field";

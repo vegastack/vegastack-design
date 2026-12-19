@@ -26,7 +26,10 @@ const PEOPLE = [
   { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels" },
   { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune" },
   { id: "meera", label: "Meera Iyer", meta: "Purchase" },
-].map((p) => ({ ...p, lead: <PersonAvatar name={p.label} size="xs" /> }));
+].map((p) => ({
+  ...p,
+  lead: <PersonAvatar person={{ name: p.label }} size="xs" />,
+}));
 
 const day = (offset: number) => {
   const d = new Date(2026, 11, 9);

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "41ae599c2265153e5c840acc8dc4848a66f80eaa36c0e07c3ab653905b6d9dda",
+  "contractSha256": "9635923f4d706c4be48363970879a2a581c1b34f82f839cd4f92cfe142838d10",
   "expectedCounts": {
-    "totalRegistryItems": 966,
-    "components": 355,
+    "totalRegistryItems": 967,
+    "components": 356,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 19,
@@ -3960,6 +3960,17 @@
         "packages/ui/registry/ui/first-line.tsx"
       ],
       "docsSlug": "/docs/components/first-line",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "search-field",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/search-field.tsx"
+      ],
+      "docsSlug": "/docs/components/search-field",
       "contractStatus": "reconciled"
     },
     {
