@@ -1,4 +1,4 @@
-// @vegastack context-menu@0.176.0 sha256-WNQXCptyab9Uy56+fR4uMl1lKvuThb6iZtoEmm7vCU4=
+// @vegastack context-menu@0.182.1 sha256-sfQ2pdpk5rw1qyvbSoyJuUG7UnbULDYl2dTAFPlfmCc=
 
 "use client";
 

@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.177.1 sha256-E3oNxnnJd0O+bZjF6bXcXziZSLk9ta/Mz20BW7kfjB8=
+// @vegastack status-group-editor@0.182.1 sha256-IBUCWsv6d5gA2yaJp9iIWcOqgvw/oc55nLtpIftxTL4=
 
 "use client";
 

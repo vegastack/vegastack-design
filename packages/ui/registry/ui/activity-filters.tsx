@@ -1,4 +1,4 @@
-// @vegastack activity-filters@0.176.0 sha256-cPS7Q9TXVZmMCUdVVCdBnMt17r0GsNMdElECnxdgpe4=
+// @vegastack activity-filters@0.182.1 sha256-e+yJFFM7dRWl03MR6g+f64Wr+3lK7HcpR1sn98CtPE4=
 
 "use client";
 

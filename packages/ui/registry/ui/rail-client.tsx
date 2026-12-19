@@ -1,4 +1,4 @@
-// @vegastack rail@0.176.0 sha256-mP9c6dRqSuviEpFKYiddYuexpbUj1/bAFIxJhfO4qng=
+// @vegastack rail@0.182.1 sha256-CGVZywbRjpAAkfrYqvEtSaa5HTqwI9obMw+eweYJ8BQ=
 
 "use client";
 

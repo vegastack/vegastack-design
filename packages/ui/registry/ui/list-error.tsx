@@ -1,4 +1,4 @@
-// @vegastack list-error@0.176.0 sha256-hAtlHqzJeDdveQbaZv1zmpDYDM8w8sXPMQhA2c8KtTc=
+// @vegastack list-error@0.182.1 sha256-/cSubnWn7TnhrclXpflRhB6Ix8nw94zEUdW4k9ipiU8=
 
 import * as React from "react";
 import { cva } from "class-variance-authority";

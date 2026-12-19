@@ -1,4 +1,4 @@
-// @vegastack diff-view@0.176.0 sha256-jfoxyPZcedj+t5p+G8/okruboyOEMSn/iQAMx5SWN0k=
+// @vegastack diff-view@0.182.1 sha256-fHovjU1zLDobybHc3iUZNTlRLDCn1H4dOfK3mkfyg1Y=
 
 "use client";
 

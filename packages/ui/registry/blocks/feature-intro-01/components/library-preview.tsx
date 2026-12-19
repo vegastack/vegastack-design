@@ -1,4 +1,4 @@
-// @vegastack feature-intro-01@0.179.0 sha256-NAzIF9SpefOLZBBQwcXtzUVsxfOwZk/pQF4aaqlZG58=
+// @vegastack feature-intro-01@0.182.1 sha256-03RT7AnUDbKh4+AS3aqZpC4WY2wZ9VyXV+kC3eO+ycE=
 
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";

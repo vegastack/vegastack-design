@@ -1,4 +1,4 @@
-// @vegastack accordion@0.176.0 sha256-OEkTEXkxYHMhJr83olkdrO9QREhrClaya518b5yImy8=
+// @vegastack accordion@0.182.1 sha256-aWuusi5WbGzMYXE5naP03FnjQcRDVstLymuT2QaFWxA=
 
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { cn } from "@vegastack/design";

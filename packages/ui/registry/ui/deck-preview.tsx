@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.178.0 sha256-SPYNCUJpLHs327ahP6jy24QRtaNTDVG/CLvxghTvDGI=
+// @vegastack deck-preview@0.182.1 sha256-r/+3ofVj4RzZgkNdwD7H/uLkPfPix44GxbgiGz821pY=
 
 "use client";
 
