@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-+pUIKVOPS0v7gLsRFDaMxqXS5O+gNMbL3Kut36DBfSM=
+// @vegastack share-dialog@0.176.0 sha256-ethW0PuhB7E8LdfcDA+nBb6Qq/K5Y+GGn5LZHqps7kM=
 
 "use client";
 
@@ -695,9 +695,14 @@ export function ShareDialog({
   // dialog's own; its `on…Change` is called either way.
   const [ownInvitees, setOwnInvitees] =
     React.useState<PeoplePickerOption[]>(defaultInvitees);
-  const invitees = (inviteesProp ?? ownInvitees) as PeoplePickerOption[];
+  // A controlled list is copied once per value, so nothing the dialog hands on can mutate it.
+  const controlledInvitees = React.useMemo(
+    () => (inviteesProp ? [...inviteesProp] : undefined),
+    [inviteesProp],
+  );
+  const invitees = controlledInvitees ?? ownInvitees;
   const setInvitees = (next: PeoplePickerOption[]) => {
-    setOwnInvitees(next);
+    if (inviteesProp === undefined) setOwnInvitees(next);
     onInviteesChange?.(next);
   };
   // Re-sync the chips when `defaultInvitees` changes — by ids, so a fresh array with the same
@@ -707,7 +712,7 @@ export function ShareDialog({
     .join("\u0000");
   const [syncedInviteesKey, setSyncedInviteesKey] =
     React.useState(defaultInviteesKey);
-  if (syncedInviteesKey !== defaultInviteesKey) {
+  if (inviteesProp === undefined && syncedInviteesKey !== defaultInviteesKey) {
     setSyncedInviteesKey(defaultInviteesKey);
     setOwnInvitees(defaultInvitees);
   }
@@ -716,14 +721,14 @@ export function ShareDialog({
   );
   const inviteLevel = inviteLevelProp ?? ownInviteLevel;
   const setInviteLevel = (next: string) => {
-    setOwnInviteLevel(next);
+    if (inviteLevelProp === undefined) setOwnInviteLevel(next);
     onInviteLevelChange?.(next);
   };
   const [notify, setNotify] = React.useState(true);
   const [ownMessage, setOwnMessage] = React.useState("");
   const message = messageProp ?? ownMessage;
   const setMessage = (next: string) => {
-    setOwnMessage(next);
+    if (messageProp === undefined) setOwnMessage(next);
     onMessageChange?.(next);
   };
   const [inviting, setInviting] = React.useState(false);

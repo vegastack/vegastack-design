@@ -272,10 +272,15 @@ export function shareDialogExposure(): ReactNode {
  * Controlled invite fields: the host holds the message, invitees and level, and `inviteAssist`
  * shows its suggestion line under the message.
  */
+const DIRECTORY: PeoplePickerOption[] = [
+  { id: "u7", name: "Priya Shah", email: "priya@acme.com", hue: "orange" },
+  { id: "u8", name: "Ravi Menon", email: "ravi@acme.com", hue: "green" },
+];
+
 export function shareDialogAssist(): ReactNode {
   const [message, setMessage] = React.useState("");
   const [invitees, setInvitees] = React.useState<PeoplePickerOption[]>([
-    { id: "u7", name: "Priya Shah", email: "priya@acme.com", hue: "orange" },
+    DIRECTORY[0]!,
   ]);
   const [level, setLevel] = React.useState("edit");
   return (
@@ -286,6 +291,12 @@ export function shareDialogAssist(): ReactNode {
         people={PEOPLE}
         generalAccess={GENERAL}
         linkUrl="https://app.acme.com/library/pricing-v2"
+        search={(query) => {
+          const q = query.trim().toLowerCase();
+          return Promise.resolve({
+            items: DIRECTORY.filter((o) => o.name.toLowerCase().includes(q)),
+          });
+        }}
         message={message}
         onMessageChange={setMessage}
         invitees={invitees}
