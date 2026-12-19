@@ -22,7 +22,13 @@
 //   npx vegastack-design check-updates
 //   npx vegastack-design check-updates --filter button,dialog --json
 //   npx vegastack-design check-updates --fail-on-update     # CI drift gate (exit 1 if stale)
-import { readFileSync, readdirSync, lstatSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  lstatSync,
+  existsSync,
+  realpathSync,
+} from "node:fs";
 import { join, resolve, basename, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -31,6 +37,7 @@ import {
   stripShadcnLeadingCommentPrologue,
 } from "./verify-registry-item.mjs";
 import { fetchRegistryWithRetry } from "./registry-fetch.mjs";
+import { readOwnedRecord, resolveTarget } from "./owned-files.mjs";
 
 const ITEM_NAME_SOURCE = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const VERSION_SOURCE =
@@ -65,6 +72,16 @@ Options:
   --cwd <path>        Project root holding components.json (default: cwd)
   --no-color          Disable ANSI colors
   -h, --help          Show this help
+
+Every installed copy is resolved against the complete registry index: its current owner is the
+item that ships its target; its previous owner is components.owned.json (the owned-files --json
+output a pull saves), else its provenance header. Per item, status is current, update, drift,
+removed (the registry no longer has it) or error, with:
+  files     the installed copies it owns now (for a removed item: the ones to delete)
+  obsolete  copies it owned that no item ships any more (delete them)
+  moved     { file, to }: copies another item ships now (install that item)
+--json also lists every obsolete path and every move ({ file, from, to }) at the top level.
+Paths are relative to --cwd.
 
 Config: reads the @vegastack registry url + headers from components.json; \${ENV} placeholders expand
 from .env.local / .env or the shell; falls back to VEGASTACK_REGISTRY + CF_ACCESS_CLIENT_ID/SECRET.
@@ -668,9 +685,21 @@ export async function main(argv) {
 
   // scan for installed VegaStack components:
   //  - headered files (our own tooling / older CLIs preserve the provenance line) — always included
-  //  - headerless files whose basename matches a registry item — the REAL `shadcn add` strips
-  //    the header, so this is the normal consumer case
-  //  - headerless files NOT in the index are skipped (they're the consumer's own components)
+  //  - headerless files whose target an index item ships — the REAL `shadcn add` strips the
+  //    header, so this is the normal consumer case
+  //  - files the ownership record (components.owned.json, saved by the last pull) lists
+  //  - any other headerless file is skipped (it is the consumer's own component)
+  // Each copy is resolved against the COMPLETE new index: its current owner is the item whose
+  // target it is; its previous owner is the record's (else its header's) item. A copy whose owner
+  // changed is `moved`; one no item ships any more is `obsolete`; an owner the index no longer
+  // has is `removed`.
+  let record;
+  try {
+    record = readOwnedRecord(cwd);
+  } catch (err) {
+    console.error(`✗ ${terminalText(err.message)}`);
+    return 2;
+  }
   let installedFiles;
   try {
     installedFiles = [
@@ -679,27 +708,102 @@ export async function main(argv) {
         ({ kind, dir: extra }) =>
           walk(extra).map((file) => readInstalled(file, extra, kind)),
       ),
-    ];
+    ].filter(Boolean);
   } catch (err) {
     console.error(`✗ ${terminalText(err.message)}`);
     return 2;
   }
+  const aliases = componentsJson?.aliases ?? {};
+  const projectPath = (file) => relative(cwd, file).split(sep).join("/");
+
+  // Recorded copies outside the scanned folders count only when no item ships them any more:
+  // a copy the index still names there is compared by neither run, as before.
+  const scanned = new Set(installedFiles.map(({ file }) => file));
+  let shipped = null;
+  const realCwd = (() => {
+    try {
+      return realpathSync(cwd);
+    } catch {
+      return cwd;
+    }
+  })();
+  for (const [path, name] of record) {
+    const file = resolve(cwd, path);
+    if (scanned.has(file) || !file.startsWith(cwd + sep)) continue;
+    try {
+      if (
+        !lstatSync(file).isFile() ||
+        !realpathSync(file).startsWith(realCwd + sep)
+      )
+        continue;
+    } catch {
+      continue; // deleted since the record was written
+    }
+    shipped ??= new Set(
+      [...remote.values()].flatMap((item) =>
+        item.files
+          .map((entry) => resolveTarget(cwd, aliases, entry.target))
+          .filter(Boolean),
+      ),
+    );
+    if (!shipped.has(file))
+      installedFiles.push({ file, relativePath: null, recorded: name });
+  }
+
   const grouped = new Map();
-  for (const installedFile of installedFiles.filter(Boolean)) {
-    const itemName = installedFile.header
-      ? installedFile.name
-      : targetOwners.get(installedFile.relativePath);
-    if (!itemName) continue;
-    const group = grouped.get(itemName) ?? { name: itemName, files: [] };
-    group.files.push(installedFile);
-    grouped.set(itemName, group);
+  const groupFor = (name) => {
+    const group = grouped.get(name) ?? { name, files: [] };
+    grouped.set(name, group);
+    return group;
+  };
+  const obsoleteBy = new Map(); // previous owner → project paths no item ships any more
+  const movedFrom = new Map(); // previous owner → [{ file, to }]
+  const headerVersion = new Map(); // previous owner → installed version, from a header
+  for (const installedFile of installedFiles) {
+    const path = projectPath(installedFile.file);
+    const before =
+      installedFile.recorded ??
+      record.get(path) ??
+      (installedFile.header ? installedFile.name : null);
+    const now =
+      installedFile.relativePath === null
+        ? null
+        : (targetOwners.get(installedFile.relativePath) ?? null);
+    if (installedFile.header && installedFile.name === before)
+      headerVersion.set(
+        before,
+        headerVersion.get(before) ?? installedFile.header.version,
+      );
+    if (now) {
+      groupFor(now).files.push(installedFile);
+      if (before && before !== now)
+        movedFrom.set(before, [
+          ...(movedFrom.get(before) ?? []),
+          { file: path, to: now },
+        ]);
+    } else if (before) {
+      obsoleteBy.set(before, [...(obsoleteBy.get(before) ?? []), path]);
+    }
+  }
+  // A surviving item that lost or gave away files keeps a row (its remaining files are compared);
+  // one the index no longer has becomes a `removed` row.
+  const removedNames = [];
+  for (const name of new Set([...obsoleteBy.keys(), ...movedFrom.keys()])) {
+    if (remote.has(name)) groupFor(name);
+    else removedNames.push(name);
   }
   let installed = [...grouped.values()];
   if (opts.filter) {
     const res = opts.filter.split(",").map((s) => globToRe(s.trim()));
-    installed = installed.filter((c) => res.some((re) => re.test(c.name)));
+    const keep = (name) => res.some((re) => re.test(name));
+    installed = installed.filter((c) => keep(c.name));
+    removedNames.splice(
+      0,
+      removedNames.length,
+      ...removedNames.filter((name) => keep(name)),
+    );
   }
-  if (installed.length === 0) {
+  if (installed.length === 0 && removedNames.length === 0) {
     // `--fail-on-update` is the CI drift gate. Exiting 0 here would make it FAIL OPEN: a project
     // whose components live outside the default path (any monorepo, any package-based layout, or a
     // wrong `--dir`) would get a permanently green gate that checked nothing at all. Zero components
@@ -715,6 +819,8 @@ export async function main(argv) {
             checked: 0,
             updates: 0,
             items: [],
+            obsolete: [],
+            moved: [],
             ...(gateOnEmpty ? { error: "no-components-found" } : {}),
           },
           null,
@@ -734,8 +840,6 @@ export async function main(argv) {
     return gateOnEmpty ? 1 : 0;
   }
 
-  const aliases = componentsJson?.aliases ?? {};
-
   // Resolve each installed file by comparing alias-normalized CONTENT against the verified current
   // item. A provenance header is identity/version metadata only: trusting it without reading the
   // body would let a locally edited or backdoored file report `current` merely by retaining line 1.
@@ -747,14 +851,6 @@ export async function main(argv) {
   async function resolveStatus(group) {
     const r = remote.get(group.name);
     const firstHeader = group.files.find(({ header }) => header)?.header;
-    if (!r)
-      return {
-        name: group.name,
-        current: firstHeader?.version ?? null,
-        latest: null,
-        status: "missing",
-      };
-
     const expectedTargets = (r.files ?? []).map(targetPath).filter(Boolean);
     const installedByTarget = new Map(
       group.files.map((file) => [file.relativePath, file]),
@@ -850,16 +946,47 @@ export async function main(argv) {
     }
   }
 
-  const rows = (await mapLimit(installed, 8, resolveStatus)).sort((a, b) => {
-    const rank = { error: 0, update: 1, drift: 1, current: 2, missing: 3 };
+  const movesOf = (name) => movedFrom.get(name) ?? [];
+  const rows = [
+    ...(await mapLimit(installed, 8, async (group) => ({
+      ...(await resolveStatus(group)),
+      files: group.files.map(({ file }) => projectPath(file)).sort(),
+      obsolete: (obsoleteBy.get(group.name) ?? []).sort(),
+      moved: movesOf(group.name),
+    }))),
+    // Its files are the copies no item ships any more: a pull deletes them and never asks the
+    // registry for this name. A copy that moved to another item is that item's now.
+    ...removedNames.map((name) => ({
+      name,
+      current: headerVersion.get(name) ?? null,
+      latest: null,
+      status: "removed",
+      note: "not in the registry (removed or renamed)",
+      files: (obsoleteBy.get(name) ?? []).sort(),
+      obsolete: (obsoleteBy.get(name) ?? []).sort(),
+      moved: movesOf(name),
+    })),
+  ].sort((a, b) => {
+    const rank = { error: 0, update: 1, drift: 1, current: 2, removed: 3 };
     return rank[a.status] - rank[b.status] || a.name.localeCompare(b.name);
   });
+  const obsolete = rows.flatMap((row) => row.obsolete).sort();
+  const moved = rows
+    .flatMap((row) =>
+      row.moved.map(({ file, to }) => ({ file, from: row.name, to })),
+    )
+    .sort((a, b) => a.file.localeCompare(b.file));
 
   // A removed/renamed installed item is actionable drift too: silently treating it as current
-  // leaves dead, unmaintained code in the consumer and defeats --fail-on-update.
+  // leaves dead, unmaintained code in the consumer and defeats --fail-on-update. So is a copy left
+  // behind by a shrunk item, or one another item now ships.
   const updates = rows.filter(
     (r) =>
-      r.status === "update" || r.status === "drift" || r.status === "missing",
+      r.status === "update" ||
+      r.status === "drift" ||
+      r.status === "removed" ||
+      r.obsolete.length > 0 ||
+      r.moved.length > 0,
   );
   const errors = rows.filter((r) => r.status === "error");
 
@@ -872,6 +999,8 @@ export async function main(argv) {
           updates: updates.length,
           errors: errors.length,
           items: rows,
+          obsolete,
+          moved,
         },
         null,
         2,
@@ -900,7 +1029,7 @@ export async function main(argv) {
     update: color.yellow("⬆"),
     drift: color.yellow("≈"),
     current: color.green("✓"),
-    missing: color.dim("?"),
+    removed: color.dim("?"),
   };
   for (const r of rows) {
     const ver =
@@ -927,6 +1056,18 @@ export async function main(argv) {
       `  ${GLYPH[r.status]}  ${r.name.padEnd(nameW)}  ${String(ver).padEnd(16)}  ${note}`,
     );
   }
+  for (const file of obsolete)
+    console.log(
+      color.yellow(
+        `  obsolete  ${terminalText(file)}  (no registry item ships it any more; delete it)`,
+      ),
+    );
+  for (const move of moved)
+    console.log(
+      color.yellow(
+        `  moved     ${terminalText(move.file)}  ${move.from} → ${move.to} (install ${move.to})`,
+      ),
+    );
   console.log("");
   if (errors.length) {
     console.log(
@@ -935,8 +1076,10 @@ export async function main(argv) {
       ),
     );
   } else if (updates.length) {
-    const refreshable = updates.find((row) => row.status !== "missing");
-    const removed = updates.filter((row) => row.status === "missing");
+    const refreshable = updates.find(
+      (row) => row.status === "update" || row.status === "drift",
+    );
+    const removed = updates.filter((row) => row.status === "removed");
     console.log(color.bold(`${updates.length} actionable change(s) found.`));
     if (refreshable) {
       console.log("Review & apply registry updates (repeat per component):");

@@ -26,9 +26,11 @@ const {
   scanRetiredVocabulary,
   uiAliasDirs,
 } = await import(join(PKG, "bin/doctor.mjs"));
-const { ownedFiles, main: ownedFilesMain } = await import(
-  join(PKG, "bin/owned-files.mjs")
-);
+const {
+  ownedFiles,
+  readOwnedRecord,
+  main: ownedFilesMain,
+} = await import(join(PKG, "bin/owned-files.mjs"));
 
 let failures = 0;
 const tmpRoots = [];
@@ -760,6 +762,62 @@ test("owned-files lists installed index targets and header-carrying files, nothi
     "src/components/app/legacy.tsx",
     "src/lib/date-time.ts",
   ]);
+});
+
+test("owned-files resolves recorded copies against the new index: moved to the new owner, obsolete when no item ships them", () => {
+  const files = {
+    "components.json": OWNED["components.json"],
+    "src/components/ui/preview-card.tsx": "export {}",
+    "src/components/ui/mini-stages.tsx": "export {}",
+    "src/components/ui/record-overview.tsx": "export {}",
+    "src/components/ui/more-details.tsx": "export {}",
+  };
+  files["components.owned.json"] = JSON.stringify({
+    items: [
+      {
+        name: "preview-card",
+        files: [
+          "src/components/ui/mini-stages.tsx",
+          "src/components/ui/preview-card.tsx",
+        ],
+      },
+      {
+        name: "record-overview",
+        files: [
+          "src/components/ui/more-details.tsx",
+          "src/components/ui/record-overview.tsx",
+        ],
+      },
+    ],
+  });
+  const root = project(files);
+  const index = [
+    { name: "preview-card", files: [{ target: "@ui/preview-card.tsx" }] },
+    { name: "mini-stages", files: [{ target: "@ui/mini-stages.tsx" }] },
+    { name: "record-overview", files: [{ target: "@ui/record-overview.tsx" }] },
+  ];
+  const owned = ownedFiles(
+    root,
+    JSON.parse(files["components.json"]),
+    index,
+    readOwnedRecord(root),
+  );
+  assert.deepEqual(
+    owned.items.map((i) => `${i.name}: ${i.files.join(" ")}`),
+    [
+      "mini-stages: src/components/ui/mini-stages.tsx",
+      "preview-card: src/components/ui/preview-card.tsx",
+      "record-overview: src/components/ui/more-details.tsx src/components/ui/record-overview.tsx",
+    ],
+  );
+  assert.deepEqual(owned.moved, [
+    {
+      file: "src/components/ui/mini-stages.tsx",
+      from: "preview-card",
+      to: "mini-stages",
+    },
+  ]);
+  assert.deepEqual(owned.obsolete, ["src/components/ui/more-details.tsx"]);
 });
 
 {

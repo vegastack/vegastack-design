@@ -9,7 +9,10 @@
 // there — an `@ui/`, `@lib/`, `@hooks/` or `@components/` target resolved through components.json
 // `aliases`, or a block's project-relative target — or when it carries the provenance header the
 // registry stamps (`// @vegastack <name>@<version> sha256-…`). `shadcn add` strips that header on
-// install, so the index is what finds most copies; `--offline` (or `--index <file>`) avoids the
+// install, so the index is what finds most copies; the ownership record a pull saves
+// (`components.owned.json`, this command's `--json` output) names the item each copy came from,
+// which is how a copy the registry no longer ships (obsolete) or now ships from another item
+// (moved) is told from the app's own files. `--offline` (or `--index <file>`) avoids the
 // network. The index is fetched exactly the way `check-updates` fetches it: same config, same
 // credential headers, same trusted-origin and no-redirect rules.
 //
@@ -39,13 +42,18 @@ line, so lint ignores, knip and drift checks can read one generated list.
 
 A file is registry-owned when the registry index names its install target (resolved through
 components.json aliases) and the file exists, or when it carries the registry's provenance
-header (// @vegastack <name>@<version> sha256-…). shadcn add strips that header, so the index
-finds most copies; --offline reports header-carrying files only.
+header (// @vegastack <name>@<version> sha256-…), or when components.owned.json (this command's
+--json output, saved by a pull) lists it. shadcn add strips that header, so the index and the
+record find most copies; --offline reports header-carrying and recorded files only.
+
+The index wins: a copy another item now ships is listed under it and reported as moved; a copy
+no item ships any more stays under its previous owner and is reported as obsolete.
 
 Options:
   --dir <path>      Project root holding components.json (default: the current directory)
-  --json            Print { files: string[], items: { name, type, version, files[] }[] }
-  --offline         Do not read the registry index; report header-carrying files only
+  --json            Print { files: string[], items: { name, type, version, files[] }[],
+                    obsolete: string[], moved: { file, from, to }[] }
+  --offline         Do not read the registry index; report header-carrying and recorded files
   --index <file>    Read the registry index from a local registry.json instead of fetching it
   --registry <url>  Override the registry URL template (…/{name}.json)
   -h, --help        Show this help
@@ -182,12 +190,52 @@ function headeredFiles(dir, out = new Map()) {
 }
 
 /**
- * The registry-owned files under `root`: `{ files, items }`, every path project-relative with `/`.
- * `index` is the registry index's `items` (or null for headers only).
+ * The ownership record a pull leaves beside components.json: the `owned-files --json` output it
+ * saved after installing, so the next pull knows which item each copy came from even though
+ * `shadcn add` strips the provenance header. Only `items[].name` and `items[].files` are read.
  */
-export function ownedFiles(root, componentsJson, index) {
+export const OWNED_RECORD = "components.owned.json";
+
+/**
+ * `<root>/components.owned.json` as a Map of project-relative path → item name (empty when the
+ * project has none yet). Throws on a record that is not the shape above.
+ */
+export function readOwnedRecord(root) {
+  const path = join(root, OWNED_RECORD);
+  if (!existsSync(path)) return new Map();
+  let record;
+  try {
+    record = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    throw new Error(`${OWNED_RECORD} is not valid JSON`);
+  }
+  if (!Array.isArray(record?.items))
+    throw new Error(`${OWNED_RECORD} has no items array`);
+  const owners = new Map();
+  for (const item of record.items) {
+    if (!ITEM_NAME_RE.test(item?.name ?? "") || !Array.isArray(item.files))
+      throw new Error(`${OWNED_RECORD} has an invalid item`);
+    for (const file of item.files)
+      if (typeof file === "string" && file.length > 0)
+        owners.set(file, item.name);
+  }
+  return owners;
+}
+
+/**
+ * The registry-owned files under `root`: `{ files, items, obsolete, moved }`, every path
+ * project-relative with `/`. `index` is the complete registry index's `items` (or null for
+ * headers and the record only); `record` is `readOwnedRecord(root)`.
+ *
+ * A copy's previous owner is its provenance header, else the ownership record; its current owner
+ * is the index item whose target it is. The index wins: a copy another item now ships is listed
+ * under that item and reported in `moved` ({ file, from, to }); a copy no item ships any more is
+ * listed under its previous owner and reported in `obsolete` (a pull deletes it). Both need an
+ * index; without one they are empty.
+ */
+export function ownedFiles(root, componentsJson, index, record = new Map()) {
   const aliases = componentsJson?.aliases ?? {};
-  const owners = new Map(); // absolute path → { name, type, version }
+  const previous = new Map(); // absolute path → { name, version }
 
   // Headers first: they name the item and the version that was installed.
   const roots = ["ui", "lib", "hooks", "components"]
@@ -204,9 +252,20 @@ export function ownedFiles(root, componentsJson, index) {
     (d, i) => !roots.some((o, j) => j !== i && d !== o && inside(o, d)),
   );
   for (const d of [...new Set(searched)])
-    for (const [path, header] of headeredFiles(d))
-      owners.set(path, { ...header, type: null });
+    for (const [path, header] of headeredFiles(d)) previous.set(path, header);
+  // Then the record, for the (headerless) copies `shadcn add` wrote.
+  for (const [rel, name] of record) {
+    const path = resolve(root, rel);
+    if (previous.has(path) || !inside(root, path) || !reallyInside(root, path))
+      continue;
+    try {
+      if (lstatSync(path).isFile()) previous.set(path, { name, version: null });
+    } catch {
+      // deleted since the record was written
+    }
+  }
 
+  const current = new Map(); // absolute path → { name, type }
   for (const item of index ?? []) {
     if (
       !item ||
@@ -217,35 +276,45 @@ export function ownedFiles(root, componentsJson, index) {
       continue;
     for (const file of item.files) {
       const path = resolveTarget(root, aliases, file?.target);
-      if (!path) continue;
-      const known = owners.get(path);
-      if (known && known.name !== item.name) continue; // the header (or an earlier item) wins
-      owners.set(path, {
+      if (!path || current.has(path)) continue; // an earlier item wins
+      current.set(path, {
         name: item.name,
         type: typeof item.type === "string" ? item.type : null,
-        version: known?.version ?? null,
       });
     }
   }
 
+  const rel = (path) => relative(root, path).split(sep).join("/");
   const items = new Map();
-  for (const [path, owner] of owners) {
-    const rel = relative(root, path).split(sep).join("/");
-    const entry = items.get(owner.name) ?? {
-      name: owner.name,
-      type: owner.type,
+  const obsolete = [];
+  const moved = [];
+  for (const path of new Set([...previous.keys(), ...current.keys()])) {
+    const before = previous.get(path);
+    const now = current.get(path);
+    if (index && before && !now) obsolete.push(rel(path));
+    if (before && now && before.name !== now.name)
+      moved.push({ file: rel(path), from: before.name, to: now.name });
+    const name = now?.name ?? before.name;
+    const entry = items.get(name) ?? {
+      name,
+      type: null,
       version: null,
       files: [],
     };
-    entry.type ??= owner.type;
-    entry.version ??= owner.version;
-    entry.files.push(rel);
-    items.set(owner.name, entry);
+    entry.type ??= now?.type ?? null;
+    if (before?.name === name) entry.version ??= before.version;
+    entry.files.push(rel(path));
+    items.set(name, entry);
   }
   const sorted = [...items.values()]
     .map((item) => ({ ...item, files: item.files.sort() }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { files: sorted.flatMap((i) => i.files).sort(), items: sorted };
+  return {
+    files: sorted.flatMap((i) => i.files).sort(),
+    items: sorted,
+    obsolete: obsolete.sort(),
+    moved: moved.sort((a, b) => a.file.localeCompare(b.file)),
+  };
 }
 
 export async function main(argv = []) {
@@ -320,7 +389,14 @@ export async function main(argv = []) {
     }
   }
 
-  const result = ownedFiles(root, componentsJson, index);
+  let record;
+  try {
+    record = readOwnedRecord(root);
+  } catch (err) {
+    console.error(`✗ ${terminalText(err.message)}`);
+    return 2;
+  }
+  const result = ownedFiles(root, componentsJson, index, record);
   if (opts.json) {
     console.log(JSON.stringify({ source, ...result }, null, 2));
     return 0;

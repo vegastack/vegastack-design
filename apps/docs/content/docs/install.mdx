@@ -173,6 +173,13 @@ npx shadcn@latest add @vegastack/button --diff       # see exactly what changed
 npx shadcn@latest add @vegastack/button --overwrite  # take it (re-apply any local edits)
 ```
 
+When a release removes an item, drops a file from one, or moves a file to another item, `check-updates`
+says which copies to delete and which items to install. It reads the item each copy came from in
+`components.owned.json` (save `vegastack-design owned-files --json` there after each pull) and
+resolves it against the whole registry: `?` is an item the registry no longer has (its `files` are
+the copies to delete), `obsolete` lists copies no item ships any more, and `moved` lists copies
+another item ships now (install that item). Never pass a removed name to `shadcn add`.
+
 `--overwrite` replaces the file, so `git diff` first if you customized it. For CI drift detection,
 `vegastack-design check-updates --fail-on-update` exits non-zero when anything is stale. The CLI reads
 the `@vegastack` registry URL + headers from `components.json` — `${ENV}` placeholders expand from

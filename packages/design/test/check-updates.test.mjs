@@ -91,7 +91,7 @@ const INDEX = {
       files: [{ target: "@ui/broken.tsx" }],
       meta: { version: "0.2.0", integrity: "sha256-BROKEN==" },
     },
-    // 'gone' intentionally absent → "missing"
+    // 'gone' intentionally absent → "removed"
   ],
 };
 const ITEMS = {
@@ -239,7 +239,7 @@ function makeProject() {
     join(ui, "dialog.tsx"),
     `// @vegastack dialog@0.1.0 ${DLG_SAME}\n\nexport const Dialog = () => null;\n`,
   );
-  // gone: not in index → MISSING
+  // gone: not in index → REMOVED
   writeFileSync(
     join(ui, "gone.tsx"),
     `// @vegastack gone@0.1.0 sha256-GONEgone000011112222==\nexport const Gone = () => null;\n`,
@@ -618,7 +618,7 @@ try {
       const by = Object.fromEntries(j.items.map((i) => [i.name, i.status]));
       assert.equal(by.button, "update");
       assert.equal(by.dialog, "current");
-      assert.equal(by.gone, "missing");
+      assert.equal(by.gone, "removed");
       assert.equal(by.input, "current"); // headerless, content-matched
       assert.equal(by.card, "drift"); // headerless, content diverged
     },
@@ -641,7 +641,9 @@ try {
         "--fail-on-update",
       ]);
       assert.equal(code, 1);
-      assert.equal(JSON.parse(out).items[0].status, "missing");
+      const gone = JSON.parse(out).items[0];
+      assert.equal(gone.status, "removed");
+      assert.deepEqual(gone.files, ["components/ui/gone.tsx"]);
     },
   );
 
@@ -942,6 +944,200 @@ try {
         rmSync(project, { recursive: true, force: true });
       }
     },
+  );
+
+  // ── what a pull deletes and installs: removed items, shrunk items, moved files, renames ──────
+  // Each case swaps in a registry (index + items) and a consumer whose copies are headerless, as
+  // `shadcn add` leaves them, with the ownership record the last pull saved beside components.json.
+  async function withRegistry(items, installed, record, fn) {
+    const savedIndex = INDEX.items;
+    const savedItems = { ...ITEMS };
+    INDEX.items = [];
+    for (const [name, files] of Object.entries(items)) {
+      const item = {
+        name,
+        files: Object.entries(files).map(([target, content]) => ({
+          target,
+          content,
+        })),
+        meta: { version: "0.3.0" },
+      };
+      item.meta.integrity = itemHash(item);
+      ITEMS[name] = item;
+      INDEX.items.push({
+        name,
+        files: item.files.map(({ target }) => ({ target })),
+        meta: item.meta,
+      });
+    }
+    const p = mkdtempSync(join(tmpdir(), "vega-cu-pull-"));
+    try {
+      writeFileSync(
+        join(p, "components.json"),
+        JSON.stringify({
+          aliases: { ui: "@/components/ui" },
+          registries: { "@vegastack": "https://example.test/r/{name}.json" },
+        }),
+      );
+      mkdirSync(join(p, "components", "ui"), { recursive: true });
+      for (const [file, content] of Object.entries(installed))
+        writeFileSync(join(p, "components", "ui", file), content);
+      writeFileSync(
+        join(p, "components.owned.json"),
+        JSON.stringify({
+          items: Object.entries(record).map(([name, files]) => ({
+            name,
+            files: files.map((f) => `components/ui/${f}`),
+          })),
+        }),
+      );
+      const res = await run(["--cwd", p, "--json", "--fail-on-update"]);
+      assert.notEqual(res.code, 2, res.err);
+      await fn(JSON.parse(res.out), res.code);
+    } finally {
+      INDEX.items = savedIndex;
+      for (const name of Object.keys(ITEMS))
+        if (!(name in savedItems)) delete ITEMS[name];
+      Object.assign(ITEMS, savedItems);
+      rmSync(p, { recursive: true, force: true });
+    }
+  }
+  const row = (report, name) => report.items.find((i) => i.name === name);
+  const src = (name) => `export const ${name} = () => null;\n`;
+
+  await t("pull: a removed item is reported with the files to delete", () =>
+    withRegistry(
+      { kbd: { "@ui/kbd.tsx": src("Kbd") } },
+      { "kbd.tsx": src("Kbd"), "shortcuts.tsx": src("Shortcuts") },
+      { kbd: ["kbd.tsx"], shortcuts: ["shortcuts.tsx"] },
+      (report, code) => {
+        assert.equal(code, 1);
+        assert.equal(row(report, "kbd").status, "current");
+        const gone = row(report, "shortcuts");
+        assert.equal(gone.status, "removed");
+        assert.equal(gone.latest, null);
+        assert.deepEqual(gone.files, ["components/ui/shortcuts.tsx"]);
+        assert.deepEqual(report.obsolete, ["components/ui/shortcuts.tsx"]);
+      },
+    ),
+  );
+
+  await t(
+    "pull: a file dropped from a surviving item is obsolete; the item stays current",
+    () =>
+      withRegistry(
+        {
+          "record-overview": {
+            "@ui/record-overview.tsx": src("RecordOverview"),
+            "@ui/up-next.tsx": src("UpNext"),
+          },
+        },
+        {
+          "record-overview.tsx": src("RecordOverview"),
+          "up-next.tsx": src("UpNext"),
+          "more-details.tsx": src("MoreDetails"),
+        },
+        {
+          "record-overview": [
+            "record-overview.tsx",
+            "up-next.tsx",
+            "more-details.tsx",
+          ],
+        },
+        (report, code) => {
+          assert.equal(code, 1);
+          const item = row(report, "record-overview");
+          assert.equal(item.status, "current");
+          assert.deepEqual(item.files, [
+            "components/ui/record-overview.tsx",
+            "components/ui/up-next.tsx",
+          ]);
+          assert.deepEqual(item.obsolete, ["components/ui/more-details.tsx"]);
+          assert.deepEqual(report.obsolete, ["components/ui/more-details.tsx"]);
+        },
+      ),
+  );
+
+  await t(
+    "pull: a file moved to another item is reported with its new owner, never as obsolete",
+    () =>
+      withRegistry(
+        {
+          "preview-card": { "@ui/preview-card.tsx": src("PreviewCard") },
+          "mini-stages": { "@ui/mini-stages.tsx": src("MiniStages") },
+          shortcuts: { "@ui/shortcuts.tsx": src("Shortcuts") },
+          "shortcut-keys": { "@ui/shortcut-keys.tsx": src("ShortcutKeys") },
+        },
+        {
+          "preview-card.tsx": src("PreviewCard"),
+          "mini-stages.tsx": "export const MiniStages = () => 'old';\n",
+          "shortcuts.tsx": src("Shortcuts"),
+          "shortcut-keys.tsx": src("ShortcutKeys"),
+        },
+        {
+          "preview-card": ["preview-card.tsx", "mini-stages.tsx"],
+          shortcuts: ["shortcuts.tsx", "shortcut-keys.tsx"],
+        },
+        (report, code) => {
+          assert.equal(code, 1);
+          assert.deepEqual(report.obsolete, []);
+          assert.deepEqual(report.moved, [
+            {
+              file: "components/ui/mini-stages.tsx",
+              from: "preview-card",
+              to: "mini-stages",
+            },
+            {
+              file: "components/ui/shortcut-keys.tsx",
+              from: "shortcuts",
+              to: "shortcut-keys",
+            },
+          ]);
+          assert.equal(row(report, "preview-card").status, "current");
+          assert.deepEqual(row(report, "preview-card").moved, [
+            { file: "components/ui/mini-stages.tsx", to: "mini-stages" },
+          ]);
+          // The moved copy is judged as its new owner's: an old body is drift to pull.
+          assert.equal(row(report, "mini-stages").status, "drift");
+          assert.deepEqual(row(report, "mini-stages").files, [
+            "components/ui/mini-stages.tsx",
+          ]);
+          assert.equal(row(report, "shortcut-keys").status, "current");
+        },
+      ),
+  );
+
+  await t(
+    "pull: a renamed item is removed; its file is obsolete, or moved when the new name ships it",
+    () =>
+      withRegistry(
+        {
+          "thread-row": { "@ui/thread-row.tsx": src("ThreadRow") },
+          "key-hint": { "@ui/kbd-hint.tsx": src("KeyHint") },
+        },
+        {
+          "chat-row.tsx": src("ChatRow"),
+          "kbd-hint.tsx": src("KeyHint"),
+        },
+        { "chat-row": ["chat-row.tsx"], "kbd-hint": ["kbd-hint.tsx"] },
+        (report, code) => {
+          assert.equal(code, 1);
+          // A new file under the new name: the old one goes, the new item is added by name.
+          assert.equal(row(report, "chat-row").status, "removed");
+          assert.deepEqual(row(report, "chat-row").files, [
+            "components/ui/chat-row.tsx",
+          ]);
+          assert.equal(row(report, "thread-row"), undefined);
+          // The same file under the new name: nothing to delete, the new owner installs it.
+          assert.equal(row(report, "kbd-hint").status, "removed");
+          assert.deepEqual(row(report, "kbd-hint").files, []);
+          assert.deepEqual(row(report, "kbd-hint").moved, [
+            { file: "components/ui/kbd-hint.tsx", to: "key-hint" },
+          ]);
+          assert.equal(row(report, "key-hint").status, "current");
+          assert.deepEqual(report.obsolete, ["components/ui/chat-row.tsx"]);
+        },
+      ),
   );
 } finally {
   rmSync(root, { recursive: true, force: true });
