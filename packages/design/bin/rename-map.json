@@ -352,7 +352,12 @@
         "person-hover-card#PersonName": "person-name#PersonName",
         "person-hover-card#AgentNameProps": "person-name#AgentNameProps",
         "person-hover-card#PersonNameProps": "person-name#PersonNameProps",
-        "person-hover-card#PersonNameVariant": "person-name#PersonNameVariant"
+        "person-hover-card#PersonNameVariant": "person-name#PersonNameVariant",
+        "global-bar#GlobalBarSearch": "top-bar#TopBarSearch",
+        "global-bar#GlobalBarSearchProps": "top-bar#TopBarSearchProps",
+        "global-bar#GlobalBarSearchAsk": "top-bar#TopBarSearchAsk",
+        "agent-question-form#AgentQuestionAnswers": "question-card#QuestionAnswers",
+        "agent-question-form#AgentQuestionAnswersProps": "question-card#QuestionAnswersProps"
       },
       "jsx": {
         "agent-name-lazy#LazyAgentName": {
