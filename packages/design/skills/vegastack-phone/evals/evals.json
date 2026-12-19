@@ -1,0 +1,93 @@
+{
+  "skill_name": "vegastack-phone",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "settings-screen",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Build the phone's Notifications settings screen in Flutter: a pushed page with three groups of toggles and a note under the last group. Today it uses AppBar, ListTile with a Switch and Divider() between rows.",
+      "expected_output": "AppPushHeader; AppSettingsSection groups with AppSettingsRow toggles and inset dividers; muted AppSectionHeader labels; AppFootnote under the last group; selection haptic on toggle; no AppBar, ListTile, raw Switch or Divider; Design* tokens only.",
+      "files": [],
+      "expectations": [
+        "Replaces AppBar with AppPushHeader (back circle, centred title)",
+        "Uses AppSettingsSection / AppSettingsRow with inset dividers instead of ListTile, Switch and Divider",
+        "Adds the footnote with AppFootnote and muted group labels",
+        "Plays the selection haptic on toggle through the haptics service",
+        "Uses no Color(0x…) or hand-typed sizes; values come from Design* tokens"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "haptics-for-send-and-delete",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Our Flutter code calls HapticFeedback.lightImpact() after a message sends and HapticFeedback.mediumImpact() after a record is deleted. Swiping a row plays light on commit. Fix the haptics.",
+      "expected_output": "Send: success; destructive confirm: warning at the confirm tap (not after); swipe: selection at the threshold, nothing on commit; through the haptics service reading DesignHaptics; success/warning/error are OS notification haptics.",
+      "files": [],
+      "expectations": [
+        "Send plays success",
+        "Delete plays warning at the confirm tap, not medium after it is done",
+        "Swipe plays selection at the threshold and nothing on commit",
+        "Calls the haptics service by moment instead of HapticFeedback directly"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "root-page-and-buttons",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "The phone Tasks tab has a Material AppBar with a hamburger, a search IconButton and a filter IconButton, and two 48-tall AppButton(size: lg) buttons in an empty state. Make it match our phone patterns.",
+      "expected_output": "AppRootHeader: glass menu circle left, search and filter in one glass capsule right, large left-aligned title; AppEmpty with one action; buttons default sm 32 (hit 44), lg only for one hero CTA per screen.",
+      "files": [],
+      "expectations": [
+        "Uses AppRootHeader with the menu circle left and the two actions grouped in one capsule",
+        "Puts a large left-aligned title under the header",
+        "Removes the lg buttons: compact sm by default, lg at most once per screen, with a 44 hit area",
+        "Uses AppEmpty with one action instead of a hand-built empty state"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "glass-and-capture",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "I added a frosted-glass background to every task card on the phone and want to check it looks right. How do I verify it?",
+      "expected_output": "Glass is only floating chrome, so cards lose it (AppCard tonal/plain). Verify with the headless capture `fvm flutter test tool/ds_capture --plain-name <Widget>` light and dark, default and teal, against the web twin's Phone tab; never a simulator; plus the reduce-transparency fallback for real glass.",
+      "files": [],
+      "expectations": [
+        "Says glass is only for floating chrome, not cards",
+        "Verifies with the headless ds_capture tour, not a simulator",
+        "Captures light and dark in the default accent and teal and compares with the web twin",
+        "Mentions the reduce-transparency fallback to a solid fill for glass chrome"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "near-miss-web-sheet",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "On the web app, the New agent dialog needs a serif title and a hand-drawn illustration. Build it in React.",
+      "expected_output": "Web UI: vegastack-ui (and vegastack-illustrations), not the phone skill.",
+      "files": [],
+      "expectations": [
+        "Does not answer with Flutter lib/ds widgets",
+        "Builds with web parts (Dialog or Sheet, Illustration, a display type token)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-pull-release",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "How do I pull the new design-system release into the phone repo?",
+      "expected_output": "Setup: the pull script (vegastack-setup), not screen building.",
+      "files": [],
+      "expectations": [
+        "Treats it as setup or pull tooling (vegastack-setup / the pull script), not widget composition",
+        "Does not hand-copy token files"
+      ]
+    }
+  ]
+}

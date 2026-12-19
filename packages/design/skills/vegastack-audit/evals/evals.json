@@ -1,0 +1,93 @@
+{
+  "skill_name": "vegastack-audit",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "dead-and-real-overrides",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Audit this file for design-system alignment:\n\n```tsx\n<Select><SelectTrigger className=\"w-full\" /></Select>\n<Item><ItemContent className=\"min-w-0\"><ItemTitle className=\"truncate\">{name}</ItemTitle></ItemContent></Item>\n<TableCell className=\"text-right tabular-nums\">{total}</TableCell>\n<Card className=\"[&_h3]:text-[15px] rounded-lg\" />\n```",
+      "expected_output": "Dead overrides (SelectTrigger w-full, ItemContent min-w-0): delete. Prop overrides: ItemTitle lines, TableCell numeric. Real override: descendant selector into Card and text-[15px] (error, use text-chat or the card's own title) and rounded-lg (error, off-role corner). file:line, rule, fix, severity; no edits.",
+      "files": [],
+      "expectations": [
+        "Reports SelectTrigger w-full and ItemContent min-w-0 as dead overrides to delete",
+        "Names the props that replace truncate on ItemTitle (lines) and text-right tabular-nums (numeric)",
+        "Flags text-[15px] and rounded-lg as errors with the token or role to use (text-chat / a rounded role, BRD-12)",
+        "Reports file:line, rule, fix and severity for each finding and does not edit the file"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ratchet-baseline",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Our repo keeps scripts/ui-rules-baseline.json with `\"src/modules/agents/agents-list.tsx\": 4` for Skeleton sizing overrides. That file now has 6 such overrides and src/modules/tasks/board.tsx (not in the baseline) has 1; src/modules/sales/deals.tsx is at 1 against a baseline of 3. Audit the overrides.",
+      "expected_output": "agents-list above its baseline: error; board.tsx not in the baseline: error; deals.tsx below its baseline: info, lower the baseline to 1. Never raise a baseline. Fix: the part's exported skeleton.",
+      "files": [],
+      "expectations": [
+        "Reports agents-list.tsx (6 > 4) and board.tsx (new file) as errors",
+        "Reports deals.tsx as info and says to lower its baseline to 1",
+        "Never proposes raising a baseline",
+        "Names the fix: the part's own exported skeleton instead of a sized Skeleton"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "slop-patterns-in-row",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Check this list row for design-system problems:\n\n```tsx\n<div className=\"group flex items-center -mx-2 px-3 hover:bg-muted rounded-md\">\n  <span>{title}</span>\n  <Badge variant=\"warning\">Needs input</Badge>\n  <div className=\"w-6 opacity-0 group-hover:opacity-100\"><Button size=\"lg\" variant=\"ghost\">⋯</Button></div>\n  <span>{time}</span>\n</div>\n```",
+      "expected_output": "Findings: hand-rolled row (use Item); -mx-2 and edge-touching fill (row-surface, LAY-20); opaque hover:bg-muted (COL-24); rounded-md off-role; status badge (MetaLine/StatusGlyph, 'Needs you'); reserved hover slot (ItemTrailing swap); big lg button in a row; icon-only button without aria-label.",
+      "files": [],
+      "expectations": [
+        "Flags the reserved w-6 opacity-0 slot and says the ⋯ should swap with the time",
+        "Flags -mx-2 / the edge-touching fill and the opaque hover:bg-muted",
+        "Flags the status Badge and the word 'Needs input' (should be 'Needs you' in the meta line)",
+        "Flags the size lg button in a row and the missing accessible name",
+        "Reports only, without rewriting the file"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "token-drift-and-removed-item",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Before this branch lands, check our globals.css and components: globals.css has `--color-primary: oklch(0.55 0.2 264);` and `.panel { transition: transform 160ms cubic-bezier(0.2,0,0,1) }`. check-updates says `searchable-select` was removed from the registry but components/ui/searchable-select.tsx is still installed.",
+      "expected_output": "Redefining --color-primary (a bridge variable): error, override --primary instead. Copied duration/easing: warning, use the motion tokens. Removed item still installed: error, delete it (Select search replaces it).",
+      "files": [],
+      "expectations": [
+        "Flags redefining --color-primary as an error and points to overriding the runtime variable (--primary)",
+        "Flags the hand-typed 160ms/cubic-bezier as token drift with the motion token to use",
+        "Reports the removed searchable-select copy as an error to delete",
+        "Does not delete or edit anything itself"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "near-miss-build-page",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Build me a new Projects list page with a toolbar, filters and a grid/list switch.",
+      "expected_output": "A build task: vegastack-ui (and vegastack-pages), not a read-only audit.",
+      "files": [],
+      "expectations": [
+        "Does not respond with an audit report of findings",
+        "Builds or plans the page with the design-system parts (or routes to the UI skill)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-screenshot-review",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Here are light and dark screenshots of the rail in the teal accent: the active item turns white on hover. Review them against the design.",
+      "expected_output": "A screenshot review: vegastack-screen-review (accent × state matrix), not a source audit.",
+      "files": [],
+      "expectations": [
+        "Treats it as a screen review of captures, not a grep-based source audit",
+        "Notes the active state must keep the accent through hover (slop 7 / COL-24)"
+      ]
+    }
+  ]
+}

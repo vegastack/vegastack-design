@@ -1,0 +1,92 @@
+{
+  "skill_name": "vegastack-ui",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "thread-row-hover-actions",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "In our agent's thread list each row shows the title, then a 24px empty slot that fades in a ⋯ button on hover, then the time. Rows use `rounded-item px-3 state-layer` and the panel passes `className=\"-mx-2\"` so the hover fill reaches the edge. Clean this up with the design system.",
+      "expected_output": "Delete the reserved slot: the ⋯ swaps with the time in the same box on hover, focus or open (ItemTrailing swap / the row part's trailing slot); on touch it lives in swipe or long-press. Drop -mx-2; rows wear row-surface so the fill is inset equally both sides (LAY-20).",
+      "files": [],
+      "expectations": [
+        "Removes the empty reserved slot; the ⋯ takes the place of the time on hover, focus or open in the same box",
+        "Puts the touch ⋯ in swipe or long-press rather than an always-visible control",
+        "Removes the -mx-2 override and uses row-surface / the row part's inset fill, citing LAY-20 or the equal inset",
+        "Does not add a new hover-revealed control with a fixed width"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "empty-state-library",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Build the empty state for the Library home when a workspace has no pages, tables or files. The old code shows a dot-matrix mark and `<p>No files yet</p>`.",
+      "expected_output": "Empty with a hand-drawn sketch (sketch-library) as art, a short title such as 'Your Library is empty', one muted line, one action (New page). No dot-matrix or ASCII art, no bare <p>.",
+      "files": [],
+      "expectations": [
+        "Uses the Empty part (tier page or hero), not a hand-written <p> or a custom block",
+        "Uses a hand-drawn illustration (sketch-library) as art, not dot-matrix, ASCII or an icon standing in for it",
+        "Offers exactly one action (New page)",
+        "Copy is short and sentence case, e.g. 'Your Library is empty', not 'No files yet'"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "status-badges-to-words",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Our Inbox rows show a yellow filled Badge saying 'Needs input' and a green Badge with a check for done items. Rework the row's status display with the VegaStack parts.",
+      "expected_output": "Status as words: StatusGlyph at the leading edge and MetaLine status 'Needs you · reason' in amber; done is a check in the check ink, never green; Badge only for counts. 'Needs input' becomes 'Needs you'.",
+      "files": [],
+      "expectations": [
+        "Replaces the status badges with a state icon (StatusGlyph) and a coloured word in the meta line (MetaLine or StatusChip variant meta)",
+        "Uses 'Needs you', never 'Needs input', in amber",
+        "Draws the done check in the check ink, not green",
+        "Keeps Badge only for counts (or Beta), citing COL-25 or the status-as-words rule"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "greeting-and-sheet-type",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "On Home we render 'Morning, MK. Three things need you today.' as one `text-[22px] font-serif` heading, the settings rows' labels are also serif, and the 'New agent' sheet title is sans. Fix the type.",
+      "expected_output": "Serif only on the greeting line ('Morning, MK.', text-display-sm); the day's sentence after it is sans; settings labels are sans; the sheet title is serif (display/sheet title). No arbitrary text-[22px].",
+      "files": [],
+      "expectations": [
+        "Keeps serif on the greeting line only and sets the following sentence in sans",
+        "Makes the sheet title serif and the settings labels sans (serif never on a UI label)",
+        "Replaces text-[22px] with a type token (a display step), not an arbitrary size",
+        "Cites TYP-22 or the display-moments rule rather than 'serif is for Library only'"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "near-miss-flutter-header",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Write the Flutter widget for the phone app's pushed-page header: back circle, centred title, actions in a glass capsule.",
+      "expected_output": "This is phone work: vegastack-phone (AppPushHeader in lib/ds), not the web UI skill.",
+      "files": [],
+      "expectations": [
+        "Does not answer with React/Tailwind parts from the web UI skill",
+        "Routes to the phone skill or builds AppPushHeader in lib/ds with Design* tokens"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-copy-only",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "What should the button that retries a failed upload say, and what do we call a conversation with an agent in the UI?",
+      "expected_output": "A copy question for vegastack-words: 'Try again'; 'thread', never 'chat'.",
+      "files": [],
+      "expectations": [
+        "Treats it as a words question (vegastack-words), not a component-picking task",
+        "Answers 'Try again' and 'thread' (never 'Retry' or 'chat')"
+      ]
+    }
+  ]
+}
