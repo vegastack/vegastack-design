@@ -9,6 +9,21 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.182.0] — December 19, 2026
+
+<!-- assembled from 2 changesets: 9181f434a866 -->
+
+### 🧩 New components
+
+- `ShareDialog` invite fields can be controlled: `message`/`onMessageChange`, `invitees`/`onInviteesChange` and `inviteLevel`/`onInviteLevelChange` (each the dialog's own state when its value is omitted), and `inviteAssist` renders the host's line under the message in invite mode.
+  [`11382e2`](https://github.com/VegaStack/vegastack-design/commit/11382e2)
+- `ShareDialog` takes `publishWarning`, a node shown under the Publish row (a warning only: it never disables or confirms anything), and `onPublishShown`, called each time the Publish tab shows while the dialog is open, so a host loads Publish-only reads such as that warning only then.
+  [`11382e2`](https://github.com/VegaStack/vegastack-design/commit/11382e2)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.181.0 → 0.182.0.
+
 ## [0.181.0] — December 19, 2026
 
 <!-- assembled from 1 changeset: 5489c7f432d1 -->

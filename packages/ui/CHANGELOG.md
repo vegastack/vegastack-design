@@ -1,5 +1,13 @@
 # @vegastack/ui
 
+## 0.182.0
+
+### Minor Changes
+
+- [#1225](https://github.com/vegastack/vegastack-design/pull/1225) [`11382e2`](https://github.com/vegastack/vegastack-design/commit/11382e27e690aba0b9472f51adb36b3f7b76d46c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 `ShareDialog` invite fields can be controlled: `message`/`onMessageChange`, `invitees`/`onInviteesChange` and `inviteLevel`/`onInviteLevelChange` (each the dialog's own state when its value is omitted), and `inviteAssist` renders the host's line under the message in invite mode.
+
+- [#1225](https://github.com/vegastack/vegastack-design/pull/1225) [`11382e2`](https://github.com/vegastack/vegastack-design/commit/11382e27e690aba0b9472f51adb36b3f7b76d46c) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 `ShareDialog` takes `publishWarning`, a node shown under the Publish row (a warning only: it never disables or confirms anything), and `onPublishShown`, called each time the Publish tab shows while the dialog is open, so a host loads Publish-only reads such as that warning only then.
+
 ## 0.181.0
 
 ### Minor Changes
