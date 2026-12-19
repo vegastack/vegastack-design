@@ -3960,7 +3960,9 @@
         "@vegastack/design-tokens@^0.43.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/illustration"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/empty.tsx",
@@ -3972,7 +3974,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.176.0",
-        "integrity": "sha256-X89GM4VToAIB5vTQ6TV/d56xNRBaYRMcv52BXk/Fl0w="
+        "integrity": "sha256-4Gn62RwPV9k1jP2UQiYshK0WEcU4sWZ2H9kPNL3Gpzg="
       }
     },
     {

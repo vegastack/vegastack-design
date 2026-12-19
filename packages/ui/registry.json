@@ -3518,7 +3518,7 @@
         "@vegastack/design-tokens@^0.43.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/illustration"],
       "files": [
         {
           "path": "packages/ui/registry/ui/empty.tsx",

@@ -1,4 +1,4 @@
-// @vegastack empty@0.176.0 sha256-X89GM4VToAIB5vTQ6TV/d56xNRBaYRMcv52BXk/Fl0w=
+// @vegastack empty@0.176.0 sha256-4Gn62RwPV9k1jP2UQiYshK0WEcU4sWZ2H9kPNL3Gpzg=
 
 "use client";
 
@@ -7,17 +7,144 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Inbox } from "lucide-react";
 import { cn } from "@vegastack/design";
+import {
+  Illustration,
+  type IllustrationName,
+} from "@/components/ui/illustration";
+
+/** How much room the empty state takes, from a whole view down to one line in a card. */
+type EmptyTier = "hero" | "page" | "section" | "inline";
+
+const EMPTY_TIER: Record<
+  EmptyTier,
+  { root: string; art: number; title: string; description: string }
+> = {
+  hero: {
+    root: "px-6 py-16",
+    art: 150,
+    title: "mt-5 text-lg font-semibold",
+    description: "mt-1.5 text-sm/6",
+  },
+  page: {
+    root: "px-6 py-10",
+    art: 150,
+    title: "mt-5 text-lg font-semibold",
+    description: "mt-1.5 text-sm/6",
+  },
+  section: {
+    root: "px-4 py-8",
+    art: 120,
+    title: "mt-4 text-base font-semibold",
+    description: "mt-1 text-sm/6",
+  },
+  inline: {
+    root: "px-3 py-4",
+    art: 0,
+    title: "text-sm font-medium",
+    description: "mt-0.5 text-sm",
+  },
+};
+
+/** The two empties every list shares: nothing matched, and nothing loaded. */
+const EMPTY_PRESET = {
+  "no-results": { art: "sketch-search" as IllustrationName, title: "No results" },
+  error: { art: undefined, title: "Couldn't load this" },
+} as const;
+
+/** The one-part empty state (DS-2.24): art, a title, a line, one action. */
+interface EmptyStateProps {
+  /**
+   * `hero` a whole view with nothing yet, `page` a page's list, `section` a section or panel,
+   * `inline` one line in a card (no art). @default "section"
+   */
+  tier?: EmptyTier;
+  /** A drawing of the set by name, or your own node. Not drawn at `inline`. @default the preset's */
+  art?: IllustrationName | React.ReactNode;
+  /** `no-results` (search art, "No results") or `error` ("Couldn't load this"). @default undefined */
+  preset?: keyof typeof EMPTY_PRESET;
+  /** What's empty, in the words of copy.md › Empty states. @default the preset's */
+  title?: React.ReactNode;
+  /** One line: why, or what to do. @default undefined */
+  description?: React.ReactNode;
+  /** One action: a Button. @default undefined */
+  action?: React.ReactNode;
+}
 
 function Empty({
   className,
   icon,
   size = "default",
+  tier,
+  art,
+  preset,
+  title,
+  description,
+  action,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
-  icon?: React.ReactNode;
-  size?: "default" | "sm";
-}) {
+}: React.ComponentProps<"div"> &
+  EmptyStateProps & {
+    icon?: React.ReactNode;
+    /** The composed empty's size; kept until R2. Prefer `tier`. @default "default" */
+    size?: "default" | "sm";
+  }) {
+  if (title !== undefined || tier || art !== undefined || preset) {
+    const t = EMPTY_TIER[tier ?? "section"];
+    const p = preset ? EMPTY_PRESET[preset] : undefined;
+    const drawing = art !== undefined ? art : p?.art;
+    return (
+      <div
+        data-slot="empty"
+        data-tier={tier ?? "section"}
+        data-preset={preset}
+        role={preset === "error" ? "alert" : undefined}
+        className={cn(
+          "flex w-full min-w-0 flex-col items-center justify-center text-center text-balance",
+          t.root,
+          className,
+        )}
+        {...props}
+      >
+        {tier !== "inline" && drawing != null ? (
+          typeof drawing === "string" ? (
+            <Illustration name={drawing as IllustrationName} size={t.art} />
+          ) : (
+            drawing
+          )
+        ) : null}
+        <div
+          data-slot="empty-title"
+          className={cn(
+            "wrap-anywhere",
+            t.title,
+            (tier === "inline" || drawing == null) && "mt-0",
+          )}
+        >
+          {title ?? p?.title}
+        </div>
+        {description ? (
+          <p
+            data-slot="empty-description"
+            className={cn(
+              "max-w-[38ch] text-muted-foreground wrap-anywhere",
+              t.description,
+            )}
+          >
+            {description}
+          </p>
+        ) : null}
+        {action ? (
+          <div
+            data-slot="empty-content"
+            className={tier === "inline" ? "mt-2" : "mt-5"}
+          >
+            {action}
+          </div>
+        ) : null}
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       data-slot="empty"
@@ -132,6 +259,8 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
     />
   );
 }
+
+export type { EmptyTier, EmptyStateProps };
 
 export {
   Empty,

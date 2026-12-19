@@ -27361,6 +27361,24 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "EmptyStateProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/empty.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmptyTier",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/empty.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -27415,7 +27433,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/empty",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/illustration"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design-tokens@^0.43.0",
@@ -27440,12 +27458,25 @@
               "values": [""]
             },
             {
+              "name": "data-preset",
+              "values": []
+            },
+            {
               "name": "data-size",
               "values": []
             },
             {
               "name": "data-slot",
-              "values": ["empty"]
+              "values": [
+                "empty",
+                "empty-content",
+                "empty-description",
+                "empty-title"
+              ]
+            },
+            {
+              "name": "data-tier",
+              "values": ["section"]
             }
           ],
           "cssVariables": []
