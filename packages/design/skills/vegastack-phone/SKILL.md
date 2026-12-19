@@ -100,8 +100,9 @@ light taps.
   Badges are rare.
 - **Tab bar:** icons with labels, the current tab in a soft pill (`AppTabBar`).
 - **Sizes:** gutter 16; rows 52–56; row title 16/22, meta 13/18; corners by role from
-  `DesignCorners` (tile, card, overlay), never a number. Every control's hit area is 44 × 44 through padding or hit slop; the visible size stays
-  compact (buttons 32 by default, 36 standard, 48 only for the one hero CTA).
+  `DesignCorners` (tile, card, overlay), never a number. Every control's hit area is 44 × 44
+  through padding or hit slop; the visible size stays compact (buttons 32 by default, 36
+  standard, 48 only for the one hero CTA).
 
 ## Glass
 

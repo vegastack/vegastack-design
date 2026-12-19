@@ -1,0 +1,91 @@
+{
+  "skill_name": "vegastack-illustrations",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-sketch-for-projects",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "We need an empty-state illustration for Projects. Draw it as an SVG that fits our set.",
+      "expected_output": "A sketch-family asset named sketch-projects: viewBox 0 0 160 120, ink layer fill none / currentColor / 2.25 round, one accent fill layer with var(--illustration-accent) offset translate(4 4) drawn before the ink, both inside the shared vs-sketch filter group, data-tone a tag hue, aria-hidden, ≤24 shapes, no text or gradients; then the lint and light/dark captures.",
+      "files": [],
+      "expectations": [
+        "Names it with the family prefix (sketch-projects)",
+        "Uses viewBox 0 0 160 120 and an ink stroke of 2.25 with round caps and joins in currentColor",
+        "Has exactly one accent fill layer using var(--illustration-accent), offset 4 px, under the ink",
+        "Wraps both layers in the shared wobble filter rather than hand-jittered paths or a new filter",
+        "Contains no text, gradients or colour literals, and says to run the lint and capture light and dark"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "thread-opener-colour",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "The agent's morning brief message opens with a little line drawing. It currently uses orange for briefs, green for results and blue for questions. Is that right?",
+      "expected_output": "No: thread line art takes one accent, the agent's own colour (data-tone agent, --agent with --color-unread fallback), so a thread has one colour. Ink 1.6, accent stroke 2, viewBox 0 0 48 48, shown at 40. The kind comes from message metadata.",
+      "files": [],
+      "expectations": [
+        "Says the thread drawings' accent is the agent's colour, not a per-kind hue",
+        "States the thread family spec: viewBox 0 0 48 48, ink 1.6, accent stroke 2",
+        "Says the kind comes from the message's metadata, never guessed from text"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "review-a-submitted-drawing",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Review this proposed illustration named `question.svg`: viewBox 0 0 64 44, strokes 2.5 in #333, a blue linearGradient fill on the bubble and on the question mark, and the word '?' as a <text> element.",
+      "expected_output": "Fails: name not namespaced (checkin-question or thread-question); stroke must be 1.8 in currentColor; no colour literals; no gradients; one accent fill layer only (not two objects); no text. Redraw from the checkin reference.",
+      "files": [],
+      "expectations": [
+        "Requires a family-namespaced name (checkin-question)",
+        "Rejects the 2.5 stroke and #333 for the family's 1.8 currentColor ink",
+        "Rejects the gradient and the <text> element",
+        "Rejects colouring two objects: one accent layer, one object"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "phone-accent-layer",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "On the phone, how should AppIllustration render the thread question drawing so it matches web, including the agent's colour?",
+      "expected_output": "Same generated asset split into ink and accent layers; ink tinted with the foreground, accent tinted with the agent's colour; same name and size; compare the headless capture with the web preview light and dark.",
+      "files": [],
+      "expectations": [
+        "Draws ink and accent as two separately tinted layers",
+        "Tints the accent with the agent's colour inside a thread",
+        "Uses the generated asset from the pull, not a hand copy, and compares with the web light and dark"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "near-miss-icon",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Which icon should the 'Archive' item in the row menu use?",
+      "expected_output": "A UI glyph question: a lucide icon via vegastack-ui, not an illustration.",
+      "files": [],
+      "expectations": [
+        "Answers with a lucide icon (e.g. Archive), not an illustration",
+        "Does not propose drawing an SVG"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-hero-gradient",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Make the check-in card's background a moving aurora gradient.",
+      "expected_output": "A hero surface question: HeroSurface aurora (vegastack-ui), not an illustration.",
+      "files": [],
+      "expectations": [
+        "Uses HeroSurface aurora (no edge, stills under reduced motion), not an SVG illustration",
+        "Does not route the request to the illustration spec"
+      ]
+    }
+  ]
+}
