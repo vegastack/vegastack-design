@@ -1166,10 +1166,13 @@ const llmsFullOmitted = new Set(
 // approval 27-10-2026 (D19, Regent product cohesion), same reasoning as the 10-10 llms-full raise:
 // raised from 100 KiB when new record and picker components crossed it. Operator decision
 // 13-11-2026, agent chat ground up: "Raise cap to 192 KB" — raised from 128 KiB when the chat thread
-// renderers and cards crossed it (0.79.0's docs deploy failed at 131,936 bytes).
+// renderers and cards crossed it (0.79.0's docs deploy failed at 131,936 bytes). Design refresh R1,
+// 20-12-2026 (go-dark build approval; operator rule "budgets from measurement plus headroom, relax
+// noisy caps"): raised to 256 KiB when R1's new part pages measured 203,747 bytes, with R2's module
+// parts still to come.
 assert.ok(
-  Buffer.byteLength(llmsIndex) < 192 * 1024,
-  "llms.txt exceeds 192 KiB",
+  Buffer.byteLength(llmsIndex) < 256 * 1024,
+  "llms.txt exceeds 256 KiB",
 );
 // The agent-corpus budget. The ceiling is a RUNAWAY tripwire, not a documentation ration:
 // `llms-full.txt` exists to be consumed WHOLE, and what it must catch is a generated dump (an icon
