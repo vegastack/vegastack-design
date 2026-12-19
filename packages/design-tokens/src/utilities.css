@@ -1714,65 +1714,48 @@
   animation: vs-flash var(--duration-layout) var(--motion-ease-standard);
 }
 
-/* ---------------------------------------------------------------------------
- * motion-stagger — staggered fade+rise for the children of a container
- * (content replacing a skeleton: rows, cards, a feed).
- *
- * Put it on the PARENT; each direct child plays `vs-enter-up` (the same keyframes
- * and timing as `motion-enter-up`) a step after the one before. The step is a
- * quarter of `--duration-quick` (~37ms), overridable per call-site with
- * `[--vs-stagger-step:60ms]`; children past the twelfth share the twelfth's
- * delay, so a long list never waits more than ~0.4s for its tail. `both` fill
- * keeps a waiting child hidden until its turn. Remount (a changing `key`) to
- * replay. Reduced motion: base.css zeroes the delays as well as the durations,
- * so the content appears at once, in its resting state.
+/* motion-stagger — a list arriving (MOT-16, DS-2.13): put it on the PARENT; each direct child
+ * plays `vs-enter-up` `duration-stagger-step` (20 ms) after the one before, capped at `stagger-max`
+ * (8): the ninth and later share the eighth's delay. It runs once: set `data-stagger-done` on the
+ * parent after the first entrance and a refresh shows the list at once. `sibling-index()` where the
+ * browser has it; the nth-child ladder otherwise. Reduced motion: base.css keeps the fade, drops the
+ * movement and the delays.
  * ------------------------------------------------------------------------- */
 @utility motion-stagger {
   & > * {
-    animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard) both;
+    animation: vs-enter-up var(--duration-quick) var(--motion-ease-enter) both;
     animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-quick) / 4) * 11
+      var(--duration-stagger-step) * min(sibling-index() - 1, 7)
     );
   }
-  & > :first-child {
+  &[data-stagger-done] > * {
+    animation: none;
+  }
+}
+@supports not (order: sibling-index()) {
+  .motion-stagger > * {
+    animation-delay: calc(var(--duration-stagger-step) * 7);
+  }
+  .motion-stagger > :first-child {
     animation-delay: 0s;
   }
-  & > :nth-child(2) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 1);
+  .motion-stagger > :nth-child(2) {
+    animation-delay: var(--duration-stagger-step);
   }
-  & > :nth-child(3) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 2);
+  .motion-stagger > :nth-child(3) {
+    animation-delay: calc(var(--duration-stagger-step) * 2);
   }
-  & > :nth-child(4) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 3);
+  .motion-stagger > :nth-child(4) {
+    animation-delay: calc(var(--duration-stagger-step) * 3);
   }
-  & > :nth-child(5) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 4);
+  .motion-stagger > :nth-child(5) {
+    animation-delay: calc(var(--duration-stagger-step) * 4);
   }
-  & > :nth-child(6) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 5);
+  .motion-stagger > :nth-child(6) {
+    animation-delay: calc(var(--duration-stagger-step) * 5);
   }
-  & > :nth-child(7) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 6);
-  }
-  & > :nth-child(8) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 7);
-  }
-  & > :nth-child(9) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 8);
-  }
-  & > :nth-child(10) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-quick) / 4) * 9);
-  }
-  & > :nth-child(11) {
-    animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-quick) / 4) * 10
-    );
-  }
-  & > :nth-child(12) {
-    animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-quick) / 4) * 11
-    );
+  .motion-stagger > :nth-child(7) {
+    animation-delay: calc(var(--duration-stagger-step) * 6);
   }
 }
 
@@ -3446,5 +3429,296 @@
   }
   & > [data-turn="day"] + * {
     margin-top: var(--thread-day-after, 1rem);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * DS-2.13 (design refresh): the utilities the refresh's parts wear. Values are tokens (DS-2.2–2.6).
+ * ------------------------------------------------------------------------------------------- */
+
+/* Concentric corners (BRD-12, decision 70): an element with corners of its own (`--corner-outer`,
+   default a capsule) and children set `--inset` in (default 0) remaps the control, segment, icon,
+   chip and inline roles inside it to `--corner-inner`: the outer corner less the inset, never under
+   a mark. A 20px card with rows 6px in gives its rows 14px (`rounded-(--corner-inner)`); a capsule
+   bar keeps capsule controls, as `capsule-scope` did (kept until R2). */
+@utility corner-scope {
+  --corner-inner: max(
+    var(--corner-mark),
+    calc(var(--corner-outer, var(--corner-capsule)) - var(--inset, 0px))
+  );
+  --corner-control: var(--corner-inner);
+  --corner-segment: var(--corner-inner);
+  --corner-icon: var(--corner-inner);
+  --corner-chip: var(--corner-inner);
+  --corner-inline: var(--corner-inner);
+}
+
+/* A row's surface (LAY-20, slop 2): inset from its list's edge by `row-inset`, with the item corner.
+   Inside a settings card the inset is `row-inset-card` (`[--row-inset:var(--row-inset-card)]`). */
+@utility row-surface {
+  margin-inline: var(--row-inset);
+  border-radius: var(--corner-item);
+}
+
+/* A pressed control sinks (T3): scale .97 while held, back in 100 ms. Reduced motion keeps it still. */
+@utility press {
+  transition-property: scale;
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--motion-ease-standard);
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* A coarse pointer's target (A11Y-24, T7): an invisible ::after grows the hit area to 44×44 around a
+   small control, centred, never wider than the gap to a neighbour (`--hit-slop-max`, default 44px). */
+@utility hit-slop {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--hit-slop-max, 44px)) / 2));
+      inset-inline: min(0px, calc((100% - var(--hit-slop-max, 44px)) / 2));
+      min-block-size: 0;
+    }
+  }
+}
+
+/* Fades under floating chrome (the design's `.fade-top`, `.fade-x`): the scroll-driven fades, sized
+   by the `scroll-edge` tokens. */
+@utility scroll-edge-t {
+  @apply scroll-fade-t;
+  --scroll-fade-t-size: var(--scroll-edge);
+}
+@utility scroll-edge-x {
+  @apply scroll-fade-x;
+  --scroll-fade-size: var(--scroll-edge-x);
+}
+
+/* Hero grounds (DS-2.5, decisions 26, 28, 63): aurora, conic and grain-soft, on the `hero-*` tokens.
+   Movement pauses under `data-offscreen`, reduced motion and print. */
+@property --hero-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes vs-hero-drift {
+  0%,
+  100% {
+    background-position:
+      0% 50%,
+      100% 0%,
+      50% 100%;
+  }
+  50% {
+    background-position:
+      100% 50%,
+      0% 100%,
+      20% 0%;
+  }
+}
+@keyframes vs-hero-spin {
+  to {
+    --hero-angle: 360deg;
+  }
+}
+@utility surface-aurora {
+  background:
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 45%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 60% 100%,
+      color-mix(in oklab, var(--color-hero-c) 40%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface);
+  background-size:
+    180% 180%,
+    160% 160%,
+    170% 170%,
+    auto;
+  animation: vs-hero-drift var(--hero-period) ease-in-out infinite;
+  filter: saturate(1.05);
+  color: var(--hero-ink);
+
+  &[data-offscreen] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    animation: none;
+  }
+}
+@utility surface-conic {
+  background:
+    radial-gradient(
+      closest-side at 50% 55%,
+      var(--color-surface) 62%,
+      transparent 100%
+    ),
+    conic-gradient(
+      from var(--hero-angle) at 50% 55%,
+      var(--color-tag-orange),
+      var(--color-tag-pink),
+      var(--color-tag-purple),
+      var(--color-tag-blue),
+      var(--color-tag-orange)
+    );
+  background-size:
+    140% 220%,
+    100% 100%;
+  background-position: center;
+  animation: vs-hero-spin var(--hero-conic-period) linear infinite;
+  color: var(--hero-ink);
+
+  &[data-offscreen] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    animation: none;
+  }
+}
+@utility surface-grain-soft {
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in oklab, var(--color-hero-warm-a) 30%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      120% 90% at 100% 100%,
+      color-mix(in oklab, var(--color-hero-warm-b) 26%, transparent),
+      transparent 60%
+    ),
+    var(--color-surface);
+  color: var(--hero-ink);
+}
+
+/* Card patterns (DS-2.5): dots and iso lines, masked off towards one corner. */
+@utility surface-dots {
+  background-image: radial-gradient(
+    var(--color-pattern-dots-ink) var(--pattern-dot),
+    transparent calc(var(--pattern-dot) * 1.2)
+  );
+  background-size: var(--pattern-dots-gap) var(--pattern-dots-gap);
+  mask-image: linear-gradient(135deg, #000, transparent 70%);
+}
+@utility surface-iso {
+  background-image:
+    repeating-linear-gradient(
+      30deg,
+      var(--color-pattern-iso-ink) 0 1px,
+      transparent 1px var(--pattern-iso-gap)
+    ),
+    repeating-linear-gradient(
+      150deg,
+      var(--color-pattern-iso-ink) 0 1px,
+      transparent 1px var(--pattern-iso-gap)
+    );
+  mask-image: linear-gradient(225deg, #000, transparent 65%);
+}
+@utility surface-mesh {
+  background:
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface);
+}
+
+/* An agent at work, beside a title (the design's shimmer): muted → foreground → muted swept across
+   the text every 2.4 s; still under reduced motion. */
+@keyframes vs-work-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@utility text-working {
+  background: linear-gradient(
+    90deg,
+    var(--color-muted-foreground) 35%,
+    var(--color-foreground) 50%,
+    var(--color-muted-foreground) 65%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: vs-work-shimmer var(--working-shimmer-period) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: none;
+    color: var(--color-muted-foreground);
+  }
+}
+
+/* A swap (copy → check, send → stop): the incoming glyph blurs 2px and fades in over the outgoing
+   one. Put it on each state's element; mount the new one. */
+@keyframes vs-swap-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@utility motion-swap {
+  animation: vs-swap-in var(--duration-quick) var(--motion-ease-enter) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: vs-fade-in-only;
+  }
+}
+@keyframes vs-fade-in-only {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Elevation (DS-2.3, T16): light casts a soft shadow, dark draws a 1px `thread-hairline` ring
+   instead. `field-shadow` (a field's own) stays. */
+@utility shadow-lift {
+  box-shadow: 0 2px 12px oklch(0 0 0 / 0.06);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-overlay {
+  box-shadow:
+    0 4px 16px oklch(0 0 0 / 0.08),
+    0 1px 3px oklch(0 0 0 / 0.06);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-floating {
+  box-shadow:
+    0 4px 12px oklch(0 0 0 / 0.14),
+    0 1px 3px oklch(0 0 0 / 0.08);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
   }
 }

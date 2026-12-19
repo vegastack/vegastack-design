@@ -1,4 +1,4 @@
-// @vegastack block-view@0.176.0 sha256-s9/irmGCbCjln2YLGVYW/yXcuilaNjIkxHK9yxe2gIM=
+// @vegastack block-view@0.176.0 sha256-khQpG70bzRbXoWzPQLV/gvNdeSSF7Ng8skIhRhH+CHY=
 
 "use client";
 
@@ -538,7 +538,7 @@ function PanZoom({
       <div
         role="group"
         aria-label="Zoom"
-        className="absolute end-2 bottom-2 flex items-center gap-0.5 rounded-capsule capsule-scope border border-popover-border surface-popup bg-popover p-0.5 shadow-sm"
+        className="absolute end-2 bottom-2 flex items-center gap-0.5 rounded-capsule corner-scope border border-popover-border surface-popup bg-popover p-0.5 shadow-sm"
       >
         <Button
           type="button"

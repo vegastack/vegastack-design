@@ -1,4 +1,4 @@
-// @vegastack top-bar@0.182.0 sha256-+Pt9HVbCf3SFARidihJIjyQxW6dMOyaO/7VcxWPZgQc=
+// @vegastack top-bar@0.182.0 sha256-HFL2JKizbBLaBRJI3pyyE7wsVoBNxj6CERPUJWeWoMo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -57,8 +57,8 @@ export function TopBar({ className, ...props }: TopBarProps) {
       className={cn(
         // Equal side columns and no padding of its own, so the centre slot is the window's centre.
         // The top bar is the app's frame, not page content: everything in it is a capsule
-        // (`capsule-scope` re-points control, segment and icon), its icon buttons circles (BRD-12).
-        "capsule-scope @container/top-bar grid h-(--shell-globalbar-height) min-w-0 flex-none grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-shell-canvas text-sidebar-foreground outline-none @max-[40rem]/shell:hidden",
+        // (`corner-scope` re-points control, segment and icon), its icon buttons circles (BRD-12).
+        "corner-scope @container/top-bar grid h-(--shell-globalbar-height) min-w-0 flex-none grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 bg-shell-canvas text-sidebar-foreground outline-none @max-[40rem]/shell:hidden",
         // The desktop title row drags the window; everything you can press stays pressable.
         "in-data-desktop-titlebar:[-webkit-app-region:drag] in-data-desktop-titlebar:[&_:is(button,a,input,[role=button],[role=combobox])]:[-webkit-app-region:no-drag]",
         className,

@@ -1,4 +1,4 @@
-// @vegastack action-bar@0.176.0 sha256-rA3cF6qh/801HPcURjH/gsgQFM4lsvYyIM8Vmp81AOk=
+// @vegastack action-bar@0.176.0 sha256-dbuYEmNkMjeIegndfQEXZMVkaZefj+VJ+zxoWVd9dVY=
 
 "use client";
 
@@ -233,7 +233,7 @@ export function ActionBar({
       }
       className={cn(
         // Never wider than the viewport (`100vw`, not the containing block), whatever it is centred on.
-        "fixed z-10 flex w-fit max-w-[calc(100vw-var(--spacing)*8)] items-center gap-2 rounded-capsule capsule-scope border border-border bg-background py-1.5 ps-4 pe-2 max-sm:ps-3",
+        "fixed z-10 flex w-fit max-w-[calc(100vw-var(--spacing)*8)] items-center gap-2 rounded-capsule corner-scope border border-border bg-background py-1.5 ps-4 pe-2 max-sm:ps-3",
         // Pinned to the bottom viewport edge → add the safe-area inset, and stack over whatever
         // docks below it (`GlobalAudioPlayer` sets `--dock-inset-bottom` while it is open).
         "bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom)+var(--dock-inset-bottom,0px))]",

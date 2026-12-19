@@ -61,7 +61,7 @@
         "whenToUse": "A floating bar of contextual actions tied to transient state — N selected, unsaved changes, a batch operation in flight. The host owns the state; the bar shows status and actions.",
         "whenNotToUse": "Transient outcome notifications (toast), page-level primary actions (PageHeader), or owning selection — the host's list keeps selectedIds.",
         "version": "0.176.0",
-        "integrity": "sha256-rA3cF6qh/801HPcURjH/gsgQFM4lsvYyIM8Vmp81AOk="
+        "integrity": "sha256-dbuYEmNkMjeIegndfQEXZMVkaZefj+VJ+zxoWVd9dVY="
       }
     },
     {
@@ -302,7 +302,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.182.0",
-        "integrity": "sha256-+Pt9HVbCf3SFARidihJIjyQxW6dMOyaO/7VcxWPZgQc="
+        "integrity": "sha256-HFL2JKizbBLaBRJI3pyyE7wsVoBNxj6CERPUJWeWoMo="
       }
     },
     {
@@ -731,7 +731,7 @@
         "whenToUse": "Internal to TextEdit and MarkdownView: pass blockViews to either rather than mounting it.",
         "whenNotToUse": "Showing code (CodeBlock) or a standalone diagram (MermaidBlock).",
         "version": "0.176.0",
-        "integrity": "sha256-s9/irmGCbCjln2YLGVYW/yXcuilaNjIkxHK9yxe2gIM="
+        "integrity": "sha256-khQpG70bzRbXoWzPQLV/gvNdeSSF7Ng8skIhRhH+CHY="
       }
     },
     {
@@ -1092,7 +1092,7 @@
         "whenToUse": "A single audio asset that needs a compact, branded transport with rewind/forward, a tappable speed control, keyboard shortcuts, and a two-line mobile layout with an optional transcript control; `docked` pins a closable player to the bottom of a scroll column, a function `src` resolves a signed URL on first play, `actionsRef` seeks it from a transcript or chapter list, and `peaks` draws a stored waveform without downloading the file.",
         "whenNotToUse": "Playlists, queue management, waveform editing, audio recording, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.176.0",
-        "integrity": "sha256-F/DRZq2xvvuyXMEx73S6O20J0zkAd1W3x0zTdUKP8TM="
+        "integrity": "sha256-eC1WXUchdeU+E9kKaSeO5b9LU1PYZSboovG60yRus1o="
       }
     },
     {
@@ -17294,7 +17294,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.180.0",
-        "integrity": "sha256-97DfzdiGX7/oPnMvznUX2AG0MA7aG1pnfm/IjUnrvDM="
+        "integrity": "sha256-hcEsvSJ93M/JumQEbRXTh0P4JigXolH1MX7751WQiNU="
       }
     },
     {
@@ -17732,7 +17732,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.176.0",
-        "integrity": "sha256-3aaVkC00sP6KAqoqqA1tBaDaUIXJUlhF7oeYxcF5XFw="
+        "integrity": "sha256-RnPX0hx8NiriMaXUb3BhBcoRAe+X+VYkJaPYT/nFqZ8="
       }
     },
     {
@@ -17796,7 +17796,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.176.0",
-        "integrity": "sha256-qxLfiztfStxobHYqfS1zdSKBTxKg6PFVDqKaP41M5ao="
+        "integrity": "sha256-0p3wDikYpH17j3PjvqpdoPXkw1a2wU6Hq8vvnP2oT+Y="
       }
     },
     {
@@ -20021,7 +20021,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.176.0",
-        "integrity": "sha256-AECIdCrZP/o5pYsoEYe5MiDWVpfV0paLiQA4aUv9clQ="
+        "integrity": "sha256-p2dmSGaksBJl872bK3XY4dvz/6dSgt2V9FlrGAwH/mY="
       }
     },
     {
@@ -21373,7 +21373,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.179.0",
-        "integrity": "sha256-WQOxvD5bmORx0PGPydzWxGFFcPPup1OFFimv0pT20NE="
+        "integrity": "sha256-qa14B7UdDicixL3fDHtkFIN3wIJfS/RFc0kO+J5q9Fo="
       }
     },
     {
@@ -23502,7 +23502,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.182.0",
-        "integrity": "sha256-E2zpmob/oEWXGU1mqTR38N5TZ3G71rSfzX/eTQQ9aU4="
+        "integrity": "sha256-KpiBf7iqmZRdhzy2LZS1GSMVRnxNGxYCR5AiVkh+xF8="
       }
     },
     {
@@ -27384,7 +27384,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.178.0",
-        "integrity": "sha256-l31uwEi19abexyvCdoQKHllrrnGaKZEAGO9MM+6/EMw="
+        "integrity": "sha256-ouK4Cy4apVXNhmOkhZe++ig1w3sqnitWz2p3nw8yCn4="
       }
     },
     {

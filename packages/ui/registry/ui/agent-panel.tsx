@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.178.0 sha256-l31uwEi19abexyvCdoQKHllrrnGaKZEAGO9MM+6/EMw=
+// @vegastack agent-panel@0.178.0 sha256-ouK4Cy4apVXNhmOkhZe++ig1w3sqnitWz2p3nw8yCn4=
 
 "use client";
 
@@ -42,7 +42,10 @@ import {
   type Person,
 } from "@/components/ui/person-avatar";
 import type { FaceState } from "@/components/ui/agent-face";
-import { RecordDetailsAction, RecordDetails } from "@/components/ui/record-details";
+import {
+  RecordDetailsAction,
+  RecordDetails,
+} from "@/components/ui/record-details";
 import {
   DateTime,
   RelativeTime,

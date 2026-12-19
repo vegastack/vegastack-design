@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.176.0 sha256-qxLfiztfStxobHYqfS1zdSKBTxKg6PFVDqKaP41M5ao=
+// @vegastack media-player-controls@0.176.0 sha256-0p3wDikYpH17j3PjvqpdoPXkw1a2wU6Hq8vvnP2oT+Y=
 
 "use client";
 
@@ -3517,7 +3517,7 @@ export function MediaPlayerControls({
           aria-label={`${label} media controls`}
           onKeyDown={handleKeyDown}
           className={cn(
-            "@container/media-controls w-full min-w-0 p-2 capsule-scope",
+            "@container/media-controls w-full min-w-0 p-2 corner-scope",
             MEDIA_OVERLAY_CHROME_CLASS,
             MEDIA_INSET_FOCUS_CLASS,
             className,

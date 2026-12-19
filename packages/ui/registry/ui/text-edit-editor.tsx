@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.179.0 sha256-WQOxvD5bmORx0PGPydzWxGFFcPPup1OFFimv0pT20NE=
+// @vegastack text-edit@0.179.0 sha256-qa14B7UdDicixL3fDHtkFIN3wIJfS/RFc0kO+J5q9Fo=
 
 "use client";
 
@@ -3839,7 +3839,7 @@ const IMAGE_HANDLE = cn(
 );
 /** The hover toolbar's frame: top-right on the image, a blurred translucent pill. */
 const IMAGE_MENU_SLOT =
-  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule capsule-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
+  "absolute end-2 top-2 z-20 flex items-center gap-0.5 rounded-capsule corner-scope border border-border bg-background/70 p-0.5 shadow-sm backdrop-blur-sm opacity-0 transition-opacity duration-quick ease-standard group-hover/image:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 in-[.ProseMirror-selectednode]:opacity-100 group-data-[resize-state=true]/image:hidden empty:hidden data-narrow:hidden";
 const IMAGE_CAPTION =
   "mt-1.5 max-w-full text-sm leading-snug text-muted-foreground wrap-break-word select-text";
 const IMAGE_SIZE_LABEL =
@@ -6852,11 +6852,11 @@ const MENU_SURFACE =
   "z-50 rounded-card border border-popover-border surface-popup bg-popover p-1.75 text-popover-foreground shadow-md";
 /**
  * A single-line floating toolbar (the paste offers, the link card): a capsule (`rounded-capsule`, it
- * floats) whose controls are capsules and circles (`capsule-scope`). The selection bubble can wrap
+ * floats) whose controls are capsules and circles (`corner-scope`). The selection bubble can wrap
  * onto a second row, so it is a floating panel on `MENU_SURFACE` (`rounded-card`), not a capsule.
  */
 const TOOLBAR_SURFACE =
-  "z-50 rounded-capsule border border-popover-border surface-popup bg-popover p-1 text-popover-foreground shadow-md capsule-scope";
+  "z-50 rounded-capsule border border-popover-border surface-popup bg-popover p-1 text-popover-foreground shadow-md corner-scope";
 
 /** Every floating part of the editor — focus moving into one of them stays in the edit session. */
 const FLOATING_SLOTS = TEXT_EDIT_SESSION_SELECTOR;

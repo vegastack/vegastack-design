@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.180.0 sha256-97DfzdiGX7/oPnMvznUX2AG0MA7aG1pnfm/IjUnrvDM=
+// @vegastack file-viewer@0.180.0 sha256-hcEsvSJ93M/JumQEbRXTh0P4JigXolH1MX7751WQiNU=
 
 "use client";
 
@@ -250,7 +250,7 @@ export function FileViewerPdf({
           data-slot="file-viewer-pdf-toolbar"
           className="absolute inset-x-0 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] flex justify-center"
         >
-          <div className="flex items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 capsule-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm">
+          <div className="flex items-center gap-1 rounded-capsule border border-popover-border surface-popup bg-popover/90 corner-scope p-1 text-popover-foreground shadow-md backdrop-blur-sm">
             <Button
               variant="ghost"
               size="icon-sm"

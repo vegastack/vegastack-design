@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.176.0 sha256-AECIdCrZP/o5pYsoEYe5MiDWVpfV0paLiQA4aUv9clQ=
+// @vegastack record-overview@0.176.0 sha256-p2dmSGaksBJl872bK3XY4dvz/6dSgt2V9FlrGAwH/mY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -49,7 +49,7 @@ export function RecordOverview({
       className={cn(
         "mx-auto flex w-full max-w-reading min-w-0 flex-col gap-10",
         // At most five settle; the stagger's tail shares the fifth's delay.
-        settle && "motion-stagger [--vs-stagger-step:40ms]",
+        settle && "motion-stagger",
         // Empty sections in a row read as one short list of starters, 16px apart, not 40.
         "[&>[data-empty]+[data-empty]]:-mt-6",
         className,

@@ -1,4 +1,4 @@
-// @vegastack composer@0.182.0 sha256-E2zpmob/oEWXGU1mqTR38N5TZ3G71rSfzX/eTQQ9aU4=
+// @vegastack composer@0.182.0 sha256-KpiBf7iqmZRdhzy2LZS1GSMVRnxNGxYCR5AiVkh+xF8=
 
 "use client";
 
@@ -57,7 +57,7 @@ import {
  *
  * One radius: the card is `rounded-overlay` (24px, the grown composer). Everything inside is
  * concentric with it: the actions row sits 7px in (1px border + 6px padding), so 24 − 7 leaves a full
- * circle on its 32px controls (`capsule-scope`: pills and circles), the attachments 10px in with
+ * circle on its 32px controls (`corner-scope`: pills and circles), the attachments 10px in with
  * `rounded-tile` thumbnails and pill (`rounded-capsule`) file chips. A `ComposerNotice` runs edge
  * to edge on the top edge. Steers wait above the card, a failed send says so under it.
  *
@@ -675,7 +675,7 @@ export function Composer({
             // text-entry cue), and the card rises a tone with the grain and the presence glow
             // while anything in it has focus (`composerSurfaceVariants`). Nothing on it ever
             // turns red: a failed send says so under it.
-            "group/composer @container/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay capsule-scope",
+            "group/composer @container/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay corner-scope",
             composerSurfaceVariants(),
             // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
             // ease the card's height between 48px and its natural height on the layout motion —
