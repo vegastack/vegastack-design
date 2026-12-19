@@ -117,9 +117,11 @@ function throughSymlink(path, stop) {
 function retiredInstalls(opts) {
   const found = [];
   const skipped = [];
+  const bundled = new Set(bundledSkills());
   for (const surface of opts.surfaces) {
     const root = join(opts.dir, SURFACES[surface]);
-    for (const skill of RETIRED_SKILLS) {
+    // A name this build still bundles is not retired here, whatever the list says.
+    for (const skill of RETIRED_SKILLS.filter((s) => !bundled.has(s))) {
       const dir = join(root, skill);
       let stat;
       try {

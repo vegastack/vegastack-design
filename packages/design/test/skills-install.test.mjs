@@ -29,6 +29,8 @@ const SAMPLE = readdirSync(SKILLS, { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name)
   .sort()[0];
+// The retired names this build no longer bundles (all of them, once a rename has shipped).
+const RETIRED = RETIRED_SKILLS.filter((name) => !existsSync(join(SKILLS, name)));
 
 let failures = 0;
 const tmpRoots = [];
@@ -258,10 +260,11 @@ function plantSkill(dir, surface, folder, name) {
 }
 
 test("install removes every retired package-owned skill, on both surfaces", () => {
+  assert.ok(RETIRED.length > 0, "no retired skill to test against");
   const dir = scratch();
   const planted = [];
   for (const surface of [".claude/skills", ".agents/skills"])
-    for (const skill of RETIRED_SKILLS)
+    for (const skill of RETIRED)
       planted.push(plantSkill(dir, surface, skill, skill));
 
   const { code, output } = run(["install", "--dir", dir]);
@@ -279,7 +282,7 @@ test("install never removes a consumer's own skill", () => {
   const lookalike = plantSkill(
     dir,
     ".claude/skills",
-    "vegastack-brand",
+    RETIRED[0],
     "our-brand-notes",
   );
   // and an ordinary project skill
@@ -289,7 +292,7 @@ test("install never removes a consumer's own skill", () => {
   assert.equal(code, 0);
   assert.ok(existsSync(join(lookalike, "SKILL.md")), "removed a lookalike");
   assert.ok(existsSync(join(own, "SKILL.md")), "removed a project skill");
-  assert.match(output, /leaving .*vegastack-brand alone/);
+  assert.match(output, new RegExp(`leaving .*${RETIRED[0]} alone`));
 });
 
 test("install never removes a retired skill through a symlink", () => {
@@ -314,12 +317,12 @@ test("--dry-run reports a retired skill and keeps it", () => {
   const planted = plantSkill(
     dir,
     ".claude/skills",
-    "vegastack-design-audit",
-    "vegastack-design-audit",
+    RETIRED[0],
+    RETIRED[0],
   );
   const { code, output } = run(["install", "--dir", dir, "--claude", "--dry-run"]);
   assert.equal(code, 0);
-  assert.match(output, /remove {2}\.claude\/skills\/vegastack-design-audit\//);
+  assert.match(output, new RegExp(`remove {2}\\.claude/skills/${RETIRED[0]}/`));
   assert.ok(existsSync(join(planted, "SKILL.md")), "dry run removed a file");
 });
 
