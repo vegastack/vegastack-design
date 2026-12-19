@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.176.0 sha256-6m3W9+35+eaPPKehY0TPNblvV5Dz8wshG1EPZvOu30g=
+// @vegastack chat-request-card@0.176.0 sha256-BlMSdwWjsQAgkZl55vqDxoZkOdaDz1xSikg7p1m5AFo=
 
 "use client";
 
@@ -170,7 +170,7 @@ function RequestSubject({
         {reason ? (
           <p
             data-slot="request-reason"
-            className="min-w-0 text-xs text-pretty wrap-break-word text-muted-foreground"
+            className="min-w-0 text-xs wrap-break-word text-muted-foreground"
           >
             {reason}
           </p>

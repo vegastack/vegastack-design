@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.176.0 sha256-FJofrdBh6SCZOlk7PqrB3WZIlNPDGCnlRiJMu2l+LHk=
+// @vegastack kpi-card@0.176.0 sha256-Benx4jIJvdGQMSGEzSyCnNdXFogIjog3M0iQkgAm5p4=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
@@ -842,7 +842,7 @@ export function KpiGrid({
       {note != null ? (
         <p
           data-slot="kpi-grid-note"
-          className="mb-3 text-sm text-pretty text-muted-foreground"
+          className="mb-3 text-sm text-muted-foreground"
         >
           {note}
         </p>

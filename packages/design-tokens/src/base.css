@@ -97,6 +97,28 @@
   }
   html {
     @apply font-sans;
+    /* DS-2.11 (T24): a page that grows a scrollbar does not shift sideways. */
+    scrollbar-gutter: stable;
+  }
+
+  /* DS-2.11 (foundations-audit §6.2, T10): `height: auto` and other keywords animate (a fold, a
+     drawer, a growing field) with no per-part opt-in. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  /* DS-2.11: body text wraps without a lone last word; short headings wrap evenly. A part never
+     restates these on a <p> or a heading. */
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   /* FOC-1 + FOC-13 + FOC-14 — the SINGLE focus affordance in the system, and it is NOT a ring.

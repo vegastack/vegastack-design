@@ -1,4 +1,4 @@
-// @vegastack composer@0.182.0 sha256-KpiBf7iqmZRdhzy2LZS1GSMVRnxNGxYCR5AiVkh+xF8=
+// @vegastack composer@0.182.0 sha256-n5agJf5UH2gq5u52ICRSin3yZaIKYc/O7HmaCj1F29k=
 
 "use client";
 
@@ -681,7 +681,7 @@ export function Composer({
             // ease the card's height between 48px and its natural height on the layout motion —
             // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.
             rest &&
-              "transition-[border-color,background-color,box-shadow,height] duration-layout ease-enter [interpolate-size:allow-keywords]",
+              "transition-[border-color,background-color,box-shadow,height] duration-layout ease-enter",
             "data-rest:h-12 data-rest:flex-row data-rest:items-center data-rest:p-[7px]",
             disabled && "bg-muted/40 focus-within:bg-muted/40",
           )}

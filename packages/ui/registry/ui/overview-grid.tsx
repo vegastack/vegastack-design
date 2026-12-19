@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-HPRW6oghtevMxmj4r6pPLOe1idwO8UYLM5XM3Y6ZfeU=
+// @vegastack overview-grid@0.176.0 sha256-Y5iNqfdZPaQIBl3GvM+lFNaHiKXEgHNI173tcFHU3qs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -699,7 +699,7 @@ export function OverviewGrid({
         className="flex min-w-0 flex-col items-center gap-4 rounded-card bg-surface px-6 py-10 text-center motion-enter-up"
       >
         <EmptyHeroMark mark={MARK_OF[kind]} className="gap-0.5 *:size-1" />
-        <p className="max-w-sm text-sm text-balance text-muted-foreground">
+        <p className="max-w-sm text-sm text-muted-foreground">
           {emptyText ?? words.empty}
         </p>
         {emptyAction != null ? (

@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-HxvaUpeQ8yhL9TLYmxOwOg8hsShsi2bdEHa41BVVOWU=
+// @vegastack home@0.179.0 sha256-vBs4qmoVxYgK40CtEIMiRYn9uFi8XiIO/D/aNKDS2cU=
 
 "use client";
 
@@ -380,7 +380,7 @@ export function HomeOpening({
       ) : (
         <p
           data-slot="home-opening-text"
-          className="max-w-[65ch] text-base text-pretty text-foreground"
+          className="max-w-[65ch] text-base text-foreground"
         >
           {children}
         </p>
@@ -519,14 +519,14 @@ export function ConversationOpening({
             <h2
               data-slot="conversation-opening-title"
               // The greeting line, serif 28/34 (text-display-sm, decision 60).
-              className="text-display-sm text-balance text-foreground"
+              className="text-display-sm text-foreground"
             >
               {title}
             </h2>
             {children != null ? (
               <p
                 data-slot="conversation-opening-text"
-                className="max-w-[65ch] text-base text-pretty text-muted-foreground"
+                className="max-w-[65ch] text-base text-muted-foreground"
               >
                 {children}
               </p>
@@ -1576,7 +1576,7 @@ export function CheckInCard({
         <>
           <p
             data-slot="check-in-card-purpose"
-            className="mt-2 font-serif text-xl text-pretty"
+            className="mt-2 font-serif text-xl"
           >
             {moment ? moment.question : purpose}
           </p>

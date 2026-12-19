@@ -1,4 +1,4 @@
-// @vegastack activity-feed@0.178.0 sha256-hLuyx/yENQLZ5pFBe00MMWQAVdZYy8QCQ+lNgdQ9YhI=
+// @vegastack activity-feed@0.178.0 sha256-6MK9NHbj+EYJtaEytOw9+D5dTTGu/wm0rN25XlbBmaI=
 
 "use client";
 
@@ -792,7 +792,7 @@ export function ActivityEvent({
           <span className="size-1.5 rounded-full bg-muted-foreground/50" />
         )}
       </span>
-      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-pretty text-muted-foreground">
+      <p className="min-w-0 flex-1 py-1.5 text-xs/5 text-muted-foreground">
         {who ? (
           <PersonName person={who} className="font-medium text-foreground" />
         ) : (

@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.178.0 sha256-1IQGWNJbVz25OoZH5sCVTEEUDhb+FYOgCq1ukRLSS1s=
+// @vegastack chart-card@0.178.0 sha256-v7Gx7guYOjw9d6dhuWTCVXxf0UN/09e8LBw0YqTiqMA=
 
 "use client";
 
@@ -305,9 +305,7 @@ function StateBody({
         className="flex flex-col items-center justify-center gap-3 py-8 text-center"
         style={{ minHeight: Math.min(height, 200) }}
       >
-        <p className="max-w-sm text-sm text-pretty text-muted-foreground">
-          {emptyText}
-        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{emptyText}</p>
         {emptyAction}
       </div>
     );
@@ -324,9 +322,7 @@ function StateBody({
       >
         <TriangleAlert className="size-4" />
       </span>
-      <p className="max-w-sm text-sm text-pretty text-muted-foreground">
-        {errorText}
-      </p>
+      <p className="max-w-sm text-sm text-muted-foreground">{errorText}</p>
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RotateCw aria-hidden />
@@ -934,7 +930,7 @@ export function ChartCard({
             <p
               data-slot="chart-card-subtitle"
               // Never cut: it wraps at its words.
-              className="text-xs text-pretty text-muted-foreground"
+              className="text-xs text-muted-foreground"
             >
               {sub}
             </p>

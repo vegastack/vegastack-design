@@ -564,7 +564,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.178.0",
-        "integrity": "sha256-hLuyx/yENQLZ5pFBe00MMWQAVdZYy8QCQ+lNgdQ9YhI="
+        "integrity": "sha256-6MK9NHbj+EYJtaEytOw9+D5dTTGu/wm0rN25XlbBmaI="
       }
     },
     {
@@ -20338,7 +20338,7 @@
         "whenToUse": "A row of headline numbers at the top of a dashboard or report, each with its own trend, change and optional link to the list behind it.",
         "whenNotToUse": "A compact strip of counts on a home page (StatGroup), the facts of one record (Stat or PropertyList), or a full chart (Chart).",
         "version": "0.176.0",
-        "integrity": "sha256-FJofrdBh6SCZOlk7PqrB3WZIlNPDGCnlRiJMu2l+LHk="
+        "integrity": "sha256-Benx4jIJvdGQMSGEzSyCnNdXFogIjog3M0iQkgAm5p4="
       },
       "registryDependencies": [
         "@vegastack/number-source",
@@ -20488,7 +20488,7 @@
         "version": "0.178.0",
         "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-1IQGWNJbVz25OoZH5sCVTEEUDhb+FYOgCq1ukRLSS1s="
+        "integrity": "sha256-v7Gx7guYOjw9d6dhuWTCVXxf0UN/09e8LBw0YqTiqMA="
       }
     },
     {
@@ -20580,7 +20580,7 @@
         "version": "0.176.0",
         "whenToUse": "Parts of one whole where the parts and their sizes both matter: tasks by status, runs by outcome, storage by kind.",
         "whenNotToUse": "Change over time (a stacked bar chart) or more than about eight parts (ranked bars).",
-        "integrity": "sha256-wAYlizxKWlub+Q0tM2Co9AIDu74xK/siU7B0uibxqME="
+        "integrity": "sha256-wEjBxVMYfMXTQPp9MRlMT7RF53olbuM0Z4VHftyTdVg="
       }
     },
     {
@@ -21623,7 +21623,7 @@
         "whenToUse": "An agent waits on a person's OK for a tool call: in a chat, in For you, in a push preview.",
         "whenNotToUse": "An agent offering a next step the person may ignore (a WorkCard), or a question with answers to fill (AgentQuestionForm).",
         "version": "0.176.0",
-        "integrity": "sha256-8bxNMbndc6ySzGqGCK2dKVF+VGQ+nTj1yHZwyEOk07E="
+        "integrity": "sha256-q+XCP2GrWonG3Obxpocz96EcbkQCWhVQaMsTyO5u36o="
       }
     },
     {
@@ -22807,7 +22807,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-6m3W9+35+eaPPKehY0TPNblvV5Dz8wshG1EPZvOu30g="
+        "integrity": "sha256-BlMSdwWjsQAgkZl55vqDxoZkOdaDz1xSikg7p1m5AFo="
       }
     },
     {
@@ -23112,7 +23112,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.183.0",
-        "integrity": "sha256-5mnopR1NHjiEsyDZa3UlSJoeWqKvyvF3jsxkHu+aziA="
+        "integrity": "sha256-FzRv+KJoUzAGlLUmLncMEao+ZDQc/BtmGBwOuXpeq5o="
       }
     },
     {
@@ -23502,7 +23502,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.182.0",
-        "integrity": "sha256-KpiBf7iqmZRdhzy2LZS1GSMVRnxNGxYCR5AiVkh+xF8="
+        "integrity": "sha256-n5agJf5UH2gq5u52ICRSin3yZaIKYc/O7HmaCj1F29k="
       }
     },
     {
@@ -27476,7 +27476,7 @@
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
         "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.176.0",
-        "integrity": "sha256-hHfCByMoa8F6Hrt3XxIY8N4CEGCVryzPf2Ei7vIbtkc="
+        "integrity": "sha256-3ZtgGFRYILcmdsYmyLR8sqNsW0n/QNZsMDT8jEM29qw="
       }
     },
     {
@@ -27975,7 +27975,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.179.0",
-        "integrity": "sha256-HxvaUpeQ8yhL9TLYmxOwOg8hsShsi2bdEHa41BVVOWU="
+        "integrity": "sha256-vBs4qmoVxYgK40CtEIMiRYn9uFi8XiIO/D/aNKDS2cU="
       }
     },
     {
@@ -28820,7 +28820,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.176.0",
-        "integrity": "sha256-rENKgEwcKR3PLhxOMTb7gZfYGz1kpFxe4clK+Gd/fvU="
+        "integrity": "sha256-0bMFh4zMU9BbVfXM41f3FPyv9b1sfNgANkeUqylIh5I="
       }
     },
     {
@@ -28849,7 +28849,7 @@
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.179.0",
-        "integrity": "sha256-/2+NoOaXOxEmaqo1S4KUHqw7LD0f3TS4w5Nml2Zuu9U="
+        "integrity": "sha256-f95t7nIIrVRJbrFt//NIrWNa+y2nS0vgd0MYw7NrYko="
       }
     },
     {
@@ -28926,7 +28926,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.176.0",
-        "integrity": "sha256-HPRW6oghtevMxmj4r6pPLOe1idwO8UYLM5XM3Y6ZfeU="
+        "integrity": "sha256-Y5iNqfdZPaQIBl3GvM+lFNaHiKXEgHNI173tcFHU3qs="
       }
     },
     {

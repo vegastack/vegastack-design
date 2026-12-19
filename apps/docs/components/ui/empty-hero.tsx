@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.176.0 sha256-rENKgEwcKR3PLhxOMTb7gZfYGz1kpFxe4clK+Gd/fvU=
+// @vegastack empty-hero@0.176.0 sha256-0bMFh4zMU9BbVfXM41f3FPyv9b1sfNgANkeUqylIh5I=
 
 "use client";
 
@@ -386,7 +386,7 @@ export function EmptyHero({
         {description ? (
           <p
             data-slot="empty-hero-description"
-            className="text-sm text-pretty text-muted-foreground"
+            className="text-sm text-muted-foreground"
           >
             {description}
           </p>

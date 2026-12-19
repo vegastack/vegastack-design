@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.176.0 sha256-hHfCByMoa8F6Hrt3XxIY8N4CEGCVryzPf2Ei7vIbtkc=
+// @vegastack agent-question-form@0.176.0 sha256-3ZtgGFRYILcmdsYmyLR8sqNsW0n/QNZsMDT8jEM29qw=
 
 "use client";
 
@@ -246,7 +246,7 @@ function FormError({ children }: { children: string | null }) {
     <p
       role="alert"
       data-slot="agent-question-form-error"
-      className="text-sm text-pretty wrap-anywhere text-destructive-text"
+      className="text-sm wrap-anywhere text-destructive-text"
     >
       {children}
     </p>
@@ -353,7 +353,7 @@ function CompactForm({
         <p
           id={`${id}-question`}
           data-slot="agent-question-form-question"
-          className="text-sm font-medium text-pretty wrap-anywhere"
+          className="text-sm font-medium wrap-anywhere"
         >
           {question.question}
         </p>

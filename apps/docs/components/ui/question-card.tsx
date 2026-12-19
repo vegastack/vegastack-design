@@ -1,4 +1,4 @@
-// @vegastack question-card@0.183.0 sha256-5mnopR1NHjiEsyDZa3UlSJoeWqKvyvF3jsxkHu+aziA=
+// @vegastack question-card@0.183.0 sha256-FzRv+KJoUzAGlLUmLncMEao+ZDQc/BtmGBwOuXpeq5o=
 
 "use client";
 
@@ -846,7 +846,7 @@ function Stepper(props: QuestionCardProps) {
         <p
           role="alert"
           data-slot="question-card-error"
-          className="mt-2 text-sm text-pretty wrap-anywhere text-destructive-text"
+          className="mt-2 text-sm wrap-anywhere text-destructive-text"
         >
           {error}
         </p>
