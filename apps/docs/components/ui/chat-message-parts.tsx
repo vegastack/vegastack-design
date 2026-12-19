@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.180.0 sha256-Kuia8DQQ/lGYCOMDcMIA2RuUeaUs8nlFRRdmioaLSz4=
+// @vegastack chat-message-parts@0.180.0 sha256-h8CZPjHKoDMoqM3GDF+YcOUF6fADcY20GPlmWt8s0P4=
 
 "use client";
 
@@ -282,9 +282,17 @@ function MessageParts({
 
   const taskList = parts.find((part) => part.type === "data-tasklist") as
     ChatDataPart | undefined;
+  // With interleaved thinking the model can think again after some of its reply: the turn is still
+  // live, its last text is done and no tool runs, so the live line comes back until more arrives.
+  const lastText = parts.filter((part) => part.type === "text").at(-1);
+  const thinkingAgain =
+    answerStarted &&
+    (lastText as unknown as { state?: string } | undefined)?.state !==
+      "streaming" &&
+    !parts.some((part) => isToolPart(part) && isToolRunning(part));
   // The live line shows while the turn works and nothing else says so: a task list is the turn's
-  // progress, and once the answer starts the line settles into its sentence.
-  const showLive = live && !answerStarted && !taskList;
+  // progress, and while the answer streams the line settles into its sentence.
+  const showLive = live && (!answerStarted || thinkingAgain) && !taskList;
   const liveLine = liveLineOf(parts);
   const paused = turn.waitingOn === "person" || turn.waitingOn === "limit";
   // The settled line fades in only when it replaces a live line, never on a history load.

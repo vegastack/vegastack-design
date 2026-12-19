@@ -37,6 +37,10 @@ Subagents line alone, which then carries the turn's summary); then the Subagents
 new prose fading in while it streams), files and the cards the app draws for data parts; last, an
 error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
 
+The live line steps aside while the answer streams. A model with interleaved thinking can think
+again after some of its reply, so while the turn is still live, its last text is done and no tool
+runs, the line comes back ("Thinking", or the server's status) until the next text or step arrives.
+
 The reader setting decides how much work shows: **Summary** (the default) keeps the log closed;
 **Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
 the thinking notes and each call's input. A person's own toggle wins until the setting changes.
