@@ -25,6 +25,23 @@ reduced motion the content appears at once.
   file="components/preview/utilities.tsx"
 />
 
+## Pending without the flash
+
+`npx shadcn add @vegastack/use-delayed-pending`. `useDelayedPending(pending)` is false until the
+work has taken 300 ms, then true for at least 500 ms — so a quick save shows no spinner and a slow
+one shows a steady one (T4). Pass `{ delayMs, minMs }` to change either.
+
+```tsx
+const showSpinner = useDelayedPending(isSaving);
+```
+
+## Page transitions
+
+`Shell` wraps the page in React's `<ViewTransition>` where the app's React has it (Next's App
+Router with `experimental.viewTransition`): on a route change the content rises 4 px and fades in
+over `duration-page` (200 ms) while the rail, column and bars hold still. Elsewhere the page simply
+swaps. Reduced motion turns it off (`base.css`).
+
 ## View transitions
 
 `npx shadcn add @vegastack/use-view-transition`. `startViewTransition(update)` runs a React state

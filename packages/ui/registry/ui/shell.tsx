@@ -1,4 +1,4 @@
-// @vegastack shell@0.176.0 sha256-aqOn3rRICDCp2sjyEPERsiNLHHDOKYty90TN2G7egY0=
+// @vegastack shell@0.176.0 sha256-+CvaI58wUtNSrUM/WmAkj8KAec152jVDlhGCtbQbOIU=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -67,6 +67,13 @@ const NO_DRAG =
  * data attributes that Tailwind's variants would spell as hundred-character class names.
  */
 const SHELL_CSS = `
+/* DS-2.15 (slop 9): a route change moves the page content only — it rises page-lift and fades in
+   over duration-page — while the frame (rail, column, bars) holds still: it is in the root snapshot,
+   identical before and after, so its cross-fade shows nothing. Reduced motion: base.css. */
+::view-transition-old(.vs-page) { animation: vs-page-out var(--duration-quick-exit) var(--motion-ease-exit) both; }
+::view-transition-new(.vs-page) { animation: vs-page-in var(--duration-page) var(--motion-ease-enter) both; }
+@keyframes vs-page-in { from { opacity: 0; translate: 0 var(--page-lift); } }
+@keyframes vs-page-out { to { opacity: 0; } }
 /* Screen only: printing gets the page alone, with none of the frame's geometry (below). */
 @media screen {
 ${S} {
@@ -425,7 +432,7 @@ export function Shell({
               </div>
             ) : null}
             <div data-slot="shell-main-area">
-              {children}
+              <ShellPageTransition>{children}</ShellPageTransition>
               {floating}
             </div>
           </div>
@@ -437,6 +444,25 @@ export function Shell({
       {bottomBar}
       <ShellController />
     </div>
+  );
+}
+
+type ViewTransitionComponent = React.ComponentType<{
+  default?: string;
+  children?: React.ReactNode;
+}>;
+/** React's `<ViewTransition>` where the React build has it (Next's App Router with
+ * `experimental.viewTransition`); none elsewhere, so the content simply swaps. */
+const ReactViewTransition = ((React as unknown as Record<string, unknown>)
+  .ViewTransition ??
+  (React as unknown as Record<string, unknown>).unstable_ViewTransition) as
+  ViewTransitionComponent | undefined;
+
+/** DS-2.15: the page content (never the frame) animates on a route change, as `.vs-page`. */
+function ShellPageTransition({ children }: { children?: React.ReactNode }) {
+  if (!ReactViewTransition) return children;
+  return (
+    <ReactViewTransition default="vs-page">{children}</ReactViewTransition>
   );
 }
 

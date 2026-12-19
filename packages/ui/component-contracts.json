@@ -12,10 +12,10 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 970,
+    "totalRegistryItems": 971,
     "components": 359,
     "animatedIcons": 467,
-    "hooks": 16,
+    "hooks": 17,
     "blocks": 19,
     "libs": 41,
     "chartBlocks": 68
@@ -29,7 +29,7 @@
     "Content/marketing": 15,
     "Shared internals": 8,
     "AI/chat": 82,
-    "Hooks": 16,
+    "Hooks": 17,
     "Block": 19,
     "Animated icons": 467
   },
@@ -425,7 +425,8 @@
       "use-overflow-fold",
       "use-grid-selection",
       "use-stick-to-bottom",
-      "use-roving-focus"
+      "use-roving-focus",
+      "use-delayed-pending"
     ],
     "Block": [
       "board-01",
@@ -83627,6 +83628,88 @@
       "coverage": {
         "source": "required",
         "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt",
+        "crossBrowserSmoke": "not-selected-intentional-subset"
+      }
+    },
+    {
+      "name": "use-delayed-pending",
+      "registryType": "registry:hook",
+      "title": "useDelayedPending",
+      "summary": "Pending without the flash (T4): shows after 300 ms, then stays at least 500 ms.",
+      "family": "hook",
+      "wave": "Hooks",
+      "sourceFiles": ["packages/ui/registry/ui/use-delayed-pending.ts"],
+      "publicSymbols": [
+        {
+          "name": "useDelayedPending",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/use-delayed-pending.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "DelayedPendingOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/use-delayed-pending.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["hidden", "delayed", "shown", "held"],
+          "evidence": "false until pending has held delayMs; then true for at least minMs."
+        },
+        "accessibility": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure hooks do not render an accessibility tree."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Pure hooks do not render visual states."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No layout of its own."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Timing only; it draws nothing."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/guides/components",
+      "registryDependencies": [],
+      "npmDependencies": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
         "docs": "shared-guide-only",
         "navigation": "exempt",
         "preview": "exempt",

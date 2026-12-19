@@ -198,7 +198,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-aqOn3rRICDCp2sjyEPERsiNLHHDOKYty90TN2G7egY0="
+        "integrity": "sha256-+CvaI58wUtNSrUM/WmAkj8KAec152jVDlhGCtbQbOIU="
       }
     },
     {
@@ -27305,6 +27305,30 @@
         "whenNotToUse": "A component's own enter/exit (use Base UI's lifecycle styles or the motion-* utilities), or anything that must animate in every browser.",
         "version": "0.133.0",
         "integrity": "sha256-YBK/txwvxshlH1rtq/sPX1wuZhY/3x1sFe8RwVr052M="
+      }
+    },
+    {
+      "name": "use-delayed-pending",
+      "type": "registry:hook",
+      "title": "useDelayedPending",
+      "description": "Pending without the flash (T4): a pending indicator shows only after the work has taken 300 ms and then stays at least 500 ms, so fast work shows nothing and slow work a steady spinner.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/use-delayed-pending.ts",
+          "type": "registry:hook",
+          "target": "@ui/use-delayed-pending.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A spinner or pending label for work that is usually quick: a save, a search, a send.",
+        "whenNotToUse": "A skeleton for content that is loading (it shows at once), or progress with a known amount (a progress bar).",
+        "version": "0.182.0",
+        "integrity": "sha256-O3yNk/9HZpVX1YeYO+NfWEKbx9gyGqeNqYDSaQszEPk="
       }
     },
     {
