@@ -1,4 +1,4 @@
-// @vegastack check-in-mic@0.176.0 sha256-nXHqmv+XAuwhHj3Y1dyt4KsPCAdJJV6gPDJNh0MouHg=
+// @vegastack check-in-mic@0.176.0 sha256-pe2kWIytDAlzFBxrvi9LYBIT+zFj1fYRHqfLXQ0O8ZU=
 
 "use client";
 
@@ -72,7 +72,7 @@ function clock(ms: number): string {
 
 /**
  * `CheckInMic` — the large mic of a check-in: 64px, primary at rest with "Tap to speak" and a
- * keyboard switch under it; while it listens a stop square on the destructive colour with two soft
+ * keyboard switch under it, over a soft blue-to-violet glow (45% at rest, 90% while it listens); while it listens a stop square on the destructive colour with two soft
  * rings that follow the voice, the words above it as they come (settled, then the unsettled ones in
  * muted italic) and "0:07 · Tap to stop and send" under it. It never draws bars and never captures
  * audio: the host does, and feeds it `state`, `level` and the words.
@@ -128,9 +128,22 @@ export function CheckInMic({
     <div
       data-slot="check-in-mic"
       data-state={state}
-      className={cn("flex flex-col items-center gap-4", className)}
+      className={cn(
+        "relative isolate flex flex-col items-center gap-4",
+        className,
+      )}
       {...props}
     >
+      {/* The glow layer: a soft blue-to-violet light rising from under the mic, at 45% at rest
+          and 90% while it listens (the check-in thread's dock). Decorative. */}
+      <span
+        aria-hidden
+        data-slot="check-in-mic-glow"
+        className={cn(
+          "pointer-events-none absolute inset-x-[-20%] -bottom-10 -z-10 h-45 bg-[radial-gradient(60%_70%_at_50%_100%,color-mix(in_oklab,var(--tag-blue)_45%,transparent),color-mix(in_oklab,var(--tag-purple)_25%,transparent)_45%,transparent_75%)] blur-3xl transition-opacity duration-layout ease-standard forced-colors:hidden print:hidden",
+          live ? "opacity-90" : "opacity-45",
+        )}
+      />
       <Announcer />
       {live ? (
         <div

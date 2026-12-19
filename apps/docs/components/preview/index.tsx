@@ -84,6 +84,7 @@ export * from "./record-changes";
 export * from "./message-media";
 export * from "./chat-composer";
 export * from "./check-in-mic";
+export * from "./question-option-row";
 export * from "./message-parts";
 export * from "./agent-edit-banner";
 export * from "./agent-panel";

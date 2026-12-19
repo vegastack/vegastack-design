@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fa75aa272a0c0302dcca017614a1731a14bca6e36d2522c709c67bfe5522791e",
+  "contractSha256": "1fd464d6396f37f6fdf205dd87924c9afbdbee5ce45e55d2640b1fc417a80186",
   "expectedCounts": {
-    "totalRegistryItems": 938,
-    "components": 328,
+    "totalRegistryItems": 939,
+    "components": 329,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -457,6 +457,17 @@
         "packages/ui/registry/ui/check-in-mic.tsx"
       ],
       "docsSlug": "/docs/components/check-in-mic",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "question-option-row",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/question-option-row.tsx"
+      ],
+      "docsSlug": "/docs/components/question-option-row",
       "contractStatus": "reconciled"
     },
     {

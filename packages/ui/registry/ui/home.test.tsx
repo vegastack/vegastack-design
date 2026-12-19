@@ -71,8 +71,8 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
   expect(names).toEqual([
     "Check in",
     "Today row",
-    "Reports row",
     "Work card",
+    "Reports row",
     "For you today card",
   ]);
 
@@ -91,9 +91,9 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
     .toEqual([
       "Check in",
       "Today row",
-      "Reports row",
       "For you today card",
       "Work card",
+      "Reports row",
     ]);
 });
 

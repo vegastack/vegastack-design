@@ -1,10 +1,22 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, FileText, FolderOpen, Mail, Zap } from "lucide-react";
+import {
+  CalendarDays,
+  CircleAlert,
+  CircleCheck,
+  Contrast,
+  FileText,
+  FolderOpen,
+  Lightbulb,
+  Mail,
+  MoreHorizontal,
+  Zap,
+} from "lucide-react";
 import { AgentActivity } from "@/components/ui/agent-activity";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
+import { StreakCount } from "@/components/ui/streak-count";
 import { StatusIcon } from "@/components/ui/status-icon";
 import { PersonName } from "@/components/ui/person-hover-card";
 import type { RequestAnswer } from "@/components/ui/respond";
@@ -14,6 +26,7 @@ import type { SnoozeChoice } from "@/components/ui/snooze-menu";
 import {
   CheckInCard,
   ConversationOpening,
+  EndQuote,
   ForYouTodayCard,
   ForYouTodayCardSkeleton,
   ForYouTodayList,
@@ -25,7 +38,10 @@ import {
   WorkCard,
   WorkCardSkeleton,
   WorkList,
+  WorkRow,
+  YourWeekCard,
   type WorkCardBaseProps,
+  type WorkRowStatus,
 } from "@/components/ui/home";
 
 const TIME_ZONE =
@@ -327,18 +343,190 @@ function Opening() {
 function CheckIn() {
   return (
     <CheckInCard
-      purpose="Plan your day"
-      streak="5 days"
-      lastCheckIn="yesterday"
-      onType={() => {}}
-      onSpeak={() => {}}
+      purpose="How does today look, with Kestrel at 11?"
+      streak={<StreakCount count={12} />}
+      lastCheckIn="yesterday at 18:10"
+      onStart={() => {}}
+    />
+  );
+}
+
+/* The leading state marks: `StatusGlyph` draws them once DS-2.26 lands; lucide stands in here. */
+const LEAD = {
+  needs: <CircleAlert aria-hidden className="size-4.5 text-warning-text" />,
+  working: <Contrast aria-hidden className="size-4.5 text-info-text" />,
+  done: <CircleCheck aria-hidden className="size-4.5 text-success-text" />,
+  suggested: (
+    <Lightbulb aria-hidden className="size-4.5 text-muted-foreground" />
+  ),
+};
+
+type Row = {
+  id: string;
+  lead: keyof typeof LEAD;
+  title: string;
+  status: WorkRowStatus;
+  trailing: string;
+  body?: boolean;
+};
+
+const ROWS: Row[] = [
+  {
+    id: "w1",
+    lead: "needs",
+    title: "Approve 12% discount on the Halo quote",
+    status: {
+      state: "needs",
+      word: "Needs you",
+      reason: "Priya asks for it to close before the quarter ends",
+    },
+    trailing: "09:05",
+    body: true,
+  },
+  {
+    id: "w2",
+    lead: "needs",
+    title: "Collect signed NDA from Halo",
+    status: {
+      state: "needs",
+      word: "Needs you",
+      reason: "2 days overdue; Rohit Jain has it for signature",
+    },
+    trailing: "Mon",
+  },
+  {
+    id: "w3",
+    lead: "needs",
+    title: "Halo weekly: 4 tasks to confirm",
+    status: {
+      state: "needs",
+      word: "Needs you",
+      reason: "Meeting notes found them in Tuesday's recording",
+    },
+    trailing: "Tue",
+  },
+  {
+    id: "w4",
+    lead: "working",
+    title: "Revised quote for Halo",
+    status: {
+      state: "working",
+      word: "Working",
+      reason: "Sales agent is redrafting it on Price list v7",
+    },
+    trailing: "09:20",
+  },
+  {
+    id: "w5",
+    lead: "done",
+    title: "While you were away",
+    status: {
+      state: "done",
+      word: "3 finished",
+      reason: "Lumen showroom won, and 2 tasks closed",
+    },
+    trailing: "Mon",
+  },
+];
+
+/** An opened row's body: the facts, the answers and the source. */
+function DecideBody() {
+  return (
+    <div className="flex flex-col gap-3">
+      <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-sm">
+        <dt className="text-muted-foreground">After discount</dt>
+        <dd>₹37,48,800 on ₹42,60,000 · margin 21%, floor 18%</dd>
+        <dt className="text-muted-foreground">Recommended</dt>
+        <dd>
+          <b className="font-medium">Approve</b> · no difference from Price list
+          v7
+        </dd>
+      </dl>
+      <div className="flex items-center gap-1.5">
+        <Button size="sm" shape="pill">
+          Approve
+        </Button>
+        <Button size="sm" shape="pill" variant="outline">
+          Decline
+        </Button>
+        <Button size="sm" shape="pill" variant="ghost">
+          Snooze
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Your work as plain rows: one open at a time. */
+function Rows({ initial = "w1" }: { initial?: string | null }) {
+  const [open, setOpen] = useState<string | null>(initial);
+  return (
+    <div className="-mx-3 grid gap-0.5">
+      {ROWS.map((row) => (
+        <WorkRow
+          key={row.id}
+          lead={LEAD[row.lead]}
+          title={row.title}
+          status={row.status}
+          trailing={row.trailing}
+          open={open === row.id}
+          onOpenChange={(next) => setOpen(next ? row.id : null)}
+        >
+          {row.body ? <DecideBody /> : null}
+        </WorkRow>
+      ))}
+      <WorkRow
+        lead={LEAD.suggested}
+        title="Send Sara D'Souza the Orchid site walk notes"
+        status={{ word: "Suggested", reason: "She asked for them on Monday" }}
+        trailing={
+          <Button size="xs" shape="pill" variant="outline">
+            Start
+          </Button>
+        }
+      />
+    </div>
+  );
+}
+
+const WEEK = [
+  { label: "M", closed: 3 },
+  { label: "T", closed: 5 },
+  { label: "W", closed: 4, today: true },
+  { label: "T", closed: 0 },
+  { label: "F", closed: 0 },
+  { label: "S", closed: 0 },
+  { label: "S", closed: 0 },
+];
+
+function Week() {
+  return (
+    <YourWeekCard days={WEEK}>
+      12 closed this week, 3 more than last week.
+    </YourWeekCard>
+  );
+}
+
+function Quote() {
+  return (
+    <EndQuote
+      quote="Well done is better than well said."
+      author="Benjamin Franklin · Poor Richard's Almanack"
+      actions={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Thought for the day: Less like this, Choose topics"
+        >
+          <MoreHorizontal />
+        </Button>
+      }
     />
   );
 }
 
 /** The whole frame, at the width given. */
 function Frame({ width }: { width: "wide" | "narrow" }) {
-  const [open, setOpen] = useState<string | null>("work-decide");
   return (
     <div className="relative h-[40rem] w-full overflow-auto rounded-card border border-border bg-background">
       <div
@@ -350,30 +538,18 @@ function Frame({ width }: { width: "wide" | "narrow" }) {
       >
         <HomeFrame
           opening={<Opening />}
-          composer={
-            <Button
-              variant="outline"
-              className="h-11 w-full justify-start rounded-capsule font-normal text-muted-foreground"
-            >
-              Ask your Assistant
-            </Button>
-          }
-          forYouCount={<HomeForYouCount count={4} href="#" />}
-          work={<Work more={3} open={open} onOpen={setOpen} />}
+          forYouCount={<HomeForYouCount count={13} href="#" />}
+          work={<Rows />}
           checkIn={<CheckIn />}
-          quickActions={
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm">
-                New task
-              </Button>
-              <Button variant="outline" size="sm">
-                Log a visit
-              </Button>
+          today={<Today />}
+          reports={<Reports />}
+          forYouToday={
+            <div className="flex flex-col gap-9">
+              <Week />
+              <ForYou />
             </div>
           }
-          today={<Today onOpen={setOpen} />}
-          reports={<Reports />}
-          forYouToday={<ForYou />}
+          endQuote={<Quote />}
         />
       </div>
     </div>
@@ -550,30 +726,82 @@ export function homeForYouCount(): ReactNode {
   );
 }
 
-/** The Check-in card: morning, a moment, evening offline, loading. */
+/** The Check-in card: the hero, before today's question, a moment, offline, loading, and the quiet tone. */
 export function homeCheckIn(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       <CheckIn />
       <CheckInCard
-        purpose="Plan your day"
+        purpose="Two minutes on your day."
+        lastCheckIn="yesterday at 18:10"
+        onStart={() => {}}
+      />
+      <CheckInCard
+        purpose=""
         moment={{
           question: "How did it go with Mr Rao?",
           context: "Site visit, 3:00 · Rao Lighting",
           onDismiss: () => {},
         }}
-        onType={() => {}}
-        onSpeak={() => {}}
+        onStart={() => {}}
       />
       <CheckInCard
-        purpose="Close your day"
+        purpose="The schedule's out. How did the rest of the day go?"
         evening
         disabled
-        lastCheckIn="this morning"
-        onType={() => {}}
-        onSpeak={() => {}}
+        streak={<StreakCount count={12} />}
+        lastCheckIn="this morning at 09:12"
+        onStart={() => {}}
       />
-      <CheckInCard purpose="" loading onType={() => {}} onSpeak={() => {}} />
+      <CheckInCard purpose="" loading />
+      <CheckInCard
+        tone="default"
+        purpose="How does today look, with Kestrel at 11?"
+        lastCheckIn="yesterday at 18:10"
+        onStart={() => {}}
+      />
+    </Wrapper>
+  );
+}
+
+/** Your work as plain rows: the first open, the rest closed, a suggested thread with Start. */
+export function homeWorkRow(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <div className="mx-auto w-full max-w-160">
+        <Rows />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Your work with every row closed: the title keeps its one style. */
+export function homeWorkRowClosed(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <div className="mx-auto w-full max-w-160">
+        <Rows initial={null} />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** Your week: today in the unread blue. */
+export function homeYourWeek(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <div className="mx-auto w-full max-w-76">
+        <Week />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** The thought for the day, ending the page: hover it for its ⋯. */
+export function homeEndQuote(): ReactNode {
+  return (
+    <Wrapper>
+      <Quote />
     </Wrapper>
   );
 }

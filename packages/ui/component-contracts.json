@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 938,
-    "components": 328,
+    "totalRegistryItems": 939,
+    "components": 329,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 91,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 69,
+    "AI/chat": 70,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -331,6 +331,7 @@
       "chat-user-bubble",
       "chat-work-log",
       "check-in-mic",
+      "question-option-row",
       "cited-list",
       "composer-chip",
       "context-panel",
@@ -9371,6 +9372,7 @@
               "values": [
                 "check-in-mic",
                 "check-in-mic-button",
+                "check-in-mic-glow",
                 "check-in-mic-hint",
                 "check-in-mic-interim",
                 "check-in-mic-keyboard",
@@ -9385,6 +9387,113 @@
           "cssVariables": ["--mic-level"]
         }
       }
+    },
+    {
+      "name": "question-option-row",
+      "registryType": "registry:ui",
+      "title": "Question Option Row",
+      "summary": "One answer to a question as a full-width row: 48px, a hairline round it, an unread-blue tint and accent hairline on hover and when picked, and its number key on the web.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/question-option-row.tsx"],
+      "publicSymbols": [
+        {
+          "name": "QuestionOptionRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/question-option-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "QuestionOptionRow does not forward a stable public ref; its root node is incidental."
+          }
+        },
+        {
+          "name": "QuestionOptionRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/question-option-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "One row; its look follows hover and selected."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "48px on the web, a component dimension; the phone twin is 52px."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["idle", "hover", "selected", "disabled", "number-key"],
+          "evidence": "packages/ui/registry/ui/question-option-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["radio-role", "checked", "keyshortcuts"],
+          "evidence": "packages/ui/registry/ui/question-option-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["idle", "hover", "selected", "disabled"],
+          "evidence": "packages/ui/registry/ui/question-option-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Full width of its question; the words wrap."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The tint and hairline change on Button transition tokens, which are 0ms under reduced motion."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/question-option-row",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "question-option-row",
+      "dataAttributes": {
+        "QuestionOptionRow": {
+          "attributes": [
+            {
+              "name": "data-index",
+              "values": []
+            },
+            {
+              "name": "data-selected",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["question-option-row"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
     },
     {
       "name": "chat-menu",
@@ -63819,6 +63928,78 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "EndQuote",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EndQuoteProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkRowStatus",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "YourWeekDay",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/home.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -63926,8 +64107,8 @@
               "values": [
                 "home-frame",
                 "home-frame-aside",
-                "home-frame-aside-scroll",
                 "home-frame-grid",
+                "home-frame-main",
                 "home-frame-top",
                 "home-frame-work"
               ]
@@ -64041,8 +64222,38 @@
           ],
           "cssVariables": []
         },
+        "WorkRow": {
+          "attributes": [
+            {
+              "name": "data-open",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "work-row",
+                "work-row-body",
+                "work-row-lead",
+                "work-row-status",
+                "work-row-status-word",
+                "work-row-title",
+                "work-row-trailing",
+                "work-row-trigger"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": ["muted"]
+            }
+          ],
+          "cssVariables": []
+        },
         "CheckInCard": {
           "attributes": [
+            {
+              "name": "data-evening",
+              "values": [""]
+            },
             {
               "name": "data-moment",
               "values": [""]
@@ -64051,11 +64262,15 @@
               "name": "data-slot",
               "values": [
                 "check-in-card",
-                "check-in-card-input",
-                "check-in-card-speak",
-                "check-in-card-streak",
-                "check-in-card-type"
+                "check-in-card-last",
+                "check-in-card-purpose",
+                "check-in-card-start",
+                "check-in-card-streak"
               ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -64117,6 +64332,28 @@
             {
               "name": "data-slot",
               "values": ["for-you-today-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "YourWeekCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["your-week-card", "your-week-chart"]
+            },
+            {
+              "name": "data-today",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "EndQuote": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["end-quote", "end-quote-actions"]
             }
           ],
           "cssVariables": []
