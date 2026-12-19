@@ -954,7 +954,14 @@ try {
   // A key with a "/" is a project path; a bare name lives in components/ui. `record` null: the
   // project has no ownership record yet. `renames`: a rename-map.json `maps` object.
   const at = (file) => (file.includes("/") ? file : `components/ui/${file}`);
-  async function withRegistry(items, installed, record, fn, renames = null) {
+  async function withRegistry(
+    items,
+    installed,
+    record,
+    fn,
+    renames = null,
+    args = [],
+  ) {
     const savedIndex = INDEX.items;
     const savedItems = { ...ITEMS };
     INDEX.items = [];
@@ -1013,6 +1020,7 @@ try {
         "--json",
         "--fail-on-update",
         ...extra,
+        ...args,
       ]);
       assert.notEqual(res.code, 2, res.err);
       await fn(JSON.parse(res.out), res.code);
@@ -1229,6 +1237,42 @@ try {
             ["kbd"],
           );
         },
+      ),
+  );
+
+  await t(
+    "pull: with --dir, a recorded copy outside that folder is never judged obsolete",
+    () =>
+      withRegistry(
+        { kbd: { "@ui/kbd.tsx": src("Kbd") } },
+        { "kbd.tsx": src("Kbd"), "components/other/kbd.tsx": src("Kbd") },
+        { kbd: ["kbd.tsx"] },
+        (report, code) => {
+          assert.equal(code, 0);
+          assert.deepEqual(report.obsolete, []);
+          assert.deepEqual(
+            report.items.map((i) => [i.name, i.status, i.files]),
+            [["kbd", "current", ["components/other/kbd.tsx"]]],
+          );
+        },
+        null,
+        ["--dir", "components/other"],
+      ),
+  );
+
+  await t(
+    "pull: an empty --dir fails the drift gate even when the record names copies elsewhere",
+    () =>
+      withRegistry(
+        { kbd: { "@ui/kbd.tsx": src("Kbd") } },
+        { "kbd.tsx": src("Kbd") },
+        { kbd: ["kbd.tsx"] },
+        (report, code) => {
+          assert.equal(code, 1);
+          assert.equal(report.error, "no-components-found");
+        },
+        null,
+        ["--dir", "does-not-exist"],
       ),
   );
 

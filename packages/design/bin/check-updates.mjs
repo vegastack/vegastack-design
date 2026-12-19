@@ -745,9 +745,13 @@ export async function main(argv) {
   }
   for (const path of destOwner.keys())
     if (!opts.dir || path.startsWith(dir + sep)) candidates.add(path);
+  // A recorded copy counts inside the same boundary as the scan: with --dir, only inside that
+  // folder (the registry's destinations are remapped there too), so a copy outside it is neither
+  // judged obsolete nor allowed to make an empty --dir look checked.
   for (const rel of record?.keys() ?? []) {
     const path = resolve(cwd, rel);
-    if (path.startsWith(cwd + sep)) candidates.add(path);
+    if (path.startsWith(cwd + sep) && (!opts.dir || path.startsWith(dir + sep)))
+      candidates.add(path);
   }
   const realRoots = [cwd, ...scanRoots].map((root) => {
     try {
