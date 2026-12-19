@@ -26508,7 +26508,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.178.0",
-        "integrity": "sha256-daRXLMHxnbJUiHOS0zPp3/wEnuK5s6kX998WV2iJ4z4="
+        "integrity": "sha256-k4IUj04nUGsk11MABs+tDPxGvfkW0Sus3gYQgnraFWk="
       }
     },
     {
