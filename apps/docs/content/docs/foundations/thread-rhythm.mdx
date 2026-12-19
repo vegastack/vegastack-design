@@ -13,12 +13,12 @@ hand.
 `thread-rhythm` on the thread's list reads `data-turn` on each message (`you`, `agent` or `day`)
 and spaces them with four tokens:
 
-| Token              | Value | Between                                              |
-| ------------------ | ----- | ---------------------------------------------------- |
+| Token              | Value | Between                                               |
+| ------------------ | ----- | ----------------------------------------------------- |
 | `thread-turn`      | 40    | one person's turn and the next, and before a day line |
-| `thread-same`      | 8     | two of your messages in a row                        |
-| `thread-more`      | 14    | two of the agent's messages in a row                 |
-| `thread-day-after` | 16    | a day line and the message after it                  |
+| `thread-same`      | 8     | two of your messages in a row                         |
+| `thread-more`      | 14    | two of the agent's messages in a row                  |
+| `thread-day-after` | 16    | a day line and the message after it                   |
 
 Inside a turn the parts space their own content: attachments to the bubble 6, the work log to the
 answer 8, text to a card 14, content to its reply actions 6.

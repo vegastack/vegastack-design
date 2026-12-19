@@ -111,12 +111,18 @@ let registry: RegistryIndex | undefined;
  * `component-contracts.json` the way `phone-contract.mjs` reads it: `"planned"`, `"n/a"` and an
  * absent value name no widget, and a single widget reads as a list of one.
  */
-export function getPhoneWidgets(): { rows: PhoneWidgetRow[]; planned: string[] } {
+export function getPhoneWidgets(): {
+  rows: PhoneWidgetRow[];
+  planned: string[];
+} {
   const { components } = getContractInventory();
   const rows = components
     .flatMap((record) => {
       const phone = record.phone;
-      if (phone === undefined || (typeof phone === "string" && PHONE_SENTINELS.has(phone)))
+      if (
+        phone === undefined ||
+        (typeof phone === "string" && PHONE_SENTINELS.has(phone))
+      )
         return [];
       const widgets = (Array.isArray(phone) ? phone : [phone]).filter(
         (widget) => typeof widget === "string" && widget.length > 0,
@@ -129,7 +135,11 @@ export function getPhoneWidgets(): { rows: PhoneWidgetRow[]; planned: string[] }
         docsSlug: record.docsSlug,
       }));
     })
-    .sort((a, b) => a.title.localeCompare(b.title, "en") || a.widget.localeCompare(b.widget, "en"));
+    .sort(
+      (a, b) =>
+        a.title.localeCompare(b.title, "en") ||
+        a.widget.localeCompare(b.widget, "en"),
+    );
   const planned = components
     .filter((record) => record.phone === "planned")
     .map((record) => record.title)

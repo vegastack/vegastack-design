@@ -86,9 +86,13 @@ function ProseTable(props: React.ComponentProps<"table">) {
  * `div` with no role, so a screen reader reached a tab stop it could not name.
  */
 function ProseCodeBlock(props: React.ComponentProps<"pre">) {
-  const label = typeof props.title === "string" && props.title ? props.title : "Code";
+  const label =
+    typeof props.title === "string" && props.title ? props.title : "Code";
   return (
-    <CodeBlock {...props} viewportProps={{ role: "region", "aria-label": label }}>
+    <CodeBlock
+      {...props}
+      viewportProps={{ role: "region", "aria-label": label }}
+    >
       <Pre>{props.children}</Pre>
     </CodeBlock>
   );

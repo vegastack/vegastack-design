@@ -52,10 +52,15 @@ const docFrontmatterSchema = z.object({
    */
   phone: z
     .object({
-      widget: z.string().regex(/^App[A-Z][A-Za-z0-9]*$/, "phone.widget is App + the web name"),
+      widget: z
+        .string()
+        .regex(/^App[A-Z][A-Za-z0-9]*$/, "phone.widget is App + the web name"),
       capture: z
         .string()
-        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "phone.capture is a kebab-case file name")
+        .regex(
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          "phone.capture is a kebab-case file name",
+        )
         .optional(),
     })
     .optional(),
@@ -79,7 +84,10 @@ export const docs = defineDocs({
     schema: docFrontmatterSchema,
     lastModified: true,
     postprocess: {
-      includeProcessedMarkdown: { output: "function", filterElement: filterMdxElementForAgents },
+      includeProcessedMarkdown: {
+        output: "function",
+        filterElement: filterMdxElementForAgents,
+      },
     },
   },
   meta: { schema: metaSchema },
@@ -91,7 +99,10 @@ export const internalDocs = defineDocs({
     schema: docFrontmatterSchema,
     lastModified: true,
     postprocess: {
-      includeProcessedMarkdown: { output: "function", filterElement: filterMdxElementForAgents },
+      includeProcessedMarkdown: {
+        output: "function",
+        filterElement: filterMdxElementForAgents,
+      },
     },
   },
   meta: { schema: metaSchema },

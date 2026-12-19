@@ -45,7 +45,8 @@ export function getPageImage(page: PublicPage) {
  * `/llms.mdx/**` staging route, and `llms-full.txt`.
  */
 export async function getLLMText(page: MarkdownPage) {
-  const { title, description, status, since, a11y, registry, phone } = page.data;
+  const { title, description, status, since, a11y, registry, phone } =
+    page.data;
   const facts = [
     status ? `Status: ${status}` : undefined,
     since ? `Since: ${since}` : undefined,

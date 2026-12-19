@@ -39,8 +39,8 @@ export function PlatformTabs({
           </picture>
         ) : null}
         <p>
-          On the phone this is <code>{phone.widget}</code>, in the phone app&apos;s{" "}
-          <code>lib/ds</code>.
+          On the phone this is <code>{phone.widget}</code>, in the phone
+          app&apos;s <code>lib/ds</code>.
         </p>
       </Tab>
     </Tabs>

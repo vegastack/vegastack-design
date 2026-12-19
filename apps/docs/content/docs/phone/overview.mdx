@@ -9,12 +9,12 @@ as a **contract, not code** (decision 77): the design system owns the tokens, th
 haptics table and a phone spec for each part, and generates them into the phone; the phone keeps its
 own widgets, one per part, named `App` + the web name.
 
-| The design system gives                     | The phone keeps                                  |
-| ------------------------------------------- | ------------------------------------------------ |
-| Tokens in Dart (`Design*` classes)          | Widgets in `lib/ds`, read from those tokens only |
-| The 17 illustrations as two-layer assets    | `AppIllustration`, colouring the accent layer    |
-| The haptics table (`DesignHaptics`)         | One call per moment                              |
-| Each part's phone twin, in the contract     | A parity check that every twin exists            |
+| The design system gives                  | The phone keeps                                  |
+| ---------------------------------------- | ------------------------------------------------ |
+| Tokens in Dart (`Design*` classes)       | Widgets in `lib/ds`, read from those tokens only |
+| The 17 illustrations as two-layer assets | `AppIllustration`, colouring the accent layer    |
+| The haptics table (`DesignHaptics`)      | One call per moment                              |
+| Each part's phone twin, in the contract  | A parity check that every twin exists            |
 
 ## The rules
 

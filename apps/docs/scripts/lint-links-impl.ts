@@ -12,7 +12,9 @@ import {
 } from "next-validate-link";
 import { source } from "@/lib/source";
 
-async function getHeadings(page: (typeof source)["$inferPage"]): Promise<string[]> {
+async function getHeadings(
+  page: (typeof source)["$inferPage"],
+): Promise<string[]> {
   const { toc } = await page.data.load();
   return toc.map((item) => item.url.slice(1));
 }
