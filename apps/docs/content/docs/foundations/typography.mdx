@@ -136,41 +136,48 @@ A group label inside a list or a menu is `text-xs font-medium text-muted-foregro
 
 ## Voices: the four faces and their roles
 
-| Face        | Role                                                                                          | Never                                         |
-| ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                             | —                                             |
-| Geist Serif | Library documents only: a page's title in its reading view, a generated report's title        | AI text, greetings, empty states, controls    |
-| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                  | Section labels, sentences, counts and amounts |
-| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders | Body copy, controls, navigation, settings     |
+| Face        | Role                                                                                                                                 | Never                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                                                                    | —                                                            |
+| Geist Serif | The moments a page pauses: the Home greeting, the check-in question, the end-of-Home quote, sheet titles, a Library document's title | Controls, nav, tables, tabs, badges, settings, record titles |
+| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                                                         | Section labels, sentences, counts and amounts                |
+| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders                                        | Body copy, controls, navigation, settings                    |
 
 ### The serif
 
-**Amended 15-12-2026 (Regent operator, polish Amendment 5 R3):** "AI briefs, summaries and AI
-lines use Geist Sans at body size, normal tone. Serif is only for Library documents (titles and
-reading view) — not for AI text, greetings or empty states."
+**Design refresh, 20-12-2026 (decisions 60, 61, 74):** Geist Serif speaks where the page pauses:
+the Home greeting (never the day's sentence after it), the check-in question, the quote at the end
+of Home, sheet titles and a Library document's title. It ships one weight, 400, and each step
+carries the family itself:
 
-Geist Serif ships one weight, 400, and has one step, which carries the family itself:
+| Step               | Web (size / line) | Phone | Its use                                               |
+| ------------------ | ----------------- | ----- | ----------------------------------------------------- |
+| `text-quote`       | 17/28, muted ink  | 17/28 | The end-of-Home quote, the thought of the day         |
+| `text-display-sm`  | 28/34             | 30/36 | The greeting line                                     |
+| `text-display-md`  | 30/36             | 30/36 | The check-in question, a HeroBand title, sheet titles |
+| `text-display-lg`  | 34/42             | 30/36 | First-run and hero titles, a Library document's title |
+| `text-display-xl`  | 46/52             | 34/42 | The /download hero only                               |
+| `text-sheet-title` | = `display-md`    | 26/32 | A sheet's title                                       |
 
-| Step                 | Size / line | Tracking | Its use                                                                |
-| -------------------- | ----------- | -------- | ---------------------------------------------------------------------- |
-| `text-reading-title` | 32/40       | −0.02em  | A Library page's title in its reading view, a generated report's title |
+The display steps track at −0.02em. `text-reading-title` (32/40) ships until R2 for apps not yet
+moved; new code uses `text-display-lg`.
 
-Everything that used to wear the serif now speaks in Geist Sans:
+### The sans steps the refresh adds
 
-| Moment                        | Now                                                       |
-| ----------------------------- | --------------------------------------------------------- |
-| A record's AI brief           | `text-sm`, body ink (`RecordBrief`)                       |
-| Home's opening (AI-written)   | `text-base`, body ink, the airy body size (`HomeOpening`) |
-| A thought for the day         | `text-lg`                                                 |
-| A tier-1 empty headline       | `font-heading text-lg font-semibold` (`EmptyHero`)        |
-| A creation or onboarding hero | the page title or `SectionHeader size="lg"`               |
+| Step            | Web   | Phone | Its use                                            |
+| --------------- | ----- | ----- | -------------------------------------------------- |
+| `text-2xs`      | 11/14 | 11/14 | Rail labels (500)                                  |
+| `text-small`    | 13/20 | 13/20 | Small text (13 px is a token, decision 74)         |
+| `text-chat`     | 15/24 | 16/24 | Thread messages and answers, 12 between paragraphs |
+| `text-document` | 16/28 | 17/28 | A Library page's body (decision 33)                |
 
-`text-hero`, `text-opening` and `text-quote` are retired.
+All of them come from one file, `tokens/type-platforms.json`, which also writes the phone's
+`DesignType`.
 
 <div className="not-prose flex flex-col gap-4 rounded-card bg-card p-6">
-  <div className="text-reading-title text-foreground">
-    Site survey checklist
-  </div>
+  <div className="text-display-sm text-foreground">Morning, MK.</div>
+  <div className="text-display-lg text-foreground">Site survey checklist</div>
+  <div className="text-quote">The best way out is always through.</div>
   <div className="text-base text-foreground">
     Good morning. Three things need you today.
   </div>
@@ -192,7 +199,7 @@ stands in for streaming content. It is display type: never below `text-xs`, neve
 
 Long-form prose — a Library page's body, a generated report — reads in
 `prose-reading`: Geist Sans **16/1.65** in the **720px** measure (`max-w-reading`, LAY-27). UI text
-stays 14/1.45. A reading view centres the column; its title is `text-reading-title`.
+stays 14/1.45. A reading view centres the column; its title is `text-display-lg`.
 
 ## Font tokens
 

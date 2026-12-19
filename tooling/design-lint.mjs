@@ -270,7 +270,7 @@ const RULES = [
   {
     id: "arbitrary-text-size",
     re: /\btext-\[[0-9.]+(?:px|r?em|ch|ex|pt)\]/g,
-    msg: "arbitrary font size (TYP-18): an arbitrary value bypasses the --text-* namespace, so it receives neither the ramp's line-height nor its letter-spacing — use a ramp step",
+    msg: "arbitrary font size (TYP-21): an arbitrary value bypasses the --text-* namespace, so it receives neither the ramp's line-height nor its letter-spacing — use a ramp step (13 px is `text-small`, 15 px `text-chat`)",
   },
 ];
 

@@ -2699,15 +2699,72 @@
 /* ---------------------------------------------------------------------------------------------
  * TYP-22 (ours, Regent operator 2026-12-15, polish program L3): type roles beyond the T1 ramp.
  *
- *   text-reading-title  Geist Serif 32/40 — a Library page's title in its reading view, a report
+ *   text-reading-title  Geist Serif 32/40 — kept until R2 for apps not yet moved; new code uses
+ *                       `text-display-lg` (DS-2.1)
  *   prose-reading   Geist Sans 16/1.65 in the 720px measure — long-form reading, never UI text
  *   font-pixel      Geist Pixel — agents working and thinking, dot-matrix marks, streaming stand-ins
  *
- * Amended 2026-12-15 (Regent operator, polish Amendment 5 R3): Geist Serif is for Library documents
- * only — a page's title and its reading view. AI text, greetings and empty states are Geist Sans;
- * `text-hero`, `text-opening` and `text-quote` are retired. Serif is never a control, nav item,
- * table, tab, badge or setting.
+ * TYP-21 (design refresh DS-2.1, decisions 60, 61, 74): Geist Serif is for the moments a page
+ * pauses — the Home greeting, the check-in question, the end-of-Home quote, sheet titles and a
+ * Library document's title. Never a control, nav item, table, tab, badge, setting or record title.
  * ------------------------------------------------------------------------------------------- */
+
+/* @generated type-roles:start — from tokens/type-platforms.json by build-tokens.mjs; do not edit */
+/* the end-of-Home quote, the thought of the day; muted ink */
+@utility text-quote {
+  font-family: var(--font-family-serif);
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  letter-spacing: 0em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* the greeting line (decision 60) */
+@utility text-display-sm {
+  font-family: var(--font-family-serif);
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+/* check-in question, HeroBand title, sheet titles on web */
+@utility text-display-md {
+  font-family: var(--font-family-serif);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+/* first-run and hero titles, a Library document's title */
+@utility text-display-lg {
+  font-family: var(--font-family-serif);
+  font-size: 2.125rem;
+  line-height: 2.625rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+/* the /download hero only */
+@utility text-display-xl {
+  font-family: var(--font-family-serif);
+  font-size: 2.875rem;
+  line-height: 3.25rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+/* a phone sheet's title (web: display-md) */
+@utility text-sheet-title {
+  font-family: var(--font-family-serif);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+/* @generated type-roles:end */
 @utility text-reading-title {
   font-family: var(--font-family-serif);
   font-size: 2rem;

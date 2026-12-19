@@ -1,4 +1,4 @@
-// @vegastack record-header@0.176.0 sha256-FuXYr/sciF59WGyVqyRjMzU07rg74umCtJZ/US9w5Dw=
+// @vegastack record-header@0.176.0 sha256-zIgLycfNF0UNegwGZEN62dBGs/Go7y1BhwEdktFrcas=
 
 "use client";
 
@@ -29,7 +29,7 @@ import { TruncatedText } from "@/components/ui/truncated-text";
 
 /**
  * `default` — the UI title, 26/600 Geist Sans (T1); `reading` — a Library page in its reading
- * view: the title in Geist Serif 32/40 (`text-reading-title`, TYP-22).
+ * view: the title in Geist Serif 34/42 (`text-display-lg`, TYP-21).
  */
 export type RecordHeaderVariant = "default" | "reading";
 
@@ -159,7 +159,7 @@ export function RecordHeader({
   const Heading = level === 1 ? "h1" : "h2";
   const reading = variant === "reading";
   // The title's first line: 32px for the 26/600 title (and a peek's 20px), 40px for the serif one.
-  const line = reading ? "h-10" : level === 1 ? "h-8" : "h-7";
+  const line = reading ? "h-10.5" : level === 1 ? "h-8" : "h-7";
   return (
     <header
       data-slot="record-header"
@@ -228,7 +228,7 @@ export function RecordHeader({
           className={cn(
             "min-w-0 flex-1 basis-60 wrap-anywhere text-foreground",
             reading
-              ? "text-reading-title"
+              ? "text-display-lg"
               : level === 1
                 ? "text-page-title"
                 : "text-xl font-semibold",

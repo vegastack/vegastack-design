@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-OpPbXB2qz9wDKM4GhG8aDkkcrmMzLw5i3cG6Uca6iDU=
+// @vegastack home@0.179.0 sha256-f7IC87iR47VeVhGtFp4jEe3n8mgUeXoAEvIX35rGOcE=
 
 "use client";
 
@@ -518,8 +518,8 @@ export function ConversationOpening({
           <>
             <h2
               data-slot="conversation-opening-title"
-              // TYP-22's one serif role (32/40), the same line a Library title reads in.
-              className="text-reading-title text-balance text-foreground"
+              // The greeting line, serif 28/34 (text-display-sm, decision 60).
+              className="text-display-sm text-balance text-foreground"
             >
               {title}
             </h2>

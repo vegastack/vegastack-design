@@ -177,7 +177,38 @@ const themeCss =
 verifyThemeParity(themeCss, { source: "generated dist/theme.css" });
 writeFileSync("dist/theme.css", themeCss);
 writeFileSync("dist/base.css", readFileSync("src/base.css", "utf8")); // Codex F3: base.css is real + exported
-writeFileSync("dist/utilities.css", readFileSync("src/utilities.css", "utf8")); // shared @utility helpers (shimmer / scroll-fade / scrollbar)
+// TYP-21 (DS-2.1): the serif steps are utilities (Tailwind's text-* theme cannot set a family), written
+// into utilities.css from tokens/type-platforms.json so the ramp has one source.
+const TYPE = JSON.parse(readFileSync("tokens/type-platforms.json", "utf8"));
+const remOf = (px) => `${+(px / 16).toFixed(4)}rem`;
+const typeRoles = Object.entries(TYPE.steps)
+  .filter(([, step]) => step.family === "serif")
+  .map(([name, step]) => {
+    const w = step.web;
+    return [
+      `/* ${step.use} */`,
+      `@utility text-${name} {`,
+      `  font-family: var(--font-family-serif);`,
+      `  font-size: ${remOf(w.size)};`,
+      `  line-height: ${remOf(w.line)};`,
+      `  letter-spacing: ${w.tracking ?? 0}em;`,
+      `  font-weight: ${w.weight ?? 400};`,
+      ...(step.ink ? [`  color: var(--${step.ink});`] : []),
+      `}`,
+    ].join("\n");
+  })
+  .join("\n\n");
+const utilitiesSrc = readFileSync("src/utilities.css", "utf8");
+const ROLES =
+  /(\/\* @generated type-roles:start[^\n]*\*\/\n)[\s\S]*?(\/\* @generated type-roles:end \*\/)/;
+if (!ROLES.test(utilitiesSrc))
+  throw new Error(
+    "src/utilities.css: the @generated type-roles markers are missing",
+  );
+const utilitiesOut = utilitiesSrc.replace(ROLES, `$1${typeRoles}\n$2`);
+if (utilitiesOut !== utilitiesSrc)
+  writeFileSync("src/utilities.css", utilitiesOut);
+writeFileSync("dist/utilities.css", utilitiesOut); // shared @utility helpers (shimmer / scroll-fade / scrollbar)
 ["_root.css", "_dark.css", "_inline.css", "_light.json", "_dark.json"].forEach(
   (f) => rmSync(`dist/${f}`),
 );
@@ -266,16 +297,37 @@ const firstFamily = (value) =>
     .split(",")[0]
     .trim()
     .replace(/^["']|["']$/g, "");
+const dbl = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const dartStep = (name, step) => {
+  const p = step.phone;
+  const family = step.family === "serif" ? "serifFamily" : "sansFamily";
+  return (
+    `  /// ${step.use}.\n` +
+    `  static const ${step.dart} = (size: ${p.size.toFixed(1)}, line: ${p.line.toFixed(1)}, weight: ${p.weight ?? 400}, tracking: ${dbl(p.tracking ?? 0)}, family: ${family});`
+  );
+};
+const doc = TYPE.document;
 writeFileSync(
   "dist/type.dart",
-  dartHeader("TYP-21") +
-    `/// The type families and the reading steps. Sizes and lines in logical pixels, tracking in em.\n` +
+  dartHeader("TYP-21, TYP-22") +
+    `/// The type families and the ramp (DS-2.1). Sizes and lines in logical pixels, tracking in em.\n` +
     `abstract final class DesignType {\n` +
     `  static const sansFamily = '${firstFamily(light["font-family-sans"])}';\n` +
     `  static const monoFamily = '${firstFamily(light["font-family-mono"])}';\n` +
     `  static const serifFamily = '${firstFamily(light["font-family-serif"])}';\n` +
     `  static const pixelFamily = '${firstFamily(light["font-family-pixel"])}';\n\n` +
-    `  /// TYP-22: a Library page's title in its reading view, a report.\n  static const serifReadingTitle = (size: 32.0, line: 40.0, weight: 400, tracking: -0.02);\n\n` +
+    Object.entries(TYPE.steps)
+      .map(([name, step]) => dartStep(name, step))
+      .join("\n") +
+    `\n\n  /// Space between paragraphs of chat text.\n  static const chatParagraphGap = ${TYPE.steps.chat.paragraphGap.toFixed(1)};\n\n` +
+    ["h1", "h2", "h3"]
+      .map(
+        (h) =>
+          `  /// A Library page's ${h.toUpperCase()} (prose-document).\n  static const document${h.toUpperCase()} = (size: ${doc[h].size.toFixed(1)}, line: ${doc[h].line.toFixed(1)}, weight: ${doc[h].weight}, tracking: 0.0, family: sansFamily);`,
+      )
+      .join("\n") +
+    `\n  static const documentWidth = ${doc.width.toFixed(1)};\n\n` +
+    `  /// TYP-22: a Library page's title in its reading view (kept until R2; use displayLg).\n  static const serifReadingTitle = (size: 32.0, line: 40.0, weight: 400, tracking: -0.02);\n\n` +
     `  /// TYP-22: long-form reading prose, line height as a multiple.\n  static const prose = (size: 16.0, height: 1.65);\n}\n`,
 );
 const argb = (text) => {

@@ -16,10 +16,10 @@ import {
 // knows the stock radius scale, so without this `cn("rounded-item", "rounded-card")` kept BOTH and
 // the role that sorts later in the stylesheet won regardless of order. Teaching its `radius` theme
 // the role names makes a later role replace an earlier one, like any other conflicting utility.
-// TYP-21 (ours, Regent operator 2026-11-18): `text-page-title` is the one named font-size step
-// (the serif `text-opening` and `text-quote` retired with R3, 2026-12-15). Untaught, tailwind-merge
-// reads it as a text COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, it conflicts only
-// with other font sizes, as `text-2xl` does.
+// TYP-21 (ours, Regent operator 2026-11-18; design refresh DS-2.1): the named font-size steps
+// (`text-page-title`, `text-small`, `text-chat`, the serif `text-display-*` and `text-quote`).
+// Untaught, tailwind-merge reads one as a text COLOUR, so `cn("text-page-title", "text-foreground")`
+// dropped the size; taught, each conflicts only with other font sizes, as `text-2xl` does.
 const CORNER_ROLES = [
   "control",
   "segment",
@@ -52,8 +52,22 @@ const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
-      // Type roles beyond the T1 ramp (TYP-22): font sizes, so `text-foreground` never drops them.
-      text: ["page-title", "reading-title"],
+      // Type roles beyond the T1 ramp (TYP-21, TYP-22, DS-2.1): font sizes, so `text-foreground`
+      // never drops them.
+      text: [
+        "page-title",
+        "reading-title",
+        "2xs",
+        "small",
+        "chat",
+        "document",
+        "quote",
+        "display-sm",
+        "display-md",
+        "display-lg",
+        "display-xl",
+        "sheet-title",
+      ],
     },
     classGroups: {
       "scroll-fade": SCROLL_FADES,
