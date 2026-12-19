@@ -187,3 +187,24 @@ export function statusChipOnly(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `variant="meta"`: a status in words, no workflow group (slop 11). */
+export function statusChipMeta(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start">
+      <StatusChip
+        variant="meta"
+        status={{
+          state: "needs",
+          word: "Needs you",
+          reason: "Approve the Halo quote",
+        }}
+      />
+      <StatusChip
+        variant="meta"
+        status={{ state: "working", word: "Working" }}
+      />
+      <StatusChip variant="meta" status={{ word: "In R&D", tone: "purple" }} />
+    </Wrapper>
+  );
+}

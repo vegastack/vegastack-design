@@ -1,4 +1,4 @@
-// @vegastack status-chip@0.182.0 sha256-XRmziEjQWVEgfjoZgb2GfYGTS4DjktsZ51xUEV1Ec/0=
+// @vegastack status-chip@0.182.0 sha256-440miBW4ovliEpsqYmusQf/WIjgssSy7qzCzvxqdCZM=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { Check } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { MetaStatus, type MetaLineStatus } from "@/components/ui/meta-line";
 
 import { Button } from "@/components/ui/button";
 import type { StageHue } from "@/lib/stage-color";
@@ -210,15 +211,44 @@ export interface StatusChipProps extends Omit<
   animated?: boolean;
 }
 
+/** Props accepted by `StatusChip variant="meta"`: a status said in words, with no workflow group. */
+export interface StatusChipMetaProps extends Omit<
+  React.ComponentPropsWithRef<"span">,
+  "children"
+> {
+  /** `meta`: the status in words, as a `MetaLine` says it (slop 11). */
+  variant: "meta";
+  /** The word in its state's colour (or `tone`), an optional glyph and the reason after a dot. */
+  status: MetaLineStatus;
+}
+
 /**
  * `StatusChip` — a status as its group's glyph, in its hue, and its name. The one status look:
- * no filled pills.
+ * no filled pills. `variant="meta"` says a status in words instead ("Needs you · reason"), as a
+ * `MetaLine` does, with no workflow status group.
  *
  * @example
  * <StatusChip status={{ group: "started", semanticKey: "in_review", label: "In review" }} />
  * <StatusChip variant="chip" size="sm" status={{ group: "won", label: "Won" }} />
+ * <StatusChip variant="meta" status={{ state: "needs", word: "Needs you", reason: "Approve the quote" }} />
  */
-export function StatusChip({
+export function StatusChip(props: StatusChipProps | StatusChipMetaProps) {
+  if (props.variant === "meta") {
+    const { status, variant, className, ...rest } = props;
+    return (
+      <MetaStatus
+        data-slot="status-chip"
+        data-variant={variant}
+        {...status}
+        {...rest}
+        className={cn("inline-flex max-w-full text-sm", className)}
+      />
+    );
+  }
+  return <WorkflowStatusChip {...props} />;
+}
+
+function WorkflowStatusChip({
   status,
   variant = "plain",
   size = "default",

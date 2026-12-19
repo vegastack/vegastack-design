@@ -72650,6 +72650,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "StatusChipMetaProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/status-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -72726,7 +72735,8 @@
         "@vegastack/popover",
         "@vegastack/record-chip",
         "@vegastack/workflow-icon",
-        "@vegastack/stage-color"
+        "@vegastack/stage-color",
+        "@vegastack/meta-line"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -72747,16 +72757,8 @@
         "StatusChip": {
           "attributes": [
             {
-              "name": "data-group",
-              "values": []
-            },
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": ["status-chip", "status-chip-glyph"]
+              "values": ["status-chip"]
             },
             {
               "name": "data-variant",

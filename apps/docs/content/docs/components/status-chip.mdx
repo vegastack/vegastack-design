@@ -37,7 +37,10 @@ colour. `StatusPicker` is that look opening the statuses under their group headi
 `StatusGroupEditor` edits, in the same order), with search, a check on the current one, keys 1–9 for
 the first nine and a muted reason on a row that cannot be picked here.
 
-<ComponentPreview name="statusChipPicker" file="components/preview/status-chip.tsx" />
+<ComponentPreview
+  name="statusChipPicker"
+  file="components/preview/status-chip.tsx"
+/>
 
 ## Scope
 
@@ -91,7 +94,21 @@ neutral. See [Stage Dot › Stage colour](/docs/components/stage-dot#stage-colou
 `plain` sits in a sentence, a cell or a property value; `chip` puts the same on a quiet tonal
 chip (`rounded-chip`, 6px) for a status shown in a panel, a row, a card or a header. `sm` for dense rows.
 
-<ComponentPreview name="statusChipOnly" file="components/preview/status-chip.tsx" />
+<ComponentPreview
+  name="statusChipOnly"
+  file="components/preview/status-chip.tsx"
+/>
+
+### Status in words
+
+`variant="meta"` says a status in words, the way a `MetaLine` does: the word in its state's colour
+(needs you amber, working the accent) or a `tone`, an optional glyph, and the reason after a dot. It
+needs no workflow status group, so a request, a run or a product's stage can use it.
+
+<ComponentPreview
+  name="statusChipMeta"
+  file="components/preview/status-chip.tsx"
+/>
 
 ## API Reference
 
@@ -112,6 +129,11 @@ chip (`rounded-chip`, 6px) for a status shown in a panel, a row, a card or a hea
 <ApiTable
   path="../../packages/ui/registry/ui/status-chip.tsx"
   name="StatusChipProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/status-chip.tsx"
+  name="StatusChipMetaProps"
 />
 
 ## Accessibility

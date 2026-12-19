@@ -302,7 +302,7 @@
         "whenToUse": "The shell's top row (Shell's globalBar), in the browser and as the desktop app's title row.",
         "whenNotToUse": "A page's own header and actions (ShellTopBar), or a phone's top row.",
         "version": "0.182.0",
-        "integrity": "sha256-SWKoFTRMh4zFaClSntX7DqBCkKYTVFh5Wi7V7ws5tq4="
+        "integrity": "sha256-+Pt9HVbCf3SFARidihJIjyQxW6dMOyaO/7VcxWPZgQc="
       }
     },
     {
@@ -19348,7 +19348,8 @@
         "@vegastack/popover",
         "@vegastack/record-chip",
         "@vegastack/workflow-icon",
-        "@vegastack/stage-color"
+        "@vegastack/stage-color",
+        "@vegastack/meta-line"
       ],
       "files": [
         {
@@ -19361,7 +19362,7 @@
         "whenToUse": "Showing or changing any record's status — tasks, projects, deals, leads, companies — in a property panel, a list cell, a board card or a dense row.",
         "whenNotToUse": "A request's lifecycle (RequestStatusChip), a chat step's state (StatusGlyph), editing the statuses themselves (StatusGroupEditor).",
         "version": "0.182.0",
-        "integrity": "sha256-XRmziEjQWVEgfjoZgb2GfYGTS4DjktsZ51xUEV1Ec/0="
+        "integrity": "sha256-440miBW4ovliEpsqYmusQf/WIjgssSy7qzCzvxqdCZM="
       }
     },
     {

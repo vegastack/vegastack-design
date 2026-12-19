@@ -15854,7 +15854,8 @@
         "@vegastack/popover",
         "@vegastack/record-chip",
         "@vegastack/workflow-icon",
-        "@vegastack/stage-color"
+        "@vegastack/stage-color",
+        "@vegastack/meta-line"
       ],
       "files": [
         {

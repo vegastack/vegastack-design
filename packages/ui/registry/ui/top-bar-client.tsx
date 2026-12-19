@@ -1,4 +1,4 @@
-// @vegastack top-bar@0.182.0 sha256-SWKoFTRMh4zFaClSntX7DqBCkKYTVFh5Wi7V7ws5tq4=
+// @vegastack top-bar@0.182.0 sha256-+Pt9HVbCf3SFARidihJIjyQxW6dMOyaO/7VcxWPZgQc=
 
 "use client";
 
@@ -73,7 +73,7 @@ export function TopBarSearch({
         // A capsule (the top bar is the app's frame, BRD-12): the search and Ask sit 3px in on
         // every side (1px border + `p-0.5`), so their hover fills are concentric pills with an even
         // gap all round (operator, 2026-11-19).
-        "flex h-8 w-[min(36.25rem,48cqw)] min-w-0 items-center gap-0.5 rounded-capsule border border-input bg-shell-card p-0.5 text-sm text-muted-foreground transition-colors duration-instant hover:border-input-hover @max-2xl/global-bar:w-auto",
+        "flex h-8 w-[min(36.25rem,48cqw)] min-w-0 items-center gap-0.5 rounded-capsule border border-input bg-shell-card p-0.5 text-sm text-muted-foreground transition-colors duration-instant hover:border-input-hover @max-2xl/top-bar:w-auto",
         className,
       )}
     >
@@ -85,12 +85,12 @@ export function TopBarSearch({
         {...props}
       >
         <Search aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate text-start @max-2xl/global-bar:sr-only">
+        <span className="min-w-0 flex-1 truncate text-start @max-2xl/top-bar:sr-only">
           {label}
         </span>
         <Kbd
           aria-hidden="true"
-          className={cn(ask && "@max-3xl/global-bar:hidden")}
+          className={cn(ask && "@max-3xl/top-bar:hidden")}
         >
           {formatShortcut(["mod", "K"], os)}
         </Kbd>
@@ -111,10 +111,10 @@ export function TopBarSearch({
             className="h-6.5 flex-none gap-1.5 rounded-capsule px-2.5 text-xs font-medium text-foreground"
           >
             <Sparkles aria-hidden="true" />
-            <span className="@max-2xl/global-bar:sr-only">{ask.label}</span>
+            <span className="@max-2xl/top-bar:sr-only">{ask.label}</span>
             <span
               aria-hidden="true"
-              className="font-normal @max-3xl/global-bar:hidden"
+              className="font-normal @max-3xl/top-bar:hidden"
             >
               {formatShortcut(["mod", "J"], os)}
             </span>
