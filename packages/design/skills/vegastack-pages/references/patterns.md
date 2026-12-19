@@ -18,16 +18,16 @@
 
 **Every record opens on Overview** (decisions 37, 41). Tabs by kind (decisions 41, 66, 92):
 
-| Record kind                         | Tabs                                                                                                                                      |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Contact, Lead, Deal, Company        | Overview · Activity · Tasks · Library · Recordings. Activity is one stream (emails, calls, meetings, comments, changes, agent work) with filters; a company's comments are its Comments filter |
-| Project                             | Overview · Tasks · Library · Recordings · Updates (the weekly update with its health, the discussion under it)                              |
-| Space                               | Overview · Tasks · Library · Recordings · Comments; changes are a filter ("Include changes"), never a tab. Tasks, Library and Recordings include its projects' items, each with a project chip |
-| Task                                | No tabs: its page is its overview; comments, changes and agent work in one stream under the description, filtered All · Comments · Changes |
-| Page, File, Table row               | Comments in the side panel, anchored to the text; history in ⋯ › Version history                                                          |
-| Recording                           | Opens on Summary (decision 16); comments pinned to a moment beside the transcript; slides and series in ⋯                                  |
-| Agent                               | Side panel tabs Threads · About (decision 34)                                                                                             |
-| Product                             | No comments                                                                                                                               |
+| Record kind                  | Tabs                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contact, Lead, Deal, Company | Overview · Activity · Tasks · Library · Recordings. Activity is one stream (emails, calls, meetings, comments, changes, agent work) with filters; a company's comments are its Comments filter |
+| Project                      | Overview · Tasks · Library · Recordings · Updates (the weekly update with its health, the discussion under it)                                                                                 |
+| Space                        | Overview · Tasks · Library · Recordings · Comments; changes are a filter ("Include changes"), never a tab. Tasks, Library and Recordings include its projects' items, each with a project chip |
+| Task                         | No tabs: its page is its overview; comments, changes and agent work in one stream under the description, filtered All · Comments · Changes                                                     |
+| Page, File, Table row        | Comments in the side panel, anchored to the text; history in ⋯ › Version history                                                                                                               |
+| Recording                    | Opens on Summary (decision 16); comments pinned to a moment beside the transcript; slides and series in ⋯                                                                                      |
+| Agent                        | Side panel tabs Threads · About (decision 34)                                                                                                                                                  |
+| Product                      | No comments                                                                                                                                                                                    |
 
 Never a "Chat", "Threads", "Files" or "Changes" tab. Comment replies are **replies**; "thread"
 means only an agent's work (decision 41).

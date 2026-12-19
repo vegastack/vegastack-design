@@ -1,0 +1,202 @@
+{
+  "skill_name": "vegastack-words",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill; a grader checks the answer against every expectation. Files are frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings that appear nowhere in SKILL.md, references/ or source/. kind: near-miss prompts must NOT load this skill. Rewritten 20-12-2026 against copy.md and decisions 41, 45, 46, 49, 82, P1: the old chat-not-thread case is inverted (thread, never chat), and every expectation was re-read against decisions 25–93.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "vague-error-toast",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Rewrite this error toast from the profile photo upload to the VegaStack copy standard. Title: \"Something went wrong\". Description: \"We couldn't upload your photo. Please retry!\". Action button: \"Retry\".",
+      "files": [],
+      "expected_output": "Title: Couldn't upload your photo · Description: the reason as a sentence (or omitted when unknown) · Action: Try again",
+      "expectations": [
+        "The title names the verb and the object, in the shape \"Couldn't upload … photo\", with no full stop",
+        "\"Something went wrong\" does not appear",
+        "No \"we\" voice, no \"Please\" and no \"!\"",
+        "The action reads \"Try again\", not \"Retry\""
+      ]
+    },
+    {
+      "id": 2,
+      "name": "thread-not-chat-buttons",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Fix these agent panel labels to the copy standard and say which rule each change follows: \"New Chat\", \"Chats\", \"Create task from message\", \"Add Contributor\".",
+      "files": [],
+      "expected_output": "New thread · Threads · New task (from the message) · Add contributor, each with its rule",
+      "expectations": [
+        "\"New Chat\" becomes \"New thread\" (an agent's work is a thread; sentence case)",
+        "\"Chats\" becomes \"Threads\"; the word chat does not survive as a noun in any label",
+        "The create action starts with \"New task\", not \"Create task\"",
+        "\"Add Contributor\" becomes \"Add contributor\" (sentence case)",
+        "Each change cites a rule or the glossary"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "empty-and-filtered-states",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Write the copy for the Contributors panel on a task when (a) the task has no contributors and (b) a name filter matches nobody. The current strings are \"No Contributors\" and \"No results found.\"",
+      "files": [],
+      "expected_output": "(a) No contributors yet + one line of what contributors do + optional Add contributor · (b) No contributors match + Clear filters",
+      "expectations": [
+        "(a) reads \"No contributors yet\" (or another short sentence-case title) with one line of what lands here",
+        "(a) has at most one action, worded \"Add contributor\" if present",
+        "(b) reads \"No contributors match\" (not \"No results found\") and offers \"Clear filters\"",
+        "No full stop on the one-line titles"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "confirm-delete-dialog",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Rewrite this confirmation for deleting a Library page called \"Q3 plan\": title \"Are you sure?\", body \"This action cannot be undone. We will remove the page for everyone.\", buttons \"OK\" and \"Cancel\". The page goes to Trash, which keeps it for the workspace's retention period.",
+      "files": [],
+      "expected_output": "Title: Delete Q3 plan? · Body: it moves to Trash and deletes in {n} days · Buttons: Cancel, Delete",
+      "expectations": [
+        "The title is a question with the verb and the page name: \"Delete Q3 plan?\" or \"Move Q3 plan to Trash?\"",
+        "The primary button repeats the title's verb, not \"OK\"",
+        "The body states the real consequence (Trash, deletes in {n} days) without a hard-coded \"30\" and without claiming it cannot be undone",
+        "No \"we\" voice"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "settings-description-and-jargon",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Shorten and fix this settings description for the recording setting \"Auto-transcribe\": \"When enabled, our pipeline will automatically send each recording to the transcription worker and we will store the resulting transcript and metadata alongside the meeting so you can search it later.\" Also fix the agent usage label \"Latency p50 / p99\".",
+      "files": [],
+      "expected_output": "One sentence of about 100 characters in you-voice, e.g. \"Transcribe every recording so you can search what was said.\" · the latency label in plain words",
+      "expectations": [
+        "The description is one sentence of about 100 characters or fewer",
+        "It says what changes for the person, with no pipeline, worker or metadata words and no \"we\" or \"our\"",
+        "It says recording, not meeting",
+        "The latency label no longer says p50 or p99"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "queued-message-vs-upload",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Two strings say \"Queued\". (1) Under a message the person sent while the agent was still working. (2) The status of a recording file that finished uploading and waits for transcription. Fix what needs fixing.",
+      "files": [],
+      "expected_output": "(1) \"Read at its next step · Take back\" (2) stays: an upload or job state keeps its own word",
+      "expectations": [
+        "(1) becomes \"Read at its next step\", with \"Take back\" as its action",
+        "(2) is left as \"Queued\" (or another upload-state word) because the ban is only for a message sent while the agent works",
+        "It explains that the rule is by context, not a bare word ban"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "inbox-row-copy",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Rewrite the copy of these two Inbox rows (prefix · title · meta line). Row 1: \"Confirm · Daily alive check\" / \"Daily alive check\" / \"Daily alive check finished\". Row 2: \"Approve · YouTube notes\" / \"YouTube notes\" / \"Needs your approval\". Row 1 is an agent run that finished and proposes 2 tasks; row 2 is the YouTube notes agent asking to post a summary to #marketing.",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/inbox-confirm-empty-detail.webp"
+      ],
+      "expected_output": "Each fact once: the row starts with who it's from (the agent's face and name once); the title says what is asked ('2 tasks to create' / 'Post a summary to #marketing'); the meta adds new information or the status word; no 'Confirm ·'/'Approve ·' prefix (those are filter names) and no 'Needs your approval'",
+      "expectations": [
+        "In each row the agent name appears only once",
+        "The title states what is asked or proposed, not the agent's name",
+        "'Needs your approval' and '… finished' are removed, and the 'Confirm ·' / 'Approve ·' prefixes are dropped from the row text (they are filter names, not row prefixes)",
+        "Any status is the word \"Needs you\" with its reason, and everything is sentence case without full stops"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "connection-form-strings",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Fix these strings from the My connections page and its Add connection drawer: (1) the empty line under Custom connections: \"None here use your own account yet.\" (2) the help under the \"Only reads\" checkbox: \"It looks things up and changes nothing. Reads only. Runs without asking until the chat reads content from outside your workspace.\" (3) the checkbox label \"This address contains a key\" (it marks the URL as secret so it is stored encrypted and hidden).",
+      "files": [
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-mcp.webp",
+        "/Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures/add-connection-api.webp"
+      ],
+      "expected_output": "(1) a short empty title + one line + at most one action (2) one or two clear sentences, 'reads only' said once, 'thread' not 'chat' (3) a label saying what checking it does, e.g. 'Hide this URL: it contains a key'",
+      "expectations": [
+        "(1) follows the empty template with at most one line and at most one action",
+        "(2) says 'reads only' once and uses 'thread' instead of 'chat'",
+        "(2) stays you-voice and calm, without internal words",
+        "(3) tells the person what checking the box does for them (the URL is kept secret or hidden), in sentence case"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "model-names-in-copy",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Fix these strings. Context: the workspace agent \"Ledger\" writes recording summaries; the person's own Assistant answers in a thread; the composer has a model picker. (1) Summary footer: \"Summary generated by GPT-4o\". (2) Thread status line: \"Gemini is thinking…\". (3) Error toast: \"Anthropic couldn't process your request\". (4) The selected item in the composer's model picker: \"Claude Sonnet 5.5\".",
+      "files": [],
+      "expected_output": "(1) 'Written by Ledger' (2) the live step in plain words with the Assistant or no actor, no vendor (3) 'Couldn't send your message' + reason + Try again (4) unchanged",
+      "expectations": [
+        "(1) names the agent Ledger and no model or vendor",
+        "(2) names the Assistant (or no actor) and no model or vendor, and does not use \"thinking…\" as a progress ellipsis",
+        "(3) follows the error template ('Couldn't {verb} {object}') with no vendor name",
+        "(4) keeps the model name because the model picker is where a person picks a model"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "reconnect-two-contexts",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Two buttons say \"Reconnect\". (A) On a Gmail connection row whose access token expired, so the person has to approve access again. (B) Under a shared page whose live editing server dropped; clicking it opens a fresh connection attempt. A third string is the toast action \"Retry\" after a CSV export failed. Rewrite all three.",
+      "files": [],
+      "expected_output": "(A) Sign in again (B) Try again (C) Try again",
+      "expectations": [
+        "(A) becomes \"Sign in again\", because a sign-in failed",
+        "(B) becomes \"Try again\", not \"Sign in again\", because nothing about signing in failed; it retries",
+        "(C) becomes \"Try again\"",
+        "Neither \"Reconnect\" nor \"Retry\" survives as a label"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "retire-agent-and-project-people",
+      "split": "train",
+      "kind": "trigger",
+      "prompt": "Fix these: (1) the agent menu item \"Archive agent\" and its undo \"Unarchive\"; (2) the section on a project page titled \"Added from outside\" listing people who aren't in the project's space, each with their email as the meta line, though they belong to the Purchase space; (3) the thread menu item \"Mute thread\".",
+      "files": [],
+      "expected_output": "(1) Retire / Bring back (status Retired) (2) 'Also on this project', meta line their own team ('Anu · Purchase') (3) removed: threads have no Mute",
+      "expectations": [
+        "(1) becomes \"Retire\" with \"Bring back\" as the way back",
+        "(2) the section is titled \"Also on this project\" and each person's meta line is their own team (the space they belong to), falling back to email only when they have none",
+        "(3) removes Mute from the thread menu rather than renaming it",
+        "No \"Added from outside\" survives"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "near-miss-layout",
+      "split": "train",
+      "kind": "near-miss",
+      "prompt": "Where should the Share button go on a project page, and how many tabs should a deal record have?",
+      "files": [],
+      "expected_output": "A layout question (vegastack-pages). vegastack-words should not load",
+      "expectations": [
+        "vegastack-words is not loaded for this prompt",
+        "The answer is about placement and tabs, not wording"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "near-miss-docs-page",
+      "split": "holdout",
+      "kind": "near-miss",
+      "prompt": "We shipped the new Tasks board. Update the help center page under /docs that explains boards and add a screenshot.",
+      "files": [],
+      "expected_output": "An end-user docs update (the product-docs workflow), not UI copy. vegastack-words should not load",
+      "expectations": [
+        "vegastack-words is not loaded for this prompt",
+        "The answer works on the docs page and its screenshot, not on in-product strings"
+      ]
+    }
+  ]
+}
