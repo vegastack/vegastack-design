@@ -332,3 +332,4 @@ export * from "./feature-intro";
 export * from "./vegastack-mark";
 export * from "./icon-tile";
 export * from "./file-tile";
+export * from "./logo";

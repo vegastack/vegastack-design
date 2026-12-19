@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 921,
-    "components": 311,
+    "totalRegistryItems": 922,
+    "components": 312,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 89,
+    "Data display": 90,
     "Content/marketing": 15,
     "Shared internals": 7,
     "AI/chat": 66,
@@ -265,7 +265,8 @@
       "record-overview",
       "template-card",
       "icon-tile",
-      "file-tile"
+      "file-tile",
+      "logo"
     ],
     "Content/marketing": [
       "alert",
@@ -6429,6 +6430,15 @@
         {
           "name": "TILE_CLASS",
           "kind": "component-constant",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "brandSource",
+          "kind": "function",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
             "status": "not-applicable",
@@ -69688,6 +69698,123 @@
             {
               "name": "data-slot",
               "values": ["file-glyph"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "logo",
+      "registryType": "registry:ui",
+      "title": "Logo",
+      "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/logo.tsx"],
+      "publicSymbols": [
+        {
+          "name": "LogoSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "LogoProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "Logo",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Logo does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["shape"]
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": ["size"]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["loading", "loaded", "failed"],
+          "evidence": "packages/ui/registry/ui/logo.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled", "decorative"],
+          "evidence": "packages/ui/registry/ui/logo.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["mark", "image", "monogram", "circle"],
+          "evidence": "packages/ui/registry/ui/logo.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/logo",
+      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/icon-tile"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "logo",
+      "dataAttributes": {
+        "Logo": {
+          "attributes": [
+            {
+              "name": "data-shape",
+              "values": []
+            },
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["logo"]
+            },
+            {
+              "name": "data-state",
+              "values": ["image", "mark", "monogram"]
             }
           ],
           "cssVariables": []

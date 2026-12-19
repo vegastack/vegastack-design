@@ -23473,6 +23473,30 @@
         "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
         "version": "0.183.0"
       }
+    },
+    {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/icon-tile"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/logo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/logo.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
+        "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
+        "version": "0.183.0"
+      }
     }
   ]
 }

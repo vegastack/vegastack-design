@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "da9595c84af37816f789d9f7a702527263d2cf84ea6573e431fa46b0afd31acd",
+  "contractSha256": "0413f72d5148520b4bd8875f73e7f84efda4f3d2828b3482abd1dfceff509226",
   "inventory": {
-    "expected": 921,
-    "actual": 921,
-    "unique": 921
+    "expected": 922,
+    "actual": 922,
+    "unique": 922
   },
   "classes": {
-    "components": 311,
+    "components": 312,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -175,8 +175,8 @@
       ]
     },
     "Data display": {
-      "expected": 89,
-      "actual": 89,
+      "expected": 90,
+      "actual": 90,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -229,6 +229,7 @@
         "list-error",
         "list-toolbar",
         "load-more",
+        "logo",
         "media-card",
         "meeting-icon",
         "member-list",
@@ -963,7 +964,7 @@
       ]
     }
   },
-  "componentRoutes": 304,
+  "componentRoutes": 305,
   "blockRoutes": 25,
   "modeledExemptions": 3
 }

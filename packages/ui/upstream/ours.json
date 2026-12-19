@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 309,
+    "total": 310,
     "fromExtras": 40
   },
   "items": {
@@ -1766,6 +1766,12 @@
       "family": "display",
       "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
       "rationale": "Upstream has no file tile. The design's FileTile (incl. mono) and KindGlyph as one part on IconTile; replaces FileTypeIcon (→ FileGlyph) and FileKindTile, kept until R2 (P43); no patch."
+    },
+    "logo": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no logo. One part for the design's CompanyMark and BrandLogo tiles (ds-cleanup §1.8, §5.2): official mark, site icon, monogram; replaces BrandLogo, BrandFavicon, SiteIcon and the link-chip favicon, kept until R2 (P43); no patch."
     }
   }
 }
