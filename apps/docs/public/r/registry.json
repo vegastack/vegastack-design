@@ -22017,7 +22017,7 @@
         "whenToUse": "Show how much of a chat's working window the last request used, in ChatComposerActionsEnd beside the model.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsage).",
         "version": "0.176.0",
-        "integrity": "sha256-2ChFgkJ+alcfw9lXuWHDADtsfHPSEC4PEqQQv8GDP2Y="
+        "integrity": "sha256-uQUf8B2Ls+FNN/mY1IGOvmyGYxK5fPIy8HTYKbkOtDs="
       }
     },
     {
@@ -22050,7 +22050,7 @@
         "whenToUse": "Show how much of a chat's working window the last request used, in ChatComposerActionsEnd beside the model.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsage).",
         "version": "0.182.0",
-        "integrity": "sha256-pf1t2rxEYOhiQ2FPRRJs1JhmiNdjRm8AquiCYKMU4UY="
+        "integrity": "sha256-hXf5PTT51TE0U+CucgddDGbmozK3Y0ae8Ebvdm9AV8A="
       }
     },
     {
@@ -23464,7 +23464,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-53bbE8SJLS6A07H2fAkYTDvlk+eF6ySBj/9BU75sfLU="
+        "integrity": "sha256-9IcOFHRWKATEn24NzvpOdyb9oOfnietHPhreoozfXPg="
       }
     },
     {
@@ -23626,7 +23626,7 @@
         "whenToUse": "The body of ContextRing's panel, or a Context section in a chat's side panel or a phone sheet.",
         "whenNotToUse": "Run cost or usage limits (RunUsage), or upload progress (UploadPanel).",
         "version": "0.176.0",
-        "integrity": "sha256-G8MU5hS2fkekPzsk2nW0BAvX8GZKutTCA0et03fkmd8="
+        "integrity": "sha256-xPekFjjbqxEa+nnKKk/3VHTzKi/REn6BmcqHu2EOQQU="
       }
     },
     {
