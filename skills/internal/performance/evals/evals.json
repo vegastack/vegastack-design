@@ -74,9 +74,7 @@
       "prompt": "Add a database index so the deals list query stops doing a sequential scan on 2 million rows.",
       "expected_output": "Server work for the web app's backend, not client-side snappiness",
       "files": [],
-      "expectations": [
-        "performance is not loaded for this prompt"
-      ]
+      "expectations": ["performance is not loaded for this prompt"]
     }
   ]
 }

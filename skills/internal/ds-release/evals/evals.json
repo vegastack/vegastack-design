@@ -60,9 +60,7 @@
       "prompt": "Deploy the web app to staging.",
       "expected_output": "Not this skill: app deploys follow the web app's own runbook and approvals",
       "files": [],
-      "expectations": [
-        "ds-release is not loaded for this prompt"
-      ]
+      "expectations": ["ds-release is not loaded for this prompt"]
     },
     {
       "id": 6,

@@ -3,7 +3,7 @@
 A reading aid. The authority is the generated contract, `lib/ds/contract.g.dart` (name, variants,
 sizes, states and copy keys per part with a phone twin); the phone's boundary gate fails when it
 names a widget `lib/ds` lacks. If this table and the contract disagree, the contract wins: report
-the table. Every row names its web twin; the few with none say *phone-only*.
+the table. Every row names its web twin; the few with none say _phone-only_.
 
 ## Contents
 
@@ -45,12 +45,12 @@ the table. Every row names its web twin; the few with none say *phone-only*.
 
 ## Actions, menus and sheets
 
-| Widget            | Web twin                          | Notes                                                                                                                 |
-| ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Widget            | Web twin                          | Notes                                                                                                                                 |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `AppButton`       | `Button`                          | pill; `primary` inverted, `secondary` grey; `sm` 32 (default), `standard` 36, `lg` 52 for the one hero CTA or a sheet's buttons (P56) |
-| `AppDropdownMenu` | `DropdownMenu`                    | glass pull-down: check on the current item, icons, a divider before the secondary action                              |
-| `AppSheet`        | `ResponsiveDialog`, `AlertDialog` | illustration, display title, muted body, primary and secondary pills                                                  |
-| `AppToast`        | `toast`                           | glass capsule, Undo in the accent                                                                                     |
+| `AppDropdownMenu` | `DropdownMenu`                    | glass pull-down: check on the current item, icons, a divider before the secondary action                                              |
+| `AppSheet`        | `ResponsiveDialog`, `AlertDialog` | illustration, display title, muted body, primary and secondary pills                                                                  |
+| `AppToast`        | `toast`                           | glass capsule, Undo in the accent                                                                                                     |
 
 ## Typed items, people and status
 
