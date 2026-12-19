@@ -9,6 +9,22 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.181.0] — December 19, 2026
+
+<!-- assembled from 1 changeset: 5489c7f432d1 -->
+
+### 🔧 Changed components
+
+- `RunUsage` shows 12-hour cache writes on their own line (`cacheWrite12h`), beside the 5-minute and 1-hour
+  writes, and reads "Not reported" when the provider didn't report its cache writes
+  (`cacheWriteUnreported`), never 0 or "~". The table's cache-write column counts all three, and its total
+  stays blank while only some calls report their writes.
+  [`eb2f211`](https://github.com/VegaStack/vegastack-design/commit/eb2f211)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.180.0 → 0.181.0.
+
 ## [0.180.0] — December 17, 2026
 
 <!-- assembled from 1 changeset: b7543bf5ecf5 -->

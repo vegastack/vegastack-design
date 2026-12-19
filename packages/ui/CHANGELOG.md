@@ -1,5 +1,14 @@
 # @vegastack/ui
 
+## 0.181.0
+
+### Minor Changes
+
+- [#1224](https://github.com/vegastack/vegastack-design/pull/1224) [`eb2f211`](https://github.com/vegastack/vegastack-design/commit/eb2f2113ad06323b078965c96c60326655abb3ab) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🔧 `RunUsage` shows 12-hour cache writes on their own line (`cacheWrite12h`), beside the 5-minute and 1-hour
+  writes, and reads "Not reported" when the provider didn't report its cache writes
+  (`cacheWriteUnreported`), never 0 or "~". The table's cache-write column counts all three, and its total
+  stays blank while only some calls report their writes.
+
 ## 0.180.0
 
 ### Minor Changes

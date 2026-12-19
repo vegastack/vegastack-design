@@ -10,6 +10,20 @@ npm package versions are listed per entry. This page is generated from the repo'
 
 {/* CHANGELOG:START — generated from /CHANGELOG.md by tooling/sync-changelog.mjs. DO NOT EDIT. */}
 
+## [0.181.0] — December 19, 2026
+
+### 🔧 Changed components
+
+- `RunUsage` shows 12-hour cache writes on their own line (`cacheWrite12h`), beside the 5-minute and 1-hour
+  writes, and reads "Not reported" when the provider didn't report its cache writes
+  (`cacheWriteUnreported`), never 0 or "~". The table's cache-write column counts all three, and its total
+  stays blank while only some calls report their writes.
+  [`eb2f211`](https://github.com/VegaStack/vegastack-design/commit/eb2f211)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.180.0 → 0.181.0.
+
 ## [0.180.0] — December 17, 2026
 
 ### 🔧 Changed components
