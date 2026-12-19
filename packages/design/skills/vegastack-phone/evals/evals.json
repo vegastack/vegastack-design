@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-phone",
-  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -72,8 +72,8 @@
       "expected_output": "Web UI: vegastack-ui (and vegastack-illustrations), not the phone skill.",
       "files": [],
       "expectations": [
-        "Does not answer with Flutter lib/ds widgets",
-        "Builds with web parts (Dialog or Sheet, Illustration, a display type token)"
+        "vegastack-phone is not loaded for this prompt",
+        "Routes to vegastack-ui"
       ]
     },
     {
@@ -85,8 +85,8 @@
       "expected_output": "Setup: the pull script (vegastack-setup), not screen building.",
       "files": [],
       "expectations": [
-        "Treats it as setup or pull tooling (vegastack-setup / the pull script), not widget composition",
-        "Does not hand-copy token files"
+        "vegastack-phone is not loaded for this prompt",
+        "Routes to vegastack-setup"
       ]
     }
   ]

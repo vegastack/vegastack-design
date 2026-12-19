@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-illustrations",
-  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -70,8 +70,8 @@
       "expected_output": "A UI glyph question: a lucide icon via vegastack-ui, not an illustration.",
       "files": [],
       "expectations": [
-        "Answers with a lucide icon (e.g. Archive), not an illustration",
-        "Does not propose drawing an SVG"
+        "vegastack-illustrations is not loaded for this prompt",
+        "Routes to vegastack-ui"
       ]
     },
     {
@@ -83,8 +83,8 @@
       "expected_output": "A hero surface question: HeroSurface aurora (vegastack-ui), not an illustration.",
       "files": [],
       "expectations": [
-        "Uses HeroSurface aurora (no edge, stills under reduced motion), not an SVG illustration",
-        "Does not route the request to the illustration spec"
+        "vegastack-illustrations is not loaded for this prompt",
+        "Routes to vegastack-ui"
       ]
     }
   ]

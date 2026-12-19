@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-ui",
-  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -71,8 +71,8 @@
       "expected_output": "This is phone work: vegastack-phone (AppPushHeader in lib/ds), not the web UI skill.",
       "files": [],
       "expectations": [
-        "Does not answer with React/Tailwind parts from the web UI skill",
-        "Routes to the phone skill or builds AppPushHeader in lib/ds with Design* tokens"
+        "vegastack-ui is not loaded for this prompt",
+        "Routes to vegastack-phone"
       ]
     },
     {
@@ -84,8 +84,8 @@
       "expected_output": "A copy question for vegastack-words: 'Try again'; 'thread', never 'chat'.",
       "files": [],
       "expectations": [
-        "Treats it as a words question (vegastack-words), not a component-picking task",
-        "Answers 'Try again' and 'thread' (never 'Retry' or 'chat')"
+        "vegastack-ui is not loaded for this prompt",
+        "Routes to vegastack-words"
       ]
     }
   ]

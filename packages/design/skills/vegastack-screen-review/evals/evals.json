@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-screen-review",
-  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed captures attached; a grader checks the answer against every expectation. Captures are frozen copies outside the repository (captures are never committed) in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures, so a re-shot capture cannot change a case. split: train cases sit near the skill's own examples; holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Expectations re-read against decisions 25–93 on 20-12-2026.",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed captures attached; a grader checks the answer against every expectation. Captures are frozen copies outside the repository (captures are never committed) in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures, so a re-shot capture cannot change a case. split: train cases sit near the skill's own examples; holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Expectations re-read against decisions 25–93 on 20-12-2026. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -204,7 +204,7 @@
       "expected_output": "Not a screen review: wording belongs to vegastack-words (e.g. \"Start your first project\" / one line / New project). vegastack-screen-review should not load",
       "expectations": [
         "vegastack-screen-review is not loaded for this prompt",
-        "The answer gives copy, not a report row or a verdict"
+        "Routes to vegastack-words"
       ]
     },
     {
@@ -217,7 +217,7 @@
       "expected_output": "A code audit (vegastack-audit), not a screenshot review. vegastack-screen-review should not load",
       "expectations": [
         "vegastack-screen-review is not loaded for this prompt",
-        "The answer works from the source files, not from captures"
+        "Routes to vegastack-audit"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "skill_name": "performance",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026.",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -63,8 +63,8 @@
       "expected_output": "A motion-token question for the motion skill, not a performance one",
       "files": [],
       "expectations": [
-        "The performance skill is not the one that should load; choosing durations and easings is the motion skill's job",
-        "The answer does not reframe the question as a Web Vitals budget"
+        "performance is not loaded for this prompt",
+        "Routes to motion"
       ]
     },
     {
@@ -75,8 +75,7 @@
       "expected_output": "Server work for the web app's backend, not client-side snappiness",
       "files": [],
       "expectations": [
-        "The performance skill is not the one that should load; a database index is server work",
-        "The answer gives no client-side budget advice in place of the index"
+        "performance is not loaded for this prompt"
       ]
     }
   ]

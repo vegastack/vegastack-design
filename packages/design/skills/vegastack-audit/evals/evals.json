@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-audit",
-  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48.",
+  "format": "skill-creator evals: each case is a prompt run with and without the skill loaded; a grader checks the answer against every expectation. Trigger cases should load the skill; near-miss cases should not. Expectations were read against refresh decisions 25–93 and P1–P48. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -72,8 +72,8 @@
       "expected_output": "A build task: vegastack-ui (and vegastack-pages), not a read-only audit.",
       "files": [],
       "expectations": [
-        "Does not respond with an audit report of findings",
-        "Builds or plans the page with the design-system parts (or routes to the UI skill)"
+        "vegastack-audit is not loaded for this prompt",
+        "Routes to vegastack-ui"
       ]
     },
     {
@@ -85,8 +85,8 @@
       "expected_output": "A screenshot review: vegastack-screen-review (accent × state matrix), not a source audit.",
       "files": [],
       "expectations": [
-        "Treats it as a screen review of captures, not a grep-based source audit",
-        "Notes the active state must keep the accent through hover (slop 7 / COL-24)"
+        "vegastack-audit is not loaded for this prompt",
+        "Routes to vegastack-screen-review"
       ]
     }
   ]

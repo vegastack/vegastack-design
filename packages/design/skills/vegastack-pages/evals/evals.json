@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-pages",
-  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots, frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Cases 1 and 6–8 rewritten on 20-12-2026 for decisions 34–42 (record tabs, Inbox pane, faces, Overview first, list defaults) and 60–61 (serif reach); every expectation re-read against decisions 25–93.",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill, with the listed files attached; a grader checks the answer against every expectation. Files are the operator's own screenshots, frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings and layouts that appear nowhere in SKILL.md or references/. kind: near-miss prompts must NOT load this skill. Cases 1 and 6–8 rewritten on 20-12-2026 for decisions 34–42 (record tabs, Inbox pane, faces, Overview first, list defaults) and 60–61 (serif reach); every expectation re-read against decisions 25–93. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -150,7 +150,7 @@
       "expected_output": "A screenshot review (vegastack-screen-review), not page layout. vegastack-pages should not load",
       "expectations": [
         "vegastack-pages is not loaded for this prompt",
-        "The answer is a review row with a verdict, not a page layout"
+        "Routes to vegastack-screen-review"
       ]
     },
     {
@@ -163,7 +163,7 @@
       "expected_output": "A wording question (vegastack-words). vegastack-pages should not load",
       "expectations": [
         "vegastack-pages is not loaded for this prompt",
-        "The answer is about the words (Try again; Couldn't upload {file}), not about where things go on the page"
+        "Routes to vegastack-words"
       ]
     }
   ]

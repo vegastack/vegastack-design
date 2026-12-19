@@ -1,6 +1,6 @@
 {
   "skill_name": "vegastack-words",
-  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill; a grader checks the answer against every expectation. Files are frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings that appear nowhere in SKILL.md, references/ or source/. kind: near-miss prompts must NOT load this skill. Rewritten 20-12-2026 against copy.md and decisions 41, 45, 46, 49, 82, P1: the old chat-not-thread case is inverted (thread, never chat), and every expectation was re-read against decisions 25–93.",
+  "format": "skill-creator evals. Each case is a prompt run by a fresh subagent with and without the skill; a grader checks the answer against every expectation. Files are frozen outside the repository in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures. split: holdout cases use strings that appear nowhere in SKILL.md, references/ or source/. kind: near-miss prompts must NOT load this skill. Rewritten 20-12-2026 against copy.md and decisions 41, 45, 46, 49, 82, P1: the old chat-not-thread case is inverted (thread, never chat), and every expectation was re-read against decisions 25–93. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
@@ -182,7 +182,7 @@
       "expected_output": "A layout question (vegastack-pages). vegastack-words should not load",
       "expectations": [
         "vegastack-words is not loaded for this prompt",
-        "The answer is about placement and tabs, not wording"
+        "Routes to vegastack-pages"
       ]
     },
     {
@@ -195,7 +195,7 @@
       "expected_output": "An end-user docs update (the product-docs workflow), not UI copy. vegastack-words should not load",
       "expectations": [
         "vegastack-words is not loaded for this prompt",
-        "The answer works on the docs page and its screenshot, not on in-product strings"
+        "Routes to product-docs"
       ]
     }
   ]
