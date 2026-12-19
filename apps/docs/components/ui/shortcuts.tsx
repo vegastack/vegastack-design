@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.176.0 sha256-pBrdCTr7TIVKhe0UK1Xw0/vgVzkNPVarSEaSC2hjc/4=
+// @vegastack shortcuts@0.176.0 sha256-DbCo3Y8wkvby5y4UA4sRiAuHtnKcW8v5b4e01sFZavY=
 
 "use client";
 
@@ -14,16 +14,6 @@ import {
   ShortcutSourceContext,
   type Chord,
   type RegisteredShortcut,
-} from "@/components/ui/shortcut-keys";
-
-export {
-  ShortcutKeys,
-  shortcutTokens,
-  toShortcutGroups,
-  useShortcutList,
-  type RegisteredShortcut,
-  type RegisteredShortcutGroup,
-  type ShortcutKeysProps,
 } from "@/components/ui/shortcut-keys";
 
 /* ---

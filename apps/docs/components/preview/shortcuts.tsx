@@ -5,10 +5,10 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/shortcuts` (dogfoods the registry) → auto-scanned.
 import {
   CANONICAL_SHORTCUTS,
-  ShortcutKeys,
   ShortcutProvider,
   useShortcut,
 } from "@/components/ui/shortcuts";
+import { ShortcutKeys } from "@/components/ui/shortcut-keys";
 import { ShortcutOverlay } from "@/components/ui/shortcut-overlay";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { Button } from "@/components/ui/button";

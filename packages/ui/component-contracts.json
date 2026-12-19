@@ -58625,69 +58625,6 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
-        },
-        {
-          "name": "RegisteredShortcut",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "RegisteredShortcutGroup",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ShortcutKeys",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ShortcutKeysProps",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "shortcutTokens",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "toShortcutGroups",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "useShortcutList",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
         }
       ],
       "variants": {
