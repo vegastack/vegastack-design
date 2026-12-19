@@ -160,8 +160,7 @@ Operator rulings still in force; judge by them where an older habit disagrees.
 - **No empty heading:** a section that can be empty shows one quiet line and one starter, or folds.
 - **Function before minimalism:** every action a person needs on a record is one click away;
   handy facts are up front; More details holds only rare fields.
-- **People are small cards** (face, name, role, last touch, strength) under "People at {record}";
-  strength is four signal bars.
+- **Record anatomy** per API-51; a record's people show strength as four signal bars.
 - **Overview cards in a row share one height**; time on the title line; fixed order per kind.
 - **Line tabs keep their line**; segmented tabs keep their track.
 - **Notices:** actions and links in ink; only the icon carries the variant colour.
