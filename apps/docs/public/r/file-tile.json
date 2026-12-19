@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-tile",
+  "title": "File Tile",
+  "description": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+  "dependencies": [
+    "lucide-react@^1.47.0",
+    "@vegastack/design@^0.43.0",
+    "@vegastack/design-tokens@^0.43.0"
+  ],
+  "registryDependencies": [
+    "@vegastack/icon-tile",
+    "@vegastack/file-kind"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/file-tile.tsx",
+      "content": "// @vegastack file-tile@0.183.0 sha256-v7gkBzUWiJ+6RpoTskE0NSr08VLbBA13WDunYaFpqfw=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport {\n  fileGlyphOf,\n  fileKindOf,\n  fileLabelOf,\n  fileTone,\n  type FileShownKind,\n} from \"@/lib/file-kind\";\nimport { IconTile, type IconTileSize } from \"@/components/ui/icon-tile\";\n\n/* ---\n`FileTile` is a file's or a Library item's tile: `IconTile` in its type colour with its coloured\nglyph (a list of files reads by type: sheets green, PDFs red, video magenta), or `mono`, a soft\nneutral tile with a muted silhouette glyph, where colour in a thread stays for state (the composer,\nsent files, drafts). A `thumbnail` replaces the glyph with the picture, cover-fit in the same tile.\n`FileGlyph` is the glyph alone, in the current text colour, for running text and menus.\nThe kind comes from `kind`, else from `contentType` and `name` (`fileKindOf`).\n--- */\n\nfunction resolveKind({\n  kind,\n  contentType,\n  name,\n}: {\n  kind?: FileShownKind;\n  contentType?: string | null;\n  name?: string | null;\n}): FileShownKind {\n  return kind ?? fileKindOf(contentType, name);\n}\n\n/** Props accepted by `FileTile`. */\nexport interface FileTileProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /** An already-known kind (a classifier kind or a Library item type), which skips detection. @default undefined */\n  kind?: FileShownKind;\n  /** The file's MIME type; missing or generic types fall back to `name`'s extension. @default undefined */\n  contentType?: string | null;\n  /** The file name, read for its extension when `contentType` does not say. @default undefined */\n  name?: string | null;\n  /**\n   * A soft neutral tile with a muted silhouette glyph (threads, the composer).\n   * @default false\n   */\n  mono?: boolean;\n  /** A picture of the file, cover-fit in the tile, in place of the glyph. @default undefined */\n  thumbnail?: string | null;\n  /** The tile's size in px. @default 40 */\n  size?: IconTileSize;\n}\n\n/**\n * `FileTile` — a file's tile: its type colour and glyph, or `mono` in a thread.\n * Labelled with the kind (\"Spreadsheet\"); pass `aria-hidden` when the name sits beside it.\n *\n * @example\n * <FileTile contentType={file.contentType} name={file.name} />\n *\n * @example\n * <FileTile kind=\"folder\" size={32} />\n *\n * @example\n * <FileTile name=\"brief.pdf\" mono size={56} />\n */\nexport function FileTile({\n  kind,\n  contentType,\n  name,\n  mono = false,\n  thumbnail,\n  size = 40,\n  className,\n  ...props\n}: FileTileProps) {\n  const shown = resolveKind({ kind, contentType, name });\n  const Glyph = fileGlyphOf(shown, { mono });\n  return (\n    <IconTile\n      data-slot=\"file-tile\"\n      data-kind={shown}\n      data-mono={mono || undefined}\n      label={fileLabelOf(shown)}\n      size={size}\n      tone={mono ? \"neutral\" : fileTone(shown)}\n      icon={\n        thumbnail ? (\n          <img\n            src={thumbnail}\n            alt=\"\"\n            loading=\"lazy\"\n            decoding=\"async\"\n            className=\"size-full object-cover\"\n          />\n        ) : (\n          <Glyph strokeWidth={mono ? 1.6 : 1.75} />\n        )\n      }\n      {...props}\n      className={cn(\n        mono && \"bg-file-mono text-file-mono-ink [&_svg]:size-[42%]\",\n        className,\n      )}\n    />\n  );\n}\n\n/** Props accepted by `FileGlyph`. */\nexport interface FileGlyphProps extends Omit<\n  React.ComponentProps<\"svg\">,\n  \"children\" | \"ref\" | \"name\"\n> {\n  /** An already-known kind, which skips detection. @default undefined */\n  kind?: FileShownKind;\n  /** The file's MIME type. @default undefined */\n  contentType?: string | null;\n  /** The file name, read for its extension. @default undefined */\n  name?: string | null;\n  /**\n   * The silhouette family (one set in a thread); off, media shows its picture glyph.\n   * @default true\n   */\n  mono?: boolean;\n  /** The glyph's size in px. @default 16 */\n  size?: number;\n}\n\n/**\n * `FileGlyph` — a file kind's glyph alone, in the current text colour (no tile). Decorative: the\n * file's name beside it says what it is.\n *\n * @example\n * <FileGlyph contentType=\"application/pdf\" name=\"spec.pdf\" />\n */\nexport function FileGlyph({\n  kind,\n  contentType,\n  name,\n  mono = true,\n  size = 16,\n  className,\n  ...props\n}: FileGlyphProps) {\n  const shown = resolveKind({ kind, contentType, name });\n  const Glyph = fileGlyphOf(shown, { mono });\n  return (\n    <Glyph\n      aria-hidden\n      data-slot=\"file-glyph\"\n      data-kind={shown}\n      width={size}\n      height={size}\n      strokeWidth={1.75}\n      {...props}\n      className={cn(\"shrink-0\", className)}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/file-tile.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
+    "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
+    "version": "0.183.0",
+    "integrity": "sha256-v7gkBzUWiJ+6RpoTskE0NSr08VLbBA13WDunYaFpqfw="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:ui"
+}

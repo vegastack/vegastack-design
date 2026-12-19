@@ -3308,7 +3308,7 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.176.0",
-        "integrity": "sha256-wvjMaqbzCRrEdtm+px8qLAgvToCJuASmMPbe03tKQU8="
+        "integrity": "sha256-DHyY/Ko/8QnNak8FRV8koueP4QS8NpMprd4bvsX8ZPg="
       }
     },
     {
@@ -28121,6 +28121,66 @@
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.179.0",
         "integrity": "sha256-yqXyobDan/8tMGfj4FO1+/ZOaz9Ho3nGrGo7C6wYZ7o="
+      }
+    },
+    {
+      "name": "icon-tile",
+      "type": "registry:ui",
+      "title": "Icon Tile",
+      "description": "The one tinted rounded square: a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a 28% corner.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/file-kind"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/icon-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any tinted square glyph: a record type, a file kind, a setting's mark, a monogram.",
+        "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a company's logo (Logo).",
+        "version": "0.183.0",
+        "integrity": "sha256-zxV2rUQEwLzM5XmC0WC+FPFUcmCOmd8bhYN4Pt6JXFI="
+      }
+    },
+    {
+      "name": "file-tile",
+      "type": "registry:ui",
+      "title": "File Tile",
+      "description": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/icon-tile",
+        "@vegastack/file-kind"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/file-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
+        "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
+        "version": "0.183.0",
+        "integrity": "sha256-v7gkBzUWiJ+6RpoTskE0NSr08VLbBA13WDunYaFpqfw="
       }
     }
   ]

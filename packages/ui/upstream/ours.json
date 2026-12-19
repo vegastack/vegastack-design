@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 173,
+    "total": 309,
     "fromExtras": 40
   },
   "items": {
@@ -1754,6 +1754,18 @@
       "family": "display",
       "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
       "rationale": "Upstream ships no recording-stills strip. A chat card with a snap strip of 16:9 Thumbnails and moment badges that play from that moment (API-62); no patch."
+    },
+    "icon-tile": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no tile. One part replaces 19 hand-built tiles (ds-cleanup §1.7, §5.1; design kit/style.tsx FileTile, KindTile, TypeTile); corner-tile 28% (contract §5 #18); no patch."
+    },
+    "file-tile": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no file tile. The design's FileTile (incl. mono) and KindGlyph as one part on IconTile; replaces FileTypeIcon (→ FileGlyph) and FileKindTile, kept until R2 (P43); no patch."
     }
   }
 }

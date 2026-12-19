@@ -1,0 +1,81 @@
+---
+title: File Tile
+description: A file's or a Library item's tile — its type colour and glyph, or mono in a thread — and FileGlyph, the glyph alone in the text colour.
+audience: public
+registry: file-tile
+status: preview
+since: 0.183.0
+a11y: an image named by the kind; the glyph is decorative
+preview: fileTile
+---
+
+## Install
+
+<InstallSteps name="file-tile" />
+
+## Usage
+
+```tsx
+import { FileTile, FileGlyph } from "@/components/ui/file-tile";
+
+<FileTile contentType={file.contentType} name={file.name} />;
+<FileTile kind="folder" size={32} />;
+<FileGlyph name="brief.pdf" />;
+```
+
+`FileTile` is `IconTile` in a file's type colour with its glyph: sheets green, PDFs red,
+documents blue, slides orange, images purple, audio pink, video magenta, archives yellow, code
+lime, tables cyan. The kind is `kind`, else read from `contentType` and `name`. Kinds people rarely
+scan for (CAD, a calendar invite, a contact card, an encrypted file) are gray but keep their own
+glyph and label.
+
+<ComponentPreview name="fileTile" file="components/preview/file-tile.tsx" />
+
+## Examples
+
+### Detected kinds
+
+<ComponentPreview
+  name="fileTileDetected"
+  file="components/preview/file-tile.tsx"
+/>
+
+### Mono
+
+In a thread (the composer, sent files, a draft) colour is kept for state: `mono` draws a soft
+neutral tile with one family of file silhouettes.
+
+<ComponentPreview name="fileTileMono" file="components/preview/file-tile.tsx" />
+
+### FileGlyph
+
+The kind's glyph alone, in the current text colour, for running text and menus.
+
+<ComponentPreview name="fileGlyph" file="components/preview/file-tile.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/file-tile.tsx"
+  name="FileTileProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/file-tile.tsx"
+  name="FileGlyphProps"
+/>
+
+## Accessibility
+
+- `FileTile` is an image named by its kind ("Spreadsheet"). Beside the file's name, pass
+  `aria-hidden` so the row is not read twice.
+- `FileGlyph` is decorative: the name next to it says what the file is.
+
+<StatesTested name="file-tile" />
+
+## Do / Don't
+
+<DoDont
+  do="Use mono tiles in a thread, so colour there means state."
+  dont="Colour a file by anything but its kind."
+/>

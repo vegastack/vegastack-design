@@ -130,6 +130,8 @@
     "load-more",
     "media-card",
     "thumbnail",
+    "icon-tile",
+    "file-tile",
     "view-tabs",
     "data-grid",
     "block-header",

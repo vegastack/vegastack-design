@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 919,
-    "components": 309,
+    "totalRegistryItems": 921,
+    "components": 311,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -25,7 +25,7 @@
     "Forms/editing": 49,
     "Navigation/layout": 29,
     "Overlays": 30,
-    "Data display": 87,
+    "Data display": 89,
     "Content/marketing": 15,
     "Shared internals": 7,
     "AI/chat": 66,
@@ -263,7 +263,9 @@
       "overview-grid",
       "section-header",
       "record-overview",
-      "template-card"
+      "template-card",
+      "icon-tile",
+      "file-tile"
     ],
     "Content/marketing": [
       "alert",
@@ -69424,6 +69426,273 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "icon-tile",
+      "registryType": "registry:ui",
+      "title": "Icon Tile",
+      "summary": "The one tinted rounded square: a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a 28% corner.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/icon-tile.tsx"],
+      "publicSymbols": [
+        {
+          "name": "TagHue",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/icon-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IconTileTone",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/icon-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IconTileSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/icon-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IconTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/icon-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IconTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/icon-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "IconTile does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["tone"]
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": ["size"]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default"],
+          "evidence": "packages/ui/registry/ui/icon-tile.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["decorative", "labeled"],
+          "evidence": "packages/ui/registry/ui/icon-tile.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["neutral", "accent", "hue", "file", "monogram"],
+          "evidence": "packages/ui/registry/ui/icon-tile.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/icon-tile",
+      "registryDependencies": ["@vegastack/file-kind"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "icon-tile",
+      "dataAttributes": {
+        "IconTile": {
+          "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["icon-tile"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "file-tile",
+      "registryType": "registry:ui",
+      "title": "File Tile",
+      "summary": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/file-tile.tsx"],
+      "publicSymbols": [
+        {
+          "name": "FileTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FileTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FileTile does not forward a stable public ref."
+          }
+        },
+        {
+          "name": "FileGlyphProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "FileGlyph",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/file-tile.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "FileGlyph does not forward a stable public ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": ["mono"]
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": ["size"]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "detected"],
+          "evidence": "packages/ui/registry/ui/file-tile.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["labeled", "decorative"],
+          "evidence": "packages/ui/registry/ui/file-tile.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["colour", "mono", "thumbnail"],
+          "evidence": "packages/ui/registry/ui/file-tile.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/file-tile",
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/file-kind"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "file-tile",
+      "dataAttributes": {
+        "FileTile": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-mono",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["file-tile"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "FileGlyph": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["file-glyph"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     }
   ],
   "animatedIcons": {
@@ -80349,6 +80618,60 @@
         {
           "name": "FileKindHue",
           "kind": "type",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fileGlyphOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fileLabelOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileShownKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileTileKind",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fileTileKindOf",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/file-kind.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fileTone",
+          "kind": "function",
           "source": "packages/ui/registry/lib/file-kind.ts",
           "ref": {
             "status": "not-applicable",

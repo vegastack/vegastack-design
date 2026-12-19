@@ -23424,6 +23424,55 @@
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.179.0"
       }
+    },
+    {
+      "name": "icon-tile",
+      "type": "registry:ui",
+      "title": "Icon Tile",
+      "description": "The one tinted rounded square: a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a 28% corner.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/file-kind"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/icon-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Any tinted square glyph: a record type, a file kind, a setting's mark, a monogram.",
+        "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a company's logo (Logo).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "file-tile",
+      "type": "registry:ui",
+      "title": "File Tile",
+      "description": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/file-kind"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/file-tile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/file-tile.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A file or a Library item in a list, a card, a picker or a thread.",
+        "whenNotToUse": "A file's picture as a card's image (MediaCard), a whole file row (FileCard).",
+        "version": "0.183.0"
+      }
     }
   ]
 }

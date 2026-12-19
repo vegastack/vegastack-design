@@ -330,3 +330,5 @@ export * from "./record-menu";
 export * from "./empty-hero";
 export * from "./feature-intro";
 export * from "./vegastack-mark";
+export * from "./icon-tile";
+export * from "./file-tile";

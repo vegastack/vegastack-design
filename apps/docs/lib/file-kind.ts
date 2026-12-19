@@ -1,8 +1,10 @@
-// @vegastack file-kind@0.176.0 sha256-wvjMaqbzCRrEdtm+px8qLAgvToCJuASmMPbe03tKQU8=
+// @vegastack file-kind@0.176.0 sha256-DHyY/Ko/8QnNak8FRV8koueP4QS8NpMprd4bvsX8ZPg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
+  AudioLinesIcon,
+  ClapperboardIcon,
   FileArchiveIcon,
   FileBoxIcon,
   FileChartColumnIcon,
@@ -23,7 +25,13 @@ import {
   FileTypeIcon as LucideFileTypeIcon,
   FileUserIcon,
   FileVideoCameraIcon,
+  FolderIcon,
+  ImageIcon,
+  Link2Icon,
+  NotebookTextIcon,
   PresentationIcon,
+  Table2Icon,
+  WandSparklesIcon,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -657,4 +665,123 @@ export function FileKindTile({
           text,
         ),
   );
+}
+
+/* --- File tiles (DS-2.21): how a file or a Library item is drawn.
+`FileKind` stays the classifier. What a tile or glyph shows is a `FileShownKind`: a classifier kind
+or one of the five Library item types. Its glyph and label stay keyed by that kind (a CAD file keeps
+its glyph and "CAD drawing"); only its colour maps to one of 15 `FileTileKind` roles (`file-<kind>`
+tokens), the rarely scanned kinds to `other`, gray. --- */
+
+/** The colour roles a file tile takes (`file-<kind>` tokens): ten file families, five item types. */
+export type FileTileKind =
+  | "sheet"
+  | "pdf"
+  | "doc"
+  | "slides"
+  | "image"
+  | "audio"
+  | "video"
+  | "archive"
+  | "code"
+  | "other"
+  | "page"
+  | "table"
+  | "link"
+  | "folder"
+  | "skill";
+
+/** What a tile or glyph shows: a classifier kind, or a Library item type. */
+export type FileShownKind =
+  FileKind | "page" | "table" | "link" | "folder" | "skill";
+
+type ItemKind = Exclude<FileShownKind, FileKind>;
+
+const ITEM_KINDS: Record<ItemKind, { icon: LucideIcon; label: string }> = {
+  page: { icon: NotebookTextIcon, label: "Page" },
+  table: { icon: Table2Icon, label: "Table" },
+  link: { icon: Link2Icon, label: "Link" },
+  folder: { icon: FolderIcon, label: "Folder" },
+  skill: { icon: WandSparklesIcon, label: "Skill" },
+};
+
+/** A coloured tile's glyph where it differs from the file silhouette (media reads by its picture). */
+const TILE_GLYPH: Partial<Record<FileKind, LucideIcon>> = {
+  image: ImageIcon,
+  audio: AudioLinesIcon,
+  video: ClapperboardIcon,
+};
+
+/** Classifier kind → colour role (r2 #7). Kinds not listed are `other`. */
+const TILE_KIND_OF: Partial<Record<FileShownKind, FileTileKind>> = {
+  document: "doc",
+  text: "doc",
+  ebook: "doc",
+  spreadsheet: "sheet",
+  data: "sheet",
+  presentation: "slides",
+  archive: "archive",
+  code: "code",
+  json: "code",
+  config: "code",
+  script: "code",
+  image: "image",
+  pdf: "pdf",
+  video: "video",
+  audio: "audio",
+  page: "page",
+  table: "table",
+  link: "link",
+  folder: "folder",
+  skill: "skill",
+};
+
+const isItemKind = (kind: FileShownKind): kind is ItemKind =>
+  Object.hasOwn(ITEM_KINDS, kind);
+
+/**
+ * The colour role of a shown kind. Glyph and label are not mapped: read `fileGlyphOf` and
+ * `fileLabelOf` with the original kind.
+ *
+ * @example
+ * fileTileKindOf("json"); // "code"
+ * fileTileKindOf("cad"); // "other"
+ */
+export function fileTileKindOf(kind: FileShownKind): FileTileKind {
+  return TILE_KIND_OF[kind] ?? "other";
+}
+
+/**
+ * The `IconTile` tone a file takes: its colour role.
+ *
+ * @example
+ * <IconTile tone={fileTone(fileKindOf(file.contentType, file.name))} icon={<FileIcon />} />
+ */
+export function fileTone(kind: FileShownKind): `file:${FileTileKind}` {
+  return `file:${fileTileKindOf(kind)}`;
+}
+
+/**
+ * A shown kind's glyph. `mono` is the file-silhouette family a thread uses (the composer, sent
+ * files), so a row of attachments reads as one set; coloured, media shows its picture glyph.
+ *
+ * @example
+ * const Glyph = fileGlyphOf("spreadsheet");
+ */
+export function fileGlyphOf(
+  kind: FileShownKind,
+  { mono = true }: { mono?: boolean } = {},
+): LucideIcon {
+  if (isItemKind(kind)) return ITEM_KINDS[kind].icon;
+  return (!mono && TILE_GLYPH[kind]) || KINDS[kind].icon;
+}
+
+/**
+ * A shown kind's label ("Spreadsheet", "CAD drawing", "Folder").
+ *
+ * @example
+ * fileLabelOf("pdf"); // "PDF"
+ */
+export function fileLabelOf(kind: FileShownKind): string {
+  return isItemKind(kind) ? ITEM_KINDS[kind].label : KINDS[kind].label;
 }
