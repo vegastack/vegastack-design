@@ -97,8 +97,9 @@ export const HomeIconLazy = lazyAnimatedIcon(() =>
 The rail's fixed ends (LAY-26) are the workspace and the person. `RailTop` holds the workspace's
 36px logo tile, with a short rule under it, above the modules; the tile is the workspace menu's
 trigger. Under Settings in `RailBottom`, `RailTile shape="avatar"` is the person's round 32px
-avatar, the account menu's trigger. Both sit on the rail's centre line, with a ring in the canvas
-and a hairline that darkens on hover.
+avatar, the account menu's trigger. Both sit on the rail's centre line. The tile is drawn, not
+filled: transparent, in the foreground ink, with an inner hairline that darkens on hover. The
+avatar keeps a ring in the canvas, then a hairline. The current module's label turns semibold.
 
 ```tsx
 <Rail>

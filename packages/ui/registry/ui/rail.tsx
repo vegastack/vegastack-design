@@ -1,4 +1,4 @@
-// @vegastack rail@0.176.0 sha256-D6O2QUNrJszxXLtdsZoRdAIUbqt+6DiZQ1DwFLy6bGk=
+// @vegastack rail@0.176.0 sha256-K/ORVA39MB0rEcUCtBdzMwINTyrfyTA2NKdQK1Ltu5Y=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -179,7 +179,7 @@ export function RailItem({
     "aria-current": active ? "page" : undefined,
     "aria-label": name,
     className: cn(
-      "group/rail-item flex w-full flex-none flex-col items-center gap-0.5 pt-1 pb-1.5 text-2xs font-medium text-muted-foreground no-underline outline-none data-active:text-nav-selected-foreground",
+      "group/rail-item flex w-full flex-none flex-col items-center gap-0.5 pt-1 pb-1.5 text-2xs font-medium text-muted-foreground no-underline outline-none data-active:font-semibold data-active:text-nav-selected-foreground",
       className,
       ownProps.className,
     ),
@@ -287,7 +287,8 @@ export interface RailTileProps extends Omit<
 /**
  * `RailTile` — a button at the rail's ends: the workspace's 36px logo tile in `RailTop`, or the
  * person's round 32px avatar under Settings (`shape="avatar"`). Pass a logo `<img>`, an initial
- * or an avatar as its children; a ring in the canvas, then a hairline, marks it as pressable.
+ * or an avatar as its children. The tile is transparent with an inner hairline; the avatar has a
+ * ring in the canvas, then a hairline. Either reads as pressable without a filled ground.
  *
  * @example
  * <RailTile label="Workspace: Acme — switch workspace"><img src={logo} alt="" /></RailTile>
@@ -317,10 +318,10 @@ export function RailTile({
       // The focus tint (FOC-13) paints over the logo or the avatar, which would hide it beneath.
       "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:after:bg-state-focus",
       shape === "avatar"
-        ? "mt-2.5 size-8 rounded-capsule text-xs [&_[data-slot=avatar]]:size-full"
-        : "size-9 rounded-tile bg-ink text-base text-ink-foreground",
-      // A ring in the canvas, then a hairline: the tile reads as pressable without a border of its own.
-      "shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--border)] hover:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-hover)] data-popup-open:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-focus)]",
+        ? // A ring in the canvas, then a hairline: the avatar reads as pressable without a border of its own.
+          "mt-2.5 size-8 rounded-capsule text-xs [&_[data-slot=avatar]]:size-full shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--border)] hover:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-hover)] data-popup-open:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-focus)]"
+        : // The workspace tile is drawn, not filled: transparent, the foreground ink, an inner hairline.
+          "size-9 rounded-tile bg-transparent text-base text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:shadow-[inset_0_0_0_1px_var(--input-hover)] data-popup-open:shadow-[inset_0_0_0_1px_var(--input-focus)]",
       className,
       ownProps.className,
     ),
