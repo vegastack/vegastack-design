@@ -77633,7 +77633,13 @@
       },
       "sizes": {
         "status": "observed",
-        "dimensions": ["size"]
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["16", "20", "24", "36"],
+            "evidence": "packages/ui/registry/ui/project-ring.tsx: size prop (16 in running text, 20 in a row, 36 on phone)"
+          }
+        ]
       },
       "states": {
         "behavior": {
