@@ -8,7 +8,10 @@
 //
 //   node tooling/gen-glossary.mjs                 regenerate the glossary from the stored copy
 //   node tooling/gen-glossary.mjs --from <path>   refresh source/copy.md from copy.md, then regenerate
-//   node tooling/gen-glossary.mjs --check         fail when the glossary is stale
+//   node tooling/gen-glossary.mjs --check         fail when the glossary is stale (writes nothing)
+//
+// The new copy is parsed and the whole glossary built in memory first; nothing is written unless
+// both are valid, so a bad import never leaves a half-refreshed pair. --check never takes --from.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,16 +35,21 @@ async function format(text, filepath) {
   });
 }
 
+if (check && fromIndex !== -1) {
+  console.error(
+    "✗ gen-glossary: --check compares the stored copy; it cannot take --from",
+  );
+  process.exit(2);
+}
+
+let importedCopy = null;
 if (fromIndex !== -1) {
   const from = args[fromIndex + 1];
   if (!from || !existsSync(resolve(from))) {
     console.error("✗ gen-glossary: --from needs the path to copy.md");
     process.exit(1);
   }
-  writeFileSync(
-    copyPath,
-    await format(readFileSync(resolve(from), "utf8"), copyPath),
-  );
+  importedCopy = await format(readFileSync(resolve(from), "utf8"), copyPath);
 }
 
 /** A markdown table row's cells (no escaped pipes occur in these sources). */
@@ -98,10 +106,21 @@ const table = ({ head, rows }) =>
     ...rows.map((row) => `| ${row.join(" | ")} |`),
   ].join("\n");
 
-const copy = readFileSync(copyPath, "utf8");
+const copy = importedCopy ?? readFileSync(copyPath, "utf8");
 const additions = readFileSync(additionsPath, "utf8");
 
-const glossary = sections(copy, "Glossary");
+/** Fail before writing anything when a source lacks what the glossary is built from. */
+function invalid(message) {
+  console.error(`✗ gen-glossary: ${message}; nothing was written`);
+  process.exit(1);
+}
+
+let glossary;
+let never;
+let examples;
+let voice;
+try {
+  glossary = sections(copy, "Glossary");
 for (const added of sections(copy, "Added 18-12 (consistency review)"))
   glossary.push({ ...added, title: "Added 18-12" });
 for (const added of sections(additions, "Glossary additions")) {
@@ -114,12 +133,17 @@ for (const added of sections(additions, "Glossary additions")) {
     into.rows.push(...added.rows);
   } else glossary.push(added);
 }
-const never = sections(additions, "Never list")[0];
-const examples = sections(copy, "Copy examples");
-const voice = copy
-  .split("## Voice")[1]
-  .split(/\n---\n|\n## /)[0]
-  .trim();
+  never = sections(additions, "Never list")[0];
+  examples = sections(copy, "Copy examples");
+  voice = copy.split("## Voice")[1]?.split(/\n---\n|\n## /)[0]?.trim();
+} catch (error) {
+  invalid(error.message.replace(/^gen-glossary: /, ""));
+}
+if (!glossary.length || glossary.some((s) => !s.rows.length))
+  invalid("copy.md's Glossary has no word tables");
+if (!never?.rows.length) invalid("additions.md has no Never list table");
+if (!examples.length) invalid("copy.md has no Copy examples tables");
+if (!voice) invalid('copy.md has no "## Voice" section');
 
 const anchor = (title) =>
   title
@@ -179,6 +203,7 @@ if (check) {
   }
   console.log("✓ gen-glossary: the glossary is current");
 } else {
+  if (importedCopy !== null) writeFileSync(copyPath, importedCopy);
   writeFileSync(target, page);
   console.log(
     `✓ gen-glossary: ${glossary.reduce((n, s) => n + s.rows.length, 0)} words, ${never.rows.length} never-list entries`,
