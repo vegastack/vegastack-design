@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "ffe4770d893cfbb35808eb397060cfefb23377745756cb5924fec05db586e941",
+  "contractSha256": "41ae599c2265153e5c840acc8dc4848a66f80eaa36c0e07c3ab653905b6d9dda",
   "inventory": {
-    "expected": 939,
-    "actual": 939,
-    "unique": 939
+    "expected": 966,
+    "actual": 966,
+    "unique": 966
   },
   "classes": {
-    "components": 329,
+    "components": 355,
     "animatedIcons": 467,
     "hooks": 16,
-    "blocks": 18,
+    "blocks": 19,
     "chartBlocks": 68,
     "libs": 41
   },
   "waves": {
     "Core controls": {
-      "expected": 26,
-      "actual": 26,
+      "expected": 27,
+      "actual": 27,
       "members": [
         "avatar",
         "badge",
@@ -45,14 +45,16 @@
         "switch",
         "textarea",
         "toggle",
-        "toggle-group"
+        "toggle-group",
+        "workflow-icon"
       ]
     },
     "Forms/editing": {
-      "expected": 60,
-      "actual": 60,
+      "expected": 63,
+      "actual": 63,
       "members": [
         "accent",
+        "accent-scope",
         "activity-type-chips",
         "address-input",
         "auto-save-input",
@@ -77,6 +79,7 @@
         "fill-from-text",
         "fill-value",
         "filter-bar-managed",
+        "filter-builder",
         "first-line",
         "form-row",
         "input-group",
@@ -102,6 +105,7 @@
         "settings-row",
         "sortable-list",
         "space-picker",
+        "status-chip",
         "status-group-editor",
         "status-picker",
         "suggestion-chip",
@@ -115,8 +119,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 30,
-      "actual": 30,
+      "expected": 31,
+      "actual": 31,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -147,15 +151,17 @@
         "shell",
         "stepper",
         "table-of-contents",
-        "tabs"
+        "tabs",
+        "top-bar"
       ]
     },
     "Overlays": {
-      "expected": 30,
-      "actual": 30,
+      "expected": 32,
+      "actual": 32,
       "members": [
         "action-bar",
         "alert-dialog",
+        "answer-menu",
         "command-search",
         "confirm-dialog",
         "context-menu",
@@ -172,6 +178,7 @@
         "option-merge-dialog",
         "peek",
         "permission-menu",
+        "place-icon-picker",
         "popover",
         "provider",
         "record-menu",
@@ -187,11 +194,12 @@
       ]
     },
     "Data display": {
-      "expected": 91,
-      "actual": 91,
+      "expected": 100,
+      "actual": 100,
       "members": [
         "activity-feed",
         "activity-filters",
+        "activity-item",
         "add-filter-menu",
         "basis-badge",
         "block-header",
@@ -209,6 +217,7 @@
         "comments",
         "confirm-row",
         "connection-icon",
+        "contact-history",
         "contact-menu",
         "contact-value",
         "country-flag",
@@ -250,9 +259,13 @@
         "meta-line",
         "meter",
         "milestone-list",
+        "number-cells",
+        "number-source",
         "overview-grid",
+        "period-summary",
         "permission-table",
         "person-hover-card",
+        "place-icon",
         "preview-card",
         "project-ring",
         "property-list",
@@ -261,10 +274,13 @@
         "reactions",
         "recent-strip",
         "record-aside",
+        "record-details",
         "record-files",
         "record-header",
         "record-list",
         "record-overview",
+        "recording-icon",
+        "retention-table",
         "section-header",
         "sort-menu",
         "source-mark",
@@ -305,8 +321,8 @@
       ]
     },
     "Shared internals": {
-      "expected": 7,
-      "actual": 7,
+      "expected": 8,
+      "actual": 8,
       "members": [
         "agent-name-lazy",
         "block-view",
@@ -314,12 +330,13 @@
         "panel-search",
         "person-avatar",
         "picker-panel",
+        "picker-row",
         "suggestion-menu"
       ]
     },
     "AI/chat": {
-      "expected": 70,
-      "actual": 70,
+      "expected": 79,
+      "actual": 79,
       "members": [
         "agent-activity",
         "agent-directory-card",
@@ -328,6 +345,7 @@
         "agent-panel",
         "agent-question-form",
         "ask-card",
+        "assistant-panel",
         "attachment",
         "bubble",
         "chat-card",
@@ -345,9 +363,11 @@
         "chat-work-log",
         "check-in-mic",
         "cited-list",
+        "composer",
         "composer-chip",
         "context-panel",
         "context-ring",
+        "context-usage",
         "contributor-row",
         "day-line",
         "deck-preview",
@@ -356,6 +376,7 @@
         "effect-pill",
         "file-preview",
         "frame-strip",
+        "helpers",
         "made-card",
         "marker",
         "media-group",
@@ -382,15 +403,20 @@
         "source-list",
         "status-glyph",
         "svg-block",
+        "svg-image",
         "task-list",
         "text-spinner",
         "thread-block",
         "thread-message",
         "thread-request-card",
         "thread-row",
+        "thread-skeleton",
+        "thread-task-list",
         "tool-call-chip",
         "tool-permission-list",
-        "transcript"
+        "transcript",
+        "work-chip",
+        "work-log"
       ]
     },
     "Hooks": {
@@ -416,8 +442,8 @@
       ]
     },
     "Block": {
-      "expected": 18,
-      "actual": 86,
+      "expected": 19,
+      "actual": 87,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -504,6 +530,7 @@
         "settings-02",
         "share-01",
         "shell-01",
+        "start-page-01",
         "status-pages-01"
       ]
     },
@@ -981,7 +1008,7 @@
       ]
     }
   },
-  "componentRoutes": 322,
-  "blockRoutes": 25,
+  "componentRoutes": 347,
+  "blockRoutes": 26,
   "modeledExemptions": 3
 }

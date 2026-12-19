@@ -18,7 +18,7 @@
         "svg-block": "svg-image",
         "shell-assistant": "assistant-panel",
         "record-aside": "record-details",
-        "agent-name-lazy": "person-name",
+        "agent-name-lazy": "person-hover-card",
         "respond": "answer-menu",
         "data-cells": "number-cells",
         "status-icon": "workflow-icon",
@@ -198,10 +198,10 @@
         "record-aside#ActionListSkeleton": "record-details#ActionListSkeleton",
         "record-aside#RecordAsideSectionSkeletonProps": "record-details#RecordDetailsSectionSkeletonProps",
         "record-aside#RecordAsideSectionSkeleton": "record-details#RecordDetailsSectionSkeleton",
-        "agent-name-lazy#LazyAgentNameProps": "person-name#AgentNameProps",
-        "agent-name-lazy#LazyPersonNameProps": "person-name#PersonNameProps",
-        "agent-name-lazy#LazyAgentName": "person-name#AgentName",
-        "agent-name-lazy#LazyPersonName": "person-name#PersonName",
+        "agent-name-lazy#LazyAgentNameProps": "person-hover-card#AgentNameProps",
+        "agent-name-lazy#LazyPersonNameProps": "person-hover-card#PersonNameProps",
+        "agent-name-lazy#LazyAgentName": "person-hover-card#AgentName",
+        "agent-name-lazy#LazyPersonName": "person-hover-card#PersonName",
         "respond#AnswerNeeds": "answer-menu#AnswerNeeds",
         "respond#AnswerField": "answer-menu#AnswerField",
         "respond#AnswerPeople": "answer-menu#AnswerPeople",
@@ -348,11 +348,6 @@
         "thread-block-rows#formatChatDuration": "thread-block-rows#formatThreadDuration",
         "message-parts#MessageActionsProps": "message-parts#ReplyRowProps",
         "message-parts#MessageActions": "message-parts#ReplyRow",
-        "person-hover-card#AgentName": "person-name#AgentName",
-        "person-hover-card#PersonName": "person-name#PersonName",
-        "person-hover-card#AgentNameProps": "person-name#AgentNameProps",
-        "person-hover-card#PersonNameProps": "person-name#PersonNameProps",
-        "person-hover-card#PersonNameVariant": "person-name#PersonNameVariant",
         "global-bar#GlobalBarSearch": "top-bar#TopBarSearch",
         "global-bar#GlobalBarSearchProps": "top-bar#TopBarSearchProps",
         "global-bar#GlobalBarSearchAsk": "top-bar#TopBarSearchAsk",
@@ -365,8 +360,7 @@
           "variant": "compact"
         },
         "agent-name-lazy#LazyPersonName": {
-          "lazy": true,
-          "variant": "compact"
+          "lazy": true
         }
       },
       "tokens": {
@@ -383,13 +377,44 @@
         "duration-slow": "duration-layout",
         "*-chat-hairline": "*-thread-hairline"
       },
+      "slots": {
+        "chat-composer": "composer",
+        "chat-skeleton": "thread-skeleton",
+        "chat-chip": "work-chip",
+        "chat-clock": "work-timer",
+        "subagents-block": "helpers-block",
+        "subagents-rows": "helpers-rows",
+        "subagent-row": "helper-row",
+        "subagent-open": "helper-open",
+        "chat-task-list": "thread-task-list",
+        "identity-mark": "place-icon",
+        "meeting-icon": "recording-icon",
+        "touchpoint-item": "activity-item",
+        "touchpoint-name": "activity-name",
+        "assistant-card": "assistant-panel",
+        "record-aside-card": "record-details",
+        "record-aside-section": "record-details-section",
+        "respond-menu": "answer-menu",
+        "respond-step": "answer-step",
+        "respond": "answer-menu",
+        "status-icon": "workflow-icon",
+        "basis-badge": "number-source",
+        "cohort-grid": "retention-table",
+        "cohort-cell": "retention-cell",
+        "interaction-summary": "contact-history",
+        "change-line": "period-summary",
+        "context-panel": "context-usage",
+        "picker-panel": "picker-row",
+        "global-bar": "top-bar"
+      },
       "rules": {
         "tokenScope": "a token rename rewrites every utility ending in -<token> under any variant prefix, var(--<token>) and --color-<token>",
         "occupiedName": "when the new name is already bound in the file, import it as an alias that keeps the file's old name",
         "resolveByModule": "rewrite only imports (static or dynamic) that resolve to the old DS module",
         "manualFirst": [
           "packages/ui/registry/ui/home.tsx:524 text-reading-title -> text-display-sm (DS-2.1)"
-        ]
+        ],
+        "slotScope": "a slot rename rewrites a data-slot value (attribute, selector or object key) equal to the old name or starting with it plus a hyphen; entries apply in order"
       }
     }
   }
