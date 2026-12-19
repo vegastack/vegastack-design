@@ -316,6 +316,20 @@ const rosterSections = rosterFamilies.map((family) => {
   return `## ${FAMILY_TITLES.get(family) ?? family}\n\n${rows.join("\n")}`;
 });
 
+// A table of contents, because the roster runs past 300 lines (skill-lint requires one there).
+const rosterTitles = rosterFamilies.map(
+  (family) => FAMILY_TITLES.get(family) ?? family,
+);
+const anchorOf = (title) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9 -]/g, "")
+    .trim()
+    .replace(/ /g, "-");
+const rosterContents = rosterTitles
+  .map((title) => `- [${title}](#${anchorOf(title)})`)
+  .join("\n");
+
 const componentRoster = `# Component roster
 
 <!-- GENERATED — do not hand-edit. Regenerated from the design system's component contract,
@@ -337,6 +351,10 @@ const componentRoster = `# Component roster
 Install any of them with \`shadcn add @vegastack/<name>\`. Animated icons install as
 \`@vegastack/icon-<name>\`; the bare name is reserved for components, so a component whose name
 starts with \`icon-\` is a component and never an icon.
+
+## Contents
+
+${rosterContents}
 
 ${rosterSections.join("\n\n")}
 `;
