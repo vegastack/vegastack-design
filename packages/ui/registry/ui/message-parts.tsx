@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.176.0 sha256-+A0PNc9cBxhmF7idE8pGPBR+BXfijmVUj6AJYvvcWDU=
+// @vegastack message-parts@0.176.0 sha256-VyrraBQR+EG6krXKf+BjAiECZUiyfhAnYG1K06TLraU=
 
 "use client";
 
@@ -63,20 +63,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Toggle } from "@/components/ui/toggle";
 import { StatusLine, type StatusLineProps } from "@/components/ui/status-line";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
-import {
-  ThreadBlockRow,
-  formatThreadDuration,
-} from "@/components/ui/thread-block-rows";
-import {
-  ThreadTaskList,
-  type TaskListData,
-} from "@/components/ui/thread-task-list";
+import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
 import { HelpersBlock } from "@/components/ui/helpers";
 import {
   ErrorRow,
-  LiveLine,
   WorkLog,
-  WorkSummary,
   isSubagentPart,
   isToolPart,
   isToolRunning,
@@ -1837,9 +1828,9 @@ export function MessageActions({
 /* ------------------------------------------------------------------------------------------------
  * MessageParts — one agent turn, drawn straight from its AI SDK `UIMessage` parts.
  *
- * Layout, top to bottom: the task list when there is one (it IS the turn's progress); the work line
- * — `LiveLine` while the turn runs (the turn's one moving thing), `WorkSummary` once settled, both
- * 28px so the swap never reflows — with the work log under it; then, in the order they arrived, the
+ * Layout, top to bottom: the work log (`WorkLog`: the live ring and step while the turn runs, the
+ * past-tense summary once the answer starts, the steps under it; a task list's tasks are its
+ * steps); then, in the order they arrived, the
  * Subagents block, the answer's text (never folded), files, and the cards the app draws for data
  * parts (`renderData`); last, an error row if the turn couldn't finish.
  *
@@ -2081,15 +2072,22 @@ function MessageParts({
     setManual(null);
   }
   const open = manual ?? auto;
-  const toggle = () => setManual(!open);
 
   const taskList = parts.find((part) => part.type === "data-tasklist") as
     ChatDataPart | undefined;
-  // The live line shows while the turn works and nothing else says so: a task list is the turn's
-  // progress, and once the answer starts the line settles into its sentence.
-  const showLive = live && !answerStarted && !taskList;
+  // The host may draw the task list itself (`renderData["data-tasklist"]`); otherwise its tasks are
+  // the work log's steps.
+  const taskListNode = taskList
+    ? (renderData?.["data-tasklist"]?.(taskList) ?? null)
+    : null;
+  const logParts = taskListNode
+    ? workParts
+    : taskList
+      ? [...workParts, taskList]
+      : workParts;
+  // The log is live while the turn works; once the answer starts it settles into its summary.
+  const showLive = live && !answerStarted;
   const liveLine = liveLineOf(parts);
-  const paused = turn.waitingOn === "person" || turn.waitingOn === "limit";
   // The settled line fades in only when it replaces a live line, never on a history load.
   const [wasLive, setWasLive] = React.useState(showLive);
   if (showLive && !wasLive) setWasLive(true);
@@ -2098,17 +2096,15 @@ function MessageParts({
   const subagentsOnly = !live && workParts.length === 0 && subagents.length > 0;
   const showWork =
     showLive ||
-    workParts.length > 0 ||
+    logParts.length > 0 ||
     (wasLive &&
       !subagentsOnly &&
       (subagents.length > 0 || turn.summary != null));
   const summary =
     turn.summary ??
-    (turn.workedMs != null && !live
-      ? `Worked for ${formatThreadDuration(turn.workedMs)}`
-      : workParts.length
-        ? `${plural(workParts.length, "step")}${live ? " so far" : ""}`
-        : `Ran ${plural(subagents.length, "Subagent")}`);
+    (workParts.length
+      ? plural(workParts.length, "step")
+      : `Ran ${plural(subagents.length, "Subagent")}`);
 
   const body: React.ReactNode[] = [];
   let subagentsPlaced = false;
@@ -2194,12 +2190,7 @@ function MessageParts({
       body.push(<React.Fragment key={key}>{node}</React.Fragment>);
   });
 
-  const taskListData = taskList?.data as TaskListData | undefined;
-  const taskListNode = taskList
-    ? (renderData?.["data-tasklist"]?.(taskList) ?? (
-        <ThreadTaskList data={taskListData!} />
-      ))
-    : null;
+  const startedAt = turn.startedAt ? Date.parse(turn.startedAt) : NaN;
 
   return (
     <div
@@ -2210,41 +2201,26 @@ function MessageParts({
     >
       {taskListNode}
       {showWork ? (
-        <div data-slot="message-work" className="flex min-w-0 flex-col">
-          {showLive ? (
-            <LiveLine
-              words={liveLine.words}
-              waiting={!liveLine.started || paused}
-              agentName={agentName}
-              startedAt={turn.startedAt}
-              workedMs={turn.workedMs}
-              countedAt={turn.countedAt}
-              paused={paused}
-              lastEventAt={turn.lastEventAt}
-              waitingOn={waitingWords(turn, parts)}
-              onStop={onStop}
-              onKeepWaiting={onKeepWaiting}
-              open={workParts.length ? open : undefined}
-              onToggle={workParts.length ? toggle : undefined}
-            />
-          ) : (
-            <WorkSummary
-              summary={summary}
-              open={open}
-              onToggle={workParts.length ? toggle : undefined}
-              animate={wasLive}
-            />
-          )}
-          {workParts.length ? (
-            <WorkLog
-              parts={workParts}
-              detail={detail}
-              open={open}
-              toolIcon={toolIcon}
-              renderResult={renderResult}
-            />
-          ) : null}
-        </div>
+        <WorkLog
+          parts={logParts}
+          live={showLive}
+          waiting={showLive && turn.waitingOn === "person" ? true : undefined}
+          label={liveLine.started ? liveLine.words : undefined}
+          summary={summary}
+          startedAt={Number.isFinite(startedAt) ? startedAt : undefined}
+          workedMs={turn.workedMs}
+          countedAt={showLive ? turn.countedAt : undefined}
+          open={open}
+          onOpenChange={setManual}
+          detail={detail}
+          toolIcon={toolIcon}
+          renderResult={renderResult}
+          agentName={agentName}
+          lastEventAt={turn.lastEventAt}
+          waitingOn={waitingWords(turn, parts)}
+          onStop={onStop}
+          onKeepWaiting={onKeepWaiting}
+        />
       ) : null}
       {body}
       {turn.error && !live ? (

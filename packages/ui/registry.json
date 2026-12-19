@@ -18760,7 +18760,7 @@
       "name": "work-log",
       "type": "registry:ui",
       "title": "Work Log",
-      "description": "A turn's work read as sentences: LiveLine (the turn's one moving thing — bolt spinner, words, timer, the stuck line), WorkSummary (the settled sentence in the same 28px), WorkLog (muted verb, subject, meta rows and muted thinking notes), ErrorRow and StuckRow, and ChatClock.",
+      "description": "An agent at work: WorkLog (a live header — dotted ring, the live step swapping in, a timer from 5 s — over its steps, folding to a past-tense summary), StepRow (kind icon, connector, verb tenses, plain record chip, plain result, unfoldable detail), StepError, StreamText, WorkTimer and ErrorRow, drawn from AI SDK parts.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18769,11 +18769,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/thread-block",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/agent-activity",
         "@vegastack/inline-chip"
       ],
       "files": [
@@ -18784,7 +18781,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The work line and log of an agent turn drawn from AI SDK parts; a turn-level error or stuck row.",
+        "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.182.0"
       }
@@ -19760,7 +19757,6 @@
         "@vegastack/inline-chip",
         "@vegastack/thread-block",
         "@vegastack/helpers",
-        "@vegastack/thread-task-list",
         "@vegastack/work-log",
         "@vegastack/markdown-view",
         "@vegastack/file-kind",

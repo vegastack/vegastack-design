@@ -1,11 +1,11 @@
 ---
 title: Work Log
-description: "A turn's work read as sentences: the live line, its summary, the log and quiet notice rows."
+description: "An agent at work: a live header that rolls from step to step, the steps it took, then a past-tense summary that folds."
 audience: public
 registry: work-log
 status: stable
 since: 0.79.0
-a11y: live line and summary disclose; live words are polite
+a11y: header discloses the steps; live words are polite
 preview: workLog
 ---
 
@@ -16,36 +16,29 @@ preview: workLog
 ## Usage
 
 ```tsx
-import { LiveLine, WorkLog, WorkSummary } from "@/components/ui/work-log";
+import { StreamText, WorkLog } from "@/components/ui/work-log";
 
-{
-  live ? (
-    <LiveLine
-      words="Searching the web"
-      startedAt={turn.startedAt}
-      open={open}
-      onToggle={toggle}
-    />
-  ) : (
-    <WorkSummary summary={turn.summary} open={open} onToggle={toggle} />
-  );
-}
-<WorkLog parts={message.parts} detail={detail} open={open} />;
+<WorkLog
+  parts={message.parts}
+  live={running}
+  startedAt={turn.startedAt}
+  summary={turn.summary}
+  open={open}
+  onOpenChange={setOpen}
+/>
+<StreamText streaming={answer.state === "streaming"}>{answer.text}</StreamText>
 ```
 
-`LiveLine` is the turn's one moving thing: the bolt spinner (Strike while a step runs, Pulse while
-it is still Thinking or paused), the current step in words and a
-timer in tabular figures with its width reserved. After 45 seconds with no event it adds what the
-turn waits on, with Stop and Keep waiting. `WorkSummary` replaces it in place, the same 28px. Rows
-in `WorkLog` read as a muted verb, the subject in the body ink and muted meta and duration; thinking
-shows as 13px muted notes clamped to two lines. The live words are set in Geist Pixel, the
-machine's voice. `MessageParts` composes all of this; reach for these parts directly in a
-Subagent's steps.
+The header is a dotted ring in the accent, the live step in present tense with the `text-working`
+sweep and a quiet timer: nothing under 5 seconds, then "12s", then "1m 04s" (`formatElapsed`). As
+the work moves on the label swaps with `motion-swap`, and its width follows the new words. When the
+turn settles the ring goes and the header becomes the server's past-tense summary; the steps fold.
 
-The log is **unindented**: rows start on the message's own text column, with no rail and no inset.
-Each step's 16px glyph — the connected app's logo (`toolIcon`), else its state (◐ running, ✓ done,
-✋ needs you) — hangs in the 24px gutter before the column, so keep that gutter free in the host. A
-step that settles while on screen plays `motion-check` once; history is still.
+Each step is a kind icon (search, read, check, update, draft, send, run) joined to the next by a
+thin connector, then the verb and the record it touched as a plain `InlineChip`, and the result as
+plain muted text. The live step's verb is in the foreground; finished steps are muted and past
+tense. **Colour means state only**: the accent ring while it works, amber when it needs you, red for
+a step that didn't finish. `MessageParts` composes the log for a whole turn.
 
 <ComponentPreview name="workLog" file="components/preview/work-log.tsx" />
 
@@ -55,69 +48,60 @@ step that settles while on screen plays `motion-check` once; history is still.
 
 ## Examples
 
-### Result per step
+### Starting
 
-`renderResult` puts what a step produced under its row, on the same column: `MessageMedia` for
-images, video and frames, a `RecordCard` for a record it made, a few source chips. Return `null`
-for none.
-
-<ComponentPreview name="workLogResult" file="components/preview/work-log.tsx" />
-
-### One quick step
-
-Pass `parts` (and `workedMs`) to `WorkSummary`: when the turn's only work was one step that
-settled in under 3 seconds (`isTrivialWork`), that step's own row — and its result — stands in for
-the summary line. "Worked for 1s · 1 step" never stands over a single search.
+No step yet and under 5 seconds: the plain live words, no timer.
 
 <ComponentPreview
-  name="workLogSingleStep"
+  name="workLogStarting"
   file="components/preview/work-log.tsx"
 />
 
-### Settled
+### Needs you
 
-One muted sentence; something that changed the outcome adds words, never colour.
+A step that asks for approval turns the ring amber and holds the timer.
 
 <ComponentPreview
-  name="workLogSettled"
+  name="workLogWaiting"
   file="components/preview/work-log.tsx"
 />
 
-### Verbose
+### A step didn't finish
 
-Notes open in full and each call shows its input.
+A red dot in place of its icon; it unfolds to the plain error. Try again shows only when the host
+passes `onRetryStep`.
+
+<ComponentPreview name="workLogFailed" file="components/preview/work-log.tsx" />
+
+### Answer streaming
+
+`StreamText` sharpens each new word from a soft blur, reserves its first line, and wraps with
+`text-wrap: pretty` only once it completes. Reduced motion shows the words at once.
 
 <ComponentPreview
-  name="workLogVerbose"
+  name="workLogStreaming"
   file="components/preview/work-log.tsx"
 />
 
-### Stuck
+### Finished
 
-After 45 seconds with no event the live line says what the turn waits on.
+Folded by default; the header unfolds it. A step with output (`renderResult`) gets a ⌄ that unfolds
+a preview.
 
-<ComponentPreview name="workLogStuck" file="components/preview/work-log.tsx" />
-
-### Error and stuck rows
-
-The amber ⚠ glyph only, plain words, one action; a muted ◌ for a turn waiting on something outside it.
+<ComponentPreview name="workLogFolded" file="components/preview/work-log.tsx" />
 
 <ComponentPreview
-  name="workLogNotices"
+  name="workLogUnfolded"
   file="components/preview/work-log.tsx"
 />
+
+### Parts
+
+`StepRow`, `StepError` and the turn's `ErrorRow` on their own.
+
+<ComponentPreview name="workLogParts" file="components/preview/work-log.tsx" />
 
 ## API Reference
-
-<ApiTable
-  path="../../packages/ui/registry/ui/work-log.tsx"
-  name="LiveLineProps"
-/>
-
-<ApiTable
-  path="../../packages/ui/registry/ui/work-log.tsx"
-  name="WorkSummaryProps"
-/>
 
 <ApiTable
   path="../../packages/ui/registry/ui/work-log.tsx"
@@ -126,7 +110,17 @@ The amber ⚠ glyph only, plain words, one action; a muted ◌ for a turn waitin
 
 <ApiTable
   path="../../packages/ui/registry/ui/work-log.tsx"
-  name="ChatNoticeRowProps"
+  name="StepRowProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="StepErrorProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="StreamTextProps"
 />
 
 <ApiTable
@@ -134,22 +128,28 @@ The amber ⚠ glyph only, plain words, one action; a muted ◌ for a turn waitin
   name="WorkTimerProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="ChatNoticeRowProps"
+/>
+
 ## Accessibility
 
-- `LiveLine` (with `onToggle`) and `WorkSummary` are buttons with `aria-expanded` for the log.
-- The live words are announced politely, with who is working when `agentName` is set ("William is working: Searching the web"); the timer is hidden from screen readers.
-- A long note is a button that opens it in full.
+- The header is a button with `aria-expanded` for the steps; a step's ⌄ is a named button with `aria-expanded`.
+- The live words are announced politely, with who is working when `agentName` is set ("Quote check is working: Updating Q-212"); the timer is hidden from screen readers.
+- A step that didn't finish carries "Didn't finish" on its dot, never colour alone.
+- Reduced motion: no blur, slide or reveal; labels swap at once and the fold is instant. The timer still ticks.
 
 <StatesTested name="work-log" />
 
 ## Do / Don't
 
 <DoDont
-  do="Say states in words: Running, Waiting on you, Couldn't call Slack search."
-  dont="Put a spinner, a coloured fill or a red ✕ on a row."
+  do="Let the server word every step in both tenses, with the record it touched."
+  dont="Guess a step's label on the client, or add a working word."
 />
 
 <DoDont
-  do="Let the rows sit on the message's text column, the glyphs in the gutter."
-  dont="Indent the steps behind a rail or a left padding: it reads as nesting."
+  do="Keep results plain: '21% · floor 18%'."
+  dont="Colour a result, a record or a file type in the log: colour is state only."
 />

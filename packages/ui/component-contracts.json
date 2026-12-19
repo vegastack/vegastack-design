@@ -15923,15 +15923,6 @@
           }
         },
         {
-          "name": "formatClock",
-          "kind": "function",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "isSubagentPart",
           "kind": "function",
           "source": "packages/ui/registry/ui/work-log.tsx",
@@ -15968,33 +15959,6 @@
           }
         },
         {
-          "name": "LiveLine",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "LiveLineProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "StuckRow",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "wordsOf",
           "kind": "function",
           "source": "packages/ui/registry/ui/work-log.tsx",
@@ -16022,24 +15986,6 @@
           }
         },
         {
-          "name": "WorkSummary",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "WorkSummaryProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/work-log.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "toolNameOf",
           "kind": "function",
           "source": "packages/ui/registry/ui/work-log.tsx",
@@ -16049,8 +15995,107 @@
           }
         },
         {
-          "name": "isTrivialWork",
+          "name": "formatElapsed",
           "kind": "function",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StepError",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StepErrorProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StepRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StepRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreamText",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StreamTextProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TaskListData",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TaskListDataItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TaskListItemState",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkStep",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/work-log.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "WorkStepKind",
+          "kind": "type",
           "source": "packages/ui/registry/ui/work-log.tsx",
           "ref": {
             "status": "not-applicable",
@@ -16102,11 +16147,8 @@
       "docsSlug": "/docs/components/work-log",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/thread-block",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/text-spinner",
-        "@vegastack/agent-activity",
         "@vegastack/inline-chip"
       ],
       "npmDependencies": [
@@ -16133,43 +16175,37 @@
           ],
           "cssVariables": []
         },
-        "LiveLine": {
+        "StepRow": {
           "attributes": [
             {
-              "name": "data-disclosure",
-              "values": [""]
+              "name": "data-kind",
+              "values": []
             },
             {
               "name": "data-slot",
               "values": [
-                "live-line",
-                "live-line-gutter",
-                "live-line-steps",
-                "live-line-stuck",
-                "live-line-trigger",
-                "live-line-words"
+                "step-row",
+                "step-row-connector",
+                "step-row-detail",
+                "step-row-failed",
+                "step-row-record",
+                "step-row-result",
+                "step-row-toggle",
+                "step-row-verb"
               ]
             },
             {
-              "name": "data-stuck",
-              "values": [""]
+              "name": "data-status",
+              "values": []
             }
           ],
           "cssVariables": []
         },
-        "WorkSummary": {
+        "StepError": {
           "attributes": [
             {
-              "name": "data-disclosure",
-              "values": [""]
-            },
-            {
-              "name": "data-single-step",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": ["work-summary"]
+              "values": ["step-error"]
             }
           ],
           "cssVariables": []
@@ -16178,7 +16214,39 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["work-log", "work-log-root"]
+              "values": [
+                "work-log",
+                "work-log-header",
+                "work-log-steps",
+                "work-log-stuck",
+                "work-timer"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": ["done", "waiting", "working"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "StreamText": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["stream-text"]
+            },
+            {
+              "name": "data-streaming",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ErrorRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["error-row"]
             }
           ],
           "cssVariables": []
@@ -41242,7 +41310,6 @@
         "@vegastack/inline-chip",
         "@vegastack/thread-block",
         "@vegastack/helpers",
-        "@vegastack/thread-task-list",
         "@vegastack/work-log",
         "@vegastack/markdown-view",
         "@vegastack/file-kind",
@@ -41544,7 +41611,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["message-parts", "message-work"]
+              "values": ["message-parts"]
             }
           ],
           "cssVariables": []
@@ -77690,7 +77757,19 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["12", "14", "16", "18", "20", "24", "28", "32", "36", "40", "56"],
+            "values": [
+              "12",
+              "14",
+              "16",
+              "18",
+              "20",
+              "24",
+              "28",
+              "32",
+              "36",
+              "40",
+              "56"
+            ],
             "evidence": "packages/ui/registry/ui/logo.tsx: LogoSize (default 24)"
           }
         ]

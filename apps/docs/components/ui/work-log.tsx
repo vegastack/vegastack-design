@@ -1,43 +1,58 @@
-// @vegastack work-log@0.182.0 sha256-b+73MnQcvI840l5TrJ2ECYwNINzxkRI2LriuicO9f90=
+// @vegastack work-log@0.182.0 sha256-oPHmP3QV9P9oX3em73UvLaT3R9qZp0yLANcWHX48vBI=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  Calculator,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Mail,
+  PencilLine,
+  RotateCcw,
+  Search,
+  Send,
+  Zap,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ThreadBlockRow } from "@/components/ui/thread-block-rows";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
-import { AgentActivityMark } from "@/components/ui/agent-activity";
-import { TextSpinner } from "@/components/ui/text-spinner";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import {
+  InlineChip,
   markdownAsShown,
   useInlineChipResolver,
   useShownText,
+  type InlineChipKind,
   type InlineChipResolver,
 } from "@/components/ui/inline-chip";
 
 /* ------------------------------------------------------------------------------------------------
- * The work of one agent turn, read as sentences (Claude Code's two weights).
+ * The agent at work (DS-2.39, the design's `kit/worklog.tsx`): one turn's work as a header and its
+ * steps.
  *
- * While the turn runs, ONE line moves: `LiveLine`, the bolt spinner and the current step's words in
- * Geist Pixel (the machine's voice, TYP-22) and a timer. When the answer starts it crossfades into
- * `WorkSummary`, a muted line of the same 28px height, so nothing below it moves. Both open
- * `WorkLog`: a fold of rows that read as a muted verb, the subject in the body ink and muted meta,
- * with the agent's thinking as muted notes.
+ * Header: a dotted ring in the accent while it works (an amber ring when it needs you), the live
+ * step in present tense with the `text-working` sweep, swapped with `motion-swap` as the work moves
+ * on; a quiet timer from 5 seconds ("12s", then "1m 04s"); a chevron that folds the steps. When the
+ * turn settles the ring goes and the header becomes the server's past-tense summary.
  *
- * Unindented (polish L4, API-50): rows start on the message's own text column — no rail, no inset.
- * A step's 16px glyph (its connected app's logo, or its state) hangs in the 24px gutter before the
- * column, so the host keeps that gutter free. Each step can carry a `result` under its row (media,
- * a record card), on the same column. A turn whose only work was one quick step shows that step's
- * row instead of a "Worked for 2s · 1 step" summary (`WorkSummary` with `parts`).
+ * Steps: a kind icon joined to the next by a thin connector, the verb (foreground while live,
+ * muted and past tense once done), the record it touched as a plain `InlineChip`, and the result as
+ * plain muted text. Colour means state only: the accent ring, amber for needs you, red for a step
+ * that didn't finish (its detail unfolds to the plain error with Try again). No `font-pixel`, no
+ * working word (decision 65: the working line is the live step itself).
  *
- * The parts are the AI SDK's `UIMessage` part shapes, typed structurally here so the registry needs
- * no `ai` dependency: an app's `UIMessage` parts are assignable to `ChatPart`. Every sentence comes
- * from the server (`providerMetadata.vegastack`), so web, phone and Slack say the same words.
+ * The data stays the AI SDK's `UIMessage` parts, typed structurally so the registry needs no `ai`
+ * dependency. Every word comes from the server (`providerMetadata.vegastack`); the client never
+ * guesses a step's label. A turn with a task list (`data-tasklist`) shows its tasks as the steps.
  * ----------------------------------------------------------------------------------------------*/
+
+/** The kinds of step a work log draws, each with its icon. */
+export type WorkStepKind =
+  "search" | "read" | "check" | "update" | "draft" | "send" | "run";
 
 /** How much of a turn's work shows: the reader setting (Summary by default). */
 export type ChatDetail = "summary" | "normal" | "verbose";
@@ -60,6 +75,12 @@ export interface ChatWords {
   refusal?: { code: string; words: string };
   /** A `reasoning` part that is the agent narrating rather than thinking. */
   narration?: boolean;
+  /** The step's kind, for its icon. */
+  kind?: WorkStepKind;
+  /** The verb while the step runs: "Searching for" (`verb` is its past tense). */
+  live?: string;
+  /** The record the step touched, drawn as a plain `InlineChip`. */
+  record?: { kind: InlineChipKind; label: string; id?: string; href?: string };
 }
 
 /** Where an AI SDK tool part stands. */
@@ -160,20 +181,32 @@ function humanize(name: string): string {
   return words ? words[0]!.toUpperCase() + words.slice(1) : name;
 }
 
-/** A clock reading: `0:09`, `1:20`, `1:02:05`. */
-function formatClock(ms: number): string {
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
+
+/* ---------------------------------------------------------------------------------- the timer */
+
+/**
+ * An elapsed time as the work log says it: nothing under 5 seconds, then "12s", "1m 04s",
+ * "1h 02m".
+ *
+ * @example
+ * formatElapsed(64_000) // "1m 04s"
+ */
+function formatElapsed(ms: number): string | null {
   const total = Math.max(0, Math.floor(ms / 1000));
+  if (total < 5) return null;
+  if (total < 60) return `${total}s`;
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
-  const seconds = String(total % 60).padStart(2, "0");
-  return hours
-    ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`
-    : `${minutes}:${seconds}`;
+  if (hours) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  return `${minutes}m ${String(total % 60).padStart(2, "0")}s`;
 }
 
-const sinceMs = (iso: string | undefined, now: number) => {
-  const at = iso ? Date.parse(iso) : NaN;
-  return Number.isFinite(at) ? Math.max(0, now - at) : 0;
+/** Milliseconds since `at` (epoch ms or ISO); 0 when unknown. */
+const sinceMs = (at: number | string | undefined, now: number) => {
+  const ms = typeof at === "string" ? Date.parse(at) : (at ?? NaN);
+  return Number.isFinite(ms) ? Math.max(0, now - ms) : 0;
 };
 
 /** `Date.now()`, refreshed every second while `running`; a still reading otherwise. */
@@ -193,25 +226,25 @@ export interface WorkTimerProps extends Omit<
   React.ComponentProps<"span">,
   "children"
 > {
-  /** When the work started (ISO); the clock counts up from it while `running`. @default undefined */
-  startedAt?: string;
+  /** When the work started (epoch ms or ISO); the timer counts up from it while `running`. @default undefined */
+  startedAt?: number | string;
   /** A fixed reading, for settled work. Ignored while `running` with a `startedAt`. @default undefined */
   ms?: number;
-  /** Whether the clock ticks. @default true */
+  /** Whether the timer ticks. @default true */
   running?: boolean;
   /**
    * Working time already counted (waits on a person or a limit left out), as of `countedAt`; the
-   * clock counts on from it instead of from `startedAt`, so a live reading never runs ahead of the
+   * timer counts on from it instead of from `startedAt`, so a live reading never runs ahead of the
    * settled one. @default undefined
    */
   workedMs?: number;
-  /** When `workedMs` was counted (ISO). @default undefined */
-  countedAt?: string;
+  /** When `workedMs` was counted (epoch ms or ISO). @default undefined */
+  countedAt?: number | string;
 }
 
 /**
- * A live timer in tabular figures with its width reserved, so the words beside it never move: `0:09`,
- * `1:20`. It ticks once a second and keeps counting under reduced motion.
+ * A quiet timer in tabular figures: nothing under 5 seconds, then "12s", "1m 04s" (`formatElapsed`).
+ * It ticks once a second and keeps counting under reduced motion.
  *
  * @example
  * <WorkTimer startedAt={turn.startedAt} />
@@ -234,245 +267,851 @@ function WorkTimer({
   if (counted) reading = workedMs + (running ? sinceMs(countedAt, now) : 0);
   else if (ticking) reading = held.current = sinceMs(startedAt, now);
   else reading = ms ?? workedMs ?? held.current;
+  const shown = formatElapsed(reading);
+  if (shown == null) return null;
   return (
     <span
       data-slot="work-timer"
       // The server can't know the reader's clock; the first client tick corrects it.
       suppressHydrationWarning
-      className={cn("inline-block min-w-8 tabular-nums", className)}
+      className={cn("text-small text-muted-foreground tabular-nums", className)}
       {...props}
     >
-      {formatClock(reading)}
+      {shown}
     </span>
   );
 }
+
+/* -------------------------------------------------------------------------------- the header */
+
+/** The live ring: eight dots in the accent, stepping round (slower under reduced motion). */
+function DotRing({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="work-log-ring"
+      className={cn(
+        "relative block size-3.5 shrink-0 animate-[spin_1s_steps(8)_infinite] text-unread motion-reduce:animate-[spin_2.4s_steps(8)_infinite]",
+        className,
+      )}
+    >
+      {Array.from({ length: 8 }, (_, i) => (
+        <span
+          key={i}
+          className="absolute start-1/2 top-1/2 -ms-[1.35px] -mt-[1.35px] size-[2.7px] rounded-full bg-current"
+          style={{
+            transform: `rotate(${i * 45}deg) translateY(-5.6px)`,
+            opacity: 0.25 + (i / 7) * 0.75,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Needs you: an amber ring with its dot. */
+function WaitingRing() {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="work-log-ring"
+      data-waiting=""
+      className="relative block size-3.5 shrink-0 rounded-full border-[1.5px] border-tag-orange"
+    >
+      <span className="absolute inset-[2.5px] rounded-full bg-tag-orange" />
+    </span>
+  );
+}
+
+/**
+ * A label that swaps as the work moves on: the new words come in with `motion-swap` (blur to
+ * sharp) while the old ones fade, and the box's width follows the new words. Live words carry the
+ * `text-working` sweep. Nothing animates on mount.
+ */
+function LabelSwap({
+  value,
+  shimmer,
+  className,
+}: {
+  value: React.ReactNode;
+  shimmer?: boolean;
+  className?: string;
+}) {
+  const key = typeof value === "string" ? value : null;
+  const [seen, setSeen] = React.useState(key);
+  const [swaps, setSwaps] = React.useState<{
+    n: number;
+    prev: React.ReactNode;
+  }>({ n: 0, prev: null });
+  const last = React.useRef(value);
+  if (seen !== key) {
+    setSeen(key);
+    setSwaps((s) => ({ n: s.n + 1, prev: last.current }));
+  }
+  React.useEffect(() => {
+    last.current = value;
+  });
+  React.useEffect(() => {
+    if (swaps.prev == null) return;
+    const id = window.setTimeout(
+      () => setSwaps((s) => ({ ...s, prev: null })),
+      180,
+    );
+    return () => window.clearTimeout(id);
+  }, [swaps.prev]);
+  const measure = React.useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = React.useState<number>();
+  React.useLayoutEffect(() => {
+    const node = measure.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    // Measured again as web fonts load and widen the words.
+    const read = () => setWidth(node.offsetWidth + 1);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [key]);
+  const words = cn("whitespace-nowrap", shimmer && "text-working");
+  return (
+    <span
+      data-slot="work-log-label"
+      className={cn(
+        "relative inline-flex h-5 min-w-0 items-center transition-[width] duration-state ease-enter",
+        className,
+      )}
+      style={{ width }}
+    >
+      <span
+        ref={measure}
+        aria-hidden="true"
+        className={cn("invisible absolute start-0", words)}
+      >
+        {value}
+      </span>
+      {swaps.prev != null ? (
+        <span
+          key={`out-${swaps.n}`}
+          aria-hidden="true"
+          className={cn(
+            "absolute start-0 max-w-full animate-out overflow-hidden duration-quick fade-out-0 fill-mode-forwards motion-reduce:hidden",
+            words,
+          )}
+        >
+          {swaps.prev}
+        </span>
+      ) : null}
+      <span
+        key={`in-${swaps.n}`}
+        className={cn(
+          "absolute start-0 max-w-full truncate",
+          swaps.n > 0 && "motion-swap",
+          words,
+        )}
+      >
+        {value}
+      </span>
+    </span>
+  );
+}
+
+/* --------------------------------------------------------------------------------- the steps */
+
+/** One step of a work log, as the server words it (backend TH6). */
+export interface WorkStep {
+  /** A stable key. */
+  id: string;
+  /** What kind of work: its icon. */
+  kind: WorkStepKind;
+  /** The verb in both tenses: `{ live: "Drafting email to", past: "Drafted email to" }`. */
+  text: { live: string; past: string };
+  /** Where the step stands. */
+  status: "queued" | "working" | "done" | "failed";
+  /** The record it touched, as `<InlineChip plain …>` (or a person's chip). */
+  record?: React.ReactNode;
+  /** A plain, muted result once done: "14 lines", "21% · floor 18%". */
+  result?: React.ReactNode;
+  /** What unfolds under the step: its output, or the error with Try again (`StepError`). */
+  detail?: React.ReactNode;
+}
+
+const KIND_ICON: Record<WorkStepKind, typeof Search> = {
+  search: Search,
+  read: BookOpen,
+  check: Calculator,
+  update: PencilLine,
+  draft: Mail,
+  send: Send,
+  run: Zap,
+};
+
+const commonPrefix = (a: string, b: string) => {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i;
+};
+
+/** Props accepted by `StepRow`. */
+export interface StepRowProps {
+  /** The step. */
+  step: WorkStep;
+  /** The last step: no connector under its icon. @default false */
+  last?: boolean;
+  /** Whether its `detail` shows. @default false */
+  open?: boolean;
+  /** Opens or closes the detail; without it the chevron is not offered. @default undefined */
+  onOpenChange?: (open: boolean) => void;
+  /** Replaces the kind icon (a connected app's logo, monochrome in a thread). @default undefined */
+  icon?: React.ReactNode;
+  /** Extra classes on the row. @default undefined */
+  className?: string;
+}
+
+/**
+ * One step: its kind icon joined to the next by a thin connector, the verb (live in the foreground,
+ * past tense and muted once done; the changed part of the verb swaps with a blur), the record, the
+ * plain result and, with a `detail`, a chevron that unfolds it. A step that didn't finish shows a red
+ * dot in place of its icon.
+ *
+ * @example
+ * <StepRow step={{ id: "a3", kind: "check", text: { live: "Checking the margin", past: "Checked the margin" },
+ *   status: "done", result: "21% · floor 18%" }} />
+ */
+function StepRow({
+  step,
+  last = false,
+  open = false,
+  onOpenChange,
+  icon,
+  className,
+}: StepRowProps) {
+  const Icon = KIND_ICON[step.kind] ?? Zap;
+  const live = step.status === "working";
+  const failed = step.status === "failed";
+  const queued = step.status === "queued";
+  // The tense swaps (and the result fades in) only when a step settles on screen, never on mount.
+  const seen = React.useRef(step.status);
+  const settled = seen.current === "working" && step.status === "done";
+  React.useEffect(() => {
+    seen.current = step.status;
+  }, [step.status]);
+  const { live: present, past } = step.text;
+  const shared = commonPrefix(present, past);
+  const verb = live || queued ? present : past;
+  return (
+    <div
+      data-slot="step-row"
+      data-status={step.status}
+      data-kind={step.kind}
+      className={cn("relative flex min-w-0 gap-2.5", className)}
+    >
+      <span className="relative flex w-4 shrink-0 justify-center pt-0.75">
+        {failed ? (
+          <Circle
+            role="img"
+            aria-label="Didn't finish"
+            data-slot="step-row-failed"
+            className="mt-0.5 size-2.5 fill-current text-destructive"
+          />
+        ) : icon != null ? (
+          <span
+            aria-hidden="true"
+            className="flex size-3.5 items-center justify-center [&_svg]:size-3.5"
+          >
+            {icon}
+          </span>
+        ) : (
+          <Icon
+            aria-hidden="true"
+            strokeWidth={2}
+            className={cn(
+              "size-3.5",
+              live ? "text-foreground" : "text-muted-foreground/80",
+            )}
+          />
+        )}
+        {last ? null : (
+          <span
+            aria-hidden="true"
+            data-slot="step-row-connector"
+            className="absolute top-5.25 -bottom-1.5 w-px bg-foreground/16"
+          />
+        )}
+      </span>
+      <div className="min-w-0 flex-1 pb-2.5 text-sm">
+        <div
+          className={cn(
+            "flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-muted-foreground",
+            queued && "opacity-60",
+          )}
+        >
+          {failed ? (
+            <span className="text-foreground">{past}</span>
+          ) : (
+            <span
+              data-slot="step-row-verb"
+              className={live ? "font-medium text-foreground" : undefined}
+            >
+              {verb.slice(0, shared)}
+              <span
+                key={live ? "live" : "past"}
+                className={settled ? "inline-block motion-swap" : undefined}
+              >
+                {verb.slice(shared)}
+              </span>
+            </span>
+          )}
+          {step.record != null ? (
+            <span
+              data-slot="step-row-record"
+              className={cn(
+                "min-w-0",
+                live || failed ? "text-foreground" : "text-foreground/80",
+              )}
+            >
+              {step.record}
+            </span>
+          ) : null}
+          {step.result != null && step.status === "done" ? (
+            <span
+              data-slot="step-row-result"
+              className={cn(
+                "text-muted-foreground tabular-nums",
+                settled && "motion-swap",
+              )}
+            >
+              {step.result}
+            </span>
+          ) : null}
+          {step.detail != null && onOpenChange ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-expanded={open}
+              aria-label={open ? "Hide details" : "Show details"}
+              onClick={() => onOpenChange(!open)}
+              data-slot="step-row-toggle"
+              className="-my-1 size-5 self-center text-muted-foreground opacity-70 hover:bg-transparent aria-expanded:bg-transparent"
+            >
+              {open ? (
+                <ChevronUp aria-hidden="true" />
+              ) : (
+                <ChevronDown aria-hidden="true" />
+              )}
+            </Button>
+          ) : null}
+        </div>
+        {step.detail != null && open ? (
+          <div
+            data-slot="step-row-detail"
+            className="mt-1.5 min-w-0 motion-swap"
+          >
+            {step.detail}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Props accepted by `StepError`. */
+export interface StepErrorProps {
+  /** What went wrong, in plain words: "Q-212 is open in Priya's edit, so it's locked." */
+  children: React.ReactNode;
+  /** Tries the step again; without it no Try again is offered (the host decides). @default undefined */
+  onRetry?: () => void;
+  /** The retry's words. @default "Try again" */
+  retryLabel?: string;
+  /** Extra classes on the box. @default undefined */
+  className?: string;
+}
+
+/**
+ * A failed step's detail: the plain error in a hairline box, then a small Try again when the host
+ * offers one.
+ *
+ * @example
+ * <StepError onRetry={retry}>Q-212 is open in Priya's edit, so it's locked.</StepError>
+ */
+function StepError({
+  children,
+  onRetry,
+  retryLabel = "Try again",
+  className,
+}: StepErrorProps) {
+  return (
+    <div
+      data-slot="step-error"
+      className={cn(
+        "rounded-item border border-thread-hairline px-3 py-2 text-small",
+        className,
+      )}
+    >
+      <div className="text-muted-foreground">{children}</div>
+      {onRetry ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          shape="pill"
+          onClick={onRetry}
+          className="mt-2 px-3 text-small font-medium"
+        >
+          <RotateCcw aria-hidden="true" />
+          {retryLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------- the parts, as steps */
+
+/** Where one task of a `data-tasklist` stands. */
+export type TaskListItemState =
+  "pending" | "in_progress" | "completed" | "skipped" | "failed";
+
+/** One task of the chat contract's `data-tasklist` payload. */
+export interface TaskListDataItem {
+  id: string;
+  /** What the task is, in the imperative: "Check sources". */
+  text: string;
+  status: TaskListItemState;
+  /** Why a task was skipped or failed, in words. */
+  reason?: string;
+  /** How many of its Subagents are running. */
+  running?: number;
+  /** A finished group: the tasks it stands for. */
+  members?: {
+    id?: string;
+    text: string;
+    status: "completed" | "skipped";
+    reason?: string;
+  }[];
+}
+
+/** The chat contract's `data-tasklist` payload: when a turn has one, its tasks are the steps. */
+export interface TaskListData {
+  id: string;
+  state: "working" | "done" | "stopped";
+  items: TaskListDataItem[];
+  /** Why the list stopped, in words. */
+  reason?: string;
+  /** When the list started (ISO). */
+  startedAt?: string;
+  /** How long it took, once settled. */
+  elapsedMs?: number;
+}
+
+/** A step with the tool part it came from (none for a task). */
+interface DerivedStep {
+  step: WorkStep;
+  part?: ChatToolPart;
+}
+
+function taskSteps(data: TaskListData): DerivedStep[] {
+  return data.items.map((item) => {
+    const done = item.status === "completed" || item.status === "skipped";
+    const status: WorkStep["status"] =
+      item.status === "failed"
+        ? "failed"
+        : item.status === "in_progress"
+          ? "working"
+          : item.status === "pending"
+            ? "queued"
+            : "done";
+    const members = item.members?.length ? (
+      <ul className="flex flex-col gap-1 text-muted-foreground">
+        {item.members.map((member, index) => (
+          <li key={member.id ?? index}>
+            {member.text}
+            {member.status === "skipped"
+              ? ` · Skipped${member.reason ? `: ${member.reason}` : ""}`
+              : null}
+          </li>
+        ))}
+      </ul>
+    ) : undefined;
+    return {
+      step: {
+        id: item.id,
+        kind: "run",
+        text: { live: item.text, past: item.text },
+        status,
+        result:
+          item.status === "skipped"
+            ? `Skipped${item.reason ? `: ${item.reason}` : ""}`
+            : item.members?.length && done
+              ? plural(item.members.length, "task")
+              : item.running
+                ? `${item.running} running`
+                : undefined,
+        detail:
+          item.status === "failed" ? (
+            <StepError>{item.reason ?? "This task didn't finish."}</StepError>
+          ) : (
+            members
+          ),
+      },
+    };
+  });
+}
+
+function toolStep(
+  part: ChatToolPart,
+  showInput: boolean,
+  resolver: InlineChipResolver | null,
+  renderResult?: (part: ChatToolPart) => React.ReactNode,
+  onRetryStep?: (part: ChatToolPart) => void,
+): DerivedStep {
+  const words = wordsOf(part);
+  const named = words.subject ?? part.title ?? humanize(toolNameOf(part));
+  const running = isToolRunning(part) || part.state === "approval-requested";
+  const failed =
+    part.state === "output-error" || part.state === "output-denied";
+  // Without a verb the subject is the whole line: "Submit form".
+  const past =
+    words.verb ??
+    (part.state === "output-error"
+      ? "Couldn't run"
+      : part.state === "output-denied"
+        ? "Didn't run"
+        : named);
+  const present = words.live ?? (words.verb ? past : named);
+  const record = words.record ? (
+    <InlineChip
+      plain
+      kind={words.record.kind}
+      label={words.record.label}
+      targetId={words.record.id}
+      href={words.record.href}
+    />
+  ) : words.verb ? (
+    words.subject
+  ) : failed ? (
+    named
+  ) : undefined;
+  let detail: React.ReactNode;
+  if (part.state === "output-error")
+    detail = (
+      <StepError onRetry={onRetryStep ? () => onRetryStep(part) : undefined}>
+        {part.errorText ?? words.meta ?? "This step didn't finish."}
+      </StepError>
+    );
+  else if (part.state === "output-denied")
+    detail = (
+      <StepError>
+        {words.refusal?.words ??
+          part.approval?.reason ??
+          "This step wasn't allowed."}
+      </StepError>
+    );
+  else if (!running) {
+    const input = showInput ? inputText(part.input, resolver) : null;
+    const result = renderResult?.(part);
+    if (input != null || result != null)
+      detail = (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          {input != null ? (
+            <pre
+              data-slot="step-row-input"
+              className="relative max-h-40 overflow-auto rounded-item border border-thread-hairline px-2 py-1 font-mono text-xs whitespace-pre-wrap text-muted-foreground"
+            >
+              {input}
+            </pre>
+          ) : null}
+          {result}
+        </div>
+      );
+  }
+  return {
+    part,
+    step: {
+      id: part.toolCallId,
+      kind: words.kind ?? "run",
+      text: { live: present, past },
+      status: failed ? "failed" : running ? "working" : "done",
+      record,
+      result: failed ? undefined : words.meta,
+      detail,
+    },
+  };
+}
+
+/** The steps a turn's parts make: its task list's tasks when it has one, else its tool calls. */
+function stepsOf(
+  parts: readonly ChatPart[],
+  showInput: boolean,
+  resolver: InlineChipResolver | null,
+  renderResult?: (part: ChatToolPart) => React.ReactNode,
+  onRetryStep?: (part: ChatToolPart) => void,
+): DerivedStep[] {
+  const list = parts.find((part) => part.type === "data-tasklist") as
+    (ChatPart & { data?: TaskListData }) | undefined;
+  if (list?.data?.items) return taskSteps(list.data);
+  return parts
+    .filter(
+      (part): part is ChatToolPart => isToolPart(part) && !isSubagentPart(part),
+    )
+    .map((part) =>
+      toolStep(part, showInput, resolver, renderResult, onRetryStep),
+    );
+}
+
+/** A thought, in Normal and Verbose: muted, two lines until Verbose. Mentions as this reader may see them. */
+function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
+  const text = useShownText()(markdown);
+  return (
+    <p
+      data-slot="work-note"
+      className={cn(
+        "min-w-0 ps-6.5 pb-2.5 text-sm whitespace-pre-line text-muted-foreground",
+        clamp && "line-clamp-2",
+      )}
+    >
+      {text}
+    </p>
+  );
+}
+
+/* ----------------------------------------------------------------------------------- the log */
 
 /** A turn is "stuck" after this long with no new event. */
 const STUCK_AFTER_MS = 45_000;
 /** "Keep waiting" quiets the stuck line for this long. */
 const KEEP_WAITING_MS = 5 * 60_000;
 
-/** Props accepted by `LiveLine`. */
-export interface LiveLineProps {
-  /** The current step, in words: "Searching the web", "Running 4 Subagents". */
-  words: React.ReactNode;
-  /**
-   * Who is working: the screen reader's status ("William is working: Searching the web") and the
-   * stuck line ("William is waiting on Xero"). @default undefined
-   */
-  agentName?: string;
-  /** When the turn started (ISO); the timer counts from it. @default undefined */
-  startedAt?: string;
-  /** Working time so far, as of `countedAt`; the timer counts on from it (see `WorkTimer`). @default undefined */
-  workedMs?: number;
-  /** When `workedMs` was counted (ISO). @default undefined */
-  countedAt?: string;
-  /** The turn waits on a person or a limit: the timer holds still. @default false */
-  paused?: boolean;
-  /**
-   * How many steps have finished: "· 3 steps" before the timer, the number rising once each time a
-   * step lands (`motion-number`). @default undefined
-   */
-  steps?: number;
-  /**
-   * No work has started yet ("Thinking") or the turn is paused: the spinner pulses (`waiting`)
-   * instead of striking. @default false
-   */
+/** Props accepted by `WorkLog`. */
+export interface WorkLogProps {
+  /** The turn's parts: its tool calls (Subagents have their own block), thoughts and task list. */
+  parts: readonly ChatPart[];
+  /** The turn is running: the ring, the live label and the ticking timer. @default a step is running */
+  live?: boolean;
+  /** The turn waits on the person (an amber ring). @default a step asks for approval */
   waiting?: boolean;
+  /** The header's live words, when the server says them (`data-status`). @default the live step's words */
+  label?: React.ReactNode;
+  /** The settled header, the server's past-tense summary: "Read 2 records, updated 1 quote". @default "N steps" */
+  summary?: React.ReactNode;
+  /** When the turn started (epoch ms): the timer, from 5 s. @default undefined */
+  startedAt?: number;
+  /** Working time, waits excluded; while live, as of `countedAt` (see `WorkTimer`). @default undefined */
+  workedMs?: number;
+  /** When `workedMs` was counted (epoch ms or ISO). @default undefined */
+  countedAt?: number | string;
+  /** Whether the steps show (controlled). @default open while live, folded once settled */
+  open?: boolean;
+  /** Called when the header folds or unfolds the steps. @default undefined */
+  onOpenChange?: (open: boolean) => void;
+  /** The reader setting: Normal adds thoughts; Verbose opens every step and shows its call's input. @default "summary" */
+  detail?: ChatDetail;
+  /** Replaces a step's kind icon (a connected app's logo); `null` keeps the kind icon. @default undefined */
+  toolIcon?: (part: ChatToolPart) => React.ReactNode;
+  /** What a step produced (media, a record card, a draft preview), unfolding under it. @default undefined */
+  renderResult?: (part: ChatToolPart) => React.ReactNode;
+  /** Tries a failed step again: its Try again (offered only with this). @default undefined */
+  onRetryStep?: (part: ChatToolPart) => void;
+  /** Who is working, for the screen reader's status and the stuck line. @default undefined */
+  agentName?: string;
+  /** When the turn's last event arrived (ISO); 45 s later a line says what it waits on. @default undefined */
+  lastEventAt?: string;
   /** What the turn waits on, for the stuck line: "4 Subagents", "you". @default undefined */
   waitingOn?: string;
-  /** When the turn's last event arrived (ISO); 45s later the stuck line shows. @default undefined */
-  lastEventAt?: string;
-  /** Forces the stuck line on or off; by default it follows `lastEventAt`. @default undefined */
-  stuck?: boolean;
-  /** The stuck line's Stop: the composer's Stop. @default undefined */
+  /** The stuck line's Stop (the composer's Stop). @default undefined */
   onStop?: () => void;
   /** The stuck line's Keep waiting; it also quiets the line for five minutes. @default undefined */
   onKeepWaiting?: () => void;
-  /** Whether the work log under the line is open; with `onToggle` the line is its trigger. @default undefined */
-  open?: boolean;
-  /** Opens or closes the work log. @default undefined */
-  onToggle?: () => void;
   /** Extra classes on the root. @default undefined */
   className?: string;
 }
 
-/** Counts the changes of `value` after the first render: 0 until it changes, so nothing animates on mount. */
-function useBump(value: string | number | null): number {
-  const [seen, setSeen] = React.useState(value);
-  const [bump, setBump] = React.useState(0);
-  if (seen !== value) {
-    setSeen(value);
-    setBump((b) => b + 1);
-  }
-  return bump;
-}
-
-const LINE =
-  "-mx-2 flex h-7 w-fit max-w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-item px-2 text-start text-sm text-muted-foreground";
-
-// The summary wraps rather than cut its counts at a phone's width (C16): the line grows, and its
-// chevron stays on the first line.
-const WRAP = "h-auto min-h-7 items-start py-1 whitespace-normal text-pretty";
-
-function Chevron({ open, className }: { open?: boolean; className?: string }) {
-  return (
-    <ChevronRight
-      aria-hidden="true"
-      strokeWidth={1.5}
-      data-open={open ? "" : undefined}
-      data-icon-tone="muted"
-      className={cn(
-        "size-3.5 shrink-0 transition-transform duration-state ease-enter data-open:rotate-90 rtl:rotate-180 rtl:data-open:rotate-90",
-        className,
-      )}
-    />
-  );
-}
-
 /**
- * The turn's one moving thing: the bolt spinner (hung in the 24px gutter, on the steps' icon column),
- * the current step in words and a live timer, in one 28px line. After 45 seconds with no event a second line says what the turn waits on, with Stop
- * and Keep waiting. When the answer starts, swap it for `WorkSummary`: same height, no reflow.
+ * One turn's work: a header (the live ring, the live step's words swapping as it moves on, a timer
+ * from 5 s and a fold chevron; once settled, the past-tense summary) over its steps (`StepRow`).
+ * The steps come from the parts; a step that didn't finish unfolds to its error.
  *
  * @example
- * <LiveLine words="Searching the web" startedAt={turn.startedAt} lastEventAt={turn.lastEventAt}
- *   waitingOn="4 Subagents" onStop={stop} open={open} onToggle={toggle} />
+ * <WorkLog parts={message.parts} live={running} startedAt={turn.startedAt}
+ *   summary={turn.summary} open={open} onOpenChange={setOpen} />
  */
-function LiveLine({
-  words,
-  agentName,
+function WorkLog({
+  parts,
+  live: liveProp,
+  waiting: waitingProp,
+  label,
+  summary,
   startedAt,
   workedMs,
   countedAt,
-  paused = false,
-  steps,
-  waiting = false,
-  waitingOn,
+  open: openProp,
+  onOpenChange,
+  detail = "summary",
+  toolIcon,
+  renderResult,
+  onRetryStep,
+  agentName,
   lastEventAt,
-  stuck,
+  waitingOn,
   onStop,
   onKeepWaiting,
-  open,
-  onToggle,
   className,
-}: LiveLineProps) {
+}: WorkLogProps) {
+  const verbose = detail === "verbose";
+  const resolver = useInlineChipResolver();
+  const derived = stepsOf(parts, verbose, resolver, renderResult, onRetryStep);
+  const steps = derived.map((d) => d.step);
+  const notes =
+    detail === "summary"
+      ? []
+      : parts.filter(
+          (part): part is ChatReasoningPart =>
+            part.type === "reasoning" &&
+            Boolean((part as ChatReasoningPart).text?.trim()),
+        );
+  const asking = parts.some(
+    (part) => isToolPart(part) && part.state === "approval-requested",
+  );
+  const live = liveProp ?? steps.some((s) => s.status === "working");
+  const waiting = live && (waitingProp ?? asking);
+  const current = [...derived]
+    .reverse()
+    .find((d) => d.step.status === "working");
+
+  // Open while it works and folded once it settles, unless the person (or the host) says otherwise.
+  const [manual, setManual] = React.useState<boolean | null>(null);
+  const [seenLive, setSeenLive] = React.useState(live);
+  if (seenLive !== live) {
+    setSeenLive(live);
+    setManual(null);
+  }
+  const open = openProp ?? manual ?? (live || verbose);
+  const setOpen = (next: boolean) => {
+    setManual(next);
+    onOpenChange?.(next);
+  };
+  const [stepOpen, setStepOpen] = React.useState<Record<string, boolean>>({});
+
+  let words: React.ReactNode;
+  if (!live) words = summary ?? plural(steps.length, "step");
+  else if (label != null) words = label;
+  else if (waiting) words = "Waiting on you";
+  else if (current) {
+    const w = current.part ? wordsOf(current.part) : {};
+    words =
+      w.doing ??
+      [
+        current.step.text.live,
+        current.part && w.verb ? (w.record?.label ?? w.subject) : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
+  } else words = "Starting";
+
+  // The stuck line: after 45 s with no event, what the turn waits on, with Stop and Keep waiting.
   const [quietUntil, setQuietUntil] = React.useState(0);
-  const watching =
-    (stuck === undefined && lastEventAt != null) || quietUntil > 0;
-  const now = useNow(watching);
+  const now = useNow(live && (lastEventAt != null || quietUntil > 0));
   const quiet = sinceMs(lastEventAt, now);
-  // Keep waiting quiets the line whether it was derived or forced.
-  const isStuck =
-    (stuck ?? (lastEventAt != null && quiet >= STUCK_AFTER_MS)) &&
-    now >= quietUntil;
-  // A new step's words fade in once and a landed step's count rises once — never on mount.
-  const wordsBump = useBump(typeof words === "string" ? words : null);
-  const stepsBump = useBump(steps ?? null);
-  const content = (
+  const stuck =
+    live && lastEventAt != null && quiet >= STUCK_AFTER_MS && now >= quietUntil;
+
+  const foldable = steps.length > 0 || notes.length > 0;
+  const time = live ? (
+    <WorkTimer
+      startedAt={startedAt}
+      workedMs={workedMs}
+      countedAt={countedAt}
+      running={!waiting}
+      aria-hidden="true"
+      className="ms-2 shrink-0"
+    />
+  ) : workedMs != null && formatElapsed(workedMs) ? (
+    <span
+      data-slot="work-timer"
+      className="ms-2 shrink-0 text-small text-muted-foreground tabular-nums"
+    >
+      {formatElapsed(workedMs)}
+    </span>
+  ) : null;
+  const header = (
     <>
       <span
-        key={wordsBump}
-        data-slot="live-line-words"
+        aria-hidden="true"
         className={cn(
-          "min-w-0 truncate font-pixel text-muted-foreground",
-          wordsBump > 0 && "animate-in duration-quick ease-enter fade-in-0",
+          "flex shrink-0 items-center overflow-hidden transition-[width,opacity,margin] duration-state ease-enter",
+          live ? "me-2 w-3.5 opacity-100" : "me-0 w-0 opacity-0",
         )}
       >
-        {/* MOT-19: the live words ("Thinking", the step's verb) carry the one sweep, on their own
-            span so a new step's fade-in never replaces it; a paused turn waits, so its words hold
-            still. */}
-        {paused ? words : <span className="shimmer-live">{words}</span>}
+        {live ? waiting ? <WaitingRing /> : <DotRing /> : null}
       </span>
-      {steps ? (
-        <>
-          <span aria-hidden="true">·</span>
-          <span data-slot="live-line-steps" className="shrink-0 tabular-nums">
-            <span
-              key={stepsBump}
-              className={cn("inline-block", stepsBump > 0 && "motion-number")}
-            >
-              {steps}
-            </span>
-            {steps === 1 ? " step" : " steps"}
-          </span>
-        </>
-      ) : null}
-      {startedAt || (workedMs != null && countedAt) ? (
-        <>
-          <span aria-hidden="true">·</span>
-          <WorkTimer
-            startedAt={startedAt}
-            workedMs={workedMs}
-            countedAt={countedAt}
-            running={!paused}
+      <LabelSwap
+        value={words}
+        shimmer={live && !waiting}
+        className={
+          !live
+            ? "text-foreground/90"
+            : waiting
+              ? "text-tag-orange-text"
+              : undefined
+        }
+      />
+      {time}
+      {foldable ? (
+        open ? (
+          <ChevronUp
             aria-hidden="true"
+            className="ms-1 size-3.5 shrink-0 text-muted-foreground"
           />
-        </>
+        ) : (
+          <ChevronDown
+            aria-hidden="true"
+            className="ms-1 size-3.5 shrink-0 text-muted-foreground"
+          />
+        )
       ) : null}
-      {onToggle ? <Chevron open={open} /> : null}
     </>
   );
+
   return (
     <div
-      data-slot="live-line"
-      data-stuck={isStuck ? "" : undefined}
-      className={cn("relative flex min-w-0 flex-col", className)}
+      data-slot="work-log"
+      data-state={live ? (waiting ? "waiting" : "working") : "done"}
+      className={cn("min-w-0", className)}
     >
-      {/* Agent presence (COL-32): the bolt is the turn's one presence mark; the words stay muted
-          ink (R14: agent text is never presence-coloured). The bolt hangs in the 16px icon column of the gutter, the same column as the steps' glyphs below
-          (polish L4), so the words start on the text column. */}
-      <span
-        aria-hidden="true"
-        data-slot="live-line-gutter"
-        className="absolute -start-6 top-1.5 flex size-4 items-center justify-center"
-      >
-        <AgentActivityMark state={waiting ? "thinking" : "working"} />
-      </span>
-      {onToggle ? (
+      {foldable ? (
         <Button
           variant="ghost"
-          aria-expanded={open ?? false}
-          onClick={onToggle}
-          className={cn(
-            LINE,
-            "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
-          )}
-          data-slot="live-line-trigger"
-          data-disclosure=""
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          data-slot="work-log-header"
+          className="h-7 max-w-full justify-start gap-0 border-0 px-0 text-sm font-normal hover:bg-transparent aria-expanded:bg-transparent"
         >
-          {content}
+          {header}
         </Button>
       ) : (
-        <div className={LINE}>{content}</div>
+        <div
+          data-slot="work-log-header"
+          className="flex h-7 max-w-full items-center text-sm"
+        >
+          {header}
+        </div>
       )}
       {/* The words, for a screen reader: polite, and never the ticking timer. */}
-      <span role="status" className="sr-only">
-        {agentName ? `${agentName} is working: ` : null}
-        {words}
-      </span>
-      {isStuck ? (
+      {live ? (
+        <span role="status" className="sr-only">
+          {agentName ? `${agentName} is working: ` : null}
+          {words}
+        </span>
+      ) : null}
+      {stuck ? (
         <div
-          data-slot="live-line-stuck"
-          className="flex min-h-7 min-w-0 animate-in flex-wrap items-center gap-x-3 gap-y-1 pe-2 text-xs text-muted-foreground duration-quick fade-in-0"
+          data-slot="work-log-stuck"
+          className="flex min-h-7 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground motion-swap"
         >
           <span className="min-w-0">
-            {/* Human and specific: who waits on what ("Scout is waiting on Xero"). */}
             {waitingOn
               ? agentName
                 ? `${agentName} is waiting on ${waitingOn}`
                 : `Waiting on ${waitingOn}`
               : "No news for a while"}
-            {lastEventAt ? (
-              <>
-                {" · last step "}
-                <span className="tabular-nums">
-                  {formatClock(quiet).replace(/^0:/, "")}
-                  {quiet < 60_000 ? "s" : ""}
-                </span>
-                {" ago"}
-              </>
-            ) : null}
+            {` · last step ${formatElapsed(quiet) ?? "just now"}${formatElapsed(quiet) ? " ago" : ""}`}
           </span>
           <span className="flex items-center gap-1">
             {onStop ? (
@@ -493,191 +1132,100 @@ function LiveLine({
           </span>
         </div>
       ) : null}
+      {foldable ? (
+        <Collapsible open={open}>
+          <CollapsibleContent data-slot="work-log-steps" className="min-w-0">
+            <div className="pt-2">
+              {notes.map((note, index) => (
+                <WorkNote
+                  key={`note-${index}`}
+                  text={note.text.trim()}
+                  clamp={!verbose}
+                />
+              ))}
+              {derived.map(({ step, part }, index) => (
+                <StepRow
+                  key={step.id}
+                  step={step}
+                  last={index === derived.length - 1}
+                  icon={part ? (toolIcon?.(part) ?? undefined) : undefined}
+                  open={
+                    stepOpen[step.id] ?? (verbose || step.status === "failed")
+                  }
+                  onOpenChange={(next) =>
+                    setStepOpen((s) => ({ ...s, [step.id]: next }))
+                  }
+                />
+              ))}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      ) : null}
     </div>
   );
 }
 
-/** Props accepted by `WorkSummary`. */
-export interface WorkSummaryProps {
-  /** The settled sentence: "Worked for 41s · searched 3 times, opened 4 sites". */
-  summary: React.ReactNode;
-  /** Whether the work log is open. */
-  open: boolean;
-  /** Opens or closes the work log; without it the line is plain text (no log to open). @default undefined */
-  onToggle?: () => void;
-  /** Fade in: only when it replaces a live line, never on a history load. @default false */
-  animate?: boolean;
-  /**
-   * The turn's parts. With them, a turn whose only work was one quick step (`isTrivialWork`) shows
-   * that step's own row — and its `renderResult` — instead of the summary line, so "Worked for 2s
-   * · 1 step" never stands over a single search. @default undefined
-   */
-  parts?: readonly ChatPart[];
-  /** The turn's working time, for `isTrivialWork`. @default undefined */
-  workedMs?: number;
-  /** A step's result under its row, for the single-step case (see `WorkLog`). @default undefined */
-  renderResult?: (part: ChatToolPart) => React.ReactNode;
-  /** A step's connected-app logo, for the single-step case (see `WorkLog`). @default undefined */
-  toolIcon?: (part: ChatToolPart) => React.ReactNode;
-  /** Extra classes on the line. @default undefined */
-  className?: string;
-}
+/* -------------------------------------------------------------------------- the streamed answer */
 
-/** A step this quick, alone in its turn, needs no summary line. */
-const TRIVIAL_STEP_MS = 3000;
-
-/**
- * Whether a turn's work is one quick step and nothing else: exactly one tool call (no thinking
- * notes), settled without an error or a refusal, in under 3 seconds. Such a turn shows the step's
- * own row instead of a summary line.
- *
- * @example
- * isTrivialWork(message.parts, turn.workedMs) // one 1.2s search → true
- */
-function isTrivialWork(parts: readonly ChatPart[], workedMs?: number): boolean {
-  const work = parts.filter(isWorkPart);
-  if (work.length !== 1 || !isToolPart(work[0]!)) return false;
-  const step = work[0] as ChatToolPart;
-  if (step.state !== "output-available" || step.preliminary) return false;
-  const ms = wordsOf(step).durationMs ?? workedMs;
-  return ms != null && ms < TRIVIAL_STEP_MS;
+/** Props accepted by `StreamText`. */
+export interface StreamTextProps extends Omit<
+  React.ComponentProps<"p">,
+  "children"
+> {
+  /** The answer so far: words (a string) or a list of words and whole units (a record chip, a figure). */
+  children: string | readonly React.ReactNode[];
+  /** Still streaming: new words sharpen in, and the paragraph keeps its one line. @default false */
+  streaming?: boolean;
 }
 
 /**
- * A turn's settled work as one muted sentence and a chevron, the same 28px as `LiveLine`, which it
- * replaces in place with a quick fade. Something that changed the outcome adds words, never colour.
+ * The answer as it streams: each new word (or whole unit, like a record chip) sharpens from a soft
+ * blur (`motion-swap` on the stream-word duration; a fade only under reduced motion). The paragraph
+ * reserves a line before the first word, and takes `text-wrap: pretty` only once it completes, so
+ * lines never re-break while the reader follows them.
  *
  * @example
- * <WorkSummary summary="Worked for 41s · searched 3 times, opened 4 sites" open={open} onToggle={toggle} />
+ * <StreamText streaming={part.state === "streaming"}>{part.text}</StreamText>
  */
-function WorkSummary({
-  summary,
-  open,
-  onToggle,
-  animate = false,
-  parts,
-  workedMs,
-  renderResult,
-  toolIcon,
+function StreamText({
+  children,
+  streaming = false,
   className,
-}: WorkSummaryProps) {
-  if (parts && isTrivialWork(parts, workedMs)) {
-    const step = parts.find(isWorkPart) as ChatToolPart;
-    return (
-      <div
-        data-slot="work-summary"
-        data-single-step=""
-        className={cn(
-          "min-w-0",
-          animate && "animate-in duration-quick fade-in-0",
-          className,
-        )}
-      >
-        <WorkToolRow
-          part={step}
-          showInput={false}
-          icon={toolIcon?.(step)}
-          result={renderResult?.(step)}
-        />
-      </div>
-    );
-  }
-  if (!onToggle)
-    return (
-      <p
-        data-slot="work-summary"
-        className={cn(
-          LINE,
-          WRAP,
-          animate && "animate-in duration-quick fade-in-0",
-          className,
-        )}
-      >
-        <span className="min-w-0">{summary}</span>
-      </p>
-    );
+  ...props
+}: StreamTextProps) {
+  const tokens: React.ReactNode[] = (
+    typeof children === "string" ? [children] : children
+  ).flatMap((token) =>
+    typeof token === "string" ? token.split(/\s+/).filter(Boolean) : [token],
+  );
   return (
-    <Button
-      variant="ghost"
-      aria-expanded={open}
-      onClick={onToggle}
-      data-slot="work-summary"
-      data-disclosure=""
-      className={cn(
-        LINE,
-        WRAP,
-        "border-0 font-normal hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
-        animate && "animate-in duration-quick fade-in-0",
-        className,
-      )}
+    <p
+      data-slot="stream-text"
+      data-streaming={streaming ? "" : undefined}
+      className={cn("min-h-lh", !streaming && "text-pretty", className)}
+      {...props}
     >
-      <span className="min-w-0">{summary}</span>
-      {/* On the first line's centre: 14px on a 20px line. */}
-      <Chevron open={open} className="mt-0.75" />
-    </Button>
+      {tokens.map((token, index) => {
+        const next = tokens[index + 1];
+        const gap =
+          next != null &&
+          !(typeof next === "string" && /^[,.;:!?)]/.test(next));
+        return (
+          <span
+            key={index}
+            className={cn(
+              streaming &&
+                "motion-swap [animation-duration:var(--duration-stream-word)]",
+            )}
+          >
+            {token}
+            {gap ? " " : null}
+          </span>
+        );
+      })}
+    </p>
   );
 }
-
-/**
- * A thought or narration: 14px muted like every step, two lines until opened (when it runs longer
- * than two). The agent's Markdown, shown as plain text with its mentions as this reader may see
- * them (`useShownText`), never a restricted one's stored label or id.
- */
-function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
-  const text = useShownText()(markdown);
-  const [open, setOpen] = React.useState(false);
-  const [overflows, setOverflows] = React.useState(false);
-  // A callback ref: the measured span remounts when the note turns into a button and back.
-  const [node, setNode] = React.useState<HTMLSpanElement | null>(null);
-  React.useLayoutEffect(() => {
-    if (!clamp || !node) return;
-    const measure = () => {
-      // Measured while clamped; once opened the answer is already known.
-      if (node.classList.contains("line-clamp-2"))
-        setOverflows(node.scrollHeight > node.clientHeight + 1);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [clamp, text, node]);
-  const body = (
-    <span
-      ref={setNode}
-      className={cn("min-w-0", clamp && !open && "line-clamp-2")}
-    >
-      {text}
-    </span>
-  );
-  if (!clamp || !overflows)
-    return (
-      <p
-        data-slot="work-note"
-        className="-mx-2 min-w-0 px-2 py-0.5 text-sm whitespace-pre-line text-muted-foreground"
-      >
-        {body}
-      </p>
-    );
-  return (
-    <Button
-      variant="ghost"
-      aria-expanded={open}
-      onClick={() => setOpen((value) => !value)}
-      data-slot="work-note"
-      data-disclosure=""
-      className="-mx-2 h-auto w-[calc(100%+1rem)] justify-start rounded-item border-0 px-2 py-0.5 text-start text-sm font-normal whitespace-pre-line text-muted-foreground hover:text-muted-foreground aria-expanded:bg-transparent aria-expanded:text-muted-foreground"
-    >
-      {body}
-    </Button>
-  );
-}
-
-const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
-  "input-streaming": "Running",
-  "input-available": "Running",
-  "approval-requested": "Waiting on you",
-  "approval-responded": "Running",
-};
 
 /**
  * A call's input as this reader may see it: first its plain JSON form (one `JSON.parse(
@@ -730,203 +1278,7 @@ function inputText(
   }
 }
 
-/** A step's state, as the glyph in its gutter. */
-function stepStatus(part: ChatToolPart): ChatStatus {
-  if (part.state === "output-error") return "failed";
-  if (part.state === "output-denied") return "skipped";
-  if (part.state === "approval-requested") return "needs-you";
-  return isToolRunning(part) ? "running" : "done";
-}
-
-/**
- * A step's 16px glyph, hung in the 24px gutter before the text column: the connected app's logo
- * when it has one, else its state (a still bolt while it runs). A step that settles while on screen plays `motion-check` once;
- * one loaded from history is still.
- */
-function StepGlyph({
-  part,
-  icon,
-}: {
-  part: ChatToolPart;
-  icon?: React.ReactNode;
-}) {
-  const status = stepStatus(part);
-  const seen = React.useRef(status);
-  const settled = seen.current === "running" && status === "done";
-  React.useEffect(() => {
-    seen.current = status;
-  }, [status]);
-  return (
-    <span
-      aria-hidden="true"
-      data-slot="work-row-gutter"
-      className="absolute -start-6 top-1.5 flex size-4 items-center justify-center [&_svg:not([data-slot=text-spinner-bolt])]:size-4"
-    >
-      {icon != null ? (
-        icon
-      ) : status === "running" ? (
-        // A running step is the bolt (ICO-8), never a circled glyph — held still: the live line
-        // above is the turn's one moving thing (one Strike per turn), so this bolt doesn't spin.
-        <TextSpinner
-          label=""
-          data-slot="work-row-bolt"
-          className="text-muted-foreground [&_circle]:animate-none"
-        />
-      ) : (
-        <StatusGlyph
-          status={status}
-          label={null}
-          className={cn("text-muted-foreground", settled && "motion-check")}
-        />
-      )}
-    </span>
-  );
-}
-
-/**
- * One tool call as a row: its glyph in the gutter, a muted verb, the subject, muted meta, and the
- * step's `result` under it on the same column.
- */
-function WorkToolRow({
-  part,
-  showInput,
-  icon,
-  result,
-}: {
-  part: ChatToolPart;
-  showInput: boolean;
-  icon?: React.ReactNode;
-  result?: React.ReactNode;
-}) {
-  const words = wordsOf(part);
-  const name = humanize(toolNameOf(part));
-  const chipResolver = useInlineChipResolver();
-  let verb = words.verb;
-  let meta: React.ReactNode = words.meta;
-  if (part.state === "output-error") {
-    verb ??= "Couldn't call";
-    meta = part.errorText ?? meta;
-  } else if (part.state === "output-denied") {
-    verb ??= "Didn't";
-    meta = words.refusal?.words ?? part.approval?.reason ?? meta;
-  } else if (isToolRunning(part) || part.state === "approval-requested") {
-    meta = STATE_WORDS[part.state] ?? "Running";
-  }
-  const input = showInput ? inputText(part.input, chipResolver) : null;
-  return (
-    <div
-      data-slot="work-row"
-      data-state={part.state}
-      className="relative min-w-0"
-    >
-      <StepGlyph part={part} icon={icon} />
-      <ThreadBlockRow
-        verb={verb}
-        subject={words.subject ?? part.title ?? name}
-        meta={meta}
-        durationMs={isToolRunning(part) ? undefined : words.durationMs}
-      />
-      {input ? (
-        <pre
-          data-slot="work-row-input"
-          className="relative -mx-2 mb-1 max-h-40 overflow-auto rounded-block bg-chat-card px-2 py-1 font-mono text-xs whitespace-pre-wrap text-muted-foreground"
-        >
-          {input}
-        </pre>
-      ) : null}
-      {result != null ? (
-        <div data-slot="work-row-result" className="min-w-0 pt-1 pb-2">
-          {result}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/** Props accepted by `WorkLog`. */
-export interface WorkLogProps {
-  /** The turn's parts; only thoughts and tool calls draw (Subagents have their own block). */
-  parts: readonly ChatPart[];
-  /** Verbose opens the notes and shows each call's input. @default "summary" */
-  detail?: ChatDetail;
-  /** Whether the log shows; it opens and closes on the chat motion. @default true */
-  open?: boolean;
-  /**
-   * The logo of the connected app a call used (`ConnectionIcon`), before its verb; `null` for a
-   * call of VegaStack's own tools, which shows its state glyph instead. It hangs in the gutter.
-   * @default undefined
-   */
-  toolIcon?: (part: ChatToolPart) => React.ReactNode;
-  /**
-   * What a step produced, under its row on the text column: `MessageMedia` for images, video and
-   * frames, a `RecordCard` for a record it made, a few source chips. Return `null` for none.
-   * @default undefined
-   */
-  renderResult?: (part: ChatToolPart) => React.ReactNode;
-  /** Extra classes on the log. @default undefined */
-  className?: string;
-}
-
-/**
- * The rows of a turn's work on the message's own text column — no rail, no inset: each tool call as
- * a muted verb, the subject in the body ink and muted meta and duration, its 16px glyph (state, or
- * the connected app's logo) in the gutter and its `renderResult` under it; the agent's thinking as
- * 13px muted notes clamped to two lines. Opened by `LiveLine` or `WorkSummary`.
- *
- * @example
- * <WorkSummary summary={turn.summary} parts={message.parts} open={open} onToggle={toggle} />
- * <WorkLog parts={message.parts} detail="normal" open={open}
- *   renderResult={(step) => <MessageMedia items={mediaOf(step)} />} />
- */
-function WorkLog({
-  parts,
-  detail = "summary",
-  open = true,
-  toolIcon,
-  renderResult,
-  className,
-}: WorkLogProps) {
-  const verbose = detail === "verbose";
-  const rows = parts.filter(isWorkPart);
-  return (
-    <Collapsible
-      open={open}
-      data-slot="work-log-root"
-      // The panel clips, so it reaches 32px into the start gutter (the steps' glyphs and the rows'
-      // hanging fills) and 8px into the end one, and pads back: the rows stay on the text column.
-      className="min-w-0 [&>[data-slot=work-log]]:-ms-8 [&>[data-slot=work-log]]:-me-2 [&>[data-slot=work-log]]:w-[calc(100%+2.5rem)]"
-    >
-      <CollapsibleContent
-        data-slot="work-log"
-        className={cn(
-          // R10: one size and one colour for every step's text (verb, subject, meta, notes).
-          "flex min-w-0 flex-col gap-1 ps-8 pe-2 pt-1 [&_[data-slot=chat-row-meta]]:text-sm [&_[data-slot=chat-row-subject]]:text-muted-foreground",
-          className,
-        )}
-      >
-        {rows.map((part, index) =>
-          part.type === "reasoning" ? (
-            <WorkNote
-              key={index}
-              text={(part as ChatReasoningPart).text.trim()}
-              clamp={!verbose}
-            />
-          ) : (
-            <WorkToolRow
-              key={(part as ChatToolPart).toolCallId ?? index}
-              part={part as ChatToolPart}
-              showInput={verbose}
-              icon={toolIcon?.(part as ChatToolPart)}
-              result={renderResult?.(part as ChatToolPart)}
-            />
-          ),
-        )}
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-/** Props accepted by `ErrorRow` and `StuckRow`. */
+/** Props accepted by `ErrorRow`. */
 export interface ChatNoticeRowProps {
   /** What happened, in plain words: "Couldn't finish: Google refused the slide update." */
   words: React.ReactNode;
@@ -938,31 +1290,28 @@ export interface ChatNoticeRowProps {
   className?: string;
 }
 
-function NoticeRow({
-  kind,
-  words,
-  changed,
-  action,
-  className,
-}: ChatNoticeRowProps & { kind: "error" | "stuck" }) {
+/**
+ * A turn that couldn't finish, as a quiet row: a neutral glyph (shape, not colour), muted words,
+ * what was and wasn't changed, and one action. Never a red fill.
+ *
+ * @example
+ * <ErrorRow words="Couldn't finish: Google refused the slide update." changed="Nothing else was changed."
+ *   action={{ label: "Try this step again", onClick: retry }} />
+ */
+function ErrorRow({ words, changed, action, className }: ChatNoticeRowProps) {
   return (
     <div
-      data-slot={kind === "error" ? "error-row" : "stuck-row"}
-      className={cn(
-        "-mx-2 flex min-w-0 items-start gap-2 px-2 py-1 text-sm",
-        className,
-      )}
+      data-slot="error-row"
+      className={cn("flex min-w-0 items-start gap-2 py-1 text-sm", className)}
     >
       <StatusGlyph
-        status={kind === "error" ? "failed" : "pending"}
+        status="failed"
         label={null}
         className="mt-0.5 text-muted-foreground"
       />
       <p className="min-w-0 flex-1 text-muted-foreground">
         {words}
-        {changed ? (
-          <span className="text-muted-foreground"> {changed}</span>
-        ) : null}
+        {changed ? <span> {changed}</span> : null}
       </p>
       {action ? (
         <Button
@@ -978,41 +1327,17 @@ function NoticeRow({
   );
 }
 
-/**
- * A step or turn that couldn't finish, as a quiet row: a neutral ⚠ glyph (R10: shape, not colour), muted words, what
- * was and wasn't changed, and one action. Never a red fill or a red ✕.
- *
- * @example
- * <ErrorRow words="Couldn't finish: Google refused the slide update." changed="Nothing else was changed."
- *   action={{ label: "Try this step again", onClick: retry }} />
- */
-function ErrorRow(props: ChatNoticeRowProps) {
-  return <NoticeRow kind="error" {...props} />;
-}
-
-/**
- * A turn waiting on something outside it (a limit, a person, a service), as a quiet row with a muted
- * ◌, the words and one action.
- *
- * @example
- * <StuckRow words="Paused: this workspace reached today's limit." action={{ label: "See limits", onClick: open }} />
- */
-function StuckRow(props: ChatNoticeRowProps) {
-  return <NoticeRow kind="stuck" {...props} />;
-}
-
 export {
-  WorkTimer,
-  LiveLine,
-  WorkSummary,
   WorkLog,
+  WorkTimer,
+  StepRow,
+  StepError,
+  StreamText,
   ErrorRow,
-  StuckRow,
-  formatClock,
+  formatElapsed,
   isSubagentPart,
   isToolPart,
   isToolRunning,
-  isTrivialWork,
   isWorkPart,
   toolNameOf,
   wordsOf,

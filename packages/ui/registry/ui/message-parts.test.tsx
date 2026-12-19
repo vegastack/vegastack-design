@@ -167,7 +167,7 @@ test("reader setting: Summary keeps the log closed; Normal opens it while the tu
   );
   expect(
     summary.container
-      .querySelector('[data-slot="live-line-trigger"]')!
+      .querySelector('[data-slot="work-log-header"]')!
       .getAttribute("aria-expanded"),
   ).toBe("false");
   await summary.unmount();
@@ -176,9 +176,7 @@ test("reader setting: Summary keeps the log closed; Normal opens it while the tu
     <MessageParts message={message(work)} detail="normal" live />,
   );
   const trigger = () =>
-    normal.container.querySelector(
-      '[data-slot="live-line-trigger"], [data-slot="work-summary"]',
-    )!;
+    normal.container.querySelector('[data-slot="work-log-header"]')!;
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
   await normal.rerender(
     <MessageParts

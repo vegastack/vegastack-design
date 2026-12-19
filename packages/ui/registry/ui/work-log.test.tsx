@@ -1,66 +1,41 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { WorkTimer, LiveLine } from "./work-log";
+import {
+  WorkLog,
+  WorkTimer,
+  formatElapsed,
+  type ChatToolPart,
+} from "./work-log";
 
 const slot = (root: ParentNode, name: string) =>
   root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
-test("LiveLine: one spinner, the words and the timer in one line; the words reach a screen reader politely", async () => {
-  const onToggle = vi.fn();
-  const screen = await render(
-    <LiveLine
-      words="Searching the web"
-      agentName="William"
-      startedAt={ago(9_000)}
-      open={false}
-      onToggle={onToggle}
-    />,
-  );
-  expect(
-    screen.container.querySelectorAll('[data-slot="text-spinner"]'),
-  ).toHaveLength(1);
-  const trigger = screen.getByRole("button", { name: /Searching the web/ });
-  await userEvent.click(trigger);
-  expect(onToggle).toHaveBeenCalledOnce();
-  expect(screen.getByRole("status").element().textContent).toBe(
-    "William is working: Searching the web",
-  );
-  expect(slot(screen.container, "live-line-stuck")).toBeNull();
+const step = (
+  id: string,
+  state: ChatToolPart["state"],
+  extra: Partial<ChatToolPart> = {},
+): ChatToolPart => ({
+  type: "dynamic-tool",
+  toolName: "update_quote",
+  toolCallId: id,
+  state,
+  callProviderMetadata: {
+    vegastack: {
+      kind: "update",
+      live: "Updating",
+      verb: "Updated",
+      subject: "Q-212",
+    },
+  },
+  ...extra,
 });
 
-test("LiveLine: 45s with no event shows what it waits on, with Stop and Keep waiting; Keep waiting quiets it", async () => {
-  const onStop = vi.fn();
-  const onKeepWaiting = vi.fn();
-  const screen = await render(
-    <LiveLine
-      words="Running 4 Subagents"
-      startedAt={ago(420_000)}
-      lastEventAt={ago(50_000)}
-      waitingOn="4 Subagents"
-      onStop={onStop}
-      onKeepWaiting={onKeepWaiting}
-    />,
-  );
-  const stuck = slot(screen.container, "live-line-stuck")!;
-  expect(stuck.textContent).toMatch(
-    /Waiting on 4 Subagents · last step 50s ago/,
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
-  expect(onStop).toHaveBeenCalledOnce();
-  await userEvent.click(screen.getByRole("button", { name: "Keep waiting" }));
-  expect(onKeepWaiting).toHaveBeenCalledOnce();
-  expect(slot(screen.container, "live-line-stuck")).toBeNull();
-});
-
-test("LiveLine: Keep waiting quiets a forced stuck line too", async () => {
-  const screen = await render(
-    <LiveLine words="Running 4 Subagents" stuck waitingOn="4 Subagents" />,
-  );
-  expect(slot(screen.container, "live-line-stuck")).not.toBeNull();
-  await userEvent.click(screen.getByRole("button", { name: "Keep waiting" }));
-  expect(slot(screen.container, "live-line-stuck")).toBeNull();
+test("formatElapsed: nothing under 5 s, then 12s and 1m 04s", () => {
+  expect(formatElapsed(4_900)).toBeNull();
+  expect(formatElapsed(12_000)).toBe("12s");
+  expect(formatElapsed(64_000)).toBe("1m 04s");
 });
 
 test("WorkTimer counts working time on from the server's count, and holds while paused", async () => {
@@ -72,16 +47,63 @@ test("WorkTimer counts working time on from the server's count, and holds while 
     </>,
   );
   const clocks = screen.container.querySelectorAll('[data-slot="work-timer"]');
-  expect(clocks[0]!.textContent).toBe("0:35");
-  expect(clocks[1]!.textContent).toBe("0:30");
+  expect(clocks[0]!.textContent).toBe("35s");
+  expect(clocks[1]!.textContent).toBe("30s");
 });
 
-test("WorkTimer without a server count holds its reading while paused", async () => {
-  const startedAt = new Date(Date.now() - 9_400).toISOString();
-  const screen = await render(<WorkTimer startedAt={startedAt} />);
-  const clock = () =>
-    screen.container.querySelector('[data-slot="work-timer"]')!.textContent;
-  expect(clock()).toBe("0:09");
-  await screen.rerender(<WorkTimer startedAt={startedAt} running={false} />);
-  expect(clock()).toBe("0:09");
+test("WorkLog: the live step's words reach a screen reader politely; the header folds the steps", async () => {
+  const onOpenChange = vi.fn();
+  const screen = await render(
+    <WorkLog
+      parts={[step("a1", "output-available"), step("a2", "input-available")]}
+      agentName="Quote check"
+      onOpenChange={onOpenChange}
+    />,
+  );
+  expect(screen.getByRole("status").element().textContent).toBe(
+    "Quote check is working: Updating Q-212",
+  );
+  const header = slot(screen.container, "work-log-header")!;
+  expect(header.getAttribute("aria-expanded")).toBe("true");
+  await userEvent.click(header);
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+test("WorkLog: a failed step unfolds to its error; Try again only when the host offers it", async () => {
+  const failed = step("a4", "output-error", { errorText: "Q-212 is locked." });
+  const without = await render(<WorkLog parts={[failed]} open />);
+  expect(slot(without.container, "step-error")!.textContent).toContain(
+    "Q-212 is locked.",
+  );
+  expect(without.container.textContent).not.toContain("Try again");
+  await without.unmount();
+
+  const onRetryStep = vi.fn();
+  const offered = await render(
+    <WorkLog parts={[failed]} open onRetryStep={onRetryStep} />,
+  );
+  await userEvent.click(offered.getByRole("button", { name: "Try again" }));
+  expect(onRetryStep).toHaveBeenCalledWith(failed);
+});
+
+test("WorkLog: 45 s with no event says what it waits on, with Stop and Keep waiting; Keep waiting quiets it", async () => {
+  const onStop = vi.fn();
+  const onKeepWaiting = vi.fn();
+  const screen = await render(
+    <WorkLog
+      parts={[step("a1", "input-available")]}
+      lastEventAt={ago(50_000)}
+      waitingOn="4 Subagents"
+      onStop={onStop}
+      onKeepWaiting={onKeepWaiting}
+    />,
+  );
+  expect(slot(screen.container, "work-log-stuck")!.textContent).toMatch(
+    /Waiting on 4 Subagents · last step 50s ago/,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+  expect(onStop).toHaveBeenCalledOnce();
+  await userEvent.click(screen.getByRole("button", { name: "Keep waiting" }));
+  expect(onKeepWaiting).toHaveBeenCalledOnce();
+  expect(slot(screen.container, "work-log-stuck")).toBeNull();
 });

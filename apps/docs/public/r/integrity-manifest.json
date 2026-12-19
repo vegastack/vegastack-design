@@ -757,7 +757,7 @@
   "mermaid-block": "sha256-PBq5JI0juModIHCIxNX3Csy76GFEZsYXQQJBb3AWIFo=",
   "message": "sha256-CpUC4RREVgH+/+s3g/0jnvSof3B3GyYp+ix33JkNPC4=",
   "message-media": "sha256-YC3EeCGHpO/MRboOF0bVQ2G/YgXdlu2aaa5rmar4IBI=",
-  "message-parts": "sha256-+A0PNc9cBxhmF7idE8pGPBR+BXfijmVUj6AJYvvcWDU=",
+  "message-parts": "sha256-VyrraBQR+EG6krXKf+BjAiECZUiyfhAnYG1K06TLraU=",
   "message-scroller": "sha256-SKrHgai3umV3RMCQat7m/Cu/m7ewVUTa0bIB7zvQBYY=",
   "meta-line": "sha256-K+Mc/kyhVhYals44V5JMda+oLToUINxCQisyr/Xw3uI=",
   "meter": "sha256-UWeCj3xJKqTfaRMet2jy4IScR+tPN0A/zUxSa5YTYr8=",
@@ -970,6 +970,6 @@
   "video-player": "sha256-0zC3S7mINSLD8O89oiyg/fkOG/IL9SLvv861IEb7Y1c=",
   "view-tabs": "sha256-44qWYnfOYc4ANA2S1hHeDJ7otHgYZCmQhw36VS3xWhI=",
   "work-chip": "sha256-F7Q5Rzr8KpwN6vGO2cPMHElckPkEn32hBajYeekCJ0Y=",
-  "work-log": "sha256-b+73MnQcvI840l5TrJ2ECYwNINzxkRI2LriuicO9f90=",
+  "work-log": "sha256-oPHmP3QV9P9oX3em73UvLaT3R9qZp0yLANcWHX48vBI=",
   "workflow-icon": "sha256-NtvNjMPTyWqooyKr4yh/17v6bidmQe0RbFw595GaV28="
 }
