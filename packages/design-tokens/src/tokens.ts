@@ -407,7 +407,10 @@ export const tokens = {
     "stagger-max": "8",
     "motion-spring-sheet": "linear(0, 0.05, 0.16, 0.291, 0.42, 0.536, 0.636, 0.719, 0.786, 0.838, 0.879, 0.91, 0.934, 0.952, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
     "motion-spring-drawer": "linear(0, 0.051, 0.164, 0.301, 0.438, 0.562, 0.668, 0.755, 0.823, 0.876, 0.915, 0.944, 0.964, 0.978, 0.988, 0.994, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1.001, 1)",
-    "drawer-scale": "0.92"
+    "drawer-scale": "0.92",
+    "pattern-grain-alpha": "0.35",
+    "pattern-grain-opacity": "0.3",
+    "pattern-aurora-grain": "0.18"
   },
   "dark": {
     "background": "oklch(0.145 0 0)",
@@ -816,7 +819,10 @@ export const tokens = {
     "stagger-max": "8",
     "motion-spring-sheet": "linear(0, 0.05, 0.16, 0.291, 0.42, 0.536, 0.636, 0.719, 0.786, 0.838, 0.879, 0.91, 0.934, 0.952, 0.965, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
     "motion-spring-drawer": "linear(0, 0.051, 0.164, 0.301, 0.438, 0.562, 0.668, 0.755, 0.823, 0.876, 0.915, 0.944, 0.964, 0.978, 0.988, 0.994, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1.001, 1)",
-    "drawer-scale": "0.92"
+    "drawer-scale": "0.92",
+    "pattern-grain-alpha": "0.35",
+    "pattern-grain-opacity": "0.3",
+    "pattern-aurora-grain": "0.18"
   }
 } as const;
 export type Theme = keyof typeof tokens;

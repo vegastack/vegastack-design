@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 105631
-      sha256: "afc24b74014110a442238316bd5f5755e014bf1582422366378c9254b159ddfc"
+      bytes: 106442
+      sha256: "4027bc1a98bad478220b78876a1f4e8945a3b95590ff5efab642ca18de355841"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 50391
@@ -933,6 +933,10 @@ themes:
       type: "dimension"
       value: "4px"
       description: "DS-2.6: the page content rises this far as it enters."
+    pattern-aurora-grain:
+      type: "string"
+      value: "0.18"
+      description: "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -945,6 +949,14 @@ themes:
       type: "color"
       value: "oklch(0.145 0 0 / 0.14)"
       description: "DS-2.5: the dot pattern's ink — foreground 14%; 1 px dots on a 14 px grid, masked 135° to 70%."
+    pattern-grain-alpha:
+      type: "string"
+      value: "0.35"
+      description: "DS-2.5 (COL-31 amended): the grain noise's own alpha. Written into the noise SVG of `surface-grain` and `surface-aurora` (an SVG data URI cannot read a variable); Dart `DesignHero.grainAlpha`."
+    pattern-grain-opacity:
+      type: "string"
+      value: "0.3"
+      description: "DS-2.5 (COL-31 amended): the opacity the grain is laid at (multiply light, screen dark); `surface-grain` reads it. Dart `DesignHero.grainOpacity`."
     pattern-iso-gap:
       type: "dimension"
       value: "18px"
@@ -2333,6 +2345,10 @@ themes:
       type: "dimension"
       value: "4px"
       description: "DS-2.6: the page content rises this far as it enters."
+    pattern-aurora-grain:
+      type: "string"
+      value: "0.18"
+      description: "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -2344,6 +2360,14 @@ themes:
     pattern-dots-ink:
       type: "color"
       value: "oklch(0.985 0 0 / 0.14)"
+    pattern-grain-alpha:
+      type: "string"
+      value: "0.35"
+      description: "DS-2.5 (COL-31 amended): the grain noise's own alpha. Written into the noise SVG of `surface-grain` and `surface-aurora` (an SVG data URI cannot read a variable); Dart `DesignHero.grainAlpha`."
+    pattern-grain-opacity:
+      type: "string"
+      value: "0.3"
+      description: "DS-2.5 (COL-31 amended): the opacity the grain is laid at (multiply light, screen dark); `surface-grain` reads it. Dart `DesignHero.grainOpacity`."
     pattern-iso-gap:
       type: "dimension"
       value: "18px"

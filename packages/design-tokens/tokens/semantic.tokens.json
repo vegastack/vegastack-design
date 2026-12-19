@@ -3619,5 +3619,20 @@
     "$type": "string",
     "$value": "0.92",
     "$description": "DS-2.6: the pushed screen's scale while a phone drawer is open."
+  },
+  "pattern-grain-alpha": {
+    "$type": "string",
+    "$value": "0.35",
+    "$description": "DS-2.5 (COL-31 amended): the grain noise's own alpha. Written into the noise SVG of `surface-grain` and `surface-aurora` (an SVG data URI cannot read a variable); Dart `DesignHero.grainAlpha`."
+  },
+  "pattern-grain-opacity": {
+    "$type": "string",
+    "$value": "0.3",
+    "$description": "DS-2.5 (COL-31 amended): the opacity the grain is laid at (multiply light, screen dark); `surface-grain` reads it. Dart `DesignHero.grainOpacity`."
+  },
+  "pattern-aurora-grain": {
+    "$type": "string",
+    "$value": "0.18",
+    "$description": "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
   }
 }

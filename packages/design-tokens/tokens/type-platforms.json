@@ -45,7 +45,7 @@
       "dart": "lg",
       "use": "section heading",
       "kept": true,
-      "web": { "size": 18, "line": 26, "tracking": -0.012 },
+      "web": { "size": 18, "line": 26, "weight": 600, "tracking": -0.012 },
       "phone": { "size": 18, "line": 24, "weight": 600 }
     },
     "page-title": {
@@ -73,36 +73,36 @@
       "dart": "displaySm",
       "use": "the greeting line (decision 60)",
       "family": "serif",
-      "web": { "size": 28, "line": 34, "tracking": -0.02 },
-      "phone": { "size": 30, "line": 36, "tracking": -0.02 }
+      "web": { "size": 28, "line": 34, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
     },
     "display-md": {
       "dart": "displayMd",
       "use": "check-in question, HeroBand title, sheet titles on web",
       "family": "serif",
-      "web": { "size": 30, "line": 36, "tracking": -0.02 },
-      "phone": { "size": 30, "line": 36, "tracking": -0.02 }
+      "web": { "size": 30, "line": 36, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
     },
     "display-lg": {
       "dart": "displayLg",
       "use": "first-run and hero titles, a Library document's title",
       "family": "serif",
-      "web": { "size": 34, "line": 42, "tracking": -0.02 },
-      "phone": { "size": 30, "line": 36, "tracking": -0.02 }
+      "web": { "size": 34, "line": 42, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
     },
     "display-xl": {
       "dart": "displayXl",
       "use": "the /download hero only",
       "family": "serif",
-      "web": { "size": 46, "line": 52, "tracking": -0.02 },
-      "phone": { "size": 34, "line": 42, "tracking": -0.02 }
+      "web": { "size": 46, "line": 52, "tracking": -0.025 },
+      "phone": { "size": 34, "line": 42, "tracking": -0.025 }
     },
     "sheet-title": {
       "dart": "sheetTitle",
       "use": "a phone sheet's title (web: display-md)",
       "family": "serif",
-      "web": { "size": 30, "line": 36, "tracking": -0.02 },
-      "phone": { "size": 26, "line": 32, "tracking": -0.02 }
+      "web": { "size": 30, "line": 36, "tracking": -0.025 },
+      "phone": { "size": 26, "line": 32, "tracking": -0.025 }
     }
   },
   "document": {

@@ -596,6 +596,9 @@ writeFileSync(
 );
 const SHADOWS = {
   sm: [[0, 1, 3, 0, 0.06]],
+  // The composer at rest (its 0.5 px border edge is the widget's own) and the drawer's pushed screen.
+  composer: [[0, 8, 24, 0, 0.08]],
+  drawer: [[-10, 0, 40, 0, 0.2]],
   field: [
     [0, 1, 2, 0, 0.04],
     [0, 4, 12, -2, 0.08],
