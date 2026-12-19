@@ -97,7 +97,7 @@ conversation, where Enter sends.
 ### One composer, three places
 
 `ChatComposer` is the one composer (API-50): a thread, an agent's page, the desktop's quick ask
-(`variant="chat"`), the point of the screen — Home's ask, a new chat (`hero`: three lines, never at
+(`variant="chat"`), the point of the screen — Home's ask, a new thread (`hero`: three lines, never at
 rest) — and a task's or record's comments (`comment`: it rests at one line and opens to the same
 card on focus). At rest the card is `bg-surface` inside its `border` edge; while anything in it has
 focus it rises to `bg-raised` with the grain (`surface-grain`) and the agent presence glow
@@ -138,7 +138,7 @@ card's height eases between the two (`duration-layout`), at once under reduced m
   The card reads these from its parts before it renders, so a server-rendered card starts in the right
   shape; a notice drawn inside your own component is hidden from it, so pass `holdOpen` with it.
 
-Leave `rest` off where the box is the point of the screen and takes focus as it opens: a new chat,
+Leave `rest` off where the box is the point of the screen and takes focus as it opens: a new thread,
 a home page's ask box. It is one textbox the whole time — never a stand-in button — so focus, the
 caret and the draft never move.
 

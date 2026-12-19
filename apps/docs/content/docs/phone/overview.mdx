@@ -1,0 +1,35 @@
+---
+title: Phone
+description: "How the phone app takes the design system — the contract, not the code: shared tokens, illustrations and haptics, and App widgets with a parity check."
+audience: public
+---
+
+The phone app is Flutter, so it cannot install the web's React parts. It takes the design system
+as a **contract, not code** (decision 77): the design system owns the tokens, the illustrations, the
+haptics table and a phone spec for each part, and generates them into the phone; the phone keeps its
+own widgets, one per part, named `App` + the web name.
+
+| The design system gives                  | The phone keeps                                  |
+| ---------------------------------------- | ------------------------------------------------ |
+| Tokens in Dart (`Design*` classes)       | Widgets in `lib/ds`, read from those tokens only |
+| The 17 illustrations as two-layer assets | `AppIllustration`, colouring the accent layer    |
+| The haptics table (`DesignHaptics`)      | One call per moment                              |
+| Each part's phone twin, in the contract  | A parity check that every twin exists            |
+
+## The rules
+
+- **`Design*` tokens only.** A widget reads `DesignColors`, `DesignType`, `DesignSpace` and the rest;
+  a hard-coded colour, size or duration fails the phone's guards.
+- **One widget per part.** `AppButton` is the twin of `Button`, with the same props where the
+  platform allows; screens compose `lib/ds` widgets, never raw Material widgets where a twin exists.
+- **Same words, same behaviour.** A twin may be shaped for the phone (a sheet where the web has a
+  menu), but it says the same things and does the same things.
+- **Captured headless.** Each twin has a headless capture in light and dark, compared with the web
+  part's preview.
+
+## In this section
+
+- [Tokens](/docs/phone/tokens) — the Dart classes and what is in each.
+- [Widgets](/docs/phone/widgets) — the `lib/ds` map, generated from the contract.
+- [Patterns](/docs/phone/patterns) — headers, the drawer, lists, sheets and menus.
+- [Haptics](/docs/foundations/haptics) — the moment table.

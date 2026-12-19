@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.176.0 sha256-9IcOFHRWKATEn24NzvpOdyb9oOfnietHPhreoozfXPg=
+// @vegastack chat-composer@0.176.0 sha256-53bbE8SJLS6A07H2fAkYTDvlk+eF6ySBj/9BU75sfLU=
 
 "use client";
 
@@ -264,7 +264,7 @@ const CHROME_SLOTS = new Set([
  * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
  * desktop's quick ask — and `comment` — a task's or record's comments — rest at one line
  * (placeholder · Send) until focused or given something to send, then open to the full card with
- * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new chat) — is three
+ * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new thread) — is three
  * lines with its pickers in view and never rests: there the composer IS the next step, it is
  * usually focused already, and choosing the agent or model is part of starting.
  */
@@ -361,7 +361,7 @@ export interface ChatComposerProps extends Omit<
   holdOpen?: boolean;
   /**
    * Which composer this is: `chat` (a thread, an agent page, quick ask) or `comment` (a record's
-   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new chat:
+   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new thread:
    * three lines with the pickers in view, never at rest). @default "chat"
    */
   variant?: ChatComposerVariant;

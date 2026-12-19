@@ -1,31 +1,45 @@
 ---
 title: Choreography
-description: From load to use — what moves on a first visit, a revisit, data arriving, a hover, a press, a completion and an undo.
+description: From load to use — what moves on a first visit, a page change, data arriving, a hover, a press, a completion, a sheet and an undo.
 audience: public
 ---
 
 The [motion spec](/docs/foundations/motion) says how a thing moves. Choreography says **when**, from
 the moment a page loads to the moment a person is done with it (L23). Everything below is built on
-the motion tokens and collapses to rest under reduced motion.
+the motion tokens and comes to rest under reduced motion.
 
 ## Load
 
-- **First visit**: a page's sections settle in once, a short stagger of at most five (`motion-stagger`,
-  a fade and a 4px rise). `RecordOverview` does it with `settle`.
+- **First load of a list**: its rows stagger in **once**, 20ms apart (`duration-stagger-step`), at
+  most eight of them (`stagger-max`); the rest arrive together. A refresh, a filter or new data
+  never staggers again. `DataList stagger` does it.
 - **Revisit and back**: instant. Nothing replays; scroll position is restored.
 - **Data arriving later** crossfades in place. Its room is held by a skeleton of the same size, so
   nothing shifts.
 
+## Page change
+
+The shell stays still: rail, sidebar and top bar never move. Only the content changes, a 200ms
+crossfade with a 4px lift (`duration-page`, `page-lift`), through a View Transition. A record's
+title can morph from the row it was opened from. There are no directional slides on the web.
+
 ## Use
 
-| Moment            | What moves                                                  |
-| ----------------- | ----------------------------------------------------------- |
-| Hover a row       | Its actions appear (opacity); the row's tone lifts one step |
-| Press             | A 1px nudge down                                            |
-| Complete a row    | It strikes through, then collapses (`motion-list-remove`)   |
-| Undo              | The same motion, reversed                                   |
-| A brief generates | Its words stream in on `duration-stream-word`, once         |
-| A sheet opens     | It rises on `enter`; it leaves faster on `exit`             |
+| Moment            | What moves                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Hover a row       | Its ⋯ takes the place of the row's trailing fact (the time, a count); the row's fill lifts |
+| Press             | A 1px nudge down                                                                           |
+| Complete a row    | It strikes through, holds for `duration-complete-hold`, then collapses                     |
+| Undo              | The same motion, reversed                                                                  |
+| A brief generates | Its words stream in on `duration-stream-word`, once                                        |
+| A sheet opens     | It rises on `spring-sheet`; it leaves faster on `duration-panel-exit`                      |
+| The phone drawer  | The screen slides right and scales to 0.92 on `spring-drawer`, its corners rounding        |
+
+## Tooltips in a group
+
+Tooltips in one toolbar or rail form a group: the first waits for its open delay
+(`behaviour-tooltip-open-delay`), and while one is open, moving to its neighbour opens the next at
+once, with no fade between them. Leaving the group closes it on its close delay.
 
 ## AI arriving
 
@@ -38,20 +52,22 @@ A brief writes itself once, word by word, and is still every time after:
 
 ## Empty
 
-An empty section shows the dot-matrix mark of the thing and one starter. A whole empty view is an
-[EmptyHero](/docs/components/empty-hero), arriving once in a quiet stagger.
+An empty section shows its [illustration](/docs/foundations/illustrations) and one action, without
+an entrance. A whole empty view is an `Empty tier="hero"` and arrives with the page.
 
 ## Phone
 
-The phone mirrors this with implicit animations; haptics fire on commit actions only (send,
-complete, delete), never on navigation.
+The phone mirrors this with the same tokens (`DesignMotion.` in Dart). Haptics fire on commit
+moments only, never on scrolling or navigation; the [haptics table](/docs/foundations/haptics) names
+each one.
 
 <DoDont
   do="Move a thing when something real changes, once, and let a revisit be instant."
-  dont="Replay an entrance on every visit, animate a list from history, or loop anything that is not working."
+  dont="Replay an entrance on every visit, stagger a refresh, slide the shell, or loop anything that is not working."
 />
 
 ## Related
 
 - [Motion](/docs/foundations/motion) — the tokens and the spec.
+- [Haptics](/docs/foundations/haptics) — the phone's moments.
 - [Empty states](/docs/foundations/empty-states)

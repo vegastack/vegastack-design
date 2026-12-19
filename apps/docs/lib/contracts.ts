@@ -57,7 +57,31 @@ export interface ContractRecord {
   /** The canonical files the item ships (a component split across files lists each). */
   sourceFiles?: string[];
   dataAttributes?: Record<string, ContractDataAttributes>;
+  /**
+   * The phone twin (decision 77, "contract, not code"): the `lib/ds` widget or widgets that draw
+   * the part (`App` + the web name), `"planned"` while the phone hasn't built it, `"n/a"` for a
+   * web-only part. Read as `packages/design-tokens/phone-contract.mjs` reads it.
+   */
+  phone?: string | string[];
 }
+
+/** One phone widget of a part, as the `lib/ds` map lists it. */
+export interface PhoneWidgetRow {
+  /** `AppButton` */
+  widget: string;
+  /** `lib/ds/app_button.dart`: the widget's name in snake case. */
+  file: string;
+  name: string;
+  title: string;
+  docsSlug: string;
+}
+
+/** A phone value that names no widget. */
+const PHONE_SENTINELS = new Set(["planned", "n/a"]);
+
+/** `AppSettingsSection` → `lib/ds/app_settings_section.dart`. */
+const phoneFileOf = (widget: string) =>
+  `lib/ds/${widget.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()}.dart`;
 
 interface ContractInventory {
   components: ContractRecord[];
@@ -80,6 +104,48 @@ interface RegistryIndex {
 
 let inventory: ContractInventory | undefined;
 let registry: RegistryIndex | undefined;
+
+/**
+ * The phone's `lib/ds` map: one row per widget of every part with a built phone twin, A–Z by the
+ * part's title, and the parts whose twin is still planned. Generated from
+ * `component-contracts.json` the way `phone-contract.mjs` reads it: `"planned"`, `"n/a"` and an
+ * absent value name no widget, and a single widget reads as a list of one.
+ */
+export function getPhoneWidgets(): {
+  rows: PhoneWidgetRow[];
+  planned: string[];
+} {
+  const { components } = getContractInventory();
+  const rows = components
+    .flatMap((record) => {
+      const phone = record.phone;
+      if (
+        phone === undefined ||
+        (typeof phone === "string" && PHONE_SENTINELS.has(phone))
+      )
+        return [];
+      const widgets = (Array.isArray(phone) ? phone : [phone]).filter(
+        (widget) => typeof widget === "string" && widget.length > 0,
+      );
+      return widgets.map((widget) => ({
+        widget,
+        file: phoneFileOf(widget),
+        name: record.name,
+        title: record.title,
+        docsSlug: record.docsSlug,
+      }));
+    })
+    .sort(
+      (a, b) =>
+        a.title.localeCompare(b.title, "en") ||
+        a.widget.localeCompare(b.widget, "en"),
+    );
+  const planned = components
+    .filter((record) => record.phone === "planned")
+    .map((record) => record.title)
+    .sort((a, b) => a.localeCompare(b, "en"));
+  return { rows, planned };
+}
 
 export function getContractInventory(): ContractInventory {
   inventory ??= JSON.parse(readFileSync(CONTRACTS_PATH, "utf8"));

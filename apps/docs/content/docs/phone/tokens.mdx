@@ -1,0 +1,40 @@
+---
+title: Phone tokens
+description: The Dart classes generated from the design tokens — type, colour, space, corners, shadows, layout, behaviour, file colours, hero, motion and haptics.
+audience: public
+---
+
+The phone's tokens are generated from the same token files as the web, into `lib/theme/design_*.dart`.
+A value that differs on the phone is set per platform in the token file, never in a widget.
+
+| Class              | Holds                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `DesignType`       | every type step, from `xxs` to `displayXl`, `chat`, `document`, `quote` and `sheetTitle`    |
+| `DesignColors`     | `DesignColors.light` and `.dark`: every semantic colour, tag hue, scrim and glass colour    |
+| `DesignSpace`      | the spacing steps, `row`, `card`, `section`, `gutter`, row insets and the thread gaps       |
+| `DesignCorners`    | `card` 20, `overlay` 34, `popover` 26, `tileFraction` 0.28, `bubble` 20, `composerInner` 16 |
+| `DesignShadows`    | `sm`, `field`, `lift`, `overlay`, `floating` and `glass`                                    |
+| `DesignLayout`     | `readingWidth`, `panelWidth`, `pageBarHeight`                                               |
+| `DesignBehaviour`  | debounces, hover and tooltip delays, offsets, as `Duration` or `double`                     |
+| `DesignFileColors` | each [file colour](/docs/foundations/file-colours) role with `ink`, `subtle` and `text`     |
+| `DesignHero`       | the [hero](/docs/foundations/hero-surfaces) stops and periods and the pattern values        |
+| `DesignMotion`     | durations, eases, `springSheet` and `springDrawer` as `SpringDescription`, loop periods     |
+| `DesignHaptics`    | the [haptics](/docs/foundations/haptics) table, one `HapticKind` per moment                 |
+
+## Where the phone differs
+
+| Token              | Web         | Phone       |
+| ------------------ | ----------- | ----------- |
+| `text-chat`        | 15/24       | 16/24       |
+| `text-document`    | 16/28       | 17/28       |
+| `text-display-lg`  | serif 34/42 | serif 30/36 |
+| `text-sheet-title` | serif 30/36 | serif 26/32 |
+| `corner-card`      | 16          | 20          |
+| `corner-overlay`   | 24          | 34          |
+| `space-section`    | 32          | 24          |
+| `space-gutter`     | 24–40       | 16          |
+
+<DoDont
+  do="Read every value from a Design* class, and change a phone value in the token file."
+  dont="Write a colour, a size or a duration in a widget, or keep a second theme file beside the generated one."
+/>

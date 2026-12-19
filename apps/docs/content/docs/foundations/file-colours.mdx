@@ -1,0 +1,66 @@
+---
+title: File colours
+description: Fifteen colour roles for files and Library items, each an ink, a subtle fill and a text colour, so a file is known by its colour at a glance.
+audience: public
+---
+
+A file is recognised by its colour before its name is read: a spreadsheet is green, a PDF red, a
+document blue. Each colour role is a trio of tokens, in light and dark, and every one is gated for
+contrast: the **ink** at 3:1 on its **subtle** fill, the **text** at 4.5:1.
+
+| Token                | Use                                              |
+| -------------------- | ------------------------------------------------ |
+| `file-<kind>`        | the ink: the glyph on a tile, a mark             |
+| `file-<kind>-subtle` | the fill: the tile behind the glyph              |
+| `file-<kind>-text`   | text in the file's colour, on the page's surface |
+
+## The roles
+
+Each role aliases a tag hue, so files sit in the same palette as tags. Many file kinds share one
+role; the glyph and the label still name the exact kind (a CAD drawing keeps its own glyph in grey).
+
+| Role      | Colour  | Kinds                                                                                      |
+| --------- | ------- | ------------------------------------------------------------------------------------------ |
+| `sheet`   | green   | spreadsheet, data                                                                          |
+| `pdf`     | red     | pdf                                                                                        |
+| `doc`     | blue    | document, text, ebook                                                                      |
+| `slides`  | orange  | presentation                                                                               |
+| `image`   | purple  | image                                                                                      |
+| `audio`   | pink    | audio                                                                                      |
+| `video`   | magenta | video (away from the presence dot, decision 80)                                            |
+| `archive` | yellow  | archive                                                                                    |
+| `code`    | lime    | code, json, config, script (a darker light-theme ink, so lime passes 3:1)                  |
+| `other`   | gray    | cad, photometric, design, email, calendar, contact, key, encrypted, font and anything else |
+| `page`    | gray    | a Library page                                                                             |
+| `table`   | cyan    | a Library table                                                                            |
+| `link`    | blue    | a saved link                                                                               |
+| `folder`  | gray    | a folder                                                                                   |
+| `skill`   | purple  | a skill                                                                                    |
+
+`file-mono` (with `file-mono-ink`) is the neutral tile: a faint foreground fill and a muted glyph,
+for a file inside a thread where colour would compete with the conversation.
+
+## Where it shows
+
+- **`FileTile`** draws a file as a tinted tile with its glyph: `kind`, or `contentType` and `name`
+  to classify it. `mono` gives the neutral tile.
+- **`FileGlyph`** is the glyph alone, in the current colour, for a chip or a dense row.
+- **`fileTone(kind)`** gives the `IconTile` tone, `file:<role>`, for any other tile.
+
+Classification lives in one place (`lib/file-kind.ts`): the 25 classifier kinds, the 15 roles, and
+`fileTileKindOf(kind)` from one to the other. Never pick a file colour by hand.
+
+<DoDont
+  do="Draw a file with FileTile or FileGlyph, so its colour, glyph and label come from one classifier."
+  dont="Colour a file icon with a tag class, or invent a hue for a kind the table already maps."
+/>
+
+## Phone
+
+The phone reads the same roles from `DesignFileColors.<role>` (`ink`, `subtle`, `text`) and
+classifies with the generated `file_kinds.g.dart`; its tiles are `AppFileTile` and `AppFileGlyph`.
+
+## Related
+
+- [Colors](/docs/foundations/colors) — the tag hues the roles alias.
+- [Icons](/docs/foundations/icons) — tinted tiles for typed items.

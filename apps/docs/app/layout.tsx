@@ -62,8 +62,8 @@ export default function Layout({ children }: LayoutProps<"/">) {
           Fumadocs chrome. Required by Base UI's portal setup; mirrored in @vegastack/design-tokens/base.css
           for consumers. */}
       <body className="isolate flex min-h-dvh flex-col">
-        {/* Skip link — the FIRST tab stop on every page (DC-06, WCAG 2.4.1). Targets the
-            `#content` root the docs page (`DocsPage id="content"`) and the home page both set. */}
+        {/* Skip link — the FIRST tab stop on every page (DC-06, WCAG 2.4.1). Targets `#content`:
+            a docs page's title (`DocsTitle id="content"`) and the home page's root. */}
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-control focus:border focus:border-border focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:text-foreground"
