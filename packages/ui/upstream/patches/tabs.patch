@@ -1,5 +1,5 @@
 # component: tabs
-# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16, BRD-14
+# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-13, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16, BRD-14
 # hunks:
 #   LAY-14 (polish Phase A, 2026-12-15, L17): `overflow` defaults to `scroll` for the segmented list
 #     too (it was `visible`), so a list wider than its column scrolls with an edge fade.
@@ -68,11 +68,11 @@
 #     `bottom-[-5px]` — is gated on `group-not-data-vertical/tabs:` instead of
 #     `group-data-horizontal/tabs:`, so a nav that carries no orientation draws as the horizontal
 #     tabs it is. A vertical root still selects upstream's vertical geometry.
-#   FOC-1, FOC-6: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
+#   FOC-13, FOC-6: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
 #     focus-visible:outline-1 focus-visible:outline-ring` goes from `TabsTrigger`, and
 #     `outline-none` goes from `TabsContent` — Base UI gives the panel a tab stop, so suppressing
 #     the outline would leave a focusable element with no affordance at all.
-#   FOC-1: `TabsContent` marks a pointer-focused panel `data-pointer-focus` (set when a press focuses it,
+#   FOC-13: `TabsContent` marks a pointer-focused panel `data-pointer-focus` (set when a press focuses it,
 #     cleared when focus moves into the content or leaves the panel) and drops the base.css tint
 #     there with `data-pointer-focus:bg-none`. The panel stays a keyboard tab stop that tints; a
 #     click on its empty space followed by any key (⌘ alone) no longer tints the whole region.

@@ -1,5 +1,5 @@
 # component: input-group
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, FOC-16, BRD-12, MOT-16, FOC-17, FOC-18
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, BRD-12, MOT-16, FOC-17, FOC-18
 # hunks:
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
@@ -13,7 +13,7 @@
 #     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6: the group's `has-[[data-slot=input-group-control]:focus-visible]:border-ring`
+#   FOC-13, FOC-16, FOC-6: the group's `has-[[data-slot=input-group-control]:focus-visible]:border-ring`
 #     plus `ring-3 ring-ring/50` becomes `has-[[data-slot=input-group-control]:focus]:border-ring/70`
 #     — the text-entry border tint on the GROUP, on `:focus`, and no glow. Batch 4 added the same
 #     tint for `[data-slot=command-input]`: upstream's `CommandInput` puts cmdk's input inside an
@@ -29,7 +29,7 @@
 #   API-26: NO HUNK — `InputGroupInput` renders our `Input` (Base UI `Field.Control`) and
 #     `InputGroupTextarea` our `Textarea` (`Field.Control` since API-26), so both read the `Field`
 #     through the control they wrap; `input-group.test.tsx` pins it.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the group carries `data-field-group`
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the group carries `data-field-group`
 #     and no focus border: base.css paints the focus tint on the group, and the invalid border holds
 #     in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

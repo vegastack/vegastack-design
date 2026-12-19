@@ -1,5 +1,5 @@
 # component: select
-# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-1, FOC-3, FOC-4, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, FOC-14, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32
+# decisions: API-19, API-24, API-26, BRD-1, DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, INT-1, OVL-13, API-35, API-38, COL-24, INT-4, BRD-12, MOT-16, FOC-17, LAY-31, OVL-29, OVL-32
 # hunks:
 #   LAY-31 (Regent operator 16-12-2026, Round 2, via coordinator: "Centre them (Recommended)"): `SelectItem`'s `ItemText` is
 #     `items-center`, so a leading glyph (a status icon) centres on its label, not the row's top.
@@ -23,11 +23,11 @@
 #     `ItemDescriptionContext`, and sets `aria-describedby` on the option once an `ItemDescription`
 #     inside it registers, so a two-line option (`ItemContent` > `ItemTitle` + `ItemDescription`)
 #     reads its second line as the option's accessible description. A one-line option links nothing.
-#   FOC-1, FOC-3, FOC-4, FOC-6: the trigger's `outline-none focus-visible:border-ring
+#   FOC-13, FOC-16, FOC-14, FOC-6: the trigger's `outline-none focus-visible:border-ring
 #     focus-visible:ring-3 focus-visible:ring-ring/50` becomes `focus:border-ring/70` — the border
 #     tint on `:focus`, for mouse and keyboard alike — and the dropped `outline-none` lets the
 #     global `:focus-visible` outline through. A select trigger is a BUTTON, so it keeps the
-#     outline (FOC-4); Input and Textarea suppress theirs (FOC-3).
+#     outline (FOC-14); Input and Textarea suppress theirs (FOC-16).
 #   FOC-5: the invalid tint becomes `not-focus:aria-invalid:border-destructive` (and its dark
 #     counterpart), so focus outranks it; the `aria-invalid` halo rings go with the rest.
 #   INT-1: `cursor-default` is removed from `SelectItem`, so a row shows the hand cursor the one
@@ -46,7 +46,7 @@
 #     default trigger is `w-full` instead of upstream's `w-fit`, so a Select takes its width from
 #     its parent like Input, Combobox and every other form control; `ghost` keeps `w-fit`, drops
 #     the border (and the dark-mode fill) at rest, and shows the border on hover, on `:focus` (the
-#     FOC-3 tint) and while the popup is open — the inline tier for table rows and toolbars. An
+#     FOC-16 tint) and while the popup is open — the inline tier for table rows and toolbars. An
 #     outline trigger with no width of its own takes `[[data-slot=button-group]>&]:w-fit` — as a
 #     ButtonGroup's direct child, exactly the scope of upstream's group rule — because upstream's
 #     ButtonGroup sizes an unsized trigger to its content with a `:not([class*='w-'])` rule the
@@ -54,7 +54,7 @@
 #   API-26: NO HUNK for the Field wiring — Base UI's `Select.Root` and `Select.Trigger` read the
 #     `Field` context themselves (label, description and error ids, `aria-invalid`);
 #     `select.test.tsx` pins it.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): no `focus:border-ring/70` and no
+#   FOC-14 (supersedes the old border tint and FOC-5 above): no `focus:border-ring/70` and no
 #     ghost `data-popup-open:border-input`; the invalid border holds in every state.
 #   API-35 (MK 2026-10-13, Regent long-names review): `SelectTrigger` takes `wrap` (default
 #     `false`, reflected as `data-wrap`), a CVA axis: the fixed `h-8`/`h-7` becomes a `min-h-*`

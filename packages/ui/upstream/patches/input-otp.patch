@@ -1,5 +1,5 @@
 # component: input-otp
-# decisions: DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, BRD-12, MOT-16, FOC-17
+# decisions: DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-14, BRD-12, MOT-16, FOC-17
 # hunks:
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
@@ -10,14 +10,14 @@
 #     `duration-1000` (its blink keyframe sets its own length) is dropped.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6: the active slot's `data-[active=true]:border-ring` plus
+#   FOC-13, FOC-16, FOC-6: the active slot's `data-[active=true]:border-ring` plus
 #     `ring-3 ring-ring/50` becomes `data-[active=true]:border-ring/70` — the same border tint the
 #     rest of the text-entry family uses, and no glow.
 #   FOC-5: the slot's invalid tint becomes
 #     `not-data-[active=true]:aria-invalid:border-destructive`, so the slot holding the caret shows
 #     its own cue; the group's `has-aria-invalid` halo rings are removed and its border tint becomes
 #     `not-focus-within:has-aria-invalid:border-destructive`.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the active slot takes
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the active slot takes
 #     `data-[active=true]:bg-accent/50` instead of a border tint, and the invalid border holds on
 #     every slot.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

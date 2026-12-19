@@ -1885,7 +1885,7 @@ recipes:
 
 # VegaStack design
 
-This system **is** shadcn `base-nova`, plus one hundred recorded exceptions. Every component we share with
+This system **is** shadcn `base-nova`, plus 214 recorded exceptions. Every component we share with
 shadcn is upstream's own file with an approved patch applied; every difference traces to a decision
 ID; and three offline gates prove both claims on every pull request. That is the whole doctrine, and
 this document is deliberately thin because most of what used to be written here is now upstream's
@@ -1986,17 +1986,17 @@ Three offline gates carry that, in `pnpm upstream:check`, inside `pnpm lint`:
 All four scripts under `tooling/upstream/` carry a `--self-test` that observes them failing
 (`pnpm upstream:selftest`), because a gate nobody has seen fail is an assumption.
 
-## What we add — the one hundred exceptions
+## What we add — the recorded exceptions
 
-`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 317 rows, 105 resolved as
-**shadcn** (upstream ships unchanged) and 212 as **ours**. `packages/ui/upstream/decisions.json` is
-its machine copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records
-which shared component each exception is assigned to. Re-opening a row is MK's decision. The ninety-eight
-group into six themes.
+`docs/plans/2026-09-18-shadcn-reset/decisions.md` is the register: 214 rows, every one **ours**.
+Everything it does not list follows base-nova. `packages/ui/upstream/decisions.json` is its machine
+copy and the only thing a gate reads; `packages/ui/upstream/exception-map.json` records which shared
+component each exception is assigned to. Re-opening a row is the operator's decision. They group into
+six themes.
 
 ### 1. Focus — no rings anywhere; a background tint everywhere
 
-`FOC-1 · FOC-2 · FOC-3 · FOC-4 · FOC-5 · FOC-6 · FOC-7 · FOC-8 · FOC-9 · FOC-10 · FOC-12 · FOC-13 · FOC-14`
+`FOC-5 · FOC-6 · FOC-7 · FOC-8 · FOC-9 · FOC-10 · FOC-12 · FOC-13 · FOC-14`
 
 **The foundation rule (FOC-13, MK 2026-09-25): nothing draws a focus ring, Tabs included.** `base.css`
 owns the one focus cue: `:focus-visible { outline: none }`, plus a background TINT —
@@ -2011,7 +2011,7 @@ fill (a primary Button, a pressed `solid` Toggle, a Badge link) cannot show a ti
 2026-12-13). Text entry is
 the exception: it takes NO fill (base.css excludes text inputs and textarea from the tint) and
 shows focus as a subtle darker border instead — below — with `outline-hidden` so forced colours can
-repaint it (FOC-3, FOC-8). The contenteditable document editor (TextEdit's default `document`
+repaint it (FOC-16, FOC-8). The contenteditable document editor (TextEdit's default `document`
 variant, `data-focus-cue="caret"`), Input's borderless `ghost` variant and a popup panel's
 PanelSearch field (its hairline is a divider in the default `border` colour, MK 2026-10-30) are
 caret-only.
@@ -2063,8 +2063,8 @@ rubber-bands at its vertical edge and an inner scroller at its end does not chai
 touch keeps pull-to-refresh (INT-12). On a touch pointer (`pointer: coarse`) every text-entry control
 renders at 16px at least, so iOS Safari never zooms on focus; desktop keeps 14px (INT-13).
 
-Note what is **not** here, because it used to be: there is no disabled-cursor rule (INT-2 is
-shadcn), no press translate of our own (INT-3 is shadcn — upstream's own `translate-y-px` ships),
+Note what is **not** here, because it used to be: there is no disabled-cursor rule (base-nova
+decides it), no press translate of our own (upstream's own `translate-y-px` ships),
 and — since 2026-10-31 — **a pressed step on every control again** (INT-4 flipped to ours with COL-24):
 the `state-layer` utility gives every clickable surface its hover and its press, so a hover with no
 press is the one thing a component can no longer forget.
@@ -2183,8 +2183,8 @@ token — that is COL-20 being enforced, not broken.
 
 ### 5. Our own recipes and behaviours
 
-`MOT-5 · MOT-6 · MOT-7 · MOT-13 · MOT-14 · TYP-13 · TYP-20 · BRD-1 · LAY-9 · LAY-10 · LAY-11 · LAY-12 · LAY-13 · LAY-14 ·
-LAY-15 · LAY-16 · LAY-18 · LAY-19 · LAY-21 · LAY-22 · LAY-23 · LAY-24 · LAY-25 · LAY-26 · FRM-9 · FRM-10 · FRM-12 · FRM-13 · OVL-10 · OVL-11 · OVL-13 · OVL-14 · OVL-15 ·
+`MOT-5 · MOT-6 · MOT-7 · MOT-13 · MOT-14 · TYP-13 · TYP-20 · BRD-1 · LAY-9 · LAY-10 · LAY-11 · LAY-14 ·
+LAY-15 · LAY-16 · LAY-18 · LAY-22 · LAY-23 · LAY-24 · LAY-25 · LAY-26 · FRM-9 · FRM-10 · FRM-12 · FRM-13 · OVL-10 · OVL-11 · OVL-13 · OVL-14 · OVL-15 ·
 OVL-16 · OVL-17 · OVL-18 · OVL-20 · OVL-21 · OVL-25 · API-5 · API-9 · API-17 · API-18 · API-19 · API-20 · API-21 · API-22 · API-23 ·
 API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
 
@@ -2223,8 +2223,8 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   generated summary), wears `proseReading` (`typeScale="reading"` on `MarkdownView`): the
   document's body (14/24, 16/26 on a coarse pointer or a narrow window) under the compact headings,
   12px between paragraphs and lists, 4px between list items, quotes, tables and inline code at the
-  body's size. A person's message beside it (`MessageBubble`) reads at the same metrics. Sizes stay
-  stock (TYP-1): 15px would be a new size, an MK decision. A citation is a numbered pill on the
+  body's size. A person's message beside it (`MessageBubble`) reads at the same metrics. Its sizes
+  come from the type tokens (TYP-18). A citation is a numbered pill on the
   text's middle line, never a superscript; adjacent markers group into one pill ("1 +2"), and a
   click opens its card, never the page.
 - **Who is speaking** (API-52, operator 16-12-2026: "Clearly distinct") — in a conversation the
@@ -2318,7 +2318,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   index, never `Math.random()`, so server and client markup agree (LAY-16). Menu rows take `min-w-0`, so a
   row in a grid or narrow column truncates its label (LAY-18) — a deliberate deviation MK approved
   (31-10-2026) so an app needs no class on these shadcn-copied parts; a shadcn refresh keeps it
-  (LAY-19 and LAY-21, the sidebar's icon-rail row and scroll cues, went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 240px module
+  (the sidebar's icon-rail row and scroll cues went with `sidebar`). The app shell's regions — a 44px global bar across the top, a 64px labelled rail, a 240px module
   column that opens on a 48px title row level with the page's 48px top bar, the page, and a 56px phone
   bar — take their sizes from the `--shell-*` tokens (LAY-22). The frame has no right panel (layout v2,
   D11): a record opens in `Peek` over the page area, or on its page, where `RecordLayout`'s side panel
@@ -2782,8 +2782,7 @@ Geist's own spec splits a COPY tier from a HEADING tier, and so does this system
   Tracking runs -0.012em at 18px to -0.06em at 72px, and leading is a designed ramp rather than
   Tailwind's stock ratios (which are non-monotonic — stock `text-lg` is looser than `text-base` —
   and collapse toward 1.0 at display sizes, clipping Geist's descenders under negative tracking).
-  Sizes do not move, so TYP-1 stays **shadcn** and a pasted shadcn snippet still renders at
-  upstream's size.
+  Sizes do not move, so a pasted shadcn snippet still renders at upstream's size.
 - **A component never writes its own `tracking-*`.** `design-lint`'s `raw-tracking` rejects it,
   because Tailwind compiles the ramp as `letter-spacing: var(--tw-tracking, …)` and a local class
   silently wins. `tracking-widest` is the one allowance — the keyboard-shortcut hint idiom, a role

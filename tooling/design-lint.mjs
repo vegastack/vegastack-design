@@ -6,7 +6,7 @@
 //   - `!important`: never in authored CSS outside the two documented raw-CSS exceptions, and never
 //     as Tailwind's `!` modifier (`p-0!`, `!p-0`) in a class string outside the rationale-counted
 //     `IMPORTANT_MODIFIER_EXEMPTIONS` (upstream's own verbatim uses, plus two of ours)
-//   - focus: no ring glow (FOC-1/FOC-6); surfaces: no `ring-1 ring-foreground/…` outline (BRD-1)
+//   - focus: no ring glow (FOC-6/FOC-13); surfaces: no `ring-1 ring-foreground/…` outline (BRD-1)
 //   - type: no local `tracking-*` but `tracking-widest` (TYP-15), no `uppercase` (TYP-7), no
 //     arbitrary font size (TYP-18), tabular figures on formatted numbers (TYP-10)
 //   - icons: sanctioned sources only (ICO-1), no inline <svg> as an icon, one loader mark (ICO-8),
@@ -17,7 +17,7 @@
 //   - polish guards (warn until Phase B sets DESIGN_LINT_POLISH=fail): raw motion (MOT-16),
 //     AvatarGroup outside MembersStack, hand-made confirm and share dialogs (API-50)
 //
-// Arbitrary values (`h-[18.4px]`) and inline `style={…}` are NOT banned any more (DOC-10 = shadcn):
+// Arbitrary values (`h-[18.4px]`) and inline `style={…}` are NOT banned any more (base-nova, no register row):
 // upstream ships both in its own source. What is still banned inside them is a hex colour, a raw
 // palette step, or an arbitrary FONT SIZE. Each rule is observed failing by
 // `tooling/verify-design-lint-structural.mjs`.
@@ -120,7 +120,7 @@ const RULES = [
     re: /from\s+['"](?:@heroicons\/|@tabler\/icons|react-icons|phosphor-react|@phosphor-icons\/|feather-icons|react-feather|@radix-ui\/react-icons|@fortawesome\/|ionicons|@ant-design\/icons|@mui\/icons-material|boxicons|@iconify\/)/g,
     msg: "non-sanctioned icon library (use lucide-react / lucide-animated / @vegastack/design/icons / thesvg via Icon/BrandIcon)",
   },
-  // FOC-1 / FOC-6 — THE machine check that the glow never creeps back in through a later upstream
+  // FOC-6 / FOC-13 — THE machine check that the glow never creeps back in through a later upstream
   // pull. shadcn writes `focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50`
   // on button, input, checkbox, switch, badge, accordion, slider, scroll-area and the field cards;
   // this system has exactly ONE focus affordance, the global `:focus-visible` background tint in
@@ -131,7 +131,7 @@ const RULES = [
   // The box-shadow half is scoped to a FOCUS variant, and Batch 5 is why. Upstream draws a
   // resting 1px hairline with `shadow-[0_0_0_1px_var(--sidebar-border)]` on `SidebarMenuButton`'s
   // `outline` variant — a border technique, always on, nothing to do with focus — and an
-  // unscoped `shadow-[0_0_0_` rejected it. What FOC-1/FOC-6 decide is the AFFORDANCE, so the
+  // unscoped `shadow-[0_0_0_` rejected it. What FOC-6/FOC-13 decide is the AFFORDANCE, so the
   // rule now reads `focus:`/`focus-visible:`/`focus-within:shadow-[0_0_0_…]` and leaves a
   // resting hairline alone. Everything else stays unconditional: `ring-3`, `ring-[3px]`,
   // `ring-ring/NN` and any `focus-visible:ring-*` are the glow however they are spelled, and a
@@ -139,7 +139,7 @@ const RULES = [
   {
     id: "no-focus-ring-glow",
     re: /\bring-3\b|\bring-\[3px\]|\bring-ring\/\d+|focus(?:-visible|-within)?:ring-|aria-invalid:ring-|focus(?:-visible)?:outline-(?!none\b|hidden\b|offset)[\w[]|\bfocus(?:-visible|-within)?:shadow-\[0_0_0_/g,
-    msg: "focus ring (FOC-1/FOC-6/FOC-13): no focus rings anywhere, Tabs included — base.css paints the one focus cue (a background tint, text entry included). No ring-3, ring-ring/NN, focus:/focus-visible:ring-*, focus-visible:outline-*, aria-invalid:ring-*, or focus 0 0 0 box-shadow ring",
+    msg: "focus ring (FOC-6/FOC-13): no focus rings anywhere, Tabs included — base.css paints the one focus cue (a background tint, text entry included). No ring-3, ring-ring/NN, focus:/focus-visible:ring-*, focus-visible:outline-*, aria-invalid:ring-*, or focus 0 0 0 box-shadow ring",
   },
   // FOC-14 (ours, MK 2026-09-26; text-entry exception MK 2026-09-27) — a border never changes
   // colour on focus or while active. The one focus cue is base.css's background tint (FOC-13) —
@@ -167,8 +167,8 @@ const RULES = [
   //
   // Keyed on BOTH halves of an outline, under any variant, since either alone is enough to draw
   // one: the 1px WIDTH (`ring-1`, `ring-px`, `ring-[1px]`, and bare `ring`, which Tailwind v4
-  // compiles to 1px — nothing in this system is a 1px ring except a surface edge; focus is an
-  // outline, FOC-1) and the hairline INKS (`foreground`, `border`, `black`, `white`, `input`,
+  // compiles to 1px — nothing in this system is a 1px ring except a surface edge; focus is a
+  // tint, FOC-13) and the hairline INKS (`foreground`, `border`, `black`, `white`, `input`,
   // `sidebar-border`, with or without an alpha), each also as its `inset-ring` twin. The first
   // version keyed only on `ring-foreground/…` and let `ring-1 ring-border`, `ring-1 ring-black/10`
   // and the floating sidebar's `ring-sidebar-border` through (review round 1, 2026-09-23); the
@@ -184,7 +184,7 @@ const RULES = [
   // Avatar's `ring-2 ring-background` is NOT this — it is the page-coloured gap between stacked
   // avatars in a group, a separator rather than an outline — and neither is a bare focus-ring
   // COLOUR such as `ring-sidebar-ring` (upstream's vestigial ring colour, painted by nothing since
-  // FOC-1 removed the width). Both stay legal; the positive specimen in
+  // FOC-13 removed the width). Both stay legal; the positive specimen in
   // `verify-design-lint-structural.mjs` observes it.
   {
     id: "no-surface-ring",
@@ -207,7 +207,7 @@ const RULES = [
   // rule allowed `tracking-wide`/`wider` after it flagged twelve uppercase mono eyebrows across
   // the docs shell — a rationalisation of the pattern rather than a judgement about it. Those
   // labels should not have been uppercase at all: `design.md` § Voice & content says sentence case
-  // for everything, and TYP-7 resolves as **shadcn**, whose answer to "uppercase is mono-only" is
+  // for everything, and TYP-7 (ours since 2026-12-20) answers "uppercase is mono-only" with
   // simply "no uppercase". Positive tracking exists to make uppercase legible; delete the
   // uppercase and it has no remaining job. Both went (2026-09-22, MK).
   //
@@ -221,7 +221,7 @@ const RULES = [
     msg: "raw letter-spacing (TYP-15): the ramp in the @theme bridge owns tracking and a local `tracking-*` silently overrides it through `var(--tw-tracking, …)`. Only `tracking-widest` (the keyboard-shortcut hint idiom) is allowed — positive tracking existed to serve uppercase, and uppercase is gone",
   },
   // No uppercase. `design.md` § Voice & content: sentence case for EVERYTHING — buttons, headings,
-  // labels, body, toasts. TYP-7 resolves as **shadcn**, and upstream's column reads "No uppercase";
+  // labels, body, toasts. TYP-7 (ours since 2026-12-20) reads "No uppercase transform", enforced here;
   // the old `uppercase-mono` rule was deleted because upstream has none, not because the transform
   // became free. Twelve `font-mono text-xs uppercase` eyebrows had survived across the docs shell
   // regardless.
@@ -234,7 +234,7 @@ const RULES = [
   {
     id: "uppercase-transform",
     re: /(?:^|[\s:"'])uppercase\b/g,
-    msg: "`uppercase` text transform (TYP-7 = shadcn; design.md § Voice & content is sentence case for everything). It also REWRITES its content, which turned token names like `--text-lg` into `--TEXT-LG`. If a string is uppercase, write it that way in the string",
+    msg: "`uppercase` text transform (TYP-7; design.md § Voice & content is sentence case for everything). It also REWRITES its content, which turned token names like `--text-lg` into `--TEXT-LG`. If a string is uppercase, write it that way in the string",
   },
   // COL-24 + INT-4 (ours, operator 2026-10-31) — one interaction state formula. A hover is the
   // `state-layer` utility (a translucent foreground layer over any rest fill, with its pressed step),
@@ -1253,14 +1253,14 @@ for (const root of ROOTS) {
     const lines = src.split("\n");
     const literals = staticStringLiterals(file, src);
 
-    // The T4 transition-pairing contract is GONE (MOT-2 = shadcn). It required every
+    // The T4 transition-pairing contract is GONE (base-nova, no register row). It required every
     // `transition*` literal to name a `duration-fast/base/slow` token AND an
     // `ease-standard/emphasized/exit/spring` token in the same string. Upstream writes
     // `transition-all`, `transition-colors`, `duration-100` and `ease-in-out` throughout, so the
     // rule now fails on almost every file this system is being rebuilt from.
 
     // The FIELD-GROUP PAIRING rule is GONE. It keyed on a file importing `fieldControlGroup`
-    // from `@vegastack/design` — a recipe this batch deletes (FRM-1 = shadcn) — so the rule has no
+    // from `@vegastack/design` — a recipe this batch deletes (base-nova, no register row) — so the rule has no
     // trigger left. The contract it protected is intact: `base.css` still hangs the forced-colours
     // focus outline off the bare `data-field-group` attribute (FOC-7), and the geometry lane
     // measures that outline on a real focused addon field.
@@ -1302,7 +1302,7 @@ for (const root of ROOTS) {
       // It banned any `focus-visible:outline-*`/`focus-visible:ring-*`, which was right while every
       // component was ours; upstream restates focus per component, so a blanket ban would reject
       // every file this system is rebuilt from. The narrower rule bans the GLOW specifically, which
-      // is the thing FOC-1 and FOC-6 actually decide.
+      // is the thing FOC-6 and FOC-13 actually decide.
 
       // (b) restated reduced-motion. base.css already collapses every animation and transition
       // under `@media (prefers-reduced-motion: reduce)`, globally and with the one sanctioned
@@ -1336,7 +1336,7 @@ for (const root of ROOTS) {
       // a screenshot (AGENTS.md, locked decision R3) and the visual reviewer is a person opening
       // the site. Writing a rule and then quietly restricting it to the roots that already pass
       // would be the fail-open this batch exists to remove. Flagged for MK instead.
-      // The `viewport-magic` rule is GONE (LAY-7 = shadcn). Upstream sizes its sidebar with
+      // The `viewport-magic` rule is GONE (base-nova, no register row). Upstream sizes its sidebar with
       // `min-h-svh` and its drawer with `min-h-dvh`.
 
       // (e) class-string hygiene. A leading, trailing or doubled space inside a class literal is
@@ -1438,7 +1438,7 @@ for (const root of ROOTS) {
         importantModifiers.push({ line, token });
       }
 
-      // The `hover-without-pressed` rule is GONE (INT-4 = shadcn). It failed any class string
+      // The `hover-without-pressed` rule is GONE (INT-4 then followed base-nova; it is the state-layer row now). It failed any class string
       // that changed the fill on hover without a pressed rung beside it. Upstream's own controls
       // almost never carry one — the default button is `hover:bg-primary/80` and nothing else — so
       // the rule now rejects upstream's files by construction.
@@ -1490,7 +1490,7 @@ for (const root of ROOTS) {
       }
     }
 
-    // The `raw-motion` rule is GONE (MOT-2 = shadcn). Upstream's drawer carries
+    // The `raw-motion` rule is GONE (base-nova, no register row). Upstream's drawer carries
     // `ease-[cubic-bezier(0.32,0.72,0,1)]` and `duration-[calc(var(--drawer-swipe-strength)*400ms)]`
     // in its own source.
 
@@ -1511,12 +1511,12 @@ for (const root of ROOTS) {
       violations++;
     }
 
-    // The `outline-none` file rule is GONE (FOC-11 = shadcn). Upstream writes `outline-none` on
+    // The `outline-none` file rule is GONE (base-nova, no register row). Upstream writes `outline-none` on
     // button, input, textarea, tabs panel and every popup, and relies on its own focus ring; here
     // the global `:focus-visible` outline in base.css is the affordance, and the geometry lane
     // measures it per control on a real focused element rather than inferring it from a file.
 
-    // The §7.1 inline-style contract and the arbitrary-value contract are GONE (DOC-10 = shadcn).
+    // The §7.1 inline-style contract and the arbitrary-value contract are GONE (base-nova, no register row).
     // Upstream ships `h-[18.4px]`, `rounded-[4px]`, `p-[3px]`, `bottom-[-5px]`, `text-[0.8rem]` and
     // `rounded-[min(var(--radius-md),10px)]` in its own component source, so a contract that
     // permits only `var()`, a token calc, a layout primitive or a CSS keyword rejects the baseline
@@ -1569,7 +1569,7 @@ for (const root of ROOTS) {
         }
       }
       // `faint-text-role` is GONE, and so is the token it policed. `muted-foreground-faint` was a
-      // deliberately sub-AA placeholder ink; FRM-2 is decided as **shadcn**, so a placeholder reads
+      // deliberately sub-AA placeholder ink; base-nova decides it, so a placeholder reads
       // `text-muted-foreground` and there is no sub-AA role left to restrict.
     });
   }
@@ -2393,7 +2393,7 @@ for (const root of tokenCssRoots) {
             violations++;
           }
 
-          // The `direct-lucide-size` rule is GONE (ICO-2 = shadcn). Upstream sizes its icons
+          // The `direct-lucide-size` rule is GONE (base-nova, no register row). Upstream sizes its icons
           // with `[&_svg:not([class*='size-'])]:size-4` on the parent and a literal `size-3`/
           // `size-3.5` at small tiers; the `--icon-*` roles it policed no longer exist.
 
@@ -2401,7 +2401,7 @@ for (const root of tokenCssRoots) {
             rawInteractiveCounts[tag]++;
           }
 
-          // The `standard-control-cursor` rule is GONE (INT-10 = shadcn). Upstream sets
+          // The `standard-control-cursor` rule is GONE (base-nova, no register row). Upstream sets
           // `cursor-default` on menu, select and command items by design; INT-1 keeps our own
           // global hand cursor, and a migrated component simply drops upstream's local override.
         }
@@ -2453,7 +2453,7 @@ for (const root of tokenCssRoots) {
   }
 }
 
-/* The `uppercase-mono` rule is GONE (TYP-7 = shadcn). It required every uppercase type literal to
+/* The `uppercase-mono` rule is GONE (TYP-7 bans the transform outright). It required every uppercase type literal to
  * carry the mono voice and to stay at or below 14px. Upstream uses no uppercase at all, so the rule
  * has nothing to police in a system rebuilt on it, and the one place it still could fire — our own
  * extras — is a Batch 7 judgement, not a lint. */

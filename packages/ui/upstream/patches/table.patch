@@ -5,11 +5,11 @@
 #     table wider than its box fades at the edge with more past it instead of cutting mid-glyph.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   One styling hunk, COL-24 (below); before it there was none. Every other row this component could have argued with resolves as **shadcn** and
-#     therefore ships verbatim: LAY-6 (cells stay `whitespace-nowrap`, the head stays `h-10`
-#     `font-medium text-foreground` with no `--table-cell-min-width` wrap), COL-6 (the row hover is
-#     upstream's own `hover:bg-muted/50`) and COL-8 (a selected row is `data-[state=selected]:bg-muted`,
-#     not a pressed rung). The container is upstream's `data-slot="table-container"` div.
+#   One styling hunk, COL-24 (below); before it there was none. Everything else follows base-nova and
+#     therefore ships verbatim: the cells stay `whitespace-nowrap`, the head stays `h-10`
+#     `font-medium text-foreground` with no `--table-cell-min-width` wrap, the row hover is
+#     upstream's own `hover:bg-muted/50` and a selected row is `data-[state=selected]:bg-muted`,
+#     not a pressed rung. The container is upstream's `data-slot="table-container"` div.
 #   API-16: `"use client"` is removed. Every part in this file is a plain element with a class —
 #     no hook, no event handler, no browser API, no engine — so the directive marks a wholly
 #     presentational module as a client boundary and drags a `<table>` out of the server tree for

@@ -1,5 +1,5 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18
 # hunks:
 #   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
 #     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
@@ -11,10 +11,10 @@
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6, FOC-12: the choice card's
+#   FOC-13, FOC-16, FOC-6, FOC-12: the choice card's
 #     `has-[>[data-slot=field]]:has-[:focus-visible]:border-ring` plus `ring-3 ring-ring/50` is
 #     removed outright, and Field restates no focus chrome of its own — a text control inside it
-#     owns the `:focus` border tint (FOC-3) and a checkbox, radio or switch inside it wears the
+#     owns the `:focus` border tint (FOC-16) and a checkbox, radio or switch inside it wears the
 #     global `:focus-visible` outline (FOC-12). This is the card half of the same hunk the three
 #     choice controls carry.
 #   A11Y-8: `FieldError` gains a leading `CircleAlertIcon` (aria-hidden) and a flex row, so a field
