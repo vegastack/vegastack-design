@@ -1,13 +1,10 @@
-// @vegastack button@0.176.0 sha256-YPM272stE7YmKEl+JRdhp5De+YR35ARasyhMqZdl3bU=
-
-"use client";
+// @vegastack button@0.176.0 sha256-h6A9harQe2ts5+s3S2qWBOCB974WhqOZgVsbyEbkYQU=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
-import { Spinner } from "@/components/ui/spinner";
-import { useDelayedPending } from "@/components/ui/use-delayed-pending";
+import { ButtonPending } from "@/components/ui/button-pending";
 
 const buttonRecipe = cva(
   "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:scale-97 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -85,9 +82,6 @@ function Button({
      */
     loading?: boolean;
   }) {
-  // T4 (DS-2.15): the press is blocked at once; the spinner shows only after 300 ms and then stays
-  // at least 500 ms, so a quick save never flashes one.
-  const showSpinner = useDelayedPending(loading);
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -100,21 +94,9 @@ function Button({
       className={buttonVariants({ variant, size, shape, className })}
       {...props}
     >
-      {loading && showSpinner ? (
-        <>
-          <span
-            aria-hidden
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <Spinner aria-label={undefined} />
-          </span>
-          <span className="inline-flex items-center justify-center gap-[inherit] opacity-0">
-            {children}
-          </span>
-        </>
-      ) : (
-        children
-      )}
+      {/* The file stays server-safe, so `buttonVariants` can be called from a server component;
+          only the delayed spinner (T4, DS-2.15) is a client part, mounted while loading. */}
+      {loading ? <ButtonPending>{children}</ButtonPending> : children}
     </ButtonPrimitive>
   );
 }

@@ -1423,13 +1423,18 @@
           "path": "packages/ui/registry/ui/button.tsx",
           "type": "registry:ui",
           "target": "@ui/button.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/button-pending.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button-pending.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.176.0",
-        "integrity": "sha256-YPM272stE7YmKEl+JRdhp5De+YR35ARasyhMqZdl3bU="
+        "integrity": "sha256-h6A9harQe2ts5+s3S2qWBOCB974WhqOZgVsbyEbkYQU="
       }
     },
     {

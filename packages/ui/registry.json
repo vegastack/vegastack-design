@@ -1279,6 +1279,11 @@
           "path": "packages/ui/registry/ui/button.tsx",
           "type": "registry:ui",
           "target": "@ui/button.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/button-pending.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button-pending.tsx"
         }
       ],
       "meta": {

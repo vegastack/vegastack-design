@@ -1998,6 +1998,11 @@
       "source": "Operator brief 2026-09-25 (record side panel redesign) — approved by MK 2026-09-25; renamed from record-aside (DS-2.9, decisions 55 and 78, API-64)",
       "rationale": "Upstream ships no record rail. A fixed composition of upstream card, item, avatar, button and tooltip; no patch."
     },
+    "button-pending": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of button: its delayed loading label (T4, DS-2.15), the one client piece, kept apart so button.tsx and buttonVariants stay server-safe"
+    },
     "record-panel": {
       "disposition": "keep",
       "family": "internal",
