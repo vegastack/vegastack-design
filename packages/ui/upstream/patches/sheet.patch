@@ -1,6 +1,7 @@
 # component: sheet
 # decisions: A11Y-9, API-21, DOC-1, DOC-2, FOC-13, OVL-13, OVL-16, OVL-18, VOI-1, LAY-17, LAY-10, API-36, OVL-22, OVL-25, LAY-24, MOT-16, BRD-1, OVL-33
 # hunks:
+#   OVL-16 (DS-2.15, T11): the body keeps its scroll to itself (`overscroll-contain`).
 #   OVL-33 (Regent operator 15-12-2026, polish L26 "Drawers, not sheets"): a JSDoc on `Sheet` says
 #     a side panel over a page is a `Drawer` with `swipeDirection="right"` and maps the Sheet parts
 #     onto the Drawer's. No API changes.
@@ -67,7 +68,7 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/sheet.tsx b/sheet.tsx
-index 1972cc1..607fef4 100644
+index 1972cc1..1ecc136 100644
 --- a/sheet.tsx
 +++ b/sheet.tsx
 @@ -1,26 +1,49 @@
@@ -287,7 +288,7 @@ index 1972cc1..607fef4 100644
 +      className={cn(
 +        // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
 +        // so content cut by the footer reads as "more", not a hard cut.
-+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
++        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto overscroll-contain px-4 focus-visible:-outline-offset-2",
 +        className,
 +      )}
        {...props}

@@ -3075,7 +3075,7 @@ touch keeps pull-to-refresh (INT-12). On a touch pointer (`pointer: coarse`) eve
 renders at 16px at least, so iOS Safari never zooms on focus; desktop keeps 14px (INT-13).
 
 Note what is **not** here, because it used to be: there is no disabled-cursor rule (base-nova
-decides it), no press translate of our own (upstream's own `translate-y-px` ships),
+decides it), the press is a sink to 97% (`active:scale-97`, DS-2.13 T3),
 and — since 2026-10-31 — **a pressed step on every control again** (INT-4 flipped to ours with COL-24):
 the `state-layer` utility gives every clickable surface its hover and its press, so a hover with no
 press is the one thing a component can no longer forget.

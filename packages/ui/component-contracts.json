@@ -7553,7 +7553,10 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/button",
-      "registryDependencies": ["@vegastack/spinner"],
+      "registryDependencies": [
+        "@vegastack/spinner",
+        "@vegastack/use-delayed-pending"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
@@ -42823,6 +42826,7 @@
                 "multi-step-form-action-row",
                 "multi-step-form-action-start",
                 "multi-step-form-actions",
+                "multi-step-form-actions-edge",
                 "multi-step-form-finish",
                 "multi-step-form-refusal"
               ]

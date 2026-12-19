@@ -1415,7 +1415,8 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/use-delayed-pending"
       ],
       "files": [
         {
@@ -1428,7 +1429,7 @@
         "whenToUse": "Any clickable action — submit, confirm, destructive, etc.",
         "whenNotToUse": "Navigation to a URL — style the link with buttonVariants(): <Link href className={buttonVariants({ variant, size })}>.",
         "version": "0.176.0",
-        "integrity": "sha256-qrsQXu/Ta8wS4buWNyjN/rCnOovVMDhXZeddGbLaa9E="
+        "integrity": "sha256-YPM272stE7YmKEl+JRdhp5De+YR35ARasyhMqZdl3bU="
       }
     },
     {
@@ -3663,7 +3664,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.176.0",
-        "integrity": "sha256-jefmxjumb/m5dcsAjIlzBGin5/fbZyCl2Jq7HtIzgZk="
+        "integrity": "sha256-gVZYOiEk06bXq2rv4VL422iaudD11sqjh7DAEfRjK1g="
       }
     },
     {
@@ -20090,7 +20091,7 @@
         "whenToUse": "The primitive under ResponsiveDialog's phone form and a non-modal panel docked beside the page (`showOverlay={false}`). A side panel over a page is a Drawer (L26, OVL-33).",
         "whenNotToUse": "A side panel over a page — a form, a record peek, a detail or filter view (Drawer, side layout); a decision (AlertDialog); a centred form (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-DOkkMuzOJ3tk86uPYPJD44qaXEzMzG+bPEshcm0kXPU="
+        "integrity": "sha256-MVYREi/xwHDZGDi6M0jFMakHh2yZ4Tl9n3cmtRxKuzY="
       }
     },
     {
@@ -21095,7 +21096,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.176.0",
-        "integrity": "sha256-abHvWC4yTk4w/GnVC/O7rqg1Nbhm/AxP9xNt/YMYi3U="
+        "integrity": "sha256-68tF1ROsXWnQEkuHFvwo4/t515+uM3AUfbrWCraFw1I="
       }
     },
     {

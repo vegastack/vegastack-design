@@ -1,4 +1,4 @@
-// @vegastack sheet@0.176.0 sha256-DOkkMuzOJ3tk86uPYPJD44qaXEzMzG+bPEshcm0kXPU=
+// @vegastack sheet@0.176.0 sha256-MVYREi/xwHDZGDi6M0jFMakHh2yZ4Tl9n3cmtRxKuzY=
 
 "use client";
 
@@ -193,7 +193,7 @@ function SheetBody({
       className={cn(
         // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
         // so content cut by the footer reads as "more", not a hard cut.
-        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto px-4 focus-visible:-outline-offset-2",
+        "relative min-h-0 flex-1 scroll-fade-y overflow-y-auto overscroll-contain px-4 focus-visible:-outline-offset-2",
         className,
       )}
       {...props}

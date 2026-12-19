@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.176.0 sha256-jefmxjumb/m5dcsAjIlzBGin5/fbZyCl2Jq7HtIzgZk=
+// @vegastack dropdown-menu@0.176.0 sha256-gVZYOiEk06bXq2rv4VL422iaudD11sqjh7DAEfRjK1g=
 
 "use client";
 
@@ -73,7 +73,7 @@ function DropdownMenuContent({
         >
           <div
             data-slot="dropdown-menu-scroller"
-            className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6"
+            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
           >
             {children}
           </div>

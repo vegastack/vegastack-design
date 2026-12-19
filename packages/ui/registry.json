@@ -1270,7 +1270,10 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": ["@vegastack/spinner"],
+      "registryDependencies": [
+        "@vegastack/spinner",
+        "@vegastack/use-delayed-pending"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/button.tsx",

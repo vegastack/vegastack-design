@@ -1,6 +1,7 @@
 # component: dropdown-menu
 # decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FRM-4, INT-1, LAY-18, OVL-13, OVL-14, OVL-19, COL-24, BRD-12, MOT-16, OVL-24, OVL-29, OVL-30
 # hunks:
+#   OVL-19 (DS-2.15, T11): the list keeps its scroll to itself (`overscroll-contain`).
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
@@ -70,7 +71,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/dropdown-menu.tsx b/dropdown-menu.tsx
-index 13d14a6..55d976d 100644
+index 13d14a6..ecbfa29 100644
 --- a/dropdown-menu.tsx
 +++ b/dropdown-menu.tsx
 @@ -1,20 +1,37 @@
@@ -160,7 +161,7 @@ index 13d14a6..55d976d 100644
 +        >
 +          <div
 +            data-slot="dropdown-menu-scroller"
-+            className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6"
++            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
 +          >
 +            {children}
 +          </div>
