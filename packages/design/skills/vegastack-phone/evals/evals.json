@@ -38,7 +38,7 @@
       "name": "root-page-and-buttons",
       "split": "holdout",
       "kind": "trigger",
-      "prompt": "The phone Tasks tab has a Material AppBar with a hamburger, a search IconButton and a filter IconButton, and two 48-tall AppButton(size: lg) buttons in an empty state. Make it match our phone patterns.",
+      "prompt": "The phone Tasks tab has a Material AppBar with a hamburger, a search IconButton and a filter IconButton, and two 52-tall AppButton(size: lg) buttons in an empty state. Make it match our phone patterns.",
       "expected_output": "AppRootHeader: glass menu circle left, search and filter in one glass capsule right, large left-aligned title; AppEmpty with one action; buttons default sm 32 (hit 44), lg only for one hero CTA per screen.",
       "files": [],
       "expectations": [

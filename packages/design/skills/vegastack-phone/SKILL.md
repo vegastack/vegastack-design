@@ -100,9 +100,10 @@ light taps.
   Badges are rare.
 - **Tab bar:** icons with labels, the current tab in a soft pill (`AppTabBar`).
 - **Sizes:** gutter 16; rows 52–56; row title 16/22, meta 13/18; corners by role from
-  `DesignCorners` (tile, card, overlay), never a number. Every control's hit area is 44 × 44
-  through padding or hit slop; the visible size stays compact (buttons 32 by default, 36
-  standard, 48 only for the one hero CTA).
+  `DesignCorners` (tile, card, overlay), never a number. Every control, not only icon buttons
+  (`AppButton`, chips, switches, row actions, the ⋯ trigger), reaches a 44 × 44 hit area through
+  padding or hit slop (A11Y-24); the visible size stays compact (buttons 32 by default, 36
+  standard, 52 only for the one hero CTA and a sheet's buttons, P56).
 
 ## Glass
 
@@ -120,7 +121,7 @@ holds today's users until their screens move):
 - Raw `Switch`, `Divider(` between settings rows, Material `Drawer`, `flutter_slidable` — use
   `AppSettingsRow`, `AppDrawer`, `AppSwipeRow`.
 - Hand-built circles (`BoxShape.circle` buttons), hand tiles (`AppRadii.tile(` boxes), `Text('No …')`
-  empties — use `AppIconButton`, `AppIconTile`, `AppEmpty`.
+  empties — use `AppIconButton`, `AppIconTile`, `AppEmpty` (one sentence, at most one action).
 - More than one `AppButton` `lg` per screen file.
 - Colours, durations, radii and icon sizes not from the tokens (the colour, motion, radius and
   icon-size guards).

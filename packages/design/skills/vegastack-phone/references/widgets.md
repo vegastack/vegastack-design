@@ -3,7 +3,7 @@
 A reading aid. The authority is the generated contract, `lib/ds/contract.g.dart` (name, variants,
 sizes, states and copy keys per part with a phone twin); the phone's boundary gate fails when it
 names a widget `lib/ds` lacks. If this table and the contract disagree, the contract wins: report
-the table. Phone-only widgets have no web twin.
+the table. Every row names its web twin; the few with none say *phone-only*.
 
 ## Contents
 
@@ -23,21 +23,21 @@ the table. Phone-only widgets have no web twin.
 | `AppPushHeader`   | `PageHeader` (back)    | back circle, centred title (and meta), actions in one capsule                           |
 | `AppSheetHeader`  | sheet header           | close circle instead of back                                                            |
 | `AppIconButton`   | `Button size="icon"`   | the glass circle; visual size free, hit 44                                              |
-| `AppCapsuleGroup` | —                      | two or three actions in one glass capsule                                               |
+| `AppCapsuleGroup` | phone-only             | two or three actions in one glass capsule                                               |
 | `AppScrollEdge`   | `scroll-edge-t` / `-x` | content fades and blurs under the floating header; `axis` for sideways strips           |
 | `AppDrawer`       | `Shell` column         | push-and-scale drawer (`spring-drawer`, scale 0.92, radius 28); never Material `Drawer` |
-| `AppTabBar`       | —                      | icons and labels on one glass layer, the current tab in a soft pill                     |
+| `AppTabBar`       | phone-only             | icons and labels on one glass layer, the current tab in a soft pill                     |
 | `AppCreateMenu`   | the Create menu        | glass drop-down from the + beside Ask                                                   |
 | `AppSearchInput`  | `SearchField`          | the floating field at the bottom, with filter and close circles                         |
 | `AppScopeTabs`    | `ScopeTabs`            | the one switcher                                                                        |
-| `AppInAppBrowser` | —                      | our own web pages, signed in; other sites open in the system browser                    |
+| `AppInAppBrowser` | phone-only             | our own web pages, signed in; other sites open in the system browser                    |
 
 ## Lists, rows and settings
 
 | Widget               | Web twin             | Notes                                                                            |
 | -------------------- | -------------------- | -------------------------------------------------------------------------------- |
 | `AppItem`            | `Item`               | `plain` (navigation, no dividers, ~52 tall) or `typed` (tile, title, muted meta) |
-| `AppSwipeRow`        | —                    | compact tinted actions; selection haptic at the threshold, nothing on commit     |
+| `AppSwipeRow`        | phone-only           | compact tinted actions; selection haptic at the threshold, nothing on commit     |
 | `AppSectionHeader`   | section label        | muted sentence-case label above a group, optional action or count                |
 | `AppSettingsSection` | `SettingsSection`    | grouped card on the grouped canvas (white card in light)                         |
 | `AppSettingsRow`     | `SettingsRow`        | inset dividers between rows; a single-row group is a capsule card                |
@@ -47,7 +47,7 @@ the table. Phone-only widgets have no web twin.
 
 | Widget            | Web twin                          | Notes                                                                                                                 |
 | ----------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `AppButton`       | `Button`                          | pill; `primary` inverted, `secondary` grey; `sm` 32 (default), `standard` 36, `lg` 48 for the one hero CTA per screen |
+| `AppButton`       | `Button`                          | pill; `primary` inverted, `secondary` grey; `sm` 32 (default), `standard` 36, `lg` 52 for the one hero CTA or a sheet's buttons (P56) |
 | `AppDropdownMenu` | `DropdownMenu`                    | glass pull-down: check on the current item, icons, a divider before the secondary action                              |
 | `AppSheet`        | `ResponsiveDialog`, `AlertDialog` | illustration, display title, muted body, primary and secondary pills                                                  |
 | `AppToast`        | `toast`                           | glass capsule, Undo in the accent                                                                                     |
@@ -73,7 +73,7 @@ the table. Phone-only widgets have no web twin.
 | `AppPattern`      | `Card pattern` | grain, dots, iso                                                                              |
 | `AppHeroSurface`  | `HeroSurface`  | `CustomPainter` loop; stops when `TickerMode` is off or animations are disabled; `glowBottom` |
 | `AppIllustration` | `Illustration` | two layers, ink and accent (vegastack-illustrations)                                          |
-| `AppEmpty`        | `Empty`        | `tier`, `art`                                                                                 |
+| `AppEmpty`        | `Empty`        | `tier`, `art`, one action at most                                                             |
 | `AppSkeleton`     | `Skeleton`     | one shared clock drives every shimmer; still under disabled animations                        |
 
 ## Threads and asks
