@@ -1,4 +1,4 @@
-// @vegastack question-option-row@0.182.0 sha256-DT2UndTWY2yItB0M0vDPSaU5Ytm31K4XvhQewBO/VyI=
+// @vegastack question-option-row@0.182.0 sha256-3WgRnQP8pkcluwwprVxaX6MVywv1RCozQXT9FPG6OSc=
 
 "use client";
 
@@ -110,7 +110,7 @@ export function QuestionOptionRow({
         if (!event.defaultPrevented) onSelect();
       }}
       className={cn(
-        "h-auto min-h-12 w-full min-w-0 justify-start rounded-block border-thread-hairline px-4 py-2.5 text-start text-base font-normal whitespace-normal text-foreground",
+        "h-auto min-h-12 w-full min-w-0 justify-start corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] border-thread-hairline px-4 py-2.5 text-start text-base font-normal whitespace-normal text-foreground",
         "hover:border-unread/55 hover:bg-unread/6",
         "data-selected:border-unread/55 data-selected:bg-unread/10",
         className,

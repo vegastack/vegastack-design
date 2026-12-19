@@ -19515,7 +19515,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.178.0",
-        "integrity": "sha256-RTxyGmm6EuUiruk9AwbCIzUUMmbYMU5Mc52TdPXExCg="
+        "integrity": "sha256-C0ZPhM5S94XDfbpvOHzOiKSdl5bYsxHtPQd1c1RmoTA="
       }
     },
     {
@@ -19547,7 +19547,7 @@
         "whenToUse": "A page or table an agent made in a reply.",
         "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
         "version": "0.183.0",
-        "integrity": "sha256-vycIK4vBg+0FBbuYauvYg6KDsdEDUBweIIp2JoZBMjQ="
+        "integrity": "sha256-mlsaWAaoyEg6gHqci5MO9GXG8Zh1Vb9/XtYvv2M1OZ0="
       }
     },
     {
@@ -23618,7 +23618,7 @@
         "whenToUse": "The options of a question someone answers with one tap: the check-in's mood options, an agent's question, an Inbox answer.",
         "whenNotToUse": "A menu of commands (DropdownMenu), a form's radio list (RadioGroup), or a settings choice (Select).",
         "version": "0.182.0",
-        "integrity": "sha256-DT2UndTWY2yItB0M0vDPSaU5Ytm31K4XvhQewBO/VyI="
+        "integrity": "sha256-3WgRnQP8pkcluwwprVxaX6MVywv1RCozQXT9FPG6OSc="
       }
     },
     {

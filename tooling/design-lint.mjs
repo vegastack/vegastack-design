@@ -381,6 +381,9 @@ const RADIUS_ROLES = new Set([
   "bubble",
   "overlay",
   "tile",
+  // A concentric corner inside a `corner-scope` (DS-2.13, BRD-12, decision 70): the outer role
+  // less the inset, e.g. the design's 14px rows and tiles (20 − 6).
+  "(--corner-inner)",
 ]);
 const RADIUS_TOKEN =
   /^!?rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee))?(?:-(.+?))?!?$/;

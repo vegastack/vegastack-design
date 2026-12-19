@@ -1,4 +1,4 @@
-// @vegastack media-group@0.178.0 sha256-RTxyGmm6EuUiruk9AwbCIzUUMmbYMU5Mc52TdPXExCg=
+// @vegastack media-group@0.178.0 sha256-C0ZPhM5S94XDfbpvOHzOiKSdl5bYsxHtPQd1c1RmoTA=
 
 "use client";
 
@@ -39,7 +39,7 @@ import { scrimClasses, tileOverlayButtonClasses } from "@/lib/tile-overlay";
  * MediaGroup — the pictures (and videos) one step made, laid out by how many there are (A4): one
  * shows whole (at its own shape when the server sent its size, else 4:3), two side by side, three
  * in a row, four as a 2 × 2 grid, five or more as a carousel with a counter and arrows. Tiles wear
- * the block corner with a hairline INSIDE the picture, never a slab. Under the set sits one action
+ * a 14px concentric corner (`corner-scope`, 20 − 6) with a hairline INSIDE the picture, never a slab. Under the set sits one action
  * row: Save to Library (or where it was saved), Use in… ▾ and Make variations. On a fine pointer a
  * tile shows Save and Open on hover. Every tile opens the viewer at itself, and pages through the
  * nearest `AttachmentPreview` — the chat's one viewer, with its file cards and players (API-58,
@@ -291,7 +291,7 @@ export interface MediaTileProps {
 }
 
 /**
- * `MediaTile` — one picture or video the agent made: the block corner, a hairline drawn inside
+ * `MediaTile` — one picture or video the agent made: a 14px concentric corner (`corner-scope`), a hairline drawn inside
  * the picture, the box reserved before it loads; a click opens the nearest viewer at it. On a fine
  * pointer, hover shows Save (with `onSave`) and Open in its top corner.
  *
@@ -325,7 +325,7 @@ export function MediaTile({
       className={cn(
         // The hairline sits INSIDE the picture (an overlay over it), so a light picture keeps its
         // edge and a dark one doesn't get a frame.
-        "group/tile relative min-w-0 overflow-hidden rounded-block bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline",
+        "group/tile relative min-w-0 overflow-hidden corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline",
         fit === "single" ? "max-h-140 w-full" : "aspect-square w-full",
       )}
     >
