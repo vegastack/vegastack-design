@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-FWaelfi8YTK2hjI/MZ+PRK3UyWW4UaGmPlyVN7DAUh8=
+// @vegastack share-dialog@0.176.0 sha256-+pUIKVOPS0v7gLsRFDaMxqXS5O+gNMbL3Kut36DBfSM=
 
 "use client";
 
@@ -399,6 +399,26 @@ export interface ShareDialogProps {
    * for a retry — the host shows its own error. @default undefined
    */
   onInvite?: (invite: ShareInvite) => void | boolean | Promise<void | boolean>;
+  /** The invite message, controlled. Omit for the dialog's own state. @default undefined */
+  message?: string;
+  /** Called on every change to the invite message (typing, paste, the clear after an invite). */
+  onMessageChange?: (message: string) => void;
+  /**
+   * The people and groups chosen to invite, controlled. When set, `defaultInvitees` is ignored and
+   * the chips show exactly this list; the dialog never replaces it on its own. @default undefined
+   */
+  invitees?: readonly PeoplePickerOption[];
+  /** Called when the viewer adds or removes an invitee, and when the chips clear after an invite. */
+  onInviteesChange?: (invitees: PeoplePickerOption[]) => void;
+  /** The level an invite is sent at, controlled (a `levels[].value`). @default undefined */
+  inviteLevel?: string;
+  /** Called when the viewer picks another invite level. */
+  onInviteLevelChange?: (level: string) => void;
+  /**
+   * Host content under the invite message, in invite mode: a "Suggested:" line, say. The dialog
+   * adds spacing only. @default undefined
+   */
+  inviteAssist?: React.ReactNode;
   /**
    * The most characters the invite message may hold (`String.length`, as a server counts it).
    * Nothing typed or pasted is cut: a `n/max` count shows under the message from 80% of it, and
@@ -599,6 +619,13 @@ export function ShareDialog({
   defaultInvitees = [],
   defaultInviteLevel,
   onInvite,
+  message: messageProp,
+  onMessageChange,
+  invitees: inviteesProp,
+  onInviteesChange,
+  inviteLevel: inviteLevelProp,
+  onInviteLevelChange,
+  inviteAssist,
   messageMaxLength,
   messageMaxLengthMessage,
   onLevelChange,
@@ -664,8 +691,15 @@ export function ShareDialog({
     if (publishShown) onPublishShownRef.current?.();
   }, [publishShown]);
 
-  const [invitees, setInvitees] =
+  // Each invite field is the host's when its value prop is set (a controlled input), else the
+  // dialog's own; its `on…Change` is called either way.
+  const [ownInvitees, setOwnInvitees] =
     React.useState<PeoplePickerOption[]>(defaultInvitees);
+  const invitees = (inviteesProp ?? ownInvitees) as PeoplePickerOption[];
+  const setInvitees = (next: PeoplePickerOption[]) => {
+    setOwnInvitees(next);
+    onInviteesChange?.(next);
+  };
   // Re-sync the chips when `defaultInvitees` changes — by ids, so a fresh array with the same
   // people each render is not a change and never clobbers what the viewer has edited since.
   const defaultInviteesKey = defaultInvitees
@@ -675,13 +709,23 @@ export function ShareDialog({
     React.useState(defaultInviteesKey);
   if (syncedInviteesKey !== defaultInviteesKey) {
     setSyncedInviteesKey(defaultInviteesKey);
-    setInvitees(defaultInvitees);
+    setOwnInvitees(defaultInvitees);
   }
-  const [inviteLevel, setInviteLevel] = React.useState(
+  const [ownInviteLevel, setOwnInviteLevel] = React.useState(
     defaultInviteLevel ?? levels.at(-1)?.value ?? "",
   );
+  const inviteLevel = inviteLevelProp ?? ownInviteLevel;
+  const setInviteLevel = (next: string) => {
+    setOwnInviteLevel(next);
+    onInviteLevelChange?.(next);
+  };
   const [notify, setNotify] = React.useState(true);
-  const [message, setMessage] = React.useState("");
+  const [ownMessage, setOwnMessage] = React.useState("");
+  const message = messageProp ?? ownMessage;
+  const setMessage = (next: string) => {
+    setOwnMessage(next);
+    onMessageChange?.(next);
+  };
   const [inviting, setInviting] = React.useState(false);
   const [confirmStop, setConfirmStop] = React.useState(false);
   const [audienceOpen, setAudienceOpen] = React.useState(false);
@@ -850,6 +894,9 @@ export function ShareDialog({
             />
           ) : null}
         </div>
+      ) : null}
+      {inviteAssist ? (
+        <div data-slot="share-invite-assist">{inviteAssist}</div>
       ) : null}
     </div>
   );

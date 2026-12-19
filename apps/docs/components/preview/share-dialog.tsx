@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TriangleAlert } from "lucide-react";
+import type { PeoplePickerOption } from "@/components/ui/people-picker";
 import {
   ShareDialog,
   type ShareEntry,
@@ -262,6 +263,44 @@ export function shareDialogExposure(): ReactNode {
             </li>
           </ul>
         }
+      />
+    </Wrapper>
+  );
+}
+
+/**
+ * Controlled invite fields: the host holds the message, invitees and level, and `inviteAssist`
+ * shows its suggestion line under the message.
+ */
+export function shareDialogAssist(): ReactNode {
+  const [message, setMessage] = React.useState("");
+  const [invitees, setInvitees] = React.useState<PeoplePickerOption[]>([
+    { id: "u7", name: "Priya Shah", email: "priya@acme.com", hue: "orange" },
+  ]);
+  const [level, setLevel] = React.useState("edit");
+  return (
+    <Wrapper>
+      <ShareDialog
+        trigger={<Button variant="outline">Share with a suggestion</Button>}
+        levels={LEVELS}
+        people={PEOPLE}
+        generalAccess={GENERAL}
+        linkUrl="https://app.acme.com/library/pricing-v2"
+        message={message}
+        onMessageChange={setMessage}
+        invitees={invitees}
+        onInviteesChange={setInvitees}
+        inviteLevel={level}
+        onInviteLevelChange={setLevel}
+        inviteAssist={
+          <p className="text-xs text-muted-foreground">
+            Suggested: Can view, since Priya is outside Sales.{" "}
+            <Button variant="link" size="sm" onClick={() => setLevel("view")}>
+              Use it
+            </Button>
+          </p>
+        }
+        onInvite={() => true}
       />
     </Wrapper>
   );

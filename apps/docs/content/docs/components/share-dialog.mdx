@@ -150,6 +150,21 @@ switching tabs never resizes the dialog.
   file="components/preview/share-dialog.tsx"
 />
 
+### Controlled invite fields
+
+`message`, `invitees` and `inviteLevel` each take the invite field's value from the host, with
+`onMessageChange`, `onInviteesChange` and `onInviteLevelChange` called on every change, as any
+controlled input; omitted, the dialog keeps its own state (and `invitees` set makes
+`defaultInvitees` ignored). After an invite is saved the dialog clears as before and calls
+`onInviteesChange([])` and `onMessageChange("")`, so a controlled host clears too. `inviteAssist`
+renders the host's own line under the message in invite mode, a "Suggested:" line, say; the dialog
+adds spacing only.
+
+<ComponentPreview
+  name="shareDialogAssist"
+  file="components/preview/share-dialog.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
