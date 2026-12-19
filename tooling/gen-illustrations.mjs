@@ -96,29 +96,59 @@ export function writeWeb() {
 
 import type * as React from "react";
 
-/** The illustration set: ten sketches (empty states), four check-in drawings, three thread drawings. */
+/**
+ * The illustration set: ten sketches (empty states), four check-in drawings, three thread drawings.
+ *
+ * @example
+ * ILLUSTRATION_NAMES.filter((name) => name.startsWith("sketch-"));
+ */
 export const ILLUSTRATION_NAMES = [
 ${ILLUSTRATION_IDS.map((i) => `  "${i}",`).join("\n")}
 ] as const;
 
-/** One drawing of the set, by name. */
+/**
+ * One drawing of the set, by name.
+ *
+ * @example
+ * const art: IllustrationName = "sketch-inbox";
+ */
 export type IllustrationName = (typeof ILLUSTRATION_NAMES)[number];
 
-/** The drawing's family: its viewBox, stroke weight and how its accent is painted. */
+/**
+ * The drawing's family: its viewBox, stroke weight and how its accent is painted.
+ *
+ * @example
+ * illustrationArt("thread-result").family; // "thread"
+ */
 export type IllustrationFamily = "sketch" | "checkin" | "thread";
 
-/** Each drawing's family, its own tone (\`agent\`: the thread's agent colour) and its two layers. */
-export const ILLUSTRATION_ART: Record<
-  IllustrationName,
-  {
-    family: IllustrationFamily;
-    tone: string;
-    accent: React.ReactNode;
-    ink: React.ReactNode;
-  }
-> = {
+/**
+ * One drawing: its family, its own tone (\`agent\`: the thread's agent colour) and its two layers.
+ *
+ * @example
+ * const { family, tone } = illustrationArt("sketch-tasks");
+ */
+export interface IllustrationArt {
+  family: IllustrationFamily;
+  tone: string;
+  accent: React.ReactNode;
+  ink: React.ReactNode;
+}
+
+/** Every drawing of the set, by name. */
+const ILLUSTRATION_ART: Record<IllustrationName, IllustrationArt> = {
 ${body}
 };
+
+/**
+ * One drawing of the set: its family, tone and layers.
+ *
+ * @example
+ * illustrationArt("checkin-morning").tone; // "orange"
+ */
+export function illustrationArt(name: IllustrationName): IllustrationArt {
+  return ILLUSTRATION_ART[name];
+}
 `;
   writeFileSync(WEB_OUT, out);
   return art.length;

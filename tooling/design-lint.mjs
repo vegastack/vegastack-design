@@ -480,9 +480,11 @@ function importantModifierTokens(lit) {
 // chart itself, not an icon (web app workspace-analytics plan §18.1, operator batch approval
 // 02-12-2026).
 // inline-svg-icon: `project-ring` draws a progress ring (DS-2.45, decision 92), a graphic primitive
-// like `status-icon`'s, not an icon a lucide glyph could stand in for.
+// like `status-icon`'s, not an icon a lucide glyph could stand in for. `illustration` draws the
+// hand-drawn set (DS-2.23, decision 27): drawings with an ink and an accent layer and the sketch
+// filter, generated from registry/illustrations/*.svg, which no icon could stand in for.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring)\.tsx$/;
+  /(?:^|\/)(?:empty|status-icon|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).

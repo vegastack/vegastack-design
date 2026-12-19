@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 973,
-    "components": 361,
+    "totalRegistryItems": 974,
+    "components": 362,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -25,7 +25,7 @@
     "Forms/editing": 64,
     "Navigation/layout": 31,
     "Overlays": 32,
-    "Data display": 100,
+    "Data display": 101,
     "Content/marketing": 15,
     "Shared internals": 9,
     "AI/chat": 83,
@@ -287,6 +287,7 @@
       "icon-tile",
       "file-tile",
       "logo",
+      "illustration",
       "project-ring",
       "place-icon",
       "recording-icon",
@@ -77842,6 +77843,175 @@
             {
               "name": "data-state",
               "values": ["image", "mark", "monogram"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "illustration",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Illustration",
+      "summary": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "display",
+      "wave": "Data display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/illustration.tsx",
+        "packages/ui/registry/ui/illustration-art.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "Illustration",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ILLUSTRATION_NAMES",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "illustrationArt",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/illustration-art.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IllustrationArt",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/illustration-art.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only and value exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "IllustrationFamily",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "IllustrationName",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "IllustrationProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/illustration.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "name",
+            "values": ["sketch-*", "checkin-*", "thread-*"],
+            "evidence": "packages/ui/registry/ui/illustration-art.tsx: ILLUSTRATION_NAMES, three families"
+          }
+        ]
+      },
+      "sizes": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "size",
+            "values": ["40", "64", "120", "150"],
+            "evidence": "packages/ui/registry/ui/illustration.tsx: width in px (150 default; 64 check-in, 40 thread)"
+          }
+        ]
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["static"],
+          "evidence": "packages/ui/registry/ui/illustration.tsx: a still drawing; the sketch wobble is a still filter"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["decorative"],
+          "evidence": "packages/ui/registry/ui/illustration.tsx: aria-hidden"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark"],
+          "evidence": "packages/ui/registry/ui/illustration.tsx: the accent's dark value"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "Fixed-size part; its container lays it out."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/illustration",
+      "registryDependencies": ["@vegastack/icon-tile"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "illustration",
+      "dataAttributes": {
+        "Illustration": {
+          "attributes": [
+            {
+              "name": "data-family",
+              "values": []
+            },
+            {
+              "name": "data-layer",
+              "values": ["accent", "ink"]
+            },
+            {
+              "name": "data-name",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["illustration"]
             }
           ],
           "cssVariables": []

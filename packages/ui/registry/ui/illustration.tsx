@@ -1,8 +1,10 @@
+// @vegastack illustration@0.183.0 sha256-ZsEcgeRm2f/uWqJdrlmVkv508R3ZWHTdUDSywD/Qo9k=
+
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import type { TagHue } from "@/components/ui/icon-tile";
 import {
-  ILLUSTRATION_ART,
+  illustrationArt,
   ILLUSTRATION_NAMES,
   type IllustrationFamily,
   type IllustrationName,
@@ -96,7 +98,7 @@ export function Illustration({
   className,
   ...props
 }: IllustrationProps) {
-  const art = ILLUSTRATION_ART[name];
+  const art = illustrationArt(name);
   const [w, h] = VIEW[art.family];
   const filterId = `vs-sketch-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ownTone =
