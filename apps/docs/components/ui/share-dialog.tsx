@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-ethW0PuhB7E8LdfcDA+nBb6Qq/K5Y+GGn5LZHqps7kM=
+// @vegastack share-dialog@0.176.0 sha256-RMox2vUJBfOWs8NhbXbtjnsPWWTjOOxfibO55Fh/Wmg=
 
 "use client";
 
@@ -401,18 +401,24 @@ export interface ShareDialogProps {
   onInvite?: (invite: ShareInvite) => void | boolean | Promise<void | boolean>;
   /** The invite message, controlled. Omit for the dialog's own state. @default undefined */
   message?: string;
-  /** Called on every change to the invite message (typing, paste, the clear after an invite). */
+  /**
+   * Called on every change to the invite message (typing, paste, the clear after an invite).
+   * @default undefined
+   */
   onMessageChange?: (message: string) => void;
   /**
    * The people and groups chosen to invite, controlled. When set, `defaultInvitees` is ignored and
    * the chips show exactly this list; the dialog never replaces it on its own. @default undefined
    */
   invitees?: readonly PeoplePickerOption[];
-  /** Called when the viewer adds or removes an invitee, and when the chips clear after an invite. */
+  /**
+   * Called when the viewer adds or removes an invitee, and when the chips clear after an invite.
+   * @default undefined
+   */
   onInviteesChange?: (invitees: PeoplePickerOption[]) => void;
   /** The level an invite is sent at, controlled (a `levels[].value`). @default undefined */
   inviteLevel?: string;
-  /** Called when the viewer picks another invite level. */
+  /** Called when the viewer picks another invite level. @default undefined */
   onInviteLevelChange?: (level: string) => void;
   /**
    * Host content under the invite message, in invite mode: a "Suggested:" line, say. The dialog
