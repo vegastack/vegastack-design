@@ -38782,7 +38782,9 @@
                 "nav-tree-fold",
                 "nav-tree-group",
                 "nav-tree-label",
-                "nav-tree-row"
+                "nav-tree-mark",
+                "nav-tree-row",
+                "nav-tree-trail"
               ]
             }
           ],
@@ -44271,6 +44273,15 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RailTopProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/rail.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "dataAttributes": {
@@ -44313,7 +44324,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["rail-top"]
+              "values": ["rail-primary", "rail-top"]
             }
           ],
           "cssVariables": []

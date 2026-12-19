@@ -17,6 +17,8 @@ import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { IdentityMark } from "@/components/ui/identity-mark";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
+import { ProjectRing } from "@/components/ui/project-ring";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 
 function HomeColumn({ size }: { size?: "default" | "touch" }) {
   return (
@@ -234,5 +236,83 @@ function SettingsColumn({ width, name }: { width: string; name: string }) {
         </NavTreeSection>
       </NavTree>
     </nav>
+  );
+}
+
+/** The Spaces column's two levels: each space opens to its projects, a project marked by its
+ *  progress ring; a row's end can hold a state (working, unread) where the ⋯ swaps in. */
+export function navTreeSpaces(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <nav
+        aria-label="Spaces"
+        className="mx-auto w-60 rounded-card border border-border bg-sidebar px-2 py-2 text-sidebar-foreground"
+      >
+        <NavTree>
+          <NavTreeSection>
+            <NavTreeItem
+              icon={<LayoutDashboard />}
+              label="All spaces"
+              href="#all"
+            />
+            <NavTreeItem
+              icon={<ListChecks />}
+              label="All projects"
+              href="#projects"
+            />
+          </NavTreeSection>
+          <NavTreeSection label="Your spaces">
+            <NavTreeItem
+              icon={<Star />}
+              label="Sales"
+              href="#sales"
+              defaultOpen
+            >
+              <NavTreeItem
+                label="Halo Pune rollout"
+                href="#halo"
+                mark={
+                  <ProjectRing
+                    done={7}
+                    total={10}
+                    hue="orange"
+                    size={14}
+                    label={null}
+                  />
+                }
+                trail={
+                  <StatusGlyph state="working" size={14} label="Working" />
+                }
+                active
+              />
+              <NavTreeItem
+                label="Price list v7"
+                href="#pricelist"
+                mark={
+                  <ProjectRing
+                    done={3}
+                    total={6}
+                    hue="cyan"
+                    size={14}
+                    label={null}
+                  />
+                }
+                trail={<StatusGlyph state="unread" size={14} label="Unread" />}
+                action={
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label="More for Price list v7"
+                  >
+                    <MoreHorizontal />
+                  </Button>
+                }
+              />
+            </NavTreeItem>
+            <NavTreeItem icon={<Library />} label="Design" href="#design" />
+          </NavTreeSection>
+        </NavTree>
+      </nav>
+    </Wrapper>
   );
 }

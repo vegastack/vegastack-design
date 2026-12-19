@@ -226,7 +226,7 @@
         "whenToUse": "The places in an app's module column — views, saved filters, spaces with their sections, folders, settings pages — in the shell's ShellColumn or a phone sheet.",
         "whenNotToUse": "A file browser with drag and drop (FolderTree), a page's own tabs (Tabs), or the module rail (Rail).",
         "version": "0.176.0",
-        "integrity": "sha256-eHSO4s0zYdYL8oni2wez6Wi/4n02N2ZMtCNXIN+OfBE="
+        "integrity": "sha256-Bq5vrCRkowi3DJVkVdxT8t2/hAn8hxtQu99KivRtHUk="
       }
     },
     {
@@ -297,7 +297,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.176.0",
-        "integrity": "sha256-mP9c6dRqSuviEpFKYiddYuexpbUj1/bAFIxJhfO4qng="
+        "integrity": "sha256-D6O2QUNrJszxXLtdsZoRdAIUbqt+6DiZQ1DwFLy6bGk="
       }
     },
     {
