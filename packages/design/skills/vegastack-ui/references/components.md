@@ -9,6 +9,26 @@ Install any of them with `shadcn add @vegastack/<name>`. Animated icons install 
 `@vegastack/icon-<name>`; the bare name is reserved for components, so a component whose name
 starts with `icon-` is a component and never an icon.
 
+## Contents
+
+- [Actions](#actions)
+- [Form](#form)
+- [Display](#display)
+- [Data display](#data-display)
+- [Data](#data)
+- [Overlay](#overlay)
+- [Navigation](#navigation)
+- [Feedback](#feedback)
+- [Layout](#layout)
+- [Media](#media)
+- [Rich text](#rich-text)
+- [Chat](#chat)
+- [Communication](#communication)
+- [Marketing](#marketing)
+- [forms](#forms)
+- [ai](#ai)
+- [action](#action)
+
 ## Actions
 
 - **`button`** — Trigger an action — upstream's six variants and eight sizes, plus a loading state (API-5).
