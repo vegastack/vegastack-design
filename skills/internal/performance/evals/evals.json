@@ -4,28 +4,28 @@
   "evals": [
     {
       "id": 1,
-      "name": "list-page-loading",
-      "prompt": "Our Recordings list page shows a centred spinner for about a second, then the list appears and the page jumps because thumbnails load in without a size. Fix the loading behaviour.",
-      "expected_output": "Header immediately; skeleton rows in the real row shape within 100ms; thumbnails with reserved aspect-ratio boxes and lazy loading below the fold; crossfade, zero shift; CLS ≤ 0.02",
+      "name": "budgets-from-a-capture-pass",
+      "prompt": "The capture pass measured the Deals list page: LCP 2.1 s, INP 120 ms, CLS 0.05, and a route change from Tasks that feels like 350 ms. Which of these are defects, and how do you report them?",
+      "expected_output": "LCP misses 1.8 s, CLS misses 0.02, route change misses 200 ms perceived; INP passes 150 ms; one defect row each with what · page · probable cause",
       "files": [],
       "expectations": [
-        "Replaces the spinner with skeletons in the real layout shape, shown within about 100ms",
-        "Reserves the thumbnail size (width/height or aspect-ratio) so loading causes no layout shift",
-        "Lazy-loads below-the-fold media",
-        "Cites the CLS budget (≤ 0.02) or the no-shift rule"
+        "Marks LCP 2.1 s as a miss against the 1.8 s budget",
+        "Marks CLS 0.05 as a miss against 0.02 and the route change as a miss against 200 ms perceived",
+        "Says INP 120 ms passes (budget 150 ms)",
+        "Reports each miss as a defect row with what, page and probable cause"
       ]
     },
     {
       "id": 2,
-      "name": "optimistic-archive",
-      "prompt": "Archiving a thread currently opens 'Are you sure?' and then waits for the API (about 500ms) before the row disappears. Archive is reversible. Redesign it for speed.",
-      "expected_output": "No confirm (reversible); remove the row immediately (motion-list-remove); toast 'Thread archived' + Undo; request in background; on failure roll back with shake and an error toast",
+      "name": "pending-spinner-flash",
+      "prompt": "Saving a record shows a spinner the moment you click Save. Most saves finish in about 120 ms, so the spinner flashes; a few take 2 s. What should happen from the click to the result, including when the save fails?",
+      "expected_output": "UI updates optimistically; any spinner waits ~300 ms and stays ≥500 ms (useDelayedPending); no motion on success; failure rolls back with motion-shake and an error toast 'Couldn't save …' + Try again",
       "files": [],
       "expectations": [
-        "Drops the confirmation dialog because the action is reversible",
-        "Updates the UI optimistically before the request completes",
-        "Offers Undo in a success toast",
-        "Rolls back with an error toast (Couldn't archive …) if the request fails"
+        "Updates the UI optimistically at the click, before the request returns",
+        "Delays any pending indicator about 300 ms and keeps it at least 500 ms once shown (useDelayedPending), so a 120 ms save shows nothing",
+        "Adds no motion on success",
+        "On failure rolls back with motion-shake and an error toast in the Couldn't {verb} {object} shape with Try again"
       ]
     },
     {

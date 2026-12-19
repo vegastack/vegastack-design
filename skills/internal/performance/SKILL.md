@@ -9,7 +9,9 @@ description: Client-side snappiness for VegaStack UI — the budgets (LCP ≤ 1.
 visual one. This skill covers what the design system and the browser control. Server and API
 work (p95 ≤ 250ms reads / ≤ 400ms writes, view-shaped payloads, batched queries and indexes, RSC
 streaming, `use cache` and partial prerendering, realtime deltas) lives in the **web app's Phase B
-Snappy track** and its skill; point findings there instead of fixing them here.
+Snappy track** and its skill; point findings there instead of fixing them here, and still give the
+client half: skeletons in the real shape, late sections crossfading into reserved space, prefetch on
+intent.
 
 ## Budgets (per page type, measured on the shared dev deployment with its seed data)
 
@@ -29,7 +31,9 @@ Snappy track** and its skill; point findings there instead of fixing them here.
 2. **Optimistic with Undo.** A mutation changes the UI immediately; the request follows. Success has
    no extra motion; failure rolls back with `motion-shake` and an error toast ("Couldn't {verb}
    {object}" + Try again). Destructive actions show a success toast with **Undo** instead of a
-   blocking "Are you sure?" wherever the action is reversible.
+   blocking "Are you sure?" wherever the action is reversible. Where a pending state must show, the
+   spinner waits ~300 ms and then stays at least 500 ms (`useDelayedPending`), so fast actions never
+   flash it.
 3. **Virtualise long lists.** Lists that can exceed ~100 rows render only what is visible
    (`@tanstack/react-virtual` in the web app; DS `DataList` does not virtualise on its own) with a
    fixed or measured row height, plus keyset paging (`LoadMore`, `CursorPager`) — never render
