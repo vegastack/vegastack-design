@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.178.0 sha256-EDmV6HByk0xAV55LbvXgWOUdYuK4KxdScs1T2Nze+dI=
+// @vegastack thread-message@0.178.0 sha256-lSgfLr9IpdAyzLKCLLjOPUHDfmovINcF3/DXh0dUKM0=
 
 "use client";
 
@@ -114,13 +114,15 @@ const CHAT_TYPE = "text-chat [&_p]:my-3";
 const SMALL_TYPE = "text-small";
 
 /**
- * The bubble's ground (COL-35, `bubble-tint`): the agent's colour at 8% in light and 15% in dark
+ * The bubble's ground (COL-35, the `bubble-tint` utility, which sets `--bubble-tint`): the agent's colour at 8% in light and 15% in dark
  * over the page, the accent (`unread`) outside an agent scope. The clamp fade reads the same
  * property, so it fades into the bubble's own tint. Someone else's message is on `muted`.
  */
-const OWN_TINT =
-  "[--thread-bubble:color-mix(in_oklab,var(--agent,var(--unread))_8%,var(--background))] dark:[--thread-bubble:color-mix(in_oklab,var(--agent-hi,var(--unread))_15%,var(--background))]";
-const OTHER_TINT = "[--thread-bubble:var(--muted)]";
+const OWN_TINT = "bubble-tint";
+const OTHER_TINT = "[--bubble-tint:var(--muted)] bg-(--bubble-tint)";
+/** Sent while it works: no ground, a hairline; a clamp fade melts into the page. */
+const QUEUED_TINT =
+  "[--bubble-tint:var(--background)] bg-transparent shadow-[inset_0_0_0_1px_var(--thread-hairline)]";
 
 /** Props accepted by `ThreadMessage`. */
 export interface ThreadMessageProps {
@@ -293,11 +295,9 @@ function ThreadMessage({
         <div
           data-slot="thread-message-content"
           className={cn(
-            "relative max-w-[82%] min-w-0 rounded-bubble bg-(--thread-bubble) px-(--bubble-padding-x) py-(--bubble-padding-y) text-foreground",
-            own ? OWN_TINT : OTHER_TINT,
+            "relative max-w-[82%] min-w-0 rounded-bubble px-(--bubble-padding-x) py-(--bubble-padding-y) text-foreground",
+            queued ? QUEUED_TINT : own ? OWN_TINT : OTHER_TINT,
             chat ? CHAT_TYPE : "text-sm leading-6",
-            queued &&
-              "bg-transparent shadow-[inset_0_0_0_1px_var(--thread-hairline)]",
           )}
         >
           <div className="relative min-w-0">
@@ -333,7 +333,7 @@ function ThreadMessage({
               <div
                 aria-hidden="true"
                 data-slot="thread-message-fade"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-(--thread-bubble) to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-(--bubble-tint) to-transparent"
               />
             ) : null}
           </div>

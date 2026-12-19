@@ -22965,7 +22965,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0",
-        "integrity": "sha256-EDmV6HByk0xAV55LbvXgWOUdYuK4KxdScs1T2Nze+dI="
+        "integrity": "sha256-lSgfLr9IpdAyzLKCLLjOPUHDfmovINcF3/DXh0dUKM0="
       }
     },
     {
