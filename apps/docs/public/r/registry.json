@@ -1638,7 +1638,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.176.0",
-        "integrity": "sha256-2CAiCqnCqJ616pJMAjqtjuai4tah6Z2ljNaIhP6doZY="
+        "integrity": "sha256-YZGr0EOCj9WRiElLhDOdni/DWhrOuPMKiyXoWQc3oqA="
       }
     },
     {
@@ -1846,7 +1846,7 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -1859,7 +1859,7 @@
         "whenToUse": "A keyboard-first command palette — global ⌘K, action launchers, a filtered list of things to do or go to — including a large palette over server results, with a loading status, two-line results and a footer of key hints.",
         "whenNotToUse": "Picking a form value, and never a multi-select — Command's check mark is visual only (Select, SearchableSelect or Combobox) — or a small static action menu (DropdownMenu).",
         "version": "0.176.0",
-        "integrity": "sha256-kCki+aMLW5EjrA/8rxEdKv2eJgXdOW0SOXBHnuJs7W4="
+        "integrity": "sha256-14QTVFi9J0nWyI7ziYZN8LCpeH2McOogQXkLKi3dUt0="
       }
     },
     {
@@ -1879,7 +1879,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -1892,7 +1892,7 @@
         "whenToUse": "Secondary actions on an object the user has already found — a file row, a canvas node, a board card. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "The only way to reach an action — right-click is discoverable by almost nobody; pair it with a visible menu.",
         "version": "0.176.0",
-        "integrity": "sha256-WNQXCptyab9Uy56+fR4uMl1lKvuThb6iZtoEmm7vCU4="
+        "integrity": "sha256-bgWwsg1GJHZzhmxRRl6aABRwIGqR3e7AsPVAzdHL0gw="
       }
     },
     {
@@ -3651,7 +3651,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -3664,7 +3664,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.176.0",
-        "integrity": "sha256-gVZYOiEk06bXq2rv4VL422iaudD11sqjh7DAEfRjK1g="
+        "integrity": "sha256-VcItUYlOKf7inTs9xXeJUyyUC1zwcyJqgI2OY9eNVyI="
       }
     },
     {
@@ -20112,7 +20112,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
-        "@vegastack/shortcuts",
+        "@vegastack/shortcut-keys",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -20127,7 +20127,37 @@
         "whenToUse": "Any app with keyboard shortcuts — declare each binding once (keys, label, category) and get the ?-dialog for free; the same data can feed tooltips and Command rows.",
         "whenNotToUse": "Inline shortcut hints (Kbd in a Tooltip, CommandShortcut) or executing bindings — the app's key handler owns dispatch.",
         "version": "0.176.0",
-        "integrity": "sha256-lxJ3zULqWbW1T3jeAE6DNlLdOHSxphsK4jfTgIvF9HA="
+        "integrity": "sha256-hycEqwW6LPimzOO9F88reyhwnezQTWsG+7R6FXBmR5w="
+      }
+    },
+    {
+      "name": "shortcut-keys",
+      "type": "registry:ui",
+      "title": "Shortcut Keys",
+      "description": "ShortcutKeys, the one Kbd hint for a shortcut in tooltips, menus and ⌘K, with the binding parser and the shortcut-list source it reads — the half of shortcuts a menu or palette needs, without the registry.",
+      "categories": [
+        "hook"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/kbd",
+        "@vegastack/use-platform"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-keys.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A shortcut hint beside a menu item, a tooltip or a command row.",
+        "whenNotToUse": "Declaring or running shortcuts (shortcuts: useShortcut, ShortcutProvider).",
+        "version": "0.182.0",
+        "integrity": "sha256-wPihcGyjqPvaElEO/3nJ11nSyLQU1M2BFh4gPAcFvTY="
       }
     },
     {
@@ -20143,7 +20173,7 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/kbd",
+        "@vegastack/shortcut-keys",
         "@vegastack/use-platform"
       ],
       "files": [
@@ -20151,18 +20181,13 @@
           "path": "packages/ui/registry/ui/shortcuts.tsx",
           "type": "registry:ui",
           "target": "@ui/shortcuts.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
-          "type": "registry:ui",
-          "target": "@ui/shortcut-keys.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.176.0",
-        "integrity": "sha256-CetE2AIFOv1cKRX5anHciHwl2uwu3nSvDtlukXPv/Qc="
+        "integrity": "sha256-pBrdCTr7TIVKhe0UK1Xw0/vgVzkNPVarSEaSC2hjc/4="
       }
     },
     {

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e2004b82ee0293bf6d4fe6dbecc8e38eac262f5fcdeb7a0d6a5835d202845786",
+  "contractSha256": "6d59c9c55d40ed80372d8c7f703ea68990652436cb85e306e05410599f99ed62",
   "inventory": {
-    "expected": 972,
-    "actual": 972,
-    "unique": 972
+    "expected": 973,
+    "actual": 973,
+    "unique": 973
   },
   "classes": {
-    "components": 360,
+    "components": 361,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -322,8 +322,8 @@
       ]
     },
     "Shared internals": {
-      "expected": 8,
-      "actual": 8,
+      "expected": 9,
+      "actual": 9,
       "members": [
         "agent-name-lazy",
         "block-view",
@@ -332,6 +332,7 @@
         "person-avatar",
         "picker-panel",
         "picker-row",
+        "shortcut-keys",
         "suggestion-menu"
       ]
     },

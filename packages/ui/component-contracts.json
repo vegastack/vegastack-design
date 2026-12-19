@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 972,
-    "components": 360,
+    "totalRegistryItems": 973,
+    "components": 361,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -27,7 +27,7 @@
     "Overlays": 32,
     "Data display": 100,
     "Content/marketing": 15,
-    "Shared internals": 8,
+    "Shared internals": 9,
     "AI/chat": 83,
     "Hooks": 17,
     "Block": 19,
@@ -323,7 +323,8 @@
       "suggestion-menu",
       "block-view",
       "agent-name-lazy",
-      "picker-row"
+      "picker-row",
+      "shortcut-keys"
     ],
     "AI/chat": [
       "agent-activity",
@@ -3748,7 +3749,7 @@
       "registryType": "registry:ui",
       "title": "Ask Card",
       "summary": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.121.0",
       "family": "chat",
       "wave": "AI/chat",
@@ -15309,7 +15310,7 @@
       "registryType": "registry:ui",
       "title": "Chat User Bubble",
       "summary": "The person's chat message: Markdown, images, a long message fading into Show more.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.79.0",
       "family": "chat",
       "wave": "AI/chat",
@@ -18099,7 +18100,7 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -19596,7 +19597,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -23710,7 +23711,7 @@
       "registryType": "registry:ui",
       "title": "Digest Group",
       "summary": "One group in a digest: title and count, an urgent mark, a header extra, one group action, the caller's rows and a controlled Show N more footer.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.122.0",
       "family": "chat",
       "wave": "AI/chat",
@@ -26057,7 +26058,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -52447,7 +52448,7 @@
       "registryType": "registry:ui",
       "title": "Request Status Chip",
       "summary": "Where a request stands, as one chip: the tone follows the lifecycle state, the words are the state's, the table's renamed label or a stage name.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.122.0",
       "family": "data-display",
       "wave": "AI/chat",
@@ -58221,9 +58222,9 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
-        "@vegastack/shortcuts",
         "@vegastack/switch",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
@@ -58268,29 +58269,16 @@
       }
     },
     {
-      "name": "shortcuts",
+      "name": "shortcut-keys",
       "phone": "n/a",
       "registryType": "registry:ui",
-      "title": "Shortcuts",
-      "summary": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut, useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "title": "Shortcut Keys",
+      "summary": "ShortcutKeys, the one Kbd hint for a shortcut, with the binding parser and the shortcut-list source — the half of shortcuts a menu needs.",
       "status": "preview",
-      "since": "0.174.0",
       "family": "overlay",
-      "wave": "Overlays",
-      "sourceFiles": [
-        "packages/ui/registry/ui/shortcut-keys.tsx",
-        "packages/ui/registry/ui/shortcuts.tsx"
-      ],
+      "wave": "Shared internals",
+      "sourceFiles": ["packages/ui/registry/ui/shortcut-keys.tsx"],
       "publicSymbols": [
-        {
-          "name": "CANONICAL_SHORTCUTS",
-          "kind": "constant",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
         {
           "name": "RegisteredShortcut",
           "kind": "interface",
@@ -58328,51 +58316,6 @@
           }
         },
         {
-          "name": "ShortcutLayer",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Renders a context provider only; no DOM node."
-          }
-        },
-        {
-          "name": "ShortcutLayerProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ShortcutOptions",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ShortcutProvider",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Renders context providers only; no DOM node."
-          }
-        },
-        {
-          "name": "ShortcutProviderProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "shortcutTokens",
           "kind": "function",
           "source": "packages/ui/registry/ui/shortcut-keys.tsx",
@@ -58385,15 +58328,6 @@
           "name": "toShortcutGroups",
           "kind": "function",
           "source": "packages/ui/registry/ui/shortcut-keys.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "This exported helper is not a rendered component root."
-          }
-        },
-        {
-          "name": "useShortcut",
-          "kind": "hook",
-          "source": "packages/ui/registry/ui/shortcuts.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
@@ -58510,8 +58444,224 @@
         }
       },
       "engines": [],
-      "docsSlug": "/docs/components/shortcuts",
+      "docsSlug": "/docs/guides/components",
       "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      },
+      "dataAttributes": {
+        "ShortcutKeys": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shortcut-keys"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "since": "0.174.0"
+    },
+    {
+      "name": "shortcuts",
+      "phone": "n/a",
+      "registryType": "registry:ui",
+      "title": "Shortcuts",
+      "summary": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut, useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
+      "status": "preview",
+      "since": "0.174.0",
+      "family": "overlay",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/shortcuts.tsx"],
+      "publicSymbols": [
+        {
+          "name": "CANONICAL_SHORTCUTS",
+          "kind": "constant",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutLayer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders a context provider only; no DOM node."
+          }
+        },
+        {
+          "name": "ShortcutLayerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ShortcutProvider",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Renders context providers only; no DOM node."
+          }
+        },
+        {
+          "name": "ShortcutProviderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "useShortcut",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "RegisteredShortcut",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RegisteredShortcutGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutKeys",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutKeysProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "shortcutTokens",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "toShortcutGroups",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useShortcutList",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "default",
+            "layered",
+            "suppressed",
+            "sequence",
+            "gated-when"
+          ],
+          "evidence": "Only the top layer fires; root bindings stand down under a modal or inside a menu/listbox; plain keys are ignored while typing (⌘ chords fire); g d sequences; when:false removes a binding."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["keyboard", "semantic-html"],
+          "evidence": "Shortcuts never fire from text entry; Escape is left to the layer; ShortcutKeys renders real kbd elements in platform glyphs."
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "dark"],
+          "evidence": "ShortcutKeys is a KbdGroup of Kbd chips."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "An inline chip group; no layout of its own."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "Enter/exit motion is owned by the composed Dialog."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/shortcuts",
+      "registryDependencies": [
+        "@vegastack/use-platform",
+        "@vegastack/shortcut-keys"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
@@ -58531,17 +58681,7 @@
         "vrt": "required"
       },
       "previewModule": "shortcuts",
-      "dataAttributes": {
-        "ShortcutKeys": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["shortcut-keys"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
+      "dataAttributes": {}
     },
     {
       "name": "skeleton",
@@ -65214,7 +65354,7 @@
       "registryType": "registry:ui",
       "title": "Tool Permission List",
       "summary": "What an agent may do with one source's tools: Always allow, Needs approval or Blocked for All tools, per class and per tool, followed answers muted, Use the default, locks, an admin's lock toggle, an Applies to switch and the rules at this layer.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.121.0",
       "family": "chat",
       "wave": "AI/chat",

@@ -1650,7 +1650,7 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -1680,7 +1680,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -3235,7 +3235,7 @@
       "registryDependencies": [
         "@vegastack/item",
         "@vegastack/kbd",
-        "@vegastack/shortcuts"
+        "@vegastack/shortcut-keys"
       ],
       "files": [
         {
@@ -16546,7 +16546,7 @@
         "@vegastack/label",
         "@vegastack/panel-search",
         "@vegastack/scroll-area",
-        "@vegastack/shortcuts",
+        "@vegastack/shortcut-keys",
         "@vegastack/switch",
         "@vegastack/use-platform"
       ],
@@ -16564,6 +16564,30 @@
       }
     },
     {
+      "name": "shortcut-keys",
+      "type": "registry:ui",
+      "title": "Shortcut Keys",
+      "description": "ShortcutKeys, the one Kbd hint for a shortcut in tooltips, menus and ⌘K, with the binding parser and the shortcut-list source it reads — the half of shortcuts a menu or palette needs, without the registry.",
+      "categories": ["hook"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
+          "type": "registry:ui",
+          "target": "@ui/shortcut-keys.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A shortcut hint beside a menu item, a tooltip or a command row.",
+        "whenNotToUse": "Declaring or running shortcuts (shortcuts: useShortcut, ShortcutProvider).",
+        "version": "0.182.0"
+      }
+    },
+    {
       "name": "shortcuts",
       "type": "registry:ui",
       "title": "Shortcuts",
@@ -16573,17 +16597,15 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
+      "registryDependencies": [
+        "@vegastack/shortcut-keys",
+        "@vegastack/use-platform"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/shortcuts.tsx",
           "type": "registry:ui",
           "target": "@ui/shortcuts.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/shortcut-keys.tsx",
-          "type": "registry:ui",
-          "target": "@ui/shortcut-keys.tsx"
         }
       ],
       "meta": {

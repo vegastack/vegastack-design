@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "e2004b82ee0293bf6d4fe6dbecc8e38eac262f5fcdeb7a0d6a5835d202845786",
+  "contractSha256": "6d59c9c55d40ed80372d8c7f703ea68990652436cb85e306e05410599f99ed62",
   "expectedCounts": {
-    "totalRegistryItems": 972,
-    "components": 360,
+    "totalRegistryItems": 973,
+    "components": 361,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -2704,12 +2704,22 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "shortcut-keys",
+      "inventoryClass": "component",
+      "wave": "Shared internals",
+      "family": "overlay",
+      "sourceFiles": [
+        "packages/ui/registry/ui/shortcut-keys.tsx"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "shortcuts",
       "inventoryClass": "component",
       "wave": "Overlays",
       "family": "overlay",
       "sourceFiles": [
-        "packages/ui/registry/ui/shortcut-keys.tsx",
         "packages/ui/registry/ui/shortcuts.tsx"
       ],
       "docsSlug": "/docs/components/shortcuts",
