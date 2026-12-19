@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.178.0 sha256-vYt1e4zwAkIphHabSj1x+4TeQ72x0ci7d0vDdBoDwSI=
+// @vegastack thread-block@0.178.0 sha256-xFa86Bo+dRPlizv7jGh2K3nRUAFzIqlX2LFrp1ZURDs=
 
 "use client";
 
@@ -283,7 +283,7 @@ function ThreadBlockGroup({
         data-slot="chat-group-content"
         className={cn(
           "flex flex-col gap-1 px-2 pt-1",
-          guide && "ms-3 border-s border-chat-hairline ps-4",
+          guide && "ms-3 border-s border-thread-hairline ps-4",
         )}
       >
         {children}

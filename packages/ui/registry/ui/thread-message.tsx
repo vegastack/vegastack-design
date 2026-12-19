@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.178.0 sha256-JbPm1pAm7C4FLiET8eVC0NgmKFFgeTPHdAN3abeUVgo=
+// @vegastack thread-message@0.178.0 sha256-EDmV6HByk0xAV55LbvXgWOUdYuK4KxdScs1T2Nze+dI=
 
 "use client";
 
@@ -108,15 +108,10 @@ export interface ThreadMessageFile {
 const nameOf = (file: ThreadMessageFile) =>
   file.filename ?? file.providerMetadata?.vegastack?.filename;
 
-/**
- * The chat type (TYP-21, `text-chat`: 15/24 on web, 12 between paragraphs). The fallbacks are the
- * token's values until DS-2.1's `text-chat` ships.
- */
-const CHAT_TYPE =
-  "text-[length:var(--text-chat,0.9375rem)] leading-[var(--text-chat--line-height,1.5rem)] [&_p]:my-3";
-/** The quiet lines under a bubble (13/20, `text-small`), with the same fallbacks. */
-const SMALL_TYPE =
-  "text-[length:var(--text-small,0.8125rem)] leading-[var(--text-small--line-height,1.25rem)]";
+/** The chat type (TYP-21, `text-chat`: 15/24 on web, 12 between paragraphs). */
+const CHAT_TYPE = "text-chat [&_p]:my-3";
+/** The quiet lines under a bubble (13/20, `text-small`). */
+const SMALL_TYPE = "text-small";
 
 /**
  * The bubble's ground (COL-35, `bubble-tint`): the agent's colour at 8% in light and 15% in dark
@@ -268,7 +263,7 @@ function ThreadMessage({
                   variant="ghost"
                   onClick={() => onOpenFile?.(file)}
                   aria-label={`Open ${nameOf(file) ?? "image"}`}
-                  className="size-14 overflow-hidden rounded-tile border border-chat-hairline p-0"
+                  className="size-14 overflow-hidden rounded-tile border border-thread-hairline p-0"
                 >
                   <img
                     src={file.url}
@@ -298,11 +293,11 @@ function ThreadMessage({
         <div
           data-slot="thread-message-content"
           className={cn(
-            "relative max-w-[82%] min-w-0 rounded-bubble bg-(--thread-bubble) px-4 py-2.5 text-foreground",
+            "relative max-w-[82%] min-w-0 rounded-bubble bg-(--thread-bubble) px-(--bubble-padding-x) py-(--bubble-padding-y) text-foreground",
             own ? OWN_TINT : OTHER_TINT,
             chat ? CHAT_TYPE : "text-sm leading-6",
             queued &&
-              "bg-transparent shadow-[inset_0_0_0_1px_var(--chat-hairline)]",
+              "bg-transparent shadow-[inset_0_0_0_1px_var(--thread-hairline)]",
           )}
         >
           <div className="relative min-w-0">

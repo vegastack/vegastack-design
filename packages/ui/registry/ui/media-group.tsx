@@ -1,4 +1,4 @@
-// @vegastack media-group@0.178.0 sha256-BC6yoqnB/hRMRXaoz8q7wCkfK6QP+NJtvXcay5tfjok=
+// @vegastack media-group@0.178.0 sha256-RTxyGmm6EuUiruk9AwbCIzUUMmbYMU5Mc52TdPXExCg=
 
 "use client";
 
@@ -325,7 +325,7 @@ export function MediaTile({
       className={cn(
         // The hairline sits INSIDE the picture (an overlay over it), so a light picture keeps its
         // edge and a dark one doesn't get a frame.
-        "group/tile relative min-w-0 overflow-hidden rounded-block bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-chat-hairline",
+        "group/tile relative min-w-0 overflow-hidden rounded-block bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-thread-hairline",
         fit === "single" ? "max-h-140 w-full" : "aspect-square w-full",
       )}
     >

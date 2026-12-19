@@ -1,4 +1,4 @@
-// @vegastack made-card@0.183.0 sha256-ERlSmpYSCQNn5NBCf+6oa0tlqL+TXqDcL0jGjiKRRa8=
+// @vegastack made-card@0.183.0 sha256-vycIK4vBg+0FBbuYauvYg6KDsdEDUBweIIp2JoZBMjQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -75,7 +75,7 @@ export function MadeCard({
       data-kind={kind}
       aria-label={title}
       className={cn(
-        "flex max-w-130 min-w-0 flex-col gap-3 rounded-card border border-chat-hairline px-3.5 pt-3 pb-3",
+        "flex max-w-130 min-w-0 flex-col gap-3 rounded-card border border-thread-hairline px-3.5 pt-3 pb-3",
         className,
       )}
       {...props}

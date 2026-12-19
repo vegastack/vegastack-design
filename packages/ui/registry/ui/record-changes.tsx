@@ -1,4 +1,4 @@
-// @vegastack record-changes@0.183.0 sha256-x2xWE4iUqIUYJfVxN776TXqyNaUdSLHsHlpJg77iBfg=
+// @vegastack record-changes@0.183.0 sha256-GRdQrg2vvDbrZko0wmYR7O9r40gMFsZMzpOwjfDWrw8=
 
 import * as React from "react";
 import { ChevronRight, Redo2, Undo2 } from "lucide-react";
@@ -86,7 +86,7 @@ export function RecordChanges({
       role="list"
       data-slot="record-changes"
       className={cn(
-        "flex max-w-140 min-w-0 flex-col rounded-card border border-chat-hairline py-1",
+        "flex max-w-140 min-w-0 flex-col rounded-card border border-thread-hairline py-1",
         className,
       )}
       {...props}
@@ -127,7 +127,7 @@ function RecordChangeLine({
       className={cn(
         // The divider is inset to the text and hides under a hovered line, as a list's rows do.
         "group/change relative mx-1 flex min-h-11 min-w-0 items-center gap-3 rounded-item px-2.5 py-1.5",
-        "not-first:before:absolute not-first:before:start-11.5 not-first:before:end-2.5 not-first:before:top-0 not-first:before:h-px not-first:before:bg-chat-hairline",
+        "not-first:before:absolute not-first:before:start-11.5 not-first:before:end-2.5 not-first:before:top-0 not-first:before:h-px not-first:before:bg-thread-hairline",
         href &&
           "hover:bg-state-hover hover:before:opacity-0 has-focus-visible:bg-state-hover",
       )}

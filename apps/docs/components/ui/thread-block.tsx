@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.178.0 sha256-vYt1e4zwAkIphHabSj1x+4TeQ72x0ci7d0vDdBoDwSI=
+// @vegastack thread-block@0.178.0 sha256-xFa86Bo+dRPlizv7jGh2K3nRUAFzIqlX2LFrp1ZURDs=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -161,7 +161,7 @@ function ThreadBlock({
         "flex min-w-0 flex-col gap-3 rounded-card border p-4 text-sm max-sm:p-3",
         surface === "tonal"
           ? "border-transparent bg-surface"
-          : "border-chat-hairline bg-transparent",
+          : "border-thread-hairline bg-transparent",
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-// @vegastack chip@0.176.0 sha256-YJl+LCiaHtN92pmEttltRK2m6d0PmKhGAhj0krvxIL0=
+// @vegastack chip@0.176.0 sha256-2CAiCqnCqJ616pJMAjqtjuai4tah6Z2ljNaIhP6doZY=
 
 "use client";
 
@@ -100,9 +100,8 @@ const SIZE_CLASSES: Record<ChipSize, string> = {
  */
 export type ChipVariant = "default" | "value" | "placeholder" | "suggested";
 
-/** The 13/20 field type (`text-small`, TYP-21); the fallbacks are its values until it ships. */
-const SMALL_TYPE =
-  "text-[length:var(--text-small,0.8125rem)] leading-[var(--text-small--line-height,1.25rem)]";
+/** The 13/20 field type (`text-small`, TYP-21). */
+const SMALL_TYPE = "text-small";
 
 /**
  * A field chip (`value`, `placeholder`, `suggested`): the soft neutral wash with no edge, the

@@ -3410,26 +3410,26 @@
  * four gaps: a new turn 40, your messages in a row 8, the agent's messages in a row 14, and a day
  * line (or New) 40 above and 16 below. The gaps inside a turn (attachments → bubble 6, work log →
  * answer 8, text → card 14, content → actions 6) belong to the parts, never to this rule. The
- * rhythm replaces every per-message margin: a direct child keeps none of its own.
- * The fallbacks are the `thread-*` tokens' values (DS-2.3) until those tokens ship.
+ * rhythm replaces every per-message margin: a direct child keeps none of its own. The gaps are the
+ * `thread-*` tokens (DS-2.3).
  * ------------------------------------------------------------------------------------------- */
 @utility thread-rhythm {
   display: flex;
   flex-direction: column;
   & > * + * {
-    margin-top: var(--thread-turn, 2.5rem);
+    margin-top: var(--thread-turn);
   }
   & > [data-turn="you"] + [data-turn="you"] {
-    margin-top: var(--thread-same, 0.5rem);
+    margin-top: var(--thread-same);
   }
   & > [data-turn="agent"] + [data-turn="agent"] {
-    margin-top: var(--thread-more, 0.875rem);
+    margin-top: var(--thread-more);
   }
   & > * + [data-turn="day"] {
-    margin-top: var(--thread-turn, 2.5rem);
+    margin-top: var(--thread-turn);
   }
   & > [data-turn="day"] + * {
-    margin-top: var(--thread-day-after, 1rem);
+    margin-top: var(--thread-day-after);
   }
 }
 

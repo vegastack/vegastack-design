@@ -1637,7 +1637,7 @@
         "whenToUse": "A labelled, optionally removable pill — a record label, an applied filter, a selected value in a multi-select.",
         "whenNotToUse": "A status signal (Badge) or a clickable action (Button); a Chip's root is not interactive.",
         "version": "0.176.0",
-        "integrity": "sha256-YJl+LCiaHtN92pmEttltRK2m6d0PmKhGAhj0krvxIL0="
+        "integrity": "sha256-2CAiCqnCqJ616pJMAjqtjuai4tah6Z2ljNaIhP6doZY="
       }
     },
     {
@@ -19514,7 +19514,7 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.178.0",
-        "integrity": "sha256-BC6yoqnB/hRMRXaoz8q7wCkfK6QP+NJtvXcay5tfjok="
+        "integrity": "sha256-RTxyGmm6EuUiruk9AwbCIzUUMmbYMU5Mc52TdPXExCg="
       }
     },
     {
@@ -19546,7 +19546,7 @@
         "whenToUse": "A page or table an agent made in a reply.",
         "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
         "version": "0.183.0",
-        "integrity": "sha256-ERlSmpYSCQNn5NBCf+6oa0tlqL+TXqDcL0jGjiKRRa8="
+        "integrity": "sha256-vycIK4vBg+0FBbuYauvYg6KDsdEDUBweIIp2JoZBMjQ="
       }
     },
     {
@@ -19577,7 +19577,7 @@
         "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
         "whenNotToUse": "One record shown as a card (RecordCard), a link to a record in running text (RecordChip).",
         "version": "0.183.0",
-        "integrity": "sha256-x2xWE4iUqIUYJfVxN776TXqyNaUdSLHsHlpJg77iBfg="
+        "integrity": "sha256-GRdQrg2vvDbrZko0wmYR7O9r40gMFsZMzpOwjfDWrw8="
       }
     },
     {
@@ -22849,7 +22849,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.178.0",
-        "integrity": "sha256-vYt1e4zwAkIphHabSj1x+4TeQ72x0ci7d0vDdBoDwSI="
+        "integrity": "sha256-xFa86Bo+dRPlizv7jGh2K3nRUAFzIqlX2LFrp1ZURDs="
       }
     },
     {
@@ -22936,7 +22936,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0",
-        "integrity": "sha256-JbPm1pAm7C4FLiET8eVC0NgmKFFgeTPHdAN3abeUVgo="
+        "integrity": "sha256-EDmV6HByk0xAV55LbvXgWOUdYuK4KxdScs1T2Nze+dI="
       }
     },
     {
@@ -23594,7 +23594,7 @@
         "whenToUse": "The options of a question someone answers with one tap: the check-in's mood options, an agent's question, an Inbox answer.",
         "whenNotToUse": "A menu of commands (DropdownMenu), a form's radio list (RadioGroup), or a settings choice (Select).",
         "version": "0.182.0",
-        "integrity": "sha256-r3teym6j6jLCe0akfyJywoliyQBTCLVMtQcgIJV7trY="
+        "integrity": "sha256-DT2UndTWY2yItB0M0vDPSaU5Ytm31K4XvhQewBO/VyI="
       }
     },
     {
@@ -27987,6 +27987,7 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
+        "@vegastack/meta-line",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
@@ -28010,7 +28011,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.179.0",
-        "integrity": "sha256-vBs4qmoVxYgK40CtEIMiRYn9uFi8XiIO/D/aNKDS2cU="
+        "integrity": "sha256-cU7P9yXG8fgDvBvdTgifYYXU77SqFkwKSd7cDIjJzzw="
       }
     },
     {

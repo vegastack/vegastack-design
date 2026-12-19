@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-vBs4qmoVxYgK40CtEIMiRYn9uFi8XiIO/D/aNKDS2cU=
+// @vegastack home@0.179.0 sha256-cU7P9yXG8fgDvBvdTgifYYXU77SqFkwKSd7cDIjJzzw=
 
 "use client";
 
@@ -60,6 +60,7 @@ import {
   type LoadAnswerPeople,
   type RequestAnswer,
 } from "@/components/ui/answer-menu";
+import { MetaStatus } from "@/components/ui/meta-line";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 
@@ -1229,9 +1230,9 @@ type WorkRowHue =
   | "gray";
 
 /**
- * A row's status as words: the `MetaLine` status shape ("Needs you · reason"). The word takes its
- * state's colour (needs amber, working the link blue, done green, failed red, muted grey) unless
- * `tone` names another.
+ * A row's status as words: the `MetaLine` status shape ("Needs you · reason"), drawn by
+ * `MetaStatus`. The word takes its state's colour (needs orange, working the accent, done green,
+ * failed red, muted grey) unless `tone` names another.
  */
 export interface WorkRowStatus {
   /** The state, for the word's colour. @default "muted" */
@@ -1245,36 +1246,6 @@ export interface WorkRowStatus {
   /** A mark before the word. @default undefined */
   icon?: React.ReactNode;
 }
-
-const WORK_ROW_STATE_INK: Record<
-  NonNullable<WorkRowStatus["state"]>,
-  string
-> = {
-  needs: "text-warning-text",
-  working: "text-link",
-  done: "text-success-text",
-  failed: "text-destructive-text",
-  muted: "text-muted-foreground",
-};
-
-const WORK_ROW_TONE_INK: Record<NonNullable<WorkRowStatus["tone"]>, string> = {
-  warning: "text-warning-text",
-  info: "text-info-text",
-  success: "text-success-text",
-  destructive: "text-destructive-text",
-  muted: "text-muted-foreground",
-  blue: "text-tag-blue-text",
-  cyan: "text-tag-cyan-text",
-  green: "text-tag-green-text",
-  lime: "text-tag-lime-text",
-  yellow: "text-tag-yellow-text",
-  orange: "text-tag-orange-text",
-  red: "text-tag-red-text",
-  pink: "text-tag-pink-text",
-  magenta: "text-tag-magenta-text",
-  purple: "text-tag-purple-text",
-  gray: "text-tag-gray-text",
-};
 
 /** Props for {@link WorkRow}. */
 export interface WorkRowProps extends Omit<
@@ -1326,11 +1297,6 @@ export function WorkRow({
   ...props
 }: WorkRowProps) {
   const body = given(children);
-  const ink = status
-    ? status.tone
-      ? WORK_ROW_TONE_INK[status.tone]
-      : WORK_ROW_STATE_INK[status.state ?? "muted"]
-    : undefined;
   const head = (
     <>
       <span
@@ -1340,28 +1306,11 @@ export function WorkRow({
         {title}
       </span>
       {status ? (
-        <span
+        <MetaStatus
+          {...status}
           data-slot="work-row-status"
-          data-state={status.state ?? "muted"}
-          className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
-        >
-          <span
-            data-slot="work-row-status-word"
-            className={cn(
-              "flex shrink-0 items-center gap-1 font-medium [&_svg]:size-3.5 [&_svg]:shrink-0",
-              ink,
-            )}
-          >
-            {status.icon}
-            {status.word}
-          </span>
-          {status.reason != null ? (
-            <>
-              <span aria-hidden>·</span>
-              <span className="min-w-0 truncate">{status.reason}</span>
-            </>
-          ) : null}
-        </span>
+          className="text-xs text-muted-foreground"
+        />
       ) : null}
     </>
   );
@@ -1533,10 +1482,10 @@ export function CheckInCard({
       data-moment={moment ? "" : undefined}
       aria-busy={pending || loading || undefined}
       className={cn(
-        "flex min-w-0 flex-col rounded-card p-5 text-foreground",
-        // The hero's ground (decision 26): `HeroSurface variant="aurora"` once DS-2.27 lands;
-        // until then the stage's toned ground and grain.
-        hero ? "stage-tone surface-grain" : "bg-state-tile",
+        "flex min-w-0 flex-col rounded-card p-5",
+        // The hero's ground (decision 26): the aurora on the hero tokens, its ink `hero-ink`
+        // (`HeroSurface variant="aurora"` takes it over once DS-2.27 lands).
+        hero ? "surface-aurora text-hero-ink" : "bg-state-tile text-foreground",
         className,
       )}
       {...props}
@@ -1544,7 +1493,7 @@ export function CheckInCard({
       <div
         className={cn(
           "flex min-h-5 items-center gap-1.5 text-xs font-medium",
-          hero ? "text-foreground/70" : "text-muted-foreground",
+          hero ? "text-hero-ink-muted" : "text-muted-foreground",
         )}
       >
         {hero ? null : <TimeIcon aria-hidden className="size-3.5" />}
@@ -1584,7 +1533,7 @@ export function CheckInCard({
             <div
               className={cn(
                 "mt-1 text-sm",
-                hero ? "text-foreground/70" : "text-muted-foreground",
+                hero ? "text-hero-ink-muted" : "text-muted-foreground",
               )}
             >
               {moment.context}
@@ -2349,9 +2298,7 @@ export function EndQuote({
       )}
       {...props}
     >
-      <blockquote className="font-serif text-lg text-balance text-muted-foreground">
-        “{quote}”
-      </blockquote>
+      <blockquote className="text-quote text-balance">“{quote}”</blockquote>
       <figcaption className="text-xs text-muted-foreground/70">
         <span className="relative inline-block">
           {author}

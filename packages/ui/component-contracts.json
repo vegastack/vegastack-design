@@ -69417,7 +69417,8 @@
         "@vegastack/record-chip",
         "@vegastack/answer-menu",
         "@vegastack/skeleton",
-        "@vegastack/snooze-menu"
+        "@vegastack/snooze-menu",
+        "@vegastack/meta-line"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -69574,15 +69575,10 @@
                 "work-row-body",
                 "work-row-lead",
                 "work-row-status",
-                "work-row-status-word",
                 "work-row-title",
                 "work-row-trailing",
                 "work-row-trigger"
               ]
-            },
-            {
-              "name": "data-state",
-              "values": ["muted"]
             }
           ],
           "cssVariables": []
