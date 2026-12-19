@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.178.0 sha256-FMYv5Ki3hyNWKkbmuhtqKM1lXnGNOvQiC45deb4ymqg=
+// @vegastack thread-block@0.178.0 sha256-7PW9TyxGyTj/IAtElEkn3DLY1HEyrIIQYCTNKDbF7JE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -20,7 +20,8 @@ import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadBlock — the one frame of a reply's blocks in a thread (a Draft, a review, a file, a plan):
- * a faint fill one step off the page and a hairline, the card corner, a header (the app's icon,
+ * transparent with a hairline by default (never a slab: the thread's ground shows through), or one
+ * tonal step (`surface="tonal"`) where it sits over a busy ground; the card corner, a header (the app's icon,
  * the title, a kind badge, quiet meta with the agent that made it, an aside), the body, the actions
  * and a footnote. Once acted on, a block settles into one muted line with a ✓ or ✗ and what
  * happened ("Sent to Priya · 14:02"), the same way a request settles. `ChatRow`, `ChatGroup` and
@@ -66,12 +67,19 @@ export interface ThreadBlockProps extends Omit<
   settledStatus?: "done" | "declined";
   /** Buttons at the settled line's end ("Edit", "Send" on a draft kept here). @default undefined */
   settledActions?: React.ReactNode;
+  /**
+   * The block's ground: `none` is transparent with a hairline (the thread's default, never a
+   * slab); `tonal` is one tonal step (`bg-surface`, a BRD-14 resting surface), only for a block over a busy ground
+   * (a picture, a pattern). @default "none"
+   */
+  surface?: "none" | "tonal";
 }
 
 /**
- * The one frame of the reply-block family (COL-25: the one card surface in agent UI): the header,
- * body, actions and footnote of a Draft, a review, a file or a plan, and the one settled line they
- * all fold into. 16px padding (12px under 640px), no shadow.
+ * The one frame of the reply-block family: the header, body, actions and footnote of a Draft, a
+ * review, a file or a plan, and the one settled line they all fold into. Transparent with a
+ * hairline by default; `surface="tonal"` over a busy ground. 16px padding (12px under 640px), no
+ * shadow.
  *
  * @example
  * <ThreadBlock icon={<ConnectionIcon connectionKey="gmail" />} title="Weekly summary" kindLabel="Email draft"
@@ -79,6 +87,9 @@ export interface ThreadBlockProps extends Omit<
  *
  * @example
  * <ThreadBlock state="settled" settledLine="Sent to Priya · 14:02" />
+ *
+ * @example
+ * <ThreadBlock surface="tonal" title="Lobby concept">…</ThreadBlock>
  */
 function ThreadBlock({
   title,
@@ -95,6 +106,7 @@ function ThreadBlock({
   settledLine,
   settledStatus = "done",
   settledActions,
+  surface = "none",
   className,
   children,
   ref,
@@ -141,8 +153,15 @@ function ThreadBlock({
       ref={ref as React.Ref<HTMLDivElement>}
       data-slot="thread-block"
       data-state="open"
+      data-ground={surface}
+      // A tonal block is a resting surface (BRD-14): it draws the surface edge where tone alone is
+      // too faint, and forced colours give it back its system edge.
+      data-surface={surface === "tonal" ? "" : undefined}
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-card border border-chat-hairline bg-chat-card p-4 text-sm max-sm:p-3",
+        "flex min-w-0 flex-col gap-3 rounded-card border p-4 text-sm max-sm:p-3",
+        surface === "tonal"
+          ? "border-transparent bg-surface"
+          : "border-chat-hairline bg-transparent",
         className,
       )}
       {...props}

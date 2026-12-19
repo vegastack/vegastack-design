@@ -44,6 +44,35 @@ export function threadBlock(): ReactNode {
   );
 }
 
+/** Transparent with a hairline by default; `surface="tonal"` (one tonal step, no hairline) only over a busy ground. */
+export function threadBlockSurfaces(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <ThreadBlock
+        className="w-full max-w-160"
+        icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
+        title="Pune site BOQ"
+        kindLabel="Spreadsheet"
+        meta="Default · transparent"
+        actions={<Button size="sm">Open</Button>}
+      >
+        Read 12 pages, wrote 24 rows.
+      </ThreadBlock>
+      <ThreadBlock
+        surface="tonal"
+        className="w-full max-w-160"
+        icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
+        title="Pune site BOQ"
+        kindLabel="Spreadsheet"
+        meta="Tonal"
+        actions={<Button size="sm">Open</Button>}
+      >
+        Read 12 pages, wrote 24 rows.
+      </ThreadBlock>
+    </Wrapper>
+  );
+}
+
 /** Settled: the block folds into one muted line, with ✓ or ✗. */
 export function threadBlockSettled(): ReactNode {
   return (

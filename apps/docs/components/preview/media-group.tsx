@@ -6,6 +6,11 @@ import { Wrapper } from "./wrapper";
 import { MediaGroup, type MediaGroupItem } from "@/components/ui/media-group";
 import { AttachmentPreview } from "@/components/ui/attachment";
 import { FilePreview } from "@/components/ui/file-preview";
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Download, FileText, Images, MailOpen, Package } from "lucide-react";
 
 const NAMES = [
   "render-lobby",
@@ -96,6 +101,94 @@ export function mediaGroupOneViewer(): ReactNode {
           className="w-full"
         />
       </AttachmentPreview>
+    </Wrapper>
+  );
+}
+
+const noop = () => {};
+
+function UseInItems({ count }: { count: number }): ReactNode {
+  return (
+    <>
+      <DropdownMenuItem>
+        <FileText />
+        Add to a page…
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <Images />
+        Add to Halo Pune: lobby and rooms (deal)
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <Package />
+        Set as product picture…
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <MailOpen />
+        Attach to the reply to Rohit
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem>
+        <Download />
+        Download {count > 1 ? `all ${count}` : ""}
+      </DropdownMenuItem>
+    </>
+  );
+}
+
+/** One action row under the set: Save to Library · Use in… ▾ · Make variations. */
+export function mediaGroupActions(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <MediaGroup
+        items={pictures(4)}
+        onSave={noop}
+        useIn={<UseInItems count={4} />}
+        onVariations={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** One picture, with the same row. */
+export function mediaGroupSingleActions(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <MediaGroup
+        items={pictures(1)}
+        onSave={noop}
+        useIn={<UseInItems count={1} />}
+        onVariations={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** Use in… open: the record this thread is about first, Download last. */
+export function mediaGroupUseIn(): ReactNode {
+  return (
+    <Wrapper className="min-h-200 flex-col flex-nowrap items-stretch bg-background">
+      <MediaGroup
+        items={pictures(4)}
+        onSave={noop}
+        useIn={<UseInItems count={4} />}
+        useInOpen
+        onVariations={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** Saved: Save becomes where it went, with a check. */
+export function mediaGroupSaved(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch bg-background">
+      <MediaGroup
+        items={pictures(4)}
+        onSave={noop}
+        saved="In Library · Halo › Concepts"
+        useIn={<UseInItems count={4} />}
+        onVariations={noop}
+      />
     </Wrapper>
   );
 }

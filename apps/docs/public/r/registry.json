@@ -19324,7 +19324,7 @@
       "name": "media-group",
       "type": "registry:ui",
       "title": "Media Group",
-      "description": "The pictures and videos one step made, laid out by count — one whole at its own shape, two to four as a grid of square tiles, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "description": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
       "categories": [
         "communication"
       ],
@@ -19336,6 +19336,7 @@
       "registryDependencies": [
         "@vegastack/attachment",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
         "@vegastack/tile-overlay"
@@ -19349,9 +19350,72 @@
       ],
       "meta": {
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
-        "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
+        "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.178.0",
-        "integrity": "sha256-+3uhM9SyqkvPhee5fok9XmQnHIEZJtfqjHcTO+0183w="
+        "integrity": "sha256-BC6yoqnB/hRMRXaoz8q7wCkfK6QP+NJtvXcay5tfjok="
+      }
+    },
+    {
+      "name": "made-card",
+      "type": "registry:ui",
+      "title": "Made Card",
+      "description": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/file-tile",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/made-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/made-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A page or table an agent made in a reply.",
+        "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
+        "version": "0.183.0",
+        "integrity": "sha256-ERlSmpYSCQNn5NBCf+6oa0tlqL+TXqDcL0jGjiKRRa8="
+      }
+    },
+    {
+      "name": "record-changes",
+      "type": "registry:ui",
+      "title": "Record Changes",
+      "description": "The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.",
+      "categories": [
+        "communication"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-changes.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-changes.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
+        "whenNotToUse": "One record shown as a card (RecordCard), a link to a record in running text (RecordChip).",
+        "version": "0.183.0",
+        "integrity": "sha256-x2xWE4iUqIUYJfVxN776TXqyNaUdSLHsHlpJg77iBfg="
       }
     },
     {
@@ -22248,7 +22312,7 @@
         "whenToUse": "A Draft, review, file or plan in a thread, and its settled line (ThreadBlock); a line of work (ChatRow); a fold of work (ChatGroup).",
         "whenNotToUse": "A request for permission (ThreadRequestCard), a record or settings card outside a thread (Card), or plain reply text.",
         "version": "0.178.0",
-        "integrity": "sha256-FMYv5Ki3hyNWKkbmuhtqKM1lXnGNOvQiC45deb4ymqg="
+        "integrity": "sha256-7PW9TyxGyTj/IAtElEkn3DLY1HEyrIIQYCTNKDbF7JE="
       }
     },
     {
@@ -26540,7 +26604,7 @@
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
         "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.178.0",
-        "integrity": "sha256-k4IUj04nUGsk11MABs+tDPxGvfkW0Sus3gYQgnraFWk="
+        "integrity": "sha256-wrOesuwIUrJ/4gaDSx9vKv8rBuF3NXg0sOQo0kSI8gs="
       }
     },
     {

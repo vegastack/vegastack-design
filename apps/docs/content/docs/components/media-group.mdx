@@ -26,7 +26,8 @@ import { MediaGroup } from "@/components/ui/media-group";
 
 The pictures an agent made in one step show together, laid out by how many there are (chat
 artifacts A4): one shows whole at its own shape (pass `width` and `height` so its box keeps that
-shape before it loads), two to four as a grid of square tiles, and five or more as a carousel with
+shape before it loads; 4:3 when they're unknown), two side by side, three in a row, four as a 2 ×
+2 grid, and five or more as a carousel with
 a counter. Each tile opens the [`FileViewer`](/docs/components/file-viewer) at itself. Inside an
 [`AttachmentPreview`](/docs/components/attachment) the viewer is that scope's one viewer, paging
 through the group with the chat's file cards and players; with no scope around it the group pages
@@ -39,15 +40,53 @@ shows.
 
 - Owns: the layout by count, the tiles, the carousel's counter and arrows, and joining the
   nearest preview scope.
-- Does not own: the viewer (`FileViewer`, through `AttachmentPreview`), the step's actions
-  (Download all, Save to Library) — put them in a row under the group.
+- Owns: the one action row under the set (Save to Library, Use in… ▾, Make variations), each
+  shown only when the host passes it, and Save and Open on a tile on hover.
+- Does not own: the viewer (`FileViewer`, through `AttachmentPreview`), what Save, the Use in…
+  items and Make variations do (the host's handlers and `DropdownMenuItem`s).
 - Compose with: `AttachmentPreview` (one viewer per chat), `FilePreview` (the step's other files).
+
+## Anatomy
+
+<Anatomy name="media-group" />
 
 ## Examples
 
+### One action row
+
+Under the set: Save to Library (`onSave`; it becomes where the set went, with a check, once you
+pass `saved`), Use in… ▾ (`useIn`: the menu's items — a page, the record this thread is about, a
+product's pictures, the draft in this thread, Download) and Make variations as a quiet icon
+(`onVariations`). On a fine pointer, hovering a tile shows Save and Open in its corner. Each tile
+wears the block corner with a hairline drawn inside the picture, never a frame around it.
+
+<ComponentPreview
+  name="mediaGroupActions"
+  file="components/preview/media-group.tsx"
+/>
+
+<ComponentPreview
+  name="mediaGroupSingleActions"
+  file="components/preview/media-group.tsx"
+/>
+
+#### Use in… open
+
+<ComponentPreview
+  name="mediaGroupUseIn"
+  file="components/preview/media-group.tsx"
+/>
+
+#### Saved
+
+<ComponentPreview
+  name="mediaGroupSaved"
+  file="components/preview/media-group.tsx"
+/>
+
 ### Two to four: a grid
 
-Two or four tiles sit two to a row; three sit in one row of three.
+Two or four tiles sit two to a row; three sit in one row of three. Tiles sit 6px apart.
 
 <ComponentPreview
   name="mediaGroupGrid"
@@ -89,10 +128,19 @@ A video tile shows its `thumb` (or its own first frame) with a play mark; the vi
   name="MediaGroupProps"
 />
 
+### MediaTile
+
+<ApiTable
+  path="../../packages/ui/registry/ui/media-group.tsx"
+  name="MediaTileProps"
+/>
+
 ## Accessibility
 
 - Each tile is one button, "Open `<name>`" ("Play `<name>`" for a video); the picture inside is
-  decorative.
+  decorative. A tile's hover Save is a named button reached by <kbd>Tab</kbd>; its hover Open
+  repeats the tile and stays out of the tab order.
+- Use in… is a menu button; Make variations is a named icon button.
 - The carousel is a region named "`<n>` images", each slide "`<i>` of `<n>`"; the arrows are
   named buttons and disable at either end.
 

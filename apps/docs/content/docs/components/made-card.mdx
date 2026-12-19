@@ -1,0 +1,77 @@
+---
+title: Made Card
+description: A page or table the agent made, in the thread as a compact card — the title, its place, Open, and the first lines or rows fading at the foot.
+audience: public
+registry: made-card
+status: stable
+since: 0.183.0
+a11y: an article named by its title; Open is a link named "Open {title}"
+preview: madeCard
+---
+
+## Install
+
+<InstallSteps name="made-card" />
+
+## Usage
+
+```tsx
+import { MadeCard } from "@/components/ui/made-card";
+
+<MadeCard
+  kind="page"
+  title="Halo lobby lighting brief"
+  meta="Page · Library › Halo Hotels"
+  href="/library/pages/42"
+  preview={<p>Warm, even light on the east wall…</p>}
+/>;
+```
+
+A page or table the agent made shows in the answer as itself: a compact, transparent card with a
+neutral kind tile, the title, a quiet line (kind and place in Library) and Open, then the first
+lines of a page or the first three rows of a table, fading at the foot. Never a full preview in
+the thread: Open goes to the page or table. A real file the agent made (a PDF, a spreadsheet) is a
+`FileCard size="lg"`, not a `MadeCard`.
+
+<ComponentPreview name="madeCard" file="components/preview/made-card.tsx" />
+
+## Scope
+
+- Owns: the card, the kind tile, the title and quiet line, Open, and the fade over the preview.
+- Does not own: the preview's content (the host passes the first lines or rows), the page or table
+  itself.
+- Compose with: a reply in a thread, under the answer's text; `FileCard size="lg"` for real files.
+
+## Examples
+
+### A page and a table
+
+<ComponentPreview
+  name="madeCardKinds"
+  file="components/preview/made-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/made-card.tsx"
+  name="MadeCardProps"
+/>
+
+## Accessibility
+
+- The card is an article named by its title; the kind tile is decorative.
+- Open is a link named "Open `<title>`".
+
+| Key              | Action                 |
+| ---------------- | ---------------------- |
+| <kbd>Enter</kbd> | Open the page or table |
+
+<StatesTested name="made-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Show what the agent made as a compact card with its first lines and Open."
+  dont="Render the whole page or table in the thread, or use it for a real file."
+/>

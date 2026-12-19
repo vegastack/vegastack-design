@@ -15830,7 +15830,7 @@
       "name": "media-group",
       "type": "registry:ui",
       "title": "Media Group",
-      "description": "The pictures and videos one step made, laid out by count — one whole at its own shape, two to four as a grid of square tiles, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "description": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
       "categories": ["communication"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15840,6 +15840,7 @@
       "registryDependencies": [
         "@vegastack/attachment",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
         "@vegastack/tile-overlay"
@@ -15853,8 +15854,62 @@
       ],
       "meta": {
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
-        "whenNotToUse": "A record's file tiles (AttachmentGroup), one file with a header and Download (FilePreview), a recording's stills (FrameStrip).",
+        "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.178.0"
+      }
+    },
+    {
+      "name": "made-card",
+      "type": "registry:ui",
+      "title": "Made Card",
+      "description": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "categories": ["communication"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/file-tile",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/made-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/made-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A page or table an agent made in a reply.",
+        "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "record-changes",
+      "type": "registry:ui",
+      "title": "Record Changes",
+      "description": "The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.",
+      "categories": ["communication"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/record-changes.tsx",
+          "type": "registry:ui",
+          "target": "@ui/record-changes.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The tasks, deals, contacts or products an agent created or changed in a reply, with Undo.",
+        "whenNotToUse": "One record shown as a card (RecordCard), a link to a record in running text (RecordChip).",
+        "version": "0.183.0"
       }
     },
     {

@@ -1624,6 +1624,18 @@
       "source": "Polish program A.3 part C (chat artifacts C) — chat-artifacts 01-decisions Round 3 A4, 16-12-2026: \"1 full · 2–4 grid · 5+ carousel (Recommended)\"; build approval O2, \"Approve, go dark (Recommended)\"",
       "rationale": "Upstream has no media group. It lays a step's pictures out by count over upstream's own carousel (embla) for five or more, and its tiles join attachment's preview scope (API-58, API-60); no patch."
     },
+    "made-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.42 Thread outputs (contract §3.2 rows 2.42, ruling r2-6; design screens/thread.tsx ds lines 20–22, s-thread-outputs)",
+      "rationale": "Upstream has no card for a page or table an agent made. A transparent card with a hairline, a neutral kind tile, our Button recipe on an AppLink for Open, and the host's preview faded at the foot; no patch."
+    },
+    "record-changes": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.42 Thread outputs (contract §3.2 rows 2.42, ruling r2-6; design screens/thread.tsx ds lines 20–22, s-thread-outputs)",
+      "rationale": "Upstream has no list of records an agent changed. Lines with our Button (Undo, Redo) and AppLink (the line opens the record), transparent with a hairline and inset dividers; no patch."
+    },
     "list-page-header": {
       "disposition": "keep",
       "family": "navigation",

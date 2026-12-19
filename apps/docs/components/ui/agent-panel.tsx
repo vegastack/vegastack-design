@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.178.0 sha256-k4IUj04nUGsk11MABs+tDPxGvfkW0Sus3gYQgnraFWk=
+// @vegastack agent-panel@0.178.0 sha256-wrOesuwIUrJ/4gaDSx9vKv8rBuF3NXg0sOQo0kSI8gs=
 
 "use client";
 
@@ -1019,10 +1019,10 @@ function StateBlock({ p }: { p: ResolvedProps }) {
       data-reason={kind ?? undefined}
       className={cn(
         "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1 text-sm",
-        // A question or an approval sits on the chat card surface (COL-25): it is what the card
-        // is for now. The ✋ glyph and the words carry it; the surface never does.
+        // A question or an approval sits in a hairline frame, transparent like the thread's
+        // blocks: it is what the card is for now. The ✋ glyph and the words carry it; no fill does.
         (question || kind === "approval") &&
-          "rounded-card border border-chat-hairline bg-chat-card p-2",
+          "rounded-card border border-chat-hairline p-2",
       )}
     >
       <span className="flex h-5 items-center">

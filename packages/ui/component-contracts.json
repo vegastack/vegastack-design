@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 936,
-    "components": 326,
+    "totalRegistryItems": 938,
+    "components": 328,
     "animatedIcons": 467,
     "hooks": 16,
     "blocks": 18,
@@ -28,7 +28,7 @@
     "Data display": 91,
     "Content/marketing": 15,
     "Shared internals": 7,
-    "AI/chat": 67,
+    "AI/chat": 69,
     "Hooks": 16,
     "Block": 18,
     "Animated icons": 467
@@ -337,10 +337,13 @@
       "context-ring",
       "contributor-row",
       "day-line",
+      "deck-preview",
       "digest-group",
       "draft-block",
       "effect-pill",
       "file-preview",
+      "frame-strip",
+      "made-card",
       "marker",
       "media-group",
       "memory-group",
@@ -353,6 +356,7 @@
       "questionnaire",
       "record-brief",
       "record-card",
+      "record-changes",
       "request-status-chip",
       "resource-pill",
       "review-block",
@@ -372,9 +376,7 @@
       "thread-row",
       "tool-call-chip",
       "tool-permission-list",
-      "transcript",
-      "deck-preview",
-      "frame-strip"
+      "transcript"
     ],
     "Hooks": [
       "use-announcer",
@@ -10553,7 +10555,9 @@
             "made-by",
             "actions-end",
             "actions-start",
-            "settled"
+            "settled",
+            "surface-none",
+            "surface-tonal"
           ],
           "evidence": "packages/ui/registry/ui/thread-block.tsx"
         },
@@ -10564,7 +10568,14 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["open", "settled", "actions-end", "actions-start"],
+          "values": [
+            "open",
+            "settled",
+            "actions-end",
+            "actions-start",
+            "transparent-hairline",
+            "tonal"
+          ],
           "evidence": "packages/ui/registry/ui/thread-block.tsx"
         }
       },
@@ -10615,6 +10626,10 @@
               "values": []
             },
             {
+              "name": "data-ground",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "thread-block",
@@ -10634,6 +10649,10 @@
             {
               "name": "data-state",
               "values": ["open", "settled"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -67516,7 +67535,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Group",
-      "summary": "The pictures and videos one step made, laid out by count — one whole, two to four as a grid, five or more as a carousel with a counter — each tile opening the nearest AttachmentPreview's one viewer.",
+      "summary": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
       "status": "stable",
       "since": "0.177.0",
       "family": "chat",
@@ -67558,6 +67577,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MediaTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A composition; it forwards no ref of its own."
+          }
+        },
+        {
+          "name": "MediaTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -67584,13 +67621,23 @@
             "carousel",
             "video",
             "scoped",
-            "own-scope"
+            "own-scope",
+            "actions-row",
+            "saved",
+            "use-in-open",
+            "tile-hover-actions"
           ],
           "evidence": "packages/ui/registry/ui/media-group.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["button-named-by-file", "carousel-region", "keyboard"],
+          "values": [
+            "button-named-by-file",
+            "carousel-region",
+            "keyboard",
+            "menu-button",
+            "named-icon-button"
+          ],
           "evidence": "packages/ui/registry/ui/media-group.tsx"
         },
         "visual": {
@@ -67620,6 +67667,7 @@
       "registryDependencies": [
         "@vegastack/attachment",
         "@vegastack/button",
+        "@vegastack/dropdown-menu",
         "@vegastack/carousel",
         "@vegastack/file-viewer",
         "@vegastack/tile-overlay"
@@ -67646,12 +67694,281 @@
               "values": []
             },
             {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
               "name": "data-layout",
               "values": []
             },
             {
               "name": "data-slot",
-              "values": ["media-group"]
+              "values": [
+                "media-group",
+                "media-group-actions",
+                "media-group-saved"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MediaTile": {
+          "attributes": [
+            {
+              "name": "data-fit",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["media-group-tile", "media-tile", "media-tile-actions"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "made-card",
+      "registryType": "registry:ui",
+      "title": "Made Card",
+      "summary": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/made-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "MadeCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/made-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "MadeCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/made-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MadeCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/made-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "kind",
+            "values": ["page", "table"]
+          }
+        ],
+        "rationale": "What the agent made picks the preview's treatment."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size; it fills the reading column up to its cap."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["page", "table", "with-meta", "with-preview"],
+          "evidence": "packages/ui/registry/ui/made-card.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["article-named-by-title", "open-link-named"],
+          "evidence": "packages/ui/registry/ui/made-card.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "preview-fade"],
+          "evidence": "packages/ui/registry/ui/made-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Titles and quiet lines truncate in one line; the card caps its width and shrinks with the column."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; Button's state layer uses motion tokens."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/made-card",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/file-tile",
+        "@vegastack/link-provider"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "made-card",
+      "dataAttributes": {
+        "MadeCard": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "made-card",
+                "made-card-meta",
+                "made-card-open",
+                "made-card-preview",
+                "made-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "record-changes",
+      "registryType": "registry:ui",
+      "title": "Record Changes",
+      "summary": "The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/record-changes.tsx"],
+      "publicSymbols": [
+        {
+          "name": "RecordChanges",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-changes.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "RecordChangesProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-changes.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordChange",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-changes.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordChangesLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-changes.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; the states come from each line's data."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size; it fills the reading column up to its cap."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["can-undo", "undone", "settled", "link"],
+          "evidence": "packages/ui/registry/ui/record-changes.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "list",
+            "line-link-named-by-record",
+            "undo-redo-named-buttons"
+          ],
+          "evidence": "packages/ui/registry/ui/record-changes.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "undone-struck"],
+          "evidence": "packages/ui/registry/ui/record-changes.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Titles and quiet lines truncate in one line; the card caps its width and shrinks with the column."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; Button's state layer uses motion tokens."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/record-changes",
+      "registryDependencies": ["@vegastack/button", "@vegastack/link-provider"],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "record-changes",
+      "dataAttributes": {
+        "RecordChanges": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["record-changes"]
             }
           ],
           "cssVariables": []

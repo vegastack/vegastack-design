@@ -1,0 +1,94 @@
+---
+title: Record Changes
+description: The records an agent created or changed in a reply, one line each with Undo — Redo once undone, a chevron once it can't be undone.
+audience: public
+registry: record-changes
+status: stable
+since: 0.183.0
+a11y: a list; each line's name is its link, Undo and Redo are named buttons
+preview: recordChanges
+---
+
+## Install
+
+<InstallSteps name="record-changes" />
+
+## Usage
+
+```tsx
+import { RecordChanges } from "@/components/ui/record-changes";
+
+<RecordChanges
+  changes={[
+    {
+      id: "t1",
+      mark: <IconTile icon={<SquareCheck />} size={24} />,
+      record: "Chase Halo's signed PO",
+      summary: "Task created · due Fri 11 Dec · Priya",
+      onUndo: () => undo("t1"),
+      href: "/tasks/147",
+    },
+  ]}
+/>;
+```
+
+When an agent creates or changes records in a reply (tasks, deals, contacts, products), the answer
+lists them as one compact line each: the record's mark, its name, what happened, and Undo while
+nothing else has edited the record since. An undone line strikes its name, reads "Undone · was: …"
+and offers Redo; a line that can no longer be undone shows a chevron. With `href` the whole line
+opens the record (in the peek, through `LinkProvider`). Transparent with a hairline and inset
+dividers, never a slab.
+
+<ComponentPreview
+  name="recordChanges"
+  file="components/preview/record-changes.tsx"
+/>
+
+## Scope
+
+- Owns: the lines, their states (can undo, undone, settled) and the link that opens each record.
+- Does not own: the undo itself — the host passes `onUndo` and `onRedo` while the server says the
+  change can still be undone (the run's per-change Undo); the record's mark (`IconTile`,
+  `PersonAvatar`).
+- Compose with: a reply in a thread, under the answer's text.
+
+## Examples
+
+### Created records
+
+<ComponentPreview
+  name="recordChangesCreated"
+  file="components/preview/record-changes.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-changes.tsx"
+  name="RecordChangesProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-changes.tsx"
+  name="RecordChange"
+/>
+
+## Accessibility
+
+- The changes are a list; each line is a list item. The record's name is the line's link, so a
+  screen reader hears the name, then what happened.
+- Undo and Redo are buttons named by their words, above the line's link.
+
+| Key              | Action                       |
+| ---------------- | ---------------------------- |
+| <kbd>Tab</kbd>   | The record's link, then Undo |
+| <kbd>Enter</kbd> | Open the record, or undo     |
+
+<StatesTested name="record-changes" />
+
+## Do / Don't
+
+<DoDont
+  do="Show each record the agent touched as one line with Undo."
+  dont="Put a full record card per change in the thread, or offer Undo after someone edited the record."
+/>

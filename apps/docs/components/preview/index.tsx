@@ -79,6 +79,8 @@ export * from "./source-list";
 export * from "./resource-pill";
 export * from "./record-card";
 export * from "./media-group";
+export * from "./made-card";
+export * from "./record-changes";
 export * from "./message-media";
 export * from "./chat-composer";
 export * from "./check-in-mic";
