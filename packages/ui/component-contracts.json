@@ -48265,7 +48265,8 @@
       ],
       "invariants": [
         "An error is announced only when it appears after loading, never at first paint",
-        "Totals stay blank when a call has no number instead of summing to a wrong value"
+        "Totals stay blank when a call has no number instead of summing to a wrong value",
+        "Cache writes the provider didn't report read \"Not reported\", never 0"
       ],
       "testFiles": ["packages/ui/registry/ui/run-usage.test.tsx"],
       "coverage": {

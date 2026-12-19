@@ -1,4 +1,4 @@
-// @vegastack run-usage@0.176.0 sha256-rtV7za8yOe+36M0CT8sUeqXdxvHzdLZxjqxBk8ISHw0=
+// @vegastack run-usage@0.176.0 sha256-x9D5ff0uzZc+v1qeR2E01R4eV6U5n0q5FpQbTEzkOMY=
 
 "use client";
 
@@ -46,6 +46,10 @@ export interface RunUsageTokens {
   cacheWrite?: number;
   /** Prompt tokens written to the 1-hour cache. @default 0 */
   cacheWrite1h?: number;
+  /** Prompt tokens written to the 12-hour cache; its line shows only when there are some. @default 0 */
+  cacheWrite12h?: number;
+  /** The provider didn't report its cache writes: they read "Not reported", never 0. @default false */
+  cacheWriteUnreported?: boolean;
   /** Output tokens, thinking included. @default 0 */
   output?: number;
   /** The part of `output` that was thinking. @default undefined */
@@ -157,6 +161,8 @@ export interface RunUsageLabels {
   cacheRead: string;
   cacheWrite: string;
   cacheWrite1h: string;
+  cacheWrite12h: string;
+  notReported: string;
   output: string;
   thinking: string;
   cache: string;
@@ -198,6 +204,8 @@ const DEFAULT_LABELS: RunUsageLabels = {
   cacheRead: "Cache read",
   cacheWrite: "Cache write",
   cacheWrite1h: "Cache write (1 h)",
+  cacheWrite12h: "Cache write (12 h)",
+  notReported: "Not reported",
   output: "Output",
   thinking: "thinking",
   cache: "Cache",
@@ -260,6 +268,14 @@ function words(
     f: { ...DEFAULT_FORMAT, ...format } as Required<RunUsageFormat>,
   };
 }
+
+/** Every cache write, whatever its time to live (the parts never overlap). */
+const allWrites = (t: RunUsageTokens) =>
+  (t.cacheWrite ?? 0) + (t.cacheWrite1h ?? 0) + (t.cacheWrite12h ?? 0);
+
+/** Writes the provider never reported and none counted: "Not reported", never 0. */
+const writesUnreported = (t: RunUsageTokens) =>
+  !!t.cacheWriteUnreported && allWrites(t) === 0;
 
 /** A number, with "~" before it when it was estimated (read as "about"). */
 function Num({
@@ -422,6 +438,15 @@ function Stat({
   );
 }
 
+/** A number the provider didn't report: said in words, so it never reads as 0 or as "~". */
+function NotReported({ label }: { label: string }) {
+  return (
+    <span data-slot="run-usage-not-reported" className="text-muted-foreground">
+      {label}
+    </span>
+  );
+}
+
 function Fallback({
   state,
   error,
@@ -474,7 +499,8 @@ function Fallback({
 /**
  * `RunUsagePanel` — a run's usage in full, for a run drawer: totals (steps, peak context, cache,
  * cost, model and tool time), each model's tokens (new · cache read · cache write · 1-hour cache
- * write · output, thinking within it), searches, scripts, Subagents and retries, the cache result
+ * write · 12-hour cache write when there is one · output, thinking within it; writes the provider
+ * didn't report read "Not reported"), searches, scripts, Subagents and retries, the cache result
  * per step with why it missed, and the total including Subagents. Sections show only when their
  * numbers are passed. In a narrow column every grid stacks.
  *
@@ -618,7 +644,13 @@ export function RunUsagePanel({
                         </span>
                       ) : null}
                     </div>
-                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2 @md/run-usage:grid-cols-5">
+                    <dl
+                      className={cn(
+                        "grid grid-cols-2 gap-x-3 gap-y-2 @md/run-usage:grid-cols-5",
+                        entry.tokens.cacheWrite12h &&
+                          "@md/run-usage:grid-cols-6",
+                      )}
+                    >
                       <Stat label={l.newTokens}>
                         <Num basis={entry.basis} estimatedLabel={est}>
                           {f.tokens(entry.tokens.new)}
@@ -630,15 +662,30 @@ export function RunUsagePanel({
                         </Num>
                       </Stat>
                       <Stat label={l.cacheWrite}>
-                        <Num basis={entry.basis} estimatedLabel={est}>
-                          {f.tokens(entry.tokens.cacheWrite ?? 0)}
-                        </Num>
+                        {writesUnreported(entry.tokens) ? (
+                          <NotReported label={l.notReported} />
+                        ) : (
+                          <Num basis={entry.basis} estimatedLabel={est}>
+                            {f.tokens(entry.tokens.cacheWrite ?? 0)}
+                          </Num>
+                        )}
                       </Stat>
                       <Stat label={l.cacheWrite1h}>
-                        <Num basis={entry.basis} estimatedLabel={est}>
-                          {f.tokens(entry.tokens.cacheWrite1h ?? 0)}
-                        </Num>
+                        {writesUnreported(entry.tokens) ? (
+                          <NotReported label={l.notReported} />
+                        ) : (
+                          <Num basis={entry.basis} estimatedLabel={est}>
+                            {f.tokens(entry.tokens.cacheWrite1h ?? 0)}
+                          </Num>
+                        )}
                       </Stat>
+                      {entry.tokens.cacheWrite12h ? (
+                        <Stat label={l.cacheWrite12h}>
+                          <Num basis={entry.basis} estimatedLabel={est}>
+                            {f.tokens(entry.tokens.cacheWrite12h)}
+                          </Num>
+                        </Stat>
+                      ) : null}
                       <Stat label={l.output}>
                         <Num basis={entry.basis} estimatedLabel={est}>
                           {f.tokens(entry.tokens.output ?? 0)}
@@ -805,6 +852,9 @@ export function RunUsageTable({
   const totalCost = calls.every((call) => call.cost != null)
     ? calls.reduce((total, call) => total + (call.cost ?? 0), 0)
     : null;
+  const unreportedWrites = calls.filter((call) =>
+    writesUnreported(call.tokens),
+  ).length;
   const totalMs = calls.every((call) => call.ms != null)
     ? calls.reduce((total, call) => total + (call.ms ?? 0), 0)
     : null;
@@ -919,12 +969,13 @@ export function RunUsageTable({
                   </Num>
                 </TableCell>
                 <TableCell className={NUM}>
-                  <Num basis={call.basis} estimatedLabel={est}>
-                    {f.tokens(
-                      (call.tokens.cacheWrite ?? 0) +
-                        (call.tokens.cacheWrite1h ?? 0),
-                    )}
-                  </Num>
+                  {writesUnreported(call.tokens) ? (
+                    <NotReported label={l.notReported} />
+                  ) : (
+                    <Num basis={call.basis} estimatedLabel={est}>
+                      {f.tokens(allWrites(call.tokens))}
+                    </Num>
+                  )}
                 </TableCell>
                 <TableCell className={NUM}>
                   <Num basis={call.basis} estimatedLabel={est}>
@@ -983,14 +1034,16 @@ export function RunUsageTable({
                 </Num>
               </TableCell>
               <TableCell className={NUM}>
-                <Num
-                  basis={anyEstimated ? "estimated" : undefined}
-                  estimatedLabel={est}
-                >
-                  {f.tokens(
-                    sum((t) => (t.cacheWrite ?? 0) + (t.cacheWrite1h ?? 0)),
-                  )}
-                </Num>
+                {unreportedWrites === calls.length ? (
+                  <NotReported label={l.notReported} />
+                ) : unreportedWrites === 0 ? (
+                  <Num
+                    basis={anyEstimated ? "estimated" : undefined}
+                    estimatedLabel={est}
+                  >
+                    {f.tokens(sum(allWrites))}
+                  </Num>
+                ) : null}
               </TableCell>
               <TableCell className={NUM}>
                 <Num

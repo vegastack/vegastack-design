@@ -103,6 +103,51 @@ const CALLS: RunUsageCall[] = [
   },
 ];
 
+/** A 12-hour cache write, and a provider that didn't report its cache writes. */
+const WRITES_MODELS: RunUsageModel[] = [
+  {
+    model: "GPT-5.4",
+    steps: 2,
+    tokens: { new: 6000, cacheRead: 24000, cacheWrite12h: 16000, output: 900 },
+    cost: 0.021,
+  },
+  {
+    model: "Mistral Large",
+    steps: 1,
+    tokens: { new: 3200, output: 400, cacheWriteUnreported: true },
+    cost: 0.004,
+  },
+];
+
+const WRITES_CALLS: RunUsageCall[] = [
+  {
+    id: "1",
+    model: "GPT-5.4",
+    purpose: "Step",
+    tokens: { new: 6000, cacheWrite12h: 16000, output: 500 },
+    cache: "write",
+    ms: 2100,
+    cost: 0.017,
+  },
+  {
+    id: "2",
+    model: "GPT-5.4",
+    purpose: "Step",
+    tokens: { new: 0, cacheRead: 24000, output: 400 },
+    cache: "hit",
+    ms: 700,
+    cost: 0.004,
+  },
+  {
+    id: "3",
+    model: "Mistral Large",
+    purpose: "Summary",
+    tokens: { new: 3200, output: 400, cacheWriteUnreported: true },
+    ms: 900,
+    cost: 0.004,
+  },
+];
+
 function Column({
   children,
   narrow = false,
@@ -191,6 +236,18 @@ export function runUsageNarrow(): ReactNode {
       <RunUsageChip summary={SUMMARY} />
       <RunUsagePanel summary={RICH} models={MODELS} calls={CALLS} />
       <RunUsageTable calls={CALLS} />
+    </Column>
+  );
+}
+
+export function runUsageCacheWrites(): ReactNode {
+  return (
+    <Column>
+      <RunUsagePanel
+        summary={{ steps: 3, cachedRatio: 0.72, cost: 0.025 }}
+        models={WRITES_MODELS}
+      />
+      <RunUsageTable calls={WRITES_CALLS} />
     </Column>
   );
 }
