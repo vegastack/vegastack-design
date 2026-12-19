@@ -61915,7 +61915,12 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/connection-icon",
-      "registryDependencies": ["@vegastack/brand-logo", "@vegastack/site"],
+      "registryDependencies": [
+        "@vegastack/brand-logo",
+        "@vegastack/icon-tile",
+        "@vegastack/logo",
+        "@vegastack/site"
+      ],
       "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.43.0"],
       "invariants": [
         "A custom connection's site is normalised before the favicon route; an unusable site never loads"
@@ -61936,14 +61941,6 @@
             {
               "name": "data-fallback",
               "values": [""]
-            },
-            {
-              "name": "data-size",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["connection-icon"]
             }
           ],
           "cssVariables": []
@@ -70953,6 +70950,10 @@
       "dataAttributes": {
         "Logo": {
           "attributes": [
+            {
+              "name": "data-brand",
+              "values": []
+            },
             {
               "name": "data-shape",
               "values": []

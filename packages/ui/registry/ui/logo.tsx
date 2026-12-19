@@ -1,4 +1,4 @@
-// @vegastack logo@0.183.0 sha256-GQkceePJ4BYkGW5FvOexiVb3HBzRDJ9/czs2Uj4Muhw=
+// @vegastack logo@0.183.0 sha256-L/HBTU+prU1NA0y3mkABqok0Zw1dlKuwVs+56G9vUJQ=
 
 "use client";
 
@@ -21,9 +21,10 @@ name's monogram shows in a tag hue: a letter first, never a grey box.
 --- */
 
 /** The logo sizes, in px. */
-export type LogoSize = 14 | 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 56;
+export type LogoSize = 12 | 14 | 16 | 18 | 20 | 24 | 28 | 32 | 36 | 40 | 56;
 
 const SIZE: Record<LogoSize, string> = {
+  12: "size-3",
   14: "size-3.5",
   16: "size-4",
   18: "size-4.5",
@@ -38,6 +39,7 @@ const SIZE: Record<LogoSize, string> = {
 
 // The monogram's letter, about half the plate.
 const LETTER: Record<LogoSize, string> = {
+  12: "text-2xs",
   14: "text-2xs",
   16: "text-2xs",
   18: "text-2xs",
@@ -97,7 +99,7 @@ export interface LogoProps extends Omit<
   src?: string | null;
   /** `tile` is the rounded logo plate; `circle` for a person-like row. @default "tile" */
   shape?: "tile" | "circle";
-  /** The plate's size in px. @default 24 */
+  /** The plate's size in px (12 is a badge beside small text). @default 24 */
   size?: LogoSize;
   /**
    * Where a site's icon is served from, given the site and its page. The web app's own route by
@@ -150,6 +152,7 @@ export function Logo({
     <span
       data-slot="logo"
       data-shape={shape}
+      data-brand={provider}
       data-size={size}
       data-state={showMark ? "mark" : loaded ? "image" : "monogram"}
       role="img"

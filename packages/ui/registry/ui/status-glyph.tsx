@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.176.0 sha256-ZVVxrdthqqPRRlyzewvlzeR6IESpG//yYeYb4LvNMKg=
+// @vegastack status-glyph@0.176.0 sha256-AsqxUwKJtSjGHudUapwTT9Gpi4JBSbNnxp3Wz0PJudI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -51,7 +51,7 @@ const LABEL: Record<ChatStatus, string> = {
 /**
  * The state at a row's leading edge (slop 11): working (a turning ring in the accent), needs you
  * (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
- * queued (a dashed ring), failed (the alert glyph in red), unread (the blue dot).
+ * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
  */
 export type StatusGlyphState =
   "working" | "needs" | "suggested" | "done" | "queued" | "failed" | "unread";
@@ -183,8 +183,8 @@ function StateGlyph({
         className={cn("shrink-0 text-muted-foreground", className)}
       />
     );
-  // COL-25: a status hue is a glyph, never a fill, so "didn't finish" is the alert glyph in the
-  // destructive ink rather than the design's filled red disc.
+  // COL-25 (register #1229): the design's solid disc with a white "!", drawn as a glyph in the
+  // inline glyph box (ICO-10), never a bg-* box; the words "Didn't finish" name it.
   if (state === "failed")
     return (
       <CircleAlert
@@ -192,7 +192,10 @@ function StateGlyph({
         width={size}
         height={size}
         strokeWidth={2}
-        className={cn("shrink-0 text-destructive-text", className)}
+        className={cn(
+          "shrink-0 fill-destructive text-destructive [&>line]:stroke-destructive-foreground",
+          className,
+        )}
       />
     );
   if (state === "unread")

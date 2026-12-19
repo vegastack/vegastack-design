@@ -796,6 +796,8 @@
       ],
       "registryDependencies": [
         "@vegastack/brand-logo",
+        "@vegastack/icon-tile",
+        "@vegastack/logo",
         "@vegastack/site"
       ],
       "files": [
@@ -809,7 +811,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.176.0",
-        "integrity": "sha256-+o/fy+068E4a6srDAqrRv/GPuo+fSG0suID/TkivgoQ="
+        "integrity": "sha256-ZMjGCAcST6EcR8yNLLsmYZKVWDoDioAFDuUfEA6TFUM="
       }
     },
     {
@@ -21764,7 +21766,7 @@
         "whenToUse": "The state of a chat step, task, Subagent, request or upload, in a row or a meta line.",
         "whenNotToUse": "Workflow status of a record (StatusIcon), a live loop (TextSpinner), or a pass/fail result outside agent UI (Badge).",
         "version": "0.176.0",
-        "integrity": "sha256-ZVVxrdthqqPRRlyzewvlzeR6IESpG//yYeYb4LvNMKg="
+        "integrity": "sha256-AsqxUwKJtSjGHudUapwTT9Gpi4JBSbNnxp3Wz0PJudI="
       }
     },
     {
@@ -28335,7 +28337,7 @@
         "whenToUse": "A company, a provider or a connected app named by its logo: lists, pickers, settings rows, record headers.",
         "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a file (FileTile).",
         "version": "0.183.0",
-        "integrity": "sha256-GQkceePJ4BYkGW5FvOexiVb3HBzRDJ9/czs2Uj4Muhw="
+        "integrity": "sha256-L/HBTU+prU1NA0y3mkABqok0Zw1dlKuwVs+56G9vUJQ="
       }
     },
     {

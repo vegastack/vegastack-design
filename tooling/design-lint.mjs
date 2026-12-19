@@ -475,6 +475,8 @@ function importantModifierTokens(lit) {
 // `chart-view` draws a ChartSpec payload's marks (axes, bars, lines, slices, cells) as SVG — the
 // chart itself, not an icon (web app workspace-analytics plan §18.1, operator batch approval
 // 02-12-2026).
+// inline-svg-icon: `project-ring` draws a progress ring (DS-2.45, decision 92), a graphic primitive
+// like `status-icon`'s, not an icon a lucide glyph could stand in for.
 const SVG_GRAPHIC_ALLOWLIST =
   /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring)\.tsx$/;
 
@@ -576,7 +578,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 2 },
       rationale:
-        "smart input's decision line (DS-2.46): each decided value is a button inside running text that keeps the sentence's baseline and dotted underline, and +n more is a word in the line; Button's box, height and padding would break the sentence",
+        "raw-interactive-html, smart input's decision line (DS-2.46): each decided value is a button inside running text that keeps the sentence's baseline and dotted underline, and +n more is a word in the line; Button's box, height and padding would break the sentence",
     },
   ],
   [
@@ -584,7 +586,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { textarea: 1 },
       rationale:
-        "Fill from text (DS-2.46): a chrome-less sentence field inside its tinted card that grows with its text; Textarea exists to add the border and padding the card already draws",
+        "raw-interactive-html, Fill from text (DS-2.46): a chrome-less sentence field inside its tinted card that grows with its text; Textarea exists to add the border and padding the card already draws",
     },
   ],
   [
@@ -592,7 +594,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 1 },
       rationale:
-        "a picker's None fits row (DS-2.46): a full-width option row with a lead and a label, the shape of the picker's other options; Button's pill box would make it a control among rows",
+        "raw-interactive-html, a picker's None fits row (DS-2.46): a full-width option row with a lead and a label, the shape of the picker's other options; Button's pill box would make it a control among rows",
     },
   ],
   [
@@ -600,7 +602,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 5, input: 2 },
       rationale:
-        "smart input's picker bodies (DS-2.46): option rows (role=option), choice chips, style thumbnails and colour swatches are full-bleed option shapes in a listbox, not Buttons; Something else and the amount are chrome-less fields inside the picker's own hairline row",
+        "raw-interactive-html, smart input's picker bodies (DS-2.46): option rows (role=option), choice chips, style thumbnails and colour swatches are full-bleed option shapes in a listbox, not Buttons; Something else and the amount are chrome-less fields inside the picker's own hairline row",
     },
   ],
   [
@@ -608,7 +610,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 1 },
       rationale:
-        "the Place chip (DS-2.45): a value chip (8px corner, tinted by who filled it) is the Pick trigger and holds a FillValue; Button's pill shape and fills do not draw a field value",
+        "raw-interactive-html, the Place chip (DS-2.45): a value chip (8px corner, tinted by who filled it) is the Pick trigger and holds a FillValue; Button's pill shape and fills do not draw a field value",
     },
   ],
   [
@@ -616,7 +618,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 2, input: 1 },
       rationale:
-        "the place tree (DS-2.45): place rows are full-width options in a listbox and the fold chevron sits in the row's gutter; the search is a chrome-less field at the top of the picker",
+        "raw-interactive-html, the place tree (DS-2.45): place rows are full-width options in a listbox and the fold chevron sits in the row's gutter; the search is a chrome-less field at the top of the picker",
     },
   ],
   [

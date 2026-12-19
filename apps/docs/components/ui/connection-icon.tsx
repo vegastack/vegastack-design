@@ -1,24 +1,22 @@
-// @vegastack connection-icon@0.176.0 sha256-+o/fy+068E4a6srDAqrRv/GPuo+fSG0suID/TkivgoQ=
+// @vegastack connection-icon@0.176.0 sha256-ZMjGCAcST6EcR8yNLLsmYZKVWDoDioAFDuUfEA6TFUM=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import {
-  BrandLogo,
   brandIconUrl,
-  SITE_ICON,
-  TILE_CLASS,
   type Brand,
   type BrandLogoSize,
 } from "@/components/ui/brand-logo";
-import { BrandFavicon } from "@/components/ui/brand-logo-client";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Logo, type LogoSize } from "@/components/ui/logo";
 import { normalizeSite } from "@/lib/site";
 
 /* ------------------------------------------------------------------------------------------------
  * ConnectionIcon — a connected app's logo (Gmail, Slack, GitHub, Microsoft 365, a custom MCP
  * server), the way integrations pages show one (ICO-11). A built-in connection is its provider's
- * `BrandLogo`: the official mark where the provider's kit allows it, else the provider's own site
+ * `Logo`: the official mark where the provider's kit allows it, else the provider's own site
  * icon through the host app's favicon route. A custom connection (`outside:…`) shows its own site's
  * icon; without one, or when it fails to load, MCP's for a custom MCP server, otherwise a plug.
  * ----------------------------------------------------------------------------------------------*/
@@ -75,6 +73,13 @@ export interface ConnectionIconProps {
   className?: string;
 }
 
+/** Each ConnectionIcon size as a `Logo` size in px. */
+const PX: Record<BrandLogoSize, Extract<LogoSize, 12 | 16 | 20>> = {
+  xs: 12,
+  sm: 16,
+  default: 20,
+};
+
 /**
  * A connected app's logo on a small tile, decorative (`aria-hidden`): name the app in text beside
  * it.
@@ -92,57 +97,41 @@ export function ConnectionIcon({
   disabled = false,
   className,
 }: ConnectionIconProps) {
+  const px = PX[size];
   const shared = {
+    "aria-hidden": true,
+    "data-slot": "connection-icon",
+    "data-size": size,
     "data-disabled": disabled ? "" : undefined,
     className: cn("data-disabled:opacity-50", className),
-  };
-
+  } as const;
   const brand = BUILTIN_BRANDS[connectionKey];
-  if (brand) {
-    return (
-      <BrandLogo brand={brand} size={size} iconUrl={iconUrl} {...shared} />
-    );
-  }
-
   const custom = connectionKey.startsWith("outside:");
-  const fallback =
-    custom && mcp !== false ? (
-      <BrandLogo brand="mcp" size={size} iconUrl={iconUrl} {...shared} />
-    ) : (
-      <span
-        aria-hidden="true"
-        data-slot="connection-icon"
-        data-size={size}
-        data-fallback=""
+  const host = !brand && site ? normalizeSite(site) : null;
+  const provider: Brand | undefined =
+    brand ?? (custom && !host && mcp !== false ? "mcp" : undefined);
+  if (provider || host)
+    return (
+      <Logo
         {...shared}
-        className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground",
-          TILE_CLASS[size],
-          shared.className,
-        )}
-      >
-        <Plug
-          strokeWidth={1.5}
-          className={
-            size === "xs" ? "size-2.5" : size === "sm" ? "size-3" : "size-3.5"
-          }
-        />
-      </span>
+        provider={provider}
+        domain={host}
+        name={host ?? provider ?? connectionKey}
+        size={px}
+        iconUrl={iconUrl}
+      />
     );
-
-  const host = site ? normalizeSite(site) : null;
-  if (!host) return fallback;
   return (
-    <BrandFavicon
-      key={host}
-      src={iconUrl(host, `https://${host}/`)}
-      fallback={fallback}
-      aria-hidden="true"
-      data-slot="connection-icon"
-      data-size={size}
+    <IconTile
       {...shared}
-      className={cn(TILE_CLASS[size], shared.className)}
-      imageClassName={SITE_ICON[size]}
+      data-fallback=""
+      icon={<Plug strokeWidth={1.5} />}
+      size={px === 20 ? 20 : 18}
+      className={cn(
+        px === 16 && "size-4",
+        px === 12 && "size-3",
+        shared.className,
+      )}
     />
   );
 }
