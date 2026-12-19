@@ -20795,6 +20795,10 @@
               "values": [""]
             },
             {
+              "name": "data-variant",
+              "values": []
+            },
+            {
               "name": "data-view",
               "values": []
             }
@@ -54370,7 +54374,8 @@
                 "settings-row",
                 "settings-row-control",
                 "settings-row-description",
-                "settings-row-label"
+                "settings-row-label",
+                "settings-row-meta"
               ]
             }
           ],

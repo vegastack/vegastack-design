@@ -1910,3 +1910,23 @@ export function dataListCompactLine(): ReactNode {
     </Wrapper>
   );
 }
+
+/** API-66: the row's trailing fact and its ⋯ share the last cell; the ⋯ takes the date's place on
+ *  hover or focus. No 48px column is kept for it. */
+export function dataListTrailing(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <DataList
+        columns={columns.slice(0, 3)}
+        data={people}
+        getRowId={(p) => p.id}
+        getRowLabel={(p) => p.name}
+        trailing={(p) => `${p.id} Dec`}
+        rowActions={() => [
+          { label: "Edit", onSelect: () => {} },
+          { label: "Remove", onSelect: () => {}, destructive: true },
+        ]}
+      />
+    </Wrapper>
+  );
+}

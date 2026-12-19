@@ -386,3 +386,23 @@ export function settingsOverview(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `meta`: the date the domain was added, and Remove swaps in over it on hover or focus. */
+export function settingsRowMeta(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <SettingsCard className="mx-auto max-w-lg">
+        {[
+          ["halohotels.in", "Added 2 Dec"],
+          ["orchidresorts.com", "Added 14 Nov"],
+        ].map(([domain, when]) => (
+          <SettingsRow key={domain} label={domain} meta={when}>
+            <Button variant="ghost" size="sm">
+              Remove
+            </Button>
+          </SettingsRow>
+        ))}
+      </SettingsCard>
+    </Wrapper>
+  );
+}

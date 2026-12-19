@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-tK0ITzelxEni76bSyJKZwaUN/Ip5RMwowFeHsuJj0f8=
+// @vegastack data-list@0.176.0 sha256-wqDLOUBsI/cWLN2bwijCq0+Jf502okY2dQIomNJKmkA=
 
 "use client";
 
@@ -742,6 +742,21 @@ export interface DataListProps<T> extends Omit<
    */
   rowActions?: (row: T) => RowAction[];
   /**
+   * The row's trailing fact (a time, a count), in the last cell (DS-2.33, API-66). With
+   * `rowActions`, the fact and the ⋯ share that one cell: the ⋯ takes the fact's place on hover,
+   * on focus within the row and while its menu is open, so no 48px column is reserved for it; on
+   * touch the ⋯ shows in its place. The menu's actions (and who sees them) are `rowActions`' as
+   * before.
+   * @default undefined
+   */
+  trailing?: (row: T) => React.ReactNode;
+  /**
+   * `sections`: a sectioned list whose section rows are plain text rows with their count, no
+   * fill (Tasks' due groups). `default` keeps the section row's band.
+   * @default "default"
+   */
+  variant?: "default" | "sections";
+  /**
    * The ⋯ trigger's accessible name, from the row's label (`getRowLabel`).
    * @default (label) => `Actions for ${label}`
    */
@@ -1152,6 +1167,61 @@ export function rowActionsColumn<T>({
         alwaysMenu={alwaysMenu}
       />
     ),
+  };
+}
+
+/**
+ * The trailing cell (API-66): the row's fact, and with actions its ⋯ in the same box, shown in
+ * the fact's place on hover, focus within the row or an open menu (always on touch).
+ */
+function trailingColumn<T>({
+  trailing,
+  getRowLabel,
+  actions,
+  actionsLabel,
+}: {
+  trailing: (row: T) => React.ReactNode;
+  getRowLabel: (row: T) => string;
+  actions?: (row: T) => RowAction[];
+  actionsLabel?: (label: string) => string;
+}): DataListColumn<T> {
+  return {
+    key: "__row-trailing",
+    header: <span className="sr-only">{actions ? "Actions" : "Details"}</span>,
+    align: "end",
+    mobile: "visible",
+    interactive: Boolean(actions),
+    render: (row) => {
+      const menu = actions ? actions(row) : [];
+      const fact = (
+        <span
+          data-slot="data-list-trailing-fact"
+          className={cn(
+            "text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant",
+            menu.length > 0 &&
+              "pointer-coarse:invisible pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+          )}
+        >
+          {trailing(row)}
+        </span>
+      );
+      if (menu.length === 0) return fact;
+      return (
+        <span
+          data-slot="data-list-trailing"
+          className="grid items-center justify-items-end *:col-start-1 *:row-start-1"
+        >
+          {fact}
+          <span className="flex opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
+            <RowActionsMenu
+              label={getRowLabel(row)}
+              actions={menu}
+              actionsLabel={actionsLabel}
+            />
+          </span>
+        </span>
+      );
+    },
   };
 }
 
@@ -1680,6 +1750,8 @@ export function DataList<T>({
   onCursorChange,
   rowActions,
   rowActionsLabel,
+  trailing,
+  variant = "default",
   view,
   density = "comfortable",
   onDensityChange,
@@ -1725,18 +1797,28 @@ export function DataList<T>({
   // The standard row-actions column, always last.
   const allColumns = React.useMemo(
     () =>
-      rowActions
+      trailing
         ? [
             ...columns,
-            rowActionsColumn<T>({
+            trailingColumn<T>({
+              trailing,
               getRowLabel: (row) => getRowLabel?.(row) ?? "row",
               actions: rowActions,
               actionsLabel: rowActionsLabel,
-              key: "__row-actions",
             }),
           ]
-        : columns,
-    [columns, rowActions, rowActionsLabel, getRowLabel],
+        : rowActions
+          ? [
+              ...columns,
+              rowActionsColumn<T>({
+                getRowLabel: (row) => getRowLabel?.(row) ?? "row",
+                actions: rowActions,
+                actionsLabel: rowActionsLabel,
+                key: "__row-actions",
+              }),
+            ]
+          : columns,
+    [columns, rowActions, rowActionsLabel, getRowLabel, trailing],
   );
 
   const [measureRef, containerWidth] = useContainerWidth();
@@ -2241,6 +2323,7 @@ export function DataList<T>({
             : undefined
         }
         className={cn(
+          "group/data-list-row",
           // Hover is a faint wash only (the row-state ladder in `data-table-parts`): `TableRow`
           // already carries its `row-fill` (`ROW_HOVER_CLASS`), so the row does not repeat it.
           clickable &&
@@ -2984,7 +3067,10 @@ export function DataList<T>({
         <Table
           ref={tableRef}
           data-slot="data-list"
+          data-variant={variant}
           className={cn(
+            variant === "sections" &&
+              "[&_[data-slot=section-row]]:[--row-fill-color:transparent]",
             // The list density scale (`LIST_ROW_HEIGHT_CLASS`; DataGrid's medium row): rows are at
             // least 40px (comfortable, the header's height) or 32px (compact: 4px cell padding on
             // the block axis and a 32px header row). Content that needs more grows the row.

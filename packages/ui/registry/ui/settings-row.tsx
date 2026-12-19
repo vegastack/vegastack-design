@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.176.0 sha256-1CPoq8cxx7kDjtck1H/f0BOcLR4JoEVznWX99sSpVqo=
+// @vegastack settings-row@0.176.0 sha256-mgJa2vQoEtI+O18TyxpYdjMm+IVcsrRAaQwGm8e4bJg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -274,6 +274,13 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
    * @default "md" for a field control (input, input group, textarea, select, combobox, searchable, country or region select, date or people picker, number field), otherwise "auto"
    */
   controlSize?: "sm" | "md" | "lg" | "auto";
+  /**
+   * A fact in the control's place (when it was added, a chevron) that the control (Remove, a
+   * menu) swaps in over on hover, on focus within the row and while its menu is open (API-66),
+   * so no gutter is kept for the control. On touch the control shows.
+   * @default undefined
+   */
+  meta?: React.ReactNode;
 }
 
 /**
@@ -310,15 +317,21 @@ export function SettingsRow({
   controlId,
   labelProps,
   controlSize,
+  meta,
   ref,
   ...props
 }: SettingsRowProps) {
+  const swap = meta != null && children != null;
   const LabelTag = controlId ? "label" : "span";
   return (
     <div
       ref={ref}
       data-slot="settings-row"
-      className={cn("@container/settings-row px-5 py-3.5", className)}
+      className={cn(
+        "@container/settings-row px-5 py-3.5",
+        swap && "group/settings-row",
+        className,
+      )}
       {...props}
     >
       <div
@@ -369,7 +382,21 @@ export function SettingsRow({
                   ],
             )}
           >
-            {children}
+            {swap ? (
+              <span className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
+                <span
+                  data-slot="settings-row-meta"
+                  className="text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant pointer-coarse:invisible pointer-fine:group-hover/settings-row:opacity-0 pointer-fine:group-focus-within/settings-row:opacity-0 pointer-fine:group-has-data-popup-open/settings-row:opacity-0"
+                >
+                  {meta}
+                </span>
+                <span className="flex items-center gap-2 opacity-0 transition-opacity duration-instant group-hover/settings-row:opacity-100 group-focus-within/settings-row:opacity-100 group-has-data-popup-open/settings-row:opacity-100 pointer-coarse:opacity-100">
+                  {children}
+                </span>
+              </span>
+            ) : (
+              children
+            )}
           </div>
         )}
       </div>
