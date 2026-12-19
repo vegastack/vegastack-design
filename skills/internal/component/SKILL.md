@@ -80,8 +80,9 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
    tinted status surface onto the `-text` ink (A11Y-13), and swap the `cn` import (DOC-2).
    **If an exception seems to need a structural rewrite, stop and ask MK** rather than rewriting the
    component. A component whose patch ends up empty is the expected outcome, not a missed step.
-3. **`pnpm upstream:diff <name>`**, then write the header. It is mandatory and the tool refuses a
-   patch without it:
+3. **`pnpm upstream:diff <name>`**, then write the header, naming only live `ours` rows of the
+   register (a retired ID such as FOC-1 fails parity). It is mandatory and the tool refuses a patch
+   without it:
 
    ```
    # component: sheet
