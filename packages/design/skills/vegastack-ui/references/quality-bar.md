@@ -35,20 +35,20 @@ help, and a daily user acts on it fast. Every element earns its space.
 
 ## The visual language, by register ID
 
-| Area                  | Where the rule lives                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| Hit areas             | A11Y-2, A11Y-24 — visual size is free, the hit area is 44 on a coarse pointer          |
-| Shape by role         | BRD-12; concentric corners BRD-9              |
-| Borders vs dividers   | BRD-1, BRD-14                                                                         |
-| Interaction states    | COL-24; accents COL-27                                                                |
-| Status                | COL-25, COL-30; "Needs you" is amber, unread is blue                                  |
-| Colour with intent    | COL-20 (file, hero and pattern vocabularies), COL-28 hero surfaces, COL-31 patterns   |
-| Your bubble           | COL-35                                                                                |
-| Icons and logos       | ICO-1, ICO-3, ICO-11, ICO-12; illustrations: vegastack-illustrations                  |
-| Type                  | TYP-18 (13 and 15 px are tokens), TYP-20, TYP-21, TYP-22 (serif reach)                 |
-| Motion                | MOT-5, MOT-8, MOT-13, MOT-16, MOT-18, MOT-20                                          |
-| Rows and layout       | LAY-3, LAY-20, LAY-27; thread rhythm LAY-33                                           |
-| Naming                | API-64                                                                                |
+| Area                | Where the rule lives                                                                |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| Hit areas           | A11Y-2, A11Y-24 — visual size is free, the hit area is 44 on a coarse pointer       |
+| Shape by role       | BRD-12; concentric corners BRD-9                                                    |
+| Borders vs dividers | BRD-1, BRD-14                                                                       |
+| Interaction states  | COL-24; accents COL-27                                                              |
+| Status              | COL-25, COL-30; "Needs you" is amber, unread is blue                                |
+| Colour with intent  | COL-20 (file, hero and pattern vocabularies), COL-28 hero surfaces, COL-31 patterns |
+| Your bubble         | COL-35                                                                              |
+| Icons and logos     | ICO-1, ICO-3, ICO-11, ICO-12; illustrations: vegastack-illustrations                |
+| Type                | TYP-18 (13 and 15 px are tokens), TYP-20, TYP-21, TYP-22 (serif reach)              |
+| Motion              | MOT-5, MOT-8, MOT-13, MOT-16, MOT-18, MOT-20                                        |
+| Rows and layout     | LAY-3, LAY-20, LAY-27; thread rhythm LAY-33                                         |
+| Naming              | API-64                                                                              |
 
 ## The slop list
 

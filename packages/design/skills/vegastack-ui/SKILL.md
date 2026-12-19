@@ -139,19 +139,19 @@ the utility, never a raw value (COL-20).
 
 | Role       | Utilities                                                                                                                                       |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surface    | `bg-background` (page) · `bg-surface` · `bg-card` · `bg-popover` · `surface-popup`                                                               |
-| Fill       | `bg-primary` · `bg-secondary` · `bg-muted` · `state-layer` (hover + press) · `bg-state-selected` · `bg-state-tile` · `bg-nav-selected`           |
+| Surface    | `bg-background` (page) · `bg-surface` · `bg-card` · `bg-popover` · `surface-popup`                                                              |
+| Fill       | `bg-primary` · `bg-secondary` · `bg-muted` · `state-layer` (hover + press) · `bg-state-selected` · `bg-state-tile` · `bg-nav-selected`          |
 | Text       | `text-foreground` · `text-muted-foreground` · `text-primary-text` (accent ink) · `text-link` · `text-check`                                     |
-| Status     | `bg-{destructive,success,warning,info}` · `-foreground` (ink on the fill) · `-text` (ink on the page or the family's tint)                       |
+| Status     | `bg-{destructive,success,warning,info}` · `-foreground` (ink on the fill) · `-text` (ink on the page or the family's tint)                      |
 | File kinds | `bg-file-{kind}-subtle` · `text-file-{kind}` (glyph) · `text-file-{kind}-text`; through `IconTile tone="file:<kind>"`, not by hand              |
-| Hero       | `surface-aurora` · `surface-conic` · `surface-grain-soft` · `text-hero-ink` · `text-hero-ink-muted`; through `HeroSurface`                       |
-| Pattern    | `surface-grain` · `surface-dots` · `surface-iso` · `surface-mesh`; through `Card pattern`                                                        |
+| Hero       | `surface-aurora` · `surface-conic` · `surface-grain-soft` · `text-hero-ink` · `text-hero-ink-muted`; through `HeroSurface`                      |
+| Pattern    | `surface-grain` · `surface-dots` · `surface-iso` · `surface-mesh`; through `Card pattern`                                                       |
 | Border     | `border-border` · `border-input` · `border-popover-border` — a real border on a surface edge (BRD-1), never a ring                              |
 | Radius     | a role, never a size: `rounded-{control,segment,icon,capsule,chip,inline,mark,item,block,card,bubble,overlay,tile}` · `row-fill` (BRD-12)       |
 | Type       | `text-xs` 12 · `text-small` 13 · `text-sm` 14 · `text-chat` 15 · `text-base` 16 · `text-lg` · `text-page-title` · `text-document` (TYP-18, -21) |
-| Display    | serif: `text-display-sm · -md · -lg · -xl` · `text-sheet-title` · `text-quote` (TYP-22: display moments only)                                    |
-| Motion     | `duration-{instant,quick,state,layout}` (and `-exit`) · `ease-{standard,enter,exit,emphasized,spring}` · `motion-stagger` · `motion-swap`        |
-| Loops      | `text-working` (the working shimmer) · the skeleton clock · `HeroSurface` (MOT-8); every loop stills under reduced motion (MOT-5)                |
+| Display    | serif: `text-display-sm · -md · -lg · -xl` · `text-sheet-title` · `text-quote` (TYP-22: display moments only)                                   |
+| Motion     | `duration-{instant,quick,state,layout}` (and `-exit`) · `ease-{standard,enter,exit,emphasized,spring}` · `motion-stagger` · `motion-swap`       |
+| Loops      | `text-working` (the working shimmer) · the skeleton clock · `HeroSurface` (MOT-8); every loop stills under reduced motion (MOT-5)               |
 | Spacing    | `--row-inset` · the page-rhythm gaps (`px-4 py-6`, `md:px-8 md:py-8`, `gap-6` under `PageHeader`, `gap-8` between sections) (LAY-27)            |
 
 - **Interaction states are one formula** (COL-24): hover, press, selected, open and highlighted are

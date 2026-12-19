@@ -86,7 +86,7 @@ rg -n 'placeholder="' -g '!components/ui/**' -g '*.tsx'                   # hero
 ```bash
 rg -n '<(button|input|select|textarea)\b' -g '!components/ui/**' -g '*.tsx'
 rg -n '<svg\b' -g '!components/ui/**' -g '*.tsx'
-rg -n "from ['\"](react-icons|@heroicons|@tabler|@phosphor|@radix-ui/react-icons)" -g '!components/ui/**'
+rg -n 'from .(react-icons|@heroicons|@tabler|@phosphor|@radix-ui/react-icons)' -g '!components/ui/**'
 rg -n 'size="icon(-xs|-sm|-lg)?"' -g '!components/ui/**' -g '*.tsx'        # then check each has an aria-label
 rg -n 'forwardRef' -g '!components/ui/**'
 rg -n '\b(flex|inline-flex)\b[^"]*\btruncate\b|\btruncate\b[^"]*\b(flex|inline-flex)\b' -g '!components/ui/**'

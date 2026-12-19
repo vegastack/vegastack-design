@@ -18,11 +18,11 @@ family; don't invent a new one.
 
 ## The families
 
-| Family  | Where                                         | viewBox       | Shown at         | Ink stroke | Accent                                          |
-| ------- | --------------------------------------------- | ------------- | ---------------- | ---------- | ----------------------------------------------- |
-| sketch  | empty states, sheets, permission and connect asks | `0 0 160 120` | 160 (`Empty` art 150) | 2.25 | a soft fill layer, offset 4 px down-right       |
-| checkin | check-in moments inside its thread            | `0 0 64 44`   | 64 × 44          | 1.8        | a soft fill layer, no offset, tone per moment    |
-| thread  | the opener of an agent's brief, result or question | `0 0 48 48` | 40           | 1.6        | one stroke layer at 2, in the agent's colour     |
+| Family  | Where                                              | viewBox       | Shown at              | Ink stroke | Accent                                        |
+| ------- | -------------------------------------------------- | ------------- | --------------------- | ---------- | --------------------------------------------- |
+| sketch  | empty states, sheets, permission and connect asks  | `0 0 160 120` | 160 (`Empty` art 150) | 2.25       | a soft fill layer, offset 4 px down-right     |
+| checkin | check-in moments inside its thread                 | `0 0 64 44`   | 64 × 44               | 1.8        | a soft fill layer, no offset, tone per moment |
+| thread  | the opener of an agent's brief, result or question | `0 0 48 48`   | 40                    | 1.6        | one stroke layer at 2, in the agent's colour  |
 
 **Names are namespaced by family**: `sketch-<subject>`, `checkin-<moment>`, `thread-<kind>`. Two
 drawings of one idea in two families are two names (`checkin-question`, `thread-question`).
@@ -64,11 +64,11 @@ on the references here; a drawing that fails it does not ship.
 
 The asset only names `--illustration-accent`; the part sets it.
 
-| Family  | Light                           | Dark                                    |
-| ------- | ------------------------------- | --------------------------------------- |
-| sketch  | the tone's `-subtle`            | the tone's `-text` at 30%               |
-| checkin | the tone's `-subtle`            | the tone's `-subtle`                    |
-| thread  | the agent's colour (`--agent`), else `--color-unread` | the same          |
+| Family  | Light                                                 | Dark                      |
+| ------- | ----------------------------------------------------- | ------------------------- |
+| sketch  | the tone's `-subtle`                                  | the tone's `-text` at 30% |
+| checkin | the tone's `-subtle`                                  | the tone's `-subtle`      |
+| thread  | the agent's colour (`--agent`), else `--color-unread` | the same                  |
 
 Keep the accent to about 15% of the drawing's area: one object, not the scene.
 

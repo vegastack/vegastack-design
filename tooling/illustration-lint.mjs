@@ -78,18 +78,37 @@ const FAMILIES = {
     filter: true,
   },
   checkin: { viewBox: "0 0 64 44", ink: "1.8", accent: "fill" },
-  thread: { viewBox: "0 0 48 48", ink: "1.6", accent: "stroke", accentWidth: "2", tone: "agent" },
+  thread: {
+    viewBox: "0 0 48 48",
+    ink: "1.6",
+    accent: "stroke",
+    accentWidth: "2",
+    tone: "agent",
+  },
 };
 const MAX_SHAPES = 24;
 // Paint attributes a shape inside a layer may not set: the layer owns them.
-const LAYER_OWNED = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "style", "opacity", "fill-opacity", "stroke-opacity", "filter", "transform"];
+const LAYER_OWNED = [
+  "fill",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "style",
+  "opacity",
+  "fill-opacity",
+  "stroke-opacity",
+  "filter",
+  "transform",
+];
 
 /** A small, strict SVG reader: elements, attributes and stray text. No entities, no CDATA. */
 function parse(src) {
   const root = { name: "#root", attrs: {}, children: [], parent: null };
   let cur = root;
   const text = [];
-  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>|([^<]+)|(<)/g;
+  const re =
+    /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>|([^<]+)|(<)/g;
   for (const m of src.matchAll(re)) {
     if (m[0].startsWith("<!--") || m[0].startsWith("<?")) continue;
     if (m[0].startsWith("<![CDATA[")) {
@@ -108,7 +127,8 @@ function parse(src) {
       continue;
     }
     const attrs = {};
-    for (const a of rawAttrs.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)) attrs[a[1]] = a[2];
+    for (const a of rawAttrs.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g))
+      attrs[a[1]] = a[2];
     const el = { name, attrs, children: [], parent: cur };
     cur.children.push(el);
     if (!selfClose) cur = el;
@@ -129,9 +149,12 @@ function lint(file) {
   const name = basename(file, ".svg");
   const family = Object.keys(FAMILIES).find((f) => name.startsWith(`${f}-`));
   if (!family) {
-    return [`name "${name}" has no family prefix (sketch-, checkin-, thread-): names are namespaced by family`];
+    return [
+      `name "${name}" has no family prefix (sketch-, checkin-, thread-): names are namespaced by family`,
+    ];
   }
-  if (!/^[a-z]+(-[a-z0-9]+)+$/.test(name)) out.push(`name "${name}" must be lowercase kebab-case`);
+  if (!/^[a-z]+(-[a-z0-9]+)+$/.test(name))
+    out.push(`name "${name}" must be lowercase kebab-case`);
   const spec = FAMILIES[family];
 
   let parsed;
@@ -143,27 +166,53 @@ function lint(file) {
   const { root, text } = parsed;
   if (text.length) out.push(`text content is not allowed ("${text[0]}")`);
   const svgs = root.children.filter((c) => c.name === "svg");
-  if (root.children.length !== 1 || svgs.length !== 1) return [...out, "the file must hold exactly one root <svg>"];
+  if (root.children.length !== 1 || svgs.length !== 1)
+    return [...out, "the file must hold exactly one root <svg>"];
   const svg = svgs[0];
 
-  if (svg.attrs.viewBox !== spec.viewBox) out.push(`${family}: viewBox must be "${spec.viewBox}" (is "${svg.attrs.viewBox ?? "missing"}")`);
+  if (svg.attrs.viewBox !== spec.viewBox)
+    out.push(
+      `${family}: viewBox must be "${spec.viewBox}" (is "${svg.attrs.viewBox ?? "missing"}")`,
+    );
   const tone = svg.attrs["data-tone"];
   if (spec.tone) {
-    if (tone !== spec.tone) out.push(`${family}: data-tone must be "${spec.tone}" (the part tints it with the agent's colour)`);
+    if (tone !== spec.tone)
+      out.push(
+        `${family}: data-tone must be "${spec.tone}" (the part tints it with the agent's colour)`,
+      );
   } else if (!TONES.has(tone)) {
-    out.push(`data-tone must be one tag hue (${[...TONES].join(", ")}), is "${tone ?? "missing"}"`);
+    out.push(
+      `data-tone must be one tag hue (${[...TONES].join(", ")}), is "${tone ?? "missing"}"`,
+    );
   }
-  if (svg.attrs["aria-hidden"] !== "true") out.push('root needs aria-hidden="true": an illustration is decoration; the words beside it carry the meaning');
+  if (svg.attrs["aria-hidden"] !== "true")
+    out.push(
+      'root needs aria-hidden="true": an illustration is decoration; the words beside it carry the meaning',
+    );
 
   const all = [...walk(svg)];
   for (const el of all) {
-    if (BANNED.has(el.name)) out.push(`<${el.name}> is not allowed (no text, gradients, images, styles, scripts or references)`);
+    if (BANNED.has(el.name))
+      out.push(
+        `<${el.name}> is not allowed (no text, gradients, images, styles, scripts or references)`,
+      );
     for (const [k, v] of Object.entries(el.attrs)) {
-      if (/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(/i.test(v) && k !== "id")
-        out.push(`<${el.name} ${k}="${v}">: colour literals are not allowed; ink is currentColor, the accent ${ACCENT}`);
-      if (/url\(/.test(v) && !(family === "sketch" && k === "filter" && v === "url(#vs-sketch)"))
-        out.push(`<${el.name} ${k}="${v}">: no url() references${family === "sketch" ? " except the shared filter" : ""}`);
-      if (k.startsWith("on")) out.push(`<${el.name} ${k}>: event handlers are not allowed`);
+      if (
+        /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(/i.test(v) &&
+        k !== "id"
+      )
+        out.push(
+          `<${el.name} ${k}="${v}">: colour literals are not allowed; ink is currentColor, the accent ${ACCENT}`,
+        );
+      if (
+        /url\(/.test(v) &&
+        !(family === "sketch" && k === "filter" && v === "url(#vs-sketch)")
+      )
+        out.push(
+          `<${el.name} ${k}="${v}">: no url() references${family === "sketch" ? " except the shared filter" : ""}`,
+        );
+      if (k.startsWith("on"))
+        out.push(`<${el.name} ${k}>: event handlers are not allowed`);
     }
   }
 
@@ -173,13 +222,29 @@ function lint(file) {
     const f = filters[0];
     const turb = f?.children.find((c) => c.name === "feTurbulence");
     const disp = f?.children.find((c) => c.name === "feDisplacementMap");
-    if (filters.length !== 1 || f.attrs.id !== "vs-sketch" || !turb || !disp || f.children.length !== 2)
-      out.push('sketch: exactly one <filter id="vs-sketch"> holding feTurbulence and feDisplacementMap');
+    if (
+      filters.length !== 1 ||
+      f.attrs.id !== "vs-sketch" ||
+      !turb ||
+      !disp ||
+      f.children.length !== 2
+    )
+      out.push(
+        'sketch: exactly one <filter id="vs-sketch"> holding feTurbulence and feDisplacementMap',
+      );
     else {
-      if (turb.attrs.type !== "fractalNoise" || turb.attrs.baseFrequency !== "0.035" || turb.attrs.numOctaves !== "2")
-        out.push('sketch: feTurbulence must be type="fractalNoise" baseFrequency="0.035" numOctaves="2"');
+      if (
+        turb.attrs.type !== "fractalNoise" ||
+        turb.attrs.baseFrequency !== "0.035" ||
+        turb.attrs.numOctaves !== "2"
+      )
+        out.push(
+          'sketch: feTurbulence must be type="fractalNoise" baseFrequency="0.035" numOctaves="2"',
+        );
       if (disp.attrs.in !== "SourceGraphic" || disp.attrs.scale !== "2.6")
-        out.push('sketch: feDisplacementMap must be in="SourceGraphic" scale="2.6"');
+        out.push(
+          'sketch: feDisplacementMap must be in="SourceGraphic" scale="2.6"',
+        );
     }
   } else if (filters.length) {
     out.push(`${family}: no filters (only the sketch family wobbles)`);
@@ -189,28 +254,49 @@ function lint(file) {
   const layers = all.filter((e) => e.name === "g" && "data-layer" in e.attrs);
   const accent = layers.filter((g) => g.attrs["data-layer"] === "accent");
   const ink = layers.filter((g) => g.attrs["data-layer"] === "ink");
-  const other = layers.filter((g) => !["accent", "ink"].includes(g.attrs["data-layer"]));
-  if (accent.length !== 1) out.push(`exactly one accent layer <g data-layer="accent"> (found ${accent.length})`);
-  if (ink.length !== 1) out.push(`exactly one ink layer <g data-layer="ink"> (found ${ink.length})`);
-  for (const g of other) out.push(`unknown layer "${g.attrs["data-layer"]}" (ink or accent)`);
+  const other = layers.filter(
+    (g) => !["accent", "ink"].includes(g.attrs["data-layer"]),
+  );
+  if (accent.length !== 1)
+    out.push(
+      `exactly one accent layer <g data-layer="accent"> (found ${accent.length})`,
+    );
+  if (ink.length !== 1)
+    out.push(
+      `exactly one ink layer <g data-layer="ink"> (found ${ink.length})`,
+    );
+  for (const g of other)
+    out.push(`unknown layer "${g.attrs["data-layer"]}" (ink or accent)`);
   for (const g of layers) {
     for (let p = g.parent; p && p !== svg; p = p.parent)
-      if (p.attrs["data-layer"]) out.push(`layer "${g.attrs["data-layer"]}" is nested inside layer "${p.attrs["data-layer"]}"`);
+      if (p.attrs["data-layer"])
+        out.push(
+          `layer "${g.attrs["data-layer"]}" is nested inside layer "${p.attrs["data-layer"]}"`,
+        );
   }
 
   // Wrapper: sketch layers sit inside the filtered group; the others sit at the root.
   for (const g of layers) {
     if (spec.filter) {
-      if (g.parent?.name !== "g" || g.parent.attrs.filter !== "url(#vs-sketch)" || g.parent.parent !== svg)
-        out.push(`sketch: layer "${g.attrs["data-layer"]}" must sit directly inside <g filter="url(#vs-sketch)">`);
+      if (
+        g.parent?.name !== "g" ||
+        g.parent.attrs.filter !== "url(#vs-sketch)" ||
+        g.parent.parent !== svg
+      )
+        out.push(
+          `sketch: layer "${g.attrs["data-layer"]}" must sit directly inside <g filter="url(#vs-sketch)">`,
+        );
     } else if (g.parent !== svg) {
-      out.push(`${family}: layer "${g.attrs["data-layer"]}" must sit directly inside <svg>`);
+      out.push(
+        `${family}: layer "${g.attrs["data-layer"]}" must sit directly inside <svg>`,
+      );
     }
   }
 
   // Every shape inside exactly one layer; shapes don't override their layer's paint.
   const shapes = all.filter((e) => SHAPES.has(e.name));
-  if (shapes.length > MAX_SHAPES) out.push(`${shapes.length} shapes; the cap is ${MAX_SHAPES}`);
+  if (shapes.length > MAX_SHAPES)
+    out.push(`${shapes.length} shapes; the cap is ${MAX_SHAPES}`);
   if (!shapes.length) out.push("no shapes drawn");
   for (const s of shapes) {
     let layer = null;
@@ -224,32 +310,60 @@ function lint(file) {
       continue;
     }
     for (const k of LAYER_OWNED)
-      if (k in s.attrs) out.push(`<${s.name} ${k}="${s.attrs[k]}"> in the ${layer.attrs["data-layer"]} layer: paint and stroke width belong to the layer`);
+      if (k in s.attrs)
+        out.push(
+          `<${s.name} ${k}="${s.attrs[k]}"> in the ${layer.attrs["data-layer"]} layer: paint and stroke width belong to the layer`,
+        );
   }
-  const extra = all.filter((e) => e.name === "g" && !("data-layer" in e.attrs) && !(spec.filter && e.attrs.filter === "url(#vs-sketch)"));
+  const extra = all.filter(
+    (e) =>
+      e.name === "g" &&
+      !("data-layer" in e.attrs) &&
+      !(spec.filter && e.attrs.filter === "url(#vs-sketch)"),
+  );
   for (const g of extra) {
-    for (const k of LAYER_OWNED) if (k in g.attrs) out.push(`<g ${k}="${g.attrs[k]}">: only the two layers (and the sketch wrapper) set paint`);
+    for (const k of LAYER_OWNED)
+      if (k in g.attrs)
+        out.push(
+          `<g ${k}="${g.attrs[k]}">: only the two layers (and the sketch wrapper) set paint`,
+        );
   }
 
   if (ink.length === 1) {
     const a = ink[0].attrs;
     if (a.fill !== "none") out.push('ink layer: fill="none"');
-    if (a.stroke !== "currentColor") out.push('ink layer: stroke="currentColor"');
-    if (a["stroke-width"] !== spec.ink) out.push(`${family}: ink stroke-width must be ${spec.ink} (is ${a["stroke-width"] ?? "missing"})`);
-    if (a["stroke-linecap"] !== "round" || a["stroke-linejoin"] !== "round") out.push("ink layer: round caps and joins");
+    if (a.stroke !== "currentColor")
+      out.push('ink layer: stroke="currentColor"');
+    if (a["stroke-width"] !== spec.ink)
+      out.push(
+        `${family}: ink stroke-width must be ${spec.ink} (is ${a["stroke-width"] ?? "missing"})`,
+      );
+    if (a["stroke-linecap"] !== "round" || a["stroke-linejoin"] !== "round")
+      out.push("ink layer: round caps and joins");
     if (a.transform) out.push("ink layer: no transform");
   }
   if (accent.length === 1) {
     const a = accent[0].attrs;
     if (spec.accent === "fill") {
-      if (a.fill !== ACCENT) out.push(`${family}: the accent is a fill layer, fill="${ACCENT}"`);
-      if (a.stroke !== "none") out.push(`${family}: accent fill layer has stroke="none"`);
+      if (a.fill !== ACCENT)
+        out.push(`${family}: the accent is a fill layer, fill="${ACCENT}"`);
+      if (a.stroke !== "none")
+        out.push(`${family}: accent fill layer has stroke="none"`);
       if ((a.transform ?? null) !== (spec.offset ?? null))
-        out.push(spec.offset ? `${family}: accent layer is offset transform="${spec.offset}"` : `${family}: accent layer has no transform`);
+        out.push(
+          spec.offset
+            ? `${family}: accent layer is offset transform="${spec.offset}"`
+            : `${family}: accent layer has no transform`,
+        );
     } else {
-      if (a.fill !== "none" || a.stroke !== ACCENT) out.push(`${family}: the accent is a stroke layer, fill="none" stroke="${ACCENT}"`);
-      if (a["stroke-width"] !== spec.accentWidth) out.push(`${family}: accent stroke-width must be ${spec.accentWidth}`);
-      if (a["stroke-linecap"] !== "round" || a["stroke-linejoin"] !== "round") out.push("accent layer: round caps and joins");
+      if (a.fill !== "none" || a.stroke !== ACCENT)
+        out.push(
+          `${family}: the accent is a stroke layer, fill="none" stroke="${ACCENT}"`,
+        );
+      if (a["stroke-width"] !== spec.accentWidth)
+        out.push(`${family}: accent stroke-width must be ${spec.accentWidth}`);
+      if (a["stroke-linecap"] !== "round" || a["stroke-linejoin"] !== "round")
+        out.push("accent layer: round caps and joins");
       if (a.transform) out.push("accent layer: no transform");
     }
   }
@@ -267,13 +381,21 @@ if (!args.length) {
   );
 }
 if (!files.length) {
-  console.error(`✗ illustration-lint: no SVG found under ${DEFAULT_DIRS.join(", ")} — the layout moved and this gate is blind.`);
+  console.error(
+    `✗ illustration-lint: no SVG found under ${DEFAULT_DIRS.join(", ")} — the layout moved and this gate is blind.`,
+  );
   process.exit(1);
 }
-const problems = files.flatMap((f) => lint(f).map((p) => `${relative(ROOT, f) || f}: ${p}`));
+const problems = files.flatMap((f) =>
+  lint(f).map((p) => `${relative(ROOT, f) || f}: ${p}`),
+);
 if (problems.length) {
-  console.error(`✗ illustration-lint: ${problems.length} problem${problems.length === 1 ? "" : "s"}`);
+  console.error(
+    `✗ illustration-lint: ${problems.length} problem${problems.length === 1 ? "" : "s"}`,
+  );
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log(`✓ illustration-lint: ${files.length} illustration${files.length === 1 ? "" : "s"} drawn to their family's spec.`);
+console.log(
+  `✓ illustration-lint: ${files.length} illustration${files.length === 1 ? "" : "s"} drawn to their family's spec.`,
+);

@@ -29,19 +29,19 @@ before composing a screen or adding a widget. The authority is the generated `li
 
 The pull writes `lib/theme/design_*.dart`; never edit those files. Read values only from:
 
-| Family                    | Class                       |
-| ------------------------- | --------------------------- |
-| Colours (all semantic + tags, both themes) | `DesignColors`  |
-| Type steps (incl. display serif, chat, quote) | `DesignType` (through `AppText`) |
-| Spacing and named gaps    | `DesignSpace`               |
-| Shadows                   | `DesignShadows`             |
-| Layout measures           | `DesignLayout`              |
-| Corners                   | `DesignCorners`             |
-| Motion: durations, eases, springs, loops | `DesignMotion` (through `AppMotion`) |
-| Behaviour timings (debounce, hold) | `DesignBehaviour`  |
-| File kinds                | `DesignFileColors`          |
-| Hero stops and periods    | `DesignHero`                |
-| Haptics                   | `DesignHaptics`             |
+| Family                                        | Class                                |
+| --------------------------------------------- | ------------------------------------ |
+| Colours (all semantic + tags, both themes)    | `DesignColors`                       |
+| Type steps (incl. display serif, chat, quote) | `DesignType` (through `AppText`)     |
+| Spacing and named gaps                        | `DesignSpace`                        |
+| Shadows                                       | `DesignShadows`                      |
+| Layout measures                               | `DesignLayout`                       |
+| Corners                                       | `DesignCorners`                      |
+| Motion: durations, eases, springs, loops      | `DesignMotion` (through `AppMotion`) |
+| Behaviour timings (debounce, hold)            | `DesignBehaviour`                    |
+| File kinds                                    | `DesignFileColors`                   |
+| Hero stops and periods                        | `DesignHero`                         |
+| Haptics                                       | `DesignHaptics`                      |
 
 - No `Color(0x…)` outside the generated theme files, no hand-typed duration for an animation, no
   hand-typed font size, corner or shadow. Debounces, toast holds and timeouts read
@@ -58,17 +58,17 @@ The pull writes `lib/theme/design_*.dart`; never edit those files. Read values o
 Call by moment through the haptics service, which reads `DesignHaptics`; never call
 `HapticFeedback` directly.
 
-| Moment                                     | Haptic              |
-| ------------------------------------------ | ------------------- |
-| Toggle, picker, segment, chip              | `selection`         |
-| Swipe crosses its threshold                | `selection` (nothing more on commit) |
-| Send (message, request, invite)            | `success`           |
-| Complete or approve                        | `success`           |
-| Destructive confirm (the tap on Delete)    | `warning`, at the tap |
-| Rollback or error                          | `error`             |
-| Pull-to-refresh armed                      | `selection`         |
-| Recording start / stop                     | `heavy` / `medium`  |
-| Scroll, page change, typing                | never               |
+| Moment                                  | Haptic                               |
+| --------------------------------------- | ------------------------------------ |
+| Toggle, picker, segment, chip           | `selection`                          |
+| Swipe crosses its threshold             | `selection` (nothing more on commit) |
+| Send (message, request, invite)         | `success`                            |
+| Complete or approve                     | `success`                            |
+| Destructive confirm (the tap on Delete) | `warning`, at the tap                |
+| Rollback or error                       | `error`                              |
+| Pull-to-refresh armed                   | `selection`                          |
+| Recording start / stop                  | `heavy` / `medium`                   |
+| Scroll, page change, typing             | never                                |
 
 `success`, `warning` and `error` are the OS notification haptics (a platform channel), not two
 light taps.
