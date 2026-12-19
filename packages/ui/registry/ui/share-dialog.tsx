@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.176.0 sha256-OQFpalEc/NuYfy9b7VFtxC0+ZH/wKnL7K0hLIhw8TkY=
+// @vegastack share-dialog@0.176.0 sha256-vipz1afbE3Aa6Mu6RZVVeBO4G0/6l8v2qkGHjbdaQOs=
 
 "use client";
 
@@ -474,6 +474,17 @@ export interface ShareDialogProps {
    */
   publishExposure?: React.ReactNode;
   /**
+   * A warning under the Publish row (what the item may show to anyone with the link). Shown
+   * only, beside the switch: it never disables or confirms anything.
+   * @default undefined
+   */
+  publishWarning?: React.ReactNode;
+  /**
+   * Called each time the Publish tab shows while the dialog is open (opening on it included):
+   * load what only the Publish tab needs, such as `publishWarning`. @default undefined
+   */
+  onPublishShown?: () => void;
+  /**
    * "Who can see this": the summary at the top of the Share tab, a collapsible closed at first —
    * load its rows in `onAudienceOpenChange`. Its heading is `labels.audienceHeading(audienceCount)`.
    * @default undefined
@@ -607,6 +618,8 @@ export function ShareDialog({
   onStopPublicLink,
   onPublishRequest,
   publishExposure,
+  publishWarning,
+  onPublishShown,
   audience,
   audienceCount,
   onAudienceOpenChange,
@@ -640,6 +653,10 @@ export function ShareDialog({
   }
   // Without public links there is no Publish tab: Share shows, whatever was chosen.
   const tab = publicLinkAvailable ? chosenTab : "share";
+  const publishShown = open && tab === "publish";
+  React.useEffect(() => {
+    if (publishShown) onPublishShown?.();
+  }, [publishShown, onPublishShown]);
 
   const [invitees, setInvitees] =
     React.useState<PeoplePickerOption[]>(defaultInvitees);
@@ -1144,6 +1161,9 @@ export function ShareDialog({
           />
         ) : null}
       </div>
+      {publishWarning ? (
+        <div data-slot="share-publish-warning">{publishWarning}</div>
+      ) : null}
       {publicLink ? (
         <div className="flex flex-col gap-3">
           <div className="flex min-w-0 items-center gap-2">

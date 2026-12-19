@@ -12,6 +12,8 @@ import type { ReactNode } from "react";
 import { ShareDemo } from "../../../../packages/ui/registry/blocks/share-01/components/share-demo";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TriangleAlert } from "lucide-react";
 import {
   ShareDialog,
   type ShareEntry,
@@ -213,7 +215,8 @@ export function shareDialogHints(): ReactNode {
 
 /**
  * `publishExposure` says what the public link exposes, `onPublishRequest` confirms before it turns
- * on, and `audience` adds "Who can see this" at the end of the Share tab.
+ * on, `publishWarning` shows what the item may reveal (a warning only), and `audience` adds "Who
+ * can see this" at the end of the Share tab.
  */
 export function shareDialogExposure(): ReactNode {
   const [link, setLink] = React.useState<{
@@ -230,6 +233,18 @@ export function shareDialogExposure(): ReactNode {
         linkUrl="https://app.acme.com/library/pricing-v2"
         publicLink={link}
         publishExposure="Anyone with the link can view this page and 12 pages inside, without signing in."
+        publishWarning={
+          <Alert variant="warning">
+            <TriangleAlert aria-hidden />
+            <AlertTitle>
+              This recording may show bank or card details
+            </AlertTitle>
+            <AlertDescription>
+              Anyone with the link could see it. Check the video, and trim or
+              blur that part before you publish if you need to.
+            </AlertDescription>
+          </Alert>
+        }
         onPublishRequest={() =>
           window.confirm(
             "Publish 13 pages? Anyone with the link can view “Pricing v2” and the 12 pages inside it.",
