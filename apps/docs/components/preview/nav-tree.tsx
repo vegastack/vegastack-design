@@ -15,7 +15,7 @@ import {
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/nav-tree` (dogfoods the registry) → auto-scanned.
 import { Button } from "@/components/ui/button";
-import { IdentityMark } from "@/components/ui/identity-mark";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { ProjectRing } from "@/components/ui/project-ring";
 import { StatusGlyph } from "@/components/ui/status-glyph";
@@ -143,7 +143,7 @@ function StableColumn() {
               pinned
               label="Everyone"
               icon={
-                <IdentityMark
+                <PlaceIcon
                   kind="space"
                   icon={{ kind: "icon", name: "building-complex" }}
                   hue="blue"
@@ -158,7 +158,7 @@ function StableColumn() {
                 key={id}
                 label={space(id).name}
                 icon={
-                  <IdentityMark
+                  <PlaceIcon
                     kind="space"
                     icon={{ kind: "icon", name: space(id).icon }}
                     hue={space(id).hue}

@@ -4,12 +4,7 @@ import { afterEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { CircleHelp, Home, ListChecks } from "lucide-react";
 import { Button } from "./button";
-import {
-  GlobalBar,
-  GlobalBarCenter,
-  GlobalBarLeading,
-  GlobalBarTrailing,
-} from "./global-bar";
+import { TopBar, TopBarCenter, TopBarLeading, TopBarTrailing } from "./top-bar";
 import { NavTree, NavTreeItem, NavTreeSection } from "./nav-tree";
 import { Rail, RailItem } from "./rail";
 import {
@@ -54,13 +49,13 @@ function Frame({
         columnWidth={columnWidth}
         assistant={assistant}
         globalBar={
-          <GlobalBar>
-            <GlobalBarLeading>
+          <TopBar>
+            <TopBarLeading>
               <ShellColumnToggle />
-            </GlobalBarLeading>
-            <GlobalBarCenter />
-            <GlobalBarTrailing />
-          </GlobalBar>
+            </TopBarLeading>
+            <TopBarCenter />
+            <TopBarTrailing />
+          </TopBar>
         }
         rail={
           <Rail>
@@ -255,13 +250,13 @@ test("picking a place in a column that slid over closes it; folding a parent doe
       <Shell
         fill="parent"
         globalBar={
-          <GlobalBar>
-            <GlobalBarLeading>
+          <TopBar>
+            <TopBarLeading>
               <ShellColumnToggle />
-            </GlobalBarLeading>
-            <GlobalBarCenter />
-            <GlobalBarTrailing />
-          </GlobalBar>
+            </TopBarLeading>
+            <TopBarCenter />
+            <TopBarTrailing />
+          </TopBar>
         }
         rail={<Rail />}
         column={

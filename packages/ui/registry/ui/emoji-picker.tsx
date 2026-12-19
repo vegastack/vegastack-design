@@ -1,4 +1,4 @@
-// @vegastack emoji-picker@0.176.0 sha256-wYHfuzvMN8odLpaKx0aSZGXz5zI0QZNJMDJhhFp7qNo=
+// @vegastack emoji-picker@0.176.0 sha256-/MF7kff+MMvpOl0Gwkk/RwgNraEbXHx8HFce+3RyDdQ=
 
 "use client";
 
@@ -13,10 +13,7 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
-import {
-  PickerPanel,
-  EMOJI_CATEGORY_ICONS,
-} from "@/components/ui/picker-panel";
+import { PickerRow, EMOJI_CATEGORY_ICONS } from "@/components/ui/picker-row";
 import {
   readPickerRecents,
   rememberPickerRecent,
@@ -258,7 +255,7 @@ export function EmojiPicker({
         )}
       >
         <div className="flex min-h-0 flex-col">
-          <PickerPanel
+          <PickerRow
             key={String(isOpen)}
             entries={entries}
             value={value}

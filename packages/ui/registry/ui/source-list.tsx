@@ -1,4 +1,4 @@
-// @vegastack source-list@0.176.0 sha256-QFekYNh0RsBQHOO9IpbbizsNSgQQBqBGDCVwJcvE8Nc=
+// @vegastack source-list@0.176.0 sha256-FTsuHWycHhi/L17BSm9HGw4pSoWrEsu/MJb9X6U0xR8=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { cn } from "@vegastack/design";
 
-import { ChatGroup } from "@/components/ui/thread-block-rows";
+import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 import type { MarkdownCitation } from "@/components/ui/markdown-view";
 
 /* ------------------------------------------------------------------------------------------------
@@ -202,7 +202,7 @@ export function SourceList({
   if (!sources.length) return null;
   return (
     <div data-slot="source-list" className={cn("min-w-0", className)}>
-      <ChatGroup
+      <ThreadBlockGroup
         guide={false}
         defaultOpen={defaultOpen}
         summary={
@@ -258,7 +258,7 @@ export function SourceList({
             );
           })}
         </ol>
-      </ChatGroup>
+      </ThreadBlockGroup>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.176.0 sha256-K9wRaudKaDqyXQQUu5/wt0ZfGQlr9l+j780pJxqwenc=
+// @vegastack people-picker@0.176.0 sha256-NXdQy5IMB9rMsOJJ5xWH76fT8JZ8N0h7q+RCMpuKiAg=
 
 "use client";
 
@@ -31,9 +31,9 @@ import {
   type Person,
 } from "@/components/ui/person-avatar";
 import {
-  AgentName,
   agentOf,
   NoNameCards,
+  AgentName,
   PersonName,
 } from "@/components/ui/person-hover-card";
 import { PersonOption } from "@/components/ui/searchable-select";

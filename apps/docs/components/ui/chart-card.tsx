@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.178.0 sha256-Bv3isLYOFvf2hcKlcfUxgmFUO0EATz5y1wJK2LdFE0s=
+// @vegastack chart-card@0.178.0 sha256-1IQGWNJbVz25OoZH5sCVTEEUDhb+FYOgCq1ukRLSS1s=
 
 "use client";
 
@@ -26,7 +26,7 @@ import type {
 import { formatChartDate } from "@/lib/chart-format";
 import { chartCsv, chartCsvFilename } from "@/lib/chart-csv";
 import { chartTable, type ChartValueText } from "@/lib/chart-scene";
-import { BasisBadge } from "@/components/ui/basis-badge";
+import { NumberSource } from "@/components/ui/number-source";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chart, ChartTableView } from "@/components/ui/chart-view";
@@ -623,7 +623,7 @@ export function ChartFullScreen({
           {info ? (
             <InfoHint label="How this is counted">{info}</InfoHint>
           ) : null}
-          {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
+          {shownBasis && ready ? <NumberSource basis={shownBasis} /> : null}
           {early && freshness && ready ? (
             <span
               data-slot="chart-card-freshness"
@@ -920,7 +920,7 @@ export function ChartCard({
                 ) : null}
               </div>
             ) : null}
-            {shownBasis ? <BasisBadge basis={shownBasis} /> : null}
+            {shownBasis ? <NumberSource basis={shownBasis} /> : null}
             {early && freshness ? (
               <span
                 data-slot="chart-card-freshness"

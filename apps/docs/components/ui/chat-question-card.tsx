@@ -1,4 +1,4 @@
-// @vegastack chat-question-card@0.176.0 sha256-O7D0zxJUtm5Gt96RSo61JAnNxTof1zEmYf92RNt7sOM=
+// @vegastack chat-question-card@0.176.0 sha256-V/4+P9Rtdt8FuPxKaHAq7iWdMtVGmYMHIxQv/VQc/O8=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/thread-block-rows";
+import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -621,13 +621,13 @@ function QuestionLine({ data, className, ...props }: QuestionLineProps) {
       className={cn("min-w-0", className)}
       {...props}
     >
-      <ChatGroup summary={`Answered ${total} questions`}>
+      <ThreadBlockGroup summary={`Answered ${total} questions`}>
         {rows.map((row) => (
           <React.Fragment key={row.question.id}>
             {line(row, row.question.prompt)}
           </React.Fragment>
         ))}
-      </ChatGroup>
+      </ThreadBlockGroup>
     </div>
   );
 }

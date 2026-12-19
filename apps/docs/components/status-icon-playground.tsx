@@ -1,7 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { StatusIcon, type StatusIconProps } from "@/components/ui/status-icon";
+import {
+  WorkflowIcon,
+  type WorkflowIconProps,
+} from "@/components/ui/workflow-icon";
 import {
   PropsPlayground,
   type PlaygroundConfig,
@@ -90,19 +93,19 @@ const statusIconPlaygroundConfig: PlaygroundConfig<StatusIconPlaygroundKey> = {
     },
   ],
   render: (state): ReactNode => (
-    <StatusIcon
-      group={state.group as StatusIconProps["group"]}
+    <WorkflowIcon
+      group={state.group as WorkflowIconProps["group"]}
       semanticKey={
         state.semanticKey === "none"
           ? undefined
-          : (state.semanticKey as StatusIconProps["semanticKey"])
+          : (state.semanticKey as WorkflowIconProps["semanticKey"])
       }
       hue={
         state.hue === "default"
           ? undefined
-          : (state.hue as StatusIconProps["hue"])
+          : (state.hue as WorkflowIconProps["hue"])
       }
-      size={state.size as StatusIconProps["size"]}
+      size={state.size as WorkflowIconProps["size"]}
     />
   ),
   toCode: (state) => {

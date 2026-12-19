@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.176.0 sha256-tpSqaALun+xqQWBaRLz3HKDFlEhSr3wHF3wVhCcn9ow=
+// @vegastack run-timeline@0.176.0 sha256-WzAuzSOiP9YCtTTnVKQrmyCyHlnJ8CjDatSVrk3vv3A=
 
 "use client";
 
@@ -6,8 +6,8 @@ import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import { formatChatDuration } from "@/components/ui/thread-block-rows";
-import { ChatClock } from "@/components/ui/chat-work-log";
+import { formatThreadDuration } from "@/components/ui/thread-block-rows";
+import { WorkTimer } from "@/components/ui/work-log";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { AgentActivity } from "@/components/ui/agent-activity";
 
@@ -250,9 +250,9 @@ function StepRow({
             <span data-slot="run-timeline-cost">{step.cost}</span>
           ) : null}
           {step.status === "running" ? (
-            <ChatClock startedAt={step.startedAt} className="text-end" />
+            <WorkTimer startedAt={step.startedAt} className="text-end" />
           ) : step.durationMs != null ? (
-            <span>{formatChatDuration(step.durationMs)}</span>
+            <span>{formatThreadDuration(step.durationMs)}</span>
           ) : null}
         </span>
       </div>

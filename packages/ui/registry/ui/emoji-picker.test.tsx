@@ -159,17 +159,16 @@ test("RTL flips the horizontal arrow keys across the emoji grid (useRovingFocus 
     await render(<EmojiPicker onValueChange={() => {}} open />);
     await expect
       .poll(
-        () =>
-          document.querySelectorAll('[data-slot="picker-panel-item"]').length,
+        () => document.querySelectorAll('[data-slot="picker-row-item"]').length,
       )
       .toBeGreaterThan(1);
     const first = document.querySelector(
-      '[data-slot="picker-panel-item"]',
+      '[data-slot="picker-row-item"]',
     ) as HTMLElement;
     first.focus();
     await userEvent.keyboard("{ArrowLeft}");
     const items = Array.from(
-      document.querySelectorAll('[data-slot="picker-panel-item"]'),
+      document.querySelectorAll('[data-slot="picker-row-item"]'),
     );
     // In RTL, ArrowLeft advances (visual leftwards = logical next).
     expect(document.activeElement).toBe(items[1]);
@@ -192,6 +191,6 @@ test("remembers picks in a Recent section at the top", async () => {
   await expect
     .element(screen.getByRole("group", { name: "Recent" }))
     .toBeInTheDocument();
-  const first = document.querySelector('[data-slot="picker-panel-item"]');
+  const first = document.querySelector('[data-slot="picker-row-item"]');
   expect(first?.getAttribute("aria-label")).toBe("pizza");
 });

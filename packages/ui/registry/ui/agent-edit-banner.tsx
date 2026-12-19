@@ -1,4 +1,4 @@
-// @vegastack agent-edit-banner@0.176.0 sha256-s7f6TWjd9nDNHeBwEeHr4J0+ZGupmwQQ4ezO27YoS18=
+// @vegastack agent-edit-banner@0.176.0 sha256-13FpcF/+/RyW9OHd+axqpPEh4cReV/FxhYt9cQ+0kL0=
 
 "use client";
 
@@ -6,7 +6,7 @@ import * as React from "react";
 import { Alert, AlertAction, AlertDismiss } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
-import { AgentName, agentOf } from "@/components/ui/person-hover-card";
+import { agentOf, AgentName } from "@/components/ui/person-hover-card";
 import { plainAgentName } from "@/lib/person-name";
 import {
   Popover,

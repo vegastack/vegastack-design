@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.178.0 sha256-7PW9TyxGyTj/IAtElEkn3DLY1HEyrIIQYCTNKDbF7JE=
+// @vegastack thread-block@0.178.0 sha256-vYt1e4zwAkIphHabSj1x+4TeQ72x0ci7d0vDdBoDwSI=
 
 "use client";
 
@@ -29,13 +29,13 @@ import { AppLink } from "@/components/ui/link-provider";
 import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
- * ChatRow, ChatGroup and formatChatDuration — the lines of work inside a reply. Their own file in
+ * ThreadBlockRow, ThreadBlockGroup and formatThreadDuration — the lines of work inside a reply. Their own file in
  * the thread-block item, so the chat parts that draw only rows (sources, memory, work log) don't
  * load ThreadBlock's frame, badge and agent name.
  * ----------------------------------------------------------------------------------------------*/
 
 /** How long something took, the chat's way: `<1s`, `41s`, `1m 20s`, `2h 5m`. */
-function formatChatDuration(ms: number): string {
+function formatThreadDuration(ms: number): string {
   if (!Number.isFinite(ms) || ms < 1000) return "<1s";
   const seconds = Math.round(ms / 1000);
   if (seconds < 60) return `${seconds}s`;
@@ -49,8 +49,8 @@ function formatChatDuration(ms: number): string {
   return rest ? `${hours}h ${rest}m` : `${hours}h`;
 }
 
-/** Props accepted by `ChatRow`. */
-export interface ChatRowProps extends Omit<
+/** Props accepted by `ThreadBlockRow`. */
+export interface ThreadBlockRowProps extends Omit<
   React.ComponentProps<"div">,
   "children"
 > {
@@ -85,12 +85,12 @@ const ROW =
  * hover layer.
  *
  * @example
- * <ChatRow status="done" verb="Searched" subject="Indian lighting makers" meta="8 results" durationMs={4200} />
+ * <ThreadBlockRow status="done" verb="Searched" subject="Indian lighting makers" meta="8 results" durationMs={4200} />
  *
  * @example
- * <ChatRow verb="Opened" subject="regentlighting.com" href="https://regentlighting.com" />
+ * <ThreadBlockRow verb="Opened" subject="regentlighting.com" href="https://regentlighting.com" />
  */
-function ChatRow({
+function ThreadBlockRow({
   verb,
   icon,
   subject,
@@ -101,7 +101,7 @@ function ChatRow({
   href,
   className,
   ...props
-}: ChatRowProps) {
+}: ThreadBlockRowProps) {
   // A short outcome ("12 results", "8 rows") keeps its whole width and the subject truncates
   // instead: cut mid-word ("12 r…") it says nothing. Longer meta shares the room as below.
   const shortMeta =
@@ -148,7 +148,7 @@ function ChatRow({
           {meta != null ? <span className="truncate">{meta}</span> : null}{" "}
           {durationMs != null ? (
             <span data-slot="chat-row-duration" className="shrink-0">
-              {formatChatDuration(durationMs)}
+              {formatThreadDuration(durationMs)}
             </span>
           ) : null}
         </span>
@@ -207,8 +207,8 @@ function ChatRow({
   );
 }
 
-/** Props accepted by `ChatGroup`. */
-export interface ChatGroupProps {
+/** Props accepted by `ThreadBlockGroup`. */
+export interface ThreadBlockGroupProps {
   /** The fold's one-line summary ("Worked for 41s · searched 3 times, opened 4 sites"). */
   summary: React.ReactNode;
   /** While the work is live, the summary leads with the working bolt (`AgentActivityMark`). @default false */
@@ -233,11 +233,11 @@ export interface ChatGroupProps {
  * summary carries the turn's one moving thing, the bolt spinner.
  *
  * @example
- * <ChatGroup summary="Worked for 41s · searched 3 times, opened 4 sites">
- *   <ChatRow verb="Searched" subject="Indian lighting makers" />
- * </ChatGroup>
+ * <ThreadBlockGroup summary="Worked for 41s · searched 3 times, opened 4 sites">
+ *   <ThreadBlockRow verb="Searched" subject="Indian lighting makers" />
+ * </ThreadBlockGroup>
  */
-function ChatGroup({
+function ThreadBlockGroup({
   summary,
   live = false,
   open,
@@ -246,7 +246,7 @@ function ChatGroup({
   guide = true,
   className,
   children,
-}: ChatGroupProps) {
+}: ThreadBlockGroupProps) {
   return (
     <Collapsible
       data-slot="chat-group"
@@ -293,7 +293,7 @@ function ChatGroup({
 }
 
 /* ------------------------------------------------------------------------------------------------
- * ThreadLine, ThreadStateLine and ThreadMark — a conversation thread, as ChatRow's thread variant.
+ * ThreadLine, ThreadStateLine and ThreadMark — a conversation thread, as ThreadBlockRow's thread variant.
  *
  * A thread the agent started from a conversation reports back on one line under the reply: the
  * mark in the row's glyph column, the title and its time, then ONE line — the state line while it
@@ -902,7 +902,7 @@ export interface ThreadLineProps extends Omit<
 }
 
 /**
- * A thread under the agent's reply in the conversation — ChatRow's thread variant, on the surface
+ * A thread under the agent's reply in the conversation — ThreadBlockRow's thread variant, on the surface
  * tone: the mark in the glyph column, the title and its time (with Stop while it works, Reopen once
  * resolved), then one line: the state line while it works, waits on you or someone, failed or was
  * stopped, else the summary and what it produced. "Needs you" is a still ✋ and the words in
@@ -1104,11 +1104,28 @@ function ThreadLine({
 }
 
 export {
-  ChatRow,
-  ChatGroup,
-  formatChatDuration,
+  ThreadBlockRow,
+  ThreadBlockGroup,
+  formatThreadDuration,
   ThreadLine,
   ThreadMark,
   ThreadStateLine,
   threadStateWords,
 };
+// The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).
+/**
+ * @deprecated Renamed `ThreadBlockRow` (DS-2.9); retires in R2.
+ * @example <ThreadBlockRow verb="Searched" subject="Indian lighting makers" />
+ */
+export const ChatRow = ThreadBlockRow;
+/**
+ * @deprecated Renamed `ThreadBlockGroup` (DS-2.9); retires in R2.
+ * @example <ThreadBlockGroup summary="Worked for 41s">…</ThreadBlockGroup>
+ */
+export const ChatGroup = ThreadBlockGroup;
+/** @deprecated Renamed `formatThreadDuration` (DS-2.9); retires in R2. */
+export const formatChatDuration = formatThreadDuration;
+/** @deprecated Renamed `ThreadBlockRowProps` (DS-2.9); retires in R2. */
+export type ChatRowProps = ThreadBlockRowProps;
+/** @deprecated Renamed `ThreadBlockGroupProps` (DS-2.9); retires in R2. */
+export type ChatGroupProps = ThreadBlockGroupProps;

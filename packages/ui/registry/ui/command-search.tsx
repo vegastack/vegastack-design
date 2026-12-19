@@ -1,4 +1,4 @@
-// @vegastack command-search@0.176.0 sha256-gfjIWNjC3mjMVdbCaoigHlg50jYjDN+2xQ8fREOq1WU=
+// @vegastack command-search@0.176.0 sha256-60+e6GlasipPhmlGbK6s3VSXCZ1YDXSKpYF+do8/znc=
 
 "use client";
 
@@ -110,7 +110,7 @@ export interface CommandSearchProps extends Omit<
   placement?: "center" | "bar";
   /**
    * With `placement="bar"`: the box the palette opens over.
-   * @default the first visible `[data-slot="global-bar-search"]`
+   * @default the first visible `[data-slot="top-bar-search"]`
    */
   anchor?: React.RefObject<HTMLElement | null>;
 }
@@ -175,9 +175,7 @@ function useBarPlacement(
     const find = () =>
       anchor?.current ??
       Array.from(
-        document.querySelectorAll<HTMLElement>(
-          '[data-slot="global-bar-search"]',
-        ),
+        document.querySelectorAll<HTMLElement>('[data-slot="top-bar-search"]'),
       ).find((el) => el.getClientRects().length > 0) ??
       null;
     const box = find();

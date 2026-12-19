@@ -1,4 +1,4 @@
-// @vegastack chat-user-bubble@0.176.0 sha256-gtkjI3rA85JRqih8E3ZDd7qyBlk1LFnJqRXHlo5pOIg=
+// @vegastack chat-user-bubble@0.176.0 sha256-t5sI6EyuZeDZZWN/Rn6xoErOzONcbEY/ehei7p48yeE=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { FileText, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatChip } from "@/components/ui/chat-chip";
+import { WorkChip } from "@/components/ui/work-chip";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
   markdownAsShown,
@@ -128,7 +128,7 @@ function UserBubble({
       {others.length ? (
         <div className="flex max-w-full flex-wrap justify-end gap-1.5">
           {others.map((file) => (
-            <ChatChip
+            <WorkChip
               key={file.url}
               icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
               label={nameOf(file) ?? file.mediaType}

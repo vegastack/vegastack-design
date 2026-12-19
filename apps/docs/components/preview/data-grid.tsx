@@ -24,7 +24,7 @@ import { ActionBarButton } from "@/components/ui/action-bar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import {
   BlockHeader,
   BlockHeaderButton,

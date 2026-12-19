@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-7HMexp8heFtxUf4WyWJbXzTniGliXJ6DbuClsbEtEgE=
+// @vegastack overview-grid@0.176.0 sha256-HPRW6oghtevMxmj4r6pPLOe1idwO8UYLM5XM3Y6ZfeU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,7 @@ import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { EmptyHeroMark } from "@/components/ui/empty-hero";
-import { IdentityMark, identityMarkOf } from "@/components/ui/identity-mark";
+import { PlaceIcon, placeIconOf } from "@/components/ui/place-icon";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { Image } from "@/components/ui/image";
 import {
@@ -21,7 +21,7 @@ import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /* ------------------------------------------------------------------------------------------------
  * OverviewGrid — the one overview of a list of spaces, projects or agents (L12, L32). It answers
@@ -254,7 +254,7 @@ function Band({
       </div>
     );
   if (!cover) return null;
-  const mark = identityMarkOf(icon ?? null, hue, kind);
+  const mark = placeIconOf(icon ?? null, hue, kind);
   const generated = (
     <div
       aria-hidden
@@ -368,7 +368,7 @@ export function LivingCard({
           data-slot="living-card-next"
           className="flex h-6 min-w-0 items-center gap-2 text-sm"
         >
-          <StatusIcon group="unstarted" size="sm" label="" />
+          <WorkflowIcon group="unstarted" size="sm" label="" />
           <span className="min-w-0 truncate text-foreground">{next.title}</span>
           {next.due ? (
             <span className="-ms-1 shrink-0 text-muted-foreground">
@@ -443,7 +443,7 @@ export function LivingCard({
           data-slot="living-card-title"
           className="flex h-6 min-w-0 items-center gap-2"
         >
-          {agent ? null : <IdentityMark kind={kind} icon={icon} hue={hue} />}
+          {agent ? null : <PlaceIcon kind={kind} icon={icon} hue={hue} />}
           <span className="min-w-0 truncate">{name}</span>
           {isPrivate ? (
             <Lock

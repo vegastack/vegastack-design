@@ -37,7 +37,7 @@ import {
   ProgressValue,
 } from "@/components/ui/progress";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -526,7 +526,7 @@ export function itemChecklist(): ReactNode {
           {CHECKLIST.map((step) => (
             <Item key={step.id} size="sm">
               <ItemMedia>
-                <StatusIcon
+                <WorkflowIcon
                   {...STATUS_ICON[step.done ? "done" : "todo"]}
                   size="sm"
                 />

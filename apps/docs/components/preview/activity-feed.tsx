@@ -31,7 +31,7 @@ import {
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PriorityIcon } from "@/components/ui/priority-icon";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /** Each status of this demo as its group and semantic key. */
 const STATUS_ICON = {
@@ -199,7 +199,7 @@ const ENTRIES: Entry[] = [
     node: (
       <ActivityEvent
         actor={KAVYA}
-        icon={<StatusIcon group="started" size="xs" label="" />}
+        icon={<WorkflowIcon group="started" size="xs" label="" />}
         date={NOW - 2 * HOUR}
         now={NOW}
       >
@@ -617,7 +617,9 @@ export function activityFeedValues(): ReactNode {
           <ActivityFeedItem key={status}>
             <ActivityEvent
               actor={PRIYA}
-              icon={<StatusIcon {...STATUS_ICON[status]} size="xs" label="" />}
+              icon={
+                <WorkflowIcon {...STATUS_ICON[status]} size="xs" label="" />
+              }
               date={NOW - 30 * MIN}
               now={NOW}
             >
@@ -710,7 +712,7 @@ function statusStep(
     id: `status-${to}`,
     actor: AGENT,
     icon: (
-      <StatusIcon
+      <WorkflowIcon
         {...STATUS_ICON[to === "In review" ? "review" : "progress"]}
         size="xs"
         label=""

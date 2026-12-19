@@ -6,13 +6,16 @@ import { Button } from "./button";
 import { Message, MessageContent } from "./message";
 import { Toggle } from "./toggle";
 import {
-  MessageActions,
+  ReplyRow,
   MessageActivity,
   MessageActivityNote,
   MessageNotice,
   MessageStatus,
   MessageVersionSwitch,
+  MessageParts,
+  type ChatMessageLike,
 } from "./message-parts";
+import type { ChatToolPart } from "./work-log";
 import "../../test/geometry.css";
 
 const slot = (root: ParentNode, name: string) =>
@@ -53,9 +56,9 @@ test("actions show on hover or focus and hold their place while hidden", async (
     <Message data-testid="message">
       <MessageContent>
         <p>An answer.</p>
-        <MessageActions>
+        <ReplyRow>
           <Button size="icon-xs" variant="ghost" aria-label="Copy" />
-        </MessageActions>
+        </ReplyRow>
       </MessageContent>
     </Message>,
   );
@@ -129,4 +132,92 @@ test("activity opens while running, closes once a second after, and stays as the
   await page.getByRole("button", { name: "Toggle run" }).click();
   await new Promise((resolve) => setTimeout(resolve, 1300));
   await expect.element(trigger).toHaveAttribute("aria-expanded", "true");
+});
+
+const tool = (
+  callId: string,
+  state: ChatToolPart["state"],
+  extra: Partial<ChatToolPart> = {},
+): ChatToolPart => ({
+  type: "dynamic-tool",
+  toolName: "web_search",
+  toolCallId: callId,
+  state,
+  input: { query: "LED downlights India" },
+  callProviderMetadata: {
+    vegastack: { verb: "Searched the web", subject: "LED downlights India" },
+  },
+  ...extra,
+});
+
+const message = (
+  parts: ChatMessageLike["parts"],
+  turn: Record<string, unknown> = {},
+): ChatMessageLike => ({
+  id: "m1",
+  role: "assistant",
+  parts,
+  metadata: { turn: { startedAt: new Date().toISOString(), ...turn } },
+});
+
+test("reader setting: Summary keeps the log closed; Normal opens it while the turn runs and folds when the answer starts", async () => {
+  const work = [tool("c1", "output-available"), tool("c2", "input-available")];
+  const summary = await render(
+    <MessageParts message={message(work)} detail="summary" live />,
+  );
+  expect(
+    summary.container
+      .querySelector('[data-slot="live-line-trigger"]')!
+      .getAttribute("aria-expanded"),
+  ).toBe("false");
+  await summary.unmount();
+
+  const normal = await render(
+    <MessageParts message={message(work)} detail="normal" live />,
+  );
+  const trigger = () =>
+    normal.container.querySelector(
+      '[data-slot="live-line-trigger"], [data-slot="work-summary"]',
+    )!;
+  expect(trigger().getAttribute("aria-expanded")).toBe("true");
+  await normal.rerender(
+    <MessageParts
+      message={message([
+        ...work,
+        { type: "text", text: "The answer", state: "streaming" },
+      ])}
+      detail="normal"
+      live
+    />,
+  );
+  expect(trigger().getAttribute("aria-expanded")).toBe("false");
+});
+
+test("settled: one muted sentence from the server; the answer is never folded; data parts go to the app", async () => {
+  const long = Array.from(
+    { length: 40 },
+    (_, i) => `Line ${i} of the answer.`,
+  ).join("\n\n");
+  const renderPlan = vi.fn(() => <p>the plan card</p>);
+  const screen = await render(
+    <MessageParts
+      message={message(
+        [
+          tool("c1", "output-available"),
+          { type: "data-plan", id: "p1", data: { id: "p1" } },
+          { type: "text", text: long, state: "done" },
+        ],
+        { summary: "Worked for 41s · searched 3 times", state: "done" },
+      )}
+      renderData={{ "data-plan": renderPlan }}
+    />,
+  );
+  await expect
+    .element(
+      screen.getByRole("button", { name: "Worked for 41s · searched 3 times" }),
+    )
+    .toBeInTheDocument();
+  expect(renderPlan).toHaveBeenCalledOnce();
+  expect(screen.container.textContent).toContain("Line 39 of the answer.");
+  expect(screen.container.textContent).not.toMatch(/Show more/);
 });

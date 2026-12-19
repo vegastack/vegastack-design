@@ -24,7 +24,7 @@ import { MarkdownView } from "@/components/ui/markdown-view";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ResourcePill } from "@/components/ui/resource-pill";
 import { StageDot } from "@/components/ui/stage-dot";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 const PEOPLE: Record<
   string,
@@ -225,7 +225,9 @@ const ANATOMY: InlineChipResolver = {
   state: (kind) =>
     kind === "task"
       ? {
-          icon: <StatusIcon group="started" semanticKey="in_review" label="" />,
+          icon: (
+            <WorkflowIcon group="started" semanticKey="in_review" label="" />
+          ),
         }
       : null,
 };

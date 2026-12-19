@@ -1,4 +1,4 @@
-// @vegastack memory-group@0.176.0 sha256-voPKIytxuEFyz4JJlheKJjKXSjeuxaen84+ywXAwEC0=
+// @vegastack memory-group@0.176.0 sha256-H42sD7BpORFBV6N1/1r3aRCny+FiEcHzM49PzY+LHK4=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { Bookmark } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/thread-block-rows";
+import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 import { useShownText } from "@/components/ui/inline-chip";
 
 /** What one turn remembered, as the chat contract carries it (the `data-memory` part). */
@@ -55,7 +55,7 @@ function MemoryGroup({
   if (count === 0) return null;
   return (
     <div data-slot="memory-group" className={cn("min-w-0", className)}>
-      <ChatGroup
+      <ThreadBlockGroup
         defaultOpen={defaultOpen}
         summary={
           <span className="inline-flex min-w-0 items-center gap-2">
@@ -115,7 +115,7 @@ function MemoryGroup({
             );
           })}
         </ul>
-      </ChatGroup>
+      </ThreadBlockGroup>
     </div>
   );
 }

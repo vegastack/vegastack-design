@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ContactMenu } from "@/components/ui/contact-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { StatusPicker, type StatusOption } from "@/components/ui/status-picker";
+import { StatusPicker, type StatusOption } from "@/components/ui/status-chip";
 import { stageColor, type StageInput } from "@/lib/stage-color";
 
 /** A deal pipeline; every stage in its one colour (R17). */

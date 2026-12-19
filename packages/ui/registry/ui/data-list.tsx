@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-vm3MxgS/6WjMIAPXf5wqrm0XTbcZs+24q86mBaE+cog=
+// @vegastack data-list@0.176.0 sha256-tK0ITzelxEni76bSyJKZwaUN/Ip5RMwowFeHsuJj0f8=
 
 "use client";
 
@@ -2462,7 +2462,7 @@ export function DataList<T>({
                       // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
                       // a tight line reads "Suspen…", never a hard cut. A status takes the meta
                       // line's size (its small face: 12px words, the 14px glyph), not the cell's.
-                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=status-icon]]:size-3.5">
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=workflow-icon]]:size-3.5">
                         {node}
                       </span>
                     ) : (

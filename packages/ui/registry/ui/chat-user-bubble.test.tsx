@@ -7,7 +7,7 @@ import { DraftBlock } from "./draft-block";
 import { DiffView } from "./diff-view";
 import { FieldCellEditor } from "./field-cell";
 import { CommentItem } from "./comments";
-import { WorkLog } from "./chat-work-log";
+import { WorkLog } from "./work-log";
 import { MessageActivityNote } from "./message-parts";
 import { MiniThread } from "./mini-thread";
 import { MemoryGroup } from "./memory-group";

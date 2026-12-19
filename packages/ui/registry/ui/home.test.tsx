@@ -11,7 +11,7 @@ import {
   type WorkCardAnswers,
   type WorkCardBaseProps,
 } from "./home";
-import type { RequestAnswer } from "./respond";
+import type { RequestAnswer } from "./answer-menu";
 
 beforeEach(async () => {
   await page.viewport(1280, 800);

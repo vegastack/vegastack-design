@@ -27,7 +27,7 @@ import {
   PeekTitle,
 } from "@/components/ui/peek";
 import { DateTime, DueLabel } from "@/components/ui/relative-time";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /** Each status of this demo as its group and semantic key. */
 const STATUS_ICON = {
@@ -132,7 +132,7 @@ function RecordChipGhostDemo(): ReactNode {
                 <RecordChip
                   variant="ghost"
                   icon={
-                    <StatusIcon {...STATUS_ICON[status]} size="xs" label="" />
+                    <WorkflowIcon {...STATUS_ICON[status]} size="xs" label="" />
                   }
                   value={labels[status]}
                   aria-label={`Status: ${labels[status]}`}
@@ -142,7 +142,7 @@ function RecordChipGhostDemo(): ReactNode {
             <DropdownMenuContent align="start">
               {(["todo", "progress", "done"] as const).map((s) => (
                 <DropdownMenuItem key={s} onClick={() => setStatus(s)}>
-                  <StatusIcon {...STATUS_ICON[s]} size="sm" label="" />
+                  <WorkflowIcon {...STATUS_ICON[s]} size="sm" label="" />
                   {labels[s]}
                 </DropdownMenuItem>
               ))}

@@ -1,9 +1,9 @@
-// @vegastack request-status-chip@0.176.0 sha256-1R3WwAqvb4UOGOvesxC0b+T71o0KveLiBmbU0d63KT0=
+// @vegastack request-status-chip@0.176.0 sha256-xtyXuu+JG/BX1xoMBvm9pPKnU/4gY4RK5nCAs737Xo4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
-import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 
 /* ------------------------------------------------------------------------------------------------
  * RequestStatusChip — where a request stands, as one quiet chip: the lifecycle's glyph in its ink,

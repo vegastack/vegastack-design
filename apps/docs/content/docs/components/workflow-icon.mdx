@@ -1,0 +1,221 @@
+---
+title: Workflow Icon
+description: A status's glyph by its group, refined by a semantic key, in the status's workspace hue.
+audience: public
+registry: workflow-icon
+status: stable
+since: 0.1.0
+a11y: img role with the status's name
+preview: workflowIcon
+---
+
+## Install
+
+<InstallSteps name="workflow-icon" />
+
+## Usage
+
+```tsx
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
+
+<WorkflowIcon
+  group={status.group}
+  semanticKey={status.semanticKey}
+  hue={status.color}
+  label={status.name}
+/>;
+```
+
+A workspace names and colours its own statuses; each belongs to one fixed **group**, and the group
+picks the glyph. A custom status shows its group's icon, in its own colour. Pass the status's name
+as `label`.
+
+## Examples
+
+### Groups
+
+Every record kind's groups draw Linear's glyphs on a 16-unit grid: `triage` (filled disc with a
+left-right arrow), `backlog` (dashed ring), `unstarted`, `open` and `new` (empty ring), `planned`
+(the dashed ring in body ink: decided, not started), `started` and `working` (ring with a half
+pie), `completed`, `won`, `qualified` and `active` (filled disc with a check), and `canceled`,
+`lost`, `disqualified` and `inactive` (filled disc with a cross). A semantic key refines its
+group's glyph: `in_review` (three-quarter pie), `duplicate` (ring with two diagonal strokes) and
+`paused` (ring with two upright bars); `won` and `other` keep the group's glyph.
+
+Without a hue, each glyph takes its group's default ink: triage `tag-orange-text`; backlog and the
+closed-not-done groups `muted-foreground`; unstarted, open, new and planned `foreground`; started
+and working `warning-text`; `in_review` `info-text`; `paused` `muted-foreground`; the done groups
+`check` (checks are never green).
+
+<ComponentPreview
+  name="workflowIconStates"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+### Fill by order
+
+A group whose statuses are steps in order (`started`, `working`, and `open` once it holds several
+statuses) fills each status's pie by its place in the group: pass the status's `index` and the
+group's `count`, or a precomputed `fraction`. Status `i` of `n` fills `(i + 1) / n`, and the last
+stops short of full at `1 − 1 / (2n)`, so it never reads as done; a group of one fills half. Three
+statuses fill ⅓, ⅔ and ⅚; adding a fourth recomputes every fill. Backlog, unstarted, completed and
+canceled keep their fixed glyphs. `StatusPicker` and `StatusGroupEditor` pass the place for you.
+
+<ComponentPreview
+  name="workflowIconOrder"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+### In the status's colour
+
+With `hue`, the glyph takes the hue's tag ink, `text-tag-{hue}-text` (COL-30); `neutral` is
+`muted-foreground`. Gray is a hue like the others. `StatusGlyph`, the chat step's state, keeps
+COL-25 and never takes a hue.
+
+<ComponentPreview
+  name="workflowIconHues"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+### Still and animated progress
+
+`started` and `working` are static by default — lists and boards should not spin dozens of rows at once. Pass
+`animated` to spin the glyph for a single live item.
+
+<ComponentPreview
+  name="workflowIconAnimated"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+### Sizes
+
+`xs` (14px), `sm` (16px), `md` (20px), `lg` (24px) — plain Tailwind `size-*` steps. Pick the one
+that matches the text it sits beside.
+
+<ComponentPreview
+  name="workflowIconSizes"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+Each status renders at every size:
+
+<ComponentPreview
+  name="workflowIconStatusSizeMatrix"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+### With a text label
+
+When adjacent text already states the status, pass `label=""` so the icon is marked decorative
+(`aria-hidden`) and the screen reader announces the text once rather than twice. This is the
+recommended accessible pattern.
+
+<ComponentPreview
+  name="workflowIconWithLabel"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+```tsx
+<span className="flex items-center gap-2">
+  <WorkflowIcon group="started" label="" />
+  In progress
+</span>
+```
+
+### Status menu recipe
+
+There is no picker component: compose `DropdownMenu` + `WorkflowIcon` + `DropdownMenuShortcut`. The
+trigger is a ghost icon button showing the current status. While the menu is open, **1**–**7** pick
+Backlog / Todo / In progress / In review / Done / Canceled / Duplicate, and **0** picks Triage. **⌥/Alt-click** the
+circle marks the item Done without opening the menu — pair it with an Undo toast.
+
+<ComponentPreview
+  name="workflowIconMenu"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+```tsx
+<DropdownMenu open={open} onOpenChange={setOpen}>
+  <DropdownMenuTrigger
+    render={
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Status: ${label}. Alt-click to mark done`}
+        onClick={(e) => {
+          if (!e.altKey) return;
+          e.preventBaseUIHandler();
+          setStatus("done");
+        }}
+      />
+    }
+  >
+    <WorkflowIcon {...current.icon} size="sm" label="" />
+  </DropdownMenuTrigger>
+  <DropdownMenuContent onKeyDown={pickByShortcut}>
+    {STATUSES.map((s) => (
+      <DropdownMenuItem key={s.value} onClick={() => setStatus(s.value)}>
+        <WorkflowIcon {...s.icon} size="sm" label="" />
+        {s.label}
+        <DropdownMenuShortcut>{s.key}</DropdownMenuShortcut>
+      </DropdownMenuItem>
+    ))}
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+### In Select and Combobox options
+
+Use the icon as the leading icon of each option (with `label=""`, since the option text names the
+status), so filters and pickers read the same as rows.
+
+<ComponentPreview
+  name="workflowIconSelect"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+<ComponentPreview
+  name="workflowIconCombobox"
+  file="components/preview/workflow-icon.tsx"
+/>
+
+For priority, see [Priority Icon](/docs/components/priority-icon).
+
+## Playground
+
+Pick a group, a semantic key, a hue and a size, then copy the generated JSX.
+
+<StatusIconPlayground />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/workflow-icon.tsx"
+  name="WorkflowIconProps"
+/>
+
+## Accessibility
+
+- By default the icon renders `role="img"` with an `aria-label`: the `label` prop (the status's own
+  name), or the group's word (`"Started"`, or `"In review"` for that semantic key).
+- When adjacent text already states the status — for example a label next to the icon — pass `label=""`
+  to make the icon decorative (`aria-hidden`) and avoid a redundant announcement.
+- Color is conveyed through a token (`currentColor`) only — never rely on color alone to
+  communicate the status; the distinct icon shapes carry the meaning too.
+- `started` and `working` are static unless `animated`; the spin stops under `prefers-reduced-motion: reduce` through the global
+  reset in `base.css`, which every component inherits rather than restating.
+
+| Concern         | Behavior                                                   |
+| --------------- | ---------------------------------------------------------- |
+| Role            | `role="img"` unless `label=""` (decorative, `aria-hidden`) |
+| Accessible name | `aria-label` from `label`, or the group's word             |
+| Reduced motion  | `animated` started frozen by the global `base.css` reset   |
+
+<StatesTested name="workflow-icon" />
+
+## Do / Don't
+
+<DoDont
+  do="Pair the icon with a text label, or give it a meaningful aria-label so the status is announced — distinct icon shapes back up the color."
+  dont="Rely on color alone to convey status, or leave the icon unlabeled when no adjacent text describes the state."
+/>

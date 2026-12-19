@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.178.0 sha256-wrOesuwIUrJ/4gaDSx9vKv8rBuF3NXg0sOQo0kSI8gs=
+// @vegastack agent-panel@0.178.0 sha256-l31uwEi19abexyvCdoQKHllrrnGaKZEAGO9MM+6/EMw=
 
 "use client";
 
@@ -42,10 +42,7 @@ import {
   type Person,
 } from "@/components/ui/person-avatar";
 import type { FaceState } from "@/components/ui/agent-face";
-import {
-  RecordAsideAction,
-  RecordAsideCard,
-} from "@/components/ui/record-aside";
+import { RecordDetailsAction, RecordDetails } from "@/components/ui/record-details";
 import {
   DateTime,
   RelativeTime,
@@ -1225,7 +1222,7 @@ function InstructionsBlock({ p }: { p: ResolvedProps }) {
       title={labels.instructions}
       action={
         canEdit && !editing && text ? (
-          <RecordAsideAction
+          <RecordDetailsAction
             id={editId}
             label={labels.editInstructions}
             icon={<Pencil />}
@@ -2015,7 +2012,7 @@ export function AgentPanel({
   }
 
   return (
-    <RecordAsideCard
+    <RecordDetails
       data-slot="agent-panel"
       data-variant="card"
       data-state={state}
@@ -2029,6 +2026,6 @@ export function AgentPanel({
         {body}
       </div>
       <Announcer />
-    </RecordAsideCard>
+    </RecordDetails>
   );
 }

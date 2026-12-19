@@ -306,6 +306,7 @@ const TEXT_ENTRY_FOCUS_BORDER_FILES = [
   "ui/template-editor.tsx",
   // ChatComposer's card is a `data-field-group` framing a `framed` TextEdit, which draws no border.
   "ui/chat-composer.tsx",
+  "ui/composer.tsx",
   // The same card's surface (a lib of its own), shared by CommentComposer without ChatComposer.
   "lib/composer-surface.ts",
 ];
@@ -478,7 +479,7 @@ function importantModifierTokens(lit) {
 // inline-svg-icon: `project-ring` draws a progress ring (DS-2.45, decision 92), a graphic primitive
 // like `status-icon`'s, not an icon a lucide glyph could stand in for.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring)\.tsx$/;
+  /(?:^|\/)(?:empty|status-icon|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
@@ -763,7 +764,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // cards and blocks, and the agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|ask-card|tool-permission-list|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|status-glyph|text-spinner|upload-panel|context-ring|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block)\.tsx$/;
+  /^(?:message-[\w-]+|ask-card|tool-permission-list|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|workflow-icon|status-glyph|text-spinner|upload-panel|context-ring|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block|svg-image)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so

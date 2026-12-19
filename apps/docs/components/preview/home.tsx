@@ -17,9 +17,9 @@ import { AgentActivity } from "@/components/ui/agent-activity";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { StreakCount } from "@/components/ui/streak-count";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { PersonName } from "@/components/ui/person-hover-card";
-import type { RequestAnswer } from "@/components/ui/respond";
+import type { RequestAnswer } from "@/components/ui/answer-menu";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { ThreadLine } from "@/components/ui/thread-block";
 import type { SnoozeChoice } from "@/components/ui/snooze-menu";
@@ -262,7 +262,7 @@ function Reports() {
               id: "r1",
               title: "Site survey for Rao Lighting",
               line: "Done · yesterday",
-              mark: <StatusIcon group="completed" size="xs" label="" />,
+              mark: <WorkflowIcon group="completed" size="xs" label="" />,
               onSelect: () => {},
             },
             {

@@ -10,7 +10,7 @@ import {
   type StatusGroupEditorBinding,
   type StatusGroupEditorGroup,
 } from "@/components/ui/status-group-editor";
-import type { StatusGroup } from "@/components/ui/status-icon";
+import type { StatusGroup } from "@/components/ui/workflow-icon";
 
 const KEY_LABELS = {
   in_review: "In review",

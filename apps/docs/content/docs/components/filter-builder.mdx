@@ -1,0 +1,264 @@
+---
+title: Filter Builder
+description: The stateful nested and/or filter builder — host-injected field grammar, per-type value editors, depth and condition caps, FilterChip summary.
+audience: public
+registry: filter-builder
+status: stable
+since: 0.4.0
+a11y: nested fieldset/legend groups
+preview: filterBuilder
+---
+
+## Install
+
+<InstallSteps name="filter-builder" />
+
+## Usage
+
+```tsx
+import {
+  FilterBuilder,
+  type FilterField,
+  type FilterNode,
+} from "@/components/ui/filter-builder";
+
+const VOCABULARY: FilterField<string>[] = [
+  {
+    key: "stage",
+    label: "Stage",
+    type: "text",
+    operators: [{ value: "is", label: "is" }],
+  },
+];
+
+const [tree, setTree] = useState<
+  Extract<FilterNode<string>, { type: "group" }>
+>({
+  type: "group",
+  op: "and",
+  children: [],
+});
+
+<FilterBuilder vocabulary={VOCABULARY} value={tree} onValueChange={setTree} />;
+```
+
+This is the condition builder a list's advanced filters open, beside the
+[`FilterRow`](/docs/components/filter-row). **The grammar is host-injected**: the component owns the tree shape
+(`FilterNode` — nested and/or groups and condition rows) and its editing
+surface; your app supplies the `vocabulary` (which fields exist, which
+operators each accepts, which editor type renders the value) and the `editors`
+registry. The component never validates a field's semantics and never
+serialises — the moment it did either, it would have adopted one app's AST.
+
+## Scope
+
+| Behaviour                 | Where it lives                                                            |
+| ------------------------- | ------------------------------------------------------------------------- |
+| The field grammar         | Host, via `vocabulary` — never baked in                                   |
+| Value editors beyond text | Host, via `editors` (date pickers, actor pickers, …)                      |
+| Serialisation / URL state | Host — the tree is plain data                                             |
+| Running the filter        | Host — the output describes conditions; it never executes them            |
+| AI-suggested filters      | Host — app-coupled per the [same split](/docs/components/data-list#scope) |
+
+## Anatomy
+
+<Anatomy name="filter-builder" />
+
+`FilterBuilder` is the component; the five value editors (`TextValueEditor`, `NumberValueEditor`,
+`NumberRangeEditor`, `OptionValueEditor`, `OptionsValueEditor`) are the parts it renders a condition's
+value with, exported so a host can register or reuse them.
+
+## Examples
+
+### Chip summary
+
+`readOnly` collapses the builder to a flat [`FilterChip`](/docs/components/filter-row#filterchip)
+row (the and/or grouping is not visualised in the summary — reopen the builder
+to see structure). Chips stay removable — removing one prunes that condition
+from the tree — unless the builder is also `disabled`, which makes the summary
+inert.
+
+<ComponentPreview
+  name="filterBuilderSummary"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### One level
+
+`maxDepth={1}` is a flat list of conditions: there is no "Add condition group" control, and no
+reason to explain one.
+
+<ComponentPreview
+  name="filterBuilderOneLevel"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Operators and value shapes
+
+Give each operator a `valueShape` — `none`, `scalar`, `list` or `range`. Switching between two
+operators of the same shape keeps the value; switching to another shape clears it, so a single
+value never survives into "is any of". `requiresValue: false` is shorthand for `none`. A missing
+value shows "Value required" only after its control was left, or when the enclosing form is
+submitted — never on a row that was just added.
+
+<ComponentPreview
+  name="filterBuilderValueShapes"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Condition rules (no groups)
+
+For a rule editor — "Required when …", "Shown when …" — `allowGroups={false}` keeps the conditions
+flat, `prefix` names the builder ("Required when" is the fieldset's name and leads the sentence),
+and `labels` renames its own words (`addCondition`, `remove`, `matchAll`, `matchAny`, `empty`,
+`valueRequired`, `field`, `operator`). `conditionError(condition, path)` returns a row's own
+message: it shows under the row and is read as its value editor's description, beside the built-in
+"Value required".
+
+<ComponentPreview
+  name="filterBuilderConditionRules"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Sentence summary
+
+`summary="sentence"` makes the read-only summary one sentence instead of chips. The same text comes
+from `describeFilter(tree, vocabulary, { prefix })` — for a list cell, a tooltip or an audit line.
+Option values read by their labels, numbers carry the field's `unit`, ranges read as `10–20 W`,
+`≥ 10 W` or `≤ 20 W` (`formatRange`), and nested groups read in parentheses.
+
+<ComponentPreview
+  name="filterBuilderSentence"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Value editors
+
+Five editors ship with the item, for the `editors` registry or on their own: `TextValueEditor`,
+`NumberValueEditor` (a `NumberField` with the field's `unit`), `NumberRangeEditor` (Minimum and
+Maximum; either may be empty, and a minimum above the maximum is an error on the Minimum field),
+`OptionValueEditor` and `OptionsValueEditor` (one or several of the field's `options` — one on a
+`Select` up to seven options and a `SearchableSelect` above seven, several always on a
+`SearchableSelect multiple`; both take `placeholder` and `searchLabel`). Without an
+entry in `editors`, a `range` operator gets `NumberRangeEditor`, a `list` operator on a field with
+`options` gets `OptionsValueEditor`, a field with `options` gets `OptionValueEditor`, and the rest get
+`TextValueEditor`. `editors.range` and `editors.list` override the shape defaults. A `range`
+operator ("is between") always gets two boxes — `editors.range`, else `NumberRangeEditor` — even
+when `editors` registers a single-value editor for the field's type, so "between" never stores one
+number. A minimum above the maximum reads "Minimum can't be more than maximum." under the pair.
+
+<ComponentPreview
+  name="filterBuilderBetween"
+  file="components/preview/filter-builder.tsx"
+/>
+
+For a long vocabulary, `fieldPicker="searchable"` makes each row's field picker a
+`SearchableSelect`; `fieldPickerProps` reaches it, so `remote` with `useAsyncSearch` searches the
+fields on the server (every field it offers must also be in `vocabulary`).
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="OptionValueEditorProps"
+/>
+
+### Dates, people, checkboxes and links
+
+Four more editors cover a table's field types. `DateValueEditor` takes an exact day from the
+calendar or a relative date — Today, This week, Last N days (`{ relative, days }`), stored as ISO
+calendar days so no time zone moves them; for a `range` operator it takes two days (`{ from, to }`).
+`PersonValueEditor` offers the field's `people` (or its `search`) on `PeoplePicker`, with **Me**
+first, stored as `FILTER_ME` so a saved view means whoever opens it; a `list` operator picks several.
+`CheckboxValueEditor` stores `true` or `false`. `LinkValueEditor` searches records through the
+field's `search` (keyset paged, debounced, race-safe) and stores `{ id, label }`.
+
+A `<type>:range` or `<type>:list` key in `editors` (`"date:range"`, `"person:list"`) wins over the
+shape defaults for that type alone, so one editor can serve a type's every operator.
+
+<ComponentPreview
+  name="filterBuilderTableEditors"
+  file="components/preview/filter-builder.tsx"
+/>
+
+### Sort and group
+
+`SortBuilder` edits up to three sort keys (`{ key, dir }`, first one first) and `GroupByPicker` up
+to two grouping levels (outermost first), both from the same field vocabulary. Rows reorder by drag
+or `SortableList`'s keyboard move mode, × removes one, and "Add sort" appends the next free field.
+`GroupByPicker`'s button reads "Group by" while no level is set and "Add level" once one is, so it
+never shares a name with `FilterBuilder`'s "Add condition group" (both are in `labels`). With `readOnly` both show removable `FilterChip`s. They edit data; the host sorts and
+groups.
+
+<ComponentPreview
+  name="filterBuilderSortGroup"
+  file="components/preview/filter-builder.tsx"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="SortBuilderProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="GroupByPickerProps"
+/>
+
+### Depth and condition caps
+
+At a cap the add affordance stays focusable with `aria-disabled` (FRM-4), and the reason renders as
+visible text beside it.
+
+<ComponentPreview
+  name="filterBuilderCaps"
+  file="components/preview/filter-builder.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="FilterBuilderProps"
+/>
+
+### Field definition
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="FilterField"
+/>
+
+### Value editor contract
+
+<ApiTable
+  path="../../packages/ui/registry/ui/filter-builder.tsx"
+  name="FilterValueEditorProps"
+/>
+
+## Accessibility
+
+- The tree is nested `<fieldset>`/`<legend>` structure — deliberately not
+  `role="tree"`, where editing controls inside tree items are a known
+  screen-reader trap. Every control stays an ordinary labelled form control.
+- Removing a condition moves focus to the next condition in the same group, or
+  to the group's add-condition button when it was the last — never back to the
+  top of the page.
+- A value-requiring condition without a value is flagged with visible text
+  ("Value required") and `data-invalid`, never colour alone.
+- A row's own error (`conditionError`) is read as the field picker's description, with
+  `aria-invalid` — so it is announced even for an operator that takes no value.
+- At the depth or condition cap the add affordances disable and the reason
+  renders as visible text beside them.
+
+| Key                                 | Action                                        |
+| ----------------------------------- | --------------------------------------------- |
+| <kbd>Tab</kbd>                      | Move through field, operator, value, remove.  |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the focused picker or activate a button. |
+
+<StatesTested name="filter-builder" />
+
+## Do / Don't
+
+<DoDont
+  do="Inject the grammar: keep field keys, operators, and value editors in your app and pass them as vocabulary."
+  dont="Ask the component to validate field semantics or serialise the tree — that adopts one app's AST into the design system."
+/>

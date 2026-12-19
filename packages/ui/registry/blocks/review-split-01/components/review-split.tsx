@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.176.0 sha256-WdFK8wfqQ6DqxdVsPa3Vjq3dQ7eFaJQ6lc0hTp1IUMw=
+// @vegastack review-split-01@0.176.0 sha256-HR4v8HmP3JffdEMjudlLdJaSfdm/OjQmApcsmKggzIc=
 
 "use client";
 
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/transcript";
 import { cn } from "@vegastack/design";
 
-import type { ActionItem } from "./sample-meeting";
+import type { ActionItem } from "./sample-recording";
 
 /** Props for {@link ReviewSplit}. */
 export interface ReviewSplitProps {

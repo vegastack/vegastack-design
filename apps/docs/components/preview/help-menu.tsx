@@ -6,7 +6,7 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/help-menu` (dogfoods the registry) → auto-scanned.
 import { HelpMenu } from "@/components/ui/help-menu";
 import { Button } from "@/components/ui/button";
-import { GlobalBar, GlobalBarTrailing } from "@/components/ui/global-bar";
+import { TopBar, TopBarTrailing } from "@/components/ui/top-bar";
 import { NotificationDot } from "@/components/ui/notification-dot";
 import { ShortcutOverlay } from "@/components/ui/shortcut-overlay";
 
@@ -17,10 +17,10 @@ function Demo(): ReactNode {
       className="block h-96 overflow-hidden p-0"
       style={{ contain: "paint" }}
     >
-      <GlobalBar className="border-b border-border">
+      <TopBar className="border-b border-border">
         <span />
         <span />
-        <GlobalBarTrailing>
+        <TopBarTrailing>
           <HelpMenu
             trigger={
               <Button
@@ -42,8 +42,8 @@ function Demo(): ReactNode {
               support: { href: "mailto:support@example.com", external: true },
             }}
           />
-        </GlobalBarTrailing>
-      </GlobalBar>
+        </TopBarTrailing>
+      </TopBar>
       <ShortcutOverlay
         open={shortcuts}
         onOpenChange={setShortcuts}

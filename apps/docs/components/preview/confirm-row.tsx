@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { StageDot } from "@/components/ui/stage-dot";
 import { stageColor, type StageInput } from "@/lib/stage-color";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /** The pipeline the deal rows move through: "Won" takes the `stage-won` green, as in every grid and list (R17). */
 const STAGES: StageInput[] = [
@@ -120,7 +120,7 @@ const ROWS: ConfirmStripRow[] = [
   },
   {
     id: "task",
-    icon: <StatusIcon group="unstarted" size="sm" label="" />,
+    icon: <WorkflowIcon group="unstarted" size="sm" label="" />,
     title: "Send samples of the 24 W downlight",
     source: { label: "Call with Vikram" },
     onConfirm: noop,

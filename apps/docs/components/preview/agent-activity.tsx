@@ -11,14 +11,14 @@ import { AgentFace } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
 import { AgentDirectoryCard } from "@/components/ui/agent-directory-card";
 import {
-  ChatComposer,
-  ChatComposerActions,
-  ChatComposerActionsEnd,
-  ChatComposerInput,
-  ChatComposerNotice,
-  ChatComposerSubmit,
-} from "@/components/ui/chat-composer";
-import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerInput,
+  ComposerNotice,
+  ComposerSubmit,
+} from "@/components/ui/composer";
+import { LiveLine, WorkSummary } from "@/components/ui/work-log";
 import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -567,20 +567,20 @@ export function characterComposer(): ReactNode {
   return (
     <Wrapper className="items-stretch">
       <div className="w-full max-w-xl">
-        <ChatComposer state="running" onSubmit={() => {}} onStop={() => {}}>
-          <ChatComposerNotice tone="progress">
+        <Composer state="running" onSubmit={() => {}} onStop={() => {}}>
+          <ComposerNotice tone="progress">
             Reconnecting — Scout kept working
-          </ChatComposerNotice>
-          <ChatComposerInput
+          </ComposerNotice>
+          <ComposerInput
             placeholder="Ask Scout anything…"
             workingPlaceholder="Steer Scout…"
           />
-          <ChatComposerActions>
-            <ChatComposerActionsEnd>
-              <ChatComposerSubmit />
-            </ChatComposerActionsEnd>
-          </ChatComposerActions>
-        </ChatComposer>
+          <ComposerActions>
+            <ComposerActionsEnd>
+              <ComposerSubmit />
+            </ComposerActionsEnd>
+          </ComposerActions>
+        </Composer>
       </div>
     </Wrapper>
   );

@@ -7,7 +7,7 @@ import {
   DisplayMenu,
   type DisplayMenuColumn,
 } from "@/components/ui/display-menu";
-import { GroupByPicker } from "@/components/ui/filter-bar-managed";
+import { GroupByPicker } from "@/components/ui/filter-builder";
 
 export function displayMenu(): ReactNode {
   const [height, setHeight] = React.useState("comfortable");

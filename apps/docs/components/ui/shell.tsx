@@ -1,4 +1,4 @@
-// @vegastack shell@0.176.0 sha256-h/o+384higxp0VsVNMT+2meTw7UZ/Re32zdHtsU1WBM=
+// @vegastack shell@0.176.0 sha256-aqOn3rRICDCp2sjyEPERsiNLHHDOKYty90TN2G7egY0=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -141,7 +141,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 [data-slot="shell-floating-area"] > * { pointer-events: auto; }
 /* The assistant (LAY-26) shows only while open, and only from 40rem: a phone puts its parts in a
    bottom sheet instead. */
-[data-slot="shell-assistant-area"] > [data-slot="assistant-card"] { display: none; }
+[data-slot="shell-assistant-area"] > [data-slot="assistant-panel"] { display: none; }
 [data-slot="shell-scrim"] {
   position: fixed;
   inset: 0;
@@ -253,7 +253,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   [data-slot="shell-main-area"] { height: 100%; }
   /* The assistant docked beside the page: a second card with the same inset and corners (split
      view). */
-  [data-slot="shell-assistant-area"] > [data-slot="assistant-card"][data-open] {
+  [data-slot="shell-assistant-area"] > [data-slot="assistant-panel"][data-open] {
     --background: var(--shell-card);
     --color-background: var(--shell-card);
     display: flex;
@@ -300,7 +300,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 }
 }
 @media print {
-  ${S} :is([data-slot="shell-rail-area"], [data-slot="shell-column-area"], [data-slot="assistant-card"], [data-slot="global-bar"], [data-slot="shell-topbar"], [data-slot="shell-floating-area"], [data-slot="shell-bottombar"], [data-slot="shell-scrim"], [data-slot="shell-skip"]) { display: none; }
+  ${S} :is([data-slot="shell-rail-area"], [data-slot="shell-column-area"], [data-slot="assistant-panel"], [data-slot="top-bar"], [data-slot="shell-topbar"], [data-slot="shell-floating-area"], [data-slot="shell-bottombar"], [data-slot="shell-scrim"], [data-slot="shell-skip"]) { display: none; }
   ${S}, [data-slot="shell-room"], [data-slot="shell-card"], [data-slot="shell-main-area"] { height: auto; width: auto; overflow: visible; margin: 0; border: 0; display: block; }
   [data-slot="shell-fit"] { margin: 0; }
   [data-slot="shell-content"] { overflow: visible; padding: 0; }

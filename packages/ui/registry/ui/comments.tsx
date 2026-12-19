@@ -1,4 +1,4 @@
-// @vegastack comments@0.176.0 sha256-4imVqlcUF5b40gCjBWCYJM5szzDVBHKMDhphP5BW6gI=
+// @vegastack comments@0.176.0 sha256-wlHHM21TAv5Ynq2RyXoKiZeLkBlYBKtr3fN+yMQBMj4=
 
 "use client";
 
@@ -31,7 +31,7 @@ import {
   useInlineChipResolver,
 } from "@/components/ui/inline-chip";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
-import { NoNameCards } from "@/components/ui/person-hover-card";
+import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
 import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
@@ -55,7 +55,6 @@ import {
   PersonBadge,
   type Person,
 } from "@/components/ui/person-avatar";
-import { PersonName } from "@/components/ui/person-hover-card";
 import {
   ReactionAdd,
   Reactions,

@@ -1,10 +1,10 @@
-// @vegastack preview-card@0.176.0 sha256-78wUMlJR2dRGYP0tQTORpxOj6mWZrnJaT+4ke2BTAS8=
+// @vegastack preview-card@0.176.0 sha256-yoTGZAhPWqwXTsCzVfUBnl2x7GN7cKEheC400mReXq0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /* ------------------------------------------------------------------------------------------------
  * MiniList — a task or email stack drawn small for a PreviewCard (L12). `rows` is a short list
@@ -57,7 +57,7 @@ function Marker({ item }: { item: MiniListItem }) {
     );
   if (item.done !== undefined)
     return (
-      <StatusIcon
+      <WorkflowIcon
         group={item.done ? "completed" : "unstarted"}
         size="sm"
         label=""

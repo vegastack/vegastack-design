@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.178.0 sha256-pvhJvo8P8AqTaQPy+YEfz6rSqJ2QB0Cbm7pbSivhO+Q=
+// @vegastack thread-message@0.178.0 sha256-KJnwH7eKLC/2ZWmex0NrDMjsMFsbo+uAmsKV+DVRiXk=
 
 "use client";
 
@@ -21,7 +21,7 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
-import { ChatChip } from "@/components/ui/chat-chip";
+import { WorkChip } from "@/components/ui/work-chip";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
   markdownAsShown,
@@ -283,7 +283,7 @@ function ThreadMessage({
           {others.length ? (
             <div className={cn("flex max-w-full flex-wrap gap-1.5", align)}>
               {others.map((file) => (
-                <ChatChip
+                <WorkChip
                   key={file.url}
                   icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
                   label={nameOf(file) ?? file.mediaType}

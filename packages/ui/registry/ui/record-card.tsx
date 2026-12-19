@@ -1,4 +1,4 @@
-// @vegastack record-card@0.178.0 sha256-S44COlHIjteh5mVL+ONxIGO3OBSHWZAzBM/g9F2bqw4=
+// @vegastack record-card@0.178.0 sha256-lO7MOI7QIDOV6OeErRxG/EVcbwgQ2m+1h/VTdY5fp3Q=
 
 "use client";
 
@@ -11,10 +11,7 @@ import { cn } from "@vegastack/design";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  StatusChip,
-  type StatusChipProps,
-} from "@/components/ui/status-picker";
+import { StatusChip, type StatusChipProps } from "@/components/ui/status-chip";
 import { mentionStateLabel, withoutIdentifying } from "@/lib/text-edit-grammar";
 
 /* ------------------------------------------------------------------------------------------------

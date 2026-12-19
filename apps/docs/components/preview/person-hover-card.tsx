@@ -9,11 +9,11 @@ import {
 } from "@/components/ui/person-avatar";
 import { AgentCard, PersonCard } from "@/components/ui/person-card";
 import {
-  AgentName,
   NoNameCards,
   PersonHoverCard,
-  PersonName,
   type Agent,
+  AgentName,
+  PersonName,
 } from "@/components/ui/person-hover-card";
 import { AgentStateBadge, AgentStateRing } from "@/components/ui/agent-panel";
 import { MembersStack } from "@/components/ui/members-stack";

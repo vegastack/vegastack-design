@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.178.0 sha256-dJ6qO2aiGgc6ma3w5dwB8HnZZLaZwkdRXrqq5SBKk64=
+// @vegastack thread-request-card@0.178.0 sha256-RMjDY5wby5TCLEMK/U+u29DKSLKQURRvn1vGvNxJF30=
 
 "use client";
 
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
 import { AppLink } from "@/components/ui/link-provider";
-import { RespondStep, type RequestAnswer } from "@/components/ui/respond";
+import { AnswerStep, type RequestAnswer } from "@/components/ui/answer-menu";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { ThreadBlock } from "@/components/ui/thread-block";
@@ -507,7 +507,7 @@ function ThreadRequestCard({
                 closeNote();
               }}
             >
-              <RespondStep
+              <AnswerStep
                 answer={noteStep}
                 submitting={busy}
                 error={message}

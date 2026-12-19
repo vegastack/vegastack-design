@@ -14,16 +14,16 @@ looks.
 | The question                     | The form                                                                                        |
 | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | One number, or up to six         | Stat cards (`stats`, [KpiCard](/docs/components/kpi-card))                                      |
-| What changed this period         | [Change Line](/docs/components/change-line) above the tiles                                     |
+| What changed this period         | [Change Line](/docs/components/period-summary) above the tiles                                  |
 | How something changed over time  | Line or area, with the previous period dashed                                                   |
 | Parts of a total over time       | Stacked bar                                                                                     |
 | Shares of one whole              | [Stack Bar](/docs/components/stack-bar) with counts and shares, or a donut (six slices at most) |
 | Which items lead                 | Ranked bars; split a bar into parts with `series`                                               |
 | A value over two categories      | [Heatmap](/docs/components/heatmap)                                                             |
 | How many pass each step          | [Funnel Chart](/docs/components/funnel-chart)                                                   |
-| Who is still active, by start    | [Cohort Grid](/docs/components/cohort-grid)                                                     |
+| Who is still active, by start    | [Cohort Grid](/docs/components/retention-table)                                                 |
 | How much of a limit is used      | [Meter](/docs/components/meter)                                                                 |
-| Exact values people read or sort | A table (`table`, [Data Cells](/docs/components/data-cells) for bars and changes)               |
+| Exact values people read or sort | A table (`table`, [Data Cells](/docs/components/number-cells) for bars and changes)             |
 
 Never two y-axes. One chart shows one unit: cost and counts are two charts.
 
@@ -85,7 +85,7 @@ lib:
   (`Provider cost (USD)`).
 
 Every number carries its **basis** — Measured, Estimated, Billed, Included, Unknown, "Estimated,
-price missing", or Written by the agent — shown with [Basis Badge](/docs/components/basis-badge)
+price missing", or Written by the agent — shown with [Basis Badge](/docs/components/number-source)
 (chart cards and KPI tiles show Measured too), and its **freshness**: **Since Dec 2** for a number
 that started being recorded then, **As of 02:10** for a snapshot, after the card's sub-line or the
 tile's badge. Days before a number existed are hatched, a dashed line marks where it starts, and

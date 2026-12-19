@@ -1,4 +1,4 @@
-// @vegastack file-card@0.176.0 sha256-BQtiEnLmv7Gza7Z9Ho0mKQjP7pfxqkLQEIAkXl71OP0=
+// @vegastack file-card@0.176.0 sha256-Lcn7biTc1w6FAcLve3Y6Zu8K14sKoNgdtjCaBikVJX8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -52,9 +52,9 @@ export type FileCardThumb = {
  * "Made by"'s name loads its hover-card wrapper after the card renders: the plain name shows until
  * then, so a file card carries nothing for it up front.
  */
-const LazyAgentName = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/agent-name-lazy").then((m) => ({
-    default: m.LazyAgentName,
+const AgentNameLoader = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/person-hover-card").then((m) => ({
+    default: m.AgentName,
   })),
 );
 
@@ -249,7 +249,7 @@ export function FileCard({
         madeBy.name
       ) : (
         <React.Suspense fallback={madeBy.name}>
-          <LazyAgentName agent={madeBy} />
+          <AgentNameLoader agent={madeBy} lazy variant="compact" />
         </React.Suspense>
       )}
     </span>

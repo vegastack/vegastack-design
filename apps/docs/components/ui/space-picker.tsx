@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.176.0 sha256-S3zamy0zuQnjXaHg7wCZ83GISw6kLsf9m3c1nPNHkTw=
+// @vegastack space-picker@0.176.0 sha256-FLpcznUlr9HuLTMqtvPSuw+LlxvlMq3prABIKPKKpJY=
 
 "use client";
 
@@ -20,7 +20,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Layers, LockIcon, UserLock } from "lucide-react";
-import { IdentityMark } from "@/components/ui/identity-mark";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 /** A space presentation supplied to existing space controls. */
@@ -121,7 +121,7 @@ export function SpaceChip({
 }: SpaceChipProps) {
   const ghost = variant === "ghost";
   const tile = space ? (
-    <IdentityMark
+    <PlaceIcon
       kind="space"
       icon={space.icon}
       hue={space.hue}
@@ -366,7 +366,7 @@ export function SpacePicker({
           setOpen(false);
         }}
       >
-        <IdentityMark
+        <PlaceIcon
           kind="space"
           icon={item.space.icon}
           hue={item.space.hue}

@@ -50,7 +50,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
-import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,

@@ -18,7 +18,7 @@
     "review-split-01",
     "library-01",
     "status-pages-01",
-    "make-01",
+    "start-page-01",
     "feature-intro-01",
     "get-app-01",
     "---Email---",
@@ -30,6 +30,8 @@
     "charts-pie",
     "charts-radar",
     "charts-radial",
-    "charts-tooltip"
+    "charts-tooltip",
+    "---Renamed (retire in R2)---",
+    "make-01"
   ]
 }

@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.176.0 sha256-Af+XNme5D5Mx1haLWrq/IwbBa9L9pHCw7E6+6n0lyF0=
+// @vegastack side-chat@0.176.0 sha256-1+Z3ubopWIZLh4OD1xJgJC9OTIVePyW33QXWCAg1eNI=
 
 "use client";
 
@@ -14,12 +14,12 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
-  ChatComposer,
-  ChatComposerActions,
-  ChatComposerActionsEnd,
-  ChatComposerInput,
-  ChatComposerSubmit,
-} from "@/components/ui/chat-composer";
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerInput,
+  ComposerSubmit,
+} from "@/components/ui/composer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -309,19 +309,19 @@ function SideChat({
         <div ref={endRef} />
       </div>
       <div className="shrink-0 p-2 pt-0">
-        <ChatComposer
+        <Composer
           onSubmit={onSend}
           state={pending ? "sending" : "idle"}
           error={error}
           autoFocus
         >
-          <ChatComposerInput placeholder="Ask about this thread…" minRows={1} />
-          <ChatComposerActions>
-            <ChatComposerActionsEnd>
-              <ChatComposerSubmit />
-            </ChatComposerActionsEnd>
-          </ChatComposerActions>
-        </ChatComposer>
+          <ComposerInput placeholder="Ask about this thread…" minRows={1} />
+          <ComposerActions>
+            <ComposerActionsEnd>
+              <ComposerSubmit />
+            </ComposerActionsEnd>
+          </ComposerActions>
+        </Composer>
       </div>
     </div>
   );

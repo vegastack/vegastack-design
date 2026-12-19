@@ -8,7 +8,10 @@ A person picks one of seven accents: Black (the default), Blue, Violet, Pink, Or
 A workspace sets the one for people who have not picked. The accent means "yours": it never means
 good, bad or done (COL-27).
 
-<ComponentPreview name="accentRoles" file="components/preview/accent.tsx" />
+<ComponentPreview
+  name="accentScopeRoles"
+  file="components/preview/accent-scope.tsx"
+/>
 
 Agent presence (COL-32, amended by R14, 15-12-2026) does **not** follow the accent: it is one muted,
 fixed blue-violet in every accent and both themes (B, periwinkle: oklch 0.56 0.095 276 in light, 0.68 0.09 276 in dark).
@@ -24,7 +27,7 @@ Black is no attribute on `<html>`, and it is today's neutral: choosing it change
 is concrete per accent and mode, so an accent works in light, in dark, and on a card inside a page that
 wears another one. Print is always neutral.
 
-[Accent](/docs/components/accent) has the script, the setter, the page scope and the picker.
+[Accent](/docs/components/accent-scope) has the script, the setter, the page scope and the picker.
 
 ## Roles
 

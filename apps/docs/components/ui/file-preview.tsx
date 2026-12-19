@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.178.0 sha256-CZ9GNQMcjmD+GDFPSBJZ3VPGJdr3q3gCfl5s/7fmNfM=
+// @vegastack file-preview@0.178.0 sha256-Rbm3dnfrEsXU/Jm3un0aNJzJZJol3nGNNaXgEK3m7Tg=
 
 "use client";
 
@@ -60,9 +60,9 @@ import {
  * "Made by"'s name loads its hover-card wrapper after the card renders, as on `FileCard`: the plain
  * name shows until then, so a preview carries nothing for it up front.
  */
-const LazyAgentName = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/agent-name-lazy").then((m) => ({
-    default: m.LazyAgentName,
+const AgentNameLoader = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/person-hover-card").then((m) => ({
+    default: m.AgentName,
   })),
 );
 
@@ -423,7 +423,7 @@ function FilePreviewCard({
     >
       Made by{" "}
       <React.Suspense fallback={madeBy.name}>
-        <LazyAgentName agent={madeBy} />
+        <AgentNameLoader agent={madeBy} lazy variant="compact" />
       </React.Suspense>
     </span>
   ) : null;

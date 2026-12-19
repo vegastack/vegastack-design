@@ -1,0 +1,103 @@
+---
+title: Thread Task List
+description: "An agent's task list as the turn's progress, with any reason inside its skipped row."
+audience: public
+registry: thread-task-list
+status: stable
+since: 0.79.0
+a11y: the header is a disclosure; each glyph names its state
+preview: threadTaskList
+---
+
+## Install
+
+<InstallSteps name="thread-task-list" />
+
+## Usage
+
+```tsx
+import { ThreadTaskList } from "@/components/ui/thread-task-list";
+
+<ThreadTaskList data={part.data} onOpenItem={openSubagents} onWhy={explain} />;
+```
+
+When a turn has a task list it **is** the turn's progress, so the steps line folds under it. A
+hairline box with no fill; the header is a count and a time, never a spinner ("1 of 5 · 1:20",
+"Done · 1 step · 3 skipped", "Stopped at 3 of 5 · Google refused the update"). A task is ✓ only when its calls
+succeeded (the server checks); a refused or failed one is ⊘ with its reason inside the row, never
+struck through. It stays mounted when the turn ends and folds on the chat motion. The data is the
+chat contract's `data-tasklist` payload. The older `TaskList` stays until the app moves over.
+
+<ComponentPreview
+  name="threadTaskList"
+  file="components/preview/thread-task-list.tsx"
+/>
+
+## Examples
+
+### Long lists
+
+Five or fewer rows never fold. A longer list keeps the work in view: finished tasks (done and
+skipped) fold into one "N done" row, the task in progress and up to eleven to do follow it, and the
+rest fold into "+N more". Each fold opens in place; a failed task never folds. A finished group
+(`members`) counts each task it stands for and shows them nested.
+
+<ComponentPreview
+  name="threadTaskListLong"
+  file="components/preview/thread-task-list.tsx"
+/>
+
+### Stopped
+
+Where it stopped and why, in the header.
+
+<ComponentPreview
+  name="threadTaskListStopped"
+  file="components/preview/thread-task-list.tsx"
+/>
+
+### Done with skips
+
+A done list counts what it skipped.
+
+<ComponentPreview
+  name="threadTaskListDone"
+  file="components/preview/thread-task-list.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-task-list.tsx"
+  name="ThreadTaskListProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-task-list.tsx"
+  name="TaskListData"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-task-list.tsx"
+  name="TaskListDataItem"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/thread-task-list.tsx"
+  name="TaskListDataMember"
+/>
+
+## Accessibility
+
+- The header is a button with `aria-expanded`; it reads "Task list, 1 of 5".
+- Each glyph carries its state as its name ("Done", "In progress", "Skipped").
+- Each fold is a button with `aria-expanded`; the tasks it opens are a list named by it.
+
+<StatesTested name="thread-task-list" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the reason inside the skipped row."
+  dont="Strike a step through or colour the row."
+/>

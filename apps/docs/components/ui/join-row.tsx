@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-7HMexp8heFtxUf4WyWJbXzTniGliXJ6DbuClsbEtEgE=
+// @vegastack overview-grid@0.176.0 sha256-HPRW6oghtevMxmj4r6pPLOe1idwO8UYLM5XM3Y6ZfeU=
 
 "use client";
 
@@ -10,7 +10,7 @@ import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
-import { IdentityMark } from "@/components/ui/identity-mark";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import {
   OVERVIEW_WORDS,
   type OverviewKind,
@@ -211,7 +211,7 @@ export function JoinRow({
       {kind === "agent" ? (
         <PersonAvatar person={{ name, kind: "agent", face }} aria-hidden />
       ) : (
-        <IdentityMark kind={kind} icon={icon} hue={hue} />
+        <PlaceIcon kind={kind} icon={icon} hue={hue} />
       )}
       <span className="flex max-w-[50%] min-w-0 shrink-0 @md/join-list:max-w-[40%]">
         {nameNode}

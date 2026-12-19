@@ -1,4 +1,4 @@
-// @vegastack accent@0.178.0 sha256-wGMlUHhQH3itBViZLHU56kYQKAauP3vR2mEwj7GmTTY=
+// @vegastack accent@0.178.0 sha256-Ur1e4J3LHu+q/XCW7lla3Lk/ZpOTF74IT8yA+O0WXKY=
 
 "use client";
 
