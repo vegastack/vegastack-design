@@ -1,4 +1,4 @@
-// @vegastack source-list@0.176.0 sha256-FTsuHWycHhi/L17BSm9HGw4pSoWrEsu/MJb9X6U0xR8=
+// @vegastack source-list@0.176.0 sha256-spkCdCw9JufJh4KRzgZQWBL+G5q/tNZ5i8Fm4X6QEDg=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { ArrowUpRight, Globe } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import { Logo } from "@/components/ui/logo";
 import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 import type { MarkdownCitation } from "@/components/ui/markdown-view";
 
@@ -51,6 +52,12 @@ export function siteOf(source: Pick<WebSource, "href" | "site">): string {
 export interface SiteIconProps {
   /** The icon's URL. Absent or failing to load: a globe. @default undefined */
   src?: string | null;
+  /**
+   * The site as people read it ("ies.org"). Given, the icon is a 16px `Logo` plate with the
+   * site's monogram while it loads and when there is none; absent, the old globe fallback.
+   * @default undefined
+   */
+  name?: string | null;
   /** Extra classes on the 16px tile. @default undefined */
   className?: string;
 }
@@ -62,8 +69,19 @@ export interface SiteIconProps {
  * @example
  * <SiteIcon src="/api/favicon?site=ies.org" />
  */
-export function SiteIcon({ src, className }: SiteIconProps) {
+export function SiteIcon({ src, name, className }: SiteIconProps) {
   const [failed, setFailed] = React.useState<string | null>(null);
+  if (name)
+    return (
+      <Logo
+        aria-hidden
+        src={src}
+        name={name}
+        size={16}
+        data-site-icon=""
+        className={className}
+      />
+    );
   const image = src && failed !== src ? src : null;
   return (
     <span
@@ -121,7 +139,7 @@ export function SourceCard({
   return (
     <span data-slot="source-card" className="flex min-w-0 flex-col gap-1.5">
       <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-        <SiteIcon src={source.icon} />
+        <SiteIcon src={source.icon} name={site} />
         <span className="min-w-0 truncate">{site}</span>
       </span>
       <a
@@ -212,7 +230,11 @@ export function SourceList({
               className="flex shrink-0 items-center gap-0.5"
             >
               {sources.slice(0, 3).map((source, index) => (
-                <SiteIcon key={`${source.href}-${index}`} src={source.icon} />
+                <SiteIcon
+                  key={`${source.href}-${index}`}
+                  src={source.icon}
+                  name={siteOf(source)}
+                />
               ))}
             </span>
             <span className="min-w-0 truncate">
@@ -238,7 +260,7 @@ export function SourceList({
                   <span className="w-4 shrink-0 text-end text-xs text-muted-foreground tabular-nums">
                     {index + 1}
                   </span>
-                  <SiteIcon src={source.icon} />
+                  <SiteIcon src={source.icon} name={site} />
                   <span className="min-w-0 truncate text-foreground">
                     {title}
                   </span>

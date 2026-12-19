@@ -18444,7 +18444,8 @@
       ],
       "registryDependencies": [
         "@vegastack/thread-block",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/logo"
       ],
       "files": [
         {

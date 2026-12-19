@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.176.0 sha256-aHwc2Im5qvpfD3ujbIKPohJGkgbIh2Q8EVLp34IcXrI=
+// @vegastack message-parts@0.176.0 sha256-+A0PNc9cBxhmF7idE8pGPBR+BXfijmVUj6AJYvvcWDU=
 
 "use client";
 
@@ -1758,7 +1758,7 @@ export function MessageActivityResults({
               data-slot="message-activity-result"
               className="group/message-activity-result flex min-w-0 items-center gap-2 rounded-item px-2 py-1 text-sm no-underline state-layer"
             >
-              <SiteIcon src={result.icon} />
+              <SiteIcon src={result.icon} name={result.site || result.title} />
               <span className="min-w-0 flex-1 truncate text-foreground">
                 {result.title || result.site}
               </span>

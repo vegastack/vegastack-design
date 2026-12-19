@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.176.0 sha256-KOlE7LsRFBLAJ67kWsTepJICJsjcrKMtXgNOEC5awno=
+// @vegastack data-table-parts@0.176.0 sha256-W+spRhyDeYbbq1a4YbwKqYT8NuzLUC1V+ArwYvquzYc=
 
 "use client";
 
@@ -425,6 +425,16 @@ export const LIST_ROW_HEIGHT_CLASS = {
  *   cursor take the soft focus tint with no bar, and the pointer never draws it.
  */
 export const ROW_HOVER_CLASS = "row-fill";
+
+/**
+ * A list with no hairlines between its rows (DataList `variant="sections"`, or folded to one
+ * column) insets the same fill by `--row-inset` on both sides and rounds it with the item corner,
+ * as menus and nav trees do (BRD-12's divider-less case; the design's Tasks list, DS-2.33). The
+ * first and last cells' `row-fill` slices move in; a bordered table keeps the square band. Worn by
+ * the table (it reaches every body row).
+ */
+export const ROW_FILL_INSET_CLASS =
+  "[&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries

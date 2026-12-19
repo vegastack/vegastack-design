@@ -883,7 +883,7 @@
         "whenToUse": "A page outside the app in a reply, a comment or a card's source, where the bare address would say little.",
         "whenNotToUse": "The person's own things — a Doc, a Slack message (ResourcePill); a record in the app (RecordChip, InlineChip).",
         "version": "0.159.0",
-        "integrity": "sha256-Y9jVyGuPK095fe1M8wBkFeFXnqBt8kteSVstvpOWBr0="
+        "integrity": "sha256-yqQZhT+/abISb5SG/bIjrDfWnTg3qZqLSnHK+wVwjj4="
       }
     },
     {
@@ -2193,7 +2193,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.176.0",
-        "integrity": "sha256-oLeTd3TMnHaS7A1vENVKEHcdpIYJ1JRI6FJ2McYZOB0="
+        "integrity": "sha256-GJVKa84abP8L1dDAzmSkbBCy0JQC5/mulGkIakA6fog="
       }
     },
     {
@@ -2634,7 +2634,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.176.0",
-        "integrity": "sha256-KOlE7LsRFBLAJ67kWsTepJICJsjcrKMtXgNOEC5awno="
+        "integrity": "sha256-W+spRhyDeYbbq1a4YbwKqYT8NuzLUC1V+ArwYvquzYc="
       }
     },
     {
@@ -17403,7 +17403,7 @@
         "whenToUse": "The navigation pane of a file library or knowledge base — folders, pages and files in sections, with lazy folders, row menus and drag to move; and, in picker mode, the folder list of a Move dialog.",
         "whenNotToUse": "App navigation with fixed links (Sidebar), a flat list of files (AttachmentGroup layout=\"list\" or DataList), or a nested filter editor (FilterBuilder).",
         "version": "0.178.0",
-        "integrity": "sha256-8VsTPP96XeFc4BYz7HML5/OuDvpEEkHCpCNClA/7n2U="
+        "integrity": "sha256-TsoZ/oKAnnem2PEZIRjQhFvAQN3LTN8FUIcNtgCBJSg="
       }
     },
     {
@@ -22256,7 +22256,8 @@
       ],
       "registryDependencies": [
         "@vegastack/thread-block",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/logo"
       ],
       "files": [
         {
@@ -22269,7 +22270,7 @@
         "whenToUse": "Web search results an agent's answer cites, under the answer, and the cards its [[n]] pills open.",
         "whenNotToUse": "The person's own things such as a Doc, a Meet or a pull request (ResourcePill), records cited by a summary (CitedList), or search results the agent looked at but didn't cite (the work log).",
         "version": "0.176.0",
-        "integrity": "sha256-FTsuHWycHhi/L17BSm9HGw4pSoWrEsu/MJb9X6U0xR8="
+        "integrity": "sha256-spkCdCw9JufJh4KRzgZQWBL+G5q/tNZ5i8Fm4X6QEDg="
       }
     },
     {
@@ -23709,7 +23710,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.176.0",
-        "integrity": "sha256-aHwc2Im5qvpfD3ujbIKPohJGkgbIh2Q8EVLp34IcXrI="
+        "integrity": "sha256-+A0PNc9cBxhmF7idE8pGPBR+BXfijmVUj6AJYvvcWDU="
       }
     },
     {
@@ -28434,7 +28435,7 @@
         "whenToUse": "A record value an agent, a card, an email or a provider filled: the ✦ after it opens its sources.",
         "whenNotToUse": "A value a person typed (no mark), or an answer's web citations (SourceList).",
         "version": "0.176.0",
-        "integrity": "sha256-sqOujrzZBEUjfSzd54aeUuWzT+cVSybWj8fgr8YQvDs="
+        "integrity": "sha256-zyjSzqmuifemEu2zVLTTzPO0KZVayi5PzTtmnZSNRRE="
       }
     },
     {

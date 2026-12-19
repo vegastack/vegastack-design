@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-oLeTd3TMnHaS7A1vENVKEHcdpIYJ1JRI6FJ2McYZOB0=
+// @vegastack data-list@0.176.0 sha256-GJVKa84abP8L1dDAzmSkbBCy0JQC5/mulGkIakA6fog=
 
 "use client";
 
@@ -55,6 +55,7 @@ import {
   type RowActionItem,
   type RowActionSeparator,
   type RowOpenDetails,
+  ROW_FILL_INSET_CLASS,
 } from "@/components/ui/data-table-parts";
 import {
   TruncatedText,
@@ -3093,8 +3094,13 @@ export function DataList<T>({
             // on the same 20px line, level with the title's icon.
             density !== "compact" &&
               "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5",
-            // Folded to one column it reads as a list: rows part by space, not hairlines (L1).
-            singleColumn && "[&_[data-slot=data-list-row]]:border-b-0",
+            // Folded to one column it reads as a list: rows part by space, not hairlines (L1). The
+            // plain sections list (Tasks) has no hairlines either. Without hairlines the row fill
+            // is inset with the item corner (`ROW_FILL_INSET_CLASS`).
+            (singleColumn || variant === "sections") && [
+              "[&_[data-slot=data-list-row]]:border-b-0",
+              ROW_FILL_INSET_CLASS,
+            ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
             // A long press selects: no text selection or link callout under the finger.
             selectable &&

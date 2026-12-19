@@ -22283,6 +22283,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ROW_FILL_INSET_CLASS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/data-table-parts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -31123,7 +31132,8 @@
                 "folder-tree-section",
                 "folder-tree-section-heading",
                 "folder-tree-section-toggle",
-                "folder-tree-toggle"
+                "folder-tree-toggle",
+                "folder-tree-trailing"
               ]
             },
             {
@@ -59251,7 +59261,8 @@
       "docsSlug": "/docs/components/source-list",
       "registryDependencies": [
         "@vegastack/thread-block",
-        "@vegastack/markdown-view"
+        "@vegastack/markdown-view",
+        "@vegastack/logo"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -59276,6 +59287,10 @@
           "attributes": [
             {
               "name": "data-fallback",
+              "values": [""]
+            },
+            {
+              "name": "data-site-icon",
               "values": [""]
             },
             {

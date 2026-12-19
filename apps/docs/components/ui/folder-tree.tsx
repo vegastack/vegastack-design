@@ -1,4 +1,4 @@
-// @vegastack folder-tree@0.178.0 sha256-8VsTPP96XeFc4BYz7HML5/OuDvpEEkHCpCNClA/7n2U=
+// @vegastack folder-tree@0.178.0 sha256-TsoZ/oKAnnem2PEZIRjQhFvAQN3LTN8FUIcNtgCBJSg=
 
 "use client";
 
@@ -888,20 +888,34 @@ function FolderTree({
                 >
                   {refused}
                 </span>
-              ) : node.badge != null ? (
-                <span
-                  data-slot="folder-tree-badge"
-                  className="shrink-0 px-1 text-xs text-muted-foreground tabular-nums"
-                >
-                  {node.badge}
-                </span>
               ) : null}
-              {!picker && renderRowActions ? (
+              {/* The badge and the ⋯ share one box (slop 1): the count at rest, the ⋯ in its
+                  place on hover, focus, while its menu is open, on the current row and on touch. */}
+              {(!refused && node.badge != null) ||
+              (!picker && renderRowActions) ? (
                 <span
-                  data-slot="folder-tree-row-actions"
-                  className={actionsClasses}
+                  data-slot="folder-tree-trailing"
+                  className="grid shrink-0 items-center justify-items-end *:[grid-area:1/1]"
                 >
-                  {renderRowActions(node)}
+                  {!refused && node.badge != null ? (
+                    <span
+                      data-slot="folder-tree-badge"
+                      className={cn(
+                        "px-1 text-xs text-muted-foreground tabular-nums",
+                        !picker && renderRowActions && BADGE_SWAP_CLASSES,
+                      )}
+                    >
+                      {node.badge}
+                    </span>
+                  ) : null}
+                  {!picker && renderRowActions ? (
+                    <span
+                      data-slot="folder-tree-row-actions"
+                      className={actionsClasses}
+                    >
+                      {renderRowActions(node)}
+                    </span>
+                  ) : null}
                 </span>
               ) : null}
             </div>
@@ -1088,6 +1102,10 @@ function FolderTree({
 
 const rowClasses =
   "group/folder-tree-row relative flex h-(--folder-tree-row-h) min-w-0 items-center gap-0.5 rounded-item ps-[calc(var(--folder-tree-depth,0)*var(--folder-tree-indent))] pe-1 text-foreground state-layer data-active:bg-nav-selected data-active:font-medium data-active:text-nav-selected-foreground data-dragging:opacity-50 data-drop-over:bg-primary/10 data-drop-invalid:bg-destructive/10";
+
+/** The badge stands down wherever the row's ⋯ shows (`actionsClasses`). */
+const BADGE_SWAP_CLASSES =
+  "group-hover/folder-tree-row:invisible group-focus-within/folder-tree-row:invisible group-data-active/folder-tree-row:invisible group-has-data-popup-open/folder-tree-row:invisible pointer-coarse:invisible";
 
 const actionsClasses =
   "flex shrink-0 items-center opacity-0 group-hover/folder-tree-row:opacity-100 group-focus-within/folder-tree-row:opacity-100 group-data-active/folder-tree-row:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
