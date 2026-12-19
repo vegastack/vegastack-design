@@ -160,10 +160,8 @@ that catch bugs nobody can see in review.
     other arbitrary LENGTH font size. An arbitrary value bypasses the `--text-*` namespace entirely,
     so it can receive neither the ramp's line-height nor its letter-spacing and it sits on no tier
     anyone can name. Matches a length only, so `text-[var(--x)]` and arbitrary colours are not this
-    rule's business (`hex-color` owns those). Note what the rule does NOT say: upstream's ladder
-    genuinely scales type with control size (`xs` h-6 → 12px, `default` h-8 → 14px), and that ladder
-    is KEPT — its `sm` half-step resolved DOWN to `text-xs` rather than being flattened up to 14px.
-    13 and 15 px are real steps now (TYP-18, decision 74): reach them through their type token,
+    rule's business (`hex-color` owns those). It does not flatten upstream's control-size type ladder,
+    which TYP-18 keeps. 13 and 15 px are real steps now (TYP-18, decision 74): reach them through their type token,
     never `text-[13px]` or `text-[15px]`.
 11. **`uppercase-transform`** (TYP-7, **new 2026-09-22**) — the `uppercase` utility or a
     `textTransform: "uppercase"` inline style. `design.md` § Voice & content is sentence case for

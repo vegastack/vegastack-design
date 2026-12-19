@@ -4,8 +4,7 @@ Vitest browser mode (real Chromium), `vitest-browser-react`.
 
 ## What earns a test (DOC-13)
 
-Tests hold invariants only (operator 2026-12-15: "no unit tests its a waste of time … focus on
-sonnet tests"). The look — renders, classes, data attributes, styling, geometry, per-variant smoke —
+DOC-13 sets the bar; this file is how to meet it. The look — renders, classes, data attributes, styling, geometry, per-variant smoke —
 is the Sonnet preview pass's job over the docs previews, so none of it is a test. Accessibility is
 checked by one sweep over every preview, not per component: `tooling/a11y-sweep.mjs` runs axe on each
 preview frame in light and dark, at rest and with its layers opened, and serious and critical

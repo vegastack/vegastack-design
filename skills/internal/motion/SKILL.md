@@ -33,7 +33,7 @@ them running. This skill is the decision guide.
 | Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete` |
 | Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                             |
 | Copy → check, Send ↔ Stop          | `motion-swap` (2 px blur and crossfade)                                                                        |
-| Tabs, segmented controls           | one sliding indicator: `motion-indicator` on Base UI's `--active-tab-*`                                        |
+| Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                    |
 | Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                               |
 | Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast          |
 | Skeleton → content                 | crossfade in place on the one skeleton clock; never a height jump                                              |
