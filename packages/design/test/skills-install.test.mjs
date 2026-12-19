@@ -29,10 +29,6 @@ const SAMPLE = readdirSync(SKILLS, { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name)
   .sort()[0];
-// The retired names this build no longer bundles (all of them, once a rename has shipped).
-const RETIRED = RETIRED_SKILLS.filter(
-  (name) => !existsSync(join(SKILLS, name)),
-);
 
 let failures = 0;
 const tmpRoots = [];
@@ -247,25 +243,42 @@ test("refuses to write through a symlinked surface directory", () => {
   );
 });
 
-/** Plant a skill directory whose SKILL.md declares `name`. */
-function plantSkill(dir, surface, folder, name) {
-  const target = join(dir, surface, folder);
-  mkdirSync(join(target, "references"), { recursive: true });
-  writeFileSync(
-    join(target, "SKILL.md"),
-    `---\nname: ${name}\ndescription: planted for the test\n---\n`,
-  );
-  writeFileSync(join(target, "references/notes.md"), "notes\n");
+// Byte-exact copies of two retired skills as this package once shipped them.
+const SHIPPED = JSON.parse(
+  readFileSync(join(HERE, "retired-skill-fixtures.json"), "utf8"),
+).skills;
+
+/** Plant a genuine shipped copy of a retired skill. */
+function plantShipped(dir, surface, skill) {
+  const target = join(dir, surface, skill);
+  for (const [rel, content] of Object.entries(SHIPPED[skill])) {
+    mkdirSync(dirname(join(target, rel)), { recursive: true });
+    writeFileSync(join(target, rel), content);
+  }
   return target;
 }
 
-test("install removes every retired package-owned skill, on both surfaces", () => {
-  assert.ok(RETIRED.length > 0, "no retired skill to test against");
+/** Plant a skill directory of the project's own, whose SKILL.md declares `name`. */
+function plantOwn(dir, surface, folder, name, body = "") {
+  const target = join(dir, surface, folder);
+  mkdirSync(target, { recursive: true });
+  writeFileSync(
+    join(target, "SKILL.md"),
+    `---\nname: ${name}\ndescription: planted for the test\n---\n${body}`,
+  );
+  return target;
+}
+
+test("install removes shipped copies of retired skills, on both surfaces", () => {
+  for (const skill of Object.keys(SHIPPED)) {
+    assert.ok(RETIRED_SKILLS.includes(skill), `${skill} is not in RETIRED_SKILLS`);
+    assert.ok(!existsSync(join(SKILLS, skill)), `${skill} is still bundled`);
+  }
   const dir = scratch();
   const planted = [];
   for (const surface of [".claude/skills", ".agents/skills"])
-    for (const skill of RETIRED)
-      planted.push(plantSkill(dir, surface, skill, skill));
+    for (const skill of Object.keys(SHIPPED))
+      planted.push(plantShipped(dir, surface, skill));
 
   const { code, output } = run(["install", "--dir", dir]);
   assert.equal(code, 0);
@@ -276,29 +289,59 @@ test("install removes every retired package-owned skill, on both surfaces", () =
   assert.deepEqual(filesUnder(join(dir, ".claude/skills")), filesUnder(SKILLS));
 });
 
-test("install never removes a consumer's own skill", () => {
+test("a retired skill the consumer modified is kept", () => {
   const dir = scratch();
-  // a retired NAME whose SKILL.md says it is something else: not a copy this package wrote
-  const lookalike = plantSkill(
+  const edited = plantShipped(dir, ".claude/skills", "vegastack-consume");
+  writeFileSync(
+    join(edited, "SKILL.md"),
+    readFileSync(join(edited, "SKILL.md"), "utf8") + "\nOur own note.\n",
+  );
+  const extra = plantShipped(dir, ".agents/skills", "vegastack-brand");
+  writeFileSync(join(extra, "ours.md"), "an added file\n");
+
+  const { code, output } = run(["install", "--dir", dir]);
+  assert.equal(code, 0);
+  assert.ok(existsSync(join(edited, "SKILL.md")), "removed an edited copy");
+  assert.ok(existsSync(join(extra, "ours.md")), "removed a copy with an added file");
+  assert.match(output, /kept: modified or not ours/);
+});
+
+test("a consumer's own skill is kept, even one that mentions a retired name", () => {
+  const dir = scratch();
+  // the retired name appears in the body, not in the opening frontmatter
+  const mention = plantOwn(
     dir,
     ".claude/skills",
-    RETIRED[0],
+    "vegastack-brand",
     "our-brand-notes",
+    "Old notes: name: vegastack-brand\n",
   );
-  // and an ordinary project skill
-  const own = plantSkill(dir, ".claude/skills", "deploy", "deploy");
+  const own = plantOwn(dir, ".claude/skills", "deploy", "deploy");
 
   const { code, output } = run(["install", "--dir", dir, "--claude"]);
   assert.equal(code, 0);
-  assert.ok(existsSync(join(lookalike, "SKILL.md")), "removed a lookalike");
+  assert.ok(existsSync(join(mention, "SKILL.md")), "removed a lookalike");
   assert.ok(existsSync(join(own, "SKILL.md")), "removed a project skill");
-  assert.match(output, new RegExp(`leaving .*${RETIRED[0]} alone`));
+  assert.match(output, /kept: modified or not ours/);
 });
 
-test("install never removes a retired skill through a symlink", () => {
+test("a retired skill whose SKILL.md is a symlink is kept", () => {
   const dir = scratch();
   const elsewhere = scratch();
-  plantSkill(elsewhere, "", "vegastack-consume", "vegastack-consume");
+  const real = plantShipped(elsewhere, "", "vegastack-brand");
+  const target = join(dir, ".claude/skills/vegastack-brand");
+  mkdirSync(target, { recursive: true });
+  symlinkSync(join(real, "SKILL.md"), join(target, "SKILL.md"));
+
+  run(["install", "--dir", dir, "--claude"]);
+  assert.ok(existsSync(join(target, "SKILL.md")), "removed a linked SKILL.md");
+  assert.ok(existsSync(join(real, "SKILL.md")), "deleted the link's target");
+});
+
+test("install never removes a retired skill through a symlinked directory", () => {
+  const dir = scratch();
+  const elsewhere = scratch();
+  plantShipped(elsewhere, "", "vegastack-consume");
   mkdirSync(join(dir, ".claude/skills"), { recursive: true });
   symlinkSync(
     join(elsewhere, "vegastack-consume"),
@@ -314,7 +357,7 @@ test("install never removes a retired skill through a symlink", () => {
 
 test("--dry-run reports a retired skill and keeps it", () => {
   const dir = scratch();
-  const planted = plantSkill(dir, ".claude/skills", RETIRED[0], RETIRED[0]);
+  const planted = plantShipped(dir, ".claude/skills", "vegastack-brand");
   const { code, output } = run([
     "install",
     "--dir",
@@ -323,18 +366,13 @@ test("--dry-run reports a retired skill and keeps it", () => {
     "--dry-run",
   ]);
   assert.equal(code, 0);
-  assert.match(output, new RegExp(`remove {2}\\.claude/skills/${RETIRED[0]}/`));
+  assert.match(output, /remove {2}\.claude\/skills\/vegastack-brand\//);
   assert.ok(existsSync(join(planted, "SKILL.md")), "dry run removed a file");
 });
 
 test("a refused install removes nothing", () => {
   const dir = scratch();
-  const planted = plantSkill(
-    dir,
-    ".claude/skills",
-    "vegastack-consume",
-    "vegastack-consume",
-  );
+  const planted = plantShipped(dir, ".claude/skills", "vegastack-consume");
   const target = join(dir, `.claude/skills/${SAMPLE}/SKILL.md`);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, "MY OWN VERSION\n");
@@ -345,6 +383,13 @@ test("a refused install removes nothing", () => {
     existsSync(join(planted, "SKILL.md")),
     "a refused install removed a skill",
   );
+});
+
+test("a repeated surface flag installs once", () => {
+  const dir = scratch();
+  const { code } = run(["install", "--dir", dir, "--claude", "--claude"]);
+  assert.equal(code, 0);
+  assert.deepEqual(filesUnder(join(dir, ".claude/skills")), filesUnder(SKILLS));
 });
 
 test("rejects a target directory that does not exist", () => {
