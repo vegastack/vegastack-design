@@ -125,42 +125,68 @@ function reallyInside(root, path) {
 }
 
 /**
- * Where a registry file's `target` lands in this project: `@ui/…`, `@lib/…`, `@hooks/…` and
- * `@components/…` through components.json aliases; a block's bare target (`components/email/x.ts`)
- * under `src/` when the project has one, else under the root — shadcn's own placement.
+ * The folders registry targets land in: components.json aliases (`ui`, `lib` and `hooks` default
+ * to shadcn's), with `ui` overridable (`check-updates --dir`). A missing alias is null.
  */
-export function resolveTarget(root, aliases, target) {
+export function projectDirs(root, aliases, uiDir = null) {
+  const defaults = { ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" };
+  const dirs = {};
+  for (const kind of ["ui", "lib", "hooks", "components"])
+    dirs[kind] = aliasDir(root, aliases?.[kind] ?? defaults[kind]);
+  if (uiDir) dirs.ui = uiDir;
+  return dirs;
+}
+
+const isFile = (path) => {
+  try {
+    return lstatSync(path).isFile();
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Where a registry file's `target` lands in this project, installed or not (absolute), or null:
+ * `@ui/…`, `@lib/…`, `@hooks/…` and `@components/…` through `dirs` (projectDirs); a block's bare
+ * target (`components/email/x.ts`) under `src/` when the project has one, else under the root —
+ * shadcn's own placement. The one resolver `check-updates` and `owned-files` share, so a target
+ * spelled two ways that lands on one file is one destination.
+ */
+export function destination(root, dirs, target) {
   if (typeof target !== "string" || target.length === 0) return null;
   const placeholder = /^@(ui|lib|hooks|components)\/(.+)$/.exec(target);
-  let candidates;
   if (placeholder) {
-    const dir = aliasDir(
-      root,
-      aliases?.[placeholder[1]] ??
-        { ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" }[
-          placeholder[1]
-        ],
-    );
+    const dir = dirs[placeholder[1]];
     if (!dir) return null;
-    candidates = [resolve(dir, placeholder[2])];
-  } else if (target.startsWith("@")) {
-    return null; // a placeholder this command does not know (`@utils/…`)
-  } else {
-    const rel = target.replace(/^~\//, "");
-    candidates = [resolve(root, "src", rel), resolve(root, rel)];
+    const path = resolve(dir, placeholder[2]);
+    return inside(dir, path) ? path : null; // a `..` in a target never leaves its folder
   }
-  for (const path of candidates) {
-    // Lexically AND physically inside the project: a `..` in a target, or a symlinked alias dir
-    // or ancestor pointing elsewhere, never lists (or reads) a file outside it. A symlinked file
-    // itself is not a registry copy either.
-    if (!inside(root, path) || !reallyInside(root, path)) continue;
-    try {
-      if (lstatSync(path).isFile()) return path;
-    } catch {
-      // not installed here
-    }
-  }
-  return null;
+  if (target.startsWith("@")) return null; // a placeholder this CLI does not know (`@utils/…`)
+  const rel = target.replace(/^~\//, "");
+  const candidates = [resolve(root, "src", rel), resolve(root, rel)].filter(
+    (path) => inside(root, path),
+  );
+  if (candidates.length === 0) return null;
+  return (
+    candidates.find(isFile) ??
+    (existsSync(join(root, "src")) ? candidates[0] : candidates.at(-1))
+  );
+}
+
+/**
+ * The installed copy at a registry target: its destination, when that is a regular file (not a
+ * symlink) physically inside the project, so a symlinked alias dir or ancestor
+ * pointing elsewhere never lists (or reads) a file outside the project.
+ */
+export function resolveTarget(
+  root,
+  aliases,
+  target,
+  dirs = projectDirs(root, aliases),
+) {
+  const path = destination(root, dirs, target);
+  if (!path || !isFile(path)) return null;
+  return reallyInside(root, path) ? path : null;
 }
 
 /** Every source file under `dir` (no symlinks, no build output) whose first line is a provenance header. */
@@ -190,19 +216,21 @@ function headeredFiles(dir, out = new Map()) {
 }
 
 /**
- * The ownership record a pull leaves beside components.json: the `owned-files --json` output it
- * saved after installing, so the next pull knows which item each copy came from even though
- * `shadcn add` strips the provenance header. Only `items[].name` and `items[].files` are read.
+ * The ownership record a pull leaves beside components.json: which registry item each installed
+ * copy came from (`{ items: [{ name, files }] }`, paths relative to the project), written from this
+ * command's `--json` output after every pull. `shadcn add` strips the provenance header, so the
+ * record is what tells a copy the registry dropped (obsolete) or gave another item (moved) from
+ * the app's own files. Other keys (a consumer's `skills`) are ignored.
  */
 export const OWNED_RECORD = "components.owned.json";
 
 /**
- * `<root>/components.owned.json` as a Map of project-relative path → item name (empty when the
- * project has none yet). Throws on a record that is not the shape above.
+ * `<root>/components.owned.json` as a Map of project-relative path → item name, or null when the
+ * project has none yet. Throws on a record that is not the shape above.
  */
 export function readOwnedRecord(root) {
   const path = join(root, OWNED_RECORD);
-  if (!existsSync(path)) return new Map();
+  if (!existsSync(path)) return null;
   let record;
   try {
     record = JSON.parse(readFileSync(path, "utf8"));
@@ -227,17 +255,18 @@ export function readOwnedRecord(root) {
  * project-relative with `/`. `index` is the complete registry index's `items` (or null for
  * headers and the record only); `record` is `readOwnedRecord(root)`.
  *
- * A copy's previous owner is its provenance header, else the ownership record; its current owner
- * is the index item whose target it is. The index wins: a copy another item now ships is listed
- * under that item and reported in `moved` ({ file, from, to }); a copy no item ships any more is
- * listed under its previous owner and reported in `obsolete` (a pull deletes it). Both need an
- * index; without one they are empty.
+ * A copy's previous owner is the ownership record's item, or, before the project has a record,
+ * its provenance header's. Its current owner is the index item whose target lands on it. The
+ * index wins: a copy another item now ships is listed under that item and reported in `moved`
+ * ({ file, from, to }); a copy no item ships any more is listed under its previous owner and
+ * reported in `obsolete` (a pull deletes it). Both need an index; without one they are empty.
  */
-export function ownedFiles(root, componentsJson, index, record = new Map()) {
+export function ownedFiles(root, componentsJson, index, record = null) {
   const aliases = componentsJson?.aliases ?? {};
+  const dirs = projectDirs(root, aliases);
   const previous = new Map(); // absolute path → { name, version }
 
-  // Headers first: they name the item and the version that was installed.
+  // Headers name the item and the version that was installed.
   const roots = ["ui", "lib", "hooks", "components"]
     .map((kind) => aliasDir(root, aliases[kind]))
     .filter(
@@ -251,19 +280,22 @@ export function ownedFiles(root, componentsJson, index, record = new Map()) {
   const searched = roots.filter(
     (d, i) => !roots.some((o, j) => j !== i && d !== o && inside(o, d)),
   );
+  const headers = new Map();
   for (const d of [...new Set(searched)])
-    for (const [path, header] of headeredFiles(d)) previous.set(path, header);
-  // Then the record, for the (headerless) copies `shadcn add` wrote.
-  for (const [rel, name] of record) {
-    const path = resolve(root, rel);
-    if (previous.has(path) || !inside(root, path) || !reallyInside(root, path))
-      continue;
-    try {
-      if (lstatSync(path).isFile()) previous.set(path, { name, version: null });
-    } catch {
-      // deleted since the record was written
+    for (const [path, header] of headeredFiles(d)) headers.set(path, header);
+  if (record) {
+    // The record is the previous ownership once there is one; a header only adds its version.
+    for (const [rel, name] of record) {
+      const path = resolve(root, rel);
+      if (!inside(root, path) || !reallyInside(root, path) || !isFile(path))
+        continue; // deleted since the record was written
+      const header = headers.get(path);
+      previous.set(path, {
+        name,
+        version: header?.name === name ? header.version : null,
+      });
     }
-  }
+  } else for (const [path, header] of headers) previous.set(path, header);
 
   const current = new Map(); // absolute path → { name, type }
   for (const item of index ?? []) {
@@ -275,7 +307,7 @@ export function ownedFiles(root, componentsJson, index, record = new Map()) {
     )
       continue;
     for (const file of item.files) {
-      const path = resolveTarget(root, aliases, file?.target);
+      const path = resolveTarget(root, aliases, file?.target, dirs);
       if (!path || current.has(path)) continue; // an earlier item wins
       current.set(path, {
         name: item.name,
@@ -283,6 +315,9 @@ export function ownedFiles(root, componentsJson, index, record = new Map()) {
       });
     }
   }
+  // Headered copies the record does not name (added by hand since) still list.
+  for (const [path, header] of headers)
+    if (!previous.has(path) && !current.has(path)) previous.set(path, header);
 
   const rel = (path) => relative(root, path).split(sep).join("/");
   const items = new Map();

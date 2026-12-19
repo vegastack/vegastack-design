@@ -15,6 +15,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { main } from "../bin/check-updates.mjs";
 import { itemHash } from "../bin/verify-registry-item.mjs";
 
@@ -949,7 +951,10 @@ try {
   // ── what a pull deletes and installs: removed items, shrunk items, moved files, renames ──────
   // Each case swaps in a registry (index + items) and a consumer whose copies are headerless, as
   // `shadcn add` leaves them, with the ownership record the last pull saved beside components.json.
-  async function withRegistry(items, installed, record, fn) {
+  // A key with a "/" is a project path; a bare name lives in components/ui. `record` null: the
+  // project has no ownership record yet. `renames`: a rename-map.json `maps` object.
+  const at = (file) => (file.includes("/") ? file : `components/ui/${file}`);
+  async function withRegistry(items, installed, record, fn, renames = null) {
     const savedIndex = INDEX.items;
     const savedItems = { ...ITEMS };
     INDEX.items = [];
@@ -980,18 +985,35 @@ try {
         }),
       );
       mkdirSync(join(p, "components", "ui"), { recursive: true });
-      for (const [file, content] of Object.entries(installed))
-        writeFileSync(join(p, "components", "ui", file), content);
-      writeFileSync(
-        join(p, "components.owned.json"),
-        JSON.stringify({
-          items: Object.entries(record).map(([name, files]) => ({
-            name,
-            files: files.map((f) => `components/ui/${f}`),
-          })),
-        }),
-      );
-      const res = await run(["--cwd", p, "--json", "--fail-on-update"]);
+      for (const [file, content] of Object.entries(installed)) {
+        mkdirSync(join(p, at(file), ".."), { recursive: true });
+        writeFileSync(join(p, at(file)), content);
+      }
+      if (record)
+        writeFileSync(
+          join(p, "components.owned.json"),
+          JSON.stringify({
+            items: Object.entries(record).map(([name, files]) => ({
+              name,
+              files: files.map(at),
+            })),
+          }),
+        );
+      const extra = [];
+      if (renames) {
+        writeFileSync(
+          join(p, "rename-map.json"),
+          JSON.stringify({ version: 1, maps: renames }),
+        );
+        extra.push("--rename-map", join(p, "rename-map.json"));
+      }
+      const res = await run([
+        "--cwd",
+        p,
+        "--json",
+        "--fail-on-update",
+        ...extra,
+      ]);
       assert.notEqual(res.code, 2, res.err);
       await fn(JSON.parse(res.out), res.code);
     } finally {
@@ -1108,7 +1130,7 @@ try {
   );
 
   await t(
-    "pull: a renamed item is removed; its file is obsolete, or moved when the new name ships it",
+    "pull: a renamed item's replacement comes from the rename map; a same-file rename is a move",
     () =>
       withRegistry(
         {
@@ -1122,12 +1144,14 @@ try {
         { "chat-row": ["chat-row.tsx"], "kbd-hint": ["kbd-hint.tsx"] },
         (report, code) => {
           assert.equal(code, 1);
-          // A new file under the new name: the old one goes, the new item is added by name.
+          // A new file under the new name: the old copy goes, the replacement is a `new` row.
           assert.equal(row(report, "chat-row").status, "removed");
           assert.deepEqual(row(report, "chat-row").files, [
             "components/ui/chat-row.tsx",
           ]);
-          assert.equal(row(report, "thread-row"), undefined);
+          assert.deepEqual(row(report, "chat-row").replacedBy, ["thread-row"]);
+          assert.equal(row(report, "thread-row").status, "new");
+          assert.deepEqual(row(report, "thread-row").replaces, ["chat-row"]);
           // The same file under the new name: nothing to delete, the new owner installs it.
           assert.equal(row(report, "kbd-hint").status, "removed");
           assert.deepEqual(row(report, "kbd-hint").files, []);
@@ -1137,7 +1161,117 @@ try {
           assert.equal(row(report, "key-hint").status, "current");
           assert.deepEqual(report.obsolete, ["components/ui/chat-row.tsx"]);
         },
+        { r1: { parts: { "chat-row": "thread-row" } } },
       ),
+  );
+
+  await t(
+    "pull: a replacement published beside a surviving item is `new`; the old item stays current (P43)",
+    () =>
+      withRegistry(
+        {
+          "chat-row": { "@ui/chat-row.tsx": src("ChatRow") },
+          "thread-row": { "@ui/thread-row.tsx": src("ThreadRow") },
+        },
+        { "chat-row.tsx": src("ChatRow") },
+        { "chat-row": ["chat-row.tsx"] },
+        (report, code) => {
+          assert.equal(code, 1);
+          assert.equal(row(report, "chat-row").status, "current");
+          assert.deepEqual(row(report, "chat-row").replacedBy, ["thread-row"]);
+          assert.equal(row(report, "thread-row").status, "new");
+          assert.deepEqual(report.obsolete, []);
+        },
+        { r1: { parts: { "chat-row": "thread-row" } } },
+      ),
+  );
+
+  await t(
+    "pull: a target is judged by where it lands — a respelled target is not obsolete, a recorded block file that moved is reported",
+    () =>
+      withRegistry(
+        {
+          kbd: { "components/ui/kbd.tsx": src("Kbd") },
+          "email-parts": { "components/email/parts.ts": src("Parts") },
+        },
+        {
+          "kbd.tsx": src("Kbd"),
+          "components/email/parts.ts": src("Parts"),
+        },
+        { kbd: ["kbd.tsx"], "email-kit": ["components/email/parts.ts"] },
+        (report) => {
+          assert.deepEqual(report.obsolete, []);
+          assert.equal(row(report, "kbd").status, "current");
+          assert.deepEqual(report.moved, [
+            {
+              file: "components/email/parts.ts",
+              from: "email-kit",
+              to: "email-parts",
+            },
+          ]);
+          assert.equal(row(report, "email-parts").status, "current");
+        },
+      ),
+  );
+
+  await t(
+    "pull: before the first record, a headerless copy no item ships is the app's own — never obsolete",
+    () =>
+      withRegistry(
+        { kbd: { "@ui/kbd.tsx": src("Kbd") } },
+        { "kbd.tsx": src("Kbd"), "icon-picker.tsx": src("IconPicker") },
+        null,
+        (report, code) => {
+          assert.equal(code, 0);
+          assert.deepEqual(report.obsolete, []);
+          assert.deepEqual(
+            report.items.map((i) => i.name),
+            ["kbd"],
+          );
+        },
+      ),
+  );
+
+  await t(
+    "a --json report past 64 KB reaches a slow pipe reader whole",
+    async () => {
+      const p = mkdtempSync(join(tmpdir(), "vega-cu-pipe-"));
+      try {
+        writeFileSync(
+          join(p, "components.json"),
+          JSON.stringify({ aliases: { ui: "@/components/ui" } }),
+        );
+        mkdirSync(join(p, "components", "ui"), { recursive: true });
+        for (let i = 0; i < 1500; i++)
+          writeFileSync(
+            join(p, "components", "ui", `part-number-${i}.tsx`),
+            `// @vegastack part-number-${i}@0.1.0 sha256-AAAA\nexport {};\n`,
+          );
+        const child = spawn(
+          process.execPath,
+          [
+            fileURLToPath(
+              new URL("../bin/vegastack-design.mjs", import.meta.url),
+            ),
+            "owned-files",
+            "--offline",
+            "--json",
+            "--dir",
+            p,
+          ],
+          { stdio: ["ignore", "pipe", "ignore"] },
+        );
+        // Read nothing for a while: the child fills the pipe and must wait for it to drain.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
+        const chunks = [];
+        for await (const chunk of child.stdout) chunks.push(chunk);
+        const text = Buffer.concat(chunks).toString("utf8");
+        assert.ok(text.length > 65536, `only ${text.length} bytes`);
+        assert.equal(JSON.parse(text).files.length, 1500);
+      } finally {
+        rmSync(p, { recursive: true, force: true });
+      }
+    },
   );
 } finally {
   rmSync(root, { recursive: true, force: true });
