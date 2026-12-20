@@ -8093,7 +8093,7 @@
     },
     {
       "name": "card",
-      "phone": "AppCard",
+      "phone": ["AppCard", "AppPattern"],
       "registryType": "registry:ui",
       "title": "Card",
       "summary": "A content surface with composable header, content, footer and action parts.",
@@ -8215,15 +8215,18 @@
         "dimensions": [
           {
             "name": "surface",
-            "values": ["tonal", "plain"]
+            "values": ["tonal", "plain"],
+            "evidence": "packages/ui/registry/ui/card.tsx: the `surface` prop"
           },
           {
             "name": "pattern",
-            "values": ["grain", "dots", "iso", "mesh"]
+            "values": ["grain", "dots", "iso", "mesh"],
+            "evidence": "packages/ui/registry/ui/card.tsx: the `pattern` prop"
           },
           {
             "name": "variant",
-            "values": ["default", "outline"]
+            "values": ["default", "outline"],
+            "evidence": "packages/ui/registry/ui/card.tsx: the `variant` prop"
           }
         ],
         "rationale": "DS-2.27: the tonal or plain ground, a texture for cards that stand for a thing; variant outline kept until R2."
@@ -78221,7 +78224,7 @@
         "vrt": "required"
       },
       "name": "hero-surface",
-      "phone": "planned",
+      "phone": "AppHeroSurface",
       "title": "Hero Surface",
       "summary": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
       "family": "layout",
@@ -78270,11 +78273,13 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["aurora", "conic", "grain-soft"]
+            "values": ["aurora", "conic", "grain-soft"],
+            "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `variant` prop"
           },
           {
             "name": "tone",
-            "values": ["accent", "lilac", "warm"]
+            "values": ["accent", "lilac", "warm"],
+            "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `tone` prop"
           }
         ],
         "rationale": "Decisions 26, 63: the aurora is the decided ground; conic and grain-soft for first-run and creation heroes."
