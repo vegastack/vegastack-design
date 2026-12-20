@@ -3370,7 +3370,7 @@
         "whenToUse": "Any file surface that shows a size, picks an icon for a file, or branches on what kind of file it holds.",
         "whenNotToUse": "Previewing a file (FileViewer) or acquiring one (use-file-drop).",
         "version": "0.176.0",
-        "integrity": "sha256-DHyY/Ko/8QnNak8FRV8koueP4QS8NpMprd4bvsX8ZPg="
+        "integrity": "sha256-Lu2HJmmM7+K/wN7XdkqfHAQ6eio0Qt8BS6X5k4zNcdw="
       }
     },
     {

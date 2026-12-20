@@ -1,4 +1,4 @@
-// @vegastack file-kind@0.176.0 sha256-DHyY/Ko/8QnNak8FRV8koueP4QS8NpMprd4bvsX8ZPg=
+// @vegastack file-kind@0.176.0 sha256-Lu2HJmmM7+K/wN7XdkqfHAQ6eio0Qt8BS6X5k4zNcdw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -10,7 +10,7 @@ import {
   FileChartColumnIcon,
   FileChartLineIcon,
   FileClockIcon,
-  FileCodeIcon,
+  FileCodeCornerIcon,
   FileCogIcon,
   FileIcon,
   FileImageIcon,
@@ -22,6 +22,7 @@ import {
   FileSpreadsheetIcon,
   FileTerminalIcon,
   FileTextIcon,
+  FileTypeCornerIcon,
   FileTypeIcon as LucideFileTypeIcon,
   FileUserIcon,
   FileVideoCameraIcon,
@@ -191,7 +192,8 @@ const KINDS: Record<FileKind, KindSpec> = {
   },
   document: {
     extensions: "doc docx odt pages rtf dotx",
-    icon: LucideFileTypeIcon,
+    // The design's FileType2 (lucide's file-type-corner), P29.
+    icon: FileTypeCornerIcon,
     tint: "text-info-text",
     label: "Document",
     hue: "blue",
@@ -249,7 +251,8 @@ const KINDS: Record<FileKind, KindSpec> = {
   code: {
     extensions:
       "js mjs cjs ts tsx jsx html htm css xml sql py rb go rs java c h cpp swift kt php",
-    icon: FileCodeIcon,
+    // The design's FileCode2 (lucide's file-code-corner), P29.
+    icon: FileCodeCornerIcon,
     tint: "text-muted-foreground",
     label: "Code",
     hue: "gray",
