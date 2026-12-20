@@ -13072,7 +13072,7 @@
     },
     {
       "name": "draft-block",
-      "phone": "planned",
+      "phone": "AppDraft",
       "registryType": "registry:ui",
       "title": "Draft Block",
       "summary": "An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.",
@@ -13473,11 +13473,11 @@
           "cssVariables": []
         }
       },
-      "phone": "planned"
+      "phone": "AppPlaceholder"
     },
     {
       "name": "request-card",
-      "phone": "planned",
+      "phone": "AppRequestCard",
       "registryType": "registry:ui",
       "title": "Request Card",
       "summary": "Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.",
@@ -13682,7 +13682,7 @@
     },
     {
       "name": "question-card",
-      "phone": "planned",
+      "phone": "AppQuestionCard",
       "registryType": "registry:ui",
       "title": "Question Card",
       "summary": "An agent asks one question at a time: dots and \"2 of 3\", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
@@ -13788,7 +13788,8 @@
         "dimensions": [
           {
             "name": "data-mode",
-            "values": ["thread", "form"]
+            "values": ["thread", "form"],
+            "evidence": "packages/ui/registry/ui/question-card.tsx: mode prop (thread | form)"
           }
         ],
         "rationale": "thread answers the data-question part and settles into a line; form answers a batch together."
