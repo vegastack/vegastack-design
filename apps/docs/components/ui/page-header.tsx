@@ -1,4 +1,4 @@
-// @vegastack page-header@0.183.0 sha256-59QkaeHV9t4OyhWcQIV+UECD2tz8G6KFTlKJmq/Hbo4=
+// @vegastack page-header@0.183.0 sha256-U+XRT4iWaVtb9HiE9+NEIj2NL8ZNYW0XWvXzqKN+NuY=
 
 "use client";
 
@@ -317,7 +317,17 @@ export function PageHeader({
           className="mt-4 w-full min-w-0 max-md:mt-2"
         >
           <React.Suspense
-            fallback={<div aria-hidden="true" className="h-8 w-full" />}
+            fallback={
+              // The toolbar's rows: its tabs (shown as given) over the 32px toolbar row.
+              <div className="flex w-full min-w-0 flex-col gap-2">
+                {tabs != null ? (
+                  <div className="flex w-full min-w-0 items-center pb-1 *:min-w-0 *:flex-1">
+                    {tabs}
+                  </div>
+                ) : null}
+                <div aria-hidden="true" className="h-8 w-full" />
+              </div>
+            }
           >
             <LazyListToolbar {...toolbar} tabs={tabs} />
           </React.Suspense>

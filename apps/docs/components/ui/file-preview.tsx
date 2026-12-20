@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.183.0 sha256-09Yruta65ALnfKnMvj4R7wvGnX0OBHEW9Pgszau2NFQ=
+// @vegastack file-preview@0.183.0 sha256-DZSU+YIilK97nWZaLw0NZvrK7nidA4nQGyFI1X1Q6mg=
 
 "use client";
 
@@ -330,10 +330,21 @@ function FilePreviewCard({
     const { signal } = controller;
     setLoaded({ state: "loading" });
     const fail = (error: unknown) => {
-      void loadViewer().then(({ previewFailureReason }) => {
-        const reason = previewFailureReason(error);
-        if (reason && !signal.aborted) setLoaded({ state: "failed", reason });
-      });
+      // The viewer's own reason; when its code didn't arrive either, the generic one (Retry reads
+      // again, and loads it again).
+      void loadViewer().then(
+        ({ previewFailureReason }) => {
+          const reason = previewFailureReason(error);
+          if (reason && !signal.aborted) setLoaded({ state: "failed", reason });
+        },
+        () => {
+          if (!signal.aborted)
+            setLoaded({
+              state: "failed",
+              reason: "something went wrong reading it",
+            });
+        },
+      );
     };
     if (kind === "sheet" || kind === "doc") {
       // A damaged file, or one over a cap, is the header alone; one that didn't arrive, Retry.
