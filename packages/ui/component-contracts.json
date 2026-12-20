@@ -79007,7 +79007,7 @@
     },
     {
       "name": "illustration",
-      "phone": "planned",
+      "phone": "AppIllustration",
       "registryType": "registry:ui",
       "title": "Illustration",
       "summary": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
