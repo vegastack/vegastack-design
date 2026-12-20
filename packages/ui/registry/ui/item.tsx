@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-IUJIs7+ZIPaQgtB/OlPZXs2FD4dtHN/+tVF69hHPp4A=
+// @vegastack item@0.176.0 sha256-SD9l7VNdQMHX6WiAQjrAayOt+XJtTtQPDxZX42eQsg0=
 
 "use client";
 
@@ -369,17 +369,152 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** How long a touch holds still on a row before its ⋯ menu opens (the platforms' long press). */
+const LONG_PRESS_MS = 500;
+/** How far (px) a held touch may drift and still count as a press, not a scroll. */
+const LONG_PRESS_SLOP = 10;
+/** The compatibility mouse events a touch's release can send after a long press. */
+const SWALLOWED = ["mousedown", "mouseup", "click"] as const;
+/** A row's own controls: a long press that starts on one is that control's, not the row's. */
+const ROW_CONTROLS =
+  'button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="menuitem"], [contenteditable="true"], [contenteditable=""]';
+
+/**
+ * API-66, no audience lost: a touch's long press on the row (and the `contextmenu` a touch sends,
+ * Android's long press) opens the row's ⋯ menu, whatever the host. The row is the nearest
+ * `group/item`, the same element the swap's CSS reads. A press that moves is a scroll; a press on
+ * one of the row's own controls is that control's; the mouse events the release still sends are
+ * swallowed, so the menu stays open and the row's link isn't followed. A host that runs its own
+ * long press marks the row (or any element around the box) `data-long-press` (Inbox).
+ */
+function useRowLongPress(
+  box: React.RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+) {
+  React.useEffect(() => {
+    const row =
+      box.current?.parentElement?.closest<HTMLElement>(".group\\/item");
+    if (!enabled || !row) return;
+    const trigger = () =>
+      box.current?.querySelector<HTMLElement>(
+        '[data-slot="item-trailing-action"] :is(button, [role="button"])',
+      ) ?? null;
+    let press: {
+      timer: ReturnType<typeof setTimeout>;
+      x: number;
+      y: number;
+    } | null = null;
+    let touch = false;
+    let fired = false;
+    let unswallow: (() => void) | null = null;
+    const cancel = () => {
+      if (press) clearTimeout(press.timer);
+      press = null;
+    };
+    const ours = (target: EventTarget | null) => {
+      if (box.current?.closest("[data-long-press]")) return false;
+      const control =
+        target instanceof Element ? target.closest(ROW_CONTROLS) : null;
+      return !control || control.contains(row) || !row.contains(control);
+    };
+    const fire = () => {
+      cancel();
+      const button = trigger();
+      if (!button || button.matches(':disabled, [aria-disabled="true"]'))
+        return;
+      fired = true;
+      // The release's compatibility mousedown and click would land outside the menu and close it,
+      // or follow the row's link: the window's capture phase takes them first. Only a pointer's
+      // (`detail` > 0); a keyboard's or assistive technology's click is never swallowed. The
+      // gesture ends at its click or at the next touch.
+      const swallow = (event: MouseEvent) => {
+        if (event.detail === 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.type === "click") done();
+      };
+      const done = () => {
+        fired = false;
+        for (const type of SWALLOWED)
+          window.removeEventListener(type, swallow, { capture: true });
+        window.removeEventListener("pointerdown", done, { capture: true });
+        unswallow = null;
+      };
+      unswallow?.();
+      for (const type of SWALLOWED)
+        window.addEventListener(type, swallow, { capture: true });
+      window.addEventListener("pointerdown", done, { capture: true });
+      unswallow = done;
+      button.click();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      touch = event.pointerType === "touch";
+      cancel();
+      if (!touch || !event.isPrimary || !ours(event.target)) return;
+      press = {
+        timer: setTimeout(fire, LONG_PRESS_MS),
+        x: event.clientX,
+        y: event.clientY,
+      };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (
+        press &&
+        Math.hypot(event.clientX - press.x, event.clientY - press.y) >
+          LONG_PRESS_SLOP
+      )
+        cancel();
+    };
+    const onContextMenu = (event: MouseEvent) => {
+      if (!touch || !ours(event.target)) return;
+      event.preventDefault();
+      if (!fired) fire();
+    };
+    // iOS's link callout and text selection would answer the same press.
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const style = row.style as CSSStyleDeclaration & {
+      webkitTouchCallout?: string;
+    };
+    const before = [style.webkitTouchCallout, style.userSelect] as const;
+    if (coarse) {
+      style.webkitTouchCallout = "none";
+      style.userSelect = "none";
+    }
+    row.addEventListener("pointerdown", onPointerDown);
+    row.addEventListener("pointermove", onPointerMove);
+    row.addEventListener("pointerup", cancel);
+    row.addEventListener("pointercancel", cancel);
+    row.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      cancel();
+      unswallow?.();
+      row.removeEventListener("pointerdown", onPointerDown);
+      row.removeEventListener("pointermove", onPointerMove);
+      row.removeEventListener("pointerup", cancel);
+      row.removeEventListener("pointercancel", cancel);
+      row.removeEventListener("contextmenu", onContextMenu);
+      if (coarse) {
+        style.webkitTouchCallout = before[0] ?? "";
+        style.userSelect = before[1];
+      }
+    };
+  }, [box, enabled]);
+}
+
 /**
  * API-66: a row's trailing fact (a time, a count) and its ⋯ share one box. At rest the fact shows;
  * on hover, focus within the row or while the ⋯ menu is open the ⋯ takes its place, so no gutter
- * is ever kept for it. On touch the ⋯ is not drawn: the host puts its actions in swipe or
- * long-press. Without `swap` the fact and the action sit side by side.
+ * is ever kept for it. On touch the fact stays at rest (the design's phone rows) and a long press
+ * on the row opens the ⋯ menu, which the ⋯ anchors in the fact's place; the ⋯ stays in the
+ * accessibility tree and shows on keyboard focus, so no audience loses the row's actions. Without
+ * `swap` the fact and the action sit side by side.
  */
 function ItemTrailing({
   swap = false,
   action,
   className,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"div"> & {
   /** The fact and the ⋯ share one box (API-66). */
@@ -387,9 +522,17 @@ function ItemTrailing({
   /** The row's ⋯ (a menu trigger). */
   action?: React.ReactNode;
 }) {
-  if (!swap || !action)
+  const box = React.useRef<HTMLDivElement>(null);
+  const boxRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(box, ref),
+    [ref],
+  );
+  const swapped = swap && !!action;
+  useRowLongPress(box, swapped);
+  if (!swapped)
     return (
       <div
+        ref={ref}
         data-slot="item-trailing"
         className={cn(
           "flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
@@ -403,6 +546,7 @@ function ItemTrailing({
     );
   return (
     <div
+      ref={boxRef}
       data-slot="item-trailing"
       data-swap=""
       className={cn(
@@ -413,13 +557,15 @@ function ItemTrailing({
     >
       <span
         data-slot="item-trailing-fact"
-        className="transition-opacity duration-instant pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0 pointer-fine:group-has-data-popup-open/item:opacity-0"
+        className="transition-opacity duration-instant pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0 group-has-data-popup-open/item:opacity-0 pointer-coarse:group-has-focus-visible/item:opacity-0"
       >
         {children}
       </span>
+      {/* On touch the ⋯ takes no taps at rest (a tap on the fact opens the row); a long press, a
+          keyboard or a screen reader reaches it. */}
       <span
         data-slot="item-trailing-action"
-        className="flex opacity-0 transition-opacity duration-instant pointer-coarse:hidden group-hover/item:opacity-100 group-focus-within/item:opacity-100 group-has-data-popup-open/item:opacity-100"
+        className="flex opacity-0 transition-opacity duration-instant pointer-coarse:pointer-events-none pointer-fine:group-hover/item:opacity-100 pointer-fine:group-focus-within/item:opacity-100 group-has-data-popup-open/item:opacity-100 pointer-coarse:group-has-focus-visible/item:opacity-100"
       >
         {action}
       </span>

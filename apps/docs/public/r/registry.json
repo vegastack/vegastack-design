@@ -17602,7 +17602,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-IUJIs7+ZIPaQgtB/OlPZXs2FD4dtHN/+tVF69hHPp4A="
+        "integrity": "sha256-SD9l7VNdQMHX6WiAQjrAayOt+XJtTtQPDxZX42eQsg0="
       }
     },
     {
@@ -18412,7 +18412,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.178.0",
-        "integrity": "sha256-s8yxCqwPNLWD/IHT2exPFkLBYxuQf8QauLpC2mGCIkc="
+        "integrity": "sha256-x84wleYxhPkjUrOYjT1ZR2grEQjJ8XlAZksWUwa9KUk="
       }
     },
     {
@@ -23071,7 +23071,7 @@
         "whenToUse": "Each row of a thread list, the agent's Threads tab and the Automations filter.",
         "whenNotToUse": "A record or task row (DataList, BoardCard) or an Inbox item (InboxRow).",
         "version": "0.177.0",
-        "integrity": "sha256-3FqA8yp+SIl5wf/tR5DFGL4aziF3YgQ7q+uXyQNeqVQ="
+        "integrity": "sha256-kv0S/RIaMEh3djiD6RbiJyn8CjpZF6zpt2CPVMjj4rg="
       }
     },
     {

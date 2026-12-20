@@ -1,4 +1,4 @@
-// @vegastack inbox@0.178.0 sha256-s8yxCqwPNLWD/IHT2exPFkLBYxuQf8QauLpC2mGCIkc=
+// @vegastack inbox@0.178.0 sha256-x84wleYxhPkjUrOYjT1ZR2grEQjJ8XlAZksWUwa9KUk=
 
 "use client";
 
@@ -859,6 +859,7 @@ export interface InboxRowState {
     "data-slot": "inbox-item";
     "data-value"?: string;
     "data-active"?: true;
+    "data-long-press"?: "";
   };
 }
 
@@ -911,6 +912,8 @@ export function useInboxRow({
       "data-active": active || undefined,
       tabIndex: focusesSelf ? -1 : undefined,
       "aria-current": active && focusesSelf ? "true" : undefined,
+      // The row runs its own long press (`ItemTrailing` stands aside for it).
+      "data-long-press": menu ? "" : undefined,
       ...longPress.handlers,
       onClick: (event) => {
         onClick?.(event);
@@ -1207,12 +1210,11 @@ export interface InboxRowProps extends Omit<
 }
 
 /**
- * The trailing box on touch: its ⋯ is not drawn (a long press opens the menu), but while the menu
- * is open the ⋯ stands in the time's place so the menu has its anchor. With a pointer the active
- * row swaps too, as hover and focus do.
+ * The trailing box: with a pointer the active row swaps its time for the ⋯, as hover and focus do.
+ * On touch `ItemTrailing` keeps the time and anchors the open menu in its place.
  */
 const ROW_SWAP_CLASS =
-  "pointer-coarse:has-data-popup-open:**:data-[slot=item-trailing-action]:flex pointer-coarse:has-data-popup-open:**:data-[slot=item-trailing-action]:opacity-100 pointer-coarse:has-data-popup-open:**:data-[slot=item-trailing-fact]:opacity-0 pointer-fine:data-active:**:data-[slot=item-trailing-action]:opacity-100 pointer-fine:data-active:**:data-[slot=item-trailing-fact]:opacity-0";
+  "pointer-fine:data-active:**:data-[slot=item-trailing-action]:opacity-100 pointer-fine:data-active:**:data-[slot=item-trailing-fact]:opacity-0";
 
 /** The inline answers: hidden at rest, in on hover, focus within, the active row or an open menu. */
 const ROW_ACTIONS_CLASS =

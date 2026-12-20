@@ -1,4 +1,4 @@
-// @vegastack thread-row@0.177.0 sha256-3FqA8yp+SIl5wf/tR5DFGL4aziF3YgQ7q+uXyQNeqVQ=
+// @vegastack thread-row@0.177.0 sha256-kv0S/RIaMEh3djiD6RbiJyn8CjpZF6zpt2CPVMjj4rg=
 
 "use client";
 
@@ -61,7 +61,7 @@ import {
  * stopped it with Continue, how it was resolved). Stop, Resolve and Reopen are the first items of
  * ⋯. The time and ⋯ share one box (`ItemTrailing swap`, API-66): ⋯ takes the time's place on
  * hover, on focus within the row and while its menu is open, so no column is kept for it; on touch
- * the host puts the actions in swipe or long-press. A suggested thread (`state.kind
+ * the time stays and a long press on the row opens ⋯ (`ItemTrailing`). A suggested thread (`state.kind
  * "suggested"`) has no link until Start creates it: a small Start pill, and Dismiss in ⋯.
  * ----------------------------------------------------------------------------------------------*/
 
