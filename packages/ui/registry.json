@@ -14051,7 +14051,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/dialog",
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
@@ -14084,7 +14084,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/link-provider",
         "@vegastack/thumbnail"
       ],

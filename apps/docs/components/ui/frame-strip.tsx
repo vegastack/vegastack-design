@@ -1,4 +1,4 @@
-// @vegastack frame-strip@0.178.0 sha256-1dLw2PXFhXt0YIEUdm3wzZLZ+5jnM/hdkDlWlPCM68E=
+// @vegastack frame-strip@0.178.0 sha256-IY6HjC5Px9fJrrH5cXV2fahwyWsp26A9m8vJmte30FQ=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { FilmIcon, ImageOffIcon, Maximize2Icon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatCard } from "@/components/ui/chat-card";
+import { ThreadBlock } from "@/components/ui/thread-block";
 import { AppLink } from "@/components/ui/link-provider";
 import { Thumbnail } from "@/components/ui/thumbnail";
 
@@ -107,18 +107,11 @@ export function FrameStrip({
   ...props
 }: FrameStripProps) {
   return (
-    <ChatCard
+    <ThreadBlock
       aria-label={`${label} from ${recording}`}
       className={cn("@container/frames motion-enter-up", className)}
-      title={
-        <span className="flex min-w-0 items-center gap-2">
-          <FilmIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          <span className="truncate">{label}</span>
-        </span>
-      }
+      icon={<FilmIcon aria-hidden="true" />}
+      title={label}
       meta={`${recording} · ${frames.length}`}
       actions={actions}
       {...props}
@@ -139,7 +132,7 @@ export function FrameStrip({
           />
         ))}
       </ol>
-    </ChatCard>
+    </ThreadBlock>
   );
 }
 

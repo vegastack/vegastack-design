@@ -78313,11 +78313,11 @@
       "previewModule": "deck-preview",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/dialog",
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
-        "@vegastack/use-announcer"
+        "@vegastack/use-announcer",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -78496,9 +78496,9 @@
       "previewModule": "frame-strip",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
         "@vegastack/link-provider",
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/thread-block"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",

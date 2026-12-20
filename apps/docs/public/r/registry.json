@@ -17333,7 +17333,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/dialog",
         "@vegastack/inline-chip",
         "@vegastack/skeleton",
@@ -17350,7 +17350,7 @@
         "whenToUse": "A slide deck in a chat or a list: its cover and slides, Present full screen, open in the viewer.",
         "whenNotToUse": "A deck the host couldn't read (FilePreview's file card), any other file (FilePreview, FileCard).",
         "version": "0.178.0",
-        "integrity": "sha256-SPYNCUJpLHs327ahP6jy24QRtaNTDVG/CLvxghTvDGI="
+        "integrity": "sha256-TONhBio/0k5Uc7Wns4qegTNr8UVVhEO67WB5qpoeO+E="
       }
     },
     {
@@ -17370,7 +17370,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-card",
+        "@vegastack/thread-block",
         "@vegastack/link-provider",
         "@vegastack/thumbnail"
       ],
@@ -17385,7 +17385,7 @@
         "whenToUse": "Moments of a recording to jump to: the frames an agent looked at, a recording's chapters as stills.",
         "whenNotToUse": "Images an agent made (MediaGroup, Carousel), a single video (VideoPlayer).",
         "version": "0.178.0",
-        "integrity": "sha256-1dLw2PXFhXt0YIEUdm3wzZLZ+5jnM/hdkDlWlPCM68E="
+        "integrity": "sha256-IY6HjC5Px9fJrrH5cXV2fahwyWsp26A9m8vJmte30FQ="
       }
     },
     {
