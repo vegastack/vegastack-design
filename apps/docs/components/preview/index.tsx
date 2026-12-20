@@ -125,6 +125,7 @@ export * from "./frame-strip";
 export * from "./folder-tree";
 export * from "./table-of-contents";
 export * from "./audio-player";
+export * from "./media-dock";
 export * from "./media-player-controls";
 export * from "./video-player";
 export * from "./inbox";

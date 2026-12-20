@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6a96b3b39285d387970f8a36dd79c05276c0a0144895a9afba18e28726e0e2e0",
+  "contractSha256": "e2d476ddb4c9a7aba5d63864c3399e9f3c1e835408485d9619df2e530e30f6cb",
   "inventory": {
     "expected": 981,
-    "actual": 981,
-    "unique": 981
+    "actual": 982,
+    "unique": 982
   },
   "classes": {
-    "components": 369,
+    "components": 370,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -306,8 +306,8 @@
       ]
     },
     "Content/marketing": {
-      "expected": 16,
-      "actual": 16,
+      "expected": 17,
+      "actual": 17,
       "members": [
         "alert",
         "audio-player",
@@ -319,6 +319,7 @@
         "inline-chip",
         "item",
         "markdown-view",
+        "media-dock",
         "media-player-controls",
         "page-header",
         "status-line",
@@ -1023,7 +1024,7 @@
       ]
     }
   },
-  "componentRoutes": 360,
+  "componentRoutes": 361,
   "blockRoutes": 26,
   "modeledExemptions": 3
 }

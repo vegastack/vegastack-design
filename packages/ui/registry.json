@@ -1013,6 +1013,42 @@
       }
     },
     {
+      "name": "media-dock",
+      "type": "registry:ui",
+      "title": "Media Dock",
+      "description": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "categories": ["media"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/audio-player",
+        "@vegastack/button",
+        "@vegastack/media-player-controls",
+        "@vegastack/slider",
+        "@vegastack/spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/media-dock.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock-floating.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src and stored peaks), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or the clip editor timeline (timeline, cuts, trim). MediaDockControls is the full transport for a video frame.",
+        "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "auto-save-input",
       "type": "registry:ui",
       "title": "Auto Save Input",
@@ -14020,7 +14056,6 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
-        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
@@ -14028,6 +14063,7 @@
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/markdown-view",
+        "@vegastack/media-dock",
         "@vegastack/sheet",
         "@vegastack/spinner",
         "@vegastack/table",
@@ -14630,16 +14666,16 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
-        "@vegastack/message-scroller",
-        "@vegastack/item",
         "@vegastack/button",
-        "@vegastack/panel-search",
-        "@vegastack/use-announcer",
-        "@vegastack/skeleton",
-        "@vegastack/media-player-controls",
-        "@vegastack/use-media-query",
+        "@vegastack/editable-cell",
         "@vegastack/input",
-        "@vegastack/editable-cell"
+        "@vegastack/item",
+        "@vegastack/media-dock",
+        "@vegastack/message-scroller",
+        "@vegastack/panel-search",
+        "@vegastack/skeleton",
+        "@vegastack/use-announcer",
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -18651,15 +18687,15 @@
       ],
       "registryDependencies": [
         "@vegastack/attachment",
-        "@vegastack/audio-player",
         "@vegastack/button",
-        "@vegastack/thread-block",
+        "@vegastack/file-kind",
         "@vegastack/file-viewer",
         "@vegastack/markdown-view",
+        "@vegastack/media-dock",
+        "@vegastack/person-hover-card",
         "@vegastack/tabs",
-        "@vegastack/use-overflow",
-        "@vegastack/file-kind",
-        "@vegastack/person-hover-card"
+        "@vegastack/thread-block",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -20284,6 +20320,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/media-dock",
         "@vegastack/media-player-controls",
         "@vegastack/text-spinner",
         "@vegastack/use-media-query"

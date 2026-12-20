@@ -1,4 +1,4 @@
-// @vegastack transcript@0.183.0 sha256-42ebKq/KEtfAAwr+utKQaSL8wly69QhbZIBr4ylVmJw=
+// @vegastack transcript@0.183.0 sha256-LG/nMWz1sIHtI9A/+xNJ+LTOuTif889+X+pQJaNe7v0=
 
 "use client";
 
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { EditableCell } from "@/components/ui/editable-cell";
 import { Input } from "@/components/ui/input";
 import { Item, ItemContent, ItemTitle } from "@/components/ui/item";
-import { formatDefaultTime } from "@/components/ui/media-player-controls";
+import { formatDefaultTime } from "@/components/ui/media-dock";
 import {
   MessageScroller,
   MessageScrollerContent,

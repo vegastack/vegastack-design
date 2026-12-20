@@ -26,7 +26,7 @@
     "Navigation/layout": 31,
     "Overlays": 33,
     "Data display": 104,
-    "Content/marketing": 16,
+    "Content/marketing": 17,
     "Shared internals": 9,
     "AI/chat": 85,
     "Hooks": 17,
@@ -308,18 +308,19 @@
       "audio-player",
       "code-block",
       "empty",
+      "hero-panel",
+      "hero-surface",
       "image",
-      "item",
       "inline-chip",
+      "item",
       "markdown-view",
+      "media-dock",
       "media-player-controls",
       "page-header",
       "status-line",
       "terminal",
       "truncated-text",
-      "video-player",
-      "hero-panel",
-      "hero-surface"
+      "video-player"
     ],
     "Shared internals": [
       "data-table-parts",
@@ -5215,6 +5216,315 @@
             }
           ],
           "cssVariables": ["--wave-peak"]
+        }
+      }
+    },
+    {
+      "name": "media-dock",
+      "phone": "AppMediaDock",
+      "copy": {
+        "recording": "Recording",
+        "loadErrorLabel": "Couldn’t load the recording",
+        "retryLabel": "Try again",
+        "seek": "Seek",
+        "trimStart": "Trim start",
+        "trimEnd": "Trim end"
+      },
+      "registryType": "registry:ui",
+      "title": "Media Dock",
+      "summary": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "status": "preview",
+      "since": "0.184.0",
+      "family": "media",
+      "wave": "Content/marketing",
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "MediaDock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MediaDock routes to the inline bar or GlobalAudioPlayer; the inline bar spreads its ref onto the root region."
+          }
+        },
+        {
+          "name": "MediaDockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockMarker",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockRange",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockControls",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A pass-through to the transport, which takes mediaRef rather than a root ref."
+          }
+        },
+        {
+          "name": "MediaDockControlsProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimeline",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source spreads the ref onto the timeline root."
+          }
+        },
+        {
+          "name": "MediaDockTimelineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "observed",
+            "target": "div",
+            "rationale": "Source spreads the ref onto the skeleton root."
+          }
+        },
+        {
+          "name": "formatDefaultTime",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "MediaDockFloating",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MediaDockFloating renders GlobalAudioPlayer and takes no ref."
+          }
+        },
+        {
+          "name": "MediaDockFloatingProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["inline", "floating"],
+            "evidence": "packages/ui/registry/ui/media-dock.tsx: MediaDockProps variant union (inline | floating); timeline is a boolean layout"
+          }
+        ]
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "default",
+            "playing",
+            "paused",
+            "loading",
+            "error",
+            "seeking",
+            "skip",
+            "keyboard-shortcuts",
+            "playback-rate",
+            "lazy-source",
+            "renewed-source",
+            "timeline",
+            "trim",
+            "cuts",
+            "markers",
+            "floating",
+            "global-player",
+            "video",
+            "muted",
+            "volume"
+          ],
+          "evidence": "Observed from the media events, the rail slider and trim sliders, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, and the floating branch on GlobalAudioPlayer."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "focus-visible",
+            "keyboard-operable",
+            "labeled",
+            "landmark-region",
+            "alert",
+            "slider"
+          ],
+          "evidence": "The inline dock is a region named by its label; the rail and trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); the error line is role=alert."
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "default",
+            "playing",
+            "loading",
+            "error",
+            "timeline",
+            "video",
+            "floating"
+          ],
+          "evidence": "Observed from token classes and preview states."
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "overflow-and-scroll",
+          "responsive-or-container-layout",
+          "mobile-or-touch-mode"
+        ],
+        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "The inline bar and timeline do not animate; the floating capsule is GlobalAudioPlayer's."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/media-dock",
+      "registryDependencies": [
+        "@vegastack/audio-player",
+        "@vegastack/button",
+        "@vegastack/media-player-controls",
+        "@vegastack/slider",
+        "@vegastack/spinner"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Play, the skips (10 s on the buttons and J/L), the rail (5 s on the arrows), pins and speed act on the real media time",
+        "Space and K play from any control in the dock; the rail owns the arrows",
+        "A lazy source resolves once on the first play and an expired URL is renewed once",
+        "The timeline reports seeks and trim moves within the length and the other handle",
+        "The floating dock is the provider's one recording",
+        "A renewal that lands after the dock closed, its source changed or Try again neither loads nor plays",
+        "The floating capsule takes K, J, L, the arrows and C while focus is in it",
+        "The rail draws only the bars that fit; a video frame stays 16:9 under the 40vh cap"
+      ],
+      "testFiles": ["packages/ui/registry/ui/media-dock.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "media-dock",
+      "dataAttributes": {
+        "MediaDockFloating": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["media-dock-floating"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "MediaDockTimeline": {
+          "attributes": [
+            {
+              "name": "data-bars",
+              "values": []
+            },
+            {
+              "name": "data-cut",
+              "values": []
+            },
+            {
+              "name": "data-played",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "media-dock-marker",
+                "media-dock-playhead",
+                "media-dock-rail",
+                "media-dock-timeline"
+              ]
+            }
+          ],
+          "cssVariables": ["--bar"]
+        },
+        "MediaDockSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["media-dock-skeleton"]
+            }
+          ],
+          "cssVariables": []
         }
       }
     },
@@ -30372,7 +30682,6 @@
       "docsSlug": "/docs/components/file-preview",
       "registryDependencies": [
         "@vegastack/attachment",
-        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/thread-block",
         "@vegastack/file-viewer",
@@ -30380,7 +30689,8 @@
         "@vegastack/tabs",
         "@vegastack/use-overflow",
         "@vegastack/file-kind",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -30762,7 +31072,6 @@
       "engines": [],
       "docsSlug": "/docs/components/file-viewer",
       "registryDependencies": [
-        "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/deck-preview",
         "@vegastack/dialog",
@@ -30778,7 +31087,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-modal-inert",
-        "@vegastack/video-player"
+        "@vegastack/video-player",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -69307,10 +69617,10 @@
         "@vegastack/panel-search",
         "@vegastack/use-announcer",
         "@vegastack/skeleton",
-        "@vegastack/media-player-controls",
         "@vegastack/use-media-query",
         "@vegastack/input",
-        "@vegastack/editable-cell"
+        "@vegastack/editable-cell",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -70551,7 +70861,8 @@
         "@vegastack/button",
         "@vegastack/media-player-controls",
         "@vegastack/text-spinner",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/media-dock"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",

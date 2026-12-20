@@ -1,4 +1,4 @@
-// @vegastack video-player@0.183.0 sha256-LJ4y7SQ5m7+TQfJrmWDSvI+conSidoN46HXLUstSO3I=
+// @vegastack video-player@0.183.0 sha256-NyHh031SqRnCYoH5TjaAPx5WXFIK0qPdV7HYLUoYYcA=
 
 "use client";
 
@@ -9,12 +9,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
-  MediaPlayerControls,
+  MediaDockControls,
+  type MediaDockControlsProps,
+} from "@/components/ui/media-dock";
+import {
   applyDefaultPlaybackRate,
   clampTime,
   type MediaChapter,
   type MediaMarker,
-  type MediaPlayerControlsProps,
   type MediaTimeline,
   type MediaStoryboard,
   getMediaDuration,
@@ -188,24 +190,24 @@ export interface VideoPlayerBaseProps extends Omit<
    * thread's popover to. Open the comment thread here.
    * @default undefined
    */
-  onMarkerSelect?: MediaPlayerControlsProps["onMarkerSelect"];
+  onMarkerSelect?: MediaDockControlsProps["onMarkerSelect"];
   /**
    * Comment at a moment: "+ Comment" in the scrubber's hover card, and C at the playhead (captions
    * keep their button). Called with the moment (media milliseconds) and the box of that spot on the
    * scrubber, to anchor a composer to.
    * @default undefined
    */
-  onCommentAt?: MediaPlayerControlsProps["onCommentAt"];
+  onCommentAt?: MediaDockControlsProps["onCommentAt"];
   /**
    * A stretch highlighted on the scrubber (media milliseconds): the range a comment is about.
    * @default undefined
    */
-  range?: MediaPlayerControlsProps["range"];
+  range?: MediaDockControlsProps["range"];
   /**
    * While set, dragging on the scrubber chooses a stretch instead of seeking.
    * @default undefined
    */
-  onRangeChange?: MediaPlayerControlsProps["onRangeChange"];
+  onRangeChange?: MediaDockControlsProps["onRangeChange"];
   /**
    * Thumbnails in the scrubber's hover card, from a WebVTT sprite storyboard fetched on the first
    * hover. Its host must allow the page's origin (CORS) for the `.vtt`.
@@ -291,55 +293,55 @@ export interface VideoPlayerBaseProps extends Omit<
    * Seconds moved by the rewind and forward actions.
    * @default 15
    */
-  skipSeconds?: MediaPlayerControlsProps["skipSeconds"];
+  skipSeconds?: MediaDockControlsProps["skipSeconds"];
   /**
    * Playback rates in the speed menu (plus `defaultPlaybackRate` when it is outside them); `<`
    * and `>` step through them.
    * @default [0.75, 1, 1.25, 1.5, 1.75, 2]
    */
-  playbackRates?: MediaPlayerControlsProps["playbackRates"];
+  playbackRates?: MediaDockControlsProps["playbackRates"];
   /**
    * The rate playback starts at (a recording's default speed, or the viewer's own); applied on
    * mount and whenever it changes.
    * @default 1
    */
-  defaultPlaybackRate?: MediaPlayerControlsProps["defaultPlaybackRate"];
+  defaultPlaybackRate?: MediaDockControlsProps["defaultPlaybackRate"];
   /**
    * Selectable quality labels shown in the settings menu. Empty hides the Quality entry: pass
    * labels only when `onQualityChange` really switches renditions.
    * @default []
    */
-  qualityOptions?: MediaPlayerControlsProps["qualityOptions"];
+  qualityOptions?: MediaDockControlsProps["qualityOptions"];
   /**
    * Initial quality label selected in the settings menu (the first option when omitted).
    * @default undefined
    */
-  defaultQuality?: MediaPlayerControlsProps["defaultQuality"];
+  defaultQuality?: MediaDockControlsProps["defaultQuality"];
   /**
    * Format elapsed and duration labels.
    * @default mm:ss / h:mm:ss
    */
-  formatTime?: MediaPlayerControlsProps["formatTime"];
+  formatTime?: MediaDockControlsProps["formatTime"];
   /**
    * Called whenever playback starts or pauses.
    * @default undefined
    */
-  onPlayStateChange?: MediaPlayerControlsProps["onPlayStateChange"];
+  onPlayStateChange?: MediaDockControlsProps["onPlayStateChange"];
   /**
    * Called whenever the current playback time changes.
    * @default undefined
    */
-  onTimeChange?: MediaPlayerControlsProps["onTimeChange"];
+  onTimeChange?: MediaDockControlsProps["onTimeChange"];
   /**
    * Called whenever the playback rate changes.
    * @default undefined
    */
-  onPlaybackRateChange?: MediaPlayerControlsProps["onPlaybackRateChange"];
+  onPlaybackRateChange?: MediaDockControlsProps["onPlaybackRateChange"];
   /**
    * Called whenever the selected quality label changes.
    * @default undefined
    */
-  onQualityChange?: MediaPlayerControlsProps["onQualityChange"];
+  onQualityChange?: MediaDockControlsProps["onQualityChange"];
   /**
    * Force the overlay controls open (`true`) or closed (`false`), taking the
    * auto hide/reveal out of the loop. Leave it undefined for the default
@@ -1567,7 +1569,7 @@ export function VideoPlayer({
               controlsVisible ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           >
-            <MediaPlayerControls
+            <MediaDockControls
               mediaRef={controlsMediaRef}
               label={label}
               skipSeconds={skipSeconds}
