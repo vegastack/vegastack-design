@@ -5008,14 +5008,8 @@ test("external images: Replace with another site's link swaps the image in place
   });
   const replace = async (url: string) => {
     await screen.getByRole("button", { name: "Replace" }).click();
-    const field = await vi.waitFor(() => {
-      const input = document.querySelector<HTMLInputElement>(
-        '[aria-label="Image URL"]',
-      );
-      expect(input).not.toBeNull();
-      return input!;
-    });
-    await userEvent.type(field, `${url}{Enter}`);
+    await focusedField("Image URL");
+    await userEvent.keyboard(`${url}{Enter}`);
   };
   fail = true;
   await replace("https://cdn.example.com/broken.png");
@@ -5055,14 +5049,8 @@ test("external images: a replacement whose image is deleted while it imports lan
     ...document.querySelectorAll<HTMLElement>('[aria-label="Replace"]'),
   ].at(-1)!;
   await userEvent.click(replace);
-  const field = await vi.waitFor(() => {
-    const input = document.querySelector<HTMLInputElement>(
-      '[aria-label="Image URL"]',
-    );
-    expect(input).not.toBeNull();
-    return input!;
-  });
-  await userEvent.type(field, "https://cdn.example.com/new.png{Enter}");
+  await focusedField("Image URL");
+  await userEvent.keyboard("https://cdn.example.com/new.png{Enter}");
   await vi.waitFor(() => expect(onExternalImage).toHaveBeenCalled());
   editor.chain().setNodeSelection(second()).deleteSelection().run();
   resolve({ src: "/api/files/new" });
@@ -6674,15 +6662,9 @@ test("embeds: inserting a video link puts the caret on a line after the embed â€
   const box = screen.getByRole("textbox", { name: "Notes" });
   await box.click();
   await userEvent.keyboard(`${END}{Enter}/youtube{Enter}`);
-  const videoField = await vi.waitFor(() => {
-    const field = document.querySelector<HTMLInputElement>(
-      '[aria-label="Video URL"]',
-    );
-    expect(field).not.toBeNull();
-    return field!;
-  });
   // Typed into the field itself: its focus arrives a frame after it shows.
-  await userEvent.type(videoField, `${YOUTUBE}{Enter}`);
+  await focusedField("Video URL");
+  await userEvent.keyboard(`${YOUTUBE}{Enter}`);
   await vi.waitFor(() =>
     expect(
       box.element().querySelector('[data-slot="markdown-embed"]'),
@@ -6743,14 +6725,8 @@ test("image: inserted by link into an empty list item, the caret moves past it â
   const box = screen.getByRole("textbox", { name: "Notes" });
   await box.click();
   await userEvent.keyboard(`${END}{Enter}/image{Enter}`);
-  const imageField = await vi.waitFor(() => {
-    const field = document.querySelector<HTMLInputElement>(
-      '[aria-label="Image URL"]',
-    );
-    expect(field).not.toBeNull();
-    return field!;
-  });
-  await userEvent.type(imageField, "/files/pic.png{Enter}");
+  await focusedField("Image URL");
+  await userEvent.keyboard("/files/pic.png{Enter}");
   await vi.waitFor(() =>
     expect(
       box.element().querySelector('img[src="/files/pic.png"]'),
