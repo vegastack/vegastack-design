@@ -18826,7 +18826,7 @@
         "whenToUse": "Installed with FileCard; use it for an agent's name on a surface many pages render but whose name card is rarely opened.",
         "whenNotToUse": "An agent's name in a thread, a picker or a list row — that is AgentName, whose card is part of the surface. A name inside a link or button is plain text (NoNameCards).",
         "version": "0.182.1",
-        "integrity": "sha256-uyoAae2r94mkE9eEM6TS7n2kjKWBoNzJlOQMOr7CH3M="
+        "integrity": "sha256-uNsEhhz+RKUjOYCRXphq10bvF7LtZNHWcX4YeaNoOcs="
       }
     },
     {

@@ -649,6 +649,16 @@ async function setTheme(page, theme) {
   await settle(page);
 }
 
+/**
+ * How long one trigger's scroll, click or focus may take. Measured on the docs export under a load
+ * matching CI's (shards 1, 4, 6, 7 and 8 at once on vdev: 505-632 s each, CI's took 410-901 s): of
+ * 1,530 clicks that landed, the slowest took 7.6 s and twelve took over 3 s; focus took at most
+ * 0.9 s. CI runs about 1.24x slower than vdev, so 7.6 s there is about 9.4 s; 10 s covers it. A
+ * covered trigger never waits on this (it goes to the keyboard at once), so only a trigger slow to
+ * answer, or one replaced under the pointer (a lazily armed row menu), pays it.
+ */
+const ACT_MS = 10_000;
+
 const THEMES = ["light", "dark"];
 
 /**
@@ -765,17 +775,37 @@ async function sweepPage(page, route, opts, record) {
     let reached = false;
     let why = "";
     try {
-      await trigger.scrollIntoViewIfNeeded({ timeout: 2_000 });
-      await trigger.click({ timeout: 2_000 });
+      await trigger.scrollIntoViewIfNeeded({ timeout: ACT_MS });
+      // Something over the trigger (another name's card left open under the resting pointer, a
+      // row's stretched link, a modal's backdrop) keeps a click retrying for its whole timeout and
+      // never lands: go straight to the keyboard instead.
+      const covered = await trigger.evaluate(
+        (el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return !hit || !(el === hit || el.contains(hit));
+        },
+        undefined,
+        { timeout: ACT_MS },
+      );
+      if (covered) throw new Error("covered");
+      await trigger.click({ timeout: ACT_MS });
       reached = true;
     } catch (error) {
-      why = /intercepts pointer events/.test(String(error))
-        ? "covered"
-        : String(error?.message ?? error)
-            .split("\n")[0]
-            .slice(0, 60);
+      why =
+        String(error?.message) === "covered" ||
+        /intercepts pointer events/.test(String(error))
+          ? "covered"
+          : String(error?.message ?? error)
+              .split("\n")[0]
+              .slice(0, 60);
       try {
-        await trigger.focus({ timeout: 1_000 });
+        // Replaced under the pointer (a lazily armed menu): no longer this trigger, and not reached.
+        if ((await trigger.count()) === 0) throw new Error("detached");
+        await trigger.focus({ timeout: ACT_MS });
         reached = await trigger.evaluate(
           (el) =>
             el === document.activeElement ||
