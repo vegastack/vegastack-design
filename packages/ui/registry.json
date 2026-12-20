@@ -2063,7 +2063,7 @@
         "@vegastack/design-tokens@^0.43.0",
         "@base-ui/react@^1.6.0"
       ],
-      "registryDependencies": ["@vegastack/thumbnail"],
+      "registryDependencies": ["@vegastack/thumbnail", "@vegastack/card"],
       "files": [
         {
           "path": "packages/ui/registry/ui/media-card.tsx",
@@ -16331,7 +16331,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -16346,8 +16346,8 @@
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/stage-color",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/text-edit-grammar",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {
@@ -16389,7 +16389,26 @@
           "path": "packages/ui/registry/ui/mini-faces.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-faces.tsx"
-        },
+        }
+      ],
+      "meta": {
+        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
+        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "version": "0.176.0"
+      }
+    },
+    {
+      "name": "mini-stages",
+      "type": "registry:ui",
+      "title": "Mini Stages",
+      "description": "A deal's stages as one compact track: the passed stages filled in their stage colours, the current one marked, the rest empty. Split from preview-card (DS-2.27).",
+      "categories": ["display"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/stage-color"],
+      "files": [
         {
           "path": "packages/ui/registry/ui/mini-stages.tsx",
           "type": "registry:ui",
@@ -16397,8 +16416,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
-        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
+        "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.176.0"
       }
     },
@@ -24383,7 +24402,7 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/card"],
       "files": [
         {
           "path": "packages/ui/registry/ui/template-card.tsx",
@@ -24398,17 +24417,42 @@
       }
     },
     {
+      "name": "hero-surface",
+      "type": "registry:ui",
+      "title": "Hero Surface",
+      "description": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "categories": ["layout", "marketing"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-surface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-surface.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
+        "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
+        "version": "0.176.0"
+      }
+    },
+    {
       "name": "hero-panel",
       "type": "registry:ui",
       "title": "Hero Panel",
-      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
+      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain), ink (a faint brand light from below) or a HeroSurface ground (aurora, conic, grain-soft). HeroArtifact is the card one artifact is drawn on.",
       "categories": ["marketing", "layout"],
       "dependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/hero-surface"],
       "files": [
         {
           "path": "packages/ui/registry/ui/hero-panel.tsx",
@@ -24441,7 +24485,8 @@
         "@vegastack/input-group",
         "@vegastack/preview-card",
         "@vegastack/template-card",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {
@@ -24490,7 +24535,8 @@
         "@vegastack/input-group",
         "@vegastack/preview-card",
         "@vegastack/template-card",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {

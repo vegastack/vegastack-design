@@ -68,9 +68,29 @@ Use `size="sm"` to set the card to the small size, which uses smaller spacing th
 `default` is a tonal surface: `bg-card`, one step off the canvas, with **no border** — depth from
 tone, not lines ([Elevation](/docs/foundations/elevation), BRD-14). `variant="outline"` is the
 tone-less bordered card (`border border-border`, no fill), for the rare card that sits on its own
-surface step and needs an edge to read. Rows inside a card separate by spacing, not dividers.
+surface step and needs an edge to read; it stays until R2, and new code sets `surface` (`tonal` or
+`plain`). Rows inside a card separate by spacing, not dividers.
 
 <ComponentPreview name="cardVariant" file="components/preview/card.tsx" />
+
+### Pattern
+
+`pattern` lays a faint texture under the content (decision 28) for the few cards that stand for a
+thing — a company, a space, an agent — and only those. `grain` is the decided texture; `dots`,
+`iso` and `mesh` are there for a page that has its reason. Each is a `surface-*` utility on its own
+layer, so the content and the card's tone are untouched.
+
+<ComponentPreview name="cardPattern" file="components/preview/card.tsx" />
+
+### Link, media and lift
+
+`href` makes the whole card one link (`linkRender` takes a router `Link`); it sinks a little when
+pressed. Put no other control inside a linked card: give it a `CardTitle` link instead.
+`media` puts a full-bleed cover on top, clipped by the card's top corners. `lift` is the hover lift
+(MOT-20): the surface widens 6px each side, never its height — on overview and template cards only.
+A `surface="plain"` card has no fill at rest; with `lift` its fill arrives on hover.
+
+<ComponentPreview name="cardLink" file="components/preview/card.tsx" />
 
 ### Spacing
 
@@ -174,6 +194,11 @@ Upstream's file plus `packages/ui/upstream/patches/card.patch`. Every hunk:
 - **API-16** — `"use client"` is added: `useRender` calls `React.useRef` internally, so the module
   needs the client boundary to import in a Server Component.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
+- **API-30, MOT-20, BRD-14 (DS-2.27)** — `Card` takes `surface` (`tonal` | `plain`), `pattern`
+  (`grain` | `dots` | `iso` | `mesh`, a `surface-*` layer under the content), `media` (a full-bleed
+  cover), `href` and `linkRender` (the card renders as one link, with `press`), `lift` (the hover
+  lift: `hover-lift` on a tonal card, `hover-lift-fill` on a plain one) and `render`. It renders
+  through `useRender`, like `CardTitle`. `MediaCard` and `TemplateCard` are presets on it.
 
 Nothing else. The `--card-spacing` mechanism, the seven parts and every other class are upstream's,
 byte for byte; the remaining diff is the repository formatter reflowing the file.

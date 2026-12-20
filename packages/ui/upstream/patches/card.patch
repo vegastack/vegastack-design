@@ -1,5 +1,5 @@
 # component: card
-# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14, LAY-34, API-67
+# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14, LAY-34, API-67, MOT-20
 # hunks:
 #   LAY-34 (DS-2.31): `CardContent` is a flex column 16px apart with a `gap` prop.
 #   API-67 (DS-2.31): `CardSkeleton`, the card's placeholder on its own surface.
@@ -19,6 +19,12 @@
 #   API-30: `Card` takes `variant` (`default` | `outline`, written as `data-variant`); `outline`
 #     is the tone-less bordered card (`border border-border`, `bg-transparent`) for the rare card
 #     that sits on its own surface step and needs an edge to read (MK, 25-09-2026; BRD-14).
+#   API-30, MOT-20, BRD-14 (design refresh DS-2.27, contract docs/plans/2026-12-20-refresh-contract.md):
+#     `Card` takes `surface` (`tonal` | `plain`), `pattern` (grain | dots | iso | mesh, a `surface-*`
+#     layer under the content), `media` (a full-bleed cover), `href` + `linkRender` (the whole card
+#     is one link, with `press`), `lift` (MOT-20's `hover-lift`, or `hover-lift-fill` on a plain
+#     card) and `render`; the root renders through `useRender` like `CardTitle`. `variant` is kept
+#     until R2. `MediaCard` and `TemplateCard` are presets on it.
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
 #     throws on import in an RSC without the boundary (`verify-rsc-safety.mjs`).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

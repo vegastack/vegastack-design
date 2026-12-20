@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/ui/logo";
 
 // Local fixture — no live third-party image dependencies in demos.
 const COVER = "/preview/landscape.svg";
@@ -296,6 +297,74 @@ export function cardAsHeading(): ReactNode {
         <CardContent>
           <p className="text-2xl font-semibold tabular-nums">12 of 20</p>
         </CardContent>
+      </Card>
+    </Wrapper>
+  );
+}
+
+/** A record card that stands for a thing: the company, its site, three facts. */
+function RecordCardBody(): ReactNode {
+  return (
+    <CardContent className="flex flex-col gap-6">
+      <div className="flex items-center gap-3">
+        <Logo name="Halo Hotels" domain="halohotels.in" size={40} />
+        <div className="min-w-0">
+          <div className="truncate font-semibold">Halo Hotels</div>
+          <div className="truncate text-sm text-muted-foreground">
+            halohotels.in · Hospitality · Pune
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-3 text-sm">
+        {[
+          ["Open deals", "1"],
+          ["Pipeline", "₹42.6 L"],
+          ["Last touch", "Yesterday"],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <div className="text-xs text-muted-foreground">{label}</div>
+            <div className="mt-0.5 font-medium tabular-nums">{value}</div>
+          </div>
+        ))}
+      </div>
+    </CardContent>
+  );
+}
+
+/** `pattern` (decision 28): a faint texture for a card that stands for a thing. Grain is the decided one. */
+export function cardPattern(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 items-start gap-6 bg-background md:grid-cols-2">
+      {(["grain", "dots", "iso", "mesh"] as const).map((pattern) => (
+        <Card key={pattern} pattern={pattern} className="py-5 [--card-spacing:--spacing(5)]">
+          <RecordCardBody />
+        </Card>
+      ))}
+    </Wrapper>
+  );
+}
+
+/** `href`, `media` and `lift`: an overview card that is one link, with a cover, lifting on hover. */
+export function cardLink(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 items-start gap-6 bg-background sm:grid-cols-2">
+      <Card
+        href="#halo"
+        lift
+        media={<img src={COVER} alt="" className="aspect-video w-full object-cover" />}
+      >
+        <CardHeader>
+          <CardTitle>Halo Hotels</CardTitle>
+          <CardDescription>Lobby rollout · 3 scenes, 14 fixtures</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card href="#kestrel" surface="plain" lift>
+        <CardHeader>
+          <CardTitle>Kestrel Malls</CardTitle>
+          <CardDescription>
+            A plain card: its fill arrives with the lift
+          </CardDescription>
+        </CardHeader>
       </Card>
     </Wrapper>
   );

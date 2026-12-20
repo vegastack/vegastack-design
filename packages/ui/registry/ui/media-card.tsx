@@ -1,10 +1,11 @@
-// @vegastack media-card@0.176.0 sha256-cHLNsAHWKck0oTsEw5nZhPkMzkmRfBSZLHLWUcbYs74=
+// @vegastack media-card@0.176.0 sha256-L/X+Z/SVxF8G7k700Wxfx1r5iRHcxOZbGBZkBqHC2FM=
 
 "use client";
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
+import { Card } from "@/components/ui/card";
 import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
 
 /** Props accepted by `MediaCard`. */
@@ -244,19 +245,22 @@ export function MediaCard({
         {timestamp}
       </div>
     ) : null;
+  // A preset on `Card` (DS-2.27): the card's ground, with the record tile's own layout.
   return (
-    <div
+    <Card
+      surface={surface ? "tonal" : "plain"}
       data-slot="media-card"
       data-surface={surface ? "" : undefined}
       data-size={size}
       className={cn(
-        "group/media-card relative flex min-w-0 text-card-foreground",
+        "group/media-card relative flex min-w-0 gap-0 overflow-visible py-0 text-card-foreground",
+        !surface && "rounded-none",
         surface &&
           cn(
             RECORD_CARD_SURFACE_CLASS,
             "has-[[data-slot=media-card-link]:focus-visible]:layer-focus",
           ),
-        lg ? "flex-col overflow-hidden" : "items-center gap-3",
+        lg ? "flex-col overflow-hidden" : "flex-row items-center gap-3",
         surface && !lg && (hasMedia ? "p-2 pe-3" : "px-3 py-2.5"),
         className,
       )}
@@ -310,6 +314,6 @@ export function MediaCard({
           {metaLine}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

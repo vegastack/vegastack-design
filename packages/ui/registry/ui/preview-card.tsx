@@ -1,10 +1,17 @@
-// @vegastack preview-card@0.176.0 sha256-yoTGZAhPWqwXTsCzVfUBnl2x7GN7cKEheC400mReXq0=
+// @vegastack preview-card@0.176.0 sha256-3f0sqTPJor7xc7YnUkvzCODoZ+jZxKR/iWoDyUYaoMg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 
 import { AgentActivity } from "@/components/ui/agent-activity";
 import { Skeleton } from "@/components/ui/skeleton";
+
+/**
+ * `MiniStages` is its own item since DS-2.27; `PreviewCard` still installs it until R2, so a card's
+ * `inline` stage track keeps working. Import it from `@/components/ui/mini-stages`.
+ * @deprecated Kept until R2.
+ */
+export { MiniStages } from "@/components/ui/mini-stages";
 
 /* ------------------------------------------------------------------------------------------------
  * PreviewCard — a designed card (L12, API-50): a title, one line, a small living preview of the

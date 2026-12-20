@@ -1,7 +1,13 @@
-// @vegastack hero-panel@0.176.0 sha256-DPu3lMacZYewn7Pzcq8WaGHoz9HCkcmWtgF0+da+bfw=
+// @vegastack hero-panel@0.176.0 sha256-tSb1TUCG0HBXxnXWX44oqB9LggZvDDg95YFUAE6JOI0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+
+import {
+  HeroSurface,
+  type HeroSurfaceTone,
+  type HeroSurfaceVariant,
+} from "@/components/ui/hero-surface";
 
 /* ------------------------------------------------------------------------------------------------
  * HeroPanel — the top of a start page (API-54; Regent operator 2026-12-16, Round 4 via
@@ -10,9 +16,10 @@ import { cn } from "@vegastack/design";
  * at one scale, overlapping a little, the centre one on top, cropped by the same edge.
  *
  * `neutral` (the default) is the surface tone with grain; `ink` is the ink panel with a faint
- * brand light from below (`stage-glow`), which falls back to the surface tone in dark. Never
- * violet. One hero per page, on a start page or a module's first-run home, never a record page.
- * Server-safe: no hooks.
+ * brand light from below (`stage-glow`), which falls back to the surface tone in dark. `aurora`,
+ * `conic` and `grain-soft` lay the panel on a `HeroSurface` (DS-2.27), with its `tone`. One hero
+ * per page, on a start page or a module's first-run home, never a record page. Server-safe: no
+ * hooks of its own (`HeroSurface` is the client part).
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `HeroPanel`. */
@@ -30,8 +37,14 @@ export interface HeroPanelProps extends Omit<
    * @default undefined
    */
   artifacts?: readonly React.ReactNode[];
-  /** `neutral`: the surface with grain. `ink`: the ink panel with a faint brand light. @default "neutral" */
-  variant?: "neutral" | "ink";
+  /**
+   * `neutral`: the surface with grain. `ink`: the ink panel with a faint brand light. `aurora`,
+   * `conic`, `grain-soft`: a `HeroSurface` ground.
+   * @default "neutral"
+   */
+  variant?: "neutral" | "ink" | HeroSurfaceVariant;
+  /** A `HeroSurface` ground's colour fields (`aurora` only). @default "accent" */
+  tone?: HeroSurfaceTone;
   /** The element the headline renders as. @default "h1" */
   titleAs?: "h1" | "h2";
 }
@@ -58,27 +71,27 @@ export function HeroPanel({
   children,
   artifacts,
   variant = "neutral",
+  tone = "accent",
   titleAs: TitleTag = "h1",
   className,
   ...props
 }: HeroPanelProps) {
+  const hero = variant !== "neutral" && variant !== "ink";
   const items = (artifacts ?? []).slice(0, 5);
   // Five fill the row from the outside in; fewer keep the middle places.
   const offset = Math.floor((5 - items.length) / 2);
-  return (
-    <section
-      data-slot="hero-panel"
-      data-variant={variant}
-      className={cn(
-        "@container/hero relative flex flex-col items-center gap-5 overflow-hidden rounded-card px-6 pt-12 text-center",
-        variant === "ink"
-          ? "stage-glow bg-ink text-ink-foreground dark:bg-surface dark:text-foreground"
-          : "surface-grain bg-surface text-foreground",
-        items.length === 0 && "pb-12",
-        className,
-      )}
-      {...props}
-    >
+  const rootClass = cn(
+    "@container/hero relative flex flex-col items-center gap-5 overflow-hidden rounded-card px-6 pt-12 text-center",
+    variant === "ink"
+      ? "stage-glow bg-ink text-ink-foreground dark:bg-surface dark:text-foreground"
+      : variant === "neutral"
+        ? "surface-grain bg-surface text-foreground"
+        : undefined,
+    items.length === 0 && "pb-12",
+    className,
+  );
+  const body = (
+    <>
       <TitleTag
         data-slot="hero-panel-title"
         className="text-2xl font-semibold text-balance @xl/hero:text-3xl"
@@ -110,6 +123,30 @@ export function HeroPanel({
           ))}
         </div>
       )}
+    </>
+  );
+  if (hero)
+    return (
+      <HeroSurface
+        data-slot="hero-panel"
+        data-variant={variant}
+        variant={variant}
+        tone={tone}
+        render={<section />}
+        className={rootClass}
+        {...(props as React.ComponentPropsWithRef<"div">)}
+      >
+        {body}
+      </HeroSurface>
+    );
+  return (
+    <section
+      data-slot="hero-panel"
+      data-variant={variant}
+      className={rootClass}
+      {...props}
+    >
+      {body}
     </section>
   );
 }
