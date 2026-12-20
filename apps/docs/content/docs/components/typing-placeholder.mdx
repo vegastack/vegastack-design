@@ -1,0 +1,82 @@
+---
+title: Typing Placeholder
+description: A prompt's hint that types the person's own example asks, one after another; still under reduced motion.
+audience: public
+registry: typing-placeholder
+status: stable
+since: 0.183.0
+a11y: moving letters hidden; the first example is read once
+preview: typingPlaceholder
+---
+
+## Install
+
+<InstallSteps name="typing-placeholder" />
+
+## Usage
+
+```tsx
+import { TypingPlaceholder } from "@/components/ui/typing-placeholder";
+
+<TypingPlaceholder
+  examples={[
+    "Check Q-219 for Orchid against Price list v7",
+    "Why did Halo's margin drop in November?",
+  ]}
+/>;
+```
+
+A start page's prompt shows what the person could ask in their own words: each example types in
+letter by letter (42ms a letter), holds for 1.8s, clears quickly, and the next one types in. It
+starts on the first example whole, so the server's first frame already reads; under reduced motion
+that first example stays, still. With no examples it renders nothing. A thin caret follows the
+letters while they move.
+
+The prompts take it as a prop rather than a child: `ComposerInput` and `InputGroupInput` accept
+`typePlaceholder={{ examples }}` and use `useTypingPlaceholder` for their own `placeholder`, held on
+the whole current ask while the field has focus.
+
+<ComponentPreview
+  name="typingPlaceholder"
+  file="components/preview/typing-placeholder.tsx"
+/>
+
+## Scope
+
+- Owns: the typing, the hold, the clearing, the caret, reduced motion and the still first frame.
+- Does not own: the examples (the host passes the person's own asks), the field it sits in.
+- Compose with: `Composer` (Home's Ask), `InputGroup` (Search, New task).
+
+## Examples
+
+### In a field
+
+`InputGroupInput typePlaceholder={{ examples }}` types the asks as the input's own placeholder;
+`placeholder` shows when there are none.
+
+<ComponentPreview
+  name="typingPlaceholderInputGroup"
+  file="components/preview/typing-placeholder.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/typing-placeholder.tsx"
+  name="TypingPlaceholderProps"
+/>
+
+## Accessibility
+
+- The moving letters and the caret are hidden from assistive tech; the first example is read once,
+  as plain text, so a screen reader never hears letters arrive.
+- Reduced motion shows the first example, still (MOT-5).
+
+<StatesTested name="typing-placeholder" />
+
+## Do / Don't
+
+<DoDont
+  do="Type the person's own asks on a start page's prompt."
+  dont="Type examples in a thread's reply box, or loop a placeholder that says what to type."
+/>

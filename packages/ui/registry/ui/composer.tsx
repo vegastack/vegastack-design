@@ -1,4 +1,4 @@
-// @vegastack composer@0.182.0 sha256-n5agJf5UH2gq5u52ICRSin3yZaIKYc/O7HmaCj1F29k=
+// @vegastack composer@0.182.0 sha256-VPmcB/BvdoJylH6HQg+z+NC0dA9JVBNQS5HMzy5Kx/o=
 
 "use client";
 
@@ -8,12 +8,9 @@ import {
   AtSign,
   ChevronDown,
   CornerDownRight,
-  File,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
   Info,
   Mic,
+  Play,
   Plus,
   RotateCw,
   Square,
@@ -22,15 +19,23 @@ import {
 } from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
+import { tileOverlayButtonClasses } from "@/lib/tile-overlay";
 
 import { Button } from "@/components/ui/button";
 import { ChatMenu } from "@/components/ui/chat-menu";
 import {
   TextEdit,
+  type MentionOption,
   type TextEditHandle,
   type TextEditProps,
 } from "@/components/ui/text-edit";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
+import { FileTile } from "@/components/ui/file-tile";
+import type { Agent } from "@/components/ui/person-hover-card";
+import {
+  useTypingPlaceholder,
+  type TypingExamples,
+} from "@/components/ui/typing-placeholder";
 import { useShownText } from "@/components/ui/inline-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
@@ -46,25 +51,28 @@ import {
  * bottom:
  *
  *   ╭──────────────────────────────────────────────────────╮
- *   │ [q3.pdf ×] [photo]                                   │  ComposerAttachments
- *   │ Ask William anything…                                │  ComposerInput
- *   │ (+) (✳ William ▾) [Plan]        Haiku 5.5 Medium ▾ (↑)│  ComposerActions
+ *   │ [▣][▣][▤]                                            │  ComposerAttachments (56px tiles)
+ *   │ Ask Quote check anything…                            │  ComposerInput
+ *   │ (+) [Plan]                                   (🎙) (↑) │  ComposerActions
  *   ╰──────────────────────────────────────────────────────╯
+ *                                Quote check ▾ · Sonnet 5.5   ComposerMeta (under the card)
  *
  *   ╭──────────────────────────────────────────────────────╮
- *   │ (✳)  Reply to William…                            (↑)│  the same card at rest (`rest`)
+ *   │ (+)  Reply to Quote check                    (🎙) (↑) │  the same card at rest (`rest`)
  *   ╰──────────────────────────────────────────────────────╯
  *
  * One radius: the card is `rounded-overlay` (24px, the grown composer). Everything inside is
  * concentric with it: the actions row sits 7px in (1px border + 6px padding), so 24 − 7 leaves a full
- * circle on its 32px controls (`corner-scope`: pills and circles), the attachments 10px in with
- * `rounded-tile` thumbnails and pill (`rounded-capsule`) file chips. A `ComposerNotice` runs edge
- * to edge on the top edge. Steers wait above the card, a failed send says so under it.
+ * circle on its 32px controls (`corner-scope`: pills and circles), and the attachment tiles sit 10px
+ * in with `--corner-composer-inner` (24 − 10 = 14). A `ComposerNotice` runs edge to edge on the top
+ * edge. Steers wait above the card; the quiet `ComposerMeta` row (agent, model, scope) and a failed
+ * send sit under it. No agent tag in the card: the thread's agent (`target`) is first in the `@` list.
  *
  * At rest (`rest`, nothing in the card focused, nothing to keep in view) the same card is one 48px
- * line: 1px border + 7px + a 32px control + 7px + 1px, so the 24px corner makes a capsule and the
- * circles inside sit 8px in, concentric (24 − 8 = 16). Only `ComposerAgent` (as its avatar) and
- * `ComposerSubmit` stay; the text shows one line. Focus, a click or a key opens it again.
+ * capsule: 1px border + 7px + a 32px control + 7px + 1px, so the 24px corner makes a capsule and the
+ * circles inside sit 8px in, concentric (24 − 8 = 16). +, the mic and `ComposerSubmit` stay; the
+ * text shows one line. Focus, a click or a key grows it back into the card (MOT-13: its height eases
+ * on `duration-layout ease-enter`).
  * ----------------------------------------------------------------------------------------------*/
 
 /**
@@ -74,7 +82,7 @@ import {
  */
 export type ComposerState = "idle" | "sending" | "running" | "stopping";
 
-/** A file going with the message: an image shows as a thumbnail, anything else as a chip. */
+/** A file going with the message: one 56px tile, a picture or video as its thumbnail, any other file as a neutral `FileTile mono`. */
 export interface ComposerAttachment {
   /** A stable id; `onRemoveAttachment` and `onRetryAttachment` receive it. */
   id: string;
@@ -82,8 +90,12 @@ export interface ComposerAttachment {
   name: string;
   /** Its media type ("image/png", "application/pdf"); picks the icon. */
   mediaType: string;
-  /** A preview URL; an image with one shows as a 56px thumbnail. @default undefined */
+  /** A preview URL: a picture or a video's frame fills its 56px tile. @default undefined */
   thumbUrl?: string;
+  /** Its size, after the name in the tile's tooltip: "2.4 MB". @default undefined */
+  size?: string;
+  /** A video's length, in the tile's corner: "0:48". @default undefined */
+  duration?: string;
   /** Upload progress 0–1 while it uploads; `undefined` once it's ready. @default undefined */
   progress?: number;
   /** Why it failed to upload, in a few words. @default undefined */
@@ -183,6 +195,7 @@ interface ComposerContextValue {
   attachments: readonly ComposerAttachment[] | undefined;
   onRemoveAttachment: ((id: string) => void) | undefined;
   onRetryAttachment: ((id: string) => void) | undefined;
+  target: Agent | undefined;
 }
 
 const ComposerContext = React.createContext<ComposerContextValue | null>(null);
@@ -264,7 +277,7 @@ const CHROME_SLOTS = new Set([
  * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
  * desktop's quick ask — and `comment` — a task's or record's comments — rest at one line
  * (placeholder · Send) until focused or given something to send, then open to the full card with
- * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new chat) — is three
+ * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new thread) — is three
  * lines with its pickers in view and never rests: there the composer IS the next step, it is
  * usually focused already, and choosing the agent or model is part of starting.
  */
@@ -286,7 +299,7 @@ export interface ComposerProps extends Omit<
   React.ComponentPropsWithRef<"div">,
   "onSubmit" | "defaultValue"
 > {
-  /** The card's parts: `ComposerNotice`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`. @default undefined */
+  /** The card's parts: `ComposerNotice`, `ComposerAttachments`, `ComposerInput`, `ComposerActions`; a `ComposerMeta` among them is drawn under the card. @default undefined */
   children?: React.ReactNode;
   /**
    * Send the message, as Markdown. The box clears at once, so the person can start the next one. A
@@ -348,6 +361,11 @@ export interface ComposerProps extends Omit<
   /** The composer's words. @default undefined */
   labels?: ComposerLabels;
   /**
+   * The agent this thread talks to: first in the `@` list (among the agents) and named by
+   * `ComposerMeta` when it is given no `agent`. The card itself carries no agent tag. @default undefined
+   */
+  target?: Agent;
+  /**
    * The card rests at one 48px line — the placeholder and Send (or Stop) — while it is empty,
    * nothing in it has focus and it holds nothing to keep in view (files, a notice, steers, an
    * error, an open menu, `holdOpen`). Focus, a click on it or a key the host sends to the box opens
@@ -361,7 +379,7 @@ export interface ComposerProps extends Omit<
   holdOpen?: boolean;
   /**
    * Which composer this is: `chat` (a thread, an agent page, quick ask) or `comment` (a record's
-   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new chat:
+   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new thread:
    * three lines with the pickers in view, never at rest). @default "chat"
    */
   variant?: ComposerVariant;
@@ -427,9 +445,18 @@ export function Composer({
   holdOpen = false,
   variant = "chat",
   onSent,
+  target,
   className,
   ...props
 }: ComposerProps) {
+  // The quiet row under the card is given among the parts; it is drawn after the card.
+  const parts = React.Children.toArray(children);
+  const meta = parts.filter(
+    (child) => React.isValidElement(child) && child.type === ComposerMeta,
+  );
+  const inCard = meta.length
+    ? parts.filter((child) => !meta.includes(child))
+    : children;
   // The chat and comment boxes rest by default; the hero never does.
   const rest = variant === "hero" ? false : (restProp ?? true);
   const [body, setBody] = React.useState(defaultValue ?? "");
@@ -549,7 +576,7 @@ export function Composer({
     !steers?.length &&
     !hasAttachments &&
     state !== "sending" &&
-    !holdsOpen(children);
+    !holdsOpen(inCard);
   const [resting, setResting] = React.useState(mayRest);
   const wasResting = React.useRef(resting);
   React.useEffect(() => {
@@ -633,6 +660,7 @@ export function Composer({
     attachments,
     onRemoveAttachment,
     onRetryAttachment,
+    target,
   };
 
   return (
@@ -818,7 +846,7 @@ export function Composer({
               : undefined
           }
         >
-          {children}
+          {inCard}
           {dragging ? (
             <div
               aria-hidden
@@ -829,6 +857,7 @@ export function Composer({
             </div>
           ) : null}
         </div>
+        {meta}
         {error ? (
           <p
             id={errorId}
@@ -912,7 +941,7 @@ export function ComposerNotice({
       data-tone={tone}
       role={live ? "status" : undefined}
       className={cn(
-        "flex min-h-9 min-w-0 animate-in items-center gap-2 border-b border-chat-hairline py-1 ps-3.5 pe-3.5 text-xs text-muted-foreground duration-quick ease-enter fade-in-0 has-[button]:pe-1.5",
+        "flex min-h-9 min-w-0 animate-in items-center gap-2 border-b border-thread-hairline py-1 ps-3.5 pe-3.5 text-xs text-muted-foreground duration-quick ease-enter fade-in-0 has-[button]:pe-1.5",
         className,
       )}
       {...props}
@@ -969,6 +998,9 @@ export interface ComposerAgentProps extends Omit<
 }
 
 /**
+ * @deprecated The card carries no agent tag any more (DS-2.41): pass the thread's agent as
+ * `target` and name it in `ComposerMeta`. Kept until R2 as a picker's trigger and menu item.
+ *
  * `ComposerAgent` — who the message goes to, first in `ComposerActionsStart` after +: the
  * agent's avatar, its name and ▾, as one round ghost button. A long name truncates (the whole name
  * stays in its accessible name and its hover title). A resting card hides it with the other
@@ -1040,48 +1072,46 @@ export function ComposerAgent({
  * Attachments
  * ----------------------------------------------------------------------------------------------*/
 
-/** A long name keeps its start and its extension: "quarterly-pri…-2026.pdf". */
-function middleEllipsis(name: string, max = 28): string {
-  if (name.length <= max) return name;
-  const tail = Math.min(10, Math.floor(max / 2) - 1);
-  return `${name.slice(0, max - tail - 1)}…${name.slice(-tail)}`;
-}
-
-/** A file's type icon, as an element (never a component made during render). */
-function fileIcon(mediaType: string): React.ReactNode {
-  const props = { "aria-hidden": true, className: "size-3.5" } as const;
-  if (mediaType.startsWith("image/")) return <FileImage {...props} />;
-  if (
-    mediaType.includes("sheet") ||
-    mediaType.includes("excel") ||
-    mediaType === "text/csv"
-  )
-    return <FileSpreadsheet {...props} />;
-  if (
-    mediaType.startsWith("text/") ||
-    mediaType.includes("pdf") ||
-    mediaType.includes("word") ||
-    mediaType.includes("document")
-  )
-    return <FileText {...props} />;
-  return <File {...props} />;
-}
-
-/** Upload progress as a still ring (0–1), the conic ring `upload-panel` draws. */
-function ProgressRing({ value }: { value: number }) {
+/** Upload progress as a still ring (0–1): a quiet track and the done arc, over a picture in glass. */
+function ProgressRing({
+  value,
+  onPicture,
+}: {
+  value: number;
+  onPicture: boolean;
+}) {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
-  return (
+  const ring = (
     <span
       aria-hidden
       data-slot="composer-attachment-progress"
-      className="block size-3.5 shrink-0 rounded-full [mask-image:radial-gradient(farthest-side,transparent_calc(100%-var(--spacing)*0.5),black_calc(100%-var(--spacing)*0.25))]"
+      className={cn(
+        "block shrink-0 rounded-full [mask-image:radial-gradient(farthest-side,transparent_calc(100%-2.5px),black_calc(100%-2px))]",
+        onPicture ? "size-5" : "size-5.5",
+      )}
       style={{
-        backgroundImage: `conic-gradient(var(--foreground) ${percent}%, var(--border) 0)`,
+        backgroundImage: onPicture
+          ? `conic-gradient(var(--scrim-foreground) ${percent}%, color-mix(in oklab, var(--scrim-foreground) 35%, transparent) 0)`
+          : `conic-gradient(color-mix(in oklab, var(--foreground) 70%, transparent) ${percent}%, color-mix(in oklab, var(--foreground) 15%, transparent) 0)`,
       }}
     />
   );
+  return onPicture ? (
+    <span className="grid size-8 place-items-center rounded-full bg-scrim/45 backdrop-blur-sm">
+      {ring}
+    </span>
+  ) : (
+    ring
+  );
 }
 
+/**
+ * One attachment: a 56px tile for every kind, its corner nested in the card's
+ * (`--corner-composer-inner`, through the row's `corner-scope`). A picture or a video's frame fills it (a video adds a play mark and
+ * its length); any other file is a neutral `FileTile mono`. Uploading dims it under a filling ring;
+ * one that didn't upload shows Try again in its centre. ✕ shows on hover and keyboard focus
+ * (always on a touch screen); Backspace or Delete on the focused tile takes it off.
+ */
 function AttachmentItem({
   attachment,
   onRemove,
@@ -1095,119 +1125,155 @@ function AttachmentItem({
   onRetry?: (id: string) => void;
   labels?: ComposerLabels;
 }) {
-  const { id, name, mediaType, thumbUrl, progress, error } = attachment;
+  const { id, name, mediaType, thumbUrl, size, duration, progress, error } =
+    attachment;
   const uploading = progress !== undefined && !error;
   const removeLabel = labels?.removeAttachment?.(name) ?? `Remove ${name}`;
   const retryLabel = labels?.retryAttachment?.(name) ?? `Try ${name} again`;
   const state = error ? "error" : uploading ? "uploading" : "ready";
-  const percent = uploading ? Math.round(progress * 100) : null;
-  const remove = onRemove ? (
-    <Button
-      size="icon-xs"
-      variant="ghost"
-      aria-label={removeLabel}
-      data-slot="composer-attachment-remove"
-      disabled={disabled}
-      onClick={() => onRemove(id)}
-      className="size-6 rounded-capsule text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3"
-    >
-      <X aria-hidden />
-    </Button>
-  ) : null;
-
-  if (mediaType.startsWith("image/") && thumbUrl) {
-    return (
-      <li
-        data-slot="composer-attachment"
-        data-kind="image"
-        data-state={state}
-        title={error ? `${name} — ${error}` : name}
-        className="group/attachment relative size-14 shrink-0 overflow-hidden rounded-tile border border-chat-hairline bg-chat-card"
-      >
-        <img
-          src={thumbUrl}
-          alt={name}
-          className={cn(
-            "size-full object-cover",
-            (uploading || error) && "opacity-50",
-          )}
-        />
-        {uploading ? (
-          <span className="absolute inset-0 grid place-items-center">
-            <ProgressRing value={progress} />
-          </span>
-        ) : null}
-        {error ? (
-          <span className="absolute inset-0 grid place-items-center">
-            {onRetry ? (
-              <Button
-                size="icon-xs"
-                variant="secondary"
-                aria-label={retryLabel}
-                disabled={disabled}
-                onClick={() => onRetry(id)}
-                className="rounded-capsule"
-              >
-                <RotateCw aria-hidden />
-              </Button>
-            ) : (
-              <TriangleAlert aria-hidden className="size-4 text-warning-text" />
-            )}
-          </span>
-        ) : null}
-        {remove ? (
-          <span className="absolute end-0.5 top-0.5 rounded-full bg-background opacity-0 transition-opacity duration-instant group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100">
-            {remove}
-          </span>
-        ) : null}
-        <span className="sr-only">
-          {percent !== null ? `${percent}%` : error ? error : ""}
-        </span>
-      </li>
-    );
-  }
-
+  const percent = uploading
+    ? Math.round(Math.min(1, Math.max(0, progress)) * 100)
+    : null;
+  const video = mediaType.startsWith("video/");
+  const picture = !!thumbUrl && (video || mediaType.startsWith("image/"));
+  const named =
+    percent !== null
+      ? `${name}, ${percent}%`
+      : error
+        ? `${name}, ${error}`
+        : name;
   return (
     <li
       data-slot="composer-attachment"
-      data-kind="file"
+      data-kind={picture ? (video ? "video" : "image") : "file"}
       data-state={state}
-      title={error ? `${name} — ${error}` : name}
-      className="flex h-8 max-w-64 shrink-0 items-center gap-1.5 rounded-capsule border border-chat-hairline bg-chat-card ps-2 pe-1 text-xs"
+      className="group/attachment relative size-14 shrink-0 overflow-hidden rounded-(--corner-inner)"
     >
-      <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
-        {uploading ? (
-          <ProgressRing value={progress} />
-        ) : error ? (
-          <TriangleAlert aria-hidden className="size-3.5 text-warning-text" />
-        ) : (
-          fileIcon(mediaType)
-        )}
-      </span>
-      <span className="min-w-0 truncate whitespace-nowrap">
-        {middleEllipsis(name)}
-      </span>
-      {percent !== null ? (
-        <span className="shrink-0 text-muted-foreground tabular-nums">
-          {percent}%
-        </span>
-      ) : null}
-      {error ? (
-        <span className="shrink-0 text-muted-foreground">{error}</span>
-      ) : null}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <span
+              role="img"
+              tabIndex={0}
+              aria-label={named}
+              data-slot="composer-attachment-tile"
+              onKeyDown={(event) => {
+                if (
+                  (event.key === "Backspace" || event.key === "Delete") &&
+                  onRemove &&
+                  !disabled
+                ) {
+                  event.preventDefault();
+                  onRemove(id);
+                }
+              }}
+              className={cn(
+                "absolute inset-0 block rounded-[inherit] outline-none",
+                picture && "bg-muted",
+              )}
+            />
+          }
+        >
+          <span
+            className={cn(
+              "absolute inset-0",
+              (uploading || error) && "opacity-45",
+            )}
+          >
+            {picture ? (
+              <img src={thumbUrl} alt="" className="size-full object-cover" />
+            ) : uploading || error ? (
+              // A file on its way, or one that didn't upload: the neutral tile alone under the
+              // ring or Try again.
+              <span className="block size-full bg-file-mono" />
+            ) : (
+              <FileTile
+                aria-hidden
+                mono
+                contentType={mediaType}
+                name={name}
+                size={44}
+                className="size-full rounded-none"
+              />
+            )}
+          </span>
+          {picture ? (
+            // A hairline inside the picture, so a white photo keeps its edge.
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
+            />
+          ) : null}
+          {video && picture && state === "ready" ? (
+            <>
+              <span
+                aria-hidden
+                className="absolute inset-0 grid place-items-center"
+              >
+                <span className="grid size-6 place-items-center rounded-full bg-scrim/40 text-scrim-foreground backdrop-blur-sm">
+                  <Play className="ms-px size-3 fill-current" />
+                </span>
+              </span>
+              {duration ? (
+                <span
+                  aria-hidden
+                  className="absolute end-1 bottom-1 rounded-mark bg-scrim/50 px-1 text-2xs leading-3.5 font-medium text-scrim-foreground tabular-nums"
+                >
+                  {duration}
+                </span>
+              ) : null}
+            </>
+          ) : null}
+          {uploading ? (
+            <span className="absolute inset-0 grid place-items-center">
+              <ProgressRing value={progress} onPicture={picture} />
+            </span>
+          ) : null}
+          {error && !onRetry ? (
+            <span className="absolute inset-0 grid place-items-center">
+              <TriangleAlert aria-hidden className="size-4 text-warning-text" />
+            </span>
+          ) : null}
+        </TooltipTrigger>
+        <TooltipContent>
+          {name}
+          {size ? <span className="opacity-70"> · {size}</span> : null}
+        </TooltipContent>
+      </Tooltip>
       {error && onRetry ? (
+        <Button
+          variant="ghost"
+          aria-label={retryLabel}
+          data-slot="composer-attachment-retry"
+          disabled={disabled}
+          onClick={() => onRetry(id)}
+          className="absolute inset-0 grid size-auto h-auto place-items-center rounded-[inherit] p-0 hover:bg-transparent dark:hover:bg-transparent"
+        >
+          <span className="grid size-7 place-items-center rounded-full bg-background/85 text-destructive-text shadow-[0_0_0_1px_var(--thread-hairline)]">
+            <RotateCw
+              aria-hidden
+              className="size-3.5 text-destructive-text"
+              strokeWidth={2.2}
+            />
+          </span>
+        </Button>
+      ) : null}
+      {onRemove ? (
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={retryLabel}
+          aria-label={removeLabel}
+          data-slot="composer-attachment-remove"
           disabled={disabled}
-          onClick={() => onRetry(id)}
-          className="size-6 rounded-capsule text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-3"
+          onClick={() => onRemove(id)}
+          className={cn(
+            tileOverlayButtonClasses,
+            "absolute end-1 top-1 size-4.5 min-w-0 opacity-0 transition-opacity duration-quick ease-standard group-focus-within/attachment:opacity-100 group-hover/attachment:opacity-100 pointer-coarse:opacity-100 [&_svg:not([class*='size-'])]:size-3",
+          )}
         >
-          <RotateCw aria-hidden />
+          <X aria-hidden strokeWidth={2.5} />
         </Button>
       ) : null}
-      {remove}
     </li>
   );
 }
@@ -1225,13 +1291,14 @@ export interface ComposerAttachmentsProps extends Omit<
 }
 
 /**
- * `ComposerAttachments` — one row above the text: the root's `attachments` (an image with a
- * `thumbUrl` as a 56px thumbnail, anything else as a chip with a middle-ellipsis name, progress as
- * a still ring, a failure with ↻), then its children. It scrolls sideways and fades at the edge it
- * can scroll toward; with nothing in it, it renders nothing.
+ * `ComposerAttachments` — one row above the text, one height: the root's `attachments` as 56px
+ * tiles 8px apart (pictures and videos as thumbnails, other files as neutral tiles with a
+ * monochrome glyph; a ring while uploading, Try again when it didn't upload, ✕ on hover), then
+ * its children. Many scroll sideways and fade at the edge that has more (`scroll-edge-x`); with
+ * nothing in it, it renders nothing.
  *
  * @example
- * <Composer attachments={files} onRemoveAttachment={remove}>
+ * <Composer attachments={files} onRemoveAttachment={remove} onRetryAttachment={retry}>
  *   <ComposerAttachments><ComposerChip readOnly>SR-12</ComposerChip></ComposerAttachments>
  *   <ComposerInput />
  * </Composer>
@@ -1280,21 +1347,14 @@ export function ComposerAttachments({
       data-slot="composer-attachments"
       data-fade-start={edges.start ? "" : undefined}
       data-fade-end={edges.end ? "" : undefined}
-      // A11Y-6: while the row overflows (a fade shows) it is a tab stop, so a keyboard can scroll
-      // to the attachments past the edge even when none of them has a button.
+      // A11Y-6: while the row overflows it is a tab stop, so a keyboard can scroll to the chips past
+      // the edge even when none of them has a button.
       tabIndex={edges.start || edges.end ? 0 : undefined}
       onScroll={measure}
       className={cn(
-        "relative flex min-w-0 items-center gap-1.5 overflow-x-auto px-2.5 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        edges.end &&
-          !edges.start &&
-          "[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-2rem),transparent)]",
-        edges.start &&
-          !edges.end &&
-          "[mask-image:linear-gradient(to_left,black_calc(100%-2rem),transparent)] rtl:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]",
-        edges.start &&
-          edges.end &&
-          "[mask-image:linear-gradient(to_right,transparent,black_2rem,black_calc(100%-2rem),transparent)]",
+        // 10px in from the card's outer edge (1px border + 9px), so the card's 24 less 10 leaves
+        // the tiles and chips `--corner-composer-inner` (14): their own corner scope.
+        "relative flex min-w-0 items-center gap-2 overflow-x-auto px-[9px] pt-[9px] corner-scope scroll-edge-x [--corner-outer:var(--corner-composer-inner)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       {...props}
@@ -1397,6 +1457,43 @@ function useTypedOnce(
   return typing && text ? text.slice(0, typed ?? undefined) : text;
 }
 
+const NO_EXAMPLES: readonly string[] = [];
+
+/**
+ * The `@` list with the thread's agent first among the agents: when the menu offers agents, the
+ * query is empty or in its name, and it is active. Another kind asked alone leaves it out.
+ */
+function targetFirst(
+  mentions: NonNullable<TextEditProps["mentions"]>,
+  target: Agent,
+): NonNullable<TextEditProps["mentions"]> {
+  const id = target.id;
+  if (!id || target.status !== "active") return mentions;
+  if (!mentions.kinds.some((kind) => kind.id === "agent")) return mentions;
+  return {
+    ...mentions,
+    cacheKey:
+      mentions.cacheKey === undefined
+        ? undefined
+        : `${mentions.cacheKey}\u0000target:${id}`,
+    search: async (query, options) => {
+      const found = await mentions.search(query, options);
+      if (options.only && options.only !== "agent") return found;
+      const words = query.trim().toLowerCase();
+      if (words && !target.name.toLowerCase().includes(words)) return found;
+      const own: MentionOption = found.find(
+        (option) => option.kind === "agent" && option.id === id,
+      ) ?? {
+        kind: "agent",
+        id,
+        label: target.name,
+        description: target.description ?? undefined,
+      };
+      return [own, ...found.filter((option) => option !== own)];
+    },
+  };
+}
+
 /** Markdown's escapable punctuation: `\\*` is a literal `*`. */
 const ESCAPED = /\\([!-/:-@[-`{-~])/gu;
 
@@ -1412,14 +1509,17 @@ export interface ComposerInputProps {
    */
   workingPlaceholder?: string;
   /**
-   * Type the placeholder out once, on this surface's first view: name the surface (`"home"`,
-   * `"new-notebook"`). The first time it mounts in a browser session the placeholder types itself
-   * out letter by letter, then stays still; it never types again on that surface and never loops.
-   * Under reduced motion it is whole from the start (MOT-18). For a prompt on a start page, not a
-   * thread's reply box.
+   * The person's own example asks, typed one after another while the box is empty and unfocused
+   * (`{ examples }`, a `TypingPlaceholder`): each types in, holds, then clears for the next. It
+   * starts on the first example whole; under reduced motion that one stays, still; no examples,
+   * `placeholder`. Focus holds it on the whole current ask. For a prompt on a start page (Home's
+   * Ask), not a thread's reply box.
+   *
+   * A string (deprecated, kept until R2) names a surface whose `placeholder` types itself out once,
+   * on that surface's first view in a browser session, then stays still (MOT-18).
    * @default undefined
    */
-  typePlaceholder?: string;
+  typePlaceholder?: string | TypingExamples;
   /** Lines tall at rest. @default 2 (3 in the `hero` composer) */
   minRows?: number;
   /** Lines it grows to before it scrolls inside. @default 8 */
@@ -1463,17 +1563,32 @@ export function ComposerInput({
 }: ComposerInputProps) {
   const composer = useComposer("ComposerInput");
   const minRows = minRowsProp ?? (composer.variant === "hero" ? 3 : 2);
+  const [focused, setFocused] = React.useState(false);
+  const examples =
+    typeof typePlaceholder === "object"
+      ? typePlaceholder.examples
+      : NO_EXAMPLES;
+  const typed = useTypingPlaceholder(examples, { paused: focused });
+  const asked = examples.length ? typed : placeholder;
   const shownPlaceholder = useTypedOnce(
     composer.resting
-      ? (restPlaceholder ?? placeholder)
+      ? (restPlaceholder ?? asked)
       : composer.working
         ? (workingPlaceholder ?? placeholder)
-        : placeholder,
-    typePlaceholder,
+        : asked,
+    typeof typePlaceholder === "string" ? typePlaceholder : undefined,
+  );
+  // The thread's agent leads the agents in the `@` list.
+  const target = composer.target;
+  const targeted = React.useMemo(
+    () => (mentions && target ? targetFirst(mentions, target) : mentions),
+    [mentions, target],
   );
   return (
     <div
       data-slot="composer-input"
+      onFocus={examples.length ? () => setFocused(true) : undefined}
+      onBlur={examples.length ? () => setFocused(false) : undefined}
       className={cn(
         "min-w-0",
         // At rest: one line on the controls' centre line (a resting card is always empty).
@@ -1502,7 +1617,7 @@ export function ComposerInput({
           inset="none"
           saving={composer.sending}
           disabled={composer.disabled}
-          mentions={mentions}
+          mentions={targeted}
           mentionHref={mentionHref}
           mentionImage={mentionImage}
           mentionStatus={mentionStatus}
@@ -1588,7 +1703,7 @@ export function ComposerActionsStart({
       className={cn(
         // On a narrow card the model gives way first: this group shrinks a quarter as fast.
         "flex min-w-0 shrink-[0.25] items-center gap-1",
-        // At rest: only what it keeps (a live mic), before the text; nothing kept, nothing.
+        // At rest: only what it keeps (+), before the text; nothing kept, nothing.
         "group-data-rest/composer:-order-1 group-data-rest/composer:shrink-0 group-data-rest/composer:*:not-data-rest-keep:hidden group-data-rest/composer:not-has-data-rest-keep:hidden",
         className,
       )}
@@ -1624,12 +1739,121 @@ export function ComposerActionsEnd({
         // its words, so the agent's face and name stay whole beside Send; the model is one tap
         // away and the trigger's name still says it (operator 16-12-2026, MK26).
         "@max-sm/composer:**:data-[slot=context-ring-percent]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-model]:hidden @max-sm/composer:**:data-[slot=model-effort-menu-effort]:hidden @max-sm/composer:*:data-[slot=context-ring]:px-2 @max-sm/composer:*:data-[slot=model-effort-menu]:px-2",
-        // At rest: Send or Stop only.
+        // At rest: the mic, then Send or Stop.
         "group-data-rest/composer:*:not-data-rest-keep:hidden",
         className,
       )}
       {...props}
     />
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Meta — the quiet row under the card
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Props accepted by `ComposerMeta`. */
+export interface ComposerMetaProps extends Omit<
+  React.ComponentPropsWithRef<"div">,
+  "children"
+> {
+  /**
+   * Who the message goes to: a picker's trigger (`ComposerMetaButton`) that opens the agents with
+   * the current one checked. @default the root's `target` name, as text
+   */
+  agent?: React.ReactNode;
+  /** The model and effort: a `ModelEffortMenu` (`className="h-6 px-1.5"`) or its words. @default undefined */
+  model?: React.ReactNode;
+  /** Where the thread is about, when it says: a record or a place. @default undefined */
+  scope?: React.ReactNode;
+}
+
+/**
+ * `ComposerMeta` — agent, model and scope in a quiet 24px row under the card, at its end, apart by
+ * a middle dot (the card itself carries no agent tag). Give it as a direct part of `Composer` (not
+ * inside your own component, which the root can't see into); the root draws it under the card, at
+ * rest too. Show it only to people who can change the agent or
+ * the model; leave it out otherwise.
+ *
+ * @example
+ * <Composer target={agent}>
+ *   <ComposerInput placeholder="Reply to Quote check" />
+ *   <ComposerActions>…</ComposerActions>
+ *   <ComposerMeta
+ *     agent={<ChatMenu side="top" align="end" trigger={<ComposerMetaButton>Quote check</ComposerMetaButton>}>{agents}</ChatMenu>}
+ *     model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
+ *   />
+ * </Composer>
+ */
+export function ComposerMeta({
+  agent,
+  model,
+  scope,
+  className,
+  ...props
+}: ComposerMetaProps) {
+  const { target } = useComposer("ComposerMeta");
+  const parts = [scope, agent ?? target?.name, model].filter(
+    (part) => part !== undefined && part !== null && part !== false,
+  );
+  if (!parts.length) return null;
+  return (
+    <div
+      data-slot="composer-meta"
+      className={cn(
+        "flex h-6 min-w-0 items-center justify-end gap-1.5 px-3 text-xs text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {parts.map((part, index) => (
+        <React.Fragment key={index}>
+          {index ? <span aria-hidden>·</span> : null}
+          {typeof part === "string" ? (
+            <span className="min-w-0 truncate">{part}</span>
+          ) : (
+            part
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+/** Props accepted by `ComposerMetaButton`. */
+export interface ComposerMetaButtonProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "size" | "variant"
+> {
+  /** Its words: the agent's name. */
+  children: React.ReactNode;
+}
+
+/**
+ * `ComposerMetaButton` — a quiet trigger for `ComposerMeta`: the words and a small ▾, muted until
+ * hovered or open. A picker renders it (`<ChatMenu trigger={<ComposerMetaButton>…</ComposerMetaButton>}>`).
+ *
+ * @example
+ * <ComposerMetaButton>Quote check</ComposerMetaButton>
+ */
+export function ComposerMetaButton({
+  children,
+  className,
+  ...props
+}: ComposerMetaButtonProps) {
+  return (
+    <Button
+      variant="ghost"
+      data-slot="composer-meta-button"
+      className={cn(
+        "h-6 min-w-0 gap-1 rounded-capsule px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground aria-expanded:bg-state-hover aria-expanded:text-foreground [&_svg:not([class*='size-'])]:size-3",
+        className,
+      )}
+      {...props}
+    >
+      <span className="min-w-0 truncate">{children}</span>
+      <ChevronDown aria-hidden />
+    </Button>
   );
 }
 
@@ -1716,6 +1940,8 @@ export function ComposerAddButton({
           <ComposerIconButton
             aria-label={label}
             data-slot="composer-add"
+            // The resting capsule keeps + (the design's rest: +, the hint, the mic, Send).
+            data-rest-keep=""
             {...props}
           >
             <Plus aria-hidden />
@@ -1731,6 +1957,7 @@ export function ComposerAddButton({
       aria-label={label}
       tooltip={label}
       data-slot="composer-add"
+      data-rest-keep=""
       {...props}
     >
       <Plus aria-hidden />
@@ -1842,8 +2069,9 @@ export function ComposerMic({
             aria-busy={busy || undefined}
             data-slot="composer-mic"
             data-state={state}
-            // A listening mic stays in reach when the card rests, so it can always be stopped.
-            data-rest-keep={live ? "" : undefined}
+            // The resting capsule keeps the mic, so speaking starts from it and a listening mic
+            // can always be stopped.
+            data-rest-keep=""
             disabled={!live && (disabled || composer.disabled)}
             onClick={onToggle}
             style={

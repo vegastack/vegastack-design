@@ -194,6 +194,19 @@ and pills, concentric with it. A multi-line group (with a Textarea) stays `round
 </InputGroup>
 ```
 
+### Typing placeholder
+
+`InputGroupInput typePlaceholder={{ examples }}` types the person's own example asks as the field's
+placeholder, one after another ([`TypingPlaceholder`](/docs/components/typing-placeholder)): each
+types in, holds, then clears. It starts on the first example whole; under reduced motion that one
+stays, still; focus holds the whole current ask. With no examples, `placeholder` shows. For a start
+page's prompt (Search, New task), never a field whose placeholder says what to type.
+
+<ComponentPreview
+  name="typingPlaceholderInputGroup"
+  file="components/preview/typing-placeholder.tsx"
+/>
+
 ## API Reference
 
 <ApiTable path="lib/api-props.ts" name="InputGroupAddonProps" />
@@ -201,8 +214,9 @@ and pills, concentric with it. A multi-line group (with a Textarea) stays `round
 <ApiTable path="lib/api-props.ts" name="InputGroupButtonProps" />
 
 `InputGroup` adds one prop, `shape` (`"rect" | "pill"`, default `"rect"`; see Shape above).
-`InputGroupInput`, `InputGroupTextarea` and `InputGroupText` add no props of their own — each
-accepts everything the underlying element accepts.
+`InputGroupInput` adds `typePlaceholder` (`{ examples: readonly string[] }`; see Typing placeholder
+above). `InputGroupTextarea` and `InputGroupText` add no props of their own — each accepts
+everything the underlying element accepts.
 
 ## Accessibility
 
@@ -254,6 +268,8 @@ aria-invalid:ring-0`, which existed only to cancel the ring `Input` and `Textare
   `Textarea`, both Base UI `Field.Control`s, so inside a `Field` they take their label, description
   and error ids and `aria-invalid` from it.
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
+- **MOT-18** (amended 20-12-2026, DS-2.41) — `InputGroupInput` takes `typePlaceholder={{ examples }}`:
+  `useTypingPlaceholder` drives its `placeholder`, held while it has focus.
 - **FOC-16** — text entry shows hover as a darker `input-hover` border, focus as the `input-focus`
   border alone (no ring or glow; an invalid field keeps only its destructive border), and read-only
   as a faint `readonly` fill on a transparent border. Operator, Regent, 2026-10-31; halo removed

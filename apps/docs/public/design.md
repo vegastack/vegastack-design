@@ -3779,7 +3779,7 @@ on `instant`; a check glyph arrives scale .9→1 on `quick`; tabs share one slid
 on Base UI's `--active-tab-*` (`motion-indicator`); lists insert and remove with
 `motion-list-insert`/`motion-list-remove`; a changed number rises with `motion-number`; a sent
 message lifts with `motion-send`; a start page's prompt may type its placeholder out once, on the
-surface's first view, then hold it still and never loop (MOT-18, `ChatComposerInput typePlaceholder`);
+surface's first view, then hold it still, or cycle the person's own example asks (`typePlaceholder={{ examples }}`, `TypingPlaceholder`; reduced motion shows the first, still) (MOT-18, `ComposerInput typePlaceholder`);
 the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state

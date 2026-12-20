@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a024ebfab7ff3a1b365e2c89ff389319783a45b8626d6aca3b77bc3f9fec5f3f",
+  "contractSha256": "caf2af03ecb06b500a6dc46f34ad8fee491b9f54a7b82583c78d03e01a6e08c6",
   "expectedCounts": {
-    "totalRegistryItems": 974,
-    "components": 362,
+    "totalRegistryItems": 975,
+    "components": 363,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -480,6 +480,17 @@
         "packages/ui/registry/ui/composer.tsx"
       ],
       "docsSlug": "/docs/components/composer",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "typing-placeholder",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/typing-placeholder.tsx"
+      ],
+      "docsSlug": "/docs/components/typing-placeholder",
       "contractStatus": "reconciled"
     },
     {

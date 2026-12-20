@@ -1,18 +1,10 @@
-// @vegastack thread-message@0.178.0 sha256-lSgfLr9IpdAyzLKCLLjOPUHDfmovINcF3/DXh0dUKM0=
+// @vegastack thread-message@0.178.0 sha256-F90bf011fRE3rEz7+cT3hOJ0GHI82ZcI3B4bjPT1IxM=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import {
-  ArrowDown,
-  Clock3,
-  FileText,
-  Pencil,
-  Quote,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { ArrowDown, Clock3, Pencil, Quote, RotateCcw, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -21,7 +13,7 @@ import {
   type Agent,
 } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
-import { WorkChip } from "@/components/ui/work-chip";
+import { FileTile } from "@/components/ui/file-tile";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
   markdownAsShown,
@@ -132,7 +124,7 @@ export interface ThreadMessageProps {
   side?: "own" | "other";
   /** Who wrote it; named above an `other` message. @default undefined */
   author?: Person;
-  /** Files attached to the message: images as thumbnails above it, others as chips. @default undefined */
+  /** Files attached to the message, above it in one row of 56px tiles: pictures as thumbnails, other files as neutral `FileTile mono`. @default undefined */
   files?: readonly ThreadMessageFile[];
   /** Opens an attached file. @default undefined */
   onOpenFile?: (file: ThreadMessageFile) => void;
@@ -163,7 +155,7 @@ export interface ThreadMessageProps {
 }
 
 /**
- * A person's message in a thread: their Markdown rendered (mentions as chips), images as thumbnails
+ * A person's message in a thread: their Markdown rendered (mentions as chips), its files as 56px tiles
  * 6 above it, in a bubble (`rounded-bubble`, 16 × 10 padding, at most 82% wide). Your own sit on
  * the right in the agent's tint (inside an `AgentScope`; the accent outside one); someone else's on
  * the left under their name, on `muted`. A long message clamps at nine lines, fading in the
@@ -217,8 +209,6 @@ function ThreadMessage({
     return () => observer.disconnect();
   }, [text, clampLines]);
 
-  const images = files?.filter((f) => f.mediaType.startsWith("image/")) ?? [];
-  const others = files?.filter((f) => !f.mediaType.startsWith("image/")) ?? [];
   const clipped = overflows && !open;
   const align = own ? "justify-end" : "justify-start";
 
@@ -249,46 +239,58 @@ function ThreadMessage({
           ) : null}
         </div>
       ) : null}
-      {images.length || others.length ? (
+      {files?.length ? (
+        // What you attached: the composer's 56px tiles, above the bubble on its side; each opens
+        // the viewer. A picture keeps its box before it loads (T2).
         <div
           data-slot="thread-message-files"
-          className="mb-1.5 flex max-w-[82%] flex-col gap-1.5"
+          className={cn(
+            "mb-1.5 flex max-w-[82%] flex-wrap gap-2 corner-scope [--corner-outer:var(--corner-composer-inner)]",
+            align,
+          )}
         >
-          {images.length ? (
-            <div
-              data-slot="thread-message-images"
-              className={cn("flex max-w-full flex-wrap gap-1.5", align)}
-            >
-              {images.map((file) => (
-                <Button
-                  key={file.url}
-                  variant="ghost"
-                  onClick={() => onOpenFile?.(file)}
-                  aria-label={`Open ${nameOf(file) ?? "image"}`}
-                  className="size-14 overflow-hidden rounded-tile border border-thread-hairline p-0"
-                >
-                  <img
-                    src={file.url}
-                    alt=""
-                    className="size-full object-cover"
-                    loading="lazy"
+          {files.map((file) => {
+            const name = nameOf(file);
+            const picture = file.mediaType.startsWith("image/") && !!file.url;
+            return (
+              <Button
+                key={file.url}
+                variant="ghost"
+                data-slot="thread-message-file"
+                data-kind={picture ? "image" : "file"}
+                onClick={onOpenFile ? () => onOpenFile(file) : undefined}
+                aria-label={`Open ${name ?? (picture ? "image" : "file")}`}
+                title={name}
+                className="relative size-14 overflow-hidden rounded-(--corner-inner) p-0"
+              >
+                {picture ? (
+                  <>
+                    <img
+                      src={file.url}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="size-full object-cover"
+                      loading="lazy"
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--thread-hairline)]"
+                    />
+                  </>
+                ) : (
+                  <FileTile
+                    aria-hidden
+                    mono
+                    contentType={file.mediaType}
+                    name={name}
+                    size={44}
+                    className="size-full rounded-none"
                   />
-                </Button>
-              ))}
-            </div>
-          ) : null}
-          {others.length ? (
-            <div className={cn("flex max-w-full flex-wrap gap-1.5", align)}>
-              {others.map((file) => (
-                <WorkChip
-                  key={file.url}
-                  icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
-                  label={nameOf(file) ?? file.mediaType}
-                  onClick={onOpenFile ? () => onOpenFile(file) : undefined}
-                />
-              ))}
-            </div>
-          ) : null}
+                )}
+              </Button>
+            );
+          })}
         </div>
       ) : null}
       {text.trim() ? (

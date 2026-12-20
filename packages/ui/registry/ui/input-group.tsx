@@ -1,4 +1,4 @@
-// @vegastack input-group@0.176.0 sha256-MGa4zL3vlT4q8Fe4DL02tReL9enz2f5KlwMdxxVd6U8=
+// @vegastack input-group@0.176.0 sha256-BduUI4+TnhHzVYoOs0aNFCnzLVvrIcoeaWqi0p9etwQ=
 
 "use client";
 
@@ -9,6 +9,10 @@ import { cn } from "@vegastack/design";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  useTypingPlaceholder,
+  type TypingExamples,
+} from "@/components/ui/typing-placeholder";
 
 function InputGroup({
   className,
@@ -135,13 +139,39 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+const NO_EXAMPLES: readonly string[] = [];
+
 function InputGroupInput({
   className,
+  typePlaceholder,
+  placeholder,
+  onFocus,
+  onBlur,
   ...props
-}: React.ComponentProps<typeof Input>) {
+}: React.ComponentProps<typeof Input> & {
+  /**
+   * The person's own example asks, typed one after another while the field is empty and
+   * unfocused (`TypingPlaceholder`): each types in, holds, then clears. It starts on the first
+   * whole; reduced motion keeps that one, still; focus holds the whole current ask. No examples,
+   * `placeholder`. @default undefined
+   */
+  typePlaceholder?: TypingExamples;
+}) {
+  const [focused, setFocused] = React.useState(false);
+  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
+  const typed = useTypingPlaceholder(examples, { paused: focused });
   return (
     <Input
       data-slot="input-group-control"
+      placeholder={examples.length ? typed : placeholder}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       className={cn(
         "flex-1 rounded-none border-0 bg-transparent shadow-none not-[[type=file]]:read-only:bg-transparent disabled:bg-transparent dark:bg-transparent dark:not-[[type=file]]:read-only:bg-transparent dark:disabled:bg-transparent",
         className,

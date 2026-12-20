@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 974,
-    "components": 362,
+    "totalRegistryItems": 975,
+    "components": 363,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -28,7 +28,7 @@
     "Data display": 101,
     "Content/marketing": 15,
     "Shared internals": 9,
-    "AI/chat": 83,
+    "AI/chat": 84,
     "Hooks": 17,
     "Block": 19,
     "Animated icons": 467
@@ -335,6 +335,7 @@
       "agent-panel",
       "agent-question-form",
       "ask-card",
+      "assistant-panel",
       "attachment",
       "bubble",
       "chat-card",
@@ -351,20 +352,21 @@
       "chat-user-bubble",
       "chat-work-log",
       "check-in-mic",
-      "question-option-row",
       "cited-list",
+      "composer",
       "composer-chip",
       "context-panel",
       "context-ring",
+      "context-usage",
       "contributor-row",
       "day-line",
-      "thread-actions-menu",
       "deck-preview",
       "digest-group",
       "draft-block",
       "effect-pill",
       "file-preview",
       "frame-strip",
+      "helpers",
       "made-card",
       "marker",
       "media-group",
@@ -374,11 +376,15 @@
       "message-parts",
       "message-scroller",
       "model-effort-menu",
+      "placeholder",
       "plan-card",
+      "question-card",
+      "question-option-row",
       "questionnaire",
       "record-brief",
       "record-card",
       "record-changes",
+      "request-card",
       "request-status-chip",
       "resource-pill",
       "review-block",
@@ -390,27 +396,22 @@
       "source-list",
       "status-glyph",
       "svg-block",
+      "svg-image",
       "task-list",
       "text-spinner",
+      "thread-actions-menu",
       "thread-block",
       "thread-message",
       "thread-request-card",
       "thread-row",
+      "thread-skeleton",
+      "thread-task-list",
       "tool-call-chip",
       "tool-permission-list",
       "transcript",
-      "composer",
-      "thread-skeleton",
+      "typing-placeholder",
       "work-chip",
-      "work-log",
-      "helpers",
-      "thread-task-list",
-      "svg-image",
-      "assistant-panel",
-      "context-usage",
-      "placeholder",
-      "request-card",
-      "question-card"
+      "work-log"
     ],
     "Hooks": [
       "use-announcer",
@@ -9870,6 +9871,42 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ComposerMeta",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ComposerMetaButton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ComposerMetaButtonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ComposerMetaProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -9980,7 +10017,11 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/file-tile",
+        "@vegastack/person-hover-card",
+        "@vegastack/tile-overlay",
+        "@vegastack/typing-placeholder"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -10115,6 +10156,24 @@
           ],
           "cssVariables": []
         },
+        "ComposerMeta": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-meta"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerMetaButton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-meta-button"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ComposerIconButton": {
           "attributes": [
             {
@@ -10126,6 +10185,10 @@
         },
         "ComposerAddButton": {
           "attributes": [
+            {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": ["composer-add"]
@@ -10167,6 +10230,132 @@
         "Paste, drop and Backspace route files and attachments to the host correctly"
       ],
       "testFiles": ["packages/ui/registry/ui/composer.test.tsx"]
+    },
+    {
+      "name": "typing-placeholder",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Typing Placeholder",
+      "summary": "A prompt's hint that types the person's own example asks one after another (each types in, holds, then clears), starting on the first whole; under reduced motion the first example stays, still. useTypingPlaceholder gives the same text for a field's own placeholder (ComposerInput, InputGroupInput typePlaceholder).",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/typing-placeholder.tsx"],
+      "publicSymbols": [
+        {
+          "name": "TypingExamples",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TypingPlaceholder",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "TypingPlaceholderProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useTypingPlaceholder",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UseTypingPlaceholderOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look: the field's muted placeholder ink."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "Takes the text size of the field it sits in."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["typing", "holding", "clearing", "paused", "empty"],
+          "evidence": "packages/ui/registry/ui/typing-placeholder.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["moving-letters-hidden", "first-example-read"],
+          "evidence": "packages/ui/registry/ui/typing-placeholder.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "caret"],
+          "evidence": "packages/ui/registry/ui/typing-placeholder.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Truncates in one line inside its field."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["js-timers"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "usePrefersReducedMotion: the first example, still, no caret."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/typing-placeholder",
+      "registryDependencies": ["@vegastack/use-media-query"],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "typing-placeholder",
+      "dataAttributes": {
+        "TypingPlaceholder": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["typing-placeholder", "typing-placeholder-caret"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "check-in-mic",
@@ -12268,7 +12457,6 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
-        "@vegastack/work-chip",
         "@vegastack/copy-button",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
@@ -12278,7 +12466,8 @@
         "@vegastack/tooltip",
         "@vegastack/date-time",
         "@vegastack/inline-chip",
-        "@vegastack/agent-face"
+        "@vegastack/agent-face",
+        "@vegastack/file-tile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12319,6 +12508,10 @@
               "values": [""]
             },
             {
+              "name": "data-kind",
+              "values": ["file", "image"]
+            },
+            {
               "name": "data-queued",
               "values": [""]
             },
@@ -12335,8 +12528,8 @@
                 "thread-message-body",
                 "thread-message-content",
                 "thread-message-fade",
+                "thread-message-file",
                 "thread-message-files",
-                "thread-message-images",
                 "thread-message-more",
                 "thread-message-queued",
                 "thread-message-take-back"
@@ -35658,7 +35851,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/input",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/typing-placeholder"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",

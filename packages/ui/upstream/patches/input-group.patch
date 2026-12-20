@@ -1,6 +1,8 @@
 # component: input-group
-# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, BRD-12, MOT-16, FOC-17, FOC-18, COL-36
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, BRD-12, MOT-16, FOC-17, FOC-18, COL-36, MOT-18
 # hunks:
+#   MOT-18 (amended 20-12-2026, DS-2.41): `InputGroupInput` takes `typePlaceholder={{ examples }}`;
+#     `useTypingPlaceholder` drives its `placeholder` and holds while it has focus.
 #   COL-36 (DS-2.31): the group paints `bg-background` in light, so a field on a tonal surface needs no override.
 #   MOT-16 (DS-2.15): `InputGroupTextarea` grows with its text (`field-sizing-content`).
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
@@ -57,10 +59,10 @@
 #     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
 #     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..80c389c 100644
+index 2e3e7cd..72252ac 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
-@@ -1,36 +1,51 @@
+@@ -1,36 +1,55 @@
 -"use client"
 +"use client";
  
@@ -77,6 +79,10 @@ index 2e3e7cd..80c389c 100644
 +import { Button } from "@/components/ui/button";
 +import { Input } from "@/components/ui/input";
 +import { Textarea } from "@/components/ui/textarea";
++import {
++  useTypingPlaceholder,
++  type TypingExamples,
++} from "@/components/ui/typing-placeholder";
  
 -function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 +function InputGroup({
@@ -126,7 +132,7 @@ index 2e3e7cd..80c389c 100644
          "block-start":
            "order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
          "block-end":
-@@ -40,8 +55,8 @@ const inputGroupAddonVariants = cva(
+@@ -40,8 +59,8 @@ const inputGroupAddonVariants = cva(
      defaultVariants: {
        align: "inline-start",
      },
@@ -137,7 +143,7 @@ index 2e3e7cd..80c389c 100644
  
  function InputGroupAddon({
    className,
-@@ -56,32 +71,34 @@ function InputGroupAddon({
+@@ -56,32 +75,34 @@ function InputGroupAddon({
        className={cn(inputGroupAddonVariants({ align }), className)}
        onClick={(e) => {
          if ((e.target as HTMLElement).closest("button")) {
@@ -182,7 +188,7 @@ index 2e3e7cd..80c389c 100644
  
  function InputGroupButton({
    className,
-@@ -91,7 +108,7 @@ function InputGroupButton({
+@@ -91,7 +112,7 @@ function InputGroupButton({
    ...props
  }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
    VariantProps<typeof inputGroupButtonVariants> & {
@@ -191,7 +197,7 @@ index 2e3e7cd..80c389c 100644
    }) {
    return (
      <Button
-@@ -101,7 +118,7 @@ function InputGroupButton({
+@@ -101,7 +122,7 @@ function InputGroupButton({
        className={cn(inputGroupButtonVariants({ size }), className)}
        {...props}
      />
@@ -200,7 +206,7 @@ index 2e3e7cd..80c389c 100644
  }
  
  function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
-@@ -109,27 +126,27 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+@@ -109,27 +130,53 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
      <span
        className={cn(
          "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
@@ -213,14 +219,40 @@ index 2e3e7cd..80c389c 100644
 +  );
  }
  
++const NO_EXAMPLES: readonly string[] = [];
++
  function InputGroupInput({
    className,
++  typePlaceholder,
++  placeholder,
++  onFocus,
++  onBlur,
    ...props
 -}: React.ComponentProps<"input">) {
-+}: React.ComponentProps<typeof Input>) {
++}: React.ComponentProps<typeof Input> & {
++  /**
++   * The person's own example asks, typed one after another while the field is empty and
++   * unfocused (`TypingPlaceholder`): each types in, holds, then clears. It starts on the first
++   * whole; reduced motion keeps that one, still; focus holds the whole current ask. No examples,
++   * `placeholder`. @default undefined
++   */
++  typePlaceholder?: TypingExamples;
++}) {
++  const [focused, setFocused] = React.useState(false);
++  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
++  const typed = useTypingPlaceholder(examples, { paused: focused });
    return (
      <Input
        data-slot="input-group-control"
++      placeholder={examples.length ? typed : placeholder}
++      onFocus={(event) => {
++        setFocused(true);
++        onFocus?.(event);
++      }}
++      onBlur={(event) => {
++        setFocused(false);
++        onBlur?.(event);
++      }}
        className={cn(
 -        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
 -        className
@@ -234,7 +266,7 @@ index 2e3e7cd..80c389c 100644
  }
  
  function InputGroupTextarea({
-@@ -140,12 +157,12 @@ function InputGroupTextarea({
+@@ -140,12 +187,12 @@ function InputGroupTextarea({
      <Textarea
        data-slot="input-group-control"
        className={cn(
@@ -250,7 +282,7 @@ index 2e3e7cd..80c389c 100644
  }
  
  export {
-@@ -155,4 +172,4 @@ export {
+@@ -155,4 +202,4 @@ export {
    InputGroupText,
    InputGroupInput,
    InputGroupTextarea,

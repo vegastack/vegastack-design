@@ -1641,6 +1641,12 @@
       "source": "Polish program A.3 part C (chat artifacts C) — chat-artifacts 01-decisions Round 3 A4, 16-12-2026: \"1 full · 2–4 grid · 5+ carousel (Recommended)\"; build approval O2, \"Approve, go dark (Recommended)\"",
       "rationale": "Upstream has no media group. It lays a step's pictures out by count over upstream's own carousel (embla) for five or more, and its tiles join attachment's preview scope (API-58, API-60); no patch."
     },
+    "typing-placeholder": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.41 Composer (contract §3.2 row 2.41; design kit/patterns.tsx TypingHint, Home ds placeholderExamples, Library ds TypingPlaceholder on InputGroup)",
+      "rationale": "Upstream has no typing hint. The person's example asks typed one after another (MOT-18 amended), a still first example under reduced motion, and the same text as a hook for ComposerInput's and InputGroupInput's placeholder; no patch."
+    },
     "made-card": {
       "disposition": "keep",
       "family": "chat",

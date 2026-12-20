@@ -14226,7 +14226,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/input",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/typing-placeholder"
       ],
       "files": [
         {
@@ -19066,7 +19067,7 @@
       "registryDependencies": [
         "@vegastack/person-hover-card",
         "@vegastack/button",
-        "@vegastack/work-chip",
+        "@vegastack/file-tile",
         "@vegastack/copy-button",
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
@@ -19601,7 +19602,7 @@
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
-      "description": "The box a person talks to an agent in, as a compound: an optional context strip (who it's talking to, Plan), files above an auto-growing text, and an actions row with round + and @ buttons, the model, and a round Send that morphs into Stop.",
+      "description": "The box a person talks to an agent in, as a compound: a 48px capsule at rest that grows into a card — 56px attachment tiles above an auto-growing text, an actions row with round +, the mic and a round Send that morphs into Stop — with agent, model and scope in a quiet row under it.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -19617,7 +19618,11 @@
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/file-tile",
+        "@vegastack/person-hover-card",
+        "@vegastack/tile-overlay",
+        "@vegastack/typing-placeholder"
       ],
       "files": [
         {
@@ -19627,9 +19632,33 @@
         }
       ],
       "meta": {
-        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
+        "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.182.0"
+      }
+    },
+    {
+      "name": "typing-placeholder",
+      "type": "registry:ui",
+      "title": "Typing Placeholder",
+      "description": "A prompt's hint that types the person's own example asks one after another — each types in, holds, then clears for the next — starting on the first example whole; under reduced motion the first example stays, still. useTypingPlaceholder gives the same text for a field's own placeholder.",
+      "categories": ["chat"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": ["@vegastack/use-media-query"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/typing-placeholder.tsx",
+          "type": "registry:ui",
+          "target": "@ui/typing-placeholder.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A start page's prompt (Home's Ask, Search, New task) showing the person's own example asks: ComposerInput and InputGroupInput take it as typePlaceholder={{ examples }}.",
+        "whenNotToUse": "A thread's reply box, or any field whose placeholder says what to type (a plain placeholder).",
+        "version": "0.183.0"
       }
     },
     {
