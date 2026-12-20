@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 981,
-    "components": 369,
+    "totalRegistryItems": 982,
+    "components": 370,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
