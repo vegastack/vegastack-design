@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c3800ad8964884aec3c23a07ab921586c663d73eab8b8ee36eaf58d0adf42f1b",
+  "contractSha256": "c7aeaa046984c076d10ad262008198963f18abe0ad550e6486238c368a2de0bf",
   "expectedCounts": {
-    "totalRegistryItems": 980,
-    "components": 368,
+    "totalRegistryItems": 981,
+    "components": 369,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -224,6 +224,17 @@
         "packages/ui/registry/ui/audio-player.tsx"
       ],
       "docsSlug": "/docs/components/audio-player",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "media-dock",
+      "inventoryClass": "component",
+      "wave": "Content/marketing",
+      "family": "media",
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-dock.tsx"
+      ],
+      "docsSlug": "/docs/components/media-dock",
       "contractStatus": "reconciled"
     },
     {

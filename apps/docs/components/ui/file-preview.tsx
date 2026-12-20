@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.183.1 sha256-Jyp6oWire7MdGjOo9VWg0NLc+6VawVMV9rZSeiXqO6k=
+// @vegastack file-preview@0.183.1 sha256-ZL6uHKZSayzVV4t1DvUQ4wejq1YsONw5nGTS0fgmQgI=
 
 "use client";
 
@@ -72,10 +72,10 @@ const THUMB_WIDTH = 112;
 /** Blocks (paragraphs, headings, lists, tables) of a Word document's first page. */
 const DOC_BLOCKS = 12;
 
-// The audio player loads the first time an audio file shows.
-const LazyAudioPlayer = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/audio-player").then((m) => ({
-    default: m.AudioPlayer,
+// The player loads the first time an audio file shows.
+const LazyMediaDock = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/media-dock").then((m) => ({
+    default: m.MediaDock,
   })),
 );
 
@@ -569,13 +569,12 @@ function FilePreviewCard({
           fallback={
             <span
               aria-hidden
-              className="h-12 w-full max-w-md rounded-block bg-muted"
+              className="h-14 w-full max-w-md rounded-card bg-muted"
             />
           }
         >
-          <LazyAudioPlayer
-            src={url}
-            label={filename}
+          <LazyMediaDock
+            source={{ src: url, kind: "audio", title: filename }}
             className="w-full max-w-md"
           />
         </React.Suspense>

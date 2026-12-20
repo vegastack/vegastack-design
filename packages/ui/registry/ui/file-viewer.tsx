@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-i3vyCtipnOtJPxuSPg9+WoE1jRjsO2F3siwWihKNYHE=
+// @vegastack file-viewer@0.183.0 sha256-kZ1kw1KsvdMfdi6venQV5WcaKGP0m4RlTqXCx3lMnio=
 
 "use client";
 
@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/deck-preview";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Image } from "@/components/ui/image";
-import { AudioPlayer } from "@/components/ui/audio-player";
+import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
 import {
   TableBody,
@@ -69,7 +69,7 @@ vocabulary under an opaque dark `background`. PDF rendering is the one heavy par
 `React.lazy` the first time a PDF is shown — pdf.js never loads for an image gallery.
 
 A video or audio file with a `src` plays on the stage in the system's own `VideoPlayer` /
-`AudioPlayer`, which pause when the viewer pages away or closes; neither autoplays.
+`MediaDock`, which pause when the viewer pages away or closes; neither autoplays.
 
 A text, CSV or Markdown file with a `src` is read here — its first 1 MB, with a `Range` request —
 and shown as text, a table (a small built-in CSV parser; the first 500 rows) or rendered
@@ -1874,19 +1874,11 @@ function MediaStage({
           className="w-full max-w-[min(64rem,calc((100cqh-7rem)*16/9))]"
         />
       ) : (
-        <AudioPlayer
-          src={src}
-          label={item.name}
-          title={item.name}
-          description={
-            item.size != null ? (
-              <span className="tabular-nums">{formatBytes(item.size)}</span>
-            ) : undefined
-          }
-          mediaRef={media as React.RefObject<HTMLAudioElement | null>}
+        <MediaDock
+          source={{ src, kind: "audio", title: item.name }}
+          mediaRef={media}
           onSourceExpired={item.refreshSrc}
           // A precomputed waveform when the upload stored one; never a whole-file decode here.
-          variant={item.peaks?.length ? "waveform" : "default"}
           peaks={item.peaks ?? undefined}
           className="w-full max-w-lg"
         />
@@ -1905,7 +1897,7 @@ const chromeButton =
  * `FileViewer` — a full-screen, dark overlay for a list of stored files. Images open fit to the
  * screen with their blurred thumb fading into the full-size variant, and zoom (double-click or
  * double-tap, pinch, +/−/0) and pan; PDFs render page by page with pdf.js, loaded lazily, with
- * fit-width, zoom and a page indicator; video and audio play in `VideoPlayer` / `AudioPlayer`;
+ * fit-width, zoom and a page indicator; video and audio play in `VideoPlayer` / `MediaDock`;
  * text, CSV and Markdown show their first 1 MB as text, a table or rendered Markdown;
  * `loadPreview` lets the app supply parsed content for anything else (an Office file); and the
  * rest shows a card with its picture or type icon, size and Download.
