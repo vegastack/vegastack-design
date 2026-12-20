@@ -83483,6 +83483,9 @@
       },
       "previewModule": "search-field",
       "phone": "AppSearchInput",
+      "copy": {
+        "clearLabel": "Clear search"
+      },
       "dataAttributes": {
         "SearchField": {
           "attributes": [

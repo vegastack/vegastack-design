@@ -1,4 +1,4 @@
-// @vegastack search-field@0.183.0 sha256-XaKTvs0zFUeAJrtJFggdH7HUfjOLOtLjUwaNm4MkG7Q=
+// @vegastack search-field@0.183.0 sha256-P12t36ECQcu+92QsdQ7HyllAGd8n3FhjzlQe3Y+ljj0=
 
 "use client";
 
@@ -57,6 +57,7 @@ export function SearchField({
   variant = "default",
   className,
   "data-slot": dataSlot = "search-field",
+  clearLabel = "Clear search",
   ...props
 }: SearchFieldProps) {
   return (
@@ -64,6 +65,7 @@ export function SearchField({
       data-slot={dataSlot}
       data-size={size}
       data-variant={variant}
+      clearLabel={clearLabel}
       {...props}
       className={cn(SIZE[size], VARIANT[variant], className)}
     />
