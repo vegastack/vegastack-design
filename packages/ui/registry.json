@@ -17940,6 +17940,34 @@
       }
     },
     {
+      "name": "agent-card",
+      "type": "registry:ui",
+      "title": "Agent Card",
+      "description": "One agent from its digest: a character card with its face on a band of its hue and the card pattern, the role line, the week in a sentence and the one thing it needs from you; a list row, or a template tile.",
+      "categories": ["chat"],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/card",
+        "@vegastack/link-provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/agent-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/agent-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
+        "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
+        "version": "0.182.0"
+      }
+    },
+    {
       "name": "agent-directory-card",
       "type": "registry:ui",
       "title": "Agent Directory Card",
@@ -19126,7 +19154,7 @@
         "@vegastack/agent-activity",
         "@vegastack/agent-face",
         "@vegastack/thread-block",
-        "@vegastack/tooltip"
+        "@vegastack/item"
       ],
       "files": [
         {

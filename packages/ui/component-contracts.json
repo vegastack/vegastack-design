@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 979,
-    "components": 367,
+    "totalRegistryItems": 980,
+    "components": 368,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -28,7 +28,7 @@
     "Data display": 104,
     "Content/marketing": 16,
     "Shared internals": 9,
-    "AI/chat": 84,
+    "AI/chat": 85,
     "Hooks": 17,
     "Block": 19,
     "Animated icons": 467
@@ -384,6 +384,7 @@
       "plan-card",
       "question-card",
       "question-option-row",
+      "agent-card",
       "questionnaire",
       "record-brief",
       "record-card",
@@ -1891,6 +1892,182 @@
           "cssVariables": []
         }
       }
+    },
+    {
+      "name": "agent-card",
+      "registryType": "registry:ui",
+      "title": "Agent Card",
+      "summary": "One agent from its digest: a character card with its face on a band of its hue and the card pattern, the role line, the week in a sentence and the one thing it needs from you; a list row, or a template tile.",
+      "status": "preview",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "AI/chat",
+      "sourceFiles": ["packages/ui/registry/ui/agent-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AgentCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "AgentCard does not forward a stable public ref; its root is a link, a button or a card by variant."
+          }
+        },
+        {
+          "name": "AgentCardAgent",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AgentCardLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AgentCardNeeds",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AgentCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AgentCardTone",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/agent-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["card", "row", "template"]
+          }
+        ],
+        "rationale": "card in the directory grid, row in its list, template on New agent."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "The face is 48 in a card, 32 in a row and 36 in a template tile; the card takes its grid cell's width."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "idle",
+            "hover",
+            "working",
+            "needs",
+            "paused",
+            "link",
+            "button"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-card.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "one-link",
+            "one-button",
+            "decorative-face",
+            "name-tooltip"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-card.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "band",
+            "pattern-grain",
+            "pattern-dots",
+            "pattern-iso",
+            "needs-line",
+            "paused-line"
+          ],
+          "evidence": "packages/ui/registry/ui/agent-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "A row below md drops the role and lets the name and status line share the width."
+      },
+      "motion": {
+        "status": "modeled",
+        "mechanisms": ["transition"],
+        "reducedMotion": {
+          "status": "modeled",
+          "rationale": "The hover lift is motion-safe only and the shadow uses the state duration token; the working face is still under reduced motion (AgentFace)."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/agent-card",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/card",
+        "@vegastack/link-provider"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "agent-card",
+      "dataAttributes": {
+        "AgentCard": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "agent-card-band",
+                "agent-card-name",
+                "agent-card-role",
+                "agent-card-week"
+              ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "phone": "planned"
     },
     {
       "name": "agent-directory-card",
@@ -11823,6 +12000,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ThreadStatusWords",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThreadStatusWordsProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/thread-block.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12000,6 +12195,10 @@
             {
               "name": "data-state",
               "values": []
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -12020,6 +12219,19 @@
                 "thread-state-line",
                 "thread-state-words"
               ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "ThreadStatusWords": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["thread-status-words"]
             },
             {
               "name": "data-state",
@@ -12231,7 +12443,7 @@
         "@vegastack/agent-activity",
         "@vegastack/agent-face",
         "@vegastack/thread-block",
-        "@vegastack/tooltip"
+        "@vegastack/item"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12252,7 +12464,7 @@
           "attributes": [
             {
               "name": "data-action",
-              "values": []
+              "values": ["dismiss"]
             },
             {
               "name": "data-origin",
@@ -12271,12 +12483,14 @@
               "values": [
                 "thread-row",
                 "thread-row-by",
-                "thread-row-hover-actions",
                 "thread-row-link",
                 "thread-row-menu",
                 "thread-row-produced",
+                "thread-row-start",
                 "thread-row-summary",
-                "thread-row-time"
+                "thread-row-time",
+                "thread-row-title",
+                "thread-row-trailing"
               ]
             },
             {
@@ -12285,6 +12499,10 @@
             },
             {
               "name": "data-status",
+              "values": []
+            },
+            {
+              "name": "data-variant",
               "values": []
             }
           ],

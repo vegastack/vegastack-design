@@ -1,4 +1,4 @@
-// @vegastack thread-block@0.178.0 sha256-xFa86Bo+dRPlizv7jGh2K3nRUAFzIqlX2LFrp1ZURDs=
+// @vegastack thread-block@0.178.0 sha256-aQ04N/66UwZDRc+OyK7L+naRXDO+WsK8F22fMO5G0K8=
 
 "use client";
 
@@ -26,7 +26,11 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { AppLink } from "@/components/ui/link-provider";
-import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
+import {
+  StatusGlyph,
+  type ChatStatus,
+  type StatusGlyphState,
+} from "@/components/ui/status-glyph";
 
 /* ------------------------------------------------------------------------------------------------
  * ThreadBlockRow, ThreadBlockGroup and formatThreadDuration — the lines of work inside a reply. Their own file in
@@ -311,6 +315,12 @@ function ThreadBlockGroup({
  *   stopped     a muted stop square; who stopped it, with Continue
  *   ready/idle  a check in the check ink; the summary is the line (ready keeps the title in weight)
  *   resolved    a muted check; "Resolved by you", with Reopen
+ *   suggested   a bulb; the agent proposes it from a brief and nothing exists yet, so there is no
+ *               link: Start creates the thread and opens it, Dismiss drops the suggestion
+ *
+ * `ThreadLine variant="compact"` (DS-2.43) is the card a reply links to: the row's status glyph,
+ * the title, the status word and its reason ("Needs you · Post the result in #sales-quotes?"),
+ * the time and an Open chevron — the whole line is the link, with no buttons in it.
  *
  * One moving mark per row: only the working face moves. Any button pair puts the secondary first
  * and the primary action last (D11).
@@ -396,6 +406,19 @@ export type ThreadState =
       kind: "resolved";
       /** "Resolved by you", "Resolved automatically". @default "Resolved" */
       words?: string;
+    }
+  | {
+      /**
+       * The agent suggests this thread (from a brief or finished work): no thread exists yet, so
+       * there is no `href` until Start creates it; Start opens it.
+       */
+      kind: "suggested";
+      /** Creates the thread from its brief and opens it. */
+      onStart: () => void;
+      /** Drops the suggestion. */
+      onDismiss: () => void;
+      /** Start is on its way: the pill holds and shows its pending state. @default false */
+      starting?: boolean;
     };
 
 /** The agent working a thread: its face for the working mark. */
@@ -438,8 +461,17 @@ export interface ThreadLabels {
   thinking: string;
   /** A resolved line with no words from the server. @default "Resolved" */
   resolved: string;
+  /** A suggested thread's action. @default "Start" */
+  start: string;
+  /** Drops a suggested thread. @default "Dismiss" */
+  dismiss: string;
   /** Each state for a screen reader, after a row's title (its mark is decorative). */
   spoken: Record<ThreadState["kind"], string>;
+  /**
+   * Each state's status word, before its reason in a compact line ("Needs you · …", "Didn't
+   * finish · …"; P57's words).
+   */
+  status: Record<ThreadState["kind"], string>;
 }
 
 /** The English defaults of `ThreadLabels`. */
@@ -458,6 +490,8 @@ export const THREAD_LABELS: ThreadLabels = {
   working: "Working",
   thinking: "Thinking",
   resolved: "Resolved",
+  start: "Start",
+  dismiss: "Dismiss",
   spoken: {
     working: "working",
     "waiting-on": "waiting on someone",
@@ -467,12 +501,27 @@ export const THREAD_LABELS: ThreadLabels = {
     ready: "ready for review",
     idle: "done",
     resolved: "resolved",
+    suggested: "suggested",
+  },
+  status: {
+    working: "Working",
+    "waiting-on": "Waiting",
+    "needs-you": "Needs you",
+    failed: "Didn't finish",
+    stopped: "Stopped",
+    ready: "Done",
+    idle: "Done",
+    resolved: "Resolved",
+    suggested: "Suggested",
   },
 };
 
-/** The labels a host passes: any fixed word, and any state's spoken word on its own. */
-export type ThreadLabelOverrides = Partial<Omit<ThreadLabels, "spoken">> & {
+/** The labels a host passes: any fixed word, and any state's spoken or status word on its own. */
+export type ThreadLabelOverrides = Partial<
+  Omit<ThreadLabels, "spoken" | "status">
+> & {
   spoken?: Partial<ThreadLabels["spoken"]>;
+  status?: Partial<ThreadLabels["status"]>;
 };
 
 /** The labels a host passed, over the defaults (`spoken` merged per state). */
@@ -482,6 +531,7 @@ export function threadLabels(labels?: ThreadLabelOverrides): ThreadLabels {
     ...THREAD_LABELS,
     ...labels,
     spoken: { ...THREAD_LABELS.spoken, ...labels.spoken },
+    status: { ...THREAD_LABELS.status, ...labels.status },
   };
 }
 
@@ -499,6 +549,7 @@ function threadStateWords(
       return state.words || labels.resolved;
     case "ready":
     case "idle":
+    case "suggested":
       return null;
     default:
       return state.words;
@@ -516,7 +567,25 @@ export interface ThreadMarkProps extends Omit<
   agent?: ThreadAgent;
   /** The colour beneath, for the face's presence-dot gap. @default "var(--background)" */
   surface?: string;
+  /**
+   * `mark` — the conversation's mark (the agent's face while it works, ✋ for Needs you).
+   * `glyph` — a list row's leading `StatusGlyph` (DS-2.43): the working ring, the amber Needs you
+   * ring, the suggested bulb, done, queued for waiting on someone, failed. @default "mark"
+   */
+  variant?: "mark" | "glyph";
 }
+
+/** A state's row glyph (`StatusGlyph state`); `stopped` keeps its own muted square. */
+const GLYPH_STATE: Partial<Record<ThreadState["kind"], StatusGlyphState>> = {
+  working: "working",
+  "waiting-on": "queued",
+  "needs-you": "needs",
+  failed: "failed",
+  ready: "done",
+  idle: "done",
+  resolved: "done",
+  suggested: "suggested",
+};
 
 /**
  * The thread's one mark, in a 16px glyph box (`glyph-box`, C31): the agent's face breathing with
@@ -531,12 +600,18 @@ function ThreadMark({
   state,
   agent,
   surface = "var(--background)",
+  variant = "mark",
   className,
   ...props
 }: ThreadMarkProps) {
   const kind = state.kind;
+  const glyph = variant === "glyph" ? GLYPH_STATE[kind] : undefined;
   let mark: React.ReactNode;
-  if ((kind === "working" || kind === "waiting-on") && agent) {
+  if (glyph) {
+    mark = <StatusGlyph state={glyph} label={null} />;
+  } else if (kind === "suggested") {
+    mark = <StatusGlyph state="suggested" label={null} />;
+  } else if ((kind === "working" || kind === "waiting-on") && agent) {
     mark = (
       <AgentActivity
         size="face"
@@ -592,6 +667,7 @@ function ThreadMark({
       aria-hidden="true"
       data-slot="thread-mark"
       data-state={kind}
+      data-variant={variant}
       className={cn("glyph-box", className)}
       {...props}
     >
@@ -899,6 +975,93 @@ export interface ThreadLineProps extends Omit<
   surface?: string;
   /** The line's fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
   labels?: ThreadLabelOverrides;
+  /**
+   * `default` — the full line with its state line and buttons. `compact` (DS-2.43) — the card a
+   * reply links to: the status glyph, the title, the status word and its reason (the state's
+   * words, else `summary`), the time and an Open chevron. The whole line is the link (`href` or
+   * `onOpen`); it draws no buttons, choices, forward note or artifacts.
+   * @default "default"
+   */
+  variant?: "default" | "compact";
+}
+
+/** The status word's ink in a compact line: amber for Needs you (decision 12), accent while it works. */
+const STATUS_INK: Partial<Record<ThreadState["kind"], string>> = {
+  "needs-you": "text-tag-orange-text",
+  working: "text-primary-text",
+  failed: "text-destructive-text",
+};
+
+/** A compact line's reason: the state's words without a leading copy of its own status word. */
+function compactReason(
+  state: ThreadState,
+  labels: ThreadLabels,
+  summary?: string,
+): string | undefined {
+  const words = "words" in state ? state.words : undefined;
+  const own = labels.status[state.kind];
+  const trimmed =
+    words && words.startsWith(`${own} · `)
+      ? words.slice(own.length + 3)
+      : words;
+  return trimmed || summary;
+}
+
+/** Props accepted by `ThreadStatusWords`. */
+export interface ThreadStatusWordsProps extends Omit<
+  React.ComponentProps<"span">,
+  "children"
+> {
+  /** The thread's state. */
+  state: ThreadState;
+  /** The reason when the state has no words of its own (ready, idle, suggested). @default undefined */
+  summary?: string;
+  /** The fixed words, over `THREAD_LABELS`. @default THREAD_LABELS */
+  labels?: ThreadLabelOverrides;
+}
+
+/**
+ * A thread's status word and its reason on one line (DS-2.43): "Needs you · Post the result in
+ * #sales-quotes?" with the word in amber, "Working · Reading Price list v7" in the accent ink,
+ * "Didn't finish · …" in the destructive ink, "Done · …" quiet; a suggestion says only why. The
+ * compact `ThreadLine` and the compact `ThreadRow` draw it.
+ *
+ * @example
+ * <ThreadStatusWords state={{ kind: "needs-you", words: "Post the result in #sales-quotes?" }} />
+ */
+function ThreadStatusWords({
+  state,
+  summary,
+  labels: labelsProp,
+  className,
+  ...props
+}: ThreadStatusWordsProps) {
+  const labels = threadLabels(labelsProp);
+  const reason = compactReason(state, labels, summary);
+  return (
+    <span
+      data-slot="thread-status-words"
+      data-state={state.kind}
+      title={reason}
+      className={cn(
+        "min-w-0 truncate text-small text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {state.kind === "suggested" ? (
+        // A suggestion says why, under its bulb; no status word (nothing has started).
+        reason
+      ) : (
+        <>
+          <span className={cn("font-medium", STATUS_INK[state.kind])}>
+            {labels.status[state.kind]}
+          </span>
+          {reason ? <> · {reason}</> : null}
+        </>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -935,11 +1098,82 @@ function ThreadLine({
   pending = false,
   surface = "var(--surface)",
   labels: labelsProp,
+  variant = "default",
   className,
   ...props
 }: ThreadLineProps) {
   const labels = threadLabels(labelsProp);
   const kind = state.kind;
+  if (variant === "compact") {
+    const body = (
+      <>
+        <span className="flex shrink-0 items-center text-sm">
+          <ThreadMark state={state} variant="glyph" surface={surface} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span
+            data-slot="thread-line-title"
+            className="min-w-0 truncate text-sm font-medium text-foreground"
+          >
+            {title}
+            <span className="sr-only">, {labels.spoken[kind]}</span>
+          </span>
+          <ThreadStatusWords state={state} summary={summary} labels={labels} />
+        </span>
+        {time != null ? (
+          <span
+            data-slot="thread-line-time"
+            className="shrink-0 text-xs text-muted-foreground tabular-nums"
+          >
+            {time}
+          </span>
+        ) : null}
+        <ChevronRight
+          aria-hidden="true"
+          strokeWidth={1.5}
+          className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
+        />
+      </>
+    );
+    const compactClass = cn(
+      // The design's 14px card corner: concentric inside the bubble's corner (corner-scope).
+      "flex w-full min-w-0 items-center gap-3 corner-scope rounded-(--corner-inner) [--corner-outer:var(--corner-bubble)] [--inset:calc(var(--spacing)*1.5)] border border-thread-hairline px-3.5 py-2.5 text-start text-inherit no-underline outline-none state-layer focus-visible:layer-focus",
+      className,
+    );
+    const shared = {
+      "data-slot": "thread-line",
+      "data-variant": "compact",
+      "data-state": kind,
+    } as const;
+    if (href)
+      return (
+        <AppLink
+          href={href}
+          {...shared}
+          className={compactClass}
+          {...(props as Omit<React.ComponentProps<typeof AppLink>, "href">)}
+        >
+          {body}
+        </AppLink>
+      );
+    if (onOpen)
+      return (
+        <button
+          type="button"
+          onClick={onOpen}
+          {...shared}
+          className={cn(compactClass, "cursor-pointer")}
+          {...(props as React.ComponentProps<"button">)}
+        >
+          {body}
+        </button>
+      );
+    return (
+      <div {...shared} className={compactClass} {...props}>
+        {body}
+      </div>
+    );
+  }
   const line = threadStateWords(state, labels) != null;
   const resolved = kind === "resolved";
   // Ready (unopened) and every state that wants the person keep the title in weight.
@@ -1055,6 +1289,19 @@ function ThreadLine({
                 {labels.reopen}
               </Button>
             ) : null}
+            {state.kind === "suggested" ? (
+              <Button
+                variant="secondary"
+                size="xs"
+                shape="pill"
+                loading={state.starting}
+                disabled={pending || state.starting}
+                onClick={state.onStart}
+                className="-my-0.5"
+              >
+                {labels.start}
+              </Button>
+            ) : null}
           </span>
         </div>
         {forward != null ? (
@@ -1110,6 +1357,7 @@ export {
   ThreadLine,
   ThreadMark,
   ThreadStateLine,
+  ThreadStatusWords,
   threadStateWords,
 };
 // The old names, published beside the new ones for one release (P43); they retire in R2 (DS-3.11).

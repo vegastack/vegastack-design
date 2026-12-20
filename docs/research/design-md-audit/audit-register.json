@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6ffc709f4c1649fd977833a629c12b3cbed28efd442022832862e4fe361ae4f4",
+  "contractSha256": "d86f2856422450c76c30ff266526f78d0cf81a65eb69e0651518e89a23c5fe96",
   "expectedCounts": {
-    "totalRegistryItems": 979,
-    "components": 367,
+    "totalRegistryItems": 980,
+    "components": 368,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -80,6 +80,17 @@
         "packages/ui/registry/ui/add-filter-menu.tsx"
       ],
       "docsSlug": "/docs/components/add-filter-menu",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "agent-card",
+      "inventoryClass": "component",
+      "wave": "AI/chat",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/agent-card.tsx"
+      ],
+      "docsSlug": "/docs/components/agent-card",
       "contractStatus": "reconciled"
     },
     {

@@ -319,3 +319,85 @@ export function threadRowConversationLong(): ReactNode {
     </Wrapper>
   );
 }
+
+/** An agent's Threads panel (DS-2.43, `variant="compact"`): the status glyph leads, the time and ⋯ share one box, suggested threads start with a pill. */
+export function threadRowAgent(): ReactNode {
+  return (
+    <Wrapper className="items-stretch p-2">
+      <div className="flex w-full max-w-85 flex-col">
+        <ThreadRow
+          variant="compact"
+          data-demo="needs-you"
+          title="Check Halo quote Q-212"
+          summary="Margin holds at 21.4% with the 12% discount"
+          time="12m"
+          href="#"
+          state={{
+            kind: "needs-you",
+            words: "Post the result in #sales-quotes?",
+          }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="working"
+          title="Check quote Q-219 for Orchid"
+          summary="Reading Price list v7"
+          time="now"
+          href="#"
+          state={{ kind: "working", words: "Reading Price list v7" }}
+          onStop={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="suggested"
+          title="Re-check Q-212 after approval"
+          summary="#158 is waiting on your approval"
+          time={null}
+          state={{ kind: "suggested", onStart: noop, onDismiss: noop }}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="suggested-starting"
+          title="Re-check last week's quotes against v7"
+          summary="Price list v7 changed 14 lines on Monday"
+          time={null}
+          state={{
+            kind: "suggested",
+            onStart: noop,
+            onDismiss: noop,
+            starting: true,
+          }}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="done"
+          title="Check quote Q-207"
+          summary="No differences from Price list v7"
+          time="08:52"
+          href="#"
+          state={{ kind: "idle" }}
+          status={{ kind: "unread" }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="failed"
+          title="Monday price-list check"
+          summary="Couldn't reach the AI model"
+          time="Mon"
+          href="#"
+          state={{
+            kind: "failed",
+            words: "Didn't finish · Couldn't reach the AI model",
+          }}
+          onRetry={noop}
+          actions={ACTIONS}
+        />
+      </div>
+    </Wrapper>
+  );
+}

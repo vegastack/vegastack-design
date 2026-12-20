@@ -386,3 +386,48 @@ export function threadLineRtl(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `variant="compact"` (DS-2.43): the threads a reply links to — the status glyph, the title, the status word and its reason, the time and Open; no buttons. */
+export function threadLineCompact(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch bg-background p-4 sm:p-6">
+      <div className="flex w-full max-w-2xl flex-col gap-2 self-center">
+        <ThreadLine
+          variant="compact"
+          href="#q-212"
+          title="Check Halo quote Q-212"
+          time="12m"
+          state={{
+            kind: "needs-you",
+            words: "Post the result in #sales-quotes?",
+          }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#q-219"
+          title="Check quote Q-219 for Orchid"
+          time="now"
+          state={{ kind: "working", words: "Reading Price list v7" }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#q-207"
+          title="Check quote Q-207"
+          time="08:52"
+          summary="No differences from v7"
+          state={{ kind: "idle" }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#monday"
+          title="Monday price-list check"
+          time="Mon"
+          state={{
+            kind: "failed",
+            words: "Didn't finish · Couldn't reach the AI model",
+          }}
+        />
+      </div>
+    </Wrapper>
+  );
+}
