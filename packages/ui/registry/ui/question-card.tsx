@@ -1,4 +1,4 @@
-// @vegastack question-card@0.183.0 sha256-qDIarfmBNQE4+E29E+Fhyrp99plTXqApUk5kJgn0EaE=
+// @vegastack question-card@0.183.0 sha256-e+/FDylEX0GXiwP/qDY6YzpU0W7ibEzKec5SxZbW/Bc=
 
 "use client";
 
@@ -138,7 +138,8 @@ export type QuestionCardProps =
       data: QuestionData;
       /**
        * Sends the answers, keyed by question id (a skipped question has no key). The card holds
-       * until its answered state arrives; a returned promise that rejects lets the person try again.
+       * until its answered state arrives. A throw, a rejected promise or a newly reported `error`
+       * hands it back with the answers kept, the error shown, so the person can try again or skip.
        */
       onSubmit: (answers: Record<string, string>) => void | Promise<void>;
       /** Skips the questions (Skip with nothing answered). Held like a send; a rejected promise lets go. */
@@ -359,21 +360,32 @@ function Stepper(props: QuestionCardProps) {
   const otherRef = React.useRef<HTMLTextAreaElement | null>(null);
   const moved = React.useRef(false);
   const deciding = React.useRef(false);
-  // A thread host may answer a send with `error` instead of a rejection: a new error, or one
-  // standing when its `pending` ends, lets the person try again or skip.
-  const errorAtDecide = React.useRef(false);
+  // A thread host may answer a send with `error` instead of a rejection: a newly reported error
+  // lets the person try again or skip, with their answers kept. New means it appeared after the
+  // send began (none was standing, or the standing one was cleared first), a different text, or
+  // one standing when its `pending` ends. A send with no new error stays held until it is answered.
+  const errorAtDecide = React.useRef<React.ReactNode>(null);
   const wasPending = React.useRef(hostPending);
-  const hostFailed = !!hostError;
   React.useEffect(() => {
     const pendingEnded = wasPending.current && !hostPending;
     wasPending.current = hostPending;
-    if (mode !== "thread" || status !== "sending" || !hostFailed) return;
+    if (mode !== "thread" || status !== "sending") return;
+    if (!hostError) {
+      // cleared: whatever the host reports next is a new failure
+      errorAtDecide.current = null;
+      return;
+    }
     if (hostPending) return;
-    if (pendingEnded || !errorAtDecide.current) {
+    const before = errorAtDecide.current;
+    const text = (e: React.ReactNode) =>
+      typeof e === "string" || typeof e === "number" ? String(e) : null;
+    const changed =
+      !before || (text(hostError) !== null && text(hostError) !== text(before));
+    if (pendingEnded || changed) {
       deciding.current = false;
       setStatus("idle");
     }
-  }, [mode, status, hostFailed, hostPending]);
+  }, [mode, status, hostError, hostPending]);
 
   const index = Math.min(page, total - 1);
   const question = questions[index]!;
@@ -479,7 +491,7 @@ function Stepper(props: QuestionCardProps) {
   const decide = (send: () => void | Promise<unknown>) => {
     if (deciding.current) return;
     deciding.current = true;
-    errorAtDecide.current = !!hostError;
+    errorAtDecide.current = hostError || null;
     setStatus("sending");
     setFailure(null);
     void Promise.resolve()
@@ -494,8 +506,10 @@ function Stepper(props: QuestionCardProps) {
       })
       .catch((caught: unknown) => {
         deciding.current = false;
-        if (mode === "form")
-          setFailure(caught instanceof Error ? caught.message : String(caught));
+        // Shown in both modes: the person sees why, and their answers stay to send again.
+        setFailure(
+          caught instanceof Error ? caught.message : String(caught ?? ""),
+        );
         setStatus("idle");
       });
   };

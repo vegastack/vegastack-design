@@ -273,6 +273,58 @@ test("Send and Skip are one decision; a send that throws lets the person try aga
   expect(onSkip).toHaveBeenCalledOnce();
 });
 
+// A host may answer a send with `error` instead of a rejection. Each new failure must hand the
+// card back with the person's words still in it, or what they wrote is stranded behind a lock.
+test("a host-reported error hands the card back each time, with the answer kept", async () => {
+  const onSubmit = vi.fn();
+  const tone = { ...DATA, questions: [DATA.questions[1]!] };
+  const card = (error?: string) => (
+    <QuestionCard
+      mode="thread"
+      data={tone}
+      onSubmit={onSubmit}
+      onSkip={() => {}}
+      error={error}
+    />
+  );
+  const screen = await render(card());
+  const send = () => screen.getByRole("button", { name: "Send" });
+  const words = () => screen.getByRole("textbox", { name: "Something else" });
+  await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
+  await userEvent.fill(words(), "Friendly but short");
+  await userEvent.click(send());
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  await expect.element(send()).toBeDisabled();
+
+  screen.rerender(card("Offline"));
+  await expect.element(send()).toBeEnabled();
+  await expect.element(screen.getByRole("alert")).toHaveTextContent("Offline");
+  await expect.element(words()).toHaveValue("Friendly but short");
+
+  // Retry while "Offline" still stands: held, and the same error again is not a new failure.
+  await userEvent.click(send());
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2));
+  await expect.element(send()).toBeDisabled();
+  screen.rerender(card("Offline"));
+  await expect.element(send()).toBeDisabled();
+
+  // The host clears it, then reports the retry's own failure.
+  screen.rerender(card());
+  await expect.element(send()).toBeDisabled();
+  screen.rerender(card("Retry failed"));
+  await expect.element(send()).toBeEnabled();
+  await expect
+    .element(screen.getByRole("button", { name: "Skip this question" }))
+    .toBeEnabled();
+  await expect
+    .element(screen.getByRole("alert"))
+    .toHaveTextContent("Retry failed");
+  await expect.element(words()).toHaveValue("Friendly but short");
+  await userEvent.click(send());
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(3));
+  expect(onSubmit).toHaveBeenLastCalledWith({ tone: "Friendly but short" });
+});
+
 const BATCH: QuestionFormQuestion[] = [
   {
     header: "Layout",
