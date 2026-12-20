@@ -16296,7 +16296,7 @@
     },
     {
       "name": "work-log",
-      "phone": "planned",
+      "phone": "AppWorkLog",
       "registryType": "registry:ui",
       "title": "Work Log",
       "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
