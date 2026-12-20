@@ -12964,7 +12964,7 @@
     },
     {
       "name": "thread-actions-menu",
-      "phone": "planned",
+      "phone": "AppThreadActionsMenu",
       "registryType": "registry:ui",
       "title": "Thread Actions Menu",
       "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
