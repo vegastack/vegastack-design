@@ -57353,9 +57353,9 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/select"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -57421,15 +57421,6 @@
             {
               "name": "data-wrap",
               "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PersonOption": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["person-option"]
             }
           ],
           "cssVariables": []
@@ -57649,7 +57640,9 @@
         "@vegastack/button",
         "@vegastack/item",
         "@vegastack/spinner",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -57774,6 +57767,15 @@
             {
               "name": "data-slot",
               "values": ["select-scroll-down-button"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PersonOption": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["person-option"]
             }
           ],
           "cssVariables": []

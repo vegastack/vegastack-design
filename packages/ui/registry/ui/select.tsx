@@ -1,4 +1,4 @@
-// @vegastack select@0.183.0 sha256-WWew5VTgFEk6tKy9lRYTitmENlAdOQRZuz5PNC+Yk0Y=
+// @vegastack select@0.183.0 sha256-jbR8PbofaugZI2nTtCTmwMWZJ4iwZ9jHC3cfTJ+nPaA=
 
 "use client";
 
@@ -15,12 +15,18 @@ import {
   ItemDescriptionContext,
   useItemDescriptionId,
 } from "@/components/ui/item";
-import {
-  PersonOption,
-  SearchableSelect,
-  type PersonOptionProps,
-  type SearchableSelectProps,
-} from "@/components/ui/searchable-select";
+import { PersonBadge } from "@/components/ui/person-avatar";
+import { NoNameCards } from "@/components/ui/person-hover-card";
+import type { SearchableSelectProps } from "@/components/ui/searchable-select";
+
+// `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
+// with the first select that searches, so a plain select never carries it. Server rendering draws
+// it in place, and until its code arrives the trigger's box keeps its place.
+const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/searchable-select").then((m) => ({
+    default: m.SearchableSelect,
+  })),
+);
 
 /** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
 export type SelectSearchProps<
@@ -58,7 +64,22 @@ function Select(
 ): React.JSX.Element {
   if (props.search) {
     const { search: _search, ...rest } = props;
-    return <SearchableSelect {...rest} />;
+    return (
+      <React.Suspense
+        fallback={
+          <div
+            aria-hidden="true"
+            className={cn(
+              "w-full",
+              rest.size === "sm" ? "h-7" : "h-8",
+              rest.className,
+            )}
+          />
+        }
+      >
+        <LazySearchableSelect {...rest} />
+      </React.Suspense>
+    );
   }
   const { search: _search, ...rest } = props;
   return <SelectPrimitive.Root {...rest} />;
@@ -369,5 +390,66 @@ export {
 };
 
 // The person row `Select search` draws from `itemToSecondaryLabel`/`itemToAvatar`, for a list of
-// your own (DS-2.29: it moves here with the searchable picker in R2).
-export { PersonOption, type PersonOptionProps };
+// your own (DS-2.29). It lives here, not in the lazy picker, so a list that draws it never loads
+// the picker; `searchable-select` re-exports it.
+/** Props accepted by `PersonOption`. */
+export interface PersonOptionProps {
+  /** The person's name. */
+  name: React.ReactNode;
+  /**
+   * The smaller, muted second line — usually the email.
+   * @default undefined
+   */
+  email?: React.ReactNode;
+  /**
+   * A leading avatar.
+   * @default undefined
+   */
+  avatar?: React.ReactNode;
+  /**
+   * A status beside the name on the same line, such as "Inactive". A string renders as a small
+   * muted outline `Badge`; pass any node for something else.
+   * @default undefined
+   */
+  badge?: React.ReactNode;
+}
+
+/**
+ * `PersonOption` — the standard person row wherever people are listed (pickers, menus, submenus
+ * such as "Assign ›"): an avatar (`PersonAvatar`), then the name on the first line and a smaller muted email on
+ * the second — stacked, never inline. `SearchableSelect` and `ListFacet` draw it for you,
+ * once, from `itemToSecondaryLabel` and `itemToAvatar` — never return it from their `renderItem`.
+ * Use it directly in a `DropdownMenuItem` or a list of your own. Give the popup that lists people at least `min-w-72` (a `RowActionItem`
+ * `submenu` and a `SearchableSelect` with `itemToSecondaryLabel` do this themselves).
+ *
+ * `badge` adds a status after the name ("Inactive").
+ *
+ * @example
+ * <PersonOption name="Arjun Mehta" email="arjun@acme.com" badge="Inactive" />
+ */
+export function PersonOption({
+  name,
+  email,
+  avatar,
+  badge,
+}: PersonOptionProps) {
+  return (
+    <span data-slot="person-option" className="flex min-w-0 items-center gap-2">
+      {avatar}
+      <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 items-center gap-1.5">
+          {/* The row is the action: a name in it is text, with no card of its own. */}
+          <NoNameCards>
+            <span className="truncate">{name}</span>
+          </NoNameCards>
+          <PersonBadge badge={badge} />
+        </span>
+        {email != null ? (
+          <span className="truncate text-xs text-muted-foreground">
+            {email}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+}

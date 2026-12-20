@@ -81,10 +81,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..bb72503 100644
+index e8a22e1..ee33aae 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,20 +1,98 @@
+@@ -1,20 +1,119 @@
 -"use client"
 +"use client";
  
@@ -106,12 +106,18 @@ index e8a22e1..bb72503 100644
 +  ItemDescriptionContext,
 +  useItemDescriptionId,
 +} from "@/components/ui/item";
-+import {
-+  PersonOption,
-+  SearchableSelect,
-+  type PersonOptionProps,
-+  type SearchableSelectProps,
-+} from "@/components/ui/searchable-select";
++import { PersonBadge } from "@/components/ui/person-avatar";
++import { NoNameCards } from "@/components/ui/person-hover-card";
++import type { SearchableSelectProps } from "@/components/ui/searchable-select";
++
++// `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
++// with the first select that searches, so a plain select never carries it. Server rendering draws
++// it in place, and until its code arrives the trigger's box keeps its place.
++const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
++  import("@/components/ui/searchable-select").then((m) => ({
++    default: m.SearchableSelect,
++  })),
++);
 +
 +/** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
 +export type SelectSearchProps<
@@ -149,7 +155,22 @@ index e8a22e1..bb72503 100644
 +): React.JSX.Element {
 +  if (props.search) {
 +    const { search: _search, ...rest } = props;
-+    return <SearchableSelect {...rest} />;
++    return (
++      <React.Suspense
++        fallback={
++          <div
++            aria-hidden="true"
++            className={cn(
++              "w-full",
++              rest.size === "sm" ? "h-7" : "h-8",
++              rest.className,
++            )}
++          />
++        }
++      >
++        <LazySearchableSelect {...rest} />
++      </React.Suspense>
++    );
 +  }
 +  const { search: _search, ...rest } = props;
 +  return <SelectPrimitive.Root {...rest} />;
@@ -191,7 +212,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-@@ -24,24 +102,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+@@ -24,24 +123,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
        className={cn("flex flex-1 text-start", className)}
        {...props}
      />
@@ -233,7 +254,7 @@ index e8a22e1..bb72503 100644
        )}
        {...props}
      >
-@@ -52,7 +143,7 @@ function SelectTrigger({
+@@ -52,7 +164,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -242,7 +263,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectContent({
-@@ -63,12 +154,43 @@ function SelectContent({
+@@ -63,12 +175,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -287,7 +308,7 @@ index e8a22e1..bb72503 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +199,61 @@ function SelectContent({
+@@ -77,21 +220,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -355,7 +376,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectLabel({
-@@ -101,10 +263,10 @@ function SelectLabel({
+@@ -101,10 +284,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -368,7 +389,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectItem({
-@@ -112,27 +274,31 @@ function SelectItem({
+@@ -112,27 +295,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -419,7 +440,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +308,13 @@ function SelectSeparator({
+@@ -142,10 +329,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -435,7 +456,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +326,13 @@ function SelectScrollUpButton({
+@@ -157,14 +347,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -453,7 +474,7 @@ index e8a22e1..bb72503 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +344,13 @@ function SelectScrollDownButton({
+@@ -176,14 +365,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -471,13 +492,73 @@ index e8a22e1..bb72503 100644
  }
  
  export {
-@@ -197,4 +364,8 @@ export {
+@@ -197,4 +385,69 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,
--}
 +};
 +
 +// The person row `Select search` draws from `itemToSecondaryLabel`/`itemToAvatar`, for a list of
-+// your own (DS-2.29: it moves here with the searchable picker in R2).
-+export { PersonOption, type PersonOptionProps };
++// your own (DS-2.29). It lives here, not in the lazy picker, so a list that draws it never loads
++// the picker; `searchable-select` re-exports it.
++/** Props accepted by `PersonOption`. */
++export interface PersonOptionProps {
++  /** The person's name. */
++  name: React.ReactNode;
++  /**
++   * The smaller, muted second line — usually the email.
++   * @default undefined
++   */
++  email?: React.ReactNode;
++  /**
++   * A leading avatar.
++   * @default undefined
++   */
++  avatar?: React.ReactNode;
++  /**
++   * A status beside the name on the same line, such as "Inactive". A string renders as a small
++   * muted outline `Badge`; pass any node for something else.
++   * @default undefined
++   */
++  badge?: React.ReactNode;
++}
++
++/**
++ * `PersonOption` — the standard person row wherever people are listed (pickers, menus, submenus
++ * such as "Assign ›"): an avatar (`PersonAvatar`), then the name on the first line and a smaller muted email on
++ * the second — stacked, never inline. `SearchableSelect` and `ListFacet` draw it for you,
++ * once, from `itemToSecondaryLabel` and `itemToAvatar` — never return it from their `renderItem`.
++ * Use it directly in a `DropdownMenuItem` or a list of your own. Give the popup that lists people at least `min-w-72` (a `RowActionItem`
++ * `submenu` and a `SearchableSelect` with `itemToSecondaryLabel` do this themselves).
++ *
++ * `badge` adds a status after the name ("Inactive").
++ *
++ * @example
++ * <PersonOption name="Arjun Mehta" email="arjun@acme.com" badge="Inactive" />
++ */
++export function PersonOption({
++  name,
++  email,
++  avatar,
++  badge,
++}: PersonOptionProps) {
++  return (
++    <span data-slot="person-option" className="flex min-w-0 items-center gap-2">
++      {avatar}
++      <span className="flex min-w-0 flex-col">
++        <span className="flex min-w-0 items-center gap-1.5">
++          {/* The row is the action: a name in it is text, with no card of its own. */}
++          <NoNameCards>
++            <span className="truncate">{name}</span>
++          </NoNameCards>
++          <PersonBadge badge={badge} />
++        </span>
++        {email != null ? (
++          <span className="truncate text-xs text-muted-foreground">
++            {email}
++          </span>
++        ) : null}
++      </span>
++    </span>
++  );
+ }
