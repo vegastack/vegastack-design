@@ -2920,7 +2920,7 @@ recipes:
 
 # VegaStack design
 
-This system **is** shadcn `base-nova`, plus 217 recorded exceptions. Every component we share with
+This system **is** shadcn `base-nova`, plus 223 recorded exceptions. Every component we share with
 shadcn is upstream's own file with an approved patch applied; every difference traces to a decision
 ID; and three offline gates prove both claims on every pull request. That is the whole doctrine, and
 this document is deliberately thin because most of what used to be written here is now upstream's
