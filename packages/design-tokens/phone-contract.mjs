@@ -7,7 +7,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const dims = (block) =>
   block?.status === "observed"
-    ? Object.fromEntries((block.dimensions ?? []).map((d) => [d.name, d.values]))
+    ? Object.fromEntries(
+        (block.dimensions ?? [])
+          // A dimension named without values (`["tone"]`) has nothing to list.
+          .filter((d) => typeof d === "object" && Array.isArray(d.values))
+          .map((d) => [d.name, d.values]),
+      )
     : {};
 const str = (s) => `'${String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\$/g, "\\$")}'`;
 const list = (values) => `[${values.map(str).join(", ")}]`;
