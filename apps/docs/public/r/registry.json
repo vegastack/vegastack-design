@@ -3984,7 +3984,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.176.0",
-        "integrity": "sha256-UPq0kHfmQ6QfPvYSzIcZJ39Zc2TOS3oNGVS5SHpxCKc="
+        "integrity": "sha256-rOwq9iB7I/Xicl4iz9AP1wZoVm+lRoYYisk84Tf370c="
       }
     },
     {
@@ -23227,7 +23227,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.178.0",
-        "integrity": "sha256-Nd0x0RZTfwJ2VX9ma78g+Qmr7nCw85A0jiPYe09fI1k="
+        "integrity": "sha256-BMth3cJ/bk01Ys6DQfN2JLmCzb2VZiA3WpSRf5KJ0ZU="
       }
     },
     {
@@ -23288,7 +23288,7 @@
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
         "whenNotToUse": "The Inbox opened item or a Home card, which answer through RespondMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.183.0",
-        "integrity": "sha256-lJnKKpNnskauGS+Ja3JsXZL5wqPhGL4BYthc78C+KJM="
+        "integrity": "sha256-cu5uYWn2bRqgxVdPHlMDF8lhvbg4Dt1/dqqJrndU+YI="
       }
     },
     {
@@ -23321,7 +23321,7 @@
         "whenToUse": "An agent's question in a thread (mode=\"thread\") or a form of questions with several answers, own words and a note (mode=\"form\").",
         "whenNotToUse": "A permission ask (RequestCard) or a draft's gap (Placeholder in DraftBlock).",
         "version": "0.183.0",
-        "integrity": "sha256-FzRv+KJoUzAGlLUmLncMEao+ZDQc/BtmGBwOuXpeq5o="
+        "integrity": "sha256-3GXZJYf+0QzH9hb/pPGSJBK/pXDaspIfVcONX5FP7J0="
       }
     },
     {
@@ -23566,7 +23566,7 @@
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.; mode=\"thread\" for a plan inside an agent's turn (was ChatPlanCard)",
         "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
         "version": "0.176.0",
-        "integrity": "sha256-EI0B3QwR34FaE0Fr8wOnlnBzRQc/muyAP9F4jD5Ye2w="
+        "integrity": "sha256-aQ1GD4lwnjGFJ40gtD20Sv3qTHLflq+7ok4XqgodCa4="
       }
     },
     {
@@ -23715,7 +23715,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.182.0",
-        "integrity": "sha256-J8Z0d9NBOWlWIwseXUTxo6Kd6qC8x6sCkpVCoP2U3VE="
+        "integrity": "sha256-rjaCD9IwYQxbl4CwQCNFyEaM5FgOeAM42FoWxLM645A="
       }
     },
     {
@@ -28948,7 +28948,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.178.0",
-        "integrity": "sha256-yRPq+caJv11taXr77qVrAE2RRxeUyjd5irf7PpRMqkk="
+        "integrity": "sha256-mZYHs7xHfnVW5VGE/ptkKPSUTdoJjzN8el57BIghdS8="
       }
     },
     {
@@ -29975,7 +29975,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-zb6vdLkhqdKpqk6pe+MjRhe4uEpb5oLrMkm+6I+QIXc="
+        "integrity": "sha256-Opy56H1y6EtyS43FdVpiYQE7o/f7jkHvbulz1uXv6fM="
       }
     },
     {

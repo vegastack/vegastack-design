@@ -1,4 +1,4 @@
-// @vegastack composer@0.182.0 sha256-J8Z0d9NBOWlWIwseXUTxo6Kd6qC8x6sCkpVCoP2U3VE=
+// @vegastack composer@0.182.0 sha256-rjaCD9IwYQxbl4CwQCNFyEaM5FgOeAM42FoWxLM645A=
 
 "use client";
 
@@ -657,6 +657,7 @@ export function Composer({
     stop:
       working && onStop
         ? () => {
+            if (disabled) return;
             if (Date.now() - sentAt.current > STOP_GUARD_MS) onStop();
           }
         : undefined,
@@ -1844,12 +1845,16 @@ export interface ComposerMetaButtonProps extends Omit<
 export function ComposerMetaButton({
   children,
   className,
+  disabled,
   ...props
 }: ComposerMetaButtonProps) {
+  // Off with the card it sits under; it also renders on its own.
+  const off = React.useContext(ComposerContext)?.disabled;
   return (
     <Button
       variant="ghost"
       data-slot="composer-meta-button"
+      disabled={disabled || off}
       className={cn(
         "h-6 min-w-0 gap-1 rounded-capsule px-1.5 text-xs font-normal text-muted-foreground hover:text-foreground aria-expanded:bg-state-hover aria-expanded:text-foreground [&_svg:not([class*='size-'])]:size-3",
         className,
@@ -2242,7 +2247,7 @@ export function ComposerSubmit() {
         face="stop"
         label={stopLabel}
         primary
-        disabled={state === "stopping"}
+        disabled={state === "stopping" || composer.disabled}
         onClick={stop}
       />
     </>

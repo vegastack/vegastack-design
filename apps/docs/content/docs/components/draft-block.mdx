@@ -65,11 +65,13 @@ A gap the agent couldn't fill (decision 75) is an anchor in a field's text, `{{p
 resolved through `placeholders` (`{ id, field, label, value }`, `value` `null` while empty) and
 drawn as a [Placeholder](/docs/components/placeholder). Pressing one calls `onFill(id)`;
 `renderPick` wraps each in its [Pick](/docs/components/pick), opened by `onFill`. Backspace on a
-filled one empties it (`onPlaceholderChange(id, null)`). Send waits while any anchored placeholder
-is empty, with one line above the actions: "1 placeholder left · how long · **Fill it**", which
-opens the first. The words around the placeholders open for editing once none in that field is
-empty: focusing them writes the filled values in. The server checks the same at Send: nothing goes
-out with a gap.
+filled one empties it (`onPlaceholderChange(id, null)`). Anchors are drawn in every field that
+carries one: the subject, the body, recipients, From and a Slack channel. Send waits while any
+placeholder is empty (`null` or blank), with one line above the actions: "1 placeholder left · how
+long · **Fill it**", which opens the first. The words around the placeholders open for editing once
+none in that field is empty, on a click, Enter or typing, which writes the filled values in; Tab
+alone passes through to each placeholder. The server checks the same at Send: nothing goes out with
+a gap.
 
 Every place the words show as text — the read body, Copy, a message's bubble and count, and file
 names — shows a mention as this reader may see it: a restricted one reads "Restricted

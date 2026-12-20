@@ -1,4 +1,4 @@
-// @vegastack request-card@0.183.0 sha256-lJnKKpNnskauGS+Ja3JsXZL5wqPhGL4BYthc78C+KJM=
+// @vegastack request-card@0.183.0 sha256-cu5uYWn2bRqgxVdPHlMDF8lhvbg4Dt1/dqqJrndU+YI=
 
 "use client";
 
@@ -186,6 +186,7 @@ function RequestCard({
   const [sending, setSending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [noting, setNoting] = React.useState(false);
+  const lineId = React.useId();
   const busy = sending || pending;
   const held = busy || disabled;
   const { announce, Announcer } = useAnnouncer();
@@ -195,6 +196,10 @@ function RequestCard({
   const settledRef = React.useRef<HTMLDivElement>(null);
   const focusInside = React.useRef(false);
   const [returnFocus, setReturnFocus] = React.useState(false);
+
+  React.useEffect(() => {
+    if (disabled) setNoting(false);
+  }, [disabled]);
 
   // A new error from the server frees the pills, as a rejected send does.
   React.useEffect(() => {
@@ -336,8 +341,9 @@ function RequestCard({
   const message = error ?? (failed ? FAILED : null);
 
   const decline = answers.find((a) => a.id === "decline");
+  // Turned off (offline, the right to answer gone) the note step closes: the pills stand, held.
   const noteStep: RequestAnswer | null =
-    noting && decline
+    noting && decline && !disabled
       ? {
           id: "decline",
           label: DENY_WITH_NOTE,
@@ -373,9 +379,14 @@ function RequestCard({
           }
           disabled={held}
           className={cn(a.kind === "decline" && "text-muted-foreground")}
+          aria-describedby={`${lineId}-${a.id}`}
           onClick={() => void answer(a.id)}
         >
           {a.label}
+          {/* What it does: its description, not its name (a menu's choices carry it too). */}
+          <span id={`${lineId}-${a.id}`} aria-hidden="true" className="sr-only">
+            {a.line}
+          </span>
         </Button>
       ))
     );
@@ -534,6 +545,7 @@ function PermissionPills({
   onAnswer: (id: RequestCardAnswerId) => void;
   onNote: () => void;
 }) {
+  const lineId = React.useId();
   const allow = answers.filter((a) => a.kind !== "decline");
   const deny = answers.filter((a) => a.kind === "decline");
   // The groups keep the server's order between them too: whichever comes first is drawn first.
@@ -564,9 +576,18 @@ function PermissionPills({
           shape="pill"
           variant={variant}
           disabled={held}
+          aria-describedby={`${lineId}-${which}`}
           onClick={() => onAnswer(first.id)}
         >
           {first.label}
+          {/* What it does: its description, not its name (a menu's choices carry it too). */}
+          <span
+            id={`${lineId}-${which}`}
+            aria-hidden="true"
+            className="sr-only"
+          >
+            {first.line}
+          </span>
         </Button>
       );
     }

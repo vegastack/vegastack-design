@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.178.0 sha256-Nd0x0RZTfwJ2VX9ma78g+Qmr7nCw85A0jiPYe09fI1k=
+// @vegastack draft-block@0.178.0 sha256-BMth3cJ/bk01Ys6DQfN2JLmCzb2VZiA3WpSRf5KJ0ZU=
 
 "use client";
 
@@ -168,7 +168,7 @@ export type DraftAction = "send" | "save" | "discard";
 
 /**
  * A gap the agent couldn't fill (decision 75), anchored in its field's text as `{{ph:<id>}}`.
- * `value` `null` is empty; Send waits while any anchored one is.
+ * `value` `null` (or blank) is empty; Send waits while any one is.
  */
 export interface DraftPlaceholder {
   id: string;
@@ -387,6 +387,13 @@ export function messageCount(channel: MessageChannel, text: string): string {
 const ANCHOR = /\{\{ph:([^}\s]+)\}\}/;
 const anchorOf = (id: string) => `{{ph:${id}}}`;
 
+/**
+ * A placeholder still to fill: no value, or only spaces. The one rule for drawing it empty and for
+ * holding Send.
+ */
+const isEmpty = (p: DraftPlaceholder) =>
+  p.value == null || p.value.trim() === "";
+
 /** A field's text with its filled placeholders written in, as it would be sent. */
 function bakePlaceholders(
   text: string,
@@ -395,35 +402,9 @@ function bakePlaceholders(
 ): string {
   let out = text;
   for (const p of placeholders ?? [])
-    if (p.field === field && p.value != null)
-      out = out.split(anchorOf(p.id)).join(p.value);
+    if (p.field === field && !isEmpty(p))
+      out = out.split(anchorOf(p.id)).join(p.value as string);
   return out;
-}
-
-/** The text a placeholder's field carries now. */
-function fieldText(
-  props: Exclude<DraftBlockProps, { kind: "message" }>,
-  field: DraftFieldId,
-): string {
-  if (props.kind === "email") {
-    const v = props.value;
-    return field === "subject"
-      ? v.subject
-      : field === "body"
-        ? v.body
-        : field === "from"
-          ? (v.from ?? "")
-          : field === "to" || field === "cc" || field === "bcc"
-            ? v[field].join(" ")
-            : "";
-  }
-  if (props.kind === "slack")
-    return field === "channel"
-      ? (props.value.to ?? "")
-      : field === "body"
-        ? props.value.text
-        : "";
-  return "";
 }
 
 /**
@@ -462,14 +443,14 @@ function PlaceholderText({
           <Placeholder
             id={p.id}
             label={p.label}
-            value={p.value}
+            value={isEmpty(p) ? null : p.value}
             disabled={!canFill}
             // The draft's own callback, bound to this placeholder: a picker's trigger props
             // never change which one it fills.
             onFill={() => onFill?.(p.id)}
             onKeyDown={(event) => {
               if (
-                p.value != null &&
+                !isEmpty(p) &&
                 onPlaceholderChange &&
                 (event.key === "Backspace" || event.key === "Delete")
               ) {
@@ -1010,11 +991,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     state === "sending" || pending === "send" || pressed === "send";
   const busy = sending || pending !== undefined || pressed !== null;
   const off = busy || offline;
-  // Send waits on an empty placeholder still anchored in its field (decision 75).
-  const left = (placeholders ?? []).filter(
-    (p) =>
-      p.value == null && fieldText(props, p.field).includes(anchorOf(p.id)),
-  );
+  // Send waits while any placeholder is empty (decision 75, contract 2.40), anchored or not.
+  const left = (placeholders ?? []).filter(isEmpty);
   const fill = onFill
     ? (placeholderId: string) => onFill(placeholderId)
     : undefined;
@@ -1608,9 +1586,97 @@ interface FieldShared {
 }
 
 /**
+ * A field's text with its anchors drawn as `Placeholder`s, each reachable by Tab. Once none in the
+ * field is empty and the reader may change it, the words open for editing on an explicit act (a
+ * click on the words, Enter or typing on them), which writes the filled values in (`onOpen`).
+ * Focus alone never does: Tab passes through to the placeholders.
+ */
+function AnchoredWords({
+  text,
+  field,
+  label,
+  shared,
+  onOpen,
+  refocus = false,
+}: {
+  text: string;
+  field: DraftFieldId;
+  label: string;
+  shared: FieldShared;
+  onOpen: () => void;
+  /** After opening, move focus to the control that replaced the words (the editor focuses itself). */
+  refocus?: boolean;
+}) {
+  const canEdit = shared.mayEditField(field);
+  const waiting = shared.placeholders.some(
+    (p) => p.field === field && isEmpty(p) && text.includes(anchorOf(p.id)),
+  );
+  const opens = canEdit && !waiting;
+  const open = (host: HTMLElement | null) => {
+    onOpen();
+    if (refocus && host)
+      requestAnimationFrame(() =>
+        host
+          .querySelector<HTMLElement>(
+            'input, textarea, button, [contenteditable="true"], [tabindex="0"]',
+          )
+          ?.focus(),
+      );
+  };
+  return (
+    <div
+      data-slot="draft-block-words"
+      data-field={field}
+      role={opens ? "textbox" : undefined}
+      aria-label={opens ? label : undefined}
+      aria-readonly={opens ? true : undefined}
+      aria-keyshortcuts={opens ? "Enter" : undefined}
+      tabIndex={opens ? 0 : undefined}
+      onKeyDown={
+        opens
+          ? (event) => {
+              if (event.target !== event.currentTarget) return;
+              const typing =
+                event.key.length === 1 &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey;
+              if (event.key !== "Enter" && event.key !== "F2" && !typing)
+                return;
+              event.preventDefault();
+              open(event.currentTarget.parentElement);
+            }
+          : undefined
+      }
+      onClick={
+        opens
+          ? (event) => {
+              // A click in a placeholder's picker reaches here through the portal: not the words.
+              const target = event.target as Element;
+              if (!event.currentTarget.contains(target)) return;
+              if (target.closest('[data-slot="placeholder"]')) return;
+              open(event.currentTarget.parentElement);
+            }
+          : undefined
+      }
+      className="min-w-0 whitespace-pre-wrap wrap-break-word outline-none"
+    >
+      <PlaceholderText
+        text={text}
+        placeholders={shared.placeholders.filter((p) => p.field === field)}
+        shown={shared.shown}
+        canFill={canEdit}
+        onFill={shared.onFill}
+        onPlaceholderChange={shared.onPlaceholderChange}
+        renderPick={shared.renderPick}
+      />
+    </div>
+  );
+}
+
+/**
  * A text field (a subject or a body) in one of three ways: with its placeholders drawn in place
- * (the words around them open for editing once none in the field is empty: focusing them writes
- * the filled values in and hands over to the editor); in an editor; or read as text.
+ * (`AnchoredWords`); in an editor; or read as text.
  */
 function TextField({
   text,
@@ -1633,40 +1699,18 @@ function TextField({
 }) {
   const [focusNext, setFocusNext] = React.useState(false);
   const canEdit = shared.mayEditField(field);
-  const anchored = ANCHOR.test(text);
-  if (anchored) {
-    const waiting = shared.placeholders.some(
-      (p) =>
-        p.field === field && p.value == null && text.includes(anchorOf(p.id)),
-    );
-    const opens = canEdit && !waiting;
+  if (ANCHOR.test(text)) {
     const words = (
-      <div
-        data-slot="draft-block-words"
-        role={opens ? "textbox" : undefined}
-        aria-label={opens ? label : undefined}
-        tabIndex={opens ? 0 : undefined}
-        onFocus={
-          opens
-            ? (event) => {
-                if (event.target !== event.currentTarget) return;
-                setFocusNext(true);
-                onText(bakePlaceholders(text, field, shared.placeholders));
-              }
-            : undefined
-        }
-        className="min-w-0 whitespace-pre-wrap wrap-break-word outline-none"
-      >
-        <PlaceholderText
-          text={text}
-          placeholders={shared.placeholders.filter((p) => p.field === field)}
-          shown={shared.shown}
-          canFill={canEdit}
-          onFill={shared.onFill}
-          onPlaceholderChange={shared.onPlaceholderChange}
-          renderPick={shared.renderPick}
-        />
-      </div>
+      <AnchoredWords
+        text={text}
+        field={field}
+        label={label}
+        shared={shared}
+        onOpen={() => {
+          setFocusNext(true);
+          onText(bakePlaceholders(text, field, shared.placeholders));
+        }}
+      />
     );
     return inline ? words : <Clamp>{words}</Clamp>;
   }
@@ -1747,12 +1791,30 @@ function EmailSubject({
 
 /** A Slack message's channel or person, as the draft's title. */
 function SlackChannel({
-  id,
   value,
   onChange,
   destinations,
-  mayEditField,
+  ...shared
 }: Extract<DraftBlockProps, { kind: "slack" }> & FieldShared) {
+  const { id, mayEditField } = shared;
+  if (value.to && ANCHOR.test(value.to)) {
+    const to = value.to;
+    return (
+      <AnchoredWords
+        refocus
+        text={to}
+        field="channel"
+        label="Channel or person"
+        shared={shared}
+        onOpen={() =>
+          onChange({
+            ...value,
+            to: bakePlaceholders(to, "channel", shared.placeholders),
+          })
+        }
+      />
+    );
+  }
   const label =
     destinations?.find((d) => d.value === value.to)?.label ?? value.to;
   if (!mayEditField("channel") || !destinations?.length)
@@ -1800,6 +1862,25 @@ function EmailFields({
     end?: React.ReactNode,
   ) => {
     const list = value[field];
+    if (list.some((address) => ANCHOR.test(address)))
+      return (
+        <Field label={label} end={end}>
+          <AnchoredWords
+            refocus
+            text={list.join(", ")}
+            field={field}
+            label={label}
+            shared={shared}
+            onOpen={() =>
+              set({
+                [field]: list.map((address) =>
+                  bakePlaceholders(address, field, shared.placeholders),
+                ),
+              })
+            }
+          />
+        </Field>
+      );
     if (!mayEditField(field))
       return list.length || end ? (
         <Field label={label} end={end}>
@@ -1840,7 +1921,26 @@ function EmailFields({
       {addressRow("to", "To", copiesLink)}
       {showCopies ? addressRow("cc", "Cc") : null}
       {showCopies ? addressRow("bcc", "Bcc") : null}
-      {mayEditField("from") && accounts?.length ? (
+      {value.from && ANCHOR.test(value.from) ? (
+        <Field label="From">
+          <AnchoredWords
+            refocus
+            text={value.from}
+            field="from"
+            label="From"
+            shared={shared}
+            onOpen={() =>
+              set({
+                from: bakePlaceholders(
+                  value.from as string,
+                  "from",
+                  shared.placeholders,
+                ),
+              })
+            }
+          />
+        </Field>
+      ) : mayEditField("from") && accounts?.length ? (
         <Field id={`${id}-from`} label="From">
           <Select
             items={accounts as DraftOption[]}

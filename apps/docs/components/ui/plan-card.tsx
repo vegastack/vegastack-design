@@ -1,4 +1,4 @@
-// @vegastack plan-card@0.176.0 sha256-EI0B3QwR34FaE0Fr8wOnlnBzRQc/muyAP9F4jD5Ye2w=
+// @vegastack plan-card@0.176.0 sha256-aQ1GD4lwnjGFJ40gtD20Sv3qTHLflq+7ok4XqgodCa4=
 
 "use client";
 
@@ -1364,6 +1364,11 @@ function ThreadPlanCardBody({
     setNoting(null);
     setNote("");
   };
+  // A note belongs to the decision it was written for: leaving it drops it.
+  const cancelNote = () => {
+    setNoting(null);
+    setNote("");
+  };
   const pill = { size: "sm", shape: "pill" } as const;
   return (
     <div
@@ -1435,7 +1440,7 @@ function ThreadPlanCardBody({
                 event.preventDefault();
                 send();
               }
-              if (event.key === "Escape") setNoting(null);
+              if (event.key === "Escape") cancelNote();
             }}
           />
           <div className="flex items-center gap-2">
@@ -1447,7 +1452,7 @@ function ThreadPlanCardBody({
             >
               {noting === "reject" ? "Reject plan" : "Keep planning"}
             </Button>
-            <Button {...pill} variant="ghost" onClick={() => setNoting(null)}>
+            <Button {...pill} variant="ghost" onClick={cancelNote}>
               Back
             </Button>
           </div>

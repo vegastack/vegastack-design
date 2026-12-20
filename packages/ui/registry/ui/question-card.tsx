@@ -1,4 +1,4 @@
-// @vegastack question-card@0.183.0 sha256-FzRv+KJoUzAGlLUmLncMEao+ZDQc/BtmGBwOuXpeq5o=
+// @vegastack question-card@0.183.0 sha256-3GXZJYf+0QzH9hb/pPGSJBK/pXDaspIfVcONX5FP7J0=
 
 "use client";
 
@@ -359,6 +359,21 @@ function Stepper(props: QuestionCardProps) {
   const otherRef = React.useRef<HTMLTextAreaElement | null>(null);
   const moved = React.useRef(false);
   const deciding = React.useRef(false);
+  // A thread host may answer a send with `error` instead of a rejection: a new error, or one
+  // standing when its `pending` ends, lets the person try again or skip.
+  const errorAtDecide = React.useRef(false);
+  const wasPending = React.useRef(hostPending);
+  const hostFailed = !!hostError;
+  React.useEffect(() => {
+    const pendingEnded = wasPending.current && !hostPending;
+    wasPending.current = hostPending;
+    if (mode !== "thread" || status !== "sending" || !hostFailed) return;
+    if (hostPending) return;
+    if (pendingEnded || !errorAtDecide.current) {
+      deciding.current = false;
+      setStatus("idle");
+    }
+  }, [mode, status, hostFailed, hostPending]);
 
   const index = Math.min(page, total - 1);
   const question = questions[index]!;
@@ -464,6 +479,7 @@ function Stepper(props: QuestionCardProps) {
   const decide = (send: () => void | Promise<unknown>) => {
     if (deciding.current) return;
     deciding.current = true;
+    errorAtDecide.current = !!hostError;
     setStatus("sending");
     setFailure(null);
     void Promise.resolve()

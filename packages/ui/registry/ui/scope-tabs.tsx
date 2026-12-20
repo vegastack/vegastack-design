@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.178.0 sha256-yRPq+caJv11taXr77qVrAE2RRxeUyjd5irf7PpRMqkk=
+// @vegastack scope-tabs@0.178.0 sha256-mZYHs7xHfnVW5VGE/ptkKPSUTdoJjzN8el57BIghdS8=
 
 "use client";
 
@@ -490,6 +490,81 @@ function CutTab({
 }
 
 /**
+ * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
+ * row folds, and the trigger hands it back to the current tab as the row unfolds. Focus that went
+ * elsewhere stays there.
+ */
+function useFoldFocus(
+  strip: React.RefObject<HTMLDivElement | null>,
+  folded: boolean,
+) {
+  // The last control in the row that had focus: an inert or removed one loses focus without a
+  // `focusin` anywhere else.
+  const last = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    const root = strip.current?.parentElement;
+    if (!root) return;
+    const onIn = (event: FocusEvent) => {
+      last.current = event.target as HTMLElement;
+    };
+    const onOut = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const moved = event.relatedTarget as Node | null;
+      if (moved && root.contains(moved)) return;
+      // Decided after the commit that may have caused it: a control the fold hid or removed (its
+      // blur can fire while it is still attached) keeps its claim; leaving for the page drops it.
+      queueMicrotask(() => {
+        if (last.current !== target) return;
+        if (target.isConnected && !target.closest("[inert]"))
+          last.current = null;
+      });
+    };
+    root.addEventListener("focusin", onIn);
+    root.addEventListener("focusout", onOut);
+    return () => {
+      root.removeEventListener("focusin", onIn);
+      root.removeEventListener("focusout", onOut);
+    };
+  }, [strip]);
+  const first = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const row = strip.current;
+    const root = row?.parentElement;
+    const was = last.current;
+    if (!row || !root || !was) return;
+    const active = document.activeElement;
+    // Still on the control the fold hid or took away, or dropped to the page.
+    if (active && active !== document.body && active !== was) return;
+    const target = folded
+      ? row.contains(was)
+        ? root.querySelector<HTMLElement>("[data-fold-trigger]")
+        : null
+      : was.hasAttribute("data-fold-trigger")
+        ? (row.querySelector<HTMLElement>(
+            '[aria-current="page"], [role="tab"][aria-selected="true"]',
+          ) ??
+          row.querySelector<HTMLElement>("a[href], [role=tab]:not([disabled])"))
+        : null;
+    if (!target) return;
+    // The row it lands in may still be settling out of its hidden state: try for a few frames,
+    // while nothing else has taken focus.
+    let tries = 0;
+    const land = () => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now !== was) return;
+      target.focus();
+      if (document.activeElement !== target && ++tries < 10)
+        requestAnimationFrame(land);
+    };
+    land();
+  }, [folded, strip]);
+}
+
+/**
  * `ScopeTabs` — the one switcher: a list page's scope, a record's tabs and a table's saved views.
  * Links when every item has an `href` (or `mode="links"`), else in-place state. A soft tile under
  * the current tab, tabular counts, a fold into one menu when the row does not fit, and optional
@@ -607,6 +682,7 @@ export function ScopeTabs<K extends string = string>({
     () => mergeRefs<HTMLDivElement>(strip, fold.contentRef),
     [fold.contentRef],
   );
+  useFoldFocus(strip, folded);
   const indicatorBox = useCurrentLinkBox(
     strip,
     links ? `${link.current ?? ""}|${layoutKey}` : "",

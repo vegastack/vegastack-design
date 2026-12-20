@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-zb6vdLkhqdKpqk6pe+MjRhe4uEpb5oLrMkm+6I+QIXc=
+// @vegastack pick@0.183.0 sha256-Opy56H1y6EtyS43FdVpiYQE7o/f7jkHvbulz1uXv6fM=
 
 "use client";
 
@@ -29,6 +29,8 @@ interface PickContextValue {
   close: () => void;
   /** Drawn in a phone sheet: larger rows and chips. */
   sheet: boolean;
+  /** The question's id: the options' listbox is named by it. */
+  questionId?: string;
 }
 
 const PickContext = React.createContext<PickContextValue>({
@@ -83,9 +85,14 @@ function useOpen(
   return [shown, set] as const;
 }
 
-/** ↑ and ↓ move focus between a picker's options. */
+/**
+ * ↑ and ↓ move focus between a picker's options. Only from an option: a nested control (the
+ * month, a slider, the tone pad, a field) keeps its own arrow keys.
+ */
 function onArrowKeys(event: React.KeyboardEvent<HTMLElement>) {
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  if (event.defaultPrevented) return;
+  if (!(event.target as HTMLElement).hasAttribute?.("data-pick-option")) return;
   const options = Array.from(
     event.currentTarget.querySelectorAll<HTMLElement>("[data-pick-option]"),
   );
@@ -100,11 +107,13 @@ function onArrowKeys(event: React.KeyboardEvent<HTMLElement>) {
 }
 
 function PickHead({
+  id,
   question,
   description,
   current,
   sheet,
 }: {
+  id: string;
   question: React.ReactNode;
   description?: React.ReactNode;
   current?: React.ReactNode;
@@ -112,6 +121,7 @@ function PickHead({
 }) {
   return (
     <div
+      id={id}
       data-slot="pick-question"
       className={cn(
         "flex gap-3",
@@ -173,6 +183,8 @@ export function PickSomethingElse({
         placeholder="In your words"
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
+          // Enter that accepts an IME candidate finishes the word, not the answer.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Enter" && text.trim()) {
             e.preventDefault();
             onSubmit(text.trim());
@@ -218,7 +230,13 @@ function PickBody({
   sheet: boolean;
   description?: React.ReactNode;
 }) {
-  const { close } = usePickContext();
+  const outer = usePickContext();
+  const { close } = outer;
+  const questionId = React.useId();
+  const context = React.useMemo(
+    () => ({ ...outer, questionId }),
+    [outer, questionId],
+  );
   return (
     <div
       data-slot="pick"
@@ -226,12 +244,13 @@ function PickBody({
       className="flex min-w-0 flex-col"
     >
       <PickHead
+        id={questionId}
         question={question}
         description={description}
         current={current}
         sheet={sheet}
       />
-      {children}
+      <PickContext.Provider value={context}>{children}</PickContext.Provider>
       {allowEmpty ? (
         <LeaveEmpty
           label={emptyLabel}
@@ -369,13 +388,14 @@ export function PickRows({
   multiple = false,
   onValueChange,
 }: PickRowsProps) {
-  const { close, sheet } = usePickContext();
+  const { close, sheet, questionId } = usePickContext();
   const picked = new Set(
     value == null ? [] : typeof value === "string" ? [value] : value,
   );
   return (
     <div
       role="listbox"
+      aria-labelledby={questionId}
       aria-multiselectable={multiple || undefined}
       className="flex flex-col"
     >
@@ -668,6 +688,9 @@ export function PickDate({
 }: PickDateProps) {
   const { close, sheet } = usePickContext();
   const single = value instanceof Date ? value : null;
+  // A span takes two picks: the first day starts it, the second ends it and commits.
+  const [start, setStart] = React.useState<Date | null>(null);
+  const span = value && !(value instanceof Date) ? value : undefined;
   return (
     <>
       {presets.length ? (
@@ -694,15 +717,17 @@ export function PickDate({
           <Calendar
             {...monthProps(sheet)}
             mode="range"
-            selected={value && !(value instanceof Date) ? value : undefined}
-            defaultMonth={
-              value && !(value instanceof Date) ? value.from : undefined
-            }
-            onSelect={(next) => {
-              if (next?.from && next.to) {
-                onValueChange({ from: next.from, to: next.to });
-                close();
+            selected={start ? { from: start, to: undefined } : span}
+            defaultMonth={span?.from}
+            onSelect={(_next, day) => {
+              if (!start) {
+                setStart(day);
+                return;
               }
+              const [from, to] = start <= day ? [start, day] : [day, start];
+              setStart(null);
+              onValueChange({ from, to });
+              close();
             }}
           />
         ) : (

@@ -1,6 +1,12 @@
+import type { ComponentProps } from "react";
 import { render } from "vitest-browser-react";
 import { expect, onTestFinished, test, vi } from "vitest";
-import { DraftBlock, type SlackDraft } from "./draft-block";
+import {
+  DraftBlock,
+  type DraftPlaceholder,
+  type EmailDraft,
+  type SlackDraft,
+} from "./draft-block";
 import { InlineChipProvider } from "./inline-chip";
 
 const value: SlackDraft = { to: "sales", text: "Weekly summary is up." };
@@ -233,4 +239,81 @@ test("the settled line follows only an http(s) link", async () => {
   expect(links).toHaveLength(1);
   expect(links[0]).toHaveAttribute("href", "https://mail.google.com/#sent");
   expect(screen.container.textContent).not.toContain("Bad");
+});
+
+test("Send is disabled while any placeholder is empty, wherever its anchor sits", async () => {
+  const email: EmailDraft = {
+    to: ["{{ph:who}}"],
+    cc: [],
+    bcc: [],
+    from: null,
+    subject: "Quote",
+    body: "Hi",
+  };
+  const cases: {
+    draft:
+      | { kind: "slack"; value: SlackDraft }
+      | { kind: "email"; value: EmailDraft };
+    placeholders: DraftPlaceholder[];
+    drawn?: string;
+  }[] = [
+    // Null, with no anchor in the field it names.
+    {
+      draft: { kind: "slack", value },
+      placeholders: [
+        { id: "a", field: "body", label: "how long", value: null },
+      ],
+    },
+    // An empty string is empty, as it is drawn.
+    {
+      draft: { kind: "slack", value: { to: "sales", text: "Holds {{ph:a}}." } },
+      placeholders: [{ id: "a", field: "body", label: "how long", value: "" }],
+      drawn: "how long, to fill",
+    },
+    // Anchored in the channel: drawn as a placeholder, never the raw anchor.
+    {
+      draft: { kind: "slack", value: { to: "{{ph:d}}", text: "Hi" } },
+      placeholders: [
+        { id: "d", field: "channel", label: "where", value: null },
+      ],
+      drawn: "where, to fill",
+    },
+    // Anchored in a recipient.
+    {
+      draft: { kind: "email", value: email },
+      placeholders: [{ id: "who", field: "to", label: "who", value: null }],
+      drawn: "who, to fill",
+    },
+  ];
+  for (const [index, { draft, placeholders, drawn }] of cases.entries()) {
+    const onSend = vi.fn();
+    const props = {
+      ...draft,
+      ...(draft.kind === "slack"
+        ? { destinations: [{ value: "sales", label: "#sales" }] }
+        : {}),
+      onChange: noop,
+      placeholders,
+      onFill: noop,
+      onSend,
+      onSaveDraft: noop,
+      onDiscard: noop,
+    } as ComponentProps<typeof DraftBlock>;
+    const screen = await render(<DraftBlock {...props} />);
+    const send = screen.container.querySelector<HTMLButtonElement>(
+      '[data-action="send"]',
+    )!;
+    expect(send, `case ${index}`).not.toBeNull();
+    expect(send.disabled || send.getAttribute("aria-disabled") === "true").toBe(
+      true,
+    );
+    send.click();
+    expect(onSend).not.toHaveBeenCalled();
+    if (drawn)
+      expect(
+        screen.container.querySelector(`[aria-label="${drawn}"]`),
+        `case ${index}`,
+      ).not.toBeNull();
+    expect(screen.container.textContent).not.toContain("{{ph:");
+  }
 });

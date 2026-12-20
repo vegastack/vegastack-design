@@ -1,4 +1,4 @@
-// @vegastack empty@0.176.0 sha256-UPq0kHfmQ6QfPvYSzIcZJ39Zc2TOS3oNGVS5SHpxCKc=
+// @vegastack empty@0.176.0 sha256-rOwq9iB7I/Xicl4iz9AP1wZoVm+lRoYYisk84Tf370c=
 
 "use client";
 
@@ -96,7 +96,14 @@ function Empty({
     /** The composed empty's size; kept until R2. Prefer `tier`. @default "default" */
     size?: "default" | "sm";
   }) {
-  if (title !== undefined || tier || art !== undefined || preset) {
+  if (
+    title !== undefined ||
+    description !== undefined ||
+    action !== undefined ||
+    tier ||
+    art !== undefined ||
+    preset
+  ) {
     const t = EMPTY_TIER[tier ?? "section"];
     const p = preset ? EMPTY_PRESET[preset] : undefined;
     const drawing = art !== undefined ? art : p?.art;

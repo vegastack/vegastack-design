@@ -298,3 +298,24 @@ test("thread: Reject carries a note, from inside Keep planning", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Reject plan" }));
   await vi.waitFor(() => expect(p.onReject).toHaveBeenCalledWith("Too broad"));
 });
+
+test("thread: a cancelled note never goes with a different decision", async () => {
+  const p = threadHandlers();
+  const screen = await render(
+    <PlanCard mode="thread" data={THREAD_PLAN} {...p} />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Keep planning" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: /Reject/ }));
+  await userEvent.fill(screen.getByRole("textbox"), "Too broad");
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  await userEvent.click(screen.getByRole("button", { name: "Keep planning" }));
+  await userEvent.click(
+    screen.getByRole("menuitem", { name: /Keep planning/ }),
+  );
+  await expect.element(screen.getByRole("textbox")).toHaveValue("");
+  await userEvent.click(screen.getByRole("button", { name: "Keep planning" }));
+  await vi.waitFor(() =>
+    expect(p.onKeepPlanning).toHaveBeenCalledWith(undefined),
+  );
+  expect(p.onReject).not.toHaveBeenCalled();
+});
