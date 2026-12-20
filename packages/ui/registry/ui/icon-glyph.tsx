@@ -40,6 +40,8 @@ export interface IconGlyphProps extends React.ComponentPropsWithRef<"span"> {
   fallback?: React.ReactNode;
 }
 /** Render an icon, emoji or fallback without loading interactive picker code.
+ * @deprecated Use `<PlaceIcon variant="glyph" kind=… icon=… hue=… />`, which never draws an emoji
+ * (ICO-12). Retired in R2 (DS-2.25).
  * @example <IconGlyph value={{ kind: "icon", name: "briefcase-business" }} hue="blue" />
  */
 export function IconGlyph({

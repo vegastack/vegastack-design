@@ -100,6 +100,18 @@ export function placeIconKinds(): ReactNode {
   );
 }
 
+/** The glyph look: the icon alone in its hue's ink, at the same steps (a nav row, a breadcrumb). */
+export function placeIconGlyph(): ReactNode {
+  return (
+    <Wrapper>
+      <PlaceIcon kind="space" variant="glyph" size="xs" icon={{ kind: "icon", name: "rocket" }} hue="purple" label="Launch" />
+      <PlaceIcon kind="project" variant="glyph" size="sm" hue="blue" label="A project" />
+      <PlaceIcon kind="space" variant="glyph" size="default" icon={{ kind: "emoji", char: "📚" }} label="Library" />
+      <PlaceIcon kind="space" variant="glyph" size="lg" label="A space" />
+    </Wrapper>
+  );
+}
+
 /** Stored emoji, as the web app's spaces carried them, drawn as their nearest icon and hue. */
 export function placeIconFromEmoji(): ReactNode {
   return (

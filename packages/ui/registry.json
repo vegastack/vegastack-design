@@ -14478,6 +14478,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/slider",
         "@vegastack/spinner",
@@ -15343,6 +15344,8 @@
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
+        "@vegastack/icon-tile",
+        "@vegastack/members-stack",
         "@vegastack/panel-search",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
@@ -15350,8 +15353,7 @@
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search",
-        "@vegastack/icon-tile"
+        "@vegastack/use-async-search"
       ],
       "files": [
         {
@@ -24229,9 +24231,9 @@
         "@vegastack/button",
         "@vegastack/empty",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/illustration",
         "@vegastack/image",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/place-icon",
         "@vegastack/preview-card",

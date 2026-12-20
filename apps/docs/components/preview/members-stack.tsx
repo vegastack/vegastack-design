@@ -138,3 +138,42 @@ export function membersStackViewers(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A task's people (decision 36): the Assignee whole and on top, Contributors tucked under it. */
+export function membersStackAssignee(): ReactNode {
+  const [you, asha, dev, lena, yuki] = PEOPLE as [
+    MembersStackPerson,
+    MembersStackPerson,
+    MembersStackPerson,
+    MembersStackPerson,
+    MembersStackPerson,
+  ];
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      <MembersStack variant="assignee" assignee={asha} contributors={[lena, yuki]} />
+      <MembersStack
+        variant="assignee"
+        assignee={you}
+        contributors={[asha, dev, lena, yuki]}
+      />
+      <MembersStack variant="assignee" contributors={[lena]} />
+      <MembersStack
+        variant="assignee"
+        size={20}
+        assignee={asha}
+        contributors={[lena, yuki, dev]}
+        maxContributors={1}
+      />
+    </Wrapper>
+  );
+}
+
+/** Both sizes of the faces look: same-size faces, first on top, a cut-out between them. */
+export function membersStackSizes(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start gap-4">
+      <MembersStack people={PEOPLE} total={23} />
+      <MembersStack people={PEOPLE} total={23} size={20} />
+    </Wrapper>
+  );
+}
