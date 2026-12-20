@@ -1,4 +1,4 @@
-// @vegastack auto-save-input@0.176.0 sha256-RkAOP/mRLrHVvY12VHklsUPP8L4Q4BS/hPYVyApMM+c=
+// @vegastack auto-save-input@0.182.1 sha256-Bd37t3Xp+TlVAbpBc9RVtKLbPRPTRU4roaSWkzXZrLk=
 
 "use client";
 

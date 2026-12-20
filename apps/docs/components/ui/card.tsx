@@ -1,4 +1,4 @@
-// @vegastack card@0.176.0 sha256-0jwcdRBn7wuc/MxGBeFbgI8S5/HiMJoNuOjKH8QNmIg=
+// @vegastack card@0.182.1 sha256-4QPnN9sH25Bwmf4GQ1n/GIz4iyN3by/o7suB+z7OihE=
 
 "use client";
 

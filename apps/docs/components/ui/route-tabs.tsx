@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.178.0 sha256-S/Y0M+tNodSgRbnXsDJNnUD6I3qKuzbtd44mZ2taBvA=
+// @vegastack route-tabs@0.178.0 sha256-h9gpVTyd/fVDTvXN6jsTwyRMQxXSceD2DhF+emREAgc=
 
 "use client";
 

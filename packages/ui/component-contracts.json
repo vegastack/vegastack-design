@@ -614,8 +614,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.43.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.44.0"
       ],
       "coverage": {
         "source": "required",
@@ -852,8 +852,8 @@
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
-        "@vegastack/design@^0.44.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0"
       ],
       "coverage": {
         "source": "required",
@@ -54345,9 +54345,9 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
-        "@vegastack/design@^0.43.0",
         "lucide-react@^1.47.0",
-        "cmdk@^1.1.1"
+        "cmdk@^1.1.1",
+        "@vegastack/design@^0.44.0"
       ],
       "invariants": [
         "Search, kind filter and recents pick the right record; records with a reason can't be picked",
@@ -61322,8 +61322,8 @@
       "docsSlug": "/docs/guides/components",
       "registryDependencies": ["@vegastack/kbd", "@vegastack/use-platform"],
       "npmDependencies": [
-        "@vegastack/design@^0.44.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0"
       ],
       "coverage": {
         "source": "required",
@@ -61538,8 +61538,8 @@
         "@vegastack/shortcut-keys"
       ],
       "npmDependencies": [
-        "@vegastack/design@^0.43.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.44.0"
       ],
       "invariants": [
         "Plain-key shortcuts never fire while typing; chords do",

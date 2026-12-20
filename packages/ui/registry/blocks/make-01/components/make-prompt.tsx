@@ -1,4 +1,4 @@
-// @vegastack make-01@0.176.0 sha256-lT8oQQtV9FjlZTohM23ZNhghNul5tLiTq0BcU0Mu/tY=
+// @vegastack make-01@0.182.1 sha256-e6YZJOiCtqtwj+T7sMBv/9r1OMkzgYB78v8sFosjd7Y=
 
 "use client";
 
