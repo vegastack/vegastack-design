@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { FileText, ListChecks, Users } from "lucide-react";
+import { FileText, Kanban, ListChecks, Table2, Users } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { TabsContent } from "@/components/ui/tabs";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
-/** State mode: the list below re-filters in place; counts in tabular figures. */
+/** State mode: the list below re-filters in place; counts in tabular figures (the Tasks list). */
 export function scopeTabs(): ReactNode {
   const [scope, setScope] = useState("mine");
   return (
@@ -15,10 +16,10 @@ export function scopeTabs(): ReactNode {
         value={scope}
         onValueChange={setScope}
         items={[
-          { value: "mine", label: "My tasks", count: 12 },
-          { value: "created", label: "Created by me", count: 4 },
-          { value: "reports", label: "My reports" },
-          { value: "overdue", label: "Overdue", count: 2 },
+          { value: "mine", label: "Mine", count: 11 },
+          { value: "created", label: "Created", count: 5 },
+          { value: "shared", label: "Shared", count: 3 },
+          { value: "all", label: "All" },
         ]}
       />
     </Wrapper>
@@ -114,6 +115,50 @@ export function scopeTabsFolded(): ReactNode {
           ]}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** Saved views: locked and changed marks, a "Mine" section, a + menu and the current view's ⋯. */
+export function scopeTabsViews(): ReactNode {
+  const [view, setView] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Views"
+        value={view}
+        onValueChange={setView}
+        items={[
+          { value: "all", label: "All requests", icon: <Table2 aria-hidden /> },
+          {
+            value: "status",
+            label: "By status",
+            icon: <Kanban aria-hidden />,
+            locked: true,
+          },
+          {
+            value: "mine",
+            label: "My follow-ups",
+            icon: <Table2 aria-hidden />,
+            changed: true,
+            section: "Mine",
+          },
+        ]}
+        onCreate={() => {}}
+        createKinds={[
+          { value: "grid", label: "Grid view", icon: <Table2 aria-hidden /> },
+          { value: "board", label: "Board view", icon: <Kanban aria-hidden /> },
+        ]}
+        getItemActions={(item) =>
+          item.locked ? null : (
+            <>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+            </>
+          )
+        }
+      />
     </Wrapper>
   );
 }

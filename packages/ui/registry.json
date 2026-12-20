@@ -2132,7 +2132,7 @@
       ],
       "meta": {
         "whenToUse": "Switching between saved views of one table or list (grid and board views, shared and personal).",
-        "whenNotToUse": "A layout switch between a list and a card grid of the same data (ListToolbar's Layout tool), or page sections (Tabs).",
+        "whenNotToUse": "Deprecated (DS-2.29): use ScopeTabs with locked, changed, section, onCreate and getItemActions; ViewTabs retires in R2. A layout switch between a list and a card grid of the same data (ListToolbar's Layout tool), or page sections (Tabs).",
         "version": "0.176.0"
       }
     },
@@ -2153,7 +2153,7 @@
       ],
       "meta": {
         "whenToUse": "A row that should become one dropdown when it does not fit its container — scope tabs, route tabs, saved views.",
-        "whenNotToUse": "Truncating one piece of text (useOverflow, TruncatedText) or a layout CSS container queries can express.",
+        "whenNotToUse": "Deprecated (DS-2.29): use useOverflow({ fold: true }); retires in R2. Truncating one piece of text (useOverflow, TruncatedText) or a layout CSS container queries can express.",
         "version": "0.26.4"
       }
     },
@@ -17594,7 +17594,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow-fold"
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -20189,7 +20189,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll.",
+        "whenToUse": "Deciding something only when content is ACTUALLY clipped — offering a reveal affordance for truncated text, or making a scroll viewport focusable only while it can scroll. Called with { fold: true }, it folds a row into one control when it does not fit (the switcher's fold).",
         "whenNotToUse": "Layout CSS can express on its own (line-clamp, overflow) with no JavaScript branch hanging off the measurement.",
         "version": "0.174.0"
       }
@@ -23069,7 +23069,7 @@
       ],
       "meta": {
         "whenToUse": "A section's sub-pages as tabs in its layout, each tab its own URL (a space's Tasks/Library/Settings, Connections).",
-        "whenNotToUse": "Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
+        "whenNotToUse": "Deprecated (DS-2.29): use ScopeTabs with mode=\"links\"; RouteTabs retires in R2. Panels that swap in place without a URL (Tabs), or the app's main navigation (Sidebar).",
         "version": "0.178.0"
       }
     },
@@ -24090,13 +24090,21 @@
       "name": "scope-tabs",
       "type": "registry:ui",
       "title": "Scope Tabs",
-      "description": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
+      "description": "The one switcher: a list page's scope, a record's tabs and a table's saved views — links (aria-current) or in-place state, a soft tile under the current tab, tabular counts, a measured fold into one menu, locked and changed views, a + to create and the current view's ⋯ actions.",
       "categories": ["navigation"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": ["@vegastack/route-tabs", "@vegastack/tabs"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/tabs",
+        "@vegastack/tooltip",
+        "@vegastack/use-overflow"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/scope-tabs.tsx",
@@ -24105,8 +24113,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Scope or view tabs over a list (My tasks · Team), and a record's own tabs.",
-        "whenNotToUse": "A table's saved views (ViewTabs), a layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup).",
+        "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
+        "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.178.0"
       }
     },

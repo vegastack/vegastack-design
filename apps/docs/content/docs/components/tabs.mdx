@@ -176,8 +176,9 @@ inside itself the same way (polish L17); pass `overflow="visible"` for upstream'
 `overflow="menu"` folds the list instead: when the tabs do not fit the room they are given
 (measured, not a breakpoint) the list becomes one ghost dropdown — the active tab's own content and
 ▾ — whose menu lists every tab; picking one selects it. The list stays mounted while folded, so the
-value stays Base UI's. It unfolds only with 24px to spare, so it never flickers. This is the scope
-tabs' mode in a [`ListToolbar`](/docs/components/list-toolbar), where scope tabs never scroll.
+value stays Base UI's. It unfolds only with 24px to spare, so it never flickers. Deprecated
+(DS-2.29): a page's scope or view row is [`ScopeTabs`](/docs/components/scope-tabs), the one
+switcher, which folds the same way; this mode stays until R2.
 
 <ComponentPreview name="tabsMany" file="components/preview/tabs.tsx" />
 
@@ -378,7 +379,7 @@ Upstream's file plus `packages/ui/upstream/patches/tabs.patch`. Every hunk:
   keeps the selected tab in view when the selection changes. The scroll box applies to every list
   that is not vertical, so a route list with no `data-orientation` scrolls too. Widened (MK,
   29-10-2026): `overflow="menu"` folds the list into one dropdown when it does not fit, measured by
-  `useOverflowFold`.
+  `useOverflow({ fold: true })`.
 - **BRD-14 (R9)** — a `line` list keeps a full-width 1px `border-border` baseline (`border-b`, or
   `border-e` when vertical) under its active line; the segmented track is `bg-state-tile` rather
   than `bg-muted`, so it reads on `canvas`, `surface` and `raised` alike.

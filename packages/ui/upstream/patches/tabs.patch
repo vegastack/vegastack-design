@@ -94,7 +94,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..290d93d 100644
+index c3262d3..50829d2 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,19 @@
@@ -117,11 +117,11 @@ index c3262d3..290d93d 100644
 +  DropdownMenuRadioItem,
 +  DropdownMenuTrigger,
 +} from "@/components/ui/dropdown-menu";
-+import { useOverflowFold } from "@/components/ui/use-overflow-fold";
++import { useOverflow } from "@/components/ui/use-overflow";
  
  function Tabs({
    className,
-@@ -13,69 +24,423 @@ function Tabs({
+@@ -13,69 +24,426 @@ function Tabs({
      <TabsPrimitive.Root
        data-slot="tabs"
        data-orientation={orientation}
@@ -321,8 +321,11 @@ index c3262d3..290d93d 100644
 +}
 +
 +/**
++ * @deprecated `overflow="menu"` — a page's scope or view row is `ScopeTabs`, the one switcher, which
++ * folds the same way (DS-2.29); this mode stays until R2.
++ *
 + * LAY-14 `overflow="menu"` (widened MK 2026-10-29, list-toolbar T4): the list folds into one
-+ * dropdown when it does not fit the room it is given — measured by `useOverflowFold`, not set by a
++ * dropdown when it does not fit the room it is given — measured by `useOverflow`, not set by a
 + * breakpoint. Folded, the list stays mounted out of flow and hidden (so it is still measured and
 + * Base UI still owns the value), and the dropdown's trigger shows the active tab; picking an item
 + * activates that tab.
@@ -335,10 +338,10 @@ index c3262d3..290d93d 100644
 +  children,
 +  ...props
 +}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-+  const { rootRef, contentRef, folded } = useOverflowFold<
++  const { rootRef, contentRef, folded } = useOverflow<
 +    HTMLDivElement,
 +    HTMLDivElement
-+  >();
++  >({ fold: true });
 +  const [list, setList] = React.useState<HTMLDivElement | null>(null);
 +  const mergedRef = React.useMemo(
 +    () => mergeRefs(setList, contentRef, ref),
