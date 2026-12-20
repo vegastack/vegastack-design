@@ -473,7 +473,10 @@ test("Escape in a document keeps its text, commits and blurs (A2) — never eras
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => expect(onCommit).toHaveBeenCalledWith("Kept too"));
   expect(onRevert).not.toHaveBeenCalled();
-  expect(box.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(false),
+  );
 });
 
 test("escapeBehavior: an autosaving document keeps its text on Escape, commits and blurs", async () => {
@@ -494,7 +497,10 @@ test("escapeBehavior: an autosaving document keeps its text on Escape, commits a
   );
   expect(box.element().textContent).toBe("Saved and more");
   expect(onRevert).not.toHaveBeenCalled();
-  expect(box.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(false),
+  );
   // Explicit "revert" still wins over the autosave default.
   await screen.unmount();
   const onRevert2 = vi.fn();
@@ -3822,7 +3828,10 @@ test("collaboration: Escape blurs, and a read-only viewer sees live text in a do
   await a.click();
   await userEvent.keyboard(`${END} text`);
   await userEvent.keyboard("{Escape}");
-  expect(a.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(a.element().contains(document.activeElement)).toBe(false),
+  );
   expect(visibleText(a.element())).toBe("Shared text");
   await vi.waitFor(() =>
     expect(visibleText(viewer.element())).toBe("Shared text"),
