@@ -1,4 +1,5 @@
 ---
+"@vegastack/ui": patch
 "@vegastack/design-tokens": patch
 "@vegastack/design": patch
 ---

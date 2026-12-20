@@ -19783,7 +19783,7 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
+        "@vegastack/select",
         "@vegastack/skeleton",
         "@vegastack/spinner"
       ],
@@ -19798,7 +19798,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.183.0",
-        "integrity": "sha256-QcRFFUaKnqzrPvF3pDwoSNK+oxuScojqn54yGu/o/5E="
+        "integrity": "sha256-dTSP7BEQCpquG6mLsSNiRl3eIISkQ57RUdVUbVo/9go="
       }
     },
     {
@@ -19881,7 +19881,9 @@
         "@vegastack/button",
         "@vegastack/item",
         "@vegastack/spinner",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card"
       ],
       "files": [
         {
@@ -19894,7 +19896,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.183.0",
-        "integrity": "sha256-WWew5VTgFEk6tKy9lRYTitmENlAdOQRZuz5PNC+Yk0Y="
+        "integrity": "sha256-jbR8PbofaugZI2nTtCTmwMWZJ4iwZ9jHC3cfTJ+nPaA="
       }
     },
     {

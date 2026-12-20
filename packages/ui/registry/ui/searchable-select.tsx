@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.183.0 sha256-QcRFFUaKnqzrPvF3pDwoSNK+oxuScojqn54yGu/o/5E=
+// @vegastack searchable-select@0.183.0 sha256-dTSP7BEQCpquG6mLsSNiRl3eIISkQ57RUdVUbVo/9go=
 
 "use client";
 
@@ -25,17 +25,13 @@ import {
   ComboboxStatus,
 } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
-import {
-  PersonAvatar,
-  PersonBadge,
-  type Person,
-} from "@/components/ui/person-avatar";
-import { NoNameCards } from "@/components/ui/person-hover-card";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { Button } from "@/components/ui/button";
 import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { PersonOption, type PersonOptionProps } from "@/components/ui/select";
 
 /**
  * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
@@ -1297,64 +1293,5 @@ export function SearchableSelect<
   );
 }
 
-/** Props accepted by `PersonOption`. */
-export interface PersonOptionProps {
-  /** The person's name. */
-  name: React.ReactNode;
-  /**
-   * The smaller, muted second line — usually the email.
-   * @default undefined
-   */
-  email?: React.ReactNode;
-  /**
-   * A leading avatar.
-   * @default undefined
-   */
-  avatar?: React.ReactNode;
-  /**
-   * A status beside the name on the same line, such as "Inactive". A string renders as a small
-   * muted outline `Badge`; pass any node for something else.
-   * @default undefined
-   */
-  badge?: React.ReactNode;
-}
-
-/**
- * `PersonOption` — the standard person row wherever people are listed (pickers, menus, submenus
- * such as "Assign ›"): an avatar (`PersonAvatar`), then the name on the first line and a smaller muted email on
- * the second — stacked, never inline. `SearchableSelect` and `ListFacet` draw it for you,
- * once, from `itemToSecondaryLabel` and `itemToAvatar` — never return it from their `renderItem`.
- * Use it directly in a `DropdownMenuItem` or a list of your own. Give the popup that lists people at least `min-w-72` (a `RowActionItem`
- * `submenu` and a `SearchableSelect` with `itemToSecondaryLabel` do this themselves).
- *
- * `badge` adds a status after the name ("Inactive").
- *
- * @example
- * <PersonOption name="Arjun Mehta" email="arjun@acme.com" badge="Inactive" />
- */
-export function PersonOption({
-  name,
-  email,
-  avatar,
-  badge,
-}: PersonOptionProps) {
-  return (
-    <span data-slot="person-option" className="flex min-w-0 items-center gap-2">
-      {avatar}
-      <span className="flex min-w-0 flex-col">
-        <span className="flex min-w-0 items-center gap-1.5">
-          {/* The row is the action: a name in it is text, with no card of its own. */}
-          <NoNameCards>
-            <span className="truncate">{name}</span>
-          </NoNameCards>
-          <PersonBadge badge={badge} />
-        </span>
-        {email != null ? (
-          <span className="truncate text-xs text-muted-foreground">
-            {email}
-          </span>
-        ) : null}
-      </span>
-    </span>
-  );
-}
+// The person row is defined with `Select` (DS-2.29), so a plain select never loads this picker.
+export { PersonOption, type PersonOptionProps };
