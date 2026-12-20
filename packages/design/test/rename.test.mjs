@@ -287,6 +287,71 @@ test("a barrel's export * keeps the old names, and mocks follow their module", (
   }
 });
 
+// A barrel that re-exports a renamed part keeps its old names as aliases; under `isolatedModules`
+// (the web app's tsconfig) an alias that re-exports a type as a value does not compile (TS1205).
+test("export * aliases re-export types with export type, and compile under isolatedModules", async () => {
+  const { createRequire } = await import("node:module");
+  const ts = createRequire(join(PKG, "package.json"))("typescript");
+  const { exportKinds } = await import(join(PKG, "bin/rename.mjs"));
+  // the destination's real kinds, from the registry's own composer
+  const real = exportKinds(
+    ts,
+    { alias: "@/components/ui", dir: join(PKG, "../ui/registry/ui") },
+    "composer",
+  );
+  assert.equal(real.get("ComposerProps"), "type");
+  assert.equal(real.get("Composer"), "value");
+  // the consumer's copy, declared as the registry declares it; ComposerLabels via a nested export *
+  const decl = [...real]
+    .filter(([n]) => n !== "ComposerLabels")
+    .map(([n, k]) =>
+      k === "type" ? `export interface ${n} {}` : `export function ${n}() {}`,
+    );
+  const root = project({
+    "src/index.ts": 'export * from "@/components/ui/chat-composer";\n',
+    "src/components/ui/composer.tsx": `${decl.join("\n")}\nexport * from "./composer-labels";\n`,
+    "src/components/ui/composer-labels.ts":
+      "export interface ComposerLabels { send?: string }\n",
+    "src/components/ui/chat-composer.tsx": 'export * from "./composer";\n',
+  });
+  try {
+    const report = run({ root, map: "r1" });
+    const index = readFileSync(join(root, "src/index.ts"), "utf8");
+    for (const t of ["ComposerProps", "ComposerLabels", "ComposerHandle"])
+      assert.match(
+        index,
+        new RegExp(`export type \\{[^}]*\\b${t} as Chat${t}\\b[^}]*\\} from`),
+      );
+    assert.match(
+      index,
+      /export \{[^}]*\bComposer as ChatComposer\b[^}]*\} from "@\/components\/ui\/composer";/,
+    );
+    assert.equal(
+      report.warnings.filter((w) => /tell types from values/.test(w)).length,
+      0,
+    );
+    const program = ts.createProgram([join(root, "src/index.ts")], {
+      isolatedModules: true,
+      noEmit: true,
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      jsx: ts.JsxEmit.Preserve,
+      paths: { "@/*": [join(root, "src/*")] },
+      types: [],
+    });
+    const errors = ts
+      .getPreEmitDiagnostics(program)
+      .map(
+        (d) =>
+          `TS${d.code}: ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`,
+      );
+    assert.deepEqual(errors, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // Every mapping lands on an export that exists: a map entry naming a missing export writes an
 // import that cannot compile, in every consumer at once.
 test("every r1 destination exists in the registry sources", async () => {

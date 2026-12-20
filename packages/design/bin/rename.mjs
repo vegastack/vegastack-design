@@ -247,6 +247,118 @@ function loadTypescript(root) {
   );
 }
 
+// ── Type or value ───────────────────────────────────────────────────────────────────────────────
+
+const kindCache = new Map(); // `${ui.dir}|${mod}` → Map(name → "type" | "value"), or null
+const TYPE_ONLY = (ts, d) =>
+  ts.isInterfaceDeclaration(d) || ts.isTypeAliasDeclaration(d);
+
+/**
+ * What each export of a registry module in the consumer's `ui` directory is: "type" (interfaces,
+ * type aliases, type-only re-exports) or "value". An alias barrel needs it: under `isolatedModules`
+ * a type re-exported without `export type` does not compile (TS1205). Null when the file is absent.
+ */
+export function exportKinds(ts, ui, mod, seen = new Set()) {
+  const key = `${ui.dir}|${mod}`;
+  if (kindCache.has(key)) return kindCache.get(key);
+  if (seen.has(key)) return null;
+  seen.add(key);
+  let file = null;
+  for (const ext of [".tsx", ".ts", ".jsx", ".js"]) {
+    const p = join(ui.dir, `${mod}${ext}`);
+    try {
+      if (statSync(p).isFile()) {
+        file = p;
+        break;
+      }
+    } catch {
+      /* try the next */
+    }
+  }
+  if (!file) return null;
+  const sf = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    /x$/u.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const exported = (st) =>
+    ts.canHaveModifiers(st) &&
+    ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  // local declarations, and local names bound by imports (`import type` / `import { type X }`)
+  const local = new Map();
+  const imports = new Map(); // local → [module, name, typeOnly]
+  const note = (name, k) => {
+    if (local.get(name) !== "value") local.set(name, k);
+  };
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st) && st.importClause) {
+      const c = st.importClause;
+      const from =
+        ts.isStringLiteral(st.moduleSpecifier) &&
+        moduleOf(st.moduleSpecifier.text, file, ui);
+      const nb = c.namedBindings;
+      if (nb && ts.isNamedImports(nb))
+        for (const el of nb.elements)
+          imports.set(el.name.text, [
+            from,
+            (el.propertyName ?? el.name).text,
+            c.isTypeOnly || el.isTypeOnly,
+          ]);
+      continue;
+    }
+    if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations)
+        if (ts.isIdentifier(d.name)) note(d.name.text, "value");
+    } else if (st.name && ts.isIdentifier(st.name))
+      note(st.name.text, TYPE_ONLY(ts, st) ? "type" : "value");
+  }
+  const viaImport = (name) => {
+    const hit = imports.get(name);
+    if (!hit) return "value";
+    const [from, orig, typeOnly] = hit;
+    if (typeOnly) return "type";
+    return (from && exportKinds(ts, ui, from, seen)?.get(orig)) ?? "value";
+  };
+  const kinds = new Map();
+  for (const st of sf.statements) {
+    if (ts.isExportDeclaration(st)) {
+      const from =
+        st.moduleSpecifier &&
+        ts.isStringLiteral(st.moduleSpecifier) &&
+        moduleOf(st.moduleSpecifier.text, file, ui);
+      if (!st.exportClause) {
+        // export * from "./x": every name of x, as x has it
+        const inner = from && exportKinds(ts, ui, from, seen);
+        if (inner)
+          for (const [n, k] of inner)
+            if (!kinds.has(n)) kinds.set(n, st.isTypeOnly ? "type" : k);
+        continue;
+      }
+      if (!ts.isNamedExports(st.exportClause)) continue;
+      for (const el of st.exportClause.elements) {
+        const orig = (el.propertyName ?? el.name).text;
+        let k;
+        if (st.isTypeOnly || el.isTypeOnly) k = "type";
+        else if (st.moduleSpecifier)
+          k = (from && exportKinds(ts, ui, from, seen)?.get(orig)) ?? "value";
+        else k = local.get(orig) ?? viaImport(orig);
+        kinds.set(el.name.text, k);
+      }
+    } else if (exported(st)) {
+      if (ts.isVariableStatement(st)) {
+        for (const d of st.declarationList.declarations)
+          if (ts.isIdentifier(d.name)) kinds.set(d.name.text, "value");
+      } else if (st.name && ts.isIdentifier(st.name))
+        // a name declared as both a type and a value exports as a value
+        kinds.set(st.name.text, local.get(st.name.text) ?? "value");
+    }
+  }
+  kindCache.set(key, kinds);
+  return kinds;
+}
+
 // ── Code rewriting ──────────────────────────────────────────────────────────────────────────────
 
 /** Names declared in the file other than through imports (used to avoid clobbering). */
@@ -554,23 +666,38 @@ export function rewriteCode(ts, text, file, compiled, ui) {
         );
         changes.push(`export * from ${mod} → ${to}`);
       } else if (to) {
-        // the new module lacks the old names: the barrel keeps exporting them, as aliases
-        const groups = new Map();
+        // the new module lacks the old names: the barrel keeps exporting them, as aliases. Types go
+        // in `export type { … }` (isolatedModules rejects a type re-exported as a value, TS1205);
+        // the kind comes from the destination copy, else the old one.
+        const groups = new Map(); // `${module}|${"type " | ""}` → [specifier text]
+        const unknown = [];
         for (const [old, m, n] of odd) {
-          if (!groups.has(m)) groups.set(m, []);
-          groups.get(m).push(n === old ? n : `${n} as ${old}`);
+          let k = "type";
+          if (!st.isTypeOnly) {
+            k =
+              exportKinds(ts, ui, m)?.get(n) ??
+              exportKinds(ts, ui, mod)?.get(old);
+            if (!k) unknown.push(old);
+          }
+          const g = `${m}|${k === "type" ? "type " : ""}`;
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push(n === old ? n : `${n} as ${old}`);
         }
         edit(
           st.getStart(sf),
           st.getEnd(),
           [
             `export ${typeOnly}* from ${specFor(to)};`,
-            ...[...groups].map(
-              ([m, p]) =>
-                `export ${typeOnly}{ ${p.join(", ")} } from ${specFor(m)};`,
-            ),
+            ...[...groups].map(([g, p]) => {
+              const [m, t] = g.split("|");
+              return `export ${t}{ ${p.join(", ")} } from ${specFor(m)};`;
+            }),
           ].join("\n"),
         );
+        if (unknown.length)
+          warnings.push(
+            `${at(st)}: could not read ${to} or ${mod} under ${ui.dir} to tell types from values; ${unknown.join(", ")} were re-exported as values (move types to \`export type\` under isolatedModules)`,
+          );
         changes.push(
           `export * from ${mod} → ${to} (old names kept as aliases)`,
         );
