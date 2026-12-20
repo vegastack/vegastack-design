@@ -53035,7 +53035,8 @@
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
         "@vegastack/design@^0.43.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "cmdk@^1.1.1"
       ],
       "invariants": [
         "Search, kind filter and recents pick the right record; records with a reason can't be picked",
@@ -53067,6 +53068,7 @@
             {
               "name": "data-slot",
               "values": [
+                "command-input",
                 "record-picker",
                 "record-picker-folder",
                 "record-picker-footer",
@@ -53074,6 +53076,7 @@
                 "record-picker-kinds",
                 "record-picker-path",
                 "record-picker-pick-folder",
+                "record-picker-search",
                 "record-picker-select-all"
               ]
             }
@@ -55639,7 +55642,7 @@
             },
             {
               "name": "data-slot",
-              "values": []
+              "values": ["combobox-input"]
             },
             {
               "name": "data-state",

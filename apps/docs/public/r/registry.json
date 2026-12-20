@@ -18882,7 +18882,8 @@
       "dependencies": [
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0",
-        "lucide-react@^1.47.0"
+        "lucide-react@^1.47.0",
+        "cmdk@^1.1.1"
       ],
       "registryDependencies": [
         "@vegastack/breadcrumb",
@@ -18903,7 +18904,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, SearchableSelect), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.176.0",
-        "integrity": "sha256-vR4+Ut/D/IM5tKNkzL+fg1g+kCaVuwYnL9rfpSY6gyg="
+        "integrity": "sha256-I4n9gB9syCix/ZziG8yngjFm06j8C/P/Z7mMnFkJ0l4="
       }
     },
     {
@@ -19797,7 +19798,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.176.0",
-        "integrity": "sha256-CbZBG2OT+FHDRmIhQkyA+APFLoH2ui9gHQYTMDmthao="
+        "integrity": "sha256-QYCJBIv1ZLafek15W/TGV7PARsQN2KY1LmOBkCSQpUg="
       }
     },
     {

@@ -1,9 +1,10 @@
-// @vegastack record-picker@0.176.0 sha256-vR4+Ut/D/IM5tKNkzL+fg1g+kCaVuwYnL9rfpSY6gyg=
+// @vegastack record-picker@0.176.0 sha256-I4n9gB9syCix/ZziG8yngjFm06j8C/P/Z7mMnFkJ0l4=
 
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Command as CommandPrimitive } from "cmdk";
+import { Check, ChevronRight, SearchIcon } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
   Breadcrumb,
@@ -19,7 +20,6 @@ import {
   CommandEmpty,
   CommandFilters,
   CommandGroup,
-  CommandInput,
   CommandItem,
   CommandList,
   CommandLoading,
@@ -30,6 +30,16 @@ import {
   useAsyncSearch,
   type AsyncSearchPage,
 } from "@/components/ui/use-async-search";
+
+/**
+ * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
+ * and small type, no box and no focus ring; the caret shows where typing goes and the list below
+ * is its context. Select search and RecordPicker draw the same row.
+ */
+const PICKER_SEARCH =
+  "mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+const PICKER_SEARCH_INPUT =
+  "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordPicker — pick one or several records of the kinds the app passes in: a search over the
@@ -465,23 +475,28 @@ export function RecordPicker({
       data-slot="record-picker"
       className={cn("flex flex-col", className)}
     >
-      <CommandInput
-        value={results.query}
-        onValueChange={results.onSearchChange}
-        placeholder={placeholder}
-        onKeyDown={(event) => {
-          // Backspace in an empty box climbs one folder.
-          if (
-            event.key === "Backspace" &&
-            browse !== undefined &&
-            results.query === "" &&
-            trail.length > 0
-          ) {
-            event.preventDefault();
-            openFolder(trail.slice(0, -1));
-          }
-        }}
-      />
+      <div data-slot="record-picker-search" className={PICKER_SEARCH}>
+        <SearchIcon aria-hidden />
+        <CommandPrimitive.Input
+          data-slot="command-input"
+          className={PICKER_SEARCH_INPUT}
+          value={results.query}
+          onValueChange={results.onSearchChange}
+          placeholder={placeholder}
+          onKeyDown={(event) => {
+            // Backspace in an empty box climbs one folder.
+            if (
+              event.key === "Backspace" &&
+              browse !== undefined &&
+              results.query === "" &&
+              trail.length > 0
+            ) {
+              event.preventDefault();
+              openFolder(trail.slice(0, -1));
+            }
+          }}
+        />
+      </div>
       {showKinds || showSelectAll ? (
         <CommandFilters data-slot="record-picker-kinds">
           {showKinds
