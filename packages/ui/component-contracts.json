@@ -2000,7 +2000,8 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["card", "row", "template"]
+            "values": ["card", "row", "template"],
+            "evidence": "packages/ui/registry/ui/agent-card.tsx: variant prop"
           }
         ],
         "rationale": "card in the directory grid, row in its list, template on New agent."
@@ -2103,7 +2104,7 @@
           "cssVariables": []
         }
       },
-      "phone": "planned",
+      "phone": "AppAgentCard",
       "copy": {
         "needs": "Needs you",
         "paused": "Paused"
@@ -9404,7 +9405,7 @@
     },
     {
       "name": "chat-composer",
-      "phone": "planned",
+      "phone": "n/a",
       "copy": {
         "dismissLabel": "Dismiss"
       },
@@ -16364,7 +16365,7 @@
     },
     {
       "name": "chat-work-log",
-      "phone": "planned",
+      "phone": "n/a",
       "copy": {
         "stop": "Stop",
         "keepWaiting": "Keep waiting",
@@ -76663,7 +76664,7 @@
     },
     {
       "name": "status-picker",
-      "phone": "planned",
+      "phone": "n/a",
       "copy": {
         "search": "Search statuses",
         "list": "Statuses",
@@ -79234,7 +79235,7 @@
     },
     {
       "name": "identity-mark",
-      "phone": "planned",
+      "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Identity Mark",
       "summary": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
