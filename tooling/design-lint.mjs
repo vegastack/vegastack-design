@@ -648,7 +648,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 3 },
       rationale:
-        "ThreadLine's title when the host opens the thread by callback (a title in the body ink that underlines on hover, matching the AppLink title it stands in for), ThreadStateLine's quiet Show details text toggle on the text column (operator review: no control box, no 8px button inset), and the compact ThreadLine opened by callback (DS-2.43): the whole bordered card is the one control, as its link form is; Button's box, height and padding would fight the card",
+        "raw-interactive-html, ThreadLine's title when the host opens the thread by callback (a title in the body ink that underlines on hover, matching the AppLink title it stands in for), ThreadStateLine's quiet Show details text toggle on the text column (operator review: no control box, no 8px button inset), and the compact ThreadLine opened by callback (DS-2.43): the whole bordered card is the one control, as its link form is; Button's box, height and padding would fight the card",
     },
   ],
   [
@@ -656,7 +656,7 @@ const RAW_INTERACTIVE_EXEMPTIONS = new Map([
     {
       counts: { button: 2 },
       rationale:
-        "AgentCard picked by callback (DS-2.43, a template to start from): the whole card or tile is the one control, as its link form is; Button's box, height, padding and fill would fight the card's band and the tile's two-line layout",
+        "raw-interactive-html, AgentCard picked by callback (DS-2.43, a template to start from): the whole card or tile is the one control, as its link form is; Button's box, height, padding and fill would fight the card's band and the tile's two-line layout",
     },
   ],
   [
