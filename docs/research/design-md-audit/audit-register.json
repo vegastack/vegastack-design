@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "485ec20445ea2f03903f282b8d546f9201015f1ee4eab646f4e24b3e25793e7e",
+  "contractSha256": "03158afcd433bbe3abf6323176b3495cab1b5855b38d78258c44ae083c5a746c",
   "expectedCounts": {
-    "totalRegistryItems": 975,
-    "components": 363,
+    "totalRegistryItems": 977,
+    "components": 365,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -2605,10 +2605,20 @@
         "packages/ui/registry/ui/mini-doc.tsx",
         "packages/ui/registry/ui/mini-thread.tsx",
         "packages/ui/registry/ui/mini-route.tsx",
-        "packages/ui/registry/ui/mini-faces.tsx",
-        "packages/ui/registry/ui/mini-stages.tsx"
+        "packages/ui/registry/ui/mini-faces.tsx"
       ],
       "docsSlug": "/docs/components/preview-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "mini-stages",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "display",
+      "sourceFiles": [
+        "packages/ui/registry/ui/mini-stages.tsx"
+      ],
+      "docsSlug": "/docs/components/mini-stages",
       "contractStatus": "reconciled"
     },
     {
@@ -3817,6 +3827,17 @@
         "packages/ui/registry/ui/template-card.tsx"
       ],
       "docsSlug": "/docs/components/template-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "hero-surface",
+      "inventoryClass": "component",
+      "wave": "Content/marketing",
+      "family": "layout",
+      "sourceFiles": [
+        "packages/ui/registry/ui/hero-surface.tsx"
+      ],
+      "docsSlug": "/docs/components/hero-surface",
       "contractStatus": "reconciled"
     },
     {

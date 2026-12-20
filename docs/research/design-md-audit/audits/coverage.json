@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "485ec20445ea2f03903f282b8d546f9201015f1ee4eab646f4e24b3e25793e7e",
+  "contractSha256": "03158afcd433bbe3abf6323176b3495cab1b5855b38d78258c44ae083c5a746c",
   "inventory": {
-    "expected": 975,
-    "actual": 975,
-    "unique": 975
+    "expected": 977,
+    "actual": 977,
+    "unique": 977
   },
   "classes": {
-    "components": 363,
+    "components": 365,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -195,8 +195,8 @@
       ]
     },
     "Data display": {
-      "expected": 101,
-      "actual": 101,
+      "expected": 102,
+      "actual": 102,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -261,6 +261,7 @@
         "meta-line",
         "meter",
         "milestone-list",
+        "mini-stages",
         "number-cells",
         "number-source",
         "overview-grid",
@@ -302,14 +303,15 @@
       ]
     },
     "Content/marketing": {
-      "expected": 15,
-      "actual": 15,
+      "expected": 16,
+      "actual": 16,
       "members": [
         "alert",
         "audio-player",
         "code-block",
         "empty",
         "hero-panel",
+        "hero-surface",
         "image",
         "inline-chip",
         "item",
@@ -1017,7 +1019,7 @@
       ]
     }
   },
-  "componentRoutes": 354,
+  "componentRoutes": 356,
   "blockRoutes": 26,
   "modeledExemptions": 3
 }
