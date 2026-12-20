@@ -3696,7 +3696,11 @@ test("collaboration: two editors share one document live; ⌘Z undoes only this 
     ).toContain("border-tag-orange"),
   );
   await a.click();
-  await userEvent.keyboard(`{${MOD}>}z{/${MOD}}`);
+  // Typing is grouped into undo steps by time (Yjs's 500 ms capture window); on a loaded machine
+  // " from A" can span two steps. Undo until A's typing is gone: once A's own history is empty,
+  // another ⌘Z must change nothing, and B's typing stays.
+  for (let press = 0; press < 3; press++)
+    await userEvent.keyboard(`{${MOD}>}z{/${MOD}}`);
   await vi.waitFor(() => expect(sharedText(shared.a)).toBe("Hello and B"));
   expect(sharedText(shared.b)).toBe("Hello and B");
 });
