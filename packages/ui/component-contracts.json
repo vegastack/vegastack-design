@@ -43049,7 +43049,7 @@
     },
     {
       "name": "section-header",
-      "phone": "planned",
+      "phone": "AppSectionHeader",
       "registryType": "registry:ui",
       "title": "Section Header",
       "summary": "A section title row in a page or a panel: the title, an optional count in tabular figures, and an optional action right-aligned on the title line.",
@@ -43088,7 +43088,8 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["default", "sm"]
+            "values": ["default", "sm"],
+            "evidence": "packages/ui/registry/ui/section-header.tsx: the `size` prop"
           }
         ],
         "rationale": "`default` for a page section (16/600), `sm` for a panel or card section (14/500)."
@@ -76028,7 +76029,7 @@
     },
     {
       "name": "scope-tabs",
-      "phone": "planned",
+      "phone": "AppScopeTabs",
       "registryType": "registry:ui",
       "title": "Scope Tabs",
       "summary": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
