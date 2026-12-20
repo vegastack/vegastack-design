@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-C8hM007b/twJkZ5eaLqXVH/vreFM1U5WX9s2cRjwB4I=
+// @vegastack home@0.179.0 sha256-uoYA+FA2U58ChcFN+8CBJYjOiRUDPTyzWCpxhhdHgCQ=
 
 "use client";
 
@@ -830,7 +830,7 @@ export interface WorkCardBaseProps extends Omit<
   open: boolean;
   /** Opens or closes it. */
   onOpenChange: (open: boolean) => void;
-  /** Discuss with your Assistant. @default undefined */
+  /** Ask about this. @default undefined */
   onDiscuss?: () => void;
   /** Snooze, beside the ⋯ button; the app passes DS-5's choices. @default undefined */
   snooze?: WorkCardSnooze;
@@ -881,7 +881,7 @@ export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
  * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile, the title
  * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the same
  * title (one style open and closed; it wraps instead of truncating), its line and facts, the answers (one or two as `AnswerPair`, three or more as
- * `RespondMenu`) and the source; Snooze and the ⋯ menu (Discuss with your Assistant, Not useful,
+ * `RespondMenu`) and the source; Snooze and the ⋯ menu (Ask about this, Not useful,
  * Don't show this kind) in its head. Once Discuss has started a thread, `thread` is its row under
  * the card, in the text column.
  *
@@ -947,7 +947,7 @@ export function WorkCard({
             {onDiscuss ? (
               <DropdownMenuItem onClick={onDiscuss}>
                 <MessageSquare />
-                Discuss with your Assistant
+                Ask about this
               </DropdownMenuItem>
             ) : null}
             {onDiscuss && (onNotUseful || onHideKind) ? (
@@ -1904,7 +1904,7 @@ export interface ForYouTodayListProps extends React.ComponentProps<"section"> {
 }
 
 /**
- * ForYouTodayList — For you today: the heading with "Chosen by your Assistant", then its cards,
+ * ForYouTodayList — For you today: the heading, then its cards,
  * one column in the rail, two columns in a narrow frame and a row that scrolls sideways at 520px
  * and below.
  *
@@ -1931,9 +1931,6 @@ export function ForYouTodayList({
         >
           For you today
         </h2>
-        <span className="text-xs text-muted-foreground">
-          Chosen by your Assistant
-        </span>
       </div>
       {/* At 520px and below the cards scroll sideways: each takes 78% of the row, so the next one
           peeks in by its tile and title, and a 48px fade at the edge it runs past says there is more. */}

@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.176.0 sha256-hfL08f5DVN8D81HUEVDyllGlBwuZRFiDLxlK9mW11GY=
+// @vegastack comment-margin@0.176.0 sha256-h4dNIR+jYlFujMnwe6omkRtIQUORusxOc5/S71iVcKk=
 
 "use client";
 
@@ -232,7 +232,7 @@ export interface CommentPopoverProps {
    * @default document.body
    */
   container?: HTMLElement | null;
-  /** Its accessible name. @default "Comment thread" */
+  /** Its accessible name. @default "Comment" */
   label?: string;
   /**
    * The element the anchor sits in (a media player), so the popover follows it when one of its
@@ -266,7 +266,7 @@ export function CommentPopover({
   side = "bottom",
   align = "start",
   container,
-  label = "Comment thread",
+  label = "Comment",
   anchorElement,
   className,
 }: CommentPopoverProps) {

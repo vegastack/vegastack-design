@@ -115,7 +115,7 @@ test("Other opens a text field whose words are the answer", async () => {
       onSkip={() => {}}
     />,
   );
-  await userEvent.click(screen.getByRole("radio", { name: "Other" }));
+  await userEvent.click(screen.getByRole("radio", { name: "Something else" }));
   await userEvent.fill(
     screen.getByRole("textbox", { name: "Your answer" }),
     "Friendly but short",
@@ -169,7 +169,7 @@ test("arrows reach Other and select it, keeping focus on the row", async () => {
   screen.getByRole("radio", { name: "Warm" }).element().focus();
   await userEvent.keyboard("{ArrowRight}{ArrowRight}");
   await expect
-    .element(screen.getByRole("radio", { name: "Other" }))
+    .element(screen.getByRole("radio", { name: "Something else" }))
     .toHaveAttribute("aria-checked", "true");
   await expect
     .element(screen.getByRole("radio", { name: "Warm" }))

@@ -1,4 +1,4 @@
-// @vegastack agent-face@0.176.0 sha256-ybOENo6Ei8jV1qcD2agnD7t1U0XbfNMctAnWDajQwsk=
+// @vegastack agent-face@0.176.0 sha256-oGGPnNx63a4S2V63IxUTMslnV+R3z4BiOuftlNsV16M=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -110,7 +110,7 @@ export const FACE_STATE_LABELS: Record<FaceState, string> = {
   writing: "Writing",
   "needs-you": "Needs you",
   replied: "Replied",
-  failed: "Couldn't finish",
+  failed: "Didn't finish",
   scheduled: "Scheduled",
   paused: "Paused",
 };

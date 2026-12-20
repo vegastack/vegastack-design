@@ -1,4 +1,4 @@
-// @vegastack agent-directory-card@0.176.0 sha256-tm2A+QDDHpp8FTgA9kHQSYqHpHxVlBmH9LDU5mhfxO4=
+// @vegastack agent-directory-card@0.176.0 sha256-GcZwZOif9UZUSLg/IgpZW2gTtXQfDcLnnpR5chWjZPw=
 
 "use client";
 
@@ -189,7 +189,7 @@ function ChatButton({
   return "href" in chat ? (
     <a
       href={chat.href}
-      aria-label={`Chat with ${name}`}
+      aria-label={`New thread with ${name}`}
       data-slot="agent-directory-card-chat"
       data-variant="secondary"
       className={cn(
@@ -197,18 +197,18 @@ function ChatButton({
         "z-10 no-underline",
       )}
     >
-      Chat
+      New thread
     </a>
   ) : (
     <Button
       size="sm"
       variant="secondary"
       onClick={chat.onClick}
-      aria-label={`Chat with ${name}`}
+      aria-label={`New thread with ${name}`}
       data-slot="agent-directory-card-chat"
       className="relative z-10"
     >
-      Chat
+      New thread
     </Button>
   );
 }

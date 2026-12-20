@@ -352,7 +352,7 @@ such as "Send back to Scout · the task leaves In review", and `composer`'s `pla
 `submitLabel` name the box and its button.
 
 When the task is marked Done the app resolves each agent's thread, with `resolved.by` set to `null`.
-With `foldResolved` a resolved thread folds to one row, "Thread resolved · 2 replies", a button
+With `foldResolved` a resolved thread folds to one row, "Resolved · 2 replies", a button
 that opens it again; without `owner` the same row shows the words alone. A resolved thread that
 doesn't fold reads "Resolved" and its time when no person resolved it.
 
@@ -434,7 +434,7 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 - A thread is an `article` named for its first comment's author; its first comment's ✓ is a
   button named "Resolve" (a hover action, shown on focus), and the reply box is a textbox named "Reply". In a compact thread, Reply is a button
   that stays in the tab order while hidden and shows on focus.
-- A folding resolved thread's row ("Thread resolved · 2 replies") is a button with
+- A folding resolved thread's row ("Resolved · 2 replies") is a button with
   `aria-expanded`; an agent's face in a thread header is decoration, and its name is the words.
 
 | Key                               | Action                            |

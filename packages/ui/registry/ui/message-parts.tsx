@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.176.0 sha256-VyrraBQR+EG6krXKf+BjAiECZUiyfhAnYG1K06TLraU=
+// @vegastack message-parts@0.176.0 sha256-+KUcg+ahRBHkacLbaFPqdbVq5zqWLmvde0ZZhQMzQFs=
 
 "use client";
 
@@ -185,16 +185,16 @@ export interface MessageStepProps extends Omit<
   error?: React.ReactNode;
   /**
    * The words a screen reader hears for each status, since the icon is what shows it.
-   * @default { running: "Running", done: "Done", failed: "Failed", stopped: "Stopped" }
+   * @default { running: "Working", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
    */
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
 }
 
 const STEP_STATUS_LABELS: Record<MessageStepStatus, string> = {
   pending: "Not started",
-  running: "Running",
+  running: "Working",
   done: "Done",
-  failed: "Failed",
+  failed: "Didn't finish",
   stopped: "Stopped",
 };
 
@@ -271,7 +271,7 @@ export interface MessagePlanProps extends React.ComponentProps<"ol"> {
   items: readonly MessagePlanItem[];
   /**
    * The words a screen reader hears for each state, since the icon is what shows it.
-   * @default { todo: "To do", doing: "In progress", done: "Done", failed: "Failed", stopped: "Stopped" }
+   * @default { todo: "To do", doing: "In progress", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
    */
   stateLabels?: Partial<Record<MessagePlanItemState, string>>;
 }
@@ -280,7 +280,7 @@ const PLAN_STATE_LABELS: Record<MessagePlanItemState, string> = {
   todo: "To do",
   doing: "In progress",
   done: "Done",
-  failed: "Failed",
+  failed: "Didn't finish",
   stopped: "Stopped",
 };
 
@@ -1405,7 +1405,7 @@ export interface MessageActivityStepProps extends Omit<
   action?: React.ReactNode;
   /**
    * The words a screen reader hears for each status, read before the step.
-   * @default { pending: "Not started", running: "Running", done: "Done", failed: "Failed", stopped: "Stopped" }
+   * @default { pending: "Not started", running: "Working", done: "Done", failed: "Didn't finish", stopped: "Stopped" }
    */
   statusLabels?: Partial<Record<MessageStepStatus, string>>;
   /**
@@ -1995,7 +1995,7 @@ function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
       const running = parts
         .filter(isSubagentPart)
         .filter((p) => isToolRunning(p)).length;
-      return running ? plural(running, "Subagent") : "Subagents";
+      return running ? plural(running, "helper") : "helpers";
     }
     case "agents": {
       const asked = parts

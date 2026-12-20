@@ -1,4 +1,4 @@
-// @vegastack chat-work-log@0.178.0 sha256-Ik1CRRvJf+kMlPJCaF1X5bRch2P6Y1soRIhlsEWyJNk=
+// @vegastack chat-work-log@0.178.0 sha256-EleRLyNILWpoVRN+iud2A0FI4FAvoIapCm0VjRkhfzA=
 
 "use client";
 
@@ -673,10 +673,10 @@ function WorkNote({ text: markdown, clamp }: { text: string; clamp: boolean }) {
 }
 
 const STATE_WORDS: Partial<Record<ChatToolState, string>> = {
-  "input-streaming": "Running",
-  "input-available": "Running",
-  "approval-requested": "Waiting on you",
-  "approval-responded": "Running",
+  "input-streaming": "Working",
+  "input-available": "Working",
+  "approval-requested": "Needs you",
+  "approval-responded": "Working",
 };
 
 /**
@@ -810,7 +810,7 @@ function WorkToolRow({
     verb ??= "Didn't";
     meta = words.refusal?.words ?? part.approval?.reason ?? meta;
   } else if (isToolRunning(part) || part.state === "approval-requested") {
-    meta = STATE_WORDS[part.state] ?? "Running";
+    meta = STATE_WORDS[part.state] ?? "Working";
   }
   const input = showInput ? inputText(part.input, chipResolver) : null;
   return (

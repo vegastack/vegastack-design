@@ -1,4 +1,4 @@
-// @vegastack chat-question-card@0.176.0 sha256-V/4+P9Rtdt8FuPxKaHAq7iWdMtVGmYMHIxQv/VQc/O8=
+// @vegastack chat-question-card@0.176.0 sha256-d9Z+zZbw5DqrPyQjYmDYhvIEgMZyp6y3+Zame4B/mlo=
 
 "use client";
 
@@ -401,7 +401,7 @@ function QuestionForm({
             <OptionRow
               index={question.options.length}
               last
-              label="Other"
+              label="Something else"
               muted
               shortcut={
                 question.options.length < 9

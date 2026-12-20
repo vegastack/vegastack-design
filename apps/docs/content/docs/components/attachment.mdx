@@ -354,7 +354,7 @@ them in document order. `loadPreview` is the viewer's — and the one `FilePrevi
 their spreadsheet and document previews through — for a host that parses Office files in a worker.
 A file whose part leaves the page (the reader lost access, it was deleted) leaves the open viewer
 too, and the viewer closes if it was the one on screen. `viewer` passes the viewer's own options
-through: a chat opens with its "In this chat" rail (`rail: { files: true }`, `railSide: "start"`),
+through: a chat opens with its "In this thread" rail (`rail: { files: true }`, `railSide: "start"`),
 and on a phone as a bottom drawer (`phoneLayout: "drawer"`).
 
 The same file joined twice — one file shown in two messages of a thread — pages once, where it first

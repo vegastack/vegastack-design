@@ -1,4 +1,4 @@
-// @vegastack thread-skeleton@0.182.0 sha256-UJ8G02Ob6li+CG/ll4q2IhR015jkawULGFm50CiBeIk=
+// @vegastack thread-skeleton@0.182.0 sha256-ycsmXBg6tKz4dZ4y32wGDPXTsaGId48NxGSyvnhmEBc=
 
 "use client";
 
@@ -34,7 +34,7 @@ function ThreadSkeleton({
     <div
       data-slot="thread-skeleton"
       role="status"
-      aria-label="Loading the chat"
+      aria-label="Loading the thread"
       className={cn("flex min-w-0 motion-reveal flex-col gap-8", className)}
       {...props}
     >

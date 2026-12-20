@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.176.0 sha256-3ZtgGFRYILcmdsYmyLR8sqNsW0n/QNZsMDT8jEM29qw=
+// @vegastack agent-question-form@0.176.0 sha256-ne3Qy3Pvp18hynWJ1rlpWKuNi6xIEUSMYx6eCwTQnRY=
 
 "use client";
 
@@ -94,7 +94,7 @@ export type AgentQuestionFormLabels = Record<
 
 const DEFAULT_LABELS: AgentQuestionFormLabels = {
   recommended: "Recommended",
-  other: "Other",
+  other: "Something else",
   otherPlaceholder: "Type your own answer…",
   addNote: "Add a note",
   notesPlaceholder: "Anything else the agent should know…",
@@ -102,14 +102,14 @@ const DEFAULT_LABELS: AgentQuestionFormLabels = {
   next: "Next",
   review: "Review",
   reviewTitle: "Review your answers",
-  submit: "Submit answers",
+  submit: "Send all",
   send: "Send",
   chooseAny: "Choose any",
   steps: "Questions",
   preview: "Preview",
   noPreview: "No preview for this option.",
   notes: "Note",
-  noAnswer: "No answer",
+  noAnswer: "Skipped",
 };
 
 const DEFAULT_LIMITS = { other: 4000, notes: 1000 };

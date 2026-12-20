@@ -1,4 +1,4 @@
-// @vegastack run-timeline@0.176.0 sha256-WzAuzSOiP9YCtTTnVKQrmyCyHlnJ8CjDatSVrk3vv3A=
+// @vegastack run-timeline@0.176.0 sha256-DSJDhDLSYFCtS1XfkOlodL15LLut86CuyP4YrMiXxRM=
 
 "use client";
 
@@ -222,7 +222,7 @@ function StepRow({
     >
       <div className="flex min-h-7 min-w-0 items-center gap-2 text-sm">
         {failed ? (
-          <StatusGlyph status="needs-you" label="Couldn't finish" />
+          <StatusGlyph status="needs-you" label="Didn't finish" />
         ) : null}
         <span
           data-slot="run-timeline-verb"
