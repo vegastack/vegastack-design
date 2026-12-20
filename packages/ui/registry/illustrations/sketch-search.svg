@@ -12,7 +12,7 @@
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="72" cy="56" r="22" />
       <path d="m88 72 18 18" />
-      <path d="M30 96h1M38 96h1M46 96h1M58 96h1M66 96h1M74 96h1M82 96h1M90 96h1M106 96h1M114 96h1M122 96h1" />
+      <path d="M30 96h1M38 96h1M46 96h1M58 96h1M66 96h1M74 96h1M82 96h1M90 96h1M98 96h1M106 96h1M114 96h1M122 96h1" />
     </g>
   </g>
 </svg>
