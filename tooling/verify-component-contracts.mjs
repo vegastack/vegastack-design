@@ -1021,6 +1021,71 @@ for (const entry of affectedPolicy?.crossCuttingTests ?? []) {
   }
 }
 
+/**
+ * DS-2.19: a part's built-in English strings, `copy: { camelCaseKey: "Default string" }`. The phone
+ * contract carries them (DsPart.copy) so a twin says the same words. Each default must be one of the
+ * part's own string literals or JSX texts (read with TypeScript, so comments and JSDoc `@default`s
+ * don't count), so the map can't drift from what renders: change the part and its entry together.
+ */
+function renderedStrings(path) {
+  const source = readFileSync(join(root, path), "utf8");
+  const file = ts.createSourceFile(
+    path,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const strings = new Set();
+  const visit = (node) => {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node) ||
+      ts.isJsxText(node)
+    )
+      strings.add(node.text.replace(/\s+/g, " ").trim());
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return strings;
+}
+function copyProblems(record) {
+  if (record.copy === undefined) return [];
+  const label = `component ${record.name}`;
+  const { copy } = record;
+  if (
+    !copy ||
+    typeof copy !== "object" ||
+    Array.isArray(copy) ||
+    !Object.keys(copy).length
+  )
+    return [`${label}: copy must be a non-empty { key: "Default string" } map`];
+  const rendered = new Set(
+    record.sourceFiles
+      .filter((path) => /\.tsx?$/.test(path) && existsSync(join(root, path)))
+      .flatMap((path) => [...renderedStrings(path)]),
+  );
+  const problems = [];
+  for (const [key, value] of Object.entries(copy)) {
+    if (!/^[a-z][A-Za-z0-9]*$/.test(key))
+      problems.push(`${label}: copy key "${key}" must be camelCase`);
+    if (typeof value !== "string" || !value.trim() || value.trim() !== value) {
+      problems.push(
+        `${label}: copy.${key} must be a non-empty, trimmed string`,
+      );
+      continue;
+    }
+    if (!rendered.has(value))
+      problems.push(
+        `${label}: copy.${key} ${JSON.stringify(value)} is not in its source files (a string literal or JSX text); change the part and its copy entry together`,
+      );
+  }
+  return problems;
+}
+
 const waveCounts = Object.fromEntries(
   Object.keys(expectedWaves).map((wave) => [wave, 0]),
 );
@@ -1049,12 +1114,16 @@ for (const record of components) {
   assert(
     record.phone === "n/a" ||
       record.phone === "planned" ||
-      (typeof record.phone === "string" && /^App[A-Z][A-Za-z0-9]*$/.test(record.phone)) ||
+      (typeof record.phone === "string" &&
+        /^App[A-Z][A-Za-z0-9]*$/.test(record.phone)) ||
       (Array.isArray(record.phone) &&
         record.phone.length > 1 &&
-        record.phone.every((n) => typeof n === "string" && /^App[A-Z][A-Za-z0-9]*$/.test(n))),
+        record.phone.every(
+          (n) => typeof n === "string" && /^App[A-Z][A-Za-z0-9]*$/.test(n),
+        )),
     `component ${record.name}: phone must be "AppName", ["AppA", "AppB"], "planned" or "n/a" (found ${JSON.stringify(record.phone)})`,
   );
+  copyProblems(record).forEach(fail);
   const expectedDataAttributes = computeDataAttributes(record);
   if (writeDataAttributes) {
     record.dataAttributes = expectedDataAttributes;

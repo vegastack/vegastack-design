@@ -641,6 +641,28 @@
     {
       "name": "accent-scope",
       "phone": "n/a",
+      "copy": {
+        "workspaceLabel": "Workspace theme",
+        "tasks": "My tasks",
+        "newTask": "New task",
+        "taskDone": "Pick two rug options",
+        "taskOpen": "Update the product sheet",
+        "inbox": "Inbox",
+        "linkBefore": "Priya shared the",
+        "link": "lighting plan",
+        "badge": "New",
+        "notify": "Notify the group",
+        "choice": "Everyone in Design",
+        "otherChoice": "Only me",
+        "cancel": "Cancel",
+        "save": "Save",
+        "same": "Stays the same with every colour",
+        "overdue": "Overdue",
+        "inProgress": "In progress",
+        "done": "Done",
+        "remove": "Delete",
+        "retry": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Accent Scope",
       "summary": "The accent themes: set and read the person's colour, mark it before the first paint, give one page its own, a picker of the seven and a preview.",
@@ -1057,6 +1079,9 @@
     {
       "name": "action-bar",
       "phone": "n/a",
+      "copy": {
+        "moreLabel": "More actions"
+      },
       "registryType": "registry:ui",
       "title": "Action Bar",
       "summary": "Floating contextual bar — status region + action children, CSS-only enter/exit, raised band. Bulk selection, unsaved changes, and batch progress are recipes over it.",
@@ -1255,6 +1280,17 @@
     {
       "name": "activity-feed",
       "phone": "n/a",
+      "copy": {
+        "all": "All",
+        "comments": "Comments",
+        "activity": "Activity",
+        "loadingMoreLabel": "Loading earlier…",
+        "retryMoreLabel": "Try loading earlier again",
+        "show": "Show",
+        "system": "System",
+        "new": "New",
+        "jumpToLatest": "Jump to latest"
+      },
       "registryType": "registry:ui",
       "title": "Activity Feed",
       "summary": "A record's history, Linear style: comment threads and activity events (\"Priya changed status from Open to Done · 2h\") in one list, with an All / Comments / Activity filter, an order toggle, one actor's runs of changes as one line (a chain of one field's values, or \"made 3 changes\" expanding), collapsible event groups, a New divider, a floating Jump to latest, J/K/X keyboard navigation and a skeleton.",
@@ -1715,6 +1751,16 @@
     {
       "name": "add-filter-menu",
       "phone": "n/a",
+      "copy": {
+        "filter": "Filter",
+        "filterBy": "Filter by…",
+        "fields": "Fields",
+        "working": "Working…",
+        "noMatch": "No field matches",
+        "nothingAdded": "No filters added.",
+        "back": "Back",
+        "advanced": "Advanced filter"
+      },
       "registryType": "registry:ui",
       "title": "Add Filter Menu",
       "summary": "+ Filter: one input (“Filter by…”) that narrows the field list and, when the page passes an AI filter and the text reads as a phrase, offers “Filter with AI” first; fields drill into their value pickers in the same popover.",
@@ -2067,11 +2113,20 @@
           "cssVariables": []
         }
       },
-      "phone": "planned"
+      "phone": "planned",
+      "copy": {
+        "needs": "Needs you",
+        "paused": "Paused"
+      }
     },
     {
       "name": "agent-directory-card",
       "phone": "n/a",
+      "copy": {
+        "draft": "Draft",
+        "paused": "Paused",
+        "chat": "Chat"
+      },
       "registryType": "registry:ui",
       "title": "Agent Directory Card",
       "summary": "One agent in the directory: its name the card's one link, status and verified mark, where it lives, its job, example asks, apps, maintainers and Chat; a grid card or a list row.",
@@ -2260,6 +2315,18 @@
     {
       "name": "agent-edit-banner",
       "phone": "n/a",
+      "copy": {
+        "editedBy": "Edited by",
+        "createdBy": "Created by",
+        "viewChanges": "View changes",
+        "undo": "Undo this agent's changes",
+        "undoShort": "Undo changes",
+        "approve": "Approve",
+        "openVersions": "Open versions",
+        "dismiss": "Dismiss",
+        "moreAgentsTitle": "More agents",
+        "moreUndo": "Undo"
+      },
       "registryType": "registry:ui",
       "title": "Agent Edit Banner",
       "summary": "The strip under a document's header after an agent changed it: the agent's face, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Approve, Undo and a dismiss — with the approving, undoing, refused, created and read-only states and the other agents behind +N.",
@@ -2453,6 +2520,17 @@
     {
       "name": "agent-face",
       "phone": "n/a",
+      "copy": {
+        "idle": "Ready",
+        "thinking": "Thinking",
+        "working": "Working",
+        "writing": "Writing",
+        "needsYou": "Needs you",
+        "replied": "Replied",
+        "failed": "Couldn't finish",
+        "scheduled": "Scheduled",
+        "paused": "Paused"
+      },
       "registryType": "registry:ui",
       "title": "Agent Face",
       "summary": "An agent's face: one of 18 preset characters in one of 9 palettes, the Pebble from 40px and the Dot below, showing nine states with CSS-only motion and a still pose under reduced motion.",
@@ -2641,6 +2719,38 @@
     {
       "name": "agent-panel",
       "phone": "n/a",
+      "copy": {
+        "queued": "Queued",
+        "working": "Working",
+        "needsYou": "Needs you",
+        "done": "Done",
+        "open": "Open agent",
+        "agent": "Agent",
+        "changeAgent": "Change agent",
+        "stop": "Stop",
+        "remove": "Remove",
+        "review": "Review",
+        "resume": "Resume",
+        "giveAccess": "Give access",
+        "approve": "Approve",
+        "decline": "Decline",
+        "retry": "Try again",
+        "reconnect": "Sign in again",
+        "markDone": "Mark task done",
+        "instructions": "Instructions",
+        "editInstructions": "Edit instructions",
+        "addInstructions": "Add instructions",
+        "save": "Save",
+        "cancel": "Cancel",
+        "latest": "Latest",
+        "message": "Message",
+        "change": "Change",
+        "replyLink": "Reply…",
+        "send": "Send reply",
+        "history": "Runs",
+        "view": "View",
+        "undo": "Undo"
+      },
       "registryType": "registry:ui",
       "title": "Agent Panel",
       "summary": "An agent on a record: identity, acting for, state with its actions, instructions, latest, reply and runs with Undo; plus slot, chip, badge and ring, on four states: Queued, Working, Needs you, Done. An agent's name and card are AgentName.",
@@ -2981,6 +3091,15 @@
     {
       "name": "contributor-row",
       "phone": "n/a",
+      "copy": {
+        "after": "After",
+        "afterUnknown": "After the agent before it",
+        "startNow": "Start now",
+        "queued": "is queued",
+        "working": "is working",
+        "needsYou": "needs you",
+        "done": "has finished"
+      },
       "registryType": "registry:ui",
       "title": "Contributor Row",
       "summary": "One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.",
@@ -3205,6 +3324,25 @@
     {
       "name": "agent-question-form",
       "phone": "n/a",
+      "copy": {
+        "recommended": "Recommended",
+        "other": "Other",
+        "otherPlaceholder": "Type your own answer…",
+        "addNote": "Add a note",
+        "notesPlaceholder": "Anything else the agent should know…",
+        "back": "Back",
+        "next": "Next",
+        "review": "Review",
+        "reviewTitle": "Review your answers",
+        "submit": "Submit answers",
+        "send": "Send",
+        "chooseAny": "Choose any",
+        "steps": "Questions",
+        "preview": "Preview",
+        "noPreview": "No preview for this option.",
+        "notes": "Note",
+        "noAnswer": "No answer"
+      },
       "registryType": "registry:ui",
       "title": "Agent Question Form",
       "summary": "An agent asks one to five questions at once: options with their descriptions in view, the first recommended unless turned off, own words and a note per question, previews, steps and a review; and the read-only answers.",
@@ -3929,6 +4067,32 @@
     {
       "name": "ask-card",
       "phone": "n/a",
+      "copy": {
+        "read": "Read",
+        "write": "Write",
+        "deleteOrSend": "Delete or send",
+        "web": "on the web",
+        "phone": "on the phone",
+        "slack": "in Slack",
+        "rule": "by a rule",
+        "byAutoCheck": "by Auto-check",
+        "allowed": "Allowed",
+        "alwaysAllowed": "Always allowed",
+        "declined": "Declined",
+        "blocked": "Never allowed",
+        "skipped": "Skipped",
+        "expired": "Not answered in time",
+        "stale": "This changed. Review the new version.",
+        "cancelled": "No longer needed",
+        "aNoteToTheAgent": "A note to the agent (optional)",
+        "tellTheAgentWhyOr": "Tell the agent why, or what to do instead (optional)",
+        "back": "Back",
+        "always": "Always…",
+        "undo": "Undo",
+        "why": "Why?",
+        "answerAll": "Answer all",
+        "waitingForAnAnswer": "Waiting for an answer"
+      },
       "registryType": "registry:ui",
       "title": "Ask Card",
       "summary": "The one card an agent uses to ask a person's OK: the server's choices in its order (never a filled primary), the preview of what it would send first, bundles answered item by item, and one muted line once settled.",
@@ -4619,6 +4783,13 @@
     {
       "name": "audio-player",
       "phone": "n/a",
+      "copy": {
+        "audio": "Audio",
+        "closeLabel": "Close player",
+        "loadingLabel": "Loading audio…",
+        "loadErrorLabel": "Couldn’t load the recording",
+        "retryLabel": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Audio Player",
       "summary": "A compact custom audio transport with play/pause, skip, seek, a tappable speed control, and keyboard shortcuts — a single line on a wide player, two lines with an optional transcript control on a narrow, mobile-width player; a floating pill variant and a global AudioPlayerProvider + useGlobalPlayer that keep one recording playing across routes.",
@@ -5418,6 +5589,13 @@
     {
       "name": "avatar-picker",
       "phone": "n/a",
+      "copy": {
+        "profilePhoto": "Profile photo",
+        "uploadLabel": "Upload photo",
+        "changeLabel": "Change photo",
+        "updateLabel": "Update",
+        "removeLabel": "Remove"
+      },
       "registryType": "registry:ui",
       "title": "Avatar Picker",
       "summary": "A person's avatar that opens a dialog to upload, change or remove their photo — the file is staged in a 128px drop circle and saved only on Update.",
@@ -5669,6 +5847,10 @@
     {
       "name": "block-header",
       "phone": "n/a",
+      "copy": {
+        "menuLabel": "Block actions",
+        "open": "Open"
+      },
       "registryType": "registry:ui",
       "title": "Block Header",
       "summary": "A live block's header row in a page — icon · title · controls (View ▾, Filter) · ⋯ · ↗ Open — with an empty state that hosts the source picker (\"Pick a table…\").",
@@ -6013,6 +6195,15 @@
     {
       "name": "block-view",
       "phone": "n/a",
+      "copy": {
+        "somethingWentWrong": "Something went wrong",
+        "copySource": "Copy source",
+        "zoomableView": "zoomable view",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom out",
+        "fitToScreen": "Fit to screen",
+        "zoomIn": "Zoom in"
+      },
       "registryType": "registry:ui",
       "title": "Block View",
       "summary": "The frame TextEdit and MarkdownView draw a fenced block in when a blockViews entry renders its language: label, Preview / Code, split on a wide editable block, Expand with pan and pinch, and a ⋯ menu.",
@@ -6244,6 +6435,14 @@
     {
       "name": "board",
       "phone": "planned",
+      "copy": {
+        "hiddenColumnsLabel": "Hidden columns",
+        "hideColumnLabel": "Hide column",
+        "addLabel": "Add card",
+        "expandLane": "Expand lane",
+        "collapseLane": "Collapse lane",
+        "dropHere": "Drop here"
+      },
       "registryType": "registry:ui",
       "title": "Board",
       "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, a subtle top-down fade on each lane, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
@@ -6552,6 +6751,9 @@
     {
       "name": "board-card",
       "phone": "planned",
+      "copy": {
+        "doneLabel": "Mark done"
+      },
       "registryType": "registry:ui",
       "title": "Board Card",
       "summary": "A work item as a board card — a round completion tick, a two-line title, a muted context line, and a bottom row with the due chip (destructive when overdue, warning when due today), the priority chip, a source icon and the assignee's avatar.",
@@ -6952,6 +7154,9 @@
     {
       "name": "breadcrumb",
       "phone": "n/a",
+      "copy": {
+        "more": "More"
+      },
       "registryType": "registry:ui",
       "title": "Breadcrumb",
       "summary": "A hierarchical navigation trail — links, separators, the current page, and ellipsis collapse for long paths.",
@@ -7154,6 +7359,11 @@
     {
       "name": "breadcrumb-cascade",
       "phone": "n/a",
+      "copy": {
+        "loadingMessage": "Loading…",
+        "emptyMessage": "Nothing else here",
+        "collapsedLabel": "Show path"
+      },
       "registryType": "registry:ui",
       "title": "Breadcrumb Cascade",
       "summary": "Two additions to a breadcrumb trail for a file browser: BreadcrumbDropTarget, a crumb that takes rows dragged from a DataList, and BreadcrumbSiblings, a menu of a segment's siblings.",
@@ -8359,6 +8569,10 @@
     {
       "name": "carousel",
       "phone": "n/a",
+      "copy": {
+        "previousSlide": "Previous slide",
+        "nextSlide": "Next slide"
+      },
       "registryType": "registry:ui",
       "title": "Carousel",
       "summary": "A slide track with previous and next controls — horizontal or vertical, any slide size or spacing, Embla options, events and plugins.",
@@ -9201,6 +9415,9 @@
     {
       "name": "chat-composer",
       "phone": "planned",
+      "copy": {
+        "dismissLabel": "Dismiss"
+      },
       "registryType": "registry:ui",
       "title": "Chat Composer",
       "summary": "The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.",
@@ -9792,6 +10009,9 @@
     {
       "name": "composer",
       "phone": "AppComposer",
+      "copy": {
+        "dismissLabel": "Dismiss"
+      },
       "registryType": "registry:ui",
       "title": "Composer",
       "summary": "The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.",
@@ -10818,6 +11038,9 @@
     {
       "name": "chat-menu",
       "phone": "n/a",
+      "copy": {
+        "selected": "Selected"
+      },
       "registryType": "registry:ui",
       "title": "Chat Menu",
       "summary": "A menu with the chat's density: tight rows, a blue ✓ and a number shortcut in one right slot, submenus that open on hover or →.",
@@ -11029,6 +11252,9 @@
     {
       "name": "chat-message-parts",
       "phone": "n/a",
+      "copy": {
+        "tryThisStepAgain": "Try this step again"
+      },
       "registryType": "registry:ui",
       "title": "Chat Message Parts",
       "summary": "One agent turn from its AI SDK parts: live line or summary, work log, Subagents, answer, cards.",
@@ -11189,6 +11415,19 @@
     {
       "name": "chat-plan-card",
       "phone": "n/a",
+      "copy": {
+        "step": "Step",
+        "removedSinceV": "Removed since v",
+        "changed": "Changed",
+        "back": "Back",
+        "approveAndRun": "Approve and run",
+        "approveAskBeforeChanges": "Approve, ask before changes",
+        "approve": "Approve",
+        "keepPlanning": "Keep planning…",
+        "tellTheAgentWhatTo": "Tell the agent what to change",
+        "reject": "Reject…",
+        "nothingRuns": "Nothing runs"
+      },
       "registryType": "registry:ui",
       "title": "Chat Plan Card",
       "summary": "A plan an agent wants approved, as a document inside the turn — steps, Will change, Won't, Needs your OK and what changed since the last version (ChatPlanCard) — and the line it settles into (PlanLine).",
@@ -11363,6 +11602,15 @@
     {
       "name": "chat-question-card",
       "phone": "n/a",
+      "copy": {
+        "previousQuestion": "Previous question",
+        "nextQuestion": "Next question",
+        "other": "Other",
+        "yourAnswer": "Your answer",
+        "typeYourAnswer": "Type your answer",
+        "next": "Next",
+        "youSkipped": "You skipped"
+      },
       "registryType": "registry:ui",
       "title": "Chat Question Card",
       "summary": "The agent's questions drawn whole — a pager, a close, the question as the title, full-width options with muted descriptions and no radios, Other, and a Next → / Submit button — with number keys (QuestionCard), and the line it settles into (QuestionLine).",
@@ -11534,6 +11782,18 @@
     {
       "name": "chat-request-card",
       "phone": "n/a",
+      "copy": {
+        "whatItWouldSend": "What it would send",
+        "aNoteToTheAgent": "A note to the agent (optional)",
+        "tellTheAgentWhyOr": "Tell the agent why, or what to do instead (optional)",
+        "back": "Back",
+        "alwaysAllow": "Always allow",
+        "undo": "Undo ›",
+        "answerAllTogether": "Answer all together",
+        "allowAllOnce": "Allow all once",
+        "chooseEach": "Choose each",
+        "decline": "Decline"
+      },
       "registryType": "registry:ui",
       "title": "Chat Request Card",
       "summary": "An agent asking a person's OK, drawn from the server's stored offer: ChatRequestCard (Allow once, Always allow ▾ with its scopes, Decline with a note), RequestBundleCard for several asks at once, and RequestLine for a settled ask.",
@@ -11748,6 +12008,38 @@
     {
       "name": "thread-block",
       "phone": "n/a",
+      "copy": {
+        "needsYou": "Needs you",
+        "openThread": "Open thread",
+        "showDetails": "Show details",
+        "hideDetails": "Hide details",
+        "approve": "Approve",
+        "deny": "Deny",
+        "stop": "Stop",
+        "retry": "Try again",
+        "continue": "Continue",
+        "reopen": "Reopen",
+        "resolve": "Resolve",
+        "working": "Working",
+        "thinking": "Thinking",
+        "resolved": "Resolved",
+        "start": "Start",
+        "dismiss": "Dismiss",
+        "working2": "working",
+        "waitingOnSomeone": "waiting on someone",
+        "needsYou2": "needs you",
+        "failed": "didn't finish",
+        "stopped": "stopped",
+        "ready": "ready for review",
+        "idle": "done",
+        "resolved2": "resolved",
+        "suggested": "suggested",
+        "waiting": "Waiting",
+        "didntFinish": "Didn't finish",
+        "stopped2": "Stopped",
+        "done": "Done",
+        "suggested2": "Suggested"
+      },
       "registryType": "registry:ui",
       "title": "Thread Block",
       "summary": "The reply-block family's one frame (ThreadBlock) with its settled line, one line of work (ChatRow), a fold of work (ChatGroup), and a conversation thread's line (ThreadLine, ThreadStateLine, ThreadMark) with its fixed words in labels (ThreadLabels).",
@@ -12276,6 +12568,17 @@
     {
       "name": "thread-row",
       "phone": "n/a",
+      "copy": {
+        "waitingUntil": "Waiting until",
+        "until": "Until",
+        "unread": "Unread",
+        "slack": "Slack",
+        "checkIn": "Check-in",
+        "people": "People",
+        "sharedBy": "Shared by",
+        "startedBy": "Started by",
+        "noThreadsYet": "No threads yet"
+      },
       "registryType": "registry:ui",
       "title": "Thread Row",
       "summary": "One thread in a list: two lines, one status, an origin mark, an automation row and ⋯ actions in a fixed order; with a conversation state, the thread's mark, a third state line, Stop/Resolve/Reopen on hover and labels for every fixed word.",
@@ -12533,6 +12836,19 @@
     {
       "name": "thread-message",
       "phone": "AppBubble",
+      "copy": {
+        "showMore": "Show more",
+        "readAtItsNextStep": "Read at its next step",
+        "takeBack": "Take back",
+        "copyMessage": "Copy message",
+        "editMessage": "Edit message",
+        "react": "React",
+        "copyReply": "Copy reply",
+        "quote": "Quote",
+        "tryAgain": "Try again",
+        "quoting": "Quoting",
+        "removeQuote": "Remove quote"
+      },
       "registryType": "registry:ui",
       "title": "Thread Message",
       "summary": "A person's message in a thread on its side (yours in the agent's tint), the agent scope, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
@@ -12842,6 +13158,9 @@
     {
       "name": "day-line",
       "phone": "n/a",
+      "copy": {
+        "new": "New"
+      },
       "registryType": "registry:ui",
       "title": "Day Line",
       "summary": "The one line a thread draws per day, and New since you left, which replaces the day line it lands on (New · Today); both carry data-turn for the thread rhythm.",
@@ -12965,6 +13284,14 @@
     {
       "name": "thread-actions-menu",
       "phone": "AppThreadActionsMenu",
+      "copy": {
+        "rename": "Rename",
+        "notifyMeWhenDone": "Notify me when done",
+        "exportThread": "Export thread",
+        "saveTo": "Save to…",
+        "threadDetails": "Thread details",
+        "threadActions": "Thread actions"
+      },
       "registryType": "registry:ui",
       "title": "Thread Actions Menu",
       "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
@@ -13073,6 +13400,36 @@
     {
       "name": "draft-block",
       "phone": "AppDraft",
+      "copy": {
+        "textMessage": "Text message",
+        "whatsappMessage": "WhatsApp message",
+        "teamsMessage": "Teams message",
+        "attachments": "Attachments",
+        "saveLabel": "Save as draft",
+        "needsAConnection": "Needs a connection",
+        "edit": "Edit",
+        "when": "When",
+        "guests": "Guests",
+        "location": "Location",
+        "description": "Description",
+        "fillIt": "Fill it",
+        "moreDraftActions": "More draft actions",
+        "send": "Send",
+        "sending": "Sending",
+        "message": "Message",
+        "subject": "Subject",
+        "noSubject": "No subject",
+        "channelOrPerson": "Channel or person",
+        "chooseAChannelOrPerson": "Choose a channel or person",
+        "ccBcc": "Cc, Bcc",
+        "from": "From",
+        "chooseAnAccount": "Choose an account",
+        "body": "Body",
+        "title": "Title",
+        "starts": "Starts",
+        "ends": "Ends",
+        "addPeopleOrAddresses": "Add people or addresses"
+      },
       "registryType": "registry:ui",
       "title": "Draft Block",
       "summary": "An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.",
@@ -13478,6 +13835,12 @@
     {
       "name": "request-card",
       "phone": "AppRequestCard",
+      "copy": {
+        "running": "Running",
+        "done": "Done",
+        "tryAgain": "Try again",
+        "agentPermissions": "Agent permissions"
+      },
       "registryType": "registry:ui",
       "title": "Request Card",
       "summary": "Something an agent asks in a thread or a task (a permission, a reminder, a blocked step, an agent ask): the server answers as small pills, a permission grouped into Allow and Deny, Waiting for someone else, and one settled line.",
@@ -13683,6 +14046,20 @@
     {
       "name": "question-card",
       "phone": "AppQuestionCard",
+      "copy": {
+        "recommended": "Recommended",
+        "other": "Something else",
+        "otherPlaceholder": "Type your own answer",
+        "addNote": "Add a note",
+        "notesPlaceholder": "Anything else the agent should know",
+        "preview": "Preview",
+        "notes": "Note",
+        "noAnswer": "No answer",
+        "skip": "Skip",
+        "youSkipped": "You skipped",
+        "youAnswered": "You answered:",
+        "other2": "Other"
+      },
       "registryType": "registry:ui",
       "title": "Question Card",
       "summary": "An agent asks one question at a time: dots and \"2 of 3\", grouped option rows with inset dividers, Recommended and a fallback date only when sent, Something else in place, Skip and Next, then Send or Send all. Thread mode settles into a line; form mode takes several answers, own words and a note; QuestionAnswers reads a form back.",
@@ -13908,6 +14285,16 @@
     {
       "name": "review-block",
       "phone": "n/a",
+      "copy": {
+        "applied": "Applied",
+        "leftOut": "Left out",
+        "tryAgain": "Try again",
+        "reviewChanges": "Review changes",
+        "applyLabel": "Apply",
+        "change": "Change",
+        "edit": "Edit",
+        "discard": "Discard"
+      },
       "registryType": "registry:ui",
       "title": "Review Block",
       "summary": "Changes an agent proposes, before → after per field, with Apply, Edit and Discard, a pickable list and per-row results.",
@@ -14072,6 +14459,10 @@
     {
       "name": "svg-block",
       "phone": "n/a",
+      "copy": {
+        "image": "Image",
+        "download": "Download"
+      },
       "registryType": "registry:ui",
       "title": "SVG Block",
       "summary": "An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.",
@@ -14225,6 +14616,10 @@
     {
       "name": "svg-image",
       "phone": "n/a",
+      "copy": {
+        "image": "Image",
+        "download": "Download"
+      },
       "registryType": "registry:ui",
       "title": "Svg Image",
       "summary": "An svg fence drawn as an image from a blob URL, so nothing in it runs; the svgBlockView entry.",
@@ -14382,6 +14777,14 @@
     {
       "name": "thread-request-card",
       "phone": "n/a",
+      "copy": {
+        "agentPermissions": "Agent permissions",
+        "running": "Running",
+        "done": "Done",
+        "tryAgain": "Try again",
+        "alwaysAllow": "Always allow",
+        "moreWaysToDecline": "More ways to decline"
+      },
       "registryType": "registry:ui",
       "title": "Thread Request Card",
       "summary": "An agent's permission request in a thread: Allow once, Always allow and Block in two widths, Decline with a note, and its settled line.",
@@ -14606,6 +15009,18 @@
     {
       "name": "side-chat",
       "phone": "n/a",
+      "copy": {
+        "sideThread": "Side thread",
+        "closeSideThread": "Close side thread",
+        "askAnythingAboutThisThread": "Ask anything about this thread. The work carries on.",
+        "addedToTheMainChat": "Added to the main chat",
+        "addToMainChat": "Add to main chat",
+        "messageActions": "Message actions",
+        "askAboutThisThread": "Ask about this thread…",
+        "sideThread2": "Side thread ·",
+        "wentWith": "Went with:",
+        "startSideThread": "Start side thread"
+      },
       "registryType": "registry:ui",
       "title": "Side Chat",
       "summary": "A side thread over a thread with Add to thread, its closed line, the composer button and the agent's prompt line.",
@@ -14826,6 +15241,9 @@
     {
       "name": "chat-skeleton",
       "phone": "n/a",
+      "copy": {
+        "loadingTheChat": "Loading the chat"
+      },
       "registryType": "registry:ui",
       "title": "Chat Skeleton",
       "summary": "A loading chat thread in its own shapes, and the round button back to the latest message.",
@@ -14961,6 +15379,9 @@
     {
       "name": "thread-skeleton",
       "phone": "n/a",
+      "copy": {
+        "loadingTheChat": "Loading the chat"
+      },
       "registryType": "registry:ui",
       "title": "Thread Skeleton",
       "summary": "A loading chat thread in its own shapes, and the round button back to the latest message.",
@@ -15096,6 +15517,10 @@
     {
       "name": "chat-subagents",
       "phone": "n/a",
+      "copy": {
+        "waitingOnYou": "waiting on you",
+        "tryAgain": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Chat Subagents",
       "summary": "A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.",
@@ -15287,6 +15712,10 @@
     {
       "name": "helpers",
       "phone": "n/a",
+      "copy": {
+        "waitingOnYou": "waiting on you",
+        "tryAgain": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Helpers",
       "summary": "A turn's Subagents as one block of rows that open beside the chat; BackgroundWork.",
@@ -15478,6 +15907,15 @@
     {
       "name": "chat-task-list",
       "phone": "n/a",
+      "copy": {
+        "pending": "To do",
+        "inProgress": "In progress",
+        "completed": "Done",
+        "skipped": "Skipped",
+        "failed": "Didn't finish",
+        "taskList": "Task list,",
+        "seeWhy": "see why ›"
+      },
       "registryType": "registry:ui",
       "title": "Chat Task List",
       "summary": "An agent's task list as the turn's progress, with reasons inside skipped rows.",
@@ -15632,6 +16070,15 @@
     {
       "name": "thread-task-list",
       "phone": "n/a",
+      "copy": {
+        "pending": "To do",
+        "inProgress": "In progress",
+        "completed": "Done",
+        "skipped": "Skipped",
+        "failed": "Didn't finish",
+        "taskList": "Task list,",
+        "seeWhy": "see why ›"
+      },
       "registryType": "registry:ui",
       "title": "Thread Task List",
       "summary": "An agent's task list as the turn's progress, with reasons inside skipped rows.",
@@ -15791,6 +16238,10 @@
     {
       "name": "chat-user-bubble",
       "phone": "n/a",
+      "copy": {
+        "copyMessage": "Copy message",
+        "editMessage": "Edit message"
+      },
       "registryType": "registry:ui",
       "title": "Chat User Bubble",
       "summary": "The person's chat message: Markdown, images, a long message fading into Show more.",
@@ -15924,6 +16375,12 @@
     {
       "name": "chat-work-log",
       "phone": "planned",
+      "copy": {
+        "stop": "Stop",
+        "keepWaiting": "Keep waiting",
+        "running": "Running",
+        "waitingOnYou": "Waiting on you"
+      },
       "registryType": "registry:ui",
       "title": "Chat Work Log",
       "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
@@ -16298,6 +16755,12 @@
     {
       "name": "work-log",
       "phone": "AppWorkLog",
+      "copy": {
+        "didntFinish": "Didn't finish",
+        "retryLabel": "Try again",
+        "stop": "Stop",
+        "keepWaiting": "Keep waiting"
+      },
       "registryType": "registry:ui",
       "title": "Work Log",
       "summary": "A turn's work as sentences: LiveLine, WorkSummary, WorkLog, ErrorRow, StuckRow.",
@@ -16864,6 +17327,9 @@
     {
       "name": "chip",
       "phone": "AppChip",
+      "copy": {
+        "suggested": "Suggested"
+      },
       "registryType": "registry:ui",
       "title": "Chip",
       "summary": "The one labelled pill primitive — eleven decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
@@ -17511,6 +17977,9 @@
     {
       "name": "code-block",
       "phone": "n/a",
+      "copy": {
+        "codeBlockActions": "Code block actions"
+      },
       "registryType": "registry:ui",
       "title": "Code Block",
       "summary": "A code panel with a language header and copy affordance — the shared code surface for chat transcripts, docs, and examples.",
@@ -17841,6 +18310,25 @@
     {
       "name": "color-picker",
       "phone": "n/a",
+      "copy": {
+        "gray": "Gray",
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "yellow": "Yellow",
+        "green": "Green",
+        "teal": "Teal",
+        "sky": "Sky",
+        "blue": "Blue",
+        "indigo": "Indigo",
+        "pink": "Pink",
+        "rose": "Rose",
+        "cyan": "Cyan",
+        "lime": "Lime",
+        "magenta": "Magenta",
+        "purple": "Purple",
+        "clearLabel": "None"
+      },
       "registryType": "registry:ui",
       "title": "Color Picker",
       "summary": "A swatch-triggered popover presenting a grid of preset colors — pick one, fire onValueChange, mark the selection.",
@@ -17995,6 +18483,14 @@
     {
       "name": "combobox",
       "phone": "n/a",
+      "copy": {
+        "showSuggestions": "Show suggestions",
+        "loadingLabel": "Loading…",
+        "errorLabel": "Couldn't load the options.",
+        "retryLabel": "Try again",
+        "clearLabel": "Clear all",
+        "remove": "Remove"
+      },
       "registryType": "registry:ui",
       "title": "Combobox",
       "summary": "A filterable listbox behind a text input — grouped items, an announced empty state and a chips mode.",
@@ -18422,6 +18918,15 @@
     {
       "name": "command",
       "phone": "n/a",
+      "copy": {
+        "commandPalette": "Command palette",
+        "searchForACommand": "Search for a command…",
+        "searching": "Searching…",
+        "open": "Open",
+        "newTab": "New tab",
+        "close": "Close",
+        "shortcuts": "Shortcuts"
+      },
       "registryType": "registry:ui",
       "title": "Command Menu",
       "summary": "A searchable command palette — filtered, grouped items with keyboard navigation, optionally inside a ⌘K dialog.",
@@ -18811,6 +19316,13 @@
     {
       "name": "command-search",
       "phone": "n/a",
+      "copy": {
+        "search": "Search",
+        "searchOrJumpTo": "Search or jump to…",
+        "moreLabel": "More",
+        "includeArchivedLabel": "Include archived",
+        "preview": "Preview"
+      },
       "registryType": "registry:ui",
       "title": "Command Search",
       "summary": "The search palette's frame, results first — one row of scope chips with a More menu (and Include archived), results up to min(60dvh, 520px), an in-flight state that dims stale results under an input progress bar, Recent · Create · Places start sections, and a preview pane from 1280px.",
@@ -19097,6 +19609,9 @@
     {
       "name": "comment-margin",
       "phone": "n/a",
+      "copy": {
+        "commentThread": "Comment thread"
+      },
       "registryType": "registry:ui",
       "title": "Comment Margin",
       "summary": "Comment cards laid beside the text they are about — level with their highlight, stacked without overlap, the active card aligned with its text — and a CommentPopover anchored to a highlight for narrow screens.",
@@ -19263,6 +19778,40 @@
     {
       "name": "comments",
       "phone": "n/a",
+      "copy": {
+        "needsYourReply": "Needs your reply",
+        "guest": "Guest",
+        "edited": "(edited)",
+        "edited2": "Edited",
+        "cancel": "Cancel",
+        "cancelEsc": "Cancel · Esc",
+        "save": "Save",
+        "save2": "Save ·",
+        "resolve": "Resolve",
+        "reply": "Reply",
+        "copyLink": "Copy link",
+        "copyText": "Copy text",
+        "edit": "Edit",
+        "delete": "Delete",
+        "thisCommentWasDeleted": "This comment was deleted.",
+        "editComment": "Edit comment",
+        "suggestedAnswers": "Suggested answers",
+        "replies": "Replies",
+        "attachFiles": "Attach files",
+        "dropFilesToAttach": "Drop files to attach",
+        "replyingTo": "Replying to",
+        "cancelReply": "Cancel reply",
+        "yourName": "Your name",
+        "inTheWorkspace": "In the workspace?",
+        "signInToComment": "Sign in to comment",
+        "asYourself": "as yourself.",
+        "threadResolved": "Thread resolved ·",
+        "reopen": "Reopen",
+        "thread": "Thread",
+        "originalTextWasRemoved": "Original text was removed",
+        "showLess": "Show less",
+        "comments": "Comments"
+      },
       "registryType": "registry:ui",
       "title": "Comments",
       "summary": "A record's comments, Linear style: thread cards (first comment, Show N more replies, indented replies over hairlines, a flat reply row with the viewer's avatar), a bordered composer with a toolbar row and file drop, day labels, a list with a count, order toggle, Load earlier, skeleton and empty states, edit/delete/copy link/copy text, emoji reactions and an attachments slot.",
@@ -19784,6 +20333,10 @@
     {
       "name": "composer-chip",
       "phone": "n/a",
+      "copy": {
+        "removeLabel": "Remove pasted text",
+        "pasted": "Pasted"
+      },
       "registryType": "registry:ui",
       "title": "Composer Chip",
       "summary": "A round toolbar chip for the chat composer: a toggle (Plan), a menu trigger with a chevron (the model), or read-only words, with an optional tooltip.",
@@ -20345,6 +20898,9 @@
     {
       "name": "context-panel",
       "phone": "n/a",
+      "copy": {
+        "ofTheWindow": "of the window"
+      },
       "registryType": "registry:ui",
       "title": "Context Panel",
       "summary": "What fills a chat's context window, adding up to it: share, a segmented bar, a legend, what's left, Continue in a new chat.",
@@ -20665,6 +21221,9 @@
     {
       "name": "context-usage",
       "phone": "n/a",
+      "copy": {
+        "ofTheWindow": "of the window"
+      },
       "registryType": "registry:ui",
       "title": "Context Usage",
       "summary": "How full a chat's context window is: a still 10px ring and its share, opening its ContextPanel on hover, focus or click.",
@@ -20905,6 +21464,10 @@
     {
       "name": "copy-button",
       "phone": "n/a",
+      "copy": {
+        "copyLabel": "Copy",
+        "copiedLabel": "Copied"
+      },
       "registryType": "registry:ui",
       "title": "Copy Button",
       "summary": "Copy a value to the clipboard with transient check feedback — a ghost icon button that swaps Copy → Check and fires onCopied.",
@@ -21012,6 +21575,10 @@
     {
       "name": "cursor-pager",
       "phone": "n/a",
+      "copy": {
+        "previousLabel": "Previous",
+        "nextLabel": "Next"
+      },
       "registryType": "registry:ui",
       "title": "Cursor Pager",
       "summary": "Previous and Next for keyset (cursor) paging — a range label and two buttons, with no page numbers and no total.",
@@ -21123,6 +21690,12 @@
     {
       "name": "data-grid",
       "phone": "n/a",
+      "copy": {
+        "nothingHere": "Nothing here",
+        "newRowLabel": "New row",
+        "untitledLabel": "Untitled",
+        "columns": "Columns"
+      },
       "registryType": "registry:ui",
       "title": "Data Grid",
       "summary": "The full-parity grid — client or host-sorted multi-key sort, frozen, resizable and windowed columns, header reorder, client or host grouping flattened into the row virtualiser, a summary row, cursor paging, and an APG grid keyboard layer with inline cell editing.",
@@ -21514,6 +22087,18 @@
     {
       "name": "data-list",
       "phone": "n/a",
+      "copy": {
+        "nothingHere": "Nothing here",
+        "noMatches": "No matches",
+        "nothingMatchesTheseFiltersTry": "Nothing matches these filters. Try a different search or clear the filters.",
+        "clearLabel": "Clear filters",
+        "editFiltersLabel": "Edit filters",
+        "headerLabel": "Actions",
+        "loadingRows": "Loading rows",
+        "all": "All",
+        "compact": "Compact",
+        "comfortable": "Comfortable"
+      },
       "registryType": "registry:ui",
       "title": "Data List",
       "summary": "A generic, typed data table — configurable columns, row selection, sortable columns (indicator, custom compare and first direction, client or manual), a standard rowActions ⋯ column always last, untinted-link rows (no underline), loading, and Empty-based emptyState and noResults states.",
@@ -22051,6 +22636,14 @@
     {
       "name": "data-list-pager",
       "phone": "n/a",
+      "copy": {
+        "pageSizeLabel": "Rows per page",
+        "goToPreviousPage": "Go to previous page",
+        "previous": "Previous",
+        "page": "Page",
+        "goToNextPage": "Go to next page",
+        "next": "Next"
+      },
       "registryType": "registry:ui",
       "title": "Data List Pager",
       "summary": "A controlled paging footer for DataList — a tabular-numeral range summary, a rows-per-page Select, and a windowed Pagination that hides on a single page.",
@@ -22216,6 +22809,15 @@
     {
       "name": "data-table-parts",
       "phone": "n/a",
+      "copy": {
+        "selectAllRows": "Select all rows",
+        "nothingHere": "Nothing here",
+        "noneLabel": "None",
+        "summarize": "Summarize",
+        "clearLabel": "Clear selection",
+        "barLabel": "Selection actions",
+        "current": "(current)"
+      },
       "registryType": "registry:ui",
       "title": "Data Table Parts",
       "summary": "The chrome DataList and DataGrid share — sort header, selection cells, skeleton rows, the empty row, column class rules, and the selection/sort/controlled-state hooks.",
@@ -23103,6 +23705,20 @@
     {
       "name": "date-picker",
       "phone": "n/a",
+      "copy": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "pickADate": "Pick a date",
+        "clearLabel": "Clear date",
+        "time": "Time",
+        "times": "Times",
+        "typeTime": "Type a time",
+        "pickADateAndTime": "Pick a date and time",
+        "clearDateAndTime": "Clear date and time",
+        "last7Days": "Last 7 days",
+        "last30Days": "Last 30 days",
+        "pickADateRange": "Pick a date range"
+      },
       "registryType": "registry:ui",
       "title": "Date Picker",
       "summary": "Pick a single date, a date and a time, or a date range from a calendar popover — token-styled, keyboard-navigable, with optional quick presets.",
@@ -23562,6 +24178,13 @@
     {
       "name": "range-picker",
       "phone": "n/a",
+      "copy": {
+        "customRange": "Custom range",
+        "compare": "Compare",
+        "off": "Off",
+        "compareToPreviousPeriod": "Compare to previous period",
+        "daysIn": "Days in"
+      },
       "registryType": "registry:ui",
       "title": "Range Picker",
       "summary": "The analytics range control: the presets and always Custom range (within the last 365 days), Compare to previous period, and the note that days are counted in the workspace's time zone. Its value is AnalyticsRange, the object agents' tools take.",
@@ -23689,6 +24312,12 @@
     {
       "name": "destination-picker",
       "phone": "n/a",
+      "copy": {
+        "searchPlaceholder": "Search folders",
+        "recentLabel": "Recent",
+        "emptyLabel": "No folders match.",
+        "destinations": "Destinations"
+      },
       "registryType": "registry:ui",
       "title": "Destination Picker",
       "summary": "Choose where something goes — spaces, their folders, recents, search, refusals with a reason.",
@@ -23845,6 +24474,9 @@
     {
       "name": "dialog",
       "phone": "n/a",
+      "copy": {
+        "closeLabel": "Close"
+      },
       "registryType": "registry:ui",
       "title": "Dialog",
       "summary": "A modal overlay — backdrop, centred popup, a plain right-aligned footer and an optional close button; opens onto the first field or the popup, never the close ×.",
@@ -24149,6 +24781,14 @@
     {
       "name": "diff-view",
       "phone": "n/a",
+      "copy": {
+        "show": "Show",
+        "unchangedLines": "unchanged lines",
+        "thisPageIsTooLarge": "This page is too large to compare",
+        "noChanges": "No changes",
+        "showingLineChangesForLarge": "Showing line changes for large pages",
+        "comparing": "Comparing…"
+      },
       "registryType": "registry:ui",
       "title": "Diff View",
       "summary": "What changed between two texts — changed lines, then the words inside them, removed struck through and added tinted — with the sanctioned diff engine in its own lazily loaded chunk; line-only above 200 KB.",
@@ -24255,6 +24895,9 @@
     {
       "name": "digest-group",
       "phone": "n/a",
+      "copy": {
+        "needsAttention": "Needs attention"
+      },
       "registryType": "registry:ui",
       "title": "Digest Group",
       "summary": "One group in a digest: title and count, an urgent mark, a header extra, one group action, the caller's rows and a controlled Show N more footer.",
@@ -24463,6 +25106,20 @@
     {
       "name": "display-menu",
       "phone": "n/a",
+      "copy": {
+        "list": "List",
+        "board": "Board",
+        "grid": "Grid",
+        "timeline": "Timeline",
+        "display": "Display",
+        "layout": "Layout",
+        "sortBy": "Sort by",
+        "rowHeight": "Row height",
+        "groupBy": "Group by",
+        "back": "Back",
+        "showAll": "Show all",
+        "resetLabel": "Reset to default"
+      },
       "registryType": "registry:ui",
       "title": "Display Menu",
       "summary": "The toolbar's Display tool: Layout and Sort once folded in, row height, group by, a Columns drill-in, the Show switches (archived, closed, subtasks) and Reset — one surface, no fills.",
@@ -24631,6 +25288,13 @@
     {
       "name": "document-layout",
       "phone": "n/a",
+      "copy": {
+        "findInPage": "Find in page",
+        "previousMatch": "Previous match",
+        "nextMatch": "Next match",
+        "closeFind": "Close find",
+        "loadingPage": "Loading page"
+      },
       "registryType": "registry:ui",
       "title": "Document Layout",
       "summary": "A page read as a document — the title area and its meta lines, a 720px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
@@ -26008,6 +26672,9 @@
     {
       "name": "drawer",
       "phone": "n/a",
+      "copy": {
+        "closeLabel": "Close"
+      },
       "registryType": "registry:ui",
       "title": "Drawer",
       "summary": "A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
@@ -27190,6 +27857,9 @@
     {
       "name": "editable-cell",
       "phone": "n/a",
+      "copy": {
+        "emptyText": "Edit value"
+      },
       "registryType": "registry:ui",
       "title": "Editable Cell",
       "summary": "Inline-editable value whose edit mode looks like view — same box, inherited type, no border — with optimistic saves, a delayed spinner, rollback plus a Retry toast on failure, required, multiline, table-cell and heading variants, and a typed text/select/custom editor registry (select options may lead with an icon, such as a stage's StageDot).",
@@ -27456,6 +28126,14 @@
     {
       "name": "effect-pill",
       "phone": "n/a",
+      "copy": {
+        "read": "read",
+        "draft": "draft",
+        "change": "change",
+        "send": "send",
+        "remove": "remove",
+        "spend": "spend"
+      },
       "registryType": "registry:ui",
       "title": "Effect Pill",
       "summary": "A small pill naming one plan step's effect (read, draft, change, send, remove, spend) with an icon, hued by reach; icon-only for narrow columns.",
@@ -27596,6 +28274,11 @@
     {
       "name": "emoji-picker",
       "phone": "n/a",
+      "copy": {
+        "triggerLabel": "Pick an emoji",
+        "searchPlaceholder": "Search emoji",
+        "noEmojiFound": "No emoji found"
+      },
       "registryType": "registry:ui",
       "title": "Emoji Picker",
       "summary": "A popover with a quick row, search, a category bar, recents and a category-grouped grid of emoji that returns the selected character via onValueChange (curated set, loaded lazily).",
@@ -27771,6 +28454,10 @@
     {
       "name": "empty",
       "phone": "AppEmpty",
+      "copy": {
+        "noResults": "No results",
+        "couldntLoadThis": "Couldn’t load this"
+      },
       "registryType": "registry:ui",
       "title": "Empty",
       "summary": "A zero-data placeholder — always an icon (the icon prop, Inbox by default), title, description and a content slot, with a compact sm size for inline empties. The one empty-state markup: DataList's emptyState and noResults (SearchX, \"No matches\", Clear filters) are built on it.",
@@ -28543,6 +29230,35 @@
     {
       "name": "field-cell",
       "phone": "n/a",
+      "copy": {
+        "text": "Text",
+        "longText": "Long text",
+        "number": "Number",
+        "currency": "Currency",
+        "percent": "Percent",
+        "date": "Date",
+        "datetime": "Date and time",
+        "singleChoice": "Single choice",
+        "multipleChoice": "Multiple choice",
+        "checkbox": "Checkbox",
+        "person": "Person",
+        "link": "Link",
+        "file": "File",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "calculated": "Calculated",
+        "autonumber": "Auto-number",
+        "created": "Created",
+        "updated": "Updated",
+        "createdBy": "Created by",
+        "updatedBy": "Updated by",
+        "recalculating": "Recalculating…",
+        "missing": "Missing:",
+        "searchRecords": "Search records",
+        "searchLabel": "Search options",
+        "emptyText": "Empty"
+      },
       "registryType": "registry:ui",
       "title": "Field Cell",
       "summary": "One display and one editor per field type — text, long text, number, currency, percent, date, date-time, choices, checkbox, person, link, file, URL, email, phone, address and the read-only computed types — for a grid cell (FieldCellEditor), a panel or a form (FieldInput), shown the same everywhere (FieldCellDisplay).",
@@ -29224,6 +29940,9 @@
     {
       "name": "file-card",
       "phone": "n/a",
+      "copy": {
+        "madeBy": "Made by"
+      },
       "registryType": "registry:ui",
       "title": "File Card",
       "summary": "One file as a card row: thumbnail or type icon, name, description lines and a ⋯ actions menu — opening the file viewer, or the whole card a link (download, navigate); with UploadCard for a file uploading into the same list.",
@@ -29445,6 +30164,12 @@
     {
       "name": "file-preview",
       "phone": "n/a",
+      "copy": {
+        "madeBy": "Made by",
+        "openFull": "Open full",
+        "tryAgain": "Try again",
+        "thisFileIsEmpty": "This file is empty."
+      },
       "registryType": "registry:ui",
       "title": "File Preview",
       "summary": "A file in a chat answer previewed on the chat card — Markdown formatted, a CSV's first rows, a PDF's first page, an image — with Download, Open and a reasoned error with Retry.",
@@ -29552,6 +30277,35 @@
     {
       "name": "file-viewer",
       "phone": "n/a",
+      "copy": {
+        "zoomOut": "Zoom out",
+        "page": "Page",
+        "zoomIn": "Zoom in",
+        "fitToWidth": "Fit to width",
+        "files": "In this chat",
+        "details": "Details",
+        "comments": "Comments",
+        "activity": "Activity",
+        "rail": "File details",
+        "image": "Image",
+        "video": "Video",
+        "audio": "Audio",
+        "text": "Text",
+        "table": "Table",
+        "markdown": "Document",
+        "workbook": "Spreadsheet",
+        "card": "File",
+        "deck": "Deck",
+        "download": "Download",
+        "thisFileIsEmpty": "This file is empty.",
+        "showingTheFirst": "Showing the first",
+        "slides": "Slides",
+        "tryAgain": "Try again",
+        "previousFile": "Previous file",
+        "nextFile": "Next file",
+        "present": "Present",
+        "close": "Close"
+      },
       "registryType": "registry:ui",
       "title": "File Viewer",
       "summary": "A full-screen dark overlay for stored files — images with a blur-up, zoom and pan; PDFs rendered page by page with a lazily loaded pdf.js over range requests; video and audio in the system players; the first megabyte of text, CSV (a table) and Markdown; Excel workbooks (sheet tabs, the first 500 rows) and Word documents, read by lazily loaded SheetJS and mammoth; app-parsed previews through loadPreview, a deck's slides one after another with Present (DeckPresenter); a file card with a thumbnail and Download for everything else — paged with arrows, side buttons or a swipe — as a full-screen overlay or in place as a file's page, with Share/Watch/menu header slots and an In this chat · Details · Comments · Activity rail at either side (a bottom sheet on a phone); on a phone the overlay can be a bottom drawer with detents; className and ref reach the popup for a host's View Transition (OVL-34).",
@@ -29993,6 +30747,45 @@
     {
       "name": "filter-bar-managed",
       "phone": "n/a",
+      "copy": {
+        "matchAll": "All conditions match",
+        "matchAny": "Any condition matches",
+        "addCondition": "Add condition",
+        "addGroup": "Add condition group",
+        "noFilters": "No filters",
+        "valueRequired": "Value required",
+        "field": "Field",
+        "searchFields": "Search fields",
+        "operator": "Operator",
+        "minimum": "Minimum",
+        "maximum": "Maximum",
+        "minimumCantBeMoreThan": "Minimum can't be more than maximum.",
+        "choose": "Choose…",
+        "searchLabel": "Search options",
+        "matchType": "Match type",
+        "removeGroup": "Remove group",
+        "groupsCanNest": "Groups can nest",
+        "levelsDeepAtMost": "levels deep at most",
+        "from": "From",
+        "to": "To",
+        "on": "Exact date",
+        "today": "Today",
+        "thisWeek": "This week",
+        "lastNDays": "Last N days",
+        "days": "Days",
+        "meLabel": "Me",
+        "checkedLabel": "Checked",
+        "uncheckedLabel": "Unchecked",
+        "findARecord": "Find a record…",
+        "searchRecords": "Search records",
+        "clear": "Clear",
+        "addSort": "Add sort",
+        "ascending": "Ascending",
+        "descending": "Descending",
+        "groupBy": "Group by",
+        "addLevel": "Add level",
+        "group": "Group"
+      },
       "registryType": "registry:ui",
       "title": "Filter Builder",
       "summary": "The controlled nested and/or filter builder — host-injected field grammar (vocabulary + per-type value editors), depth and condition caps, focus-managed removal, and a removable FilterChip summary.",
@@ -30464,6 +31257,45 @@
     {
       "name": "filter-builder",
       "phone": "n/a",
+      "copy": {
+        "matchAll": "All conditions match",
+        "matchAny": "Any condition matches",
+        "addCondition": "Add condition",
+        "addGroup": "Add condition group",
+        "noFilters": "No filters",
+        "valueRequired": "Value required",
+        "field": "Field",
+        "searchFields": "Search fields",
+        "operator": "Operator",
+        "minimum": "Minimum",
+        "maximum": "Maximum",
+        "minimumCantBeMoreThan": "Minimum can't be more than maximum.",
+        "choose": "Choose…",
+        "searchLabel": "Search options",
+        "matchType": "Match type",
+        "removeGroup": "Remove group",
+        "groupsCanNest": "Groups can nest",
+        "levelsDeepAtMost": "levels deep at most",
+        "from": "From",
+        "to": "To",
+        "on": "Exact date",
+        "today": "Today",
+        "thisWeek": "This week",
+        "lastNDays": "Last N days",
+        "days": "Days",
+        "meLabel": "Me",
+        "checkedLabel": "Checked",
+        "uncheckedLabel": "Unchecked",
+        "findARecord": "Find a record…",
+        "searchRecords": "Search records",
+        "clear": "Clear",
+        "addSort": "Add sort",
+        "ascending": "Ascending",
+        "descending": "Descending",
+        "groupBy": "Group by",
+        "addLevel": "Add level",
+        "group": "Group"
+      },
       "registryType": "registry:ui",
       "title": "Filter Builder",
       "summary": "The controlled nested and/or filter builder — host-injected field grammar (vocabulary + per-type value editors), depth and condition caps, focus-managed removal, and a removable FilterChip summary.",
@@ -30942,6 +31774,33 @@
     {
       "name": "filter-row",
       "phone": "n/a",
+      "copy": {
+        "filters": "Filters",
+        "clear": "Clear",
+        "undo": "Undo",
+        "addedByAi": "Added by AI",
+        "selectedGroupLabel": "Selected",
+        "moreGroupLabel": "More",
+        "emptyMessage": "No matches",
+        "overdue": "Overdue",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "tomorrow": "Tomorrow",
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "nextWeek": "Next week",
+        "last7": "Last 7 days",
+        "next7": "Next 7 days",
+        "last30": "Last 30 days",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "none": "No date",
+        "custom": "Custom range",
+        "applyLabel": "Apply",
+        "backLabel": "Back",
+        "fromLabel": "From",
+        "untilLabel": "Until"
+      },
       "registryType": "registry:ui",
       "title": "Filter Row",
       "summary": "The chips under a ListToolbar: pinned facets (ListFacet, PeopleFacet, DateRangeFilter — dashed while unset), the other chips, then + Filter and Clear, in one sideways-scrolling line that brings an opened chip into view; useAiFilterApplied toasts what an AI filter run added, with Undo.",
@@ -31487,6 +32346,12 @@
     {
       "name": "folder-tree",
       "phone": "n/a",
+      "copy": {
+        "loading": "Loading…",
+        "empty": "Empty",
+        "error": "Couldn't load",
+        "retry": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Folder Tree",
       "summary": "A Notion-style navigation tree for a file library — sections of folders, pages and files; folders that load their children on first open with loading, error, empty and Show all rows; one tab stop with tree arrow keys and typeahead; a ⋯ menu per row; pointer drag into a folder or section; and a folders-only picker mode for Move dialogs.",
@@ -31770,6 +32635,12 @@
     {
       "name": "global-bar",
       "phone": "n/a",
+      "copy": {
+        "back": "Back",
+        "forward": "Forward",
+        "help": "Help",
+        "search": "Search"
+      },
       "registryType": "registry:ui",
       "title": "Global Bar",
       "summary": "The app's 44px bar across the top of every page: leading (column toggle, back and forward, workspace switcher), a centred search trigger with ⌘K, and trailing (Ask with ⌘J, Help, account); the desktop app's draggable title row; hidden on phones.",
@@ -32047,6 +32918,12 @@
     {
       "name": "top-bar",
       "phone": "n/a",
+      "copy": {
+        "back": "Back",
+        "forward": "Forward",
+        "help": "Help",
+        "search": "Search"
+      },
       "registryType": "registry:ui",
       "title": "Top Bar",
       "summary": "The app's 44px bar across the top of every page: leading (column toggle, back and forward, workspace switcher), a centred search trigger with ⌘K, and trailing (Ask with ⌘J, Help, account); the desktop app's draggable title row; hidden on phones.",
@@ -32324,6 +33201,12 @@
     {
       "name": "health-indicator",
       "phone": "n/a",
+      "copy": {
+        "onTrack": "On track",
+        "atRisk": "At risk",
+        "offTrack": "Off track",
+        "none": "No update"
+      },
       "registryType": "registry:ui",
       "title": "Health Indicator",
       "summary": "How work is going, as its latest update set it: a glyph and its words for On track, At risk, Off track and No update; never a fill.",
@@ -32459,6 +33342,9 @@
     {
       "name": "chart-view",
       "phone": "n/a",
+      "copy": {
+        "thisChartCouldntBeShown": "This chart couldn’t be shown."
+      },
       "registryType": "registry:ui",
       "title": "Chart View",
       "summary": "Draws a ChartSpec payload (bar, stacked bar, line, area, donut, ranked, heatmap, stat cards, table) from chart-scene's marks with hover and tap values, a dashed comparison, legend toggles, keyboard navigation with announcements, a table view, and the summary as its description; an invalid payload shows its summary.",
@@ -32655,6 +33541,21 @@
     {
       "name": "chart-card",
       "phone": "n/a",
+      "copy": {
+        "loading": "Loading",
+        "tryAgain": "Try again",
+        "emptyText": "No data.",
+        "errorText": "Couldn’t load this chart.",
+        "closeFullScreen": "Close full screen",
+        "howThisIsCounted": "How this is counted",
+        "askAi": "Ask AI",
+        "downloadCsv": "Download CSV",
+        "data": "Data",
+        "fullScreen": "Full screen",
+        "moreChartActions": "More chart actions",
+        "generatedByAiCanMake": "Generated by AI · can make mistakes",
+        "sources": "Sources"
+      },
       "registryType": "registry:ui",
       "title": "Chart Card",
       "summary": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the whole takeaway, the chart large and its numbers, also drawn on its own (ChartFullScreen); provenance; and the AI disclosure and source line.",
@@ -32872,6 +33773,9 @@
     {
       "name": "meter",
       "phone": "n/a",
+      "copy": {
+        "overTheLimit": "Over the limit"
+      },
       "registryType": "registry:ui",
       "title": "Meter",
       "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
@@ -33466,6 +34370,11 @@
     {
       "name": "cohort-grid",
       "phone": "n/a",
+      "copy": {
+        "cohortLabel": "Started",
+        "sizeLabel": "People",
+        "notReached": "Not reached"
+      },
       "registryType": "registry:ui",
       "title": "Cohort Grid",
       "summary": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
@@ -33581,6 +34490,11 @@
     {
       "name": "retention-table",
       "phone": "n/a",
+      "copy": {
+        "cohortLabel": "Started",
+        "sizeLabel": "People",
+        "notReached": "Not reached"
+      },
       "registryType": "registry:ui",
       "title": "Retention Table",
       "summary": "Retention by cohort as a table: one row per cohort with its size, one column per period, each cell the share still active on the sequential scale; periods not reached are empty, never 0%.",
@@ -34202,6 +35116,9 @@
     {
       "name": "heatmap",
       "phone": "n/a",
+      "copy": {
+        "noData": "No data"
+      },
       "registryType": "registry:ui",
       "title": "Heatmap",
       "summary": "Counts over two dimensions (weekday × hour, agent × day) as a keyboard-navigable grid of cells in five quintile steps of the single-series chart ink, with row and column headers, a tooltip per cell and an optional legend.",
@@ -34353,6 +35270,13 @@
     {
       "name": "help-menu",
       "phone": "n/a",
+      "copy": {
+        "whatsNew": "What's new",
+        "docs": "Docs",
+        "shortcuts": "Keyboard shortcuts",
+        "support": "Contact support",
+        "unreadLabel": "new updates"
+      },
       "registryType": "registry:ui",
       "title": "Help Menu",
       "summary": "The Help menu behind the shell rail's Help item — What's new (an unread dot), Docs, Keyboard shortcuts and Contact support, and the build version. Links render through your router's link.",
@@ -34878,6 +35802,29 @@
     {
       "name": "inbox",
       "phone": "n/a",
+      "copy": {
+        "inbox": "Inbox",
+        "closeLabel": "Close inbox",
+        "endLabel": "You’re all caught up",
+        "loadingMoreNotifications": "Loading more notifications",
+        "tryAgain": "Try again",
+        "inboxSettings": "Inbox settings",
+        "forYou": "For you",
+        "updates": "Updates",
+        "done": "Done",
+        "show": "Show",
+        "moreActions": "More actions",
+        "returns": "Returns",
+        "unsnooze": "Unsnooze",
+        "unread": "Unread:",
+        "prevLabel": "Previous item",
+        "nextLabel": "Next item",
+        "breadcrumb": "Breadcrumb",
+        "noItemOpen": "No item open",
+        "chooseAnItemFromThe": "Choose an item from the list. J and K move between items, Enter opens one.",
+        "nothingNeedsYouRightNow": "Nothing needs you right now.",
+        "loadingNotifications": "Loading notifications"
+      },
       "registryType": "registry:ui",
       "title": "Inbox",
       "summary": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
@@ -35556,6 +36503,9 @@
     {
       "name": "answer-bar",
       "phone": "AppAnswerBar",
+      "copy": {
+        "moreLabel": "More answers"
+      },
       "registryType": "registry:ui",
       "title": "Answer Bar",
       "summary": "The answers on a record opened from the Inbox: why it is here (\"Needs you · reason\") and the server's answers as small pills, the first primary. At the record's top on web (a hairline box); floating glass at a page's foot with two answers and the rest under ⋯.",
@@ -35683,6 +36633,22 @@
     {
       "name": "scan-review",
       "phone": "AppScanReview",
+      "copy": {
+        "reading": "Reading the card…",
+        "unreadableTitle": "Couldn’t read this card",
+        "unreadableBody": "Try again with a sharper photo, or enter the details yourself. The photo stays with the scan.",
+        "retry": "Try again",
+        "enterDetails": "Enter details",
+        "checkThis": "Check this",
+        "looksLike": "Looks like",
+        "alreadyIn": "Already in Sales",
+        "stale": "Changed since the scan. Check before updating.",
+        "addNew": "Add as new",
+        "saveContact": "Save contact",
+        "saveLead": "Save as lead",
+        "discard": "Discard scan",
+        "image": "The scanned card"
+      },
       "registryType": "registry:ui",
       "title": "Scan Review",
       "summary": "One scanned business card reviewed before it becomes a contact: the photo, the fields read from it with \"Check this\" on anything unsure, the duplicate line (Update {name} with what changes, or Add as new), Save and Discard; reading, saving, error and unreadable states.",
@@ -35865,6 +36831,10 @@
     {
       "name": "info-hint",
       "phone": "n/a",
+      "copy": {
+        "linkLabel": "Learn more",
+        "opensInANewTab": "(opens in a new tab)"
+      },
       "registryType": "registry:ui",
       "title": "Info Hint",
       "summary": "A small muted info button that opens one sentence of explanation and an optional new-tab link in a popover; keyboard and touch accessible, named by its label.",
@@ -35982,6 +36952,12 @@
     {
       "name": "inline-chip",
       "phone": "AppInlineChip",
+      "copy": {
+        "done": "Done",
+        "inTrash": "In Trash",
+        "restore": "Restore",
+        "inactive": "Inactive"
+      },
       "registryType": "registry:ui",
       "title": "Inline Chip",
       "summary": "The one inline reference in running text — a person, an agent, a file or any record kind the host names (its icon and noun) — on the text's baseline at its size, every kind on one neutral chip told apart by its glyph and the reader themselves in blue, with restricted, deleted, trashed, former and loading states; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
@@ -37301,6 +38277,10 @@
     {
       "name": "kpi-card",
       "phone": "n/a",
+      "copy": {
+        "noChange": "No change",
+        "noValue": "No value"
+      },
       "registryType": "registry:ui",
       "title": "KPI Card",
       "summary": "A dashboard KPI tile — a large Stat in Card chrome with an optional hint, delta line, sparkline and whole-tile link — plus KpiGrid, the grid of tiles sized by its container width.",
@@ -37820,6 +38800,14 @@
     {
       "name": "list-toolbar",
       "phone": "n/a",
+      "copy": {
+        "list": "List",
+        "board": "Board",
+        "grid": "Grid",
+        "timeline": "Timeline",
+        "backLabel": "Back",
+        "more": "More"
+      },
       "registryType": "registry:ui",
       "title": "List Toolbar",
       "summary": "The one header row of every list and table: the search left, the icon tools (Filter · Sort · Layout · Display · ⋯) right; scope tabs in their own row above and the filter row under it. Measures its own width and collapses in a fixed order.",
@@ -38181,6 +39169,9 @@
     {
       "name": "load-more",
       "phone": "n/a",
+      "copy": {
+        "retryLabel": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Load More",
       "summary": "The shared infinite-loading tail for keyset lists — a sentinel that fetches the next cursor page as the list nears its scroll edge, skeleton rows while it loads, an error line with Try again, and an optional end caption.",
@@ -38305,6 +39296,29 @@
     {
       "name": "markdown-view",
       "phone": "n/a",
+      "copy": {
+        "tableScrollsSideways": "Table, scrolls sideways",
+        "none": "No matches",
+        "previous": "Previous match",
+        "next": "Next match",
+        "close": "Close find",
+        "findInPage": "Find in page",
+        "commentLabel": "Comment",
+        "selectionActions": "Selection actions",
+        "failedLabel": "Couldn't load this image",
+        "retryLabel": "Try again",
+        "opensInNewTab": "(opens in new tab)",
+        "couldntCopyTryAgain": "Couldn't copy. Try again.",
+        "copyLink": "Copy link",
+        "showPreview": "Show preview",
+        "play": "Play",
+        "note": "Note",
+        "tip": "Tip",
+        "important": "Important",
+        "warning": "Warning",
+        "caution": "Caution",
+        "showImageLabel": "Show"
+      },
       "registryType": "registry:ui",
       "title": "Markdown View",
       "summary": "Render a markdown string to safe, token-styled HTML — headings (with optional ids and copy links), lists, code, blockquotes, links, GFM tables that fade at a scrolling edge, mention and file chips, callouts and toggles — XSS-safe; at the document type scale, a page's read view with comment highlights, an outline, per-reader toggles and find.",
@@ -39591,6 +40605,14 @@
     {
       "name": "media-player-controls",
       "phone": "n/a",
+      "copy": {
+        "comment": "Comment",
+        "media": "Media",
+        "quality": "Quality",
+        "playbackSpeed": "Playback speed",
+        "chapters": "Chapters",
+        "captions": "Captions"
+      },
       "registryType": "registry:ui",
       "title": "Media Player Controls",
       "summary": "The shared media transport — play/pause, skip, a chapter-segmented scrubber with comment and reaction pins and storyboard thumbnails, elapsed/duration, mute + volume, a speed menu, and one keyboard shortcut map (useMediaShortcuts) — composed by Audio Player and Video Player.",
@@ -39984,6 +41006,16 @@
     {
       "name": "meeting-icon",
       "phone": "n/a",
+      "copy": {
+        "startRecording": "Start recording",
+        "menuLabel": "Start Recording",
+        "pauseRecording": "Pause recording",
+        "pauseRecording2": "Pause Recording",
+        "resumeRecording": "Resume recording",
+        "resumeRecording2": "Resume Recording",
+        "stopRecording": "Stop recording",
+        "stopRecording2": "Stop Recording"
+      },
       "registryType": "registry:ui",
       "title": "Meeting Icon",
       "summary": "A meeting's icon by its speakers — one person, a group — or the loading spinner while it records or is processed; plus the recording controls' words and glyphs.",
@@ -40184,6 +41216,16 @@
     {
       "name": "recording-icon",
       "phone": "n/a",
+      "copy": {
+        "startRecording": "Start recording",
+        "menuLabel": "Start Recording",
+        "pauseRecording": "Pause recording",
+        "pauseRecording2": "Pause Recording",
+        "resumeRecording": "Resume recording",
+        "resumeRecording2": "Resume Recording",
+        "stopRecording": "Stop recording",
+        "stopRecording2": "Stop Recording"
+      },
       "registryType": "registry:ui",
       "title": "Recording Icon",
       "summary": "A meeting's icon by its speakers — one person, a group — or the loading spinner while it records or is processed; plus the recording controls' words and glyphs.",
@@ -40384,6 +41426,14 @@
     {
       "name": "member-list",
       "phone": "planned",
+      "copy": {
+        "list": "Members",
+        "you": "(you)",
+        "remove": "Remove",
+        "leave": "Leave",
+        "noMembersYet": "No members yet",
+        "addLabel": "Add members"
+      },
       "registryType": "registry:ui",
       "title": "Member List",
       "summary": "The people in a team, a space or a share list — an add row (picker · optional role · Add) and 40px rows (avatar · name over a muted sub line · role chip menu or text · ⋯ with Remove) that scroll after eight.",
@@ -40580,6 +41630,12 @@
     {
       "name": "members-stack",
       "phone": "AppMembersStack",
+      "copy": {
+        "assignee": "Assignee",
+        "none": "No assignee",
+        "contributors": "Contributors",
+        "onlyYou": "Only you"
+      },
       "registryType": "registry:ui",
       "title": "Members Stack",
       "summary": "Who has access, drawn one way everywhere: 24px faces overlapped 6px, at most three and a \"+N\" pill of the same height, active people first; only you, everyone in a space and a team as their own forms; names on hover and one members popover. mode=\"viewers\" (RecordViewers) shows who has looked: the same 24px faces, a hue ring for who is viewing now, a popover grouped Viewing now / Viewed.",
@@ -40811,6 +41867,11 @@
     {
       "name": "memory-group",
       "phone": "n/a",
+      "copy": {
+        "remembered": "Remembered",
+        "undo": "Undo",
+        "edit": "Edit"
+      },
       "registryType": "registry:ui",
       "title": "Memory Group",
       "summary": "What an agent remembered in one turn, as one quiet fold — Remembered 3 things · Personal memory — with Undo and Edit per note.",
@@ -41358,6 +42419,17 @@
     {
       "name": "mermaid-block",
       "phone": "n/a",
+      "copy": {
+        "diagramsAreDrawnInThe": "Diagrams are drawn in the browser.",
+        "thisDiagramIsEmpty": "This diagram is empty.",
+        "diagramsCantBeDrawnIn": "Diagrams can't be drawn in this browser.",
+        "theDiagramCouldntBeMeasured": "The diagram couldn't be measured.",
+        "emptyMessage": "Nothing to draw yet",
+        "diagram": "Diagram",
+        "details": "Details",
+        "copySvg": "Copy SVG",
+        "downloadSvg": "Download SVG"
+      },
       "registryType": "registry:ui",
       "title": "Mermaid Block",
       "summary": "A mermaid diagram drawn in the browser with the engine loaded lazily and its configuration pinned (strict security, SVG labels, dagre), in token colours for light and dark, keeping the last diagram that worked on an error — plus renderMermaid, useMermaidSvg and the ready blockViews entry for TextEdit and MarkdownView.",
@@ -41752,6 +42824,36 @@
     {
       "name": "message-parts",
       "phone": "n/a",
+      "copy": {
+        "pending": "Not started",
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed",
+        "stopped": "Stopped",
+        "todo": "To do",
+        "doing": "In progress",
+        "sources": "Sources",
+        "replyActions": "Reply actions",
+        "copy": "Copy",
+        "tryAgain": "Try again",
+        "helpful": "Helpful",
+        "notHelpful": "Not helpful",
+        "more": "More",
+        "quote": "Quote",
+        "react": "React",
+        "addToPage": "Add to page",
+        "versions": "Versions",
+        "previousLabel": "Previous version",
+        "nextLabel": "Next version",
+        "activity": "Activity",
+        "showMoreLabel": "Show more",
+        "showLessLabel": "Show less",
+        "groupLabel": "Steps",
+        "results": "Results",
+        "newTabLabel": "(opens in new tab)",
+        "messageActions": "Message actions",
+        "tryThisStepAgain": "Try this step again"
+      },
       "registryType": "registry:ui",
       "title": "Message Parts",
       "summary": "What an agent's answer is made of beyond its text: steps, a plan checklist, status and notice lines, changes with Undo, an Ask divider, sources, the disclaimer, actions, a version switch and a fold.",
@@ -43171,6 +44273,12 @@
     {
       "name": "milestone-list",
       "phone": "n/a",
+      "copy": {
+        "done": "Done",
+        "open": "Open",
+        "late": "Late",
+        "add": "Add milestone"
+      },
       "registryType": "registry:ui",
       "title": "Milestone List",
       "summary": "The ordered milestones of a piece of work: state diamond, name, weight chip when not 1, tasks done, a warning and the date; editors reorder by drag, long-press and keyboard, toggle done, open a row menu and add.",
@@ -43537,6 +44645,17 @@
     {
       "name": "multi-step-form",
       "phone": "n/a",
+      "copy": {
+        "backLabel": "Back",
+        "nextLabel": "Next",
+        "submitLabel": "Submit",
+        "skipLabel": "Skip",
+        "exitTitle": "Leave without finishing?",
+        "exitDescription": "Your answers on this step haven't been saved yet.",
+        "exitConfirmLabel": "Leave",
+        "exitCancelLabel": "Keep editing",
+        "allSteps": "All steps"
+      },
       "registryType": "registry:ui",
       "title": "Multi-Step Form",
       "summary": "A guarded, branching flow around a Stepper — conditional steps, sync and async advance guards, locking, reachability-derived deep links and resume, and a phone layout chosen from the same predicate. Owns no fields and no validator.",
@@ -44686,6 +45805,10 @@
     {
       "name": "number-field",
       "phone": "n/a",
+      "copy": {
+        "decrementLabel": "Decrease",
+        "incrementLabel": "Increase"
+      },
       "registryType": "registry:ui",
       "title": "Number Field",
       "summary": "Locale-aware numeric input on Base UI's NumberField in upstream's InputGroup chrome, with full-height flanking steppers.",
@@ -44810,6 +45933,21 @@
     {
       "name": "option-list-editor",
       "phone": "n/a",
+      "copy": {
+        "add": "Add option",
+        "noOptions": "No options",
+        "inactive": "Inactive",
+        "retired": "Retired",
+        "list": "Options",
+        "rename": "Rename",
+        "colour": "Colour",
+        "deactivate": "Deactivate",
+        "activate": "Activate",
+        "merge": "Merge into…",
+        "usage": "See what uses it",
+        "delete": "Delete",
+        "system": "System"
+      },
       "registryType": "registry:ui",
       "title": "Option List Editor",
       "summary": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — compact or page.",
@@ -45007,6 +46145,9 @@
     {
       "name": "page-header",
       "phone": "n/a",
+      "copy": {
+        "backLabel": "Go back"
+      },
       "registryType": "registry:ui",
       "title": "Page Header",
       "summary": "The standardized header at the top of a page — back button, breadcrumb trail, title, description, actions and secondary menu — plus SectionHeading for in-page section titles (sm and md sizes, a muted eyebrow variant, trailing actions).",
@@ -45223,6 +46364,14 @@
     {
       "name": "pagination",
       "phone": "n/a",
+      "copy": {
+        "pagination": "Pagination",
+        "previous": "Previous",
+        "goToPreviousPage": "Go to previous page",
+        "next": "Next",
+        "goToNextPage": "Go to next page",
+        "morePagesLabel": "More pages"
+      },
       "registryType": "registry:ui",
       "title": "Pagination",
       "summary": "Page navigation — previous/next, numbered page links, an ellipsis for long ranges, and the active page.",
@@ -45630,6 +46779,10 @@
     {
       "name": "password-input",
       "phone": "n/a",
+      "copy": {
+        "showLabel": "Show password",
+        "hideLabel": "Hide password"
+      },
       "registryType": "registry:ui",
       "title": "Password Input",
       "summary": "A password field with a show/hide toggle, composed from InputGroup, forwarding native input props and the ref to the inner input.",
@@ -45745,6 +46898,14 @@
     {
       "name": "peek",
       "phone": "n/a",
+      "copy": {
+        "peek": "Peek",
+        "previousLabel": "Previous",
+        "nextLabel": "Next",
+        "moveThroughTheList": "Move through the list",
+        "openPage": "Open page",
+        "close": "Close"
+      },
       "registryType": "registry:ui",
       "title": "Peek",
       "summary": "A record over the right of the page area without leaving its list; a bottom sheet with snap points on a phone.",
@@ -46198,6 +47359,13 @@
     {
       "name": "people-picker",
       "phone": "n/a",
+      "copy": {
+        "youLabel": "(you)",
+        "inactiveLabel": "Inactive",
+        "tryAgain": "Try again",
+        "searchPlaceholder": "Search people",
+        "emptyText": "No people found"
+      },
       "registryType": "registry:ui",
       "title": "People Picker",
       "summary": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line tells namesakes apart (\"Group · email\"), \"(you)\", group sizes, agents and people under their own headings (PEOPLE_AND_AGENTS_GROUPS), skeleton loading, footer actions and active people only.",
@@ -46477,6 +47645,10 @@
     {
       "name": "permission-menu",
       "phone": "n/a",
+      "copy": {
+        "removeLabel": "Remove access",
+        "resetLabel": "Use the default"
+      },
       "registryType": "registry:ui",
       "title": "Permission Menu",
       "summary": "An access level on a sharing row — a ghost trigger reading the level, a menu of levels with one-line descriptions and a check on the current one, an optional quiet Use the default, an optional destructive Remove access, and a read-only text mode for built-in rows.",
@@ -46647,6 +47819,18 @@
     {
       "name": "permission-table",
       "phone": "n/a",
+      "copy": {
+        "searchPlaceholder": "Search",
+        "nothingToSet": "Nothing to set",
+        "mixed": "Mixed",
+        "reset": "Use the default",
+        "addCondition": "Add a condition",
+        "ruleLocked": "Locked",
+        "lock": "Lock",
+        "unlock": "Unlock",
+        "edit": "Edit",
+        "remove": "Remove"
+      },
       "registryType": "registry:ui",
       "title": "Permission Table",
       "summary": "Targets in folding groups, each answered with one of the caller's options through a permission menu: inherited, mixed, locked and overridden states, a lock column, warnings, rules under their rows, search past 50 targets and rewordable labels.",
@@ -47162,6 +48346,16 @@
     {
       "name": "person-hover-card",
       "phone": "n/a",
+      "copy": {
+        "someone": "Someone",
+        "inactive": "Inactive",
+        "goTo": "Go to",
+        "emailCopied": "Email copied",
+        "open": "Open agent",
+        "maintainers": "Maintainers",
+        "removed": "This agent was removed.",
+        "removedBadge": "Removed"
+      },
       "registryType": "registry:ui",
       "title": "Person Hover Card",
       "summary": "A person behind an avatar or a name: hover, focus or tap opens their card — a 40px avatar, the full name, the email (a click copies it), their groups and, while away, who to go to instead. NameCard is the trigger PersonName and AgentName sit in; NoNameCards keeps names plain.",
@@ -47621,6 +48815,10 @@
     {
       "name": "picker-panel",
       "phone": "n/a",
+      "copy": {
+        "quickReactions": "Quick reactions",
+        "categories": "Categories"
+      },
       "registryType": "registry:ui",
       "title": "Picker Panel",
       "summary": "A searchable, selectable item in an internal picker panel.",
@@ -47762,6 +48960,10 @@
     {
       "name": "picker-row",
       "phone": "n/a",
+      "copy": {
+        "quickReactions": "Quick reactions",
+        "categories": "Categories"
+      },
       "registryType": "registry:ui",
       "title": "Picker Row",
       "summary": "A searchable, selectable item in an internal picker panel.",
@@ -47903,6 +49105,44 @@
     {
       "name": "plan-card",
       "phone": "n/a",
+      "copy": {
+        "plan": "Plan",
+        "goal": "Goal:",
+        "assumes": "Assumes:",
+        "wontDo": "Won't do:",
+        "questions": "Open questions:",
+        "willAsk": "You'll be asked about:",
+        "risk": "Risk:",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "new": "New",
+        "changed": "Changed",
+        "removed": "Removed",
+        "fullPlan": "Full plan",
+        "lessPlan": "Less",
+        "accept": "Accept",
+        "acceptAndAllow": "Accept and allow these in this conversation",
+        "requestChanges": "Request changes…",
+        "reject": "Reject",
+        "whatShouldChange": "What should change?",
+        "tip": "Tip: comment on a step with the button beside it.",
+        "sendChanges": "Send changes",
+        "cancel": "Cancel",
+        "showPlan": "Show plan",
+        "hidePlan": "Hide plan",
+        "expired": "Plan expired · nobody answered, so nothing was done",
+        "step": "Step",
+        "removedSinceV": "Removed since v",
+        "back": "Back",
+        "approveAndRun": "Approve and run",
+        "approveAskBeforeChanges": "Approve, ask before changes",
+        "approve": "Approve",
+        "keepPlanning": "Keep planning…",
+        "tellTheAgentWhatTo": "Tell the agent what to change",
+        "reject2": "Reject…",
+        "nothingRuns": "Nothing runs"
+      },
       "registryType": "registry:ui",
       "title": "Plan Card",
       "summary": "An agent's plan put to the person: goal, steps with effect pills and touches, assumptions, won't do, will ask, risk, a version diff, per-step comments, four answers and settled lines.",
@@ -48428,6 +49668,13 @@
     {
       "name": "priority-icon",
       "phone": "n/a",
+      "copy": {
+        "urgent": "Urgent priority",
+        "high": "High priority",
+        "medium": "Medium priority",
+        "low": "Low priority",
+        "none": "No priority"
+      },
       "registryType": "registry:ui",
       "title": "Priority Icon",
       "summary": "A flag marking priority — urgent, high, medium, low, none — each in a semantic color with filled, outline or dashed fill.",
@@ -48750,6 +49997,9 @@
     {
       "name": "property-list",
       "phone": "n/a",
+      "copy": {
+        "copyLabel": "Copy"
+      },
       "registryType": "registry:ui",
       "title": "Property List",
       "summary": "Record-facts rows: an icon+label column beside a value column, as an accessible definition list.",
@@ -49815,6 +51065,9 @@
     {
       "name": "rail",
       "phone": "n/a",
+      "copy": {
+        "modules": "Modules"
+      },
       "registryType": "registry:ui",
       "title": "Rail",
       "summary": "The module rail down the app's start edge: about seven modules, each an icon over a short label with a compact count badge or a dot, and a bottom group.",
@@ -50096,6 +51349,17 @@
     {
       "name": "reactions",
       "phone": "n/a",
+      "copy": {
+        "reactedWith": "reacted with",
+        "addReaction": "Add reaction",
+        "reactions": "Reactions",
+        "notAccurate": "Not accurate",
+        "didntFollowInstructions": "Didn't follow instructions",
+        "tooLong": "Too long",
+        "other": "Other",
+        "whatWentWrong": "What went wrong?",
+        "badResponse": "Bad response"
+      },
       "registryType": "registry:ui",
       "title": "Reactions",
       "summary": "Slack-style emoji reactions: pills with counts that toggle, a hover card naming who reacted, and an add-reaction button with quick reactions.",
@@ -50337,6 +51601,11 @@
     {
       "name": "recent-strip",
       "phone": "n/a",
+      "copy": {
+        "recent": "Recent",
+        "scrollBackLabel": "Scroll back",
+        "scrollForwardLabel": "Scroll forward"
+      },
       "registryType": "registry:ui",
       "title": "Recent Strip",
       "summary": "One row of the records a person opened last — compact cards in a sideways strip with edge fades and roving arrow keys, a single line of chips on a phone, collapsible, with a same-shape skeleton.",
@@ -51415,6 +52684,10 @@
     {
       "name": "record-chip",
       "phone": "n/a",
+      "copy": {
+        "select": "Select",
+        "linkLabel": "Open"
+      },
       "registryType": "registry:ui",
       "title": "Record Chip",
       "summary": "A pill that shows the record something belongs to and picks another: icon, name and a chevron as a picker trigger, plus an arrow link to the record.",
@@ -51676,6 +52949,10 @@
     {
       "name": "record-header",
       "phone": "n/a",
+      "copy": {
+        "titleLabel": "Title",
+        "untitled": "Untitled"
+      },
       "registryType": "registry:ui",
       "title": "Record Header",
       "summary": "One head for every record, on its page and in a peek.",
@@ -51871,6 +53148,12 @@
     {
       "name": "record-layout",
       "phone": "n/a",
+      "copy": {
+        "details": "Details",
+        "share": "Share",
+        "copyLink": "Copy link",
+        "copiedLabel": "Link copied"
+      },
       "registryType": "registry:ui",
       "title": "Record Layout",
       "summary": "A record page: the main column, and the right-edge strip that opens one reference panel at a time.",
@@ -52628,6 +53911,9 @@
     {
       "name": "record-list",
       "phone": "n/a",
+      "copy": {
+        "labelHeading": "Spec"
+      },
       "registryType": "registry:ui",
       "title": "Record List",
       "summary": "A numbered list of the records a change affects — a muted record-type icon, the name with a new-tab link after it, a badge and a description line — plus a footer that loads the next rows on scroll and keeps the numbering. For confirmation dialogs.",
@@ -52876,6 +54162,20 @@
     {
       "name": "record-picker",
       "phone": "n/a",
+      "copy": {
+        "rootLabel": "Home",
+        "pickFolderLabel": "Move here",
+        "search": "Search…",
+        "allLabel": "All",
+        "recentLabel": "Recent",
+        "emptyLabel": "No results.",
+        "emptyFolderMessage": "This folder is empty",
+        "pathLabel": "Folder path",
+        "selectAllLabel": "Select all",
+        "loadMoreLabel": "Load more",
+        "retryLabel": "Try again",
+        "confirmLabel": "Done"
+      },
       "registryType": "registry:ui",
       "title": "Record Picker",
       "summary": "Pick records of the kinds the app passes in — search, kind filter, recents, folder browsing, refused rows — in a popover or a dialog.",
@@ -53109,6 +54409,46 @@
     {
       "name": "recurrence-picker",
       "phone": "n/a",
+      "copy": {
+        "presets": "Repeat",
+        "custom": "Custom…",
+        "every": "Every",
+        "unit": "Unit",
+        "day": "day",
+        "days": "days",
+        "week": "week",
+        "weeks": "weeks",
+        "month": "month",
+        "months": "months",
+        "year": "year",
+        "years": "years",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday",
+        "dayOfMonth": "Day of the month",
+        "the": "the",
+        "ordinal": "Week of the month",
+        "first": "first",
+        "second": "second",
+        "third": "third",
+        "fourth": "fourth",
+        "last": "last",
+        "lastDay": "the last day",
+        "time": "Time",
+        "ends": "Ends",
+        "never": "Never",
+        "pickDate": "Pick a date",
+        "endsAfter": "After",
+        "times": "times",
+        "count": "Number of times",
+        "decrease": "Decrease",
+        "increase": "Increase",
+        "next": "Next:"
+      },
       "registryType": "registry:ui",
       "title": "Recurrence Picker",
       "summary": "The body of a repeat popover: presets, a custom editor (every n days, weeks, months or years; weekdays; month day; ends; time) and the host's preview of the next dates. Never computes a date.",
@@ -53629,6 +54969,16 @@
     {
       "name": "request-status-chip",
       "phone": "n/a",
+      "copy": {
+        "draft": "Draft",
+        "open": "Open",
+        "inProgress": "In progress",
+        "awaitingApproval": "Awaiting approval",
+        "approved": "Approved",
+        "declined": "Declined",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
       "registryType": "registry:ui",
       "title": "Request Status Chip",
       "summary": "Where a request stands, as one chip: the tone follows the lifecycle state, the words are the state's, the table's renamed label or a stage name.",
@@ -54053,6 +55403,10 @@
     {
       "name": "responsive-dialog",
       "phone": "n/a",
+      "copy": {
+        "submitLabel": "Create",
+        "cancelLabel": "Cancel"
+      },
       "registryType": "registry:ui",
       "title": "Responsive Dialog",
       "summary": "One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.",
@@ -54585,6 +55939,13 @@
     {
       "name": "routine-row",
       "phone": "n/a",
+      "copy": {
+        "skipNextRun": "Skip next run",
+        "resume": "Resume",
+        "pause": "Pause",
+        "paused": "Paused",
+        "runNow": "Run now"
+      },
       "registryType": "registry:ui",
       "title": "Routine Row",
       "summary": "One routine in a list: name and schedule, the next runs, owner and destination, the last run, Run now and a ⋯ with Skip next and Pause or Resume.",
@@ -54730,6 +56091,21 @@
     {
       "name": "run-timeline",
       "phone": "n/a",
+      "copy": {
+        "allow": "Allowed",
+        "ask": "Asked",
+        "block": "Blocked",
+        "waiting": "Waiting",
+        "skipped": "Skipped",
+        "stopped": "Stopped",
+        "deliveryUnknownCheckingBeforeAny": "Delivery unknown · checking before any retry",
+        "couldntFinish": "Couldn't finish",
+        "why": "Why?",
+        "undoneBy": "Undone by",
+        "undo": "Undo",
+        "runSteps": "Run steps",
+        "noStepsYet": "No steps yet"
+      },
       "registryType": "registry:ui",
       "title": "Run Timeline",
       "summary": "An agent run's steps in the chat work log's anatomy: per-step cost, the permission decision with Why?, Undo, delivery unknown, nested subagent steps, one live bolt for the run and folding of long tool runs.",
@@ -54898,6 +56274,49 @@
     {
       "name": "run-usage",
       "phone": "n/a",
+      "copy": {
+        "stepsHeading": "Steps",
+        "contextHeading": "Peak context",
+        "cachedHeading": "Cached",
+        "context": "context",
+        "cached": "cached",
+        "cost": "Cost",
+        "time": "Time",
+        "modelTime": "Model time",
+        "toolTime": "Tool time",
+        "byModel": "By model",
+        "model": "Model",
+        "purpose": "Purpose",
+        "newTokens": "New",
+        "cacheRead": "Cache read",
+        "cacheWrite": "Cache write",
+        "cacheWrite1h": "Cache write (1 h)",
+        "cacheWrite12h": "Cache write (12 h)",
+        "notReported": "Not reported",
+        "output": "Output",
+        "thinking": "thinking",
+        "cache": "Cache",
+        "activity": "Activity",
+        "searches": "Searches",
+        "scripts": "Scripts",
+        "subagents": "Subagents",
+        "retries": "Retries",
+        "tree": "With Subagents",
+        "cacheHeading": "Cache by step",
+        "hit": "Hit",
+        "partial": "Partly",
+        "miss": "Missed",
+        "write": "Stored",
+        "none": "Not used",
+        "estimated": "about",
+        "noUsageForThisRun": "No usage for this run yet.",
+        "loading": "Loading usage",
+        "error": "Usage couldn't be loaded.",
+        "retry": "Try again",
+        "calls": "Model calls",
+        "total": "Total",
+        "usage": "Run usage"
+      },
       "registryType": "registry:ui",
       "title": "Run Usage",
       "summary": "What one agent run used: a chip under the answer (steps, context, cache, optional money), a panel by model with cache per step and Subagents, and a table with one row per model call.",
@@ -55339,6 +56758,9 @@
     {
       "name": "search-input",
       "phone": "n/a",
+      "copy": {
+        "clearLabel": "Clear search"
+      },
       "registryType": "registry:ui",
       "title": "Search Input",
       "summary": "A token-safe search field with a consistent clear action and controlled or uncontrolled native input semantics.",
@@ -55469,6 +56891,15 @@
     {
       "name": "searchable-select",
       "phone": "n/a",
+      "copy": {
+        "loadingLabel": "Searching…",
+        "retryLabel": "Try again",
+        "selectAnOption": "Select an option",
+        "searchPlaceholder": "Search…",
+        "searchLabel": "Search",
+        "emptyMessage": "No results found.",
+        "clearLabel": "Clear selection"
+      },
       "registryType": "registry:ui",
       "title": "Searchable Select",
       "summary": "The Select-shaped Combobox preset: a full-width trigger, an in-panel search field, a tick on the selected row (matched by key, so async options tick too), a standard person option (name plus muted email, both searched) and an optional clear control. Single or multiple, controlled through value/onValueChange.",
@@ -55685,6 +57116,11 @@
     {
       "name": "select",
       "phone": "n/a",
+      "copy": {
+        "loadingLabel": "Loading…",
+        "errorLabel": "Couldn't load the options.",
+        "retryLabel": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Select",
       "summary": "A dropdown for one value — trigger, grouped scrollable popup and item-aligned positioning.",
@@ -56404,6 +57840,9 @@
       },
       "name": "preview-card",
       "phone": "n/a",
+      "copy": {
+        "liveLabel": "Working"
+      },
       "title": "Preview Card",
       "summary": "A designed card — title, one line, a living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; PreviewCardGrid, PreviewCardSkeleton and the mini previews.",
       "family": "display",
@@ -57104,6 +58543,21 @@
       },
       "name": "record-brief",
       "phone": "n/a",
+      "copy": {
+        "region": "Brief",
+        "updated": "Updated",
+        "stale": "New activity since",
+        "regenerate": "Regenerate brief",
+        "loading": "Reading the activity",
+        "generating": "Writing the brief",
+        "failed": "Couldn't write the brief.",
+        "retry": "Try again",
+        "actions": "Suggested next steps",
+        "undo": "Undo",
+        "redo": "Redo",
+        "seeChanges": "See changes",
+        "dismiss": "Dismiss this notice"
+      },
       "title": "Record Brief",
       "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
       "family": "ai",
@@ -57308,6 +58762,15 @@
       },
       "name": "record-overview",
       "phone": "n/a",
+      "copy": {
+        "seeAllLabel": "See all",
+        "emptyLabel": "Nothing scheduled",
+        "upNext": "Up next",
+        "lastTouchLabel": "Last touch",
+        "people": "People",
+        "moreLabel": "More details",
+        "details": "Details"
+      },
       "title": "Record Overview",
       "summary": "A record's Overview in one reading column (Brief, Up next, related records, People, Recent) with its parts: UpNext (the next activity and open work as one short timeline), PeopleStrip (the record's people as small cards: face, name, role, last touch and one quiet strength meter) and MoreDetails (the side panel's essentials and its fold).",
       "family": "display",
@@ -57618,6 +59081,14 @@
       },
       "name": "create-sheet",
       "phone": "n/a",
+      "copy": {
+        "create": "Create",
+        "pickWhatToMakeOr": "Pick what to make, or ask an agent to do it.",
+        "searchOrDescribeIt": "Search or describe it…",
+        "askLabel": "Ask an agent",
+        "kindsLabel": "Kinds",
+        "nothingMatches": "Nothing matches “"
+      },
       "title": "Create Sheet",
       "summary": "Create anywhere: every kind with its icon and one line plus Ask an agent — a bottom sheet on phones, a dialog with type-to-filter and arrow keys from 768px.",
       "family": "overlay",
@@ -57764,6 +59235,60 @@
     {
       "name": "share-dialog",
       "phone": "n/a",
+      "copy": {
+        "share": "Share",
+        "invitePlaceholder": "Add people or groups…",
+        "inviteSearchPlaceholder": "Search people or groups",
+        "inviteEmpty": "No people or groups found",
+        "notify": "Notify people",
+        "messagePlaceholder": "Add a message (optional)",
+        "cancel": "Cancel",
+        "peopleHeading": "People with access",
+        "you": "(you)",
+        "generalHeading": "Space access",
+        "onlyInvited": "Only people invited",
+        "publicHint": "Anyone with the link can view, without signing in",
+        "copyPublicLink": "Copy public link",
+        "publicLinkField": "Public link",
+        "resetLink": "Reset link",
+        "resetLinkHint": "Reset link — the current link stops working",
+        "resetLinkTitle": "Reset the public link?",
+        "resetLinkBody": "The current link stops working at once. Anyone who has it needs the new link.",
+        "expires": "Expires",
+        "expiresUntil": "Until",
+        "never": "Never",
+        "n1Day": "1 day",
+        "n7Days": "7 days",
+        "n30Days": "30 days",
+        "copyLink": "Copy link",
+        "copied": "Copied",
+        "publishTab": "Publish",
+        "invite": "Give access",
+        "inviteLevelConflict": "These people can't share one access level. Give access to them separately.",
+        "copyLinkHint": "Only people with access can open it",
+        "mySpace": "My space",
+        "mySpaceHint": "Only you and the people above",
+        "publishedNotice": "Published to the web",
+        "managePublishing": "Manage",
+        "publishHeading": "Publish to the web",
+        "publishHintOff": "Off — only people with access can open it",
+        "notPublished": "Not published",
+        "stopPublishing": "Stop publishing",
+        "publishPrivateNote": "Comments and version history stay private.",
+        "stopPublishingTitle": "Stop publishing?",
+        "stopPublishingBody": "The public link stops working at once. People with access can still open it.",
+        "removeAccess": "Remove access",
+        "leave": "Leave",
+        "audienceShow": "Show",
+        "audienceHide": "Hide",
+        "addPeopleGroupsOrAgents": "Add people, groups or agents…",
+        "searchPeopleGroupsOrAgents": "Search people, groups or agents",
+        "noPeopleGroupsOrAgents": "No people, groups or agents found",
+        "members": "Members",
+        "workspaceAccess": "Workspace access",
+        "onlyMembers": "Only members",
+        "onlyMembersCanOpenIt": "Only members can open it"
+      },
       "registryType": "registry:ui",
       "title": "Share Dialog",
       "summary": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Sheet on phones.",
@@ -58005,6 +59530,9 @@
     {
       "name": "sheet",
       "phone": "n/a",
+      "copy": {
+        "closeLabel": "Close"
+      },
       "registryType": "registry:ui",
       "title": "Sheet",
       "summary": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
@@ -58366,6 +59894,14 @@
     {
       "name": "shell",
       "phone": "n/a",
+      "copy": {
+        "search": "Search",
+        "breadcrumb": "Breadcrumb",
+        "resizeTheColumn": "Resize the column",
+        "skipToContent": "Skip to content",
+        "showOrHideTheColumn": "Show or hide the column",
+        "main": "Main"
+      },
       "registryType": "registry:ui",
       "title": "Shell",
       "summary": "The frame every screen sits in — a 44px global bar across the top, then a 64px module rail, the module's resizable column, the page under its 48px top bar with fixed slots, and a phone bottom bar — laid out in CSS before hydration.",
@@ -59429,6 +60965,13 @@
     {
       "name": "shortcut-overlay",
       "phone": "n/a",
+      "copy": {
+        "allShortcutsLabel": "All shortcuts",
+        "keyboardShortcuts": "Keyboard shortcuts",
+        "filterShortcuts": "Filter shortcuts",
+        "filterShortcuts2": "Filter shortcuts…",
+        "noShortcutsMatchYourFilter": "No shortcuts match your filter"
+      },
       "registryType": "registry:ui",
       "title": "Shortcut Overlay",
       "summary": "The ?-triggered dialog listing keyboard shortcuts, rendered from a declaration registry (keys, label, category, when) — grouped, filterable, platform-aware via use-platform + Kbd.",
@@ -60175,6 +61718,11 @@
     {
       "name": "sort-menu",
       "phone": "n/a",
+      "copy": {
+        "sortBy": "Sort by",
+        "direction": "Direction",
+        "reset": "Reset"
+      },
       "registryType": "registry:ui",
       "title": "Sort Menu",
       "summary": "The one-key sort: the fields, then the two directions worded by field type (Oldest first, A → Z, Low → high), with Reset while not at the page default.",
@@ -60526,6 +62074,10 @@
     {
       "name": "source-list",
       "phone": "n/a",
+      "copy": {
+        "newTabLabel": "(opens in new tab)",
+        "sources": "Sources"
+      },
       "registryType": "registry:ui",
       "title": "Source List",
       "summary": "The web pages an answer cites: a quiet Sources fold of one-line numbered rows, the citation card and the MarkdownView wiring.",
@@ -60723,6 +62275,16 @@
     {
       "name": "space-picker",
       "phone": "n/a",
+      "copy": {
+        "chooseASpace": "Choose a space",
+        "privateSpace": "Private space",
+        "clearLabel": "No space",
+        "findASpace": "Find a space…",
+        "findASpace2": "Find a space",
+        "noSpacesFound": "No spaces found",
+        "mySpace": "My space",
+        "spaces": "Spaces"
+      },
       "registryType": "registry:ui",
       "title": "Space Picker",
       "summary": "SpaceChip — a space as a quiet property chip (tile, name, chevron), or an outlined one for a create dialog's header — and SpacePicker, that chip opening a searchable list of spaces, one line each, with My space first, a check on the current one and disabled rows that say why.",
@@ -60943,6 +62505,9 @@
     {
       "name": "spinner",
       "phone": "n/a",
+      "copy": {
+        "loading": "Loading"
+      },
       "registryType": "registry:ui",
       "title": "Spinner",
       "summary": "An indeterminate loading indicator that inherits its host's ink.",
@@ -61035,6 +62600,9 @@
     {
       "name": "stat",
       "phone": "n/a",
+      "copy": {
+        "errorLabel": "Couldn't load"
+      },
       "registryType": "registry:ui",
       "title": "Stat",
       "summary": "A labelled value block — muted label over a value, honest faint empty state, optional delta line. Two scales.",
@@ -61433,6 +63001,19 @@
     {
       "name": "status-glyph",
       "phone": "AppStatusGlyph",
+      "copy": {
+        "pending": "Not started",
+        "running": "Running",
+        "done": "Done",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "needsYou": "Needs you",
+        "working": "Working",
+        "suggested": "Suggested",
+        "queued": "Queued",
+        "didntFinish": "Didn't finish",
+        "unread": "Unread"
+      },
       "registryType": "registry:ui",
       "title": "Status Glyph",
       "summary": "One glyph per state in agent UI: ✓ done in the blue accent, ◌ not started, ◐ running (still), ⊘ skipped, ✗ failed, ✋ needs you in the body ink.",
@@ -61588,6 +63169,27 @@
     {
       "name": "status-icon",
       "phone": "n/a",
+      "copy": {
+        "triage": "Triage",
+        "backlog": "Backlog",
+        "unstarted": "Unstarted",
+        "planned": "Planned",
+        "started": "Started",
+        "completed": "Completed",
+        "canceled": "Canceled",
+        "open": "Open",
+        "won": "Won",
+        "lost": "Lost",
+        "new": "New",
+        "working": "Working",
+        "qualified": "Qualified",
+        "disqualified": "Disqualified",
+        "active": "Active",
+        "inactive": "Inactive",
+        "inReview": "In review",
+        "duplicate": "Duplicate",
+        "paused": "Paused"
+      },
       "registryType": "registry:ui",
       "title": "Status Icon",
       "summary": "A status's glyph by its group, refined by a semantic key, in the status's workspace hue.",
@@ -61772,6 +63374,27 @@
     {
       "name": "workflow-icon",
       "phone": "n/a",
+      "copy": {
+        "triage": "Triage",
+        "backlog": "Backlog",
+        "unstarted": "Unstarted",
+        "planned": "Planned",
+        "started": "Started",
+        "completed": "Completed",
+        "canceled": "Canceled",
+        "open": "Open",
+        "won": "Won",
+        "lost": "Lost",
+        "new": "New",
+        "working": "Working",
+        "qualified": "Qualified",
+        "disqualified": "Disqualified",
+        "active": "Active",
+        "inactive": "Inactive",
+        "inReview": "In review",
+        "duplicate": "Duplicate",
+        "paused": "Paused"
+      },
       "registryType": "registry:ui",
       "title": "Workflow Icon",
       "summary": "A status's glyph by its group, refined by a semantic key, in the status's workspace hue.",
@@ -62073,6 +63696,9 @@
     {
       "name": "stepper",
       "phone": "n/a",
+      "copy": {
+        "optional": "Optional"
+      },
       "registryType": "registry:ui",
       "title": "Stepper",
       "summary": "A bounded linear process as an ordered list — seven step states on a numbered rail that fills in behind you, aria-current=step, orientation chosen from the step count, and a compact summary below a container width.",
@@ -62313,6 +63939,11 @@
     {
       "name": "suggestion-menu",
       "phone": "n/a",
+      "copy": {
+        "emptyMessage": "No results",
+        "loadingMessage": "Searching…",
+        "searchPlaceholder": "Search…"
+      },
       "registryType": "registry:ui",
       "title": "Suggestion Menu",
       "summary": "The caret-anchored list an editor opens while you type a trigger (@, /, {{) — shared by TextEdit's slash and mention menus and TemplateEditor's placeholder picker — with rows that read exactly like ComboboxItem's, optional group headings, a status for empty, loading and error, a viewport flip, and one active index the editor's arrow keys and the pointer move.",
@@ -62887,6 +64518,9 @@
     {
       "name": "table-of-contents",
       "phone": "n/a",
+      "copy": {
+        "onThisPage": "On this page"
+      },
       "registryType": "registry:ui",
       "title": "Table of Contents",
       "summary": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Sheet from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
@@ -63449,6 +65083,13 @@
     {
       "name": "task-inline",
       "phone": "n/a",
+      "copy": {
+        "openLabel": "Open task page",
+        "dueLabel": "Due",
+        "assigneeLabel": "Assigned to",
+        "cancelLabel": "Cancel",
+        "taskTitle": "Task title"
+      },
       "registryType": "registry:ui",
       "title": "Task Inline",
       "summary": "A task in running text — one box (its done state), the title that opens it, the assignee's avatar, a due chip and ↗ to its page — and MakeTaskPopover, which makes that task from a checklist line in place.",
@@ -63641,6 +65282,17 @@
     {
       "name": "task-list",
       "phone": "n/a",
+      "copy": {
+        "list": "Task list",
+        "waiting": "Waiting for you",
+        "didntFinish": "didn't finish",
+        "notDone": "not done",
+        "pending": "To do",
+        "inProgress": "In progress",
+        "completed": "Done",
+        "skipped": "Skipped",
+        "unfinished": "Didn't finish"
+      },
       "registryType": "registry:ui",
       "title": "Task List",
       "summary": "An agent's live checklist for a longer job: the live item and up to eleven to do in view, finished items (and groups, members nested) folded into one N done row and the rest into +N more, each fold opening in place, a waiting badge, Subagent progress, and a sticky progress bar.",
@@ -63932,6 +65584,9 @@
     {
       "name": "template-editor",
       "phone": "n/a",
+      "copy": {
+        "pickerLabel": "Insert placeholder"
+      },
       "registryType": "registry:ui",
       "title": "Template Editor",
       "summary": "A plain-paragraph editor for text with placeholders: typing @ or {{ opens a searchable list of tokens, the one picked becomes an atomic inline chip, and the value is plain text with {{id}} tokens; optional single-line mode and as-you-type replacements for formulas.",
@@ -64112,6 +65767,11 @@
     {
       "name": "terminal",
       "phone": "n/a",
+      "copy": {
+        "terminal": "Terminal",
+        "copyCommand": "Copy command",
+        "copiedCommand": "Copied command"
+      },
       "registryType": "registry:ui",
       "title": "Terminal",
       "summary": "A dark mono command block with a phosphor prompt glyph and a composed copy button.",
@@ -64277,6 +65937,112 @@
     {
       "name": "text-edit",
       "phone": "n/a",
+      "copy": {
+        "comparedWith": "Compared with",
+        "added": "Added",
+        "removed": "Removed",
+        "text": "Text",
+        "basic": "Basic",
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "heading4": "Heading 4",
+        "bulletList": "Bullet list",
+        "numberedList": "Numbered list",
+        "checklist": "Checklist",
+        "quote": "Quote",
+        "callout": "Callout",
+        "toggle": "Toggle",
+        "divider": "Divider",
+        "codeBlock": "Code block",
+        "diagram": "Diagram",
+        "table": "Table",
+        "image": "Image",
+        "video": "Video",
+        "audio": "Audio",
+        "file": "File",
+        "bookmark": "Bookmark",
+        "link": "Link",
+        "searchLanguages": "Search languages…",
+        "noLanguageFound": "No language found.",
+        "toExit": "to exit",
+        "codeBlockActions": "Code block actions",
+        "wrapLines": "Wrap lines",
+        "copyCode": "Copy code",
+        "tab": "Tab",
+        "nextKind": "next kind",
+        "imageActions": "Image actions",
+        "replace": "Replace",
+        "open": "Open",
+        "moreImageActions": "More image actions",
+        "download": "Download",
+        "copyLink": "Copy link",
+        "altText": "Alt text",
+        "describeTheImageForScreen": "Describe the image for screen readers",
+        "caption": "Caption",
+        "addACaption": "Add a caption",
+        "bookmarkAddress": "Bookmark address",
+        "pasteALinkToBookmark": "Paste a link to bookmark…",
+        "bold": "Bold",
+        "italic": "Italic",
+        "strikethrough": "Strikethrough",
+        "highlight": "Highlight",
+        "inlineCode": "Inline code",
+        "linkUrl": "Link URL",
+        "pasteOrTypeALink": "Paste or type a link",
+        "openLink": "Open link",
+        "removeLink": "Remove link",
+        "mention": "Mention",
+        "embed": "Embed",
+        "pasteAs": "Paste as",
+        "editLink": "Edit link",
+        "insert": "Insert",
+        "upload": "Upload",
+        "turnInto": "Turn into",
+        "comment": "Comment",
+        "selectionActions": "Selection actions",
+        "selectionFormatting": "Selection formatting",
+        "linkK": "Link ⌘K",
+        "clearFormatting": "Clear formatting",
+        "thatBlockChangedWhileYou": "That block changed while you moved it. Try again.",
+        "thatTableChangedWhileYou": "That table changed while you moved it. Try again.",
+        "headerRow": "Header row",
+        "headerColumn": "Header column",
+        "insertAbove": "Insert above",
+        "insertBelow": "Insert below",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "duplicate": "Duplicate",
+        "clearContents": "Clear contents",
+        "deleteRow": "Delete row",
+        "insertLeft": "Insert left",
+        "insertRight": "Insert right",
+        "moveLeft": "Move left",
+        "moveRight": "Move right",
+        "deleteColumn": "Delete column",
+        "deleteTable": "Delete table",
+        "tableOptions": "Table options",
+        "rowOptions": "Row options",
+        "columnOptions": "Column options",
+        "findInPage": "Find in page",
+        "find": "Find",
+        "replaceWith": "Replace with",
+        "replaceAll": "Replace all",
+        "task": "Task",
+        "copyAsMarkdown": "Copy as Markdown",
+        "openByDefault": "Open by default",
+        "delete": "Delete",
+        "block": "Block",
+        "blockOptions": "Block options",
+        "dragToMoveClickFor": "Drag to move · click for options",
+        "lineOptions": "Line options",
+        "insertBlock": "Insert block",
+        "searchBlocks": "Search blocks",
+        "searchPeopleAndPages": "Search people and pages",
+        "tryAgain": "Try again",
+        "noMatches": "No matches",
+        "emoji": "Emoji"
+      },
       "registryType": "registry:ui",
       "title": "Text Edit",
       "summary": "A Tiptap-based, markdown-first rich-text editor with no toolbar and no fill — caret-only as a document, or boxed with a subtle focus border: a slash menu for blocks, a bubble menu for marks and block types, GFM tables with a menu and drag grips, block drag handles, callouts and toggles, @ mentions, image and file uploads, a heading outline, comment highlights, portaled menus, and one onCommit path.",
@@ -64977,6 +66743,14 @@
     {
       "name": "agent-activity",
       "phone": "planned",
+      "copy": {
+        "idle": "Ready",
+        "thinking": "Thinking",
+        "working": "Working",
+        "needsYou": "Needs you",
+        "done": "Done",
+        "failed": "Couldn't finish"
+      },
       "registryType": "registry:ui",
       "title": "Agent Activity",
       "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
@@ -65200,6 +66974,9 @@
     {
       "name": "text-spinner",
       "phone": "n/a",
+      "copy": {
+        "working": "Working"
+      },
       "registryType": "registry:ui",
       "title": "Text Spinner",
       "summary": "The one inline text loader: a dot-matrix bolt as tall as capital letters, Strike while working and Pulse while waiting, CSS only, a still bolt under reduced motion.",
@@ -65680,6 +67457,22 @@
     {
       "name": "timeline",
       "phone": "n/a",
+      "copy": {
+        "today": "Today",
+        "zoom": "Zoom",
+        "month": "Month",
+        "quarter": "Quarter",
+        "noDates": "No dates",
+        "milestones": "Milestones",
+        "planned": "Planned",
+        "active": "Active",
+        "paused": "Paused",
+        "completed": "Completed",
+        "canceled": "Canceled",
+        "done": "done",
+        "open": "open",
+        "late": "late"
+      },
       "registryType": "registry:ui",
       "title": "Timeline",
       "summary": "Dated work against the calendar: a sticky label column, status-coloured bars from start to end, milestone diamonds, a today line, Month and Quarter zoom, rows without dates under No dates, and a vertical list grouped by month under 40rem.",
@@ -65863,6 +67656,10 @@
     {
       "name": "toast",
       "phone": "n/a",
+      "copy": {
+        "closeToast": "Close toast",
+        "undo": "Undo"
+      },
       "registryType": "registry:ui",
       "title": "Toast",
       "summary": "Brief, non-blocking notifications — a stacking Base UI Toast surface with typed icons, actions, promise toasts and the ten-second UndoToast.",
@@ -66647,6 +68444,23 @@
     {
       "name": "tool-permission-list",
       "phone": "n/a",
+      "copy": {
+        "alwaysAllow": "Always allow",
+        "runsWithoutAsking": "Runs without asking.",
+        "needsApproval": "Needs approval",
+        "asksAPersonEachTime": "Asks a person each time.",
+        "blocked": "Blocked",
+        "neverRunsTheAgentIsnt": "Never runs. The agent isn't offered it.",
+        "addACondition": "Add a condition",
+        "edit": "Edit",
+        "remove": "Remove",
+        "lockedByYourAdmin": "Locked by your admin",
+        "showAll": "Show all",
+        "appliesTo": "Applies to",
+        "searchTools": "Search tools",
+        "noTools": "No tools",
+        "noToolsMatch": "No tools match “"
+      },
       "registryType": "registry:ui",
       "title": "Tool Permission List",
       "summary": "What an agent may do with one source's tools: Always allow, Needs approval or Blocked for All tools, per class and per tool, followed answers muted, Use the default, locks, an admin's lock toggle, an Applies to switch and the rules at this layer.",
@@ -67033,6 +68847,19 @@
     {
       "name": "transcript",
       "phone": "n/a",
+      "copy": {
+        "noteLabel": "Note:",
+        "markedNoteLabel": "Marked moment",
+        "nowPlayingLabel": "Now playing",
+        "loadingLabel": "Loading transcript…",
+        "backLabel": "Back to current line",
+        "speakerInputLabel": "Speaker name",
+        "searchTranscript": "Search transcript",
+        "search": "Search…",
+        "noMatchesLabel": "No matches",
+        "previousLabel": "Previous match",
+        "nextLabel": "Next match"
+      },
       "registryType": "registry:ui",
       "title": "Transcript",
       "summary": "A timestamped, speaker-labelled transcript on MessageScroller's primitive - turns with a coloured speaker dot, the line playing at currentTime followed with a Back to current line button, seek from each timestamp, highlighted announced search, renaming a speaker from any turn, and progressive mounting of long transcripts.",
@@ -67469,6 +69296,25 @@
     {
       "name": "upload-panel",
       "phone": "n/a",
+      "copy": {
+        "region": "Uploads",
+        "cancelled": "Uploads cancelled",
+        "collapse": "Collapse uploads",
+        "expand": "Expand uploads",
+        "close": "Close uploads",
+        "cancelAll": "Cancel all",
+        "retryFailed": "Try failed files again",
+        "confirmDescription": "Files that finished uploading are kept.",
+        "keepUploading": "Keep uploading",
+        "cancelUploads": "Cancel uploads",
+        "queued": "Waiting",
+        "finishing": "Finishing…",
+        "failedItem": "Couldn't upload",
+        "cancelledItem": "Cancelled",
+        "interrupted": "Interrupted",
+        "chooseFile": "Choose file",
+        "tryAgain": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "Upload Panel",
       "summary": "The uploads card pinned bottom-end: a header naming the batch with time left, file and folder rows with progress rings, failures with Retry, interrupted rows with Choose file and destination links, a done card that dismisses itself, a confirm before cancelling, and a bottom sheet on phones. Controlled; the host engine uploads.",
@@ -67888,6 +69734,11 @@
     {
       "name": "version-compare",
       "phone": "n/a",
+      "copy": {
+        "showChangesLabel": "Show changes",
+        "previewLabel": "Selected version",
+        "backLabel": "Versions"
+      },
       "registryType": "registry:ui",
       "title": "Version Compare",
       "summary": "A document's version history at full size — the selected version (or its changes through DiffView) beside a day-grouped VersionList on resizable panels, with Restore and Copy pinned in a footer; on a phone the list first and the preview pushed in.",
@@ -68021,6 +69872,17 @@
     {
       "name": "version-list",
       "phone": "planned",
+      "copy": {
+        "safety": "Before a large deletion",
+        "restore": "Before a restore",
+        "import": "Before an import",
+        "beforeAnAgentsEdits": "Before an agent's edits",
+        "approved": "Approved",
+        "emptyState": "No versions yet",
+        "versionHistory": "Version history",
+        "current": "Current",
+        "namedOnly": "Named only"
+      },
       "registryType": "registry:ui",
       "title": "Version List",
       "summary": "A document's version history — time, author, name, kind badges (Current, Restored, Unsaved copy), a Named only switch and Load more — as a keyboard listbox.",
@@ -68184,6 +70046,12 @@
     {
       "name": "video-player",
       "phone": "n/a",
+      "copy": {
+        "video": "Video",
+        "loadErrorLabel": "Can’t play this video here",
+        "downloadLabel": "Download",
+        "loading": "Loading"
+      },
       "registryType": "registry:ui",
       "title": "Video Player",
       "summary": "A framed video player with the same grouped custom transport controls as Audio Player — a file or an HLS playlist (hls.js loaded lazily where the browser has no native HLS) with signed-URL renewal at the same position, skip ranges shown as edited time, chapters, captions, picture in picture and fullscreen, a poster, no autoplay, and a \"can't play\" card with Download.",
@@ -68462,6 +70330,15 @@
     {
       "name": "view-tabs",
       "phone": "n/a",
+      "copy": {
+        "mine": "Mine",
+        "shared": "Shared",
+        "create": "New view",
+        "grid": "Grid view",
+        "board": "Board view",
+        "locked": "locked",
+        "changed": "changed"
+      },
       "registryType": "registry:ui",
       "title": "View Tabs",
       "summary": "A table's saved views as a tab row: shared views, a divider, then the reader's own; a lock on locked views; a + menu for a grid or board view, shared or personal; the open view's actions; one Select below a narrow container.",
@@ -68851,6 +70728,9 @@
     {
       "name": "file-chip",
       "phone": "n/a",
+      "copy": {
+        "uploadFailed": "Upload failed"
+      },
       "registryType": "registry:ui",
       "title": "File Chip",
       "summary": "One file in a row: FileTypeIcon or a 20px thumbnail, the name and formatBytes size, Google's Docs, Sheets or Slides mark from resource-kind; a button (onOpen) or link (href); uploading shows a spinner, failed a warning icon and \"Upload failed\".",
@@ -68983,6 +70863,10 @@
     {
       "name": "suggestion-chip",
       "phone": "n/a",
+      "copy": {
+        "suggested": "Suggested:",
+        "dismissSuggestion": "Dismiss suggestion"
+      },
       "registryType": "registry:ui",
       "title": "Suggestion Chip",
       "summary": "A value the app proposes: a dashed SplitChip reading \"Suggested: {label}\" with a sparkle, a click or Enter to accept, × or Backspace to dismiss, an optional muted reason; pending is busy, disabled takes no action.",
@@ -69201,6 +71085,9 @@
     {
       "name": "strength-bars",
       "phone": "n/a",
+      "copy": {
+        "lastTouchLabel": "last touch"
+      },
       "registryType": "registry:ui",
       "title": "Strength Bars",
       "summary": "Relationship strength as four ascending signal bars, filled in the ink by level 0–4, the rest a faint track, named for a screen reader and the hover; strengthLevelFromBand maps the app's bands.",
@@ -69354,6 +71241,11 @@
     {
       "name": "option-merge-dialog",
       "phone": "n/a",
+      "copy": {
+        "target": "Merge into",
+        "pickAnOption": "Pick an option",
+        "cancel": "Cancel"
+      },
       "registryType": "registry:ui",
       "title": "Option Merge Dialog",
       "summary": "Merges one option into another of the same list: pick the target, see what moves per kind of record, confirm.",
@@ -69488,6 +71380,16 @@
     {
       "name": "status-group-editor",
       "phone": "n/a",
+      "copy": {
+        "add": "Add status",
+        "defaults": "Defaults",
+        "none": "None",
+        "reserved": "Reserved",
+        "system": "System",
+        "moveTo": "Move to",
+        "pickAStatus": "Pick a status",
+        "cancel": "Cancel"
+      },
       "registryType": "registry:ui",
       "title": "Status Group Editor",
       "summary": "A record kind's statuses in their fixed groups, each a box with Add status and a reorderable list, the default bindings under them, and the delete-and-move dialog.",
@@ -69713,6 +71615,13 @@
     {
       "name": "quick-actions",
       "phone": "n/a",
+      "copy": {
+        "row": "Quick actions",
+        "edit": "Edit",
+        "onHome": "On Home",
+        "more": "More",
+        "done": "Done"
+      },
       "registryType": "registry:ui",
       "title": "Quick Actions",
       "summary": "A person's quick actions on Home: a row of cards that scrolls sideways with snap and Edit always last, and the sheet where they switch actions on and order them (On Home in their order, More alphabetically, one Done).",
@@ -69947,6 +71856,10 @@
     {
       "name": "streak-count",
       "phone": "n/a",
+      "copy": {
+        "checkInStreak": "Check-in streak",
+        "unit": "working days in a row"
+      },
       "registryType": "registry:ui",
       "title": "Streak Count",
       "summary": "The check-in streak as a quiet count beside the check-in box, in a Group's members list and on a profile, and StreakDays: the four weeks behind it, kept, forgiven, missed and off days told apart.",
@@ -70251,6 +72164,9 @@
     {
       "name": "list-error",
       "phone": "n/a",
+      "copy": {
+        "tryAgain": "Try again"
+      },
       "registryType": "registry:ui",
       "title": "List Error",
       "summary": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
@@ -70364,6 +72280,33 @@
     {
       "name": "home",
       "phone": "n/a",
+      "copy": {
+        "moreActions": "More actions",
+        "yourWork": "Your work",
+        "nothingNeedsYouRightNow": "Nothing needs you right now.",
+        "snooze": "Snooze",
+        "discussWithYourAssistant": "Discuss with your Assistant",
+        "notUseful": "Not useful",
+        "dontShowThisKind": "Don’t show this kind",
+        "couldntDoThatTryAgain": "Couldn’t do that. Try again.",
+        "checkIn": "Check-in",
+        "checkInActions": "Check-in actions",
+        "dismiss": "Dismiss",
+        "startCheckIn": "Start check-in",
+        "lastCheckIn": "Last check-in",
+        "couldntRefresh": "Couldn’t refresh",
+        "tryAgain": "Try again",
+        "noMeetingsAndNothingDue": "No meetings and nothing due.",
+        "forYouToday": "For you today",
+        "chosenByYourAssistant": "Chosen by your Assistant",
+        "aWin": "A win",
+        "goal": "Goal",
+        "tipForYou": "Tip for you",
+        "whatsNew": "What’s new",
+        "thoughtForTheDay": "Thought for the day",
+        "lessLikeThis": "Less like this",
+        "yourWeek": "Your week"
+      },
       "registryType": "registry:ui",
       "title": "Home",
       "summary": "Home's parts: HomeFrame (two columns over 860px with a right column that stays, one column below), the HomeOpening, the For you line, Your work (WorkList and WorkCard, one list whose cards open in place with their answers, Snooze and the thumbs-down pair), the one highlighted CheckInCard with its Speak or type row, TodayList and ReportsList, and For you today's cards.",
@@ -71151,6 +73094,12 @@
     {
       "name": "respond",
       "phone": "n/a",
+      "copy": {
+        "back": "Back",
+        "date": "Date",
+        "person": "Person",
+        "respond": "Respond"
+      },
       "registryType": "registry:ui",
       "title": "Respond",
       "summary": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
@@ -71428,6 +73377,12 @@
     {
       "name": "answer-menu",
       "phone": "n/a",
+      "copy": {
+        "back": "Back",
+        "date": "Date",
+        "person": "Person",
+        "respond": "Respond"
+      },
       "registryType": "registry:ui",
       "title": "Answer Menu",
       "summary": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
@@ -71710,6 +73665,12 @@
     {
       "name": "snooze-menu",
       "phone": "n/a",
+      "copy": {
+        "back": "Back",
+        "pickADateAndTime": "Pick a date and time",
+        "time": "Time",
+        "snoozeUntil": "Snooze until"
+      },
       "registryType": "registry:ui",
       "title": "Snooze Menu",
       "summary": "The one Snooze menu: the server's choices with the time each returns at the row's end, then Pick a time, a calendar and a time field up to a limit with a button naming the time. A bottom sheet at phone width.",
@@ -71945,6 +73906,14 @@
     {
       "name": "phone-input",
       "phone": "n/a",
+      "copy": {
+        "number": "Phone number",
+        "country": "Country",
+        "search": "Search country or code",
+        "recent": "Recent",
+        "all": "All countries",
+        "noCountriesFound": "No countries found"
+      },
       "registryType": "registry:ui",
       "title": "Phone Input",
       "summary": "One phone number: a country picker with flag and dial code (search by name, code or dial code; the default and recent countries first), then the number — a typed + code picks the country; checked with parsePhone and formatted on blur and Enter, its refusal's words under it.",
@@ -72306,6 +74275,13 @@
     {
       "name": "multi-value-field",
       "phone": "n/a",
+      "copy": {
+        "primary": "Primary",
+        "makePrimary": "Make primary",
+        "remove": "Remove",
+        "actions": "More actions",
+        "label": "Label"
+      },
       "registryType": "registry:ui",
       "title": "Multi Value Field",
       "summary": "Several values of one kind, primary first: the host's input per row, a label per value, Primary on the primary row, Make primary and Remove in each row's ⋯, and Add — one empty row when there are none.",
@@ -72455,6 +74431,14 @@
     {
       "name": "address-input",
       "phone": "n/a",
+      "copy": {
+        "line1": "Address line 1",
+        "line2": "Address line 2",
+        "city": "City",
+        "state": "State",
+        "country": "Country",
+        "noCountriesFound": "No countries found"
+      },
       "registryType": "registry:ui",
       "title": "Address Input",
       "summary": "One address in parts — two lines, city, state, the postal code (PIN code, ZIP code) and the country with its flag — a new address in the default country.",
@@ -72578,6 +74562,14 @@
     {
       "name": "contact-value",
       "phone": "n/a",
+      "copy": {
+        "needsRepair": "Needs repair",
+        "repair": "Repair",
+        "call": "Call",
+        "email": "Email",
+        "openWebsite": "Open website",
+        "copy": "Copy"
+      },
       "registryType": "registry:ui",
       "title": "Contact Value",
       "summary": "A stored phone, email, domain, URL or address as a link — the phone with its flag in national or international format — with Call, WhatsApp, Email, Open website and Copy on hover, focus or long press; Do not contact hides Call, WhatsApp and Email; Needs repair for a number that didn't parse.",
@@ -72721,6 +74713,13 @@
     {
       "name": "source-mark",
       "phone": "n/a",
+      "copy": {
+        "mark": "Source",
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence",
+        "error": "Couldn't load the source."
+      },
       "registryType": "registry:ui",
       "title": "Source Mark",
       "summary": "The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.",
@@ -73257,6 +75256,16 @@
     {
       "name": "activity-filters",
       "phone": "n/a",
+      "copy": {
+        "filters": "Activity filters",
+        "type": "Type",
+        "all": "All",
+        "tasks": "Tasks",
+        "changes": "Changes",
+        "teammate": "Teammate",
+        "anyDate": "Any date",
+        "date": "Date"
+      },
       "registryType": "registry:ui",
       "title": "Activity Filters",
       "summary": "The filters of a record's Activity tab on a FilterRow: type chips (All, the workspace's types in its order, Tasks, Changes), Teammate, the date and the roll-up switch.",
@@ -73405,6 +75414,16 @@
     {
       "name": "interaction-summary",
       "phone": "n/a",
+      "copy": {
+        "first": "First interaction",
+        "last": "Last interaction",
+        "next": "Next activity",
+        "none": "None",
+        "counts": "Interactions (90 days)",
+        "connections": "Connections",
+        "strongest": "Strongest connection",
+        "noInteractionsYet": "No interactions yet"
+      },
       "registryType": "registry:ui",
       "title": "Interaction Summary",
       "summary": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
@@ -73669,6 +75688,16 @@
     {
       "name": "contact-history",
       "phone": "n/a",
+      "copy": {
+        "first": "First interaction",
+        "last": "Last interaction",
+        "next": "Next activity",
+        "none": "None",
+        "counts": "Interactions (90 days)",
+        "connections": "Connections",
+        "strongest": "Strongest connection",
+        "noInteractionsYet": "No interactions yet"
+      },
       "registryType": "registry:ui",
       "title": "Contact History",
       "summary": "How a record has been in touch: First interaction, Last interaction and Next activity tiles, the Interactions (90 days) strip, and Connections with the strongest first and a five-bar strength meter.",
@@ -73934,6 +75963,20 @@
     {
       "name": "confirm-row",
       "phone": "n/a",
+      "copy": {
+        "confirm": "Confirm",
+        "confirmAgain": "Confirm again",
+        "dismiss": "Dismiss",
+        "confirmed": "Confirmed",
+        "dismissed": "Dismissed",
+        "undo": "Undo",
+        "superseded": "Replaced by a newer row",
+        "already": "Already confirmed",
+        "loading": "Loading changes to confirm",
+        "error": "Couldn't load these changes.",
+        "retry": "Try again",
+        "none": "none"
+      },
       "registryType": "registry:ui",
       "title": "Confirm Row",
       "summary": "A proposed change with Dismiss and Confirm, its before → after (one or several lines) and source quote, in every state, with optional selection, meta fields and hover-only actions; ConfirmBox frames a new project with its rows; ConfirmStrip lists them under \"3 to confirm\", or \"2 waiting\" read-only.",
@@ -74248,6 +76291,12 @@
     {
       "name": "contact-menu",
       "phone": "n/a",
+      "copy": {
+        "contact": "Contact",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "email": "Email"
+      },
       "registryType": "registry:ui",
       "title": "Contact Menu",
       "summary": "A record header's Contact ▾: Call and WhatsApp per number, Email per address, then Copy for each; Do not contact leaves only Copy; nothing to show, no button.",
@@ -74537,6 +76586,12 @@
     {
       "name": "status-picker",
       "phone": "planned",
+      "copy": {
+        "search": "Search statuses",
+        "list": "Statuses",
+        "noStatusesFound": "No statuses found",
+        "setStatus": "Set status"
+      },
       "registryType": "registry:ui",
       "title": "Status Picker",
       "summary": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
@@ -74759,6 +76814,12 @@
     {
       "name": "status-chip",
       "phone": "AppStatusChip",
+      "copy": {
+        "search": "Search statuses",
+        "list": "Statuses",
+        "noStatusesFound": "No statuses found",
+        "setStatus": "Set status"
+      },
       "registryType": "registry:ui",
       "title": "Status Chip",
       "summary": "StatusChip — a status as its group's glyph in its hue and its name, plain or on a quiet capsule, never a filled pill — and StatusPicker, that look opening the statuses grouped under their group names, searchable, keys 1–9, as a property chip, an inline cell or card value, or the glyph alone.",
@@ -74985,6 +77046,17 @@
     {
       "name": "record-files",
       "phone": "n/a",
+      "copy": {
+        "upload": "Upload",
+        "noFilesYet": "No files yet",
+        "drop": "Drop files to upload",
+        "failed": "Couldn't load the files.",
+        "listView": "List view",
+        "gridView": "Grid view",
+        "remove": "Remove",
+        "download": "Download",
+        "loadingFiles": "Loading files"
+      },
       "registryType": "registry:ui",
       "title": "Record Files",
       "summary": "One files section for any record: list or grid, upload by drop, paste or button with progress, Remove with Undo, open in the file viewer, and the quiet No files yet line.",
@@ -75167,6 +77239,9 @@
     {
       "name": "message-media",
       "phone": "n/a",
+      "copy": {
+        "loading": "Loading media"
+      },
       "registryType": "registry:ui",
       "title": "Message Media",
       "summary": "An agent message's media in place: an image grid (one to four, then +N) opening a lightbox, a frame strip of a clip's stills with m:ss that plays from the moment, an inline video player, file previews, and a skeleton while a file part streams.",
@@ -75496,6 +77571,14 @@
     {
       "name": "media-group",
       "phone": "n/a",
+      "copy": {
+        "previous": "Previous image",
+        "next": "Next image",
+        "save": "Save to Library",
+        "openTile": "Open",
+        "useIn": "Use in…",
+        "variations": "Make variations"
+      },
       "registryType": "registry:ui",
       "title": "Media Group",
       "summary": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
@@ -75693,6 +77776,9 @@
     {
       "name": "made-card",
       "phone": "n/a",
+      "copy": {
+        "open": "Open"
+      },
       "registryType": "registry:ui",
       "title": "Made Card",
       "summary": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
@@ -75821,6 +77907,11 @@
     {
       "name": "record-changes",
       "phone": "n/a",
+      "copy": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "undoneWas": "Undone · was:"
+      },
       "registryType": "registry:ui",
       "title": "Record Changes",
       "summary": "The records an agent created or changed in a reply, one line each: the record's mark, its name, what happened, and Undo — Redo once undone, a chevron that opens it once it can't be undone. Transparent with a hairline and inset dividers.",
@@ -76045,6 +78136,12 @@
     {
       "name": "scope-tabs",
       "phone": "AppScopeTabs",
+      "copy": {
+        "create": "New view",
+        "locked": "locked",
+        "changed": "changed",
+        "scope": "Scope"
+      },
       "registryType": "registry:ui",
       "title": "Scope Tabs",
       "summary": "The one segmented control for a list page's scope tabs and a record's tabs: links or in-place state, a sliding indicator, tabular counts, folding into a menu when it does not fit.",
@@ -76229,6 +78326,9 @@
     {
       "name": "new-button",
       "phone": "n/a",
+      "copy": {
+        "menuLabel": "More to create"
+      },
       "registryType": "registry:ui",
       "title": "New Button",
       "summary": "The page's one create button, reading New {thing}: a split button or one New menu only when the page creates more than one kind, a compact pill on phones.",
@@ -76365,6 +78465,9 @@
     {
       "name": "confirm-dialog",
       "phone": "n/a",
+      "copy": {
+        "cancelLabel": "Cancel"
+      },
       "registryType": "registry:ui",
       "title": "Confirm Dialog",
       "summary": "The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.",
@@ -76648,6 +78751,9 @@
     {
       "name": "empty-hero",
       "phone": "n/a",
+      "copy": {
+        "startersLabel": "Start with"
+      },
       "registryType": "registry:ui",
       "title": "Empty Hero",
       "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a sans headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
@@ -76816,6 +78922,9 @@
     {
       "name": "feature-intro",
       "phone": "n/a",
+      "copy": {
+        "new": "New"
+      },
       "registryType": "registry:ui",
       "title": "Feature Intro",
       "summary": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
@@ -77440,6 +79549,38 @@
       },
       "name": "overview-grid",
       "phone": "n/a",
+      "copy": {
+        "one": "space",
+        "many": "spaces",
+        "yours": "Your spaces",
+        "others": "More spaces",
+        "join": "Join",
+        "joined": "Joined",
+        "spacesYouJoinShowUp": "Spaces you join show up here, with who is working in them and what needs you.",
+        "noAccess": "Only members can browse spaces in this workspace. Ask an admin to add you.",
+        "othersEmpty": "You're in every space in this workspace.",
+        "project": "project",
+        "projects": "projects",
+        "yourProjects": "Your projects",
+        "moreProjects": "More projects",
+        "projectsYourePartOfShow": "Projects you're part of show up here, with who is working on them and what needs you.",
+        "youDontHaveAccessTo": "You don't have access to the projects here. Ask the space's owner to add you.",
+        "yourePartOfEveryProject": "You're part of every project here.",
+        "agent": "agent",
+        "agents": "agents",
+        "yourAgents": "Your agents",
+        "moreAgents": "More agents",
+        "add": "Add",
+        "added": "Added",
+        "agentsYouWorkWithShow": "Agents you work with show up here, with what they're doing and what needs your answer.",
+        "agentsInThisWorkspaceAre": "Agents in this workspace are shared by invitation. Ask an admin to add you.",
+        "youAlreadyWorkWithEvery": "You already work with every agent here.",
+        "quietRightNow": "Quiet right now",
+        "private": "Private",
+        "anAgentIsWorking": "An agent is working",
+        "couldntUndo": "Couldn't undo",
+        "nothingChangedTryAgainIn": "Nothing changed. Try again in a moment."
+      },
       "title": "Overview Grid",
       "summary": "The overview of spaces, projects or agents: your items as LivingCards (who is working now, what needs you, one AI line), the rest as compact JoinRows that join at once with Undo; skeletons, empty, no access and \"All …\" past six.",
       "family": "display",
@@ -77775,6 +79916,17 @@
     {
       "name": "identity-mark-picker",
       "phone": "n/a",
+      "copy": {
+        "triggerLabel": "Choose an icon",
+        "noColour": "No colour",
+        "colour": "Colour",
+        "searchIcons": "Search icons…",
+        "noIconsFound": "No icons found",
+        "pickAnother": "Pick another",
+        "accept": "Accept",
+        "removeIcon": "Remove icon",
+        "remove": "Remove"
+      },
       "registryType": "registry:ui",
       "title": "Identity Mark Picker",
       "summary": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
@@ -77926,6 +80078,17 @@
     {
       "name": "place-icon-picker",
       "phone": "n/a",
+      "copy": {
+        "triggerLabel": "Choose an icon",
+        "noColour": "No colour",
+        "colour": "Colour",
+        "searchIcons": "Search icons…",
+        "noIconsFound": "No icons found",
+        "pickAnother": "Pick another",
+        "accept": "Accept",
+        "removeIcon": "Remove icon",
+        "remove": "Remove"
+      },
       "registryType": "registry:ui",
       "title": "Place Icon Picker",
       "summary": "Choose a space's, project's or team's mark: an icon from the identity set, searched by name and keywords, a tag hue, and a live preview of the mark.",
@@ -78510,6 +80673,14 @@
       },
       "name": "deck-preview",
       "phone": "n/a",
+      "copy": {
+        "previousSlide": "Previous slide",
+        "nextSlide": "Next slide",
+        "endThePresentation": "End the presentation",
+        "present": "Present",
+        "open": "Open",
+        "slides": "Slides"
+      },
       "title": "Deck Preview",
       "summary": "A deck an agent made, from slides the host read (words or rendered pages): a chat card with the header line (glyph · name · slide count · Download), the cover, the other slides as thumbnails, then Present first and Open. DeckSlideFace draws one 16:9 slide that steps its type with its width; DeckPresenter shows the deck full screen, a slide at a time (API-63).",
       "family": "media",
@@ -78735,6 +80906,9 @@
       },
       "name": "frame-strip",
       "phone": "n/a",
+      "copy": {
+        "frames": "Frames"
+      },
       "title": "Frame Strip",
       "summary": "The stills an agent looked at in a recording, as a chat card: the header line (glyph · Frames · the recording · how many), then a strip of 16:9 stills (Thumbnail video) with their moments, 6 across a 720px column and 3 with a swipe on a phone. A still plays the recording from its moment; its expand button opens it in the viewer; an expired still is a muted tile that still plays (API-62).",
       "family": "media",
@@ -79669,6 +81843,15 @@
       },
       "previewModule": "place-tree",
       "phone": "AppPlaceTree",
+      "copy": {
+        "spacesAndProjects": "Spaces and projects",
+        "findASpaceOrProject": "Find a space or project",
+        "allSpaces": "All spaces",
+        "allProjects": "All projects",
+        "suggested": "Suggested",
+        "yourSpaces": "Your spaces",
+        "noSpaceOrProjectMatches": "No space or project matches."
+      },
       "dataAttributes": {
         "PlaceTree": {
           "attributes": [
@@ -79773,6 +81956,9 @@
       },
       "previewModule": "place-chip",
       "phone": "AppPlaceChip",
+      "copy": {
+        "place": "Place"
+      },
       "dataAttributes": {
         "PlaceChip": {
           "attributes": [
@@ -80035,6 +82221,11 @@
       },
       "previewModule": "fill-value",
       "phone": "AppFillValue",
+      "copy": {
+        "none": "None",
+        "youSetThis": "You set this",
+        "checkThis": "Check this"
+      },
       "dataAttributes": {}
     },
     {
@@ -80134,6 +82325,11 @@
       },
       "previewModule": "decision-line",
       "phone": "AppDecisionLine",
+      "copy": {
+        "whatSmartInputDecided": "What smart input decided",
+        "checkThis": "Check this",
+        "dismissSuggestions": "Dismiss suggestions"
+      },
       "dataAttributes": {
         "DecisionLine": {
           "attributes": [
@@ -80233,6 +82429,9 @@
       },
       "previewModule": "leave-empty",
       "phone": "n/a",
+      "copy": {
+        "noneFits": "None fits"
+      },
       "dataAttributes": {
         "LeaveEmpty": {
           "attributes": [
@@ -80558,6 +82757,12 @@
         "AppPickStyle",
         "AppPickColour"
       ],
+      "copy": {
+        "somethingElse": "Something else",
+        "inYourWords": "In your words",
+        "amount": "Amount",
+        "scale": "Scale"
+      },
       "dataAttributes": {
         "PickSomethingElse": {
           "attributes": [
@@ -80877,6 +83082,10 @@
       },
       "previewModule": "fill-from-text",
       "phone": "n/a",
+      "copy": {
+        "describeItInASentence": "Describe it in a sentence",
+        "fillFromTextFillsOnly": "Fill from text · fills only the empty fields"
+      },
       "dataAttributes": {
         "FillFromText": {
           "attributes": [
