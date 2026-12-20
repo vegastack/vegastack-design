@@ -1,4 +1,4 @@
-// @vegastack agent-name-lazy@0.182.1 sha256-uNsEhhz+RKUjOYCRXphq10bvF7LtZNHWcX4YeaNoOcs=
+// @vegastack agent-name-lazy@0.183.0 sha256-hwv3Uw6qwCe7g+kIvhwpGk6jKOVYf8T8RkuGF1KRLOE=
 
 "use client";
 

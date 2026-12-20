@@ -1,6 +1,0 @@
----
-"@vegastack/ui": minor
-"@vegastack/design-tokens": minor
----
-
-🧩 Thread messages, rhythm and chips (DS-2.38). `ThreadMessage` reads at the chat size (`typeScale="chat"`, 15/24) in a bubble padded 16 × 10 with 20 px corners, at most 82% wide; your own take the agent's colour at 8% light and 15% dark (COL-35) from the new `AgentScope`, which sets `--agent` and `--agent-hi` from the agent's face (the accent outside one). A long message clamps at `clampLines` (9, was `maxLines`) with a fade in its own tint and Show more opens it in place; a queued message is a transparent bubble with a hairline and "Read at its next step · Take back" (`onTakeBack`); time · Copy · Edit show on hover under the bubble without reserving a row. New `day-line` (`DayLine`, `NewLine`: "New · Today" replaces the day line it lands on) and the `thread-rhythm` utility (LAY-33: `data-turn` you, agent, day; 40 between turns, 8 and 14 within, 16 after a day line). `InlineChip` is 1.34em tall on the sentence's baseline with 6 px corners on a softer wash, takes `kind` `person`, `company` and `record`, an `icon` and `plain` for the work log. `Chip` adds `variant` `value`, `placeholder` and `suggested` and `ComposerChipRow`; `ComposerChip` and `SuggestionChip` stay unchanged until R2.

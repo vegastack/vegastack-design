@@ -1,4 +1,4 @@
-// @vegastack list-page-01@0.176.0 sha256-v5rI6IOXSKvnPAvLhIM3uoQL3uZ5ACL7RpAoBETqcoo=
+// @vegastack list-page-01@0.183.0 sha256-H8VIa69Yi3szrDw2iNCN87N84TaQ/JA8BZQBevzuTgM=
 
 /**
  * Sample data for `list-page-01`: twenty companies, served a page at a time by `fetchCompanies`.

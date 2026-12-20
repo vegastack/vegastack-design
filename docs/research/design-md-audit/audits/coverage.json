@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "fa5dd74cb8a6e9112b94d1135033df2d71c1739c3c1b7f41a3c7f0ae7a938cde",
+  "contractSha256": "c3800ad8964884aec3c23a07ab921586c663d73eab8b8ee36eaf58d0adf42f1b",
   "inventory": {
     "expected": 980,
     "actual": 980,

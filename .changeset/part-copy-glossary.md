@@ -1,5 +1,0 @@
----
-"@vegastack/ui": patch
----
-
-🔧 Built-in strings follow the copy glossary (DS-5.7): **Didn't finish** for a failed run or step (AgentActivity, AgentFace, RunTimeline, StatusGlyph, MessageParts, Helpers) · **Working** for a running step or row (StatusGlyph, MessageParts, ChatWorkLog, RequestCard, ThreadRequestCard, Helpers) · **Needs you** for "Waiting on you" (WorkLog, ChatWorkLog, Helpers) · **helpers** for "Subagents" (RunUsage "Helpers" and "With helpers", MessageParts waiting words) · **thread** for "chat" (ChatSkeleton, ThreadSkeleton "Loading the thread", FileViewer "In this thread", SideChat "Add to main thread", AgentDirectoryCard "New thread") · Comments "Resolved · 2 replies" and "Comment · 2 replies", CommentMargin named "Comment" · AgentQuestionForm and QuestionCard "Something else", "Skipped", "Send all" · AgentPanel's permission ask **Allow** · **Deny** · Home's card menu "Ask about this" and no "Chosen by your Assistant" line · BlockView and AvatarPicker "Couldn't do that". Each `labels` override still wins; the matching `copy` contract entries follow.

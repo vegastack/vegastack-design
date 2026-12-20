@@ -4,8 +4,8 @@
   "title": "Decisions Sent",
   "description": "What smart input decided, after: one quiet row each under a sent message, you chose on the ones set by hand.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
-    "@vegastack/design-tokens@^0.43.0"
+    "@vegastack/design@^0.45.0",
+    "@vegastack/design-tokens@^0.45.0"
   ],
   "registryDependencies": [
     "@vegastack/decision-line"
@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/decisions-sent.tsx",
-      "content": "// @vegastack decisions-sent@0.183.0 sha256-HTlXB5DYMyY2/eErWfEbSFO3WUIkbq3fVXxy3WWkjWo=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport type { Decision } from \"@/components/ui/decision-line\";\n\n/* ---\n`DecisionsSent` is what smart input decided, after: the list under a sent message, one quiet row\neach, a glyph and the words, \"you chose\" on the ones you set by hand, the glyph amber on an unsure\none. `FirstLine` puts it on a record's first activity line.\n--- */\n\n/** Props accepted by `DecisionsSent`. */\nexport interface DecisionsSentProps extends Omit<\n  React.ComponentProps<\"ul\">,\n  \"children\"\n> {\n  /** The decisions, as `DecisionLine` takes them. */\n  decisions: readonly Decision[];\n}\n\n/**\n * `DecisionsSent` — the decisions under a sent message.\n *\n * @example\n * <DecisionsSent decisions={[{ id: \"to\", glyph: <User />, sentence: <>to <b>Priya</b></>, fill: \"set\" }]} />\n */\nexport function DecisionsSent({\n  decisions,\n  className,\n  ...props\n}: DecisionsSentProps) {\n  if (!decisions.length) return null;\n  return (\n    <ul\n      data-slot=\"decisions-sent\"\n      {...props}\n      className={cn(\n        \"grid gap-0.5 text-sm leading-5 text-muted-foreground\",\n        className,\n      )}\n    >\n      {decisions.map((d) => (\n        <li key={d.id} data-fill={d.fill} className=\"flex items-start gap-2\">\n          <span\n            aria-hidden\n            className={cn(\n              \"mt-0.75 flex size-3.5 shrink-0 [&_svg]:size-3.5\",\n              d.fill === \"check\"\n                ? \"text-tag-orange-text\"\n                : \"text-muted-foreground/80\",\n            )}\n          >\n            {d.glyph}\n          </span>\n          <span className=\"min-w-0 [&_b]:font-medium [&_b]:text-foreground [&_strong]:font-medium [&_strong]:text-foreground\">\n            {d.sentence}\n            {d.fill === \"set\" ? (\n              <span className=\"text-muted-foreground\"> · you chose</span>\n            ) : null}\n          </span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+      "content": "// @vegastack decisions-sent@0.183.0 sha256-QAXTW1sShbI94h2SgcA90Biet8x+83nNnvAxLjVcHY8=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport type { Decision } from \"@/components/ui/decision-line\";\n\n/* ---\n`DecisionsSent` is what smart input decided, after: the list under a sent message, one quiet row\neach, a glyph and the words, \"you chose\" on the ones you set by hand, the glyph amber on an unsure\none. `FirstLine` puts it on a record's first activity line.\n--- */\n\n/** Props accepted by `DecisionsSent`. */\nexport interface DecisionsSentProps extends Omit<\n  React.ComponentProps<\"ul\">,\n  \"children\"\n> {\n  /** The decisions, as `DecisionLine` takes them. */\n  decisions: readonly Decision[];\n}\n\n/**\n * `DecisionsSent` — the decisions under a sent message.\n *\n * @example\n * <DecisionsSent decisions={[{ id: \"to\", glyph: <User />, sentence: <>to <b>Priya</b></>, fill: \"set\" }]} />\n */\nexport function DecisionsSent({\n  decisions,\n  className,\n  ...props\n}: DecisionsSentProps) {\n  if (!decisions.length) return null;\n  return (\n    <ul\n      data-slot=\"decisions-sent\"\n      {...props}\n      className={cn(\n        \"grid gap-0.5 text-sm leading-5 text-muted-foreground\",\n        className,\n      )}\n    >\n      {decisions.map((d) => (\n        <li key={d.id} data-fill={d.fill} className=\"flex items-start gap-2\">\n          <span\n            aria-hidden\n            className={cn(\n              \"mt-0.75 flex size-3.5 shrink-0 [&_svg]:size-3.5\",\n              d.fill === \"check\"\n                ? \"text-tag-orange-text\"\n                : \"text-muted-foreground/80\",\n            )}\n          >\n            {d.glyph}\n          </span>\n          <span className=\"min-w-0 [&_b]:font-medium [&_b]:text-foreground [&_strong]:font-medium [&_strong]:text-foreground\">\n            {d.sentence}\n            {d.fill === \"set\" ? (\n              <span className=\"text-muted-foreground\"> · you chose</span>\n            ) : null}\n          </span>\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/decisions-sent.tsx"
     }
@@ -22,7 +22,7 @@
     "whenToUse": "Under a sent message.",
     "whenNotToUse": "Before sending (DecisionLine).",
     "version": "0.183.0",
-    "integrity": "sha256-HTlXB5DYMyY2/eErWfEbSFO3WUIkbq3fVXxy3WWkjWo="
+    "integrity": "sha256-QAXTW1sShbI94h2SgcA90Biet8x+83nNnvAxLjVcHY8="
   },
   "categories": [
     "data"

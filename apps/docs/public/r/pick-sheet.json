@@ -4,8 +4,8 @@
   "title": "Pick Sheet",
   "description": "Pick on a phone: the same question, body, None fits and Something else, in a bottom sheet with larger rows.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
-    "@vegastack/design-tokens@^0.43.0"
+    "@vegastack/design@^0.45.0",
+    "@vegastack/design-tokens@^0.45.0"
   ],
   "registryDependencies": [
     "@vegastack/drawer",
@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/pick-sheet.tsx",
-      "content": "// @vegastack pick-sheet@0.183.0 sha256-4x29qmTR8nosABo3moooTbhfrHU54nfZPaDDYgx+k+Y=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport {\n  Drawer,\n  DrawerBody,\n  DrawerContent,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\";\nimport {\n  PickSheetBody,\n  PickSheetContext,\n  type PickProps,\n} from \"@/components/ui/pick\";\n\n/* ---\n`PickSheet` is `Pick` on a phone (the mobile web app): the same question, body, \"None fits\" and\n\"Something else\", in a bottom sheet with larger rows and chips. A single pick closes it (Done only\nwhere several can be picked, which the body's own `multiple` keeps open).\n--- */\n\n/** Props accepted by `PickSheet`: `Pick`'s, plus a line under the question. */\nexport type PickSheetProps = Omit<PickProps, \"size\"> & {\n  /** A line under the question: why the options are in this order (\"Ranked by what each one can do here\"). @default undefined */\n  description?: React.ReactNode;\n};\n\n/**\n * `PickSheet` — smart input's picker as a phone sheet.\n *\n * @example\n * <PickSheet trigger={<button>Priya</button>} question=\"Who's it for?\">\n *   <PickRows options={people} value={assignee} onValueChange={setAssignee} />\n * </PickSheet>\n */\nexport function PickSheet({\n  trigger,\n  open,\n  onOpenChange,\n  question,\n  description,\n  ...body\n}: PickSheetProps) {\n  const [inner, setInner] = React.useState(false);\n  const shown = open ?? inner;\n  const setShown = React.useCallback(\n    (next: boolean) => {\n      if (open === undefined) setInner(next);\n      onOpenChange?.(next);\n    },\n    [open, onOpenChange],\n  );\n  const close = React.useCallback(() => setShown(false), [setShown]);\n  return (\n    <Drawer open={shown} onOpenChange={setShown} showSwipeHandle>\n      <DrawerTrigger render={trigger} />\n      {/* The phone grabber: 36px wide, as the sheet is drawn (iOS). */}\n      <DrawerContent\n        size=\"sm\"\n        className=\"[&_[data-slot=drawer-swipe-handle][aria-hidden]]:after:w-9\"\n      >\n        <DrawerTitle className=\"sr-only\">{question}</DrawerTitle>\n        <DrawerBody>\n          <PickSheetContext close={close}>\n            <PickSheetBody\n              question={question}\n              description={description}\n              {...body}\n            />\n          </PickSheetContext>\n        </DrawerBody>\n      </DrawerContent>\n    </Drawer>\n  );\n}\n",
+      "content": "// @vegastack pick-sheet@0.183.0 sha256-Ud729FzzmOEZH9mqmWsdhohE4U5709o+AiBvTIUbn/A=\n\n\"use client\";\n\nimport * as React from \"react\";\nimport {\n  Drawer,\n  DrawerBody,\n  DrawerContent,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\";\nimport {\n  PickSheetBody,\n  PickSheetContext,\n  type PickProps,\n} from \"@/components/ui/pick\";\n\n/* ---\n`PickSheet` is `Pick` on a phone (the mobile web app): the same question, body, \"None fits\" and\n\"Something else\", in a bottom sheet with larger rows and chips. A single pick closes it (Done only\nwhere several can be picked, which the body's own `multiple` keeps open).\n--- */\n\n/** Props accepted by `PickSheet`: `Pick`'s, plus a line under the question. */\nexport type PickSheetProps = Omit<PickProps, \"size\"> & {\n  /** A line under the question: why the options are in this order (\"Ranked by what each one can do here\"). @default undefined */\n  description?: React.ReactNode;\n};\n\n/**\n * `PickSheet` — smart input's picker as a phone sheet.\n *\n * @example\n * <PickSheet trigger={<button>Priya</button>} question=\"Who's it for?\">\n *   <PickRows options={people} value={assignee} onValueChange={setAssignee} />\n * </PickSheet>\n */\nexport function PickSheet({\n  trigger,\n  open,\n  onOpenChange,\n  question,\n  description,\n  ...body\n}: PickSheetProps) {\n  const [inner, setInner] = React.useState(false);\n  const shown = open ?? inner;\n  const setShown = React.useCallback(\n    (next: boolean) => {\n      if (open === undefined) setInner(next);\n      onOpenChange?.(next);\n    },\n    [open, onOpenChange],\n  );\n  const close = React.useCallback(() => setShown(false), [setShown]);\n  return (\n    <Drawer open={shown} onOpenChange={setShown} showSwipeHandle>\n      <DrawerTrigger render={trigger} />\n      {/* The phone grabber: 36px wide, as the sheet is drawn (iOS). */}\n      <DrawerContent\n        size=\"sm\"\n        className=\"[&_[data-slot=drawer-swipe-handle][aria-hidden]]:after:w-9\"\n      >\n        <DrawerTitle className=\"sr-only\">{question}</DrawerTitle>\n        <DrawerBody>\n          <PickSheetContext close={close}>\n            <PickSheetBody\n              question={question}\n              description={description}\n              {...body}\n            />\n          </PickSheetContext>\n        </DrawerBody>\n      </DrawerContent>\n    </Drawer>\n  );\n}\n",
       "type": "registry:ui",
       "target": "@ui/pick-sheet.tsx"
     }
@@ -23,7 +23,7 @@
     "whenToUse": "A picker on the mobile web app.",
     "whenNotToUse": "A laptop (Pick).",
     "version": "0.183.0",
-    "integrity": "sha256-4x29qmTR8nosABo3moooTbhfrHU54nfZPaDDYgx+k+Y="
+    "integrity": "sha256-Ud729FzzmOEZH9mqmWsdhohE4U5709o+AiBvTIUbn/A="
   },
   "categories": [
     "data"

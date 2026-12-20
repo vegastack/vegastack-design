@@ -1,4 +1,4 @@
-// @vegastack chip@0.182.1 sha256-lD8W9L+M4XcFv6I/Jn32a4rALXLMHUtUnD1qJaMRT6c=
+// @vegastack chip@0.183.0 sha256-pUfoImPoHbfTSLVVaoj4734muDPRQomsZMxaP9P1dBY=
 
 "use client";
 

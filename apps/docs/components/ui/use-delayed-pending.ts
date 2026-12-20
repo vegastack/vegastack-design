@@ -1,4 +1,4 @@
-// @vegastack use-delayed-pending@0.182.0 sha256-O3yNk/9HZpVX1YeYO+NfWEKbx9gyGqeNqYDSaQszEPk=
+// @vegastack use-delayed-pending@0.183.0 sha256-nLhyZk7qWG0qmuDeXE575E74HZni8hvb+KZzckwRHLo=
 
 "use client";
 

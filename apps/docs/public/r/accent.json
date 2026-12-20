@@ -6,8 +6,8 @@
   "dependencies": [
     "@base-ui/react@^1.6.0",
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.44.0",
-    "@vegastack/design-tokens@^0.43.0"
+    "@vegastack/design@^0.45.0",
+    "@vegastack/design-tokens@^0.45.0"
   ],
   "registryDependencies": [
     "@vegastack/accent-scope"
@@ -15,7 +15,7 @@
   "files": [
     {
       "path": "packages/ui/registry/ui/accent.tsx",
-      "content": "// @vegastack accent@0.178.0 sha256-DEB9pZTk0RqwuK3Ixg+s+QqS3H79gzeOiDywtY0ffHU=\n\n/* ---\n`accent` is now `accent-scope` (DS-2.30). This module re-exports it rather than keeping a copy: the\naccent on screen, its scope stack and its subscribers must be one store, or an old `setAccent`\ncaller would override a mounted new `AccentScope` and a listener on one copy would miss the other's\nchanges. No client boundary of its own: what it re-exports carries accent-scope's. Removed in R2\n(DS-3.11).\n--- */\n\n/**\n * @deprecated Import these from `accent-scope`; `vegastack-design rename --map r1` moves the\n * imports. Removed in R2 (DS-3.11).\n */\nexport {\n  AccentScope,\n  restoreAccent,\n  setAccent,\n  useAccent,\n  type AccentScopeProps,\n} from \"@/components/ui/accent-scope\";\n",
+      "content": "// @vegastack accent@0.183.0 sha256-He3t+vKkOpilifpeiAY39Ahd+Hwu6r6DrBUZetRSrSA=\n\n/* ---\n`accent` is now `accent-scope` (DS-2.30). This module re-exports it rather than keeping a copy: the\naccent on screen, its scope stack and its subscribers must be one store, or an old `setAccent`\ncaller would override a mounted new `AccentScope` and a listener on one copy would miss the other's\nchanges. No client boundary of its own: what it re-exports carries accent-scope's. Removed in R2\n(DS-3.11).\n--- */\n\n/**\n * @deprecated Import these from `accent-scope`; `vegastack-design rename --map r1` moves the\n * imports. Removed in R2 (DS-3.11).\n */\nexport {\n  AccentScope,\n  restoreAccent,\n  setAccent,\n  useAccent,\n  type AccentScopeProps,\n} from \"@/components/ui/accent-scope\";\n",
       "type": "registry:ui",
       "target": "@ui/accent.tsx"
     }
@@ -23,8 +23,8 @@
   "meta": {
     "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
     "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
-    "version": "0.178.0",
-    "integrity": "sha256-DEB9pZTk0RqwuK3Ixg+s+QqS3H79gzeOiDywtY0ffHU="
+    "version": "0.183.0",
+    "integrity": "sha256-He3t+vKkOpilifpeiAY39Ahd+Hwu6r6DrBUZetRSrSA="
   },
   "categories": [
     "form",

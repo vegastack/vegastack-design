@@ -1,4 +1,4 @@
-// @vegastack accent-scope@0.182.0 sha256-H7zljFcXgrc9YtNJMne6p3HK1fSRsX+N+JbFwGxF8oE=
+// @vegastack accent-scope@0.183.0 sha256-vbutH7TlxdbzJuPpux3cBju7xzX9Vz7/rGBf+lgQgTI=
 
 import {
   ACCENT_COOKIE,

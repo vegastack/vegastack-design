@@ -1,4 +1,4 @@
-// @vegastack use-mobile@0.26.4 sha256-snptDT3BxE814aJfoypE6u7dTKVlZwANdsHb+FO+82Y=
+// @vegastack use-mobile@0.183.0 sha256-FOm0ReK9iU/XjWoF9TrRnHLbTgdyaaA9hTdcsRXtJ34=
 
 "use client";
 

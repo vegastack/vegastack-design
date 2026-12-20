@@ -1,5 +1,0 @@
----
-"@vegastack/ui": minor
----
-
-🧩 **Thread outputs**: what an agent makes shows in the thread as itself. [Media Group](/docs/components/media-group) tiles (`MediaTile`, now exported) wear the block corner with a hairline drawn inside the picture, lay out one at its own shape (4:3 when unknown), two side by side, three in a row and four as 2 × 2, and gain one action row under the set — Save to Library (`onSave`, then `saved`), Use in… ▾ (`useIn`) and Make variations (`onVariations`) — plus Save and Open on a tile on hover. New [Record Changes](/docs/components/record-changes) lists the records an agent created or changed, one line each with Undo, Redo once undone and a chevron once it can't be undone. New [Made Card](/docs/components/made-card) shows a page or table the agent made as a compact card with its first lines or rows and Open. [Thread Block](/docs/components/thread-block) takes `surface: "none" | "tonal"`: transparent with a hairline by default, one tonal step over a busy ground; it and AgentPanel's waiting block no longer wear `bg-chat-card` (DS-2.42).
