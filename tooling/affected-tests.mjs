@@ -23,6 +23,15 @@ import { ROOT, readJson } from "./lib/fs.mjs";
 
 const CONTRACT_PATH = "packages/ui/component-contracts.json";
 const REGISTRY_PATH = "packages/ui/registry.json";
+// Hand-drawn inputs a generator turns into a registry source file. They ship only through that
+// output, so they belong to the item that owns it: `gen-illustrations` builds the 17 SVGs into
+// `illustration-art.tsx`, which the `illustration` record lists.
+const GENERATOR_INPUTS = [
+  {
+    prefix: "packages/ui/registry/illustrations/",
+    output: "packages/ui/registry/ui/illustration-art.tsx",
+  },
+];
 const PREFIX = "affected-tests";
 
 const STATIC_PREFIXES = [
@@ -593,6 +602,16 @@ export function createAffectedPlan({
       )
         broadGroups.add("test-infrastructure");
       classifications.push({ path, kind: "component-contract", items });
+      continue;
+    }
+    const generator = GENERATOR_INPUTS.find((entry) =>
+      path.startsWith(entry.prefix),
+    );
+    if (generator && indexes.source.has(generator.output)) {
+      const item = indexes.source.get(generator.output);
+      sourceSeeds.add(item);
+      registryCheck = true;
+      classifications.push({ path, kind: "generator-input", item });
       continue;
     }
     if (

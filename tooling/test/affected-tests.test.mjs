@@ -411,6 +411,14 @@ describe("path classification", () => {
     ]);
   });
 
+  it("seeds the item a generator builds from a changed input", () => {
+    const result = plan(
+      change("packages/ui/registry/illustrations/sketch-tasks.svg"),
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.affectedItems).toContain("illustration");
+  });
+
   it("rejects a hand-edited generated copy", () => {
     const result = plan(change("apps/docs/components/ui/code-block.tsx"));
     expect(result.errors).toContain(

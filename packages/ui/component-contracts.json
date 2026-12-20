@@ -38013,7 +38013,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -38161,7 +38161,11 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "On touch, a long press on a swap row opens its ⋯ menu; the release neither follows the row link nor closes the menu (API-66, no audience lost)"
+      ],
+      "testFiles": ["packages/ui/registry/ui/item.test.tsx"]
     },
     {
       "name": "kbd",
@@ -78336,7 +78340,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -78401,7 +78405,14 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "Links mode: a clicked tab is current at once and pending until currentHref moves",
+        "Saved views read their marks aloud, label their section, and + reports only the chosen kind",
+        "No audience lost: without onCreate or item actions, no + and no ⋯ are drawn",
+        "The current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯"
+      ],
+      "testFiles": ["packages/ui/registry/ui/scope-tabs.test.tsx"]
     },
     {
       "name": "new-button",
