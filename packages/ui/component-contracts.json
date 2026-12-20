@@ -12529,7 +12529,7 @@
     },
     {
       "name": "thread-message",
-      "phone": "planned",
+      "phone": "AppBubble",
       "registryType": "registry:ui",
       "title": "Thread Message",
       "summary": "A person's message in a thread on its side (yours in the agent's tint), the agent scope, an agent reply's actions, the quoted-reply chip, the sticky day divider and Jump to latest with its count.",
@@ -16859,7 +16859,7 @@
     },
     {
       "name": "chip",
-      "phone": "planned",
+      "phone": "AppChip",
       "registryType": "registry:ui",
       "title": "Chip",
       "summary": "The one labelled pill primitive — eleven decorative hues, two tiers, an optional selection rung, and a real 24x24 remove control. Behind Tag and FilterChip; ComboboxChip is Base UI's own chip, not this primitive.",
@@ -35975,7 +35975,7 @@
     },
     {
       "name": "inline-chip",
-      "phone": "planned",
+      "phone": "AppInlineChip",
       "registryType": "registry:ui",
       "title": "Inline Chip",
       "summary": "The one inline reference in running text — a person, an agent, a file or any record kind the host names (its icon and noun) — on the text's baseline at its size, every kind on one neutral chip told apart by its glyph and the reader themselves in blue, with restricted, deleted, trashed, former and loading states; a person previews avatar, name and email on hover, the rest open on click with ⌘-click for a new tab.",
@@ -36208,7 +36208,8 @@
               "company",
               "project",
               "product"
-            ]
+            ],
+            "evidence": "packages/ui/registry/ui/inline-chip.tsx: the `kind` prop"
           }
         ],
         "rationale": "The kind picks the icon and the tag-hue tint."
