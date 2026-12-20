@@ -39,8 +39,8 @@ One way to pick records, whatever their kind: a relation field, a block's source
 dialog. The picker knows no kinds — the app passes them with their nouns and icons, and its own
 `search` loader (debounced, abortable and paged through `useAsyncSearch`). With a `browse`
 loader the picker also walks the app's folders, one folder at a time, so an "Add from…" dialog
-can be browsed as well as searched. People have `PeoplePicker`; a place to move something — a
-folder to choose, not records inside it — has `DestinationPicker`.
+can be browsed as well as searched, and with `onPickFolder` the open folder itself is picked — the
+place to move something. People have `PeoplePicker`.
 
 ## Anatomy
 
@@ -87,6 +87,20 @@ open so the reader can try again. The confirm is off while nothing is picked.
 
 <ComponentPreview
   name="recordPickerBrowse"
+  file="components/preview/record-picker.tsx"
+/>
+
+### Choosing where something goes
+
+With `browse`, `onPickFolder` adds a "Move here" bar under the list: open a folder, then pick it
+(`null` is the top). Spaces can be the top level's folder rows. `folderDisabledReason` turns the
+button off and shows why — the folder the item is already in, or one the reader can't add to; a
+folder that can't even be opened (the item itself) carries its own `disabledReason` on its row.
+The bar hides while a search is typed: a folder found by search opens, and is picked from inside.
+In `RecordPickerDialog` a picked folder reports and closes. This replaces `DestinationPicker`.
+
+<ComponentPreview
+  name="recordPickerDestination"
   file="components/preview/record-picker.tsx"
 />
 

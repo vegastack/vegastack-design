@@ -320,6 +320,38 @@ test("browse opens folders, the breadcrumb climbs back, and typing searches ever
   expect(onPick).toHaveBeenCalledWith(ALL[0]);
 });
 
+test("the open folder is picked with Move here, and a folder with a reason is refused", async () => {
+  const onPickFolder = vi.fn();
+  const onPick = vi.fn();
+  const screen = await render(
+    <RecordPicker
+      kinds={KINDS}
+      search={search}
+      browse={browse}
+      onPick={onPick}
+      onPickFolder={onPickFolder}
+      folderDisabledReason={(folder) =>
+        folder?.id === "f1" ? "It's already here" : undefined
+      }
+    />,
+  );
+  const moveHere = screen.getByRole("button", { name: "Move here" });
+  await expect.element(moveHere).toBeEnabled();
+  await userEvent.click(screen.getByRole("option", { name: /Sales/ }));
+  await expect.element(screen.getByText("It's already here")).toBeVisible();
+  await expect.element(moveHere).toBeDisabled();
+  expect(onPickFolder).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("option", { name: /Contracts/ }));
+  await expect.element(moveHere).toBeEnabled();
+  await userEvent.click(moveHere);
+  expect(onPickFolder).toHaveBeenCalledWith({
+    id: "f2",
+    kind: "page",
+    title: "Contracts",
+  });
+  expect(onPick).not.toHaveBeenCalled();
+});
+
 test("Backspace in the empty box climbs one folder", async () => {
   const screen = await render(
     <RecordPicker
