@@ -13,6 +13,7 @@ import {
   checkCase,
   corpusCases,
   largeMarkdown,
+  roundTripScaling,
   roundTripTime,
   repeatTo,
 } from "../../packages/ui/test/vegastack-markdown-corpus.ts";
@@ -43,18 +44,24 @@ describe("VegaStack Markdown round trip (Node, no DOM)", () => {
 
   test("a round trip is linear: 10× the text costs under 25× the time (quadratic would be 100×)", () => {
     roundTripTime(largeMarkdown(20_000), 1);
-    const small = roundTripTime(largeMarkdown(100_000));
-    const large = roundTripTime(largeMarkdown(1_000_000));
+    const { large, ratio } = roundTripScaling(
+      largeMarkdown(100_000),
+      largeMarkdown(1_000_000),
+      5,
+    );
     expect(large).toBeLessThan(CEILING_MS);
-    expect(large / small).toBeLessThan(25);
+    expect(ratio).toBeLessThan(25);
   }, 60_000);
 
   for (const [name, unit] of Object.entries(ADVERSARIAL))
     test(`a round trip is linear on adversarial input: ${name}`, () => {
-      const small = roundTripTime(repeatTo(unit, 30_000));
-      const large = roundTripTime(repeatTo(unit, 300_000));
+      const { large, ratio } = roundTripScaling(
+        repeatTo(unit, 30_000),
+        repeatTo(unit, 300_000),
+        5,
+      );
       expect(large).toBeLessThan(CEILING_MS);
-      expect(large / small).toBeLessThan(25);
+      expect(ratio, name).toBeLessThan(25);
     }, 60_000);
 
   for (const [name, unit] of Object.entries(ADVERSARIAL_PARAGRAPH))
