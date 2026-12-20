@@ -810,3 +810,38 @@ export function itemMediaTrailing(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `ItemGroup size="xs"`: a short list of plain entries in a sheet or popover (absorbs EntryList). */
+export function itemGroupEntries(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <ItemGroup size="xs" className="mx-auto w-full max-w-md">
+        <Item>
+          <ItemContent>
+            <ItemTitle>Task Install glazing is now Done</ItemTitle>
+            <ItemDescription>Asha, 2h ago</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button variant="ghost" size="xs">
+              Open
+            </Button>
+            <Button variant="ghost" size="xs">
+              Looks fine
+            </Button>
+          </ItemActions>
+        </Item>
+        <Item>
+          <ItemContent>
+            <ItemTitle>Product Linear 40 was renamed</ItemTitle>
+            <ItemDescription>Sanjay, yesterday</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button variant="ghost" size="xs">
+              Open
+            </Button>
+          </ItemActions>
+        </Item>
+      </ItemGroup>
+    </Wrapper>
+  );
+}

@@ -1,4 +1,4 @@
-// @vegastack entry-list@0.176.0 sha256-p7y7fmQpM2yIezB/6URmN8jaj/aP8B5PTm8Pz8fJK2c=
+// @vegastack entry-list@0.176.0 sha256-RYs48xAa7fNQdrBtTUd8U8G+hexMzK/I2Zz5UBMipdI=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,6 +11,9 @@ import { cn } from "@vegastack/design";
  * ----------------------------------------------------------------------------------------------*/
 
 /**
+ * @deprecated Use `<ItemGroup size="xs">` with `Item`s (`ItemContent`, `ItemDescription`,
+ * `ItemActions`) — DS-2.29. Retires in R2.
+ *
  * `EntryList` — the list (`ul`), its entries stacked; give it the gap between them.
  *
  * @example

@@ -60,10 +60,10 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..9e59522 100644
+index edb2ea3..4373143 100644
 --- a/item.tsx
 +++ b/item.tsx
-@@ -1,23 +1,82 @@
+@@ -1,23 +1,100 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -91,13 +91,26 @@ index edb2ea3..9e59522 100644
 + */
 +const ItemGroupContext = React.createContext(false);
 +
++/** DS-2.29: the size a group gives its rows (`ItemGroup size`); an `Item`'s own `size` wins. */
++const ItemGroupSizeContext = React.createContext<
++  "default" | "sm" | "xs" | undefined
++>(undefined);
++
 +function ItemGroup({
 +  className,
 +  children,
 +  ref,
 +  variant = "default",
++  size,
 +  ...props
 +}: React.ComponentProps<"div"> & {
++  /**
++   * The size of the rows inside (an `Item`'s own `size` wins). `xs` (DS-2.29, absorbs `EntryList`):
++   * a short list of plain entries in a sheet, a dialog or a popover — 14px text, muted details and
++   * small actions at the end of each line, rows flush with the container and 4px apart.
++   * @default undefined (each row's own size)
++   */
++  size?: "default" | "sm" | "xs";
 +  /**
 +   * `flush` (API-37, LAY-20): rows bled 8px into the enclosing card's padding (`-mx-2`, each row
 +   * `px-2`), so a row's text lines up with the card's own content while its hover fill stops 8px
@@ -136,13 +149,16 @@ index edb2ea3..9e59522 100644
        role="list"
        data-slot="item-group"
 +      data-variant={variant}
++      data-size={size}
        className={cn(
 -        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
 -        className
 +        "group/item-group flex flex-col",
 +        variant === "flush"
 +          ? "-mx-2 w-auto gap-px"
-+          : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
++          : size === "xs"
++            ? "w-full min-w-0 gap-1 [&_[data-slot=item]]:px-0 [&_[data-slot=item]]:py-0.5"
++            : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
 +        className,
        )}
        {...props}
@@ -150,14 +166,16 @@ index edb2ea3..9e59522 100644
 -  )
 +    >
 +      <ItemGroupContext.Provider value={true}>
-+        {children}
++        <ItemGroupSizeContext.Provider value={size}>
++          {children}
++        </ItemGroupSizeContext.Provider>
 +      </ItemGroupContext.Provider>
 +    </div>
 +  );
  }
  
  function ItemSeparator({
-@@ -28,48 +87,94 @@ function ItemSeparator({
+@@ -28,48 +105,96 @@ function ItemSeparator({
      <Separator
        data-slot="item-separator"
        orientation="horizontal"
@@ -208,7 +226,8 @@ index edb2ea3..9e59522 100644
  function Item({
    className,
    variant = "default",
-   size = "default",
+-  size = "default",
++  size: sizeProp,
    render,
 +  children,
 +  highlighted = false,
@@ -226,6 +245,8 @@ index edb2ea3..9e59522 100644
 +    media?: React.ReactNode;
 +  }) {
 +  const inGroup = React.useContext(ItemGroupContext);
++  const groupSize = React.useContext(ItemGroupSizeContext);
++  const size = sizeProp ?? groupSize ?? "default";
 +  // A11Y-7 (amended): a row rendered as anything but a `div` — a link, a button — owns a role
 +  // of its own, and `listitem` would overwrite it. Such a row keeps its role and the `listitem`
 +  // moves to a wrapper instead. Its truncated cells (`TruncatedText`, `RelativeTime`) are not
@@ -266,7 +287,7 @@ index edb2ea3..9e59522 100644
      ),
      render,
      state: {
-@@ -77,25 +182,34 @@ function Item({
+@@ -77,25 +202,34 @@ function Item({
        variant,
        size,
      },
@@ -306,7 +327,7 @@ index edb2ea3..9e59522 100644
  
  function ItemMedia({
    className,
-@@ -109,7 +223,7 @@ function ItemMedia({
+@@ -109,7 +243,7 @@ function ItemMedia({
        className={cn(itemMediaVariants({ variant, className }))}
        {...props}
      />
@@ -315,7 +336,7 @@ index edb2ea3..9e59522 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -117,48 +231,178 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -117,48 +251,178 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="item-content"
        className={cn(
@@ -508,7 +529,7 @@ index edb2ea3..9e59522 100644
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +411,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +431,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -522,7 +543,7 @@ index edb2ea3..9e59522 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,22 +424,110 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +444,110 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
