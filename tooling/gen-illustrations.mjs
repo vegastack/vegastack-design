@@ -16,6 +16,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { svgLayers } from "./lib/svg-parse.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const SRC = join(ROOT, "packages/ui/registry/illustrations");
@@ -45,23 +46,33 @@ const VIEW = { sketch: [160, 120], checkin: [64, 44], thread: [48, 48] };
 
 /* ------------------------------------------------------------------------ reading the sources */
 
-/** The asset's tone and its two layers' shapes ({ name, attrs }), in source order. */
+/** The asset's tone and its two layers' shapes ({ name, attrs }), in source order, read with the
+ * same parser illustration-lint checks with (tooling/lib/svg-parse.mjs). */
 function read(id) {
-  const src = readFileSync(join(SRC, `${id}.svg`), "utf8");
-  const tone = /<svg[^>]*\sdata-tone="([^"]+)"/.exec(src)?.[1];
+  const { tone, ink, accent } = svgLayers(
+    readFileSync(join(SRC, `${id}.svg`), "utf8"),
+  );
   if (!tone) throw new Error(`${id}.svg: no data-tone`);
-  const layers = {};
-  for (const m of src.matchAll(/<g data-layer="(ink|accent)"([^>]*)>([\s\S]*?)<\/g>/g)) {
-    const shapes = [];
-    for (const s of m[3].matchAll(/<(path|rect|circle|line|polyline|polygon|ellipse)\s([^>]*?)\/>/g)) {
-      const attrs = {};
-      for (const a of s[2].matchAll(/([\w-]+)="([^"]*)"/g)) attrs[a[1]] = a[2];
-      shapes.push({ name: s[1], attrs });
-    }
-    layers[m[1]] = shapes;
-  }
-  if (!layers.ink || !layers.accent) throw new Error(`${id}.svg: needs an ink and an accent layer`);
-  return { id, family: id.split("-")[0], tone, ...layers };
+  if (!ink || !accent)
+    throw new Error(`${id}.svg: needs an ink and an accent layer`);
+  for (const [layer, shapes] of [
+    ["ink", ink],
+    ["accent", accent],
+  ])
+    if (!shapes.length)
+      throw new Error(`${id}.svg: the ${layer} layer draws no shapes`);
+  return { id, family: id.split("-")[0], tone, ink, accent };
+}
+
+/** Each emitted layer draws exactly its source layer's shapes: a shape the reader dropped fails. */
+function assertDrawn(id, layer, source, emitted) {
+  const drawn = [
+    ...emitted.matchAll(/<(path|rect|circle|line|polyline|polygon|ellipse)\s/g),
+  ].length;
+  if (drawn !== source.length)
+    throw new Error(
+      `gen-illustrations: ${id} ${layer} layer emits ${drawn} shapes for ${source.length} in the source`,
+    );
 }
 
 function readAll() {
@@ -86,6 +97,10 @@ const jsx = (s) =>
 
 export function writeWeb() {
   const art = readAll();
+  for (const a of art) {
+    assertDrawn(a.id, "ink", a.ink, a.ink.map(jsx).join(""));
+    assertDrawn(a.id, "accent", a.accent, a.accent.map(jsx).join(""));
+  }
   const body = art
     .map(
       (a) =>
@@ -175,7 +190,9 @@ function makeTurbulence(seedIn) {
   if (seed <= 0) seed = -(seed % (RAND_m - 1)) + 1;
   if (seed > RAND_m - 1) seed = RAND_m - 1;
   const lattice = new Array(BSize + BSize + 2).fill(0);
-  const gradient = [0, 1, 2, 3].map(() => Array.from({ length: BSize + BSize + 2 }, () => [0, 0]));
+  const gradient = [0, 1, 2, 3].map(() =>
+    Array.from({ length: BSize + BSize + 2 }, () => [0, 0]),
+  );
   let i;
   for (let k = 0; k < 4; k++) {
     for (i = 0; i < BSize; i++) {
@@ -268,7 +285,9 @@ function displace([x, y]) {
 const STEP = 1.5;
 
 function tokens(d) {
-  return [...d.matchAll(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g)].map((m) => m[0]);
+  return [...d.matchAll(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g)].map(
+    (m) => m[0],
+  );
 }
 
 /** A path's subpaths as point lists, each with whether it closes. */
@@ -286,19 +305,29 @@ function flatten(d) {
   const num = () => Number(t[i++]);
   const line = (nx, ny) => {
     const n = Math.max(1, Math.ceil(Math.hypot(nx - x, ny - y) / STEP));
-    for (let k = 1; k <= n; k++) cur.pts.push([x + ((nx - x) * k) / n, y + ((ny - y) * k) / n]);
+    for (let k = 1; k <= n; k++)
+      cur.pts.push([x + ((nx - x) * k) / n, y + ((ny - y) * k) / n]);
     x = nx;
     y = ny;
   };
   const cubic = (x1, y1, x2, y2, nx, ny) => {
-    const len = Math.hypot(x1 - x, y1 - y) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(nx - x2, ny - y2);
+    const len =
+      Math.hypot(x1 - x, y1 - y) +
+      Math.hypot(x2 - x1, y2 - y1) +
+      Math.hypot(nx - x2, ny - y2);
     const n = Math.max(2, Math.ceil(len / STEP));
     for (let k = 1; k <= n; k++) {
       const s = k / n;
       const m = 1 - s;
       cur.pts.push([
-        m * m * m * x + 3 * m * m * s * x1 + 3 * m * s * s * x2 + s * s * s * nx,
-        m * m * m * y + 3 * m * m * s * y1 + 3 * m * s * s * y2 + s * s * s * ny,
+        m * m * m * x +
+          3 * m * m * s * x1 +
+          3 * m * s * s * x2 +
+          s * s * s * nx,
+        m * m * m * y +
+          3 * m * m * s * y1 +
+          3 * m * s * s * y2 +
+          s * s * s * ny,
       ]);
     }
     lastCtrl = [x2, y2];
@@ -332,7 +361,12 @@ function flatten(d) {
       return a;
     };
     const th1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
-    let dth = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+    let dth = ang(
+      (x1p - cxp) / rx,
+      (y1p - cyp) / ry,
+      (-x1p - cxp) / rx,
+      (-y1p - cyp) / ry,
+    );
     if (!sweep && dth > 0) dth -= 2 * Math.PI;
     if (sweep && dth < 0) dth += 2 * Math.PI;
     const n = Math.max(2, Math.ceil((Math.abs(dth) * Math.max(rx, ry)) / STEP));
@@ -376,12 +410,21 @@ function flatten(d) {
         lastCtrl = null;
         break;
       case "C": {
-        const a = [num() + ox, num() + oy, num() + ox, num() + oy, num() + ox, num() + oy];
+        const a = [
+          num() + ox,
+          num() + oy,
+          num() + ox,
+          num() + oy,
+          num() + ox,
+          num() + oy,
+        ];
         cubic(...a);
         break;
       }
       case "S": {
-        const c1 = lastCtrl ? [2 * x - lastCtrl[0], 2 * y - lastCtrl[1]] : [x, y];
+        const c1 = lastCtrl
+          ? [2 * x - lastCtrl[0], 2 * y - lastCtrl[1]]
+          : [x, y];
         const a = [num() + ox, num() + oy, num() + ox, num() + oy];
         cubic(c1[0], c1[1], ...a);
         break;
@@ -404,7 +447,9 @@ function flatten(d) {
         lastCtrl = null;
         break;
       default:
-        throw new Error(`gen-illustrations: path command ${cmd} is not drawn by the set`);
+        throw new Error(
+          `gen-illustrations: path command ${cmd} is not drawn by the set`,
+        );
     }
   }
   return subs;
@@ -464,9 +509,14 @@ export function writePhoneIllustrations(dist) {
       a.family === "sketch"
         ? a.accent.map((s) => `<path d="${baked(s, 4)}" />`)
         : a.accent.map((s) => `<${s.name} ${svgAttrs(s)} />`);
+    assertDrawn(a.id, "ink", a.ink, inkShapes.join(""));
+    assertDrawn(a.id, "accent", a.accent, accentShapes.join(""));
     const stroke = (wd) =>
       `fill="none" stroke="currentColor" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"`;
-    writeFileSync(join(dir, `${a.id}.ink.svg`), `${head}<g ${stroke(strokeW)}>${inkShapes.join("")}</g></svg>\n`);
+    writeFileSync(
+      join(dir, `${a.id}.ink.svg`),
+      `${head}<g ${stroke(strokeW)}>${inkShapes.join("")}</g></svg>\n`,
+    );
     writeFileSync(
       join(dir, `${a.id}.accent.svg`),
       `${head}<g ${a.family === "thread" ? stroke(2) : 'fill="currentColor" stroke="none"'}>${accentShapes.join("")}</g></svg>\n`,
@@ -513,10 +563,14 @@ ${art
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = process.argv.indexOf("--phone");
   if (out > 0) {
-    const n = writePhoneIllustrations(process.argv[out + 1] ?? "packages/design-tokens/dist");
+    const n = writePhoneIllustrations(
+      process.argv[out + 1] ?? "packages/design-tokens/dist",
+    );
     console.log(`gen-illustrations: ${n} phone drawings`);
   } else {
     const n = writeWeb();
-    console.log(`gen-illustrations: ${n} drawings → ${WEB_OUT.slice(ROOT.length + 1)}`);
+    console.log(
+      `gen-illustrations: ${n} drawings → ${WEB_OUT.slice(ROOT.length + 1)}`,
+    );
   }
 }

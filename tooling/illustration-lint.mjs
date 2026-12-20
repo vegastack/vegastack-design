@@ -27,6 +27,11 @@
 // It runs inside `pnpm lint`. Zero files found fails: an empty inventory means the layout moved.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
+import {
+  parseSvg as parse,
+  SVG_SHAPES,
+  walkSvg as walk,
+} from "./lib/svg-parse.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_DIRS = [
@@ -47,15 +52,7 @@ const TONES = new Set([
   "yellow",
 ]);
 const ACCENT = "var(--illustration-accent)";
-const SHAPES = new Set([
-  "path",
-  "circle",
-  "rect",
-  "line",
-  "polyline",
-  "polygon",
-  "ellipse",
-]);
+const SHAPES = SVG_SHAPES;
 const BANNED = new Set([
   "text",
   "tspan",
@@ -145,48 +142,6 @@ const LAYER_OWNED = [
   "filter",
   "transform",
 ];
-
-/** A small, strict SVG reader: elements, attributes and stray text. No entities, no CDATA. */
-function parse(src) {
-  const root = { name: "#root", attrs: {}, children: [], parent: null };
-  let cur = root;
-  const text = [];
-  const re =
-    /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>|([^<]+)|(<)/g;
-  for (const m of src.matchAll(re)) {
-    if (m[0].startsWith("<!--") || m[0].startsWith("<?")) continue;
-    if (m[0].startsWith("<![CDATA[")) {
-      text.push("CDATA");
-      continue;
-    }
-    if (m[6]) throw new Error("malformed markup near a '<'");
-    if (m[5] !== undefined) {
-      if (m[5].trim()) text.push(m[5].trim().slice(0, 40));
-      continue;
-    }
-    const [, close, name, rawAttrs, selfClose] = m;
-    if (close) {
-      if (cur.name !== name) throw new Error(`</${name}> closes <${cur.name}>`);
-      cur = cur.parent;
-      continue;
-    }
-    const attrs = {};
-    for (const a of rawAttrs.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g))
-      attrs[a[1]] = a[2];
-    const el = { name, attrs, children: [], parent: cur };
-    cur.children.push(el);
-    if (!selfClose) cur = el;
-  }
-  if (cur !== root) throw new Error(`<${cur.name}> is never closed`);
-  return { root, text };
-}
-
-function* walk(el) {
-  for (const c of el.children) {
-    yield c;
-    yield* walk(c);
-  }
-}
 
 function lint(file) {
   const out = [];
@@ -372,6 +327,11 @@ function lint(file) {
   if (shapes.length > MAX_SHAPES)
     out.push(`${shapes.length} shapes; the cap is ${MAX_SHAPES}`);
   if (!shapes.length) out.push("no shapes drawn");
+  // Each layer draws something: the generator splits them into two assets, and an empty one is a
+  // blank phone layer (R1 Codex tooling #10).
+  for (const g of layers)
+    if (![...walk(g)].some((e) => SHAPES.has(e.name)))
+      out.push(`layer "${g.attrs["data-layer"]}" draws no shapes`);
   for (const s of shapes) {
     let layer = null;
     for (let p = s.parent; p; p = p.parent)
