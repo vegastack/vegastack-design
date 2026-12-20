@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 977,
-    "components": 365,
+    "totalRegistryItems": 979,
+    "components": 367,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -25,7 +25,7 @@
     "Forms/editing": 64,
     "Navigation/layout": 31,
     "Overlays": 32,
-    "Data display": 102,
+    "Data display": 104,
     "Content/marketing": 16,
     "Shared internals": 9,
     "AI/chat": 84,
@@ -298,7 +298,9 @@
       "number-source",
       "retention-table",
       "contact-history",
-      "period-summary"
+      "period-summary",
+      "answer-bar",
+      "scan-review"
     ],
     "Content/marketing": [
       "alert",
@@ -34973,6 +34975,87 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "InboxDetailEmpty",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailEmptyProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPane",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxDetailPaneProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxRowReturns",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxSplit",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxSplitProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxStepper",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "InboxStepperProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/inbox.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -35052,7 +35135,10 @@
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/item",
+        "@vegastack/meta-line",
+        "@vegastack/snooze-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -35111,16 +35197,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["inbox-group"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "InboxRowTitle": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["inbox-item-link"]
+              "values": ["inbox-group", "inbox-group-label"]
             }
           ],
           "cssVariables": []
@@ -35133,7 +35210,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["inbox-item-unread", "inbox-row-kind"]
+              "values": [
+                "inbox-item-unread",
+                "inbox-row-actions",
+                "inbox-row-lead",
+                "inbox-row-status"
+              ]
             },
             {
               "name": "data-snoozed",
@@ -35176,6 +35258,46 @@
           ],
           "cssVariables": []
         },
+        "InboxSplit": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "inbox-split",
+                "inbox-split-detail",
+                "inbox-split-list"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxStepper": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-stepper"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailPane": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-body", "inbox-detail-pane"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxDetailEmpty": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-detail-empty"]
+            }
+          ],
+          "cssVariables": []
+        },
         "InboxEmpty": {
           "attributes": [
             {
@@ -35189,6 +35311,313 @@
           "attributes": [
             {
               "name": "data-layout",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "answer-bar",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Answer Bar",
+      "summary": "The answers on a record opened from the Inbox: why it is here (\"Needs you · reason\") and the server's answers as small pills, the first primary. At the record's top on web (a hairline box); floating glass at a page's foot with two answers and the rest under ⋯.",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/answer-bar.tsx"],
+      "publicSymbols": [
+        {
+          "name": "AnswerBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/answer-bar.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "AnswerBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/answer-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "AnswerBarAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/answer-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "placement",
+            "values": ["top", "floating"]
+          }
+        ],
+        "rationale": "Where the bar sits: at the record's top on web, floating glass at a page's foot."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size; small pills only."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "pending", "disabled", "overflow-menu"],
+          "evidence": "packages/ui/registry/ui/answer-bar.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["group-named-by-status", "busy-while-pending"],
+          "evidence": "packages/ui/registry/ui/answer-bar.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["hairline-box", "floating-glass"],
+          "evidence": "packages/ui/registry/ui/answer-bar.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "At the top the answers wrap under the status when they don't fit; floating keeps two and moves the rest under ⋯."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No motion of its own; Button's state layer uses motion tokens."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/answer-bar",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/meta-line"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "answer-bar",
+      "dataAttributes": {
+        "AnswerBar": {
+          "attributes": [
+            {
+              "name": "data-placement",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "answer-bar",
+                "answer-bar-answers",
+                "answer-bar-status"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "scan-review",
+      "phone": "planned",
+      "registryType": "registry:ui",
+      "title": "Scan Review",
+      "summary": "One scanned business card reviewed before it becomes a contact: the photo, the fields read from it with \"Check this\" on anything unsure, the duplicate line (Update {name} with what changes, or Add as new), Save and Discard; reading, saving, error and unreadable states.",
+      "status": "stable",
+      "since": "0.183.0",
+      "family": "chat",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/scan-review.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ScanReview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ScanReviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScanReviewField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScanReviewChange",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScanReviewDuplicate",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ScanReviewLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scan-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "state",
+            "values": ["reading", "review", "saving", "error", "unreadable"]
+          }
+        ],
+        "rationale": "The scan's state picks what the review shows."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size; it fills the record column."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "reading",
+            "review",
+            "saving",
+            "error",
+            "unreadable",
+            "duplicate",
+            "new-contact",
+            "read-only"
+          ],
+          "evidence": "packages/ui/registry/ui/scan-review.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "labelled-fields",
+            "invalid-field-described",
+            "busy-while-reading-or-saving",
+            "error-alert"
+          ],
+          "evidence": "packages/ui/registry/ui/scan-review.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": [
+            "uncertain-field",
+            "duplicate-hairline-box",
+            "photo-surface"
+          ],
+          "evidence": "packages/ui/registry/ui/scan-review.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The duplicate line's buttons wrap under it on a narrow column; field values scroll inside their field."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "inherited-global",
+          "rationale": "The reading sweep is the skeleton sweep, stilled under reduced motion by the utility."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/scan-review",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/person-avatar",
+        "@vegastack/skeleton"
+      ],
+      "npmDependencies": [
+        "@vegastack/design-tokens@^0.43.0",
+        "@vegastack/design@^0.43.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "scan-review",
+      "dataAttributes": {
+        "ScanReview": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "scan-review",
+                "scan-review-changes",
+                "scan-review-duplicate",
+                "scan-review-error",
+                "scan-review-fields",
+                "scan-review-foot",
+                "scan-review-photo",
+                "scan-review-unreadable"
+              ]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            },
+            {
+              "name": "data-surface",
               "values": []
             }
           ],

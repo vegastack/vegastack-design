@@ -128,6 +128,8 @@ export * from "./audio-player";
 export * from "./media-player-controls";
 export * from "./video-player";
 export * from "./inbox";
+export * from "./answer-bar";
+export * from "./scan-review";
 export * from "./list-error";
 export * from "./notification-dot";
 export * from "./markdown-view";

@@ -1647,6 +1647,18 @@
       "source": "Design refresh R1, DS-2.41 Composer (contract §3.2 row 2.41; design kit/patterns.tsx TypingHint, Home ds placeholderExamples, Library ds TypingPlaceholder on InputGroup)",
       "rationale": "Upstream has no typing hint. The person's example asks typed one after another (MOT-18 amended), a still first example under reduced motion, and the same text as a hook for ComposerInput's and InputGroupInput's placeholder; no patch."
     },
+    "answer-bar": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.37 Inbox parts (contract §3.2 rows 2.37; design screens/inbox.tsx ds line 'AnswerBar', inbox-records.tsx AnswerBar, s-inbox-page)",
+      "rationale": "Upstream has no answer bar for a record. MetaStatus for the reason and our Button pills (size sm, shape pill) in a hairline box at the top, or floating glass; no patch."
+    },
+    "scan-review": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.37 Inbox parts with DS-3.5's spec (contract §3.2 rows 2.37; design screens/inbox.tsx:43,54,351,607 and sales.tsx scan dialog, s-inbox-page cards states)",
+      "rationale": "Upstream has no card-scan review. Our Input (ghost), PersonAvatar, Skeleton and Button pills composed into the photo, the field list with Check this and the duplicate line; no patch."
+    },
     "made-card": {
       "disposition": "keep",
       "family": "chat",

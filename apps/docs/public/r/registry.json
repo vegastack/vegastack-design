@@ -18378,7 +18378,7 @@
       "name": "inbox",
       "type": "registry:ui",
       "title": "Inbox",
-      "description": "The notification Inbox: frame with header actions, For you · Updates · Done tabs, sticky day groups, the calm InboxRow (a 28px tile, the served kind line with the due text, the app logo and the unread dot, the title and one why line, no button at rest; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, J / K triage driving a peek, and empty and loading states.",
+      "description": "The Inbox: the page split (InboxSplit, the list beside the opened record, collapsing under 48rem; InboxDetailPane with InboxStepper \"3 of 12\" and J / K; InboxDetailEmpty), the list frame with header actions and tabs, counted sticky day groups, InboxRow (a 28px lead for who it is from, one title line, the MetaLine status \"Needs you · reason\", inline answers and the ⋯ swapping with the time; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, and loading states.",
       "categories": [
         "notifications"
       ],
@@ -18394,9 +18394,12 @@
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/item",
+        "@vegastack/meta-line",
         "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
+        "@vegastack/snooze-menu",
         "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
@@ -18412,7 +18415,72 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.178.0",
-        "integrity": "sha256-klVh7qYFJad+40MWt5ipjAebyuKyCmlFyF9qtkKNAe0="
+        "integrity": "sha256-pLSXE64GQUfBBHTiPBqSpCH7cPXCEq7PYN1VBeJXtZo="
+      }
+    },
+    {
+      "name": "answer-bar",
+      "type": "registry:ui",
+      "title": "Answer Bar",
+      "description": "The answers on a record opened from the Inbox: why it is here (\"Needs you · reason\") and the server's answers as small pills, the first primary. At the record's top on web (a hairline box); floating glass at a page's foot with two answers and the rest under ⋯.",
+      "categories": [
+        "notifications"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/meta-line"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/answer-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/answer-bar.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record opened from For you that needs an answer: a reminder's Done · Still on it, a recording's Confirm, an access request's Approve.",
+        "whenNotToUse": "An answer on the Inbox row itself (InboxRow actions), a question in a thread (QuestionCard), a permission request in a thread (RequestCard).",
+        "version": "0.183.0",
+        "integrity": "sha256-NP9bqa1mWFItH7XtRkiItctv8elmXxPHRtnP5iHUW2E="
+      }
+    },
+    {
+      "name": "scan-review",
+      "type": "registry:ui",
+      "title": "Scan Review",
+      "description": "One scanned business card reviewed before it becomes a contact: the photo, the fields read from it with \"Check this\" on anything unsure, the duplicate line (Update {name} with what changes, or Add as new), Save and Discard; reading, saving, error and unreadable states.",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/person-avatar",
+        "@vegastack/skeleton"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/scan-review.tsx",
+          "type": "registry:ui",
+          "target": "@ui/scan-review.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Reviewing a scanned business card: the Inbox's \"{n} cards to finish\", the web scan dialog, the phone sheet.",
+        "whenNotToUse": "Typing a new contact in (a form), a contact's own page, confirming several records at once (ReviewBlock).",
+        "version": "0.183.0",
+        "integrity": "sha256-s16HHPAiPszrCvhSBTFfFRgIVt8l+dKoNOL0CAcfF68="
       }
     },
     {
@@ -28255,7 +28323,7 @@
         "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
         "version": "0.176.0",
-        "integrity": "sha256-NReQFjAhYcq1n/BBncA1JZYjF+5689RyFPcUJlRyBis="
+        "integrity": "sha256-FtNr+oBDuIEDL3ZwKqPLvRKjHWHREljeAEwU/YsFM28="
       }
     },
     {

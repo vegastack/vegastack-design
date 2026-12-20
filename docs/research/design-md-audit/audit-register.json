@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "41a9570208c9a8fd8cc6dc5434dfc0a81b0a4104d8419b0b23a80ceedeb7489e",
+  "contractSha256": "935921185130775d384cffe2233efc57eb0ef422355835765b5caf86a5401888",
   "expectedCounts": {
-    "totalRegistryItems": 977,
-    "components": 365,
+    "totalRegistryItems": 979,
+    "components": 367,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -1658,6 +1658,28 @@
         "packages/ui/registry/ui/inbox.tsx"
       ],
       "docsSlug": "/docs/components/inbox",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "answer-bar",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/answer-bar.tsx"
+      ],
+      "docsSlug": "/docs/components/answer-bar",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "scan-review",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "chat",
+      "sourceFiles": [
+        "packages/ui/registry/ui/scan-review.tsx"
+      ],
+      "docsSlug": "/docs/components/scan-review",
       "contractStatus": "reconciled"
     },
     {
