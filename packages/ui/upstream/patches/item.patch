@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..9ad4f15 100644
+index edb2ea3..f41d941 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -336,7 +336,7 @@ index edb2ea3..9ad4f15 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -117,48 +251,324 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -117,48 +251,328 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="item-content"
        className={cn(
@@ -524,6 +524,11 @@ index edb2ea3..9ad4f15 100644
 +      if (!button || button.matches(':disabled, [aria-disabled="true"]'))
 +        return;
 +      fired = true;
++      // A pointer-like click (`detail` 1, before the swallow is up), so the menu opens as a press
++      // opens it, with no row highlighted as a keyboard open would.
++      button.dispatchEvent(
++        new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
++      );
 +      // The release's compatibility mousedown and click would land outside the menu and close it,
 +      // or follow the row's link: the window's capture phase takes them first. Only a pointer's
 +      // (`detail` > 0); a keyboard's or assistive technology's click is never swallowed. The
@@ -546,7 +551,6 @@ index edb2ea3..9ad4f15 100644
 +        window.addEventListener(type, swallow, { capture: true });
 +      window.addEventListener("pointerdown", done, { capture: true });
 +      unswallow = done;
-+      button.click();
 +    };
 +    const onPointerDown = (event: PointerEvent) => {
 +      touch = event.pointerType === "touch";
@@ -675,7 +679,7 @@ index edb2ea3..9ad4f15 100644
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +577,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +581,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -689,7 +693,7 @@ index edb2ea3..9ad4f15 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,22 +590,110 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +594,110 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",

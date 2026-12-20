@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-SD9l7VNdQMHX6WiAQjrAayOt+XJtTtQPDxZX42eQsg0=
+// @vegastack item@0.176.0 sha256-pcsaXB1KslW6A2bS6+cge8i905UjL9XnkSERcoeFhi4=
 
 "use client";
 
@@ -423,6 +423,11 @@ function useRowLongPress(
       if (!button || button.matches(':disabled, [aria-disabled="true"]'))
         return;
       fired = true;
+      // A pointer-like click (`detail` 1, before the swallow is up), so the menu opens as a press
+      // opens it, with no row highlighted as a keyboard open would.
+      button.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+      );
       // The release's compatibility mousedown and click would land outside the menu and close it,
       // or follow the row's link: the window's capture phase takes them first. Only a pointer's
       // (`detail` > 0); a keyboard's or assistive technology's click is never swallowed. The
@@ -445,7 +450,6 @@ function useRowLongPress(
         window.addEventListener(type, swallow, { capture: true });
       window.addEventListener("pointerdown", done, { capture: true });
       unswallow = done;
-      button.click();
     };
     const onPointerDown = (event: PointerEvent) => {
       touch = event.pointerType === "touch";

@@ -17602,7 +17602,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-SD9l7VNdQMHX6WiAQjrAayOt+XJtTtQPDxZX42eQsg0="
+        "integrity": "sha256-pcsaXB1KslW6A2bS6+cge8i905UjL9XnkSERcoeFhi4="
       }
     },
     {
