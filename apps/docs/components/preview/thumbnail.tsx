@@ -5,9 +5,7 @@ import { Lamp } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Thumbnail } from "@/components/ui/thumbnail";
 import {
-  FILE_KIND_HUE,
   FILE_KIND_LABEL,
-  FileTypeIcon,
   type FileKind,
 } from "@/lib/file-kind";
 
@@ -75,8 +73,8 @@ const KINDS: readonly FileKind[] = [
 ];
 
 /**
- * COL-33: a thumbnail waits in its type's colour — a flat tag-hue fill with the type icon until the
- * image loads, and while there is none — so a loading grid reads by type, never as grey boxes.
+ * A file's thumbnail waits as its `FileTile` — the type colour and glyph — until the image loads,
+ * and while there is none, so a loading grid reads by type, never as grey boxes (DS-2.21).
  */
 export function thumbnailTypeColour(): ReactNode {
   return (
@@ -85,8 +83,7 @@ export function thumbnailTypeColour(): ReactNode {
         <figure key={kind} className="flex flex-col items-center gap-1.5">
           <Thumbnail
             alt=""
-            hue={FILE_KIND_HUE[kind]}
-            fallback={<FileTypeIcon kind={kind} className="text-inherit" />}
+            kind={kind}
           />
           <figcaption className="text-xs text-muted-foreground">
             {FILE_KIND_LABEL[kind]}

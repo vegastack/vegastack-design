@@ -2088,7 +2088,10 @@
         "@vegastack/design-tokens@^0.43.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/file-kind",
+        "@vegastack/file-tile"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/thumbnail.tsx",

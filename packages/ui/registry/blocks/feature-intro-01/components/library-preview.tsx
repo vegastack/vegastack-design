@@ -1,7 +1,7 @@
 // @vegastack feature-intro-01@0.179.0 sha256-NAzIF9SpefOLZBBQwcXtzUVsxfOwZk/pQF4aaqlZG58=
 
 import { Thumbnail } from "@/components/ui/thumbnail";
-import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";
+import { FileTypeIcon, type FileKind } from "@/lib/file-kind";
 
 const SOURCES: { name: string; kind: FileKind }[] = [
   { name: "Aurora care sheet.pdf", kind: "pdf" },
@@ -48,10 +48,7 @@ export function LibraryPreview() {
               key={source.name}
               alt=""
               size="sm"
-              hue={FILE_KIND_HUE[source.kind]}
-              fallback={
-                <FileTypeIcon kind={source.kind} className="text-inherit" />
-              }
+              kind={source.kind}
             />
           ))}
           <span className="text-xs text-muted-foreground">+4 files</span>
