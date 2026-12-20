@@ -433,11 +433,54 @@ const springPoints = (token) =>
     .exec(String(light[token]))[1]
     .split(",")
     .map((x) => Number(x.trim()));
+/** A CSS `linear()` easing as [stop, value] pairs: a point's missing stop is the first's 0, the
+ * last's 1, or spread evenly between its known neighbours (CSS Easing 2 §2.4). */
+const linearEase = (token) => {
+  const body = /^linear\(([^)]+)\)$/.exec(String(light[token]).trim());
+  if (!body) throw new Error(`${token}: not a linear() easing`);
+  const pts = body[1].split(",").map((part) => {
+    const [value, stop] = part.trim().split(/\s+/);
+    return [stop === undefined ? null : parseFloat(stop) / 100, Number(value)];
+  });
+  if (pts[0][0] === null) pts[0][0] = 0;
+  if (pts.at(-1)[0] === null) pts.at(-1)[0] = 1;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i][0] !== null) continue;
+    let j = i;
+    while (pts[j][0] === null) j++;
+    const from = pts[i - 1][0];
+    for (let k = i; k < j; k++)
+      pts[k][0] = from + ((pts[j][0] - from) * (k - i + 1)) / (j - i + 1);
+  }
+  if (
+    pts.some(
+      ([stop, value], i) =>
+        !Number.isFinite(stop) ||
+        !Number.isFinite(value) ||
+        (i && stop < pts[i - 1][0]),
+    )
+  )
+    throw new Error(`${token}: linear() stops must be numbers in order`);
+  return pts;
+};
+const dartDouble = (v) => {
+  const text = String(Number(v.toFixed(4)));
+  return text.includes(".") ? text : `${text}.0`;
+};
+const dartList = (values) => `[${values.map(dartDouble).join(", ")}]`;
+const springEase = linearEase("motion-ease-spring");
 const seconds = (token) => `Duration(milliseconds: ${ms(token)})`;
 writeFileSync(
   "dist/motion.dart",
   dartHeader("MOT-14, MOT-16, LAY-27, DS-2.6") +
-    `import 'package:flutter/animation.dart' show Cubic;\nimport 'package:flutter/physics.dart' show SpringDescription;\n\n` +
+    `import 'package:flutter/animation.dart' show Cubic, Curve;\nimport 'package:flutter/physics.dart' show SpringDescription;\n\n` +
+    `/// A CSS \`linear()\` easing as a curve: straight segments through (stop, value) points.\n` +
+    `final class DesignLinearCurve extends Curve {\n  const DesignLinearCurve(this.stops, this.values);\n\n` +
+    `  /// Where each point sits in the animation, 0 to 1, in order.\n  final List<double> stops;\n\n` +
+    `  /// The eased value at each stop (may overshoot 1).\n  final List<double> values;\n\n` +
+    `  @override\n  double transformInternal(double t) {\n    for (var i = 1; i < stops.length; i++) {\n` +
+    `      if (t <= stops[i]) {\n        final span = stops[i] - stops[i - 1];\n        if (span <= 0) return values[i];\n` +
+    `        return values[i - 1] + (values[i] - values[i - 1]) * (t - stops[i - 1]) / span;\n      }\n    }\n    return values.last;\n  }\n}\n\n` +
     `/// The motion durations (milliseconds) and easings, and the layout measures (logical pixels).\n` +
     `abstract final class DesignMotion {\n` +
     motionRows
@@ -447,8 +490,9 @@ writeFileSync(
     ["standard", "enter", "exit", "emphasized"]
       .map((e) => `  static const ${e} = ${curve(`motion-ease-${e}`)};`)
       .join("\n") +
-    `\n  /// DS-2.6: the spring ease (\`motion-ease-spring\`) as linear() points for a piecewise curve.\n` +
-    `  static const springEasePoints = [0.0, 0.5, 1.05, 0.98, 1.0];\n  static const springEaseStops = [0.0, 0.6, 0.8, 0.9, 1.0];\n` +
+    `\n  /// DS-2.6: the spring ease (\`motion-ease-spring\`), its linear() points and the curve through them.\n` +
+    `  static const springEasePoints = ${dartList(springEase.map(([, v]) => v))};\n  static const springEaseStops = ${dartList(springEase.map(([t]) => t))};\n` +
+    `  static const springEase = DesignLinearCurve(springEaseStops, springEasePoints);\n` +
     `  static const springSheet = ${springOf("motion-spring-sheet")};\n` +
     `  static const springDrawer = ${springOf("motion-spring-drawer")};\n` +
     `  /// The same springs sampled at 25 even steps (the CSS linear() easings).\n` +
@@ -619,7 +663,7 @@ const hairline = `BoxShadow(spreadRadius: 1.0, color: ${argb(compactModel.dark["
 writeFileSync(
   "dist/shadows.dart",
   dartHeader("DS-2.3, T16") +
-    `import 'package:flutter/painting.dart' show BoxShadow, Offset;\nimport 'dart:ui' show Color;\n\n` +
+    `import 'package:flutter/painting.dart' show BoxShadow, Offset;\nimport 'dart:ui' show Brightness, Color;\n\n` +
     `/// Elevation (DS-2.3): light casts soft shadows; dark draws a 1 px hairline instead (T16).\n` +
     `abstract final class DesignShadows {\n` +
     Object.entries(SHADOWS)
@@ -631,7 +675,9 @@ writeFileSync(
     `\n  static const darkHairline = [${hairline}];\n` +
     `  /// Phone glass chrome: 0 8 24 -8, black 16% light / 60% dark, under a 0.5 px edge and an inset highlight.\n` +
     `  static const glassLight = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.light["glass-shadow"]))}];\n` +
-    `  static const glassDark = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.dark["glass-shadow"]))}];\n}\n`,
+    `  static const glassDark = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.dark["glass-shadow"]))}];\n` +
+    `  /// The glass shadow for a brightness (contract §1.3): \`DesignShadows.glass(Theme.of(context).brightness)\`.\n` +
+    `  static List<BoxShadow> glass(Brightness brightness) => brightness == Brightness.dark ? glassDark : glassLight;\n}\n`,
 );
 const BEHAVIOUR = [
   ["feedbackRevert", "behaviour-feedback-revert", "ms"],
