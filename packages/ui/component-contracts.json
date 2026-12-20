@@ -29065,6 +29065,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "FileCardBaseProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCardPreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCardSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileCardUpload",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -29141,7 +29177,9 @@
         "@vegastack/file-viewer",
         "@vegastack/image",
         "@vegastack/tooltip",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/file-preview",
+        "@vegastack/file-tile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -29163,25 +29201,7 @@
         "vrt": "required"
       },
       "previewModule": "file-card",
-      "dataAttributes": {
-        "FileCard": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "file-card-made-by",
-                "file-card-row",
-                "file-card-source"
-              ]
-            },
-            {
-              "name": "data-variant",
-              "values": []
-            }
-          ],
-          "cssVariables": []
-        }
-      }
+      "dataAttributes": {}
     },
     {
       "name": "file-preview",
@@ -68150,6 +68170,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "FileChipResource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/file-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "FileChipResourceKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/file-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "fileChipResourceNoun",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/file-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -68207,7 +68254,8 @@
         "@vegastack/link-provider",
         "@vegastack/spinner",
         "@vegastack/file-kind",
-        "@vegastack/resource-kind"
+        "@vegastack/resource-kind",
+        "@vegastack/inline-chip"
       ],
       "npmDependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.43.0"],
       "invariants": [
@@ -68223,25 +68271,7 @@
         "vrt": "required"
       },
       "previewModule": "file-chip",
-      "dataAttributes": {
-        "FileChip": {
-          "attributes": [
-            {
-              "name": "data-drive-kind",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": [
-                "file-chip-glyph",
-                "file-chip-icon",
-                "file-chip-thumbnail"
-              ]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
+      "dataAttributes": {}
     },
     {
       "name": "suggestion-chip",

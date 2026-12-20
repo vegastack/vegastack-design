@@ -121,7 +121,37 @@ The built-in names and text — `Actions for {name}`, `Download {name}`, `Try ag
 upload" — are overridable through the `labels` prop of `FileCard` and of `UploadCard`, for another
 language or house style.
 
-### Uploading
+### Sizes
+
+`size="row"` is a side panel's file row, `size="grid"` a tile for a grid or list, and `size="lg"`
+the file previewed in place — Markdown formatted, a sheet's first rows, a PDF's first page, an
+image, a video or audio — as a thread shows a file an agent made. At `lg` the card takes
+`FilePreview`'s props (`url`, `mediaType`, `filename`, `poster`, `menu`, `actions`, `madeBy`), with
+its byte size as `bytes`. `variant` and the tile sizes `xs`, `sm` and `default` are kept until R2.
+
+<ComponentPreview
+  name="fileCardSizeRow"
+  file="components/preview/file-card.tsx"
+/>
+
+<ComponentPreview
+  name="fileCardLarge"
+  file="components/preview/file-card.tsx"
+/>
+
+### Upload
+
+`upload` draws the file while it uploads, laid out as the card it becomes: a determinate bar
+(`progress`), "preparing" while `progress` is `null`, "Finishing upload" once the bytes are up
+(`finishing`), and on `error` the reason with Try again (`onRetry`). Cancel is disabled without
+`onCancel`. It replaces `UploadCard`, which is kept until R2.
+
+<ComponentPreview
+  name="fileCardUpload"
+  file="components/preview/file-card.tsx"
+/>
+
+### Uploading (UploadCard, kept until R2)
 
 `UploadCard` lays out like a `FileCard`, so a list swaps one for the other as a file finishes. It shows
 a determinate bar (`progress`), "preparing" while `progress` is `null`, "Finishing upload" once the

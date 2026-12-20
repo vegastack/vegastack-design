@@ -1,4 +1,4 @@
-// @vegastack resource-pill@0.176.0 sha256-8F0LHUbP7EZu+Wlhpt4J0xZItDhaJyW1Reg15TlPtLk=
+// @vegastack resource-pill@0.176.0 sha256-mDYMbDgK2WGzAC1rB4bBnZMx+U+xbr7ytvB6kZt07S0=
 
 "use client";
 
@@ -132,6 +132,7 @@ export interface ResourcePillProps {
  *
  * @example
  * <ResourcePill data={{ kind: "meet", url: "https://meet.google.com/abc-defg-hij", title: "Weekly sync", meta: "Thu 15:00" }} />
+ * @deprecated Kept until R2: use `FileChip` with `resource` (DS-2.28).
  */
 export function ResourcePill({ data, className }: ResourcePillProps) {
   const parent = useInlineChipResolver();

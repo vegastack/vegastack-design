@@ -223,3 +223,103 @@ export function fileCardRow(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `upload`: a file still uploading, laid out as the card it becomes (absorbs `UploadCard`). */
+export function fileCardUpload(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="w-full max-w-xl">
+        <AttachmentGroup layout="list" role="list" aria-label="Files">
+          <FileCard
+            size="grid"
+            name="spec-sheet.pdf"
+            contentType="application/pdf"
+            descriptions={["64 KB"]}
+            file={SPEC}
+          />
+          <FileCard
+            size="grid"
+            name="install-guide.pdf"
+            contentType="application/pdf"
+            upload={{ progress: 64, onCancel: () => {} }}
+          />
+          <FileCard
+            size="grid"
+            name="site-photo.jpg"
+            contentType="image/jpeg"
+            upload={{ progress: null, onCancel: () => {} }}
+          />
+          <FileCard
+            size="grid"
+            name="warranty-scan.tiff"
+            contentType="image/tiff"
+            upload={{
+              progress: 20,
+              error: "Upload failed. Check your connection and retry.",
+              onCancel: () => {},
+              onRetry: () => {},
+            }}
+          />
+        </AttachmentGroup>
+      </div>
+    </Wrapper>
+  );
+}
+
+const NOTES = `# Halo lobby rollout
+
+- Fixtures ship in two lots
+- Ravi walks the east wall at 0:31
+- Priya confirms the 12% discount`;
+
+/** `size="lg"`: the file previewed in place, as a thread shows a file an agent made. */
+export function fileCardLarge(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <FileCard
+        size="lg"
+        url={`data:text/markdown;charset=utf-8,${encodeURIComponent(NOTES)}`}
+        mediaType="text/markdown"
+        filename="halo-rollout.md"
+        bytes={NOTES.length}
+      />
+    </Wrapper>
+  );
+}
+
+/** `size="row"`: the designed row — a 28px tile in the file's type colour, the name, its size at the end. */
+export function fileCardSizeRow(): ReactNode {
+  return (
+    <Wrapper className="items-start">
+      <div className="w-[400px] rounded-card border bg-background px-4 py-3">
+        <AttachmentPreview>
+          <ul role="list" className="-mx-2 flex min-w-0 flex-col">
+            <FileCard
+              size="row"
+              name="Halo lobby layout.pdf"
+              contentType="application/pdf"
+              descriptions={["2.4 MB"]}
+              file={SPEC}
+              actions={menuFor("/preview/spec-sheet.pdf")}
+            />
+            <FileCard
+              size="row"
+              name="Fixture schedule.xlsx"
+              contentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              descriptions={["86 KB"]}
+              href="/preview/fixture-schedule.xlsx"
+              download
+            />
+            <FileCard
+              size="row"
+              name="Orchid drawing markup.png"
+              contentType="image/png"
+              descriptions={["1.1 MB"]}
+              file={LANDSCAPE}
+            />
+          </ul>
+        </AttachmentPreview>
+      </div>
+    </Wrapper>
+  );
+}

@@ -904,7 +904,8 @@
         "@vegastack/link-provider",
         "@vegastack/spinner",
         "@vegastack/file-kind",
-        "@vegastack/resource-kind"
+        "@vegastack/resource-kind",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -917,7 +918,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.176.0",
-        "integrity": "sha256-nCxv/ua4xcTSiseLR9kna0lyGR+V0u9lWE0qdB8n+YA="
+        "integrity": "sha256-eWxCH6aDSOcUpVJ6mwXtCmckJky5u6JngQHPFi9rVEA="
       }
     },
     {
@@ -18105,7 +18106,9 @@
         "@vegastack/file-viewer",
         "@vegastack/image",
         "@vegastack/tooltip",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/file-preview",
+        "@vegastack/file-tile"
       ],
       "files": [
         {
@@ -18118,7 +18121,7 @@
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
         "version": "0.176.0",
-        "integrity": "sha256-Lcn7biTc1w6FAcLve3Y6Zu8K14sKoNgdtjCaBikVJX8="
+        "integrity": "sha256-7WWHGYpkMfBa3VeZo3usDPjaWDvAS3/Xvj6kx/bmbGM="
       }
     },
     {
@@ -19432,7 +19435,7 @@
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
         "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.176.0",
-        "integrity": "sha256-pc+6Sel/3yqp9lHd2zdN/F7n+M6lCW2NVogp3/8wxM4="
+        "integrity": "sha256-rgah4Ftb6iq1DdKBspehN/hXv2TOBW9/EsOeO6LvjS8="
       }
     },
     {
@@ -22316,7 +22319,7 @@
         "whenToUse": "A Doc, Meet, Drive file, Slack message, pull request or other thing of the person's that a connector tool returned or made, named in an answer.",
         "whenNotToUse": "A web page the answer cites (SourceList), a workspace record or person mentioned by id (InlineChip), or a file the agent made (FilePreview).",
         "version": "0.176.0",
-        "integrity": "sha256-8F0LHUbP7EZu+Wlhpt4J0xZItDhaJyW1Reg15TlPtLk="
+        "integrity": "sha256-mDYMbDgK2WGzAC1rB4bBnZMx+U+xbr7ytvB6kZt07S0="
       }
     },
     {

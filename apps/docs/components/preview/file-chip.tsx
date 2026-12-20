@@ -54,3 +54,31 @@ export function fileChipStates(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `resource`: something of the person's own an agent touched, as an inline reference (absorbs `ResourcePill`). */
+export function fileChipResource(): ReactNode {
+  return (
+    <Wrapper className="bg-background">
+      <p className="max-w-prose text-base">
+        The notes are in{" "}
+        <FileChip
+          resource={{
+            kind: "doc",
+            url: "https://docs.google.com/document/d/1Q3pricing",
+            title: "Q3 pricing",
+          }}
+        />{" "}
+        and the call is{" "}
+        <FileChip
+          resource={{
+            kind: "meet",
+            url: "https://meet.google.com/abc-defg-hij",
+            title: "Weekly sync",
+            meta: "Thu 15:00",
+          }}
+        />
+        .
+      </p>
+    </Wrapper>
+  );
+}

@@ -1,15 +1,40 @@
-// @vegastack file-chip@0.176.0 sha256-nCxv/ua4xcTSiseLR9kna0lyGR+V0u9lWE0qdB8n+YA=
+// @vegastack file-chip@0.176.0 sha256-eWxCH6aDSOcUpVJ6mwXtCmckJky5u6JngQHPFi9rVEA=
 
 "use client";
 
 import * as React from "react";
-import { CircleAlert } from "lucide-react";
+import {
+  BookMarked,
+  CalendarDays,
+  CircleAlert,
+  CircleDot,
+  File,
+  GitPullRequest,
+  Hash,
+  Link2,
+  Mail,
+  MessageSquare,
+  Video,
+} from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
-import { AppLink } from "@/components/ui/link-provider";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileKindOf, formatBytes } from "@/lib/file-kind";
+import {
+  InlineChip,
+  InlineChipPreview,
+  InlineChipProvider,
+  inlineChipRestricted,
+  useInlineChipResolver,
+  type InlineChipKindConfig,
+  type InlineChipResolver,
+} from "@/components/ui/inline-chip";
+import {
+  AppLink,
+  linkAction,
+  useLinkProvider,
+} from "@/components/ui/link-provider";
 import { DRIVE_KIND, driveKindOf } from "@/lib/resource-kind";
 
 /* ------------------------------------------------------------------------------------------------
@@ -22,7 +47,15 @@ import { DRIVE_KIND, driveKindOf } from "@/lib/resource-kind";
 /** Props accepted by `FileChip`. */
 export interface FileChipProps {
   /** The file's name, as people saved it. */
-  name: string;
+  name?: string;
+  /**
+   * Something of the person's own that an agent touched — a Google Doc, a Meet call, a pull
+   * request, a Slack message, a record (absorbs `ResourcePill`, DS-2.28): the chip becomes an
+   * inline reference in running text, its type's icon and real title, opening it. A resource the
+   * reader may not open is the restricted chip. With it, the file props are ignored.
+   * @default undefined
+   */
+  resource?: FileChipResource;
   /** Its size in bytes, shown as "2.4 MB". @default undefined */
   size?: number | null;
   /** Its MIME type: picks the icon (the name's extension when absent). @default undefined */
@@ -63,7 +96,15 @@ const FRAME =
  * <FileChip name="Q3 pricing.pdf" size={2_516_582} mimeType="application/pdf" onOpen={() => view(id)} />
  * <FileChip name="Q3 plan" mimeType="application/vnd.google-apps.document" href="https://docs.google.com/document/d/1x" />
  */
-export function FileChip({
+export function FileChip(props: FileChipProps) {
+  if (props.resource)
+    return (
+      <FileChipResourceChip data={props.resource} className={props.className} />
+    );
+  return <FileChipFile {...props} name={props.name ?? ""} />;
+}
+
+function FileChipFile({
   name,
   size,
   mimeType,
@@ -72,7 +113,7 @@ export function FileChip({
   href,
   status,
   className,
-}: FileChipProps) {
+}: FileChipProps & { name: string }) {
   const [thumbFailed, setThumbFailed] = React.useState<string | null>(null);
   const drive = driveKindOf(mimeType);
   const kind = fileKindOf(mimeType, name);
@@ -179,5 +220,144 @@ export function FileChip({
     <span {...shared} className={cn(FRAME, className)}>
       {body}
     </span>
+  );
+}
+
+/** What a resource is: the connector's own kinds, the server's `FileChipResourceKind` twin. */
+export type FileChipResourceKind =
+  | "drive_file"
+  | "folder"
+  | "doc"
+  | "sheet"
+  | "slides"
+  | "meet"
+  | "calendar_event"
+  | "github_pr"
+  | "github_issue"
+  | "github_repo"
+  | "slack_message"
+  | "slack_channel"
+  | "gmail_thread"
+  | "gmail_draft"
+  | "record";
+
+/** A thing a connector tool returned or made, as the chat draws it (a `data-resource` part's data). */
+export interface FileChipResource {
+  /** What it is: picks the icon and the word in the hover card. */
+  kind: FileChipResourceKind;
+  /** Where it opens: another site opens in a new tab, an in-app path in place. */
+  url: string;
+  /** Its real title, as people wrote it: "Q3 pricing", "Weekly sync". */
+  title: string;
+  /** The service's own id (a Drive file id, an event id, `owner/repo#12`). @default undefined */
+  externalId?: string;
+  /** A Drive file's type: its icon follows it. @default undefined */
+  mimeType?: string;
+  /** A short second line in the hover card: "Today 15:00", "#sales". @default undefined */
+  meta?: string;
+}
+
+/** Each kind's icon and word. A Drive file's icon follows its type (`mimeType`). */
+const KINDS: Record<
+  FileChipResourceKind,
+  { icon: React.ReactElement; noun: string }
+> = {
+  drive_file: { icon: <File />, noun: "Drive file" },
+  ...(Object.fromEntries(
+    Object.entries(DRIVE_KIND).map(([kind, { icon: Icon, noun }]) => [
+      kind,
+      { icon: <Icon />, noun },
+    ]),
+  ) as Record<
+    keyof typeof DRIVE_KIND,
+    { icon: React.ReactElement; noun: string }
+  >),
+  meet: { icon: <Video />, noun: "Google Meet" },
+  calendar_event: { icon: <CalendarDays />, noun: "Calendar event" },
+  github_pr: { icon: <GitPullRequest />, noun: "Pull request" },
+  github_issue: { icon: <CircleDot />, noun: "GitHub issue" },
+  github_repo: { icon: <BookMarked />, noun: "GitHub repository" },
+  slack_message: { icon: <MessageSquare />, noun: "Slack message" },
+  slack_channel: { icon: <Hash />, noun: "Slack channel" },
+  gmail_thread: { icon: <Mail />, noun: "Email" },
+  gmail_draft: { icon: <Mail />, noun: "Email draft" },
+  record: { icon: <Link2 />, noun: "Item" },
+};
+
+/** A Drive file's kind by its type: a Doc, Sheet or deck is named as one. */
+function kindOf(ref: FileChipResource): FileChipResourceKind {
+  if (ref.kind !== "drive_file") return ref.kind;
+  return driveKindOf(ref.mimeType) ?? "drive_file";
+}
+
+/** The word for a resource's kind, as its hover card says it ("Google Doc"). */
+export function fileChipResourceNoun(
+  ref: Pick<FileChipResource, "kind" | "mimeType">,
+) {
+  return KINDS[kindOf(ref as FileChipResource)]?.noun ?? KINDS.record.noun;
+}
+
+const CHIP_KINDS: Readonly<Record<string, InlineChipKindConfig>> =
+  Object.fromEntries(
+    Object.entries(KINDS).map(([kind, config]) => [`resource:${kind}`, config]),
+  );
+
+/**
+ * The person's own thing in an answer — its type's icon and its real title, opening it (another
+ * site in a new tab). Never a numbered source.
+ *
+ * @example
+ * <FileChip resource={{ kind: "doc", url: "https://docs.google.com/document/d/1x", title: "Q3 pricing" }} />
+ *
+ * @example
+ * <FileChip resource={{ kind: "meet", url: "https://meet.google.com/abc-defg-hij", title: "Weekly sync", meta: "Thu 15:00" }} />
+ */
+function FileChipResourceChip({
+  data,
+  className,
+}: {
+  data: FileChipResource;
+  className?: string;
+}) {
+  const parent = useInlineChipResolver();
+  // The host's resolver, with the resource kinds added. A resource is a link: the host's
+  // `onOpen` (a file in the viewer, a task in a sheet) and its preview are not asked, and of its
+  // state only a restriction counts.
+  const resolver = React.useMemo<InlineChipResolver>(
+    () => ({
+      ...parent,
+      kinds: { ...parent?.kinds, ...CHIP_KINDS },
+      onOpen: undefined,
+      preview: undefined,
+      state: undefined,
+    }),
+    [parent],
+  );
+  const links = useLinkProvider();
+  const kind = kindOf(data);
+  const chipKind = `resource:${kind}`;
+  const targetId = data.externalId ?? data.url;
+  // The one access check (`inlineChipRestricted`: the id's prefix or the host's state): a resource
+  // the reader may not open is the restricted chip — no title, URL, preview or name.
+  if (inlineChipRestricted(chipKind, targetId, parent))
+    return (
+      <InlineChipProvider value={resolver}>
+        <InlineChip kind={chipKind} label="" restricted className={className} />
+      </InlineChipProvider>
+    );
+  const external = linkAction(data.url, links).kind === "external";
+  return (
+    <InlineChipProvider value={resolver}>
+      <InlineChip
+        kind={chipKind}
+        targetId={targetId}
+        label={data.title}
+        href={data.url}
+        preview={<InlineChipPreview title={data.title} meta={data.meta} />}
+        aria-label={`${data.title}, ${KINDS[kind].noun}${external ? " (opens in new tab)" : ""}`}
+        data-resource-kind={kind}
+        className={className}
+      />
+    </InlineChipProvider>
   );
 }

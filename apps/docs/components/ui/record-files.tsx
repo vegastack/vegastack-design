@@ -1,4 +1,4 @@
-// @vegastack record-files@0.176.0 sha256-pc+6Sel/3yqp9lHd2zdN/F7n+M6lCW2NVogp3/8wxM4=
+// @vegastack record-files@0.176.0 sha256-rgah4Ftb6iq1DdKBspehN/hXv2TOBW9/EsOeO6LvjS8=
 
 "use client";
 
@@ -16,7 +16,6 @@ import type { RowAction } from "@/components/ui/data-table-parts";
 import { Dropzone, type DropzoneActions } from "@/components/ui/dropzone";
 import {
   FileCard,
-  UploadCard,
   type FileCardSource,
   type FileCardThumb,
 } from "@/components/ui/file-card";
@@ -38,7 +37,7 @@ import { formatBytes } from "@/lib/file-kind";
  * or deal's files, a table row's, a page's, a product's, a project's Files tab.
  *
  * It draws what the host passes: the files (`FileCard` rows in the list view, record cards in the
- * grid view), the uploads in flight (`UploadCard`, with progress, Cancel and Try again), a quiet
+ * grid view), the uploads in flight (`FileCard upload`, with progress, Cancel and Try again), a quiet
  * "No files yet" line with Upload when there are none, skeleton rows while `files` is `null`, and
  * the failed load. Files come in by drop, paste (while focus is inside) or the Upload button, and
  * leave by Remove: the row goes at once, a toast offers Undo for ten seconds, and only then does
@@ -447,7 +446,7 @@ export function RecordFiles({
   const card = (file: RecordFile, variant: "row" | "card") => (
     <FileCard
       key={file.id}
-      variant={variant}
+      size={variant === "row" ? "row" : "grid"}
       name={file.name}
       contentType={file.contentType}
       thumb={file.thumb}
@@ -514,19 +513,23 @@ export function RecordFiles({
             data-slot="record-files-uploads"
           >
             {uploads.map((job) => (
-              <UploadCard
+              <FileCard
                 key={job.id}
+                size="grid"
                 name={job.name}
-                type={job.type}
-                progress={job.progress}
-                error={job.error ?? null}
+                contentType={job.type}
                 preview={job.preview}
-                finishing={job.finishing}
-                cancellable={onCancelUpload !== undefined}
-                onCancel={() => onCancelUpload?.(job.id)}
-                onRetry={
-                  onRetryUpload ? () => onRetryUpload(job.id) : undefined
-                }
+                upload={{
+                  progress: job.progress,
+                  error: job.error ?? null,
+                  finishing: job.finishing,
+                  onCancel: onCancelUpload
+                    ? () => onCancelUpload(job.id)
+                    : undefined,
+                  onRetry: onRetryUpload
+                    ? () => onRetryUpload(job.id)
+                    : undefined,
+                }}
               />
             ))}
           </AttachmentGroup>

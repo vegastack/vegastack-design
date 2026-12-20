@@ -811,7 +811,8 @@
         "@vegastack/link-provider",
         "@vegastack/spinner",
         "@vegastack/file-kind",
-        "@vegastack/resource-kind"
+        "@vegastack/resource-kind",
+        "@vegastack/inline-chip"
       ],
       "files": [
         {
@@ -2088,10 +2089,7 @@
         "@vegastack/design-tokens@^0.43.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [
-        "@vegastack/file-kind",
-        "@vegastack/file-tile"
-      ],
+      "registryDependencies": ["@vegastack/file-kind", "@vegastack/file-tile"],
       "files": [
         {
           "path": "packages/ui/registry/ui/thumbnail.tsx",
@@ -14748,7 +14746,9 @@
         "@vegastack/file-viewer",
         "@vegastack/image",
         "@vegastack/tooltip",
-        "@vegastack/person-hover-card"
+        "@vegastack/person-hover-card",
+        "@vegastack/file-preview",
+        "@vegastack/file-tile"
       ],
       "files": [
         {
@@ -23347,10 +23347,7 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/empty"
-      ],
+      "registryDependencies": ["@vegastack/button", "@vegastack/empty"],
       "files": [
         {
           "path": "packages/ui/registry/ui/list-error.tsx",
