@@ -15006,7 +15006,7 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/snooze-menu",
-        "@vegastack/tabs",
+        "@vegastack/scope-tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text"
       ],

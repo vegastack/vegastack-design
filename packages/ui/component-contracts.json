@@ -35363,13 +35363,13 @@
         "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
-        "@vegastack/tabs",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
         "@vegastack/empty",
         "@vegastack/item",
         "@vegastack/meta-line",
-        "@vegastack/snooze-menu"
+        "@vegastack/snooze-menu",
+        "@vegastack/scope-tabs"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -35410,7 +35410,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["inbox-filters", "inbox-filters-tab"]
+              "values": ["inbox-filters"]
             }
           ],
           "cssVariables": []

@@ -1,4 +1,4 @@
-// @vegastack inbox@0.178.0 sha256-pLSXE64GQUfBBHTiPBqSpCH7cPXCEq7PYN1VBeJXtZo=
+// @vegastack inbox@0.178.0 sha256-s8yxCqwPNLWD/IHT2exPFkLBYxuQf8QauLpC2mGCIkc=
 
 "use client";
 
@@ -41,7 +41,7 @@ import { ItemTrailing } from "@/components/ui/item";
 import { MetaStatus, type MetaLineStatus } from "@/components/ui/meta-line";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
 import {
   Tooltip,
   TooltipContent,
@@ -508,14 +508,9 @@ export const INBOX_TABS: readonly InboxTab[] = [
   { value: "done", label: "Done" },
 ];
 
-function FilterCount({ count }: { count?: number }) {
-  if (!count || count <= 0) return null;
-  return (
-    <span className="text-muted-foreground tabular-nums">
-      {count > 99 ? "99+" : count}
-    </span>
-  );
-}
+/** A tab's count: past 99 it reads "99+". */
+const formatInboxCount = (count: number) =>
+  count > 99 ? "99+" : String(count);
 
 /** Props for {@link InboxFilters}. */
 export interface InboxFiltersProps {
@@ -558,28 +553,22 @@ export function InboxFilters({
       // The tabs fold into a dropdown only when they do not fit the row.
       className={cn("flex min-w-0 items-center", className)}
     >
-      <Tabs
+      {/* The one switcher, in place: it folds into one menu only when the tabs do not fit. */}
+      <ScopeTabs
+        mode="state"
+        variant="capsule"
+        label={label}
         value={value}
-        onValueChange={(next) => onValueChange(String(next))}
+        onValueChange={onValueChange}
+        formatCount={formatInboxCount}
+        items={tabs.map((tab) => ({
+          value: tab.value,
+          label: tab.label,
+          // 0 or unset hides the count.
+          count: tab.count && tab.count > 0 ? tab.count : null,
+        }))}
         className="max-w-full min-w-0 grow"
-      >
-        {/* The list pages' segmented tabs, folding by measurement (`overflow="menu"`), so a triage queue
-            reads as a list. */}
-        <TabsList aria-label={label} overflow="menu">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              data-slot="inbox-filters-tab"
-            >
-              {tab.label}
-              {/* A space so the name reads "For you 2"; flex drops it visually. */}
-              {tab.count ? " " : null}
-              <FilterCount count={tab.count} />
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      />
     </div>
   );
 }
