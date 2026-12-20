@@ -14,7 +14,7 @@
 //   with no definition, compiling to nothing, in silence.
 //
 // WHAT COUNTS AS DEFINED
-//   1. Anything in the built `@vegastack/design-tokens/theme.css` or `utilities.css` — the contract
+//   1. Anything in the built `@vegastack/design-tokens/theme.css`, `utilities.css` or `base.css` — the contract
 //      consumers get.
 //      Built, not authored, so a token that fails to survive the Style Dictionary build is not
 //      "defined" here either.
@@ -41,6 +41,9 @@ const THEME = join(ROOT, "packages/design-tokens/dist/theme.css");
 // The shipped utilities declare the custom properties they read (BRD-12 `row-fill`: `--row-fill-color`
 // and `--row-fill-layer`), so a component that sets one is naming a real, published contract.
 const UTILITIES = join(ROOT, "packages/design-tokens/dist/utilities.css");
+// The shipped base layer declares the variables it switches globally: reduced motion sets
+// `--motion-travel` (and `--page-lift`) to zero, and the parts that travel read it with a 1 fallback.
+const BASE = join(ROOT, "packages/design-tokens/dist/base.css");
 // Tailwind v4 ships its own default theme as CSS custom properties (`--spacing`, `--container-*`,
 // `--color-*`, `--text-*`, …). A component that consumes one is consuming a real, defined variable,
 // so the contract for this gate is BOTH themes. Resolved rather than vendored so a Tailwind upgrade
@@ -181,6 +184,7 @@ function contractTokens() {
   return new Set([
     ...declaredIn(THEME),
     ...declaredIn(UTILITIES),
+    ...declaredIn(BASE),
     ...declaredIn(TAILWIND_THEME),
   ]);
 }

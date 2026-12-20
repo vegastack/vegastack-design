@@ -29978,7 +29978,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-KamsHsn3NC/KhMbIo4U9munvWb0sRp5d26Bnh/khhJ0="
+        "integrity": "sha256-s+TH0OSgCY2qjIkYDRy1Uq5M7MKjHn4nInw0w8a//7M="
       }
     },
     {

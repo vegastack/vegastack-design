@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-KamsHsn3NC/KhMbIo4U9munvWb0sRp5d26Bnh/khhJ0=
+// @vegastack pick@0.183.0 sha256-s+TH0OSgCY2qjIkYDRy1Uq5M7MKjHn4nInw0w8a//7M=
 
 "use client";
 
@@ -759,7 +759,7 @@ export interface PickAmountProps {
   currency?: string;
   /** Money (the currency's symbol before the figure) or a percentage (`%` after it). @default "currency" */
   unit?: "currency" | "percent";
-  /** The line under the field: where the presets came from ("12% on Halo's last two quotes"). */
+  /** The line under the field: where the presets came from ("12% on Halo's last two quotes"). Left out, no line. @default undefined */
   note?: React.ReactNode;
   /** The amount, in whole units (or whole percent). */
   value: number | null;
