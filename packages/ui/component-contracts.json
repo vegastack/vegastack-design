@@ -6391,7 +6391,6 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/use-mobile",
         "@vegastack/link-provider"
       ],
       "npmDependencies": [
@@ -10819,7 +10818,7 @@
       "registryType": "registry:ui",
       "title": "Chat Menu",
       "summary": "A menu with the chat's density: tight rows, a blue ✓ and a number shortcut in one right slot, submenus that open on hover or →.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.77.0",
       "family": "chat",
       "wave": "AI/chat",
@@ -23689,7 +23688,7 @@
       "registryType": "registry:ui",
       "title": "Destination Picker",
       "summary": "Choose where something goes — spaces, their folders, recents, search, refusals with a reason.",
-      "status": "preview",
+      "status": "deprecated",
       "since": "0.25.89",
       "family": "forms",
       "wave": "Forms/editing",
@@ -26200,8 +26199,8 @@
       "docsSlug": "/docs/components/drawer",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-mobile",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -26656,6 +26655,10 @@
         "DropdownMenuContent": {
           "attributes": [
             {
+              "name": "data-density",
+              "values": ["compact"]
+            },
+            {
               "name": "data-slot",
               "values": ["dropdown-menu-content", "dropdown-menu-scroller"]
             }
@@ -26735,6 +26738,10 @@
         "DropdownMenuCheckboxItem": {
           "attributes": [
             {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
+            {
               "name": "data-inset",
               "values": []
             },
@@ -26759,6 +26766,10 @@
         },
         "DropdownMenuRadioItem": {
           "attributes": [
+            {
+              "name": "data-icon-tone",
+              "values": [""]
+            },
             {
               "name": "data-inset",
               "values": []
@@ -43781,8 +43792,8 @@
         "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/stepper",
-        "@vegastack/use-mobile",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -53054,6 +53065,7 @@
                 "record-picker-item",
                 "record-picker-kinds",
                 "record-picker-path",
+                "record-picker-pick-folder",
                 "record-picker-select-all"
               ]
             }
@@ -53420,15 +53432,6 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "A context provider; renders no DOM of its own and takes no ref."
-          }
-        },
-        {
-          "name": "TimeZoneScript",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/relative-time.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "An inline script element; accepts no ref."
           }
         },
         {
@@ -54262,7 +54265,7 @@
         "@vegastack/dialog",
         "@vegastack/drawer",
         "@vegastack/sheet",
-        "@vegastack/use-mobile"
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -67649,8 +67652,8 @@
         "@vegastack/responsive-dialog",
         "@vegastack/upload-progress",
         "@vegastack/use-announcer",
-        "@vegastack/use-mobile",
-        "@vegastack/file-tile"
+        "@vegastack/file-tile",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
@@ -69847,9 +69850,9 @@
         "@vegastack/sortable-list",
         "@vegastack/switch",
         "@vegastack/use-roving-focus",
-        "@vegastack/use-mobile",
         "@vegastack/use-drag-reorder",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -71355,8 +71358,8 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -71632,8 +71635,8 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -71790,8 +71793,8 @@
         "@vegastack/relative-time",
         "@vegastack/responsive-dialog",
         "@vegastack/time-field",
-        "@vegastack/use-mobile",
-        "@vegastack/date-time"
+        "@vegastack/date-time",
+        "@vegastack/use-media-query"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -77855,12 +77858,12 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/place-icon"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -78006,7 +78009,6 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/place-icon",
         "@vegastack/picker-row",
         "@vegastack/picker-preferences",
@@ -85044,6 +85046,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
+          }
+        },
+        {
+          "name": "MediaQueryTier",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/use-media-query.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

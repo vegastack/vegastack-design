@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.176.0 sha256-68tF1ROsXWnQEkuHFvwo4/t515+uM3AUfbrWCraFw1I=
+// @vegastack multi-step-form@0.176.0 sha256-kZtw1fSAM074Kdd2k9RWSBGurWKrzxZ3UI+A2Jv+FJA=
 
 "use client";
 
@@ -28,7 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 
 /* ---
 `MultiStepForm` is the flow around a `Stepper`: it owns sequencing, guards, locking,
@@ -509,7 +509,7 @@ export function MultiStepForm({
   ...props
 }: MultiStepFormProps) {
   const refusalId = React.useId();
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   const visible = React.useMemo(
     () => steps.filter((s) => s.when !== false),

@@ -1,4 +1,4 @@
-// @vegastack use-media-query@0.26.4 sha256-RqAo9x85XaGDLJQROYSzLG0rI6nx7npYMzN7Oi67m2k=
+// @vegastack use-media-query@0.26.4 sha256-2fxLbI+wYNgWonC8OIRycXcHIfFLQGPL3VzyBk0ci5g=
 
 "use client";
 
@@ -95,6 +95,23 @@ function subscribeTo(query: string, onStoreChange: () => void): () => void {
   };
 }
 
+/**
+ * The layout tiers by name (`utilities.css` › LAYOUT TIERS): `phone` below 40rem, `tablet`
+ * 40–64rem, `laptop` from 64rem up (wide screens included).
+ */
+export type MediaQueryTier = "phone" | "tablet" | "laptop";
+
+/** Each tier's query; the values are the tier boundaries, spelled literally (see `utilities.css`). */
+const TIER_QUERIES: Record<MediaQueryTier, string> = {
+  phone: "(width < 40rem)",
+  tablet: "(40rem <= width < 64rem)",
+  laptop: "(width >= 64rem)",
+};
+
+function isTier(query: string): query is MediaQueryTier {
+  return query === "phone" || query === "tablet" || query === "laptop";
+}
+
 function readQuery(query: string): boolean {
   // Always the live answer: a cached one can lag the viewport (or a replaced `matchMedia`) until
   // a change event lands. Only the subscription is shared.
@@ -113,21 +130,22 @@ function readQuery(query: string): boolean {
  * exists for the cases where JavaScript genuinely has to take a different code path (mount a
  * `Sheet` instead of a rail, skip a `requestAnimationFrame` loop entirely).
  *
- * @param query - Any media query string, exactly as CSS would spell it
- *   (`'(max-width: 767px)'`, `'(pointer: coarse)'`).
+ * @param query - A layout tier (`"phone"`, `"tablet"`, `"laptop"`), or any media query string
+ *   exactly as CSS would spell it (`'(pointer: coarse)'`). The tiers replace `useIsMobile`.
  *
  * @example
- * // Mount a modal nav instead of a rail below 768px, correct on the server too.
- * const isNarrow = useMediaQuery('(max-width: 767px)', { serverFallback: true });
+ * // Mount a sheet instead of a popover on a phone, correct on the server too.
+ * const phone = useMediaQuery("phone", { serverFallback: true });
  *
  * @example
  * // Branch on pointer type
  * const isCoarse = useMediaQuery('(pointer: coarse)');
  */
 export function useMediaQuery(
-  query: string,
+  tierOrQuery: MediaQueryTier | (string & {}),
   { serverFallback = false }: UseMediaQueryOptions = {},
 ): boolean {
+  const query = isTier(tierOrQuery) ? TIER_QUERIES[tierOrQuery] : tierOrQuery;
   const subscribe = React.useCallback(
     (onStoreChange: () => void) => subscribeTo(query, onStoreChange),
     [query],

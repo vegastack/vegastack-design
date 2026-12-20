@@ -1,4 +1,4 @@
-// @vegastack place-icon-picker@0.182.0 sha256-C6GCHC3/Xn7lEyL3YNMJCnP6OAdH28Q5rF6vaZjnmhQ=
+// @vegastack place-icon-picker@0.182.0 sha256-RWljcjzOVGSbRFRzql/VuPCdV+CJclmHi3fp5TzPsMg=
 
 "use client";
 import * as React from "react";
@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/tooltip";
 import { HUE_COLORS } from "@/components/ui/color-picker";
 import type { AvatarHue } from "@/components/ui/avatar";
-import { IconGlyph } from "@/components/ui/icon-glyph";
 import {
   PlaceIcon,
   placeIconOf,
@@ -198,13 +197,16 @@ export function PlaceIconPicker({
         category: entry.category,
         keywords: [entry.name, ...entry.tags, ...entry.aliases],
         glyph: (
-          <IconGlyph
-            value={{ kind: "icon", name: entry.name }}
+          <PlaceIcon
+            kind={kind}
+            variant="glyph"
+            size="2xs"
+            icon={{ kind: "icon", name: entry.name }}
             hue={effectiveHue}
           />
         ),
       })),
-    [catalogue, effectiveHue],
+    [catalogue, effectiveHue, kind],
   );
   const select = (key: string) => {
     if (!catalogue?.isIconName(key)) return;
@@ -316,16 +318,19 @@ export function PlaceIconPicker({
               )!;
               return [
                 category,
-                <IconGlyph
+                <PlaceIcon
                   key={category}
+                  kind={kind}
+                  variant="glyph"
+                  size="2xs"
                   className="text-muted-foreground"
-                  value={{ kind: "icon", name: entry.name }}
+                  icon={{ kind: "icon", name: entry.name }}
                 />,
               ];
             }),
           )
         : undefined,
-    [catalogue],
+    [catalogue, kind],
   );
   const content = (
     <PickerRow

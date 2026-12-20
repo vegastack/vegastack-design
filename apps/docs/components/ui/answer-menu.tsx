@@ -1,4 +1,4 @@
-// @vegastack answer-menu@0.182.0 sha256-G5uRy3Feml/nQTBn6dIgZuulGhHaw1PhX8FQwXawqts=
+// @vegastack answer-menu@0.182.0 sha256-cyoqgjCpN2QD6SzOs7sy0NCBydCR6Qh4wJK+k/kohAQ=
 
 "use client";
 
@@ -42,7 +42,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { formatDate, toCalendarDay } from "@/lib/date-time";
 
 /* ------------------------------------------------------------------ shapes */
@@ -678,7 +678,7 @@ export function AnswerMenu({
   shortcut = "R",
   className,
 }: AnswerMenuProps) {
-  const phoneNow = useIsMobile(PHONE_BREAKPOINT);
+  const phoneNow = useMediaQuery("phone");
   const [open, setOpen] = React.useState(false);
   const [step, setStep] = React.useState<RequestAnswer | null>(null);
   // The form chosen on opening stays until it closes, so a resize across 640px keeps a draft.
@@ -992,7 +992,7 @@ export function AnswerPair({
   error,
   className,
 }: AnswerPairProps) {
-  const phoneNow = useIsMobile(PHONE_BREAKPOINT);
+  const phoneNow = useMediaQuery("phone");
   const [open, setOpen] = React.useState<string | null>(null);
   // The form chosen on opening stays until it closes, so a resize across 640px keeps a draft.
   const [heldPhone, setHeldPhone] = React.useState(phoneNow);

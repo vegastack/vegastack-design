@@ -198,7 +198,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-AC0wDonQ+rBHJ3+PF1WZyY/rGtrmlMLfPm1hxwyIfNw="
+        "integrity": "sha256-t8gMezAynwI4j2pHPqyAm4YHObl9HRMI7XCMQLsOjDw="
       }
     },
     {
@@ -1248,7 +1248,6 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/use-mobile",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -1262,7 +1261,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.176.0",
-        "integrity": "sha256-x21zO6IhADY+xKhHqrCaHWsIgKicuJ/wRikzgjdw2vY="
+        "integrity": "sha256-YoEjbYDyByAKstEj0Ns9Y6XuodcCTTRJuROi85qRKd8="
       }
     },
     {
@@ -3633,7 +3632,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/use-modal-inert"
       ],
       "files": [
@@ -3647,7 +3646,7 @@
         "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
         "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.176.0",
-        "integrity": "sha256-esHZJApJPGrylt9y+Vw4W5u5NLbMVGamdUPja6JJsP8="
+        "integrity": "sha256-9jPLf00bAVtMVmXjsZk2wB/ZQhtorX9nxy73K3HHq7o="
       }
     },
     {
@@ -3680,7 +3679,7 @@
         "whenToUse": "A list of actions or option toggles anchored to a button — row actions, an account menu, a view switcher. A two-line row composes ItemTitle + ItemDescription, and the description is the row's accessible description — including a disabled row's reason.",
         "whenNotToUse": "Choosing a form value (Select), navigating between pages (NavigationMenu), or content the user reads (Popover).",
         "version": "0.176.0",
-        "integrity": "sha256-VcItUYlOKf7inTs9xXeJUyyUC1zwcyJqgI2OY9eNVyI="
+        "integrity": "sha256-9HmD/VUxfTeTmIjdm0szkCH2z2iXH0/nHvFBR8FtiAc="
       }
     },
     {
@@ -3734,7 +3733,7 @@
         "@vegastack/responsive-dialog",
         "@vegastack/upload-progress",
         "@vegastack/use-announcer",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/file-tile"
       ],
       "files": [
@@ -3748,7 +3747,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.178.0",
-        "integrity": "sha256-fo9yHqf71KDt8K4/MrUYwbIKrcc/+fiAGQMHBjIsKXE="
+        "integrity": "sha256-MEosMmgOEqhZDbESnYU/I42ZxnO4/QweFEB3stJtDWA="
       }
     },
     {
@@ -18904,7 +18903,7 @@
         "whenToUse": "Linking, relating, attaching or inserting records of several kinds: a relation field, a mention target, a block source, a Link to… dialog, an Add from… dialog that browses folders.",
         "whenNotToUse": "A fixed option list (Select, SearchableSelect), people (PeoplePicker) or a place to move something (DestinationPicker).",
         "version": "0.176.0",
-        "integrity": "sha256-PxvnvblmkKO8QZkCQ3U3VpgqQU+8NcZz6FvsaWuT3pc="
+        "integrity": "sha256-vR4+Ut/D/IM5tKNkzL+fg1g+kCaVuwYnL9rfpSY6gyg="
       }
     },
     {
@@ -18939,7 +18938,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.176.0",
-        "integrity": "sha256-8ioVNQSqT9NBI++6mGmP+lMTBj6zDDwTfiJ8RQO/kFs="
+        "integrity": "sha256-Pq8o3kGaTRrKY8z+lvcDnQoGIip0M+BHNtuE2KA0k4c="
       }
     },
     {
@@ -18995,7 +18994,7 @@
         "@vegastack/dialog",
         "@vegastack/drawer",
         "@vegastack/sheet",
-        "@vegastack/use-mobile"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -19008,7 +19007,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.176.0",
-        "integrity": "sha256-b4Bu+dpWWZUjIjgViISeHGqt+q6KMvBHKqrzXpH+jsk="
+        "integrity": "sha256-+e7zN6aCobvNEQsKafBOVhnxRyg5U4xp8lCFwZBeC18="
       }
     },
     {
@@ -19703,7 +19702,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.176.0",
-        "integrity": "sha256-x+5ZZa/NmoolJWY8Ue5bIisiap5Hg1LWBlzVDMlIVf4="
+        "integrity": "sha256-jRvpqWxWbdZKLFgIjYwVSJqQoZdY2b7v6WpNGKGj5CM="
       }
     },
     {
@@ -21227,7 +21226,7 @@
         "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/stepper",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/tooltip"
       ],
       "files": [
@@ -21241,7 +21240,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.176.0",
-        "integrity": "sha256-68tF1ROsXWnQEkuHFvwo4/t515+uM3AUfbrWCraFw1I="
+        "integrity": "sha256-kZtw1fSAM074Kdd2k9RWSBGurWKrzxZ3UI+A2Jv+FJA="
       }
     },
     {
@@ -23527,7 +23526,7 @@
         "whenToUse": "Picking a model, an effort level or a scope from a chat's composer or header.",
         "whenNotToUse": "A general actions menu (DropdownMenu), a searchable list (Combobox), or a long setting form (Select).",
         "version": "0.176.0",
-        "integrity": "sha256-KopkxzR7G9JsVdTkqa8IKHFTlhlqSnhgX9Mn71GyuVQ="
+        "integrity": "sha256-/nCNF4/iMY6HpxyBWBBzF0MbmilUZ1LuQ5Af4SpgYE0="
       }
     },
     {
@@ -24186,7 +24185,7 @@
         "whenToUse": "JavaScript genuinely has to branch on a media query — mounting a different component tree, skipping a requestAnimationFrame loop, enabling pointer drag.",
         "whenNotToUse": "A purely visual responsive change: a Tailwind breakpoint or a container query does it in CSS with no hydration cost.",
         "version": "0.26.4",
-        "integrity": "sha256-RqAo9x85XaGDLJQROYSzLG0rI6nx7npYMzN7Oi67m2k="
+        "integrity": "sha256-2fxLbI+wYNgWonC8OIRycXcHIfFLQGPL3VzyBk0ci5g="
       }
     },
     {
@@ -24212,7 +24211,7 @@
         "whenToUse": "Switching a layout between desktop and mobile treatments (e.g. Sidebar's rail vs. Sheet mode) based on real viewport width.",
         "whenNotToUse": "CSS-only responsive layout — reach for a Tailwind breakpoint utility instead when no JS branching is needed.",
         "version": "0.26.4",
-        "integrity": "sha256-AblgQcr2G2i4NX+WPDG4COKLUWevjmJ6bKH7Hsud6xA="
+        "integrity": "sha256-snptDT3BxE814aJfoypE6u7dTKVlZwANdsHb+FO+82Y="
       }
     },
     {
@@ -27886,7 +27885,7 @@
         "@vegastack/sortable-list",
         "@vegastack/switch",
         "@vegastack/use-roving-focus",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/use-drag-reorder",
         "@vegastack/icon-tile"
       ],
@@ -27901,7 +27900,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.176.0",
-        "integrity": "sha256-d3QvuK/BG0jbdEnLip/6Ix2/xUmScfQQsRxtUgvSa6k="
+        "integrity": "sha256-sDZxi/ge9s+9XGRTnGshk60oonmNNTvQMl6K7Gn6Du8="
       }
     },
     {
@@ -28256,7 +28255,7 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -28270,7 +28269,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-+OnLMbm7GoyKo639KcA6N7Lne2LDGWMwbd6tWlloF7U="
+        "integrity": "sha256-bj6HxLdiv4C0Q5RBAZT7UN4PhUJJ4yuwhNiuweTHRHI="
       }
     },
     {
@@ -28301,7 +28300,7 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -28315,7 +28314,7 @@
         "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.182.0",
-        "integrity": "sha256-G5uRy3Feml/nQTBn6dIgZuulGhHaw1PhX8FQwXawqts="
+        "integrity": "sha256-cyoqgjCpN2QD6SzOs7sy0NCBydCR6Qh4wJK+k/kohAQ="
       }
     },
     {
@@ -28339,7 +28338,7 @@
         "@vegastack/relative-time",
         "@vegastack/responsive-dialog",
         "@vegastack/time-field",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -28353,7 +28352,7 @@
         "whenToUse": "Putting an Inbox item or a Home card away until a later time, from the choices the server serves.",
         "whenNotToUse": "Setting a due date or a reminder on a record (DatePicker), or muting a kind of notification for good (the notification settings).",
         "version": "0.176.0",
-        "integrity": "sha256-FtNr+oBDuIEDL3ZwKqPLvRKjHWHREljeAEwU/YsFM28="
+        "integrity": "sha256-Z8fkGbd0j5hXHB8urtW3EkCgvM178vBkAchkZR0cJ0o="
       }
     },
     {
@@ -29269,8 +29268,8 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
+        "@vegastack/place-icon",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
@@ -29287,7 +29286,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.176.0",
-        "integrity": "sha256-6TBTaLIKj1oV+4npHQecYOU+UBn2AWe54983bgmWvDA="
+        "integrity": "sha256-XFPSXQNm5hym9T8fsQ7U3GtlXqKcH/AX08BGq+6N++w="
       }
     },
     {
@@ -29308,7 +29307,6 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/place-icon",
         "@vegastack/picker-row",
         "@vegastack/picker-preferences",
@@ -29326,7 +29324,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.182.0",
-        "integrity": "sha256-C6GCHC3/Xn7lEyL3YNMJCnP6OAdH28Q5rF6vaZjnmhQ="
+        "integrity": "sha256-RWljcjzOVGSbRFRzql/VuPCdV+CJclmHi3fp5TzPsMg="
       }
     },
     {
