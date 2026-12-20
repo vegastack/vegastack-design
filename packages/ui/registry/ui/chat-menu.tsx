@@ -1,4 +1,4 @@
-// @vegastack chat-menu@0.176.0 sha256-KopkxzR7G9JsVdTkqa8IKHFTlhlqSnhgX9Mn71GyuVQ=
+// @vegastack chat-menu@0.176.0 sha256-/nCNF4/iMY6HpxyBWBBzF0MbmilUZ1LuQ5Af4SpgYE0=
 
 "use client";
 
@@ -72,6 +72,10 @@ export interface ChatMenuProps {
 }
 
 /**
+ * @deprecated Use `DropdownMenu density="compact"`: radio or checkbox rows carry the ✓ (in
+ * `check`), `aria-keyshortcuts="1"` makes a number key pick a row, `ItemDescription` is the hint
+ * line, and a Tooltip around a row its purpose — DS-2.29. Retires in R2.
+ *
  * A menu with the chat's density — one column, tight rows, no empty detail pane — for picking a
  * model, an effort level, a scope. An item can carry a number shortcut: while the menu is open,
  * pressing that key picks it. → opens a submenu (Base UI). The selected item's ✓ is primary

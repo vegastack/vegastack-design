@@ -919,3 +919,70 @@ export function dropdownMenuDescriptionLine(): ReactNode {
     </Wrapper>
   );
 }
+
+/** Compact: the composer's model picker — 32px rows, the ✓ in `check`, number keys that pick. */
+export function dropdownMenuCompact(): ReactNode {
+  const [model, setModel] = React.useState("opus");
+  const [effort, setEffort] = React.useState("medium");
+  const models = [
+    { value: "opus", label: "Opus 5.5", hint: "Most capable" },
+    { value: "sonnet", label: "Sonnet 5.5", hint: "Everyday work" },
+    { value: "haiku", label: "Haiku 5", hint: "Fastest" },
+  ];
+  const label = models.find((m) => m.value === model)?.label;
+  return (
+    <Wrapper>
+      <DropdownMenu density="compact">
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              className="font-normal text-muted-foreground"
+            />
+          }
+        >
+          {label} · {effort === "high" ? "High" : "Medium"}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="top" align="end">
+          <DropdownMenuRadioGroup value={model} onValueChange={setModel}>
+            {models.map((m, index) => (
+              <DropdownMenuRadioItem
+                key={m.value}
+                value={m.value}
+                aria-keyshortcuts={String(index + 1)}
+              >
+                <ItemContent>
+                  <ItemTitle>{m.label}</ItemTitle>
+                  <ItemDescription>{m.hint}</ItemDescription>
+                </ItemContent>
+                {m.value !== model ? (
+                  <DropdownMenuShortcut aria-hidden>
+                    <span className="tabular-nums">{index + 1}</span>
+                  </DropdownMenuShortcut>
+                ) : null}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <span className="min-w-0 flex-1 truncate">Effort</span>
+              <span className="text-xs text-muted-foreground">
+                {effort === "high" ? "High" : "Medium"}
+              </span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup value={effort} onValueChange={setEffort}>
+                <DropdownMenuRadioItem value="medium">
+                  Medium
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </Wrapper>
+  );
+}

@@ -184,3 +184,38 @@ test("D3: arrow keys reach a disabled item and Enter does nothing", async () => 
   await userEvent.keyboard("{Enter}");
   expect(onClick).not.toHaveBeenCalled();
 });
+
+test("compact: a row's number key picks it and closes the menu; a disabled row's key does nothing", async () => {
+  function Picker({ onModel }: { onModel: (value: string) => void }) {
+    return (
+      <DropdownMenu density="compact">
+        <DropdownMenuTrigger>Model</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuRadioGroup value="sonnet" onValueChange={onModel}>
+            <DropdownMenuRadioItem value="sonnet" aria-keyshortcuts="1">
+              Sonnet 5.5
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="opus" aria-keyshortcuts="2">
+              Opus 5.5
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="haiku" aria-keyshortcuts="3" disabled>
+              Haiku 5
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+  const onModel = vi.fn();
+  const screen = await render(<Picker onModel={onModel} />);
+  await userEvent.click(screen.getByRole("button", { name: "Model" }));
+  await expect.poll(() => slot("content")).not.toBeNull();
+  expect(slot("content")?.dataset.density).toBe("compact");
+  await userEvent.keyboard("{ArrowDown}");
+  await userEvent.keyboard("3");
+  expect(onModel).not.toHaveBeenCalled();
+  expect(slot("content")).not.toBeNull();
+  await userEvent.keyboard("2");
+  expect(onModel).toHaveBeenCalledWith("opus", expect.anything());
+  await expect.poll(() => slot("content")).toBeNull();
+});
