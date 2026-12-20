@@ -1,4 +1,4 @@
-// @vegastack review-block@0.183.0 sha256-aIep3ck1Uh34xXA5xAYwLqaEwxgJjh51TNvPyMfMLI4=
+// @vegastack review-block@0.183.0 sha256-Bf2s8ZekTjbVEqK2kSjGptcsBP0cReFAUx+quMMT15E=
 
 "use client";
 
@@ -114,6 +114,13 @@ export interface ReviewBlockProps extends Omit<
   layout?: "card" | "list";
   /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
   barStart?: React.ReactNode;
+  /**
+   * Whether this person may apply (confirm) the changes. `false` — someone who may read the
+   * suggestions but not act on them — shows the rows with no picks, no Select all and no
+   * Apply, Confirm, Edit or Discard.
+   * @default true
+   */
+  canApply?: boolean;
 }
 
 function WarningLine({ children }: { children: React.ReactNode }) {
@@ -217,6 +224,7 @@ function ReviewBlock({
   onRetry,
   layout = "card",
   barStart,
+  canApply = true,
   className,
   ...props
 }: ReviewBlockProps) {
@@ -235,6 +243,7 @@ function ReviewBlock({
         results={results}
         onRetry={onRetry}
         barStart={barStart}
+        canApply={canApply}
         className={className}
         {...props}
       />
@@ -270,7 +279,7 @@ function ReviewBlock({
       data-review-state={state}
       className={className}
       actions={
-        settled ? undefined : (
+        settled || !canApply ? undefined : (
           <>
             <Button
               data-action="apply"
@@ -318,7 +327,7 @@ function ReviewBlock({
               data-new={item.href ? undefined : ""}
               className="flex min-w-0 items-start gap-2 py-2 first:pt-0 last:pb-0"
             >
-              {selectable && !settled ? (
+              {selectable && canApply && !settled ? (
                 <Checkbox
                   id={checkboxId}
                   aria-label={`Include ${item.title}`}
@@ -420,13 +429,27 @@ function ReviewList({
   results,
   onRetry,
   barStart,
+  canApply = true,
   className,
   ...props
 }: ReviewListProps) {
   const headingId = React.useId();
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const applyRef = React.useRef<HTMLButtonElement>(null);
   const applying = state === "applying";
   const settled = state === "settled";
+  const acting = canApply && !settled;
   const picked = new Set(selected ?? []);
+  // Settling removes the bar that held focus: focus goes to the heading, which the status below
+  // reads out with the outcome.
+  React.useEffect(() => {
+    if (!settled) return;
+    const active = document.activeElement;
+    const lost = active === null || active === document.body;
+    if (lost || sectionRef.current?.contains(active))
+      headingRef.current?.focus({ preventScroll: true });
+  }, [settled]);
   const set = (next: Set<number>) =>
     onSelectedChange?.([...next].sort((a, b) => a - b));
   const toggle = (index: number, on: boolean) => {
@@ -437,6 +460,7 @@ function ReviewList({
   };
   return (
     <section
+      ref={sectionRef}
       data-slot="review-block"
       data-layout="list"
       data-review-state={state}
@@ -446,14 +470,19 @@ function ReviewList({
       {...props}
     >
       <div className="mb-1 flex h-7 items-center gap-2 text-sm">
-        <h3 id={headingId} className="font-medium">
+        <h3
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-medium outline-none"
+        >
           {title}
         </h3>
         {settled ? (
           settledLine ? (
             <span className="text-muted-foreground">· {settledLine}</span>
           ) : null
-        ) : (
+        ) : !canApply ? null : (
           <span
             data-slot="review-block-count"
             className="text-muted-foreground tabular-nums"
@@ -462,12 +491,18 @@ function ReviewList({
           </span>
         )}
         <span className="flex-1" />
-        {!settled && onSelectedChange && picked.size < items.length ? (
+        {acting && onSelectedChange && picked.size < items.length ? (
           <Button
             variant="inline"
             data-action="select-all"
             disabled={applying}
-            onClick={() => set(new Set(items.map((_, index) => index)))}
+            onClick={() => {
+              set(new Set(items.map((_, index) => index)));
+              // Select all leaves with everything picked: focus moves on to Confirm.
+              requestAnimationFrame(() =>
+                applyRef.current?.focus({ preventScroll: true }),
+              );
+            }}
             className="text-small"
           >
             Select all
@@ -485,7 +520,7 @@ function ReviewList({
               data-warning={item.warning ? "" : undefined}
               className="flex min-h-13 min-w-0 items-center gap-3 px-2 py-2 row-surface [--row-inset:calc(var(--spacing)*-2)] hover:bg-state-hover"
             >
-              {settled ? null : (
+              {!acting ? null : (
                 <Checkbox
                   aria-label={`Include ${item.title}`}
                   checked={picked.has(index)}
@@ -530,7 +565,20 @@ function ReviewList({
           );
         })}
       </ul>
-      {settled ? null : (
+      <span
+        data-slot="review-block-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {settled
+          ? settledLine
+          : acting
+            ? `${picked.size} of ${items.length} selected`
+            : null}
+      </span>
+      {!acting ? null : (
         <div
           data-slot="review-block-bar"
           className="sticky bottom-3 z-10 mt-4 flex h-14 items-center gap-3 rounded-capsule capsule-scope bg-background px-2 shadow-composer"
@@ -550,6 +598,7 @@ function ReviewList({
             Discard
           </Button>
           <Button
+            ref={applyRef}
             data-action="apply"
             size="sm"
             loading={applying}

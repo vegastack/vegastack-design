@@ -76,6 +76,8 @@ A list whose rows share one bulk action ("Move to…") passes just that; without
   the actions and ×. Compose the actions as `ActionBarButton` so each joins it.
 - The count is announced politely as it changes ("3 selected"); "all matching" is said once taken.
 - With nothing selected the bar is `inert`: nothing hidden stays focusable.
+- While `pending`, the actions and "Select all matching" are held, so the selection can't change
+  under a bulk action in flight.
 
 | Key                                 | Action                                                  |
 | ----------------------------------- | ------------------------------------------------------- |

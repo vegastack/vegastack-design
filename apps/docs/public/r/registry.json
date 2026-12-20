@@ -92,7 +92,7 @@
         "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
         "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
         "version": "0.183.0",
-        "integrity": "sha256-GSIAhuwc5v9pYG06zcV8HG/hHNZJ8x/bJddLbKPlvT0="
+        "integrity": "sha256-oiisWergwM0utPH9Jeq1ahYbeA5gARpniDSgVzsFPbA="
       }
     },
     {
@@ -510,7 +510,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.183.0",
-        "integrity": "sha256-x+GI0s02c+hcHd74qrRQ4w2zjWN333O94FyURm0X9lA="
+        "integrity": "sha256-vZOsiyJMMRxMv0vfwlRTyJuNylVGFHozf1OFx24/Ew0="
       }
     },
     {
@@ -662,7 +662,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-jlhLqHU/LhBBGXR2L2dGBfdxWewVYy3Y8SvifyHdHGk="
+        "integrity": "sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE="
       }
     },
     {
@@ -23391,7 +23391,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.183.0",
-        "integrity": "sha256-aIep3ck1Uh34xXA5xAYwLqaEwxgJjh51TNvPyMfMLI4="
+        "integrity": "sha256-Bf2s8ZekTjbVEqK2kSjGptcsBP0cReFAUx+quMMT15E="
       }
     },
     {
@@ -27585,7 +27585,7 @@
         "whenToUse": "An in-page state change should cross-fade or morph instead of jumping — switching a view, reordering, opening a detail pane.",
         "whenNotToUse": "A component's own enter/exit (use Base UI's lifecycle styles or the motion-* utilities), or anything that must animate in every browser.",
         "version": "0.183.0",
-        "integrity": "sha256-pm64WfWTHBe0N0e6hQd7a8xB8DtaewvaINYAZ+0IPsY="
+        "integrity": "sha256-w5FMi46pHe1dRpxw40ioQGqxiMIBPrlotXTVRuyl3/E="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack use-view-transition@0.183.0 sha256-pm64WfWTHBe0N0e6hQd7a8xB8DtaewvaINYAZ+0IPsY=
+// @vegastack use-view-transition@0.183.0 sha256-w5FMi46pHe1dRpxw40ioQGqxiMIBPrlotXTVRuyl3/E=
 
 "use client";
 
@@ -141,12 +141,18 @@ export function useViewTransition(
   options: ViewTransitionOptions = {},
 ): UseViewTransitionResult {
   const [pending, setPending] = React.useState(false);
-  const { skipIfRunning } = options;
+  const { skipIfRunning, onFinished } = options;
+  // The latest callback, so an inline arrow doesn't make `start` change every render.
+  const finished = React.useRef(onFinished);
+  finished.current = onFinished;
   const start = React.useCallback(
     async (update: () => void | Promise<void>) => {
       setPending(true);
       try {
-        await startViewTransition(update, { skipIfRunning });
+        await startViewTransition(update, {
+          skipIfRunning,
+          onFinished: () => finished.current?.(),
+        });
       } finally {
         setPending(false);
       }

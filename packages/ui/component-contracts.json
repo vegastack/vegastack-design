@@ -1355,7 +1355,8 @@
       ],
       "invariants": [
         "Select all offers the matching rows until every one is selected, then says so",
-        "× clears, and with nothing selected the bar is inert"
+        "× clears, and with nothing selected the bar is inert",
+        "Select all matching is held while a bulk action is pending"
       ],
       "testFiles": ["packages/ui/registry/ui/selection-bar.test.tsx"],
       "coverage": {
@@ -14481,13 +14482,20 @@
             "results",
             "failed-row",
             "list",
-            "warning"
+            "warning",
+            "read-only"
           ],
           "evidence": "packages/ui/registry/ui/review-block.tsx + packages/ui/registry/ui/review-block.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["checkbox-named", "busy", "alert-error"],
+          "values": [
+            "checkbox-named",
+            "busy",
+            "alert-error",
+            "live-status",
+            "focus-restore"
+          ],
           "evidence": "packages/ui/registry/ui/review-block.test.tsx"
         },
         "visual": {
@@ -14527,7 +14535,8 @@
       "invariants": [
         "Apply waits for a pick; while applying the buttons are held",
         "A failed row says why and retries on its own",
-        "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row"
+        "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row",
+        "Someone who can’t confirm sees no picks, Select all or Confirm; the list announces its count and settling moves focus to its heading"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -53850,7 +53859,8 @@
         "The panel toggle and Cmd+. hide and show the panel and report each choice",
         "Escape closes only a floating panel, focus back on the toggle; a page click closes it",
         "Folds report each change and app fold state wins; reveal opens a hidden panel and section",
-        "Focus returns to the toggle when a floating panel docks; a phone never pops the sheet itself"
+        "Focus returns to the toggle when a floating panel docks; a phone never pops the sheet itself",
+        "A reopen during the close keeps the panel’s transition name until the reopen finishes"
       ],
       "testFiles": ["packages/ui/registry/ui/record-layout.test.tsx"],
       "coverage": {
@@ -70271,7 +70281,8 @@
         "Named only reports its toggle; arrow keys move the selection, across day groups too",
         "Scrolling to the end asks for the next page",
         "Restore offers only a previewed version that is not the current one",
-        "The server-rendered list is axe-clean before it hydrates"
+        "The server-rendered list is axe-clean before it hydrates",
+        "Tab leaves the list for Restore without previewing another version"
       ],
       "testFiles": ["packages/ui/registry/ui/version-list.test.tsx"],
       "coverage": {
@@ -88161,7 +88172,8 @@
       "npmDependencies": [],
       "invariants": [
         "Under reduced motion the update runs directly",
-        "onFinished runs once the update has run, with or without a transition"
+        "onFinished runs once the update has run, with or without a transition",
+        "The hook forwards onFinished"
       ],
       "testFiles": ["packages/ui/registry/ui/use-view-transition.test.tsx"],
       "coverage": {

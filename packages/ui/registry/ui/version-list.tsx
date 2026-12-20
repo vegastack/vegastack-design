@@ -1,4 +1,4 @@
-// @vegastack version-list@0.183.0 sha256-jlhLqHU/LhBBGXR2L2dGBfdxWewVYy3Y8SvifyHdHGk=
+// @vegastack version-list@0.183.0 sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE=
 
 "use client";
 
@@ -267,6 +267,7 @@ export function VersionList({
               date={version.at}
               variant="time"
               title={false}
+              focusable={false}
               timeZone={timeZone}
               className="tabular-nums"
             />
@@ -277,6 +278,8 @@ export function VersionList({
               withTime
               capitalize
               now={now}
+              // An option holds no tab stop of its own: the list is one (its roving focus).
+              focusable={false}
               className="tabular-nums"
             />
           )}
@@ -324,6 +327,7 @@ export function VersionList({
                   // Alone on its line (no author before it): it starts the line.
                   capitalize={!version.author}
                   now={now}
+                  focusable={false}
                   className="shrink-0 tabular-nums"
                 />
               </>

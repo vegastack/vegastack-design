@@ -51,6 +51,17 @@ import {
 import { textEditSchema } from "../lib/text-edit-schema";
 import { Field as BaseField } from "@base-ui/react/field";
 
+/**
+ * A media or link panel's field takes focus a frame or more after it mounts (`useFocusOnShow`
+ * waits for its menu to attach). Wait for that focus, not for the field to exist, before typing:
+ * keys sent in between land in the editor, and under load the gap is wide enough to lose them.
+ */
+async function focusedField(label: string) {
+  await vi.waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(label),
+  );
+}
+
 /** The `@` menu kinds a host names (`TextEditMentions.kinds`), in this order. */
 const TEST_KINDS: Record<string, { noun: string; plural: string }> = {
   user: { noun: "Person", plural: "People" },
@@ -615,9 +626,7 @@ test("bubble menu: a selection gets a link from the link input", async () => {
   await userEvent.click(
     document.querySelector<HTMLElement>('[aria-label="Link"]')!,
   );
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Link URL"]')).not.toBeNull(),
-  );
+  await focusedField("Link URL");
   await userEvent.keyboard("example.com/spec{Enter}");
   await vi.waitFor(() =>
     expect(onValueChange.mock.calls.at(-1)?.[0]).toBe(
@@ -807,17 +816,13 @@ test("slash menu Image, Video and Audio insert from a link", async () => {
   const screen = await markdownEditor({ onValueChange });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/image{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Image URL"]')).not.toBeNull(),
-  );
+  await focusedField("Image URL");
   await userEvent.keyboard("example.com/cat.png{Enter}");
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe("![](https://example.com/cat.png)"),
   );
   await userEvent.keyboard("{Enter}/video{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Video URL"]')).not.toBeNull(),
-  );
+  await focusedField("Video URL");
   await userEvent.keyboard("/files/clip.mp4{Enter}");
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toContain(
@@ -4876,9 +4881,7 @@ test("embeds: the Video slash item embeds a YouTube or Loom link, and refuses a 
   });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/youtube{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Video URL"]')).not.toBeNull(),
-  );
+  await focusedField("Video URL");
   await userEvent.keyboard("https://example.com/page{Enter}");
   await vi.waitFor(() =>
     expect(
@@ -4963,9 +4966,7 @@ test("external images: the image panel's Link imports another site's image throu
   const screen = await markdownEditor({ onExternalImage, onValueChange });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/image{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Image URL"]')).not.toBeNull(),
-  );
+  await focusedField("Image URL");
   await userEvent.keyboard("cdn.example.com/cat.png{Enter}");
   await vi.waitFor(() =>
     expect(onExternalImage).toHaveBeenCalledWith(

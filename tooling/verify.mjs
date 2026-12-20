@@ -103,6 +103,11 @@ const DISTRIBUTION_STEPS = [
 // lane does not rebuild the registry a second time.
 const BROWSER_STEPS = [
   {
+    // macOS runs the tests on the headless shell (#1243); a clean worktree installs it here.
+    name: "Playwright headless shell (macOS)",
+    argv: ["node", "tooling/ensure-headless-shell.mjs"],
+  },
+  {
     name: "workspace packages the component tests import",
     argv: [
       "pnpm",

@@ -111,3 +111,48 @@ test("as the To-confirm list, Confirm waits for a pick and a row's warning sits 
   await screen.getByRole("button", { name: "Select all" }).click();
   expect(onSelectedChange).toHaveBeenCalledWith([0, 1]);
 });
+
+test("someone who can't confirm sees the list with no picks, Select all or Confirm", async () => {
+  const screen = await render(
+    <ReviewBlock
+      layout="list"
+      canApply={false}
+      items={items}
+      selected={[0]}
+      onSelectedChange={noop}
+      onApply={noop}
+      onDiscard={noop}
+      applyLabel="Confirm 1"
+    />,
+  );
+  expect(
+    screen.container.querySelectorAll("button, [role='checkbox']"),
+  ).toHaveLength(0);
+  expect(screen.container.textContent).toContain("Send samples");
+});
+
+test("the list announces its count, and settling moves focus to its heading", async () => {
+  const props = {
+    layout: "list" as const,
+    items,
+    selected: [0, 1],
+    onSelectedChange: noop,
+    onApply: noop,
+    onDiscard: noop,
+    applyLabel: "Confirm 2",
+  };
+  const screen = await render(<ReviewBlock {...props} />);
+  const status = () =>
+    screen.container.querySelector("[data-slot='review-block-status']");
+  expect(status()?.textContent).toBe("2 of 2 selected");
+  (
+    screen.getByRole("button", { name: "Confirm 2" }).element() as HTMLElement
+  ).focus();
+  await screen.rerender(
+    <ReviewBlock {...props} state="settled" settledLine="All set: 2 created" />,
+  );
+  await expect
+    .poll(() => document.activeElement?.textContent)
+    .toBe("To confirm");
+  expect(status()?.textContent).toBe("All set: 2 created");
+});

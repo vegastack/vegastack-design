@@ -176,3 +176,22 @@ test("the server-rendered list is axe-clean before it hydrates", async () => {
     host.remove();
   }
 });
+
+test("Tab leaves the list straight for Restore, without previewing another version", async () => {
+  const onSelect = vi.fn();
+  const screen = await render(
+    <VersionList
+      versions={versions}
+      currentId="v3"
+      selectedId="v2"
+      onSelect={onSelect}
+      onRestore={() => {}}
+    />,
+  );
+  (
+    screen.getByRole("option", { selected: true }).element() as HTMLElement
+  ).focus();
+  await userEvent.tab();
+  expect(document.activeElement?.textContent).toBe("Restore this version");
+  expect(onSelect).not.toHaveBeenCalled();
+});

@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.183.0 sha256-x+GI0s02c+hcHd74qrRQ4w2zjWN333O94FyURm0X9lA=
+// @vegastack record-layout@0.183.0 sha256-vZOsiyJMMRxMv0vfwlRTyJuNylVGFHozf1OFx24/Ew0=
 
 "use client";
 
@@ -320,6 +320,7 @@ export function RecordPanelProvider({
    * never a snap. The panel is named for this transition only, so a route's never captures it.
    * Where the browser has none, the open keeps its CSS motion and the close is immediate.
    */
+  const transitionGeneration = React.useRef(0);
   const dockedChange = React.useCallback(
     (next: boolean) => {
       const commit = () => {
@@ -332,10 +333,15 @@ export function RecordPanelProvider({
         commit();
         return;
       }
+      // A reopen while the close still animates starts a second transition, which skips the
+      // first: only the latest transition may take the name off, or the first's finish would strip
+      // it while the second is still capturing.
+      const generation = ++transitionGeneration.current;
       panel.style.setProperty("view-transition-name", id);
       panel.style.setProperty("view-transition-class", "vs-record-panel");
       void startViewTransition(commit, {
         onFinished: () => {
+          if (generation !== transitionGeneration.current) return;
           panel.style.removeProperty("view-transition-name");
           panel.style.removeProperty("view-transition-class");
         },

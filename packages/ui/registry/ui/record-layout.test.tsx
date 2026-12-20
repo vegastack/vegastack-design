@@ -316,3 +316,43 @@ test("a reveal asked before the record is measured opens where it ends up: float
   expect(panel.getAttribute("data-surface")).toBe("overlay");
   expect(screen.getByText("rollout-plan.pdf").element()).toBeVisible();
 });
+
+test("a reopen during the close keeps the panel's transition name until the reopen finishes", async () => {
+  await page.viewport(1440, 900);
+  // A controllable View Transition: each one's finish waits for the test.
+  const finishes: (() => void)[] = [];
+  const doc = document as unknown as {
+    startViewTransition?: (update: () => void) => unknown;
+  };
+  const original = doc.startViewTransition;
+  doc.startViewTransition = (update: () => void) => {
+    const done = Promise.resolve().then(update);
+    let finish!: () => void;
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    finishes.push(finish);
+    return {
+      finished,
+      ready: done,
+      updateCallbackDone: done,
+      skipTransition: () => {},
+    };
+  };
+  try {
+    const screen = await render(<Record width={1300} />);
+    const panel = slot("record-panel")!;
+    const name = () => panel.style.getPropertyValue("view-transition-name");
+    await screen.getByRole("button", { name: "Hide details" }).click();
+    await expect.poll(() => getComputedStyle(panel).display).toBe("none");
+    await screen.getByRole("button", { name: "Show details" }).click();
+    expect(finishes).toHaveLength(2);
+    // The close finishes while the reopen still runs: the name stays.
+    finishes[0]!();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(name()).not.toBe("");
+    finishes[1]!();
+    await expect.poll(name).toBe("");
+  } finally {
+    doc.startViewTransition = original;
+  }
+});

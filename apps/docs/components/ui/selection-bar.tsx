@@ -1,4 +1,4 @@
-// @vegastack selection-bar@0.183.0 sha256-GSIAhuwc5v9pYG06zcV8HG/hHNZJ8x/bJddLbKPlvT0=
+// @vegastack selection-bar@0.183.0 sha256-oiisWergwM0utPH9Jeq1ahYbeA5gARpniDSgVzsFPbA=
 
 "use client";
 
@@ -87,6 +87,7 @@ export function SelectionBar({
   onClose,
   closeLabel = "Clear selection",
   "aria-label": ariaLabel = "Selection",
+  pending = false,
   className,
   ...props
 }: SelectionBarProps) {
@@ -100,6 +101,7 @@ export function SelectionBar({
   return (
     <ActionBar
       open={count > 0}
+      pending={pending}
       aria-label={ariaLabel}
       announcement={allMatching ? `${counted}, all matching` : counted}
       status={
@@ -120,6 +122,9 @@ export function SelectionBar({
           ) : offer ? (
             <ActionBarButton
               data-slot="selection-bar-select-all"
+              // It sits in the status, outside the actions ActionBar holds while pending: a
+              // bulk operation in flight must not have its selection change underneath it.
+              disabled={pending}
               onClick={onSelectAllMatching}
               render={<Button variant="inline" className="text-small" />}
             >

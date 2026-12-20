@@ -53,3 +53,19 @@ test("× clears, and the bar is inert with nothing selected", async () => {
       ?.hasAttribute("inert"),
   ).toBe(true);
 });
+
+test("Select all matching is held while a bulk action is pending", async () => {
+  const screen = await render(
+    <SelectionBar
+      count={3}
+      matchingCount={5}
+      pending
+      onSelectAllMatching={() => {}}
+      onClose={() => {}}
+      actions={actions}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Select all 5" }))
+    .toBeDisabled();
+});
