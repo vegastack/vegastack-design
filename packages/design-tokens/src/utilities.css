@@ -3505,10 +3505,13 @@
 
 /* Hero grounds (DS-2.5, decisions 26, 28, 63): aurora, conic and grain-soft, on the `hero-*` tokens.
    Movement pauses under `data-offscreen`, reduced motion and print. */
+/* The ring rests at 225deg: a still frame (reduced motion, off screen, print, `moving={false}`)
+   puts the blue → orange seam at the bottom edge, nearest the calm centre, and the spin runs one
+   full turn from there, so the loop has no jump. */
 @property --hero-angle {
   syntax: "<angle>";
   inherits: false;
-  initial-value: 0deg;
+  initial-value: 225deg;
 }
 @keyframes vs-hero-drift {
   0%,
@@ -3528,8 +3531,11 @@
   }
 }
 @keyframes vs-hero-spin {
+  from {
+    --hero-angle: 225deg;
+  }
   to {
-    --hero-angle: 360deg;
+    --hero-angle: 585deg;
   }
 }
 @utility surface-aurora {
@@ -3579,14 +3585,16 @@
       var(--color-surface) 62%,
       transparent 100%
     ),
-    conic-gradient(
-      from var(--hero-angle) at 50% 55%,
-      var(--color-tag-orange),
-      var(--color-tag-pink),
-      var(--color-tag-purple),
-      var(--color-tag-blue),
-      var(--color-tag-orange)
-    );
+    /* In OKLCH: the ring's blue → orange seam passes through purple and pink, never the grey an
+       sRGB mix draws there (a still frame, reduced motion or off screen, shows it top-left). */
+      conic-gradient(
+        in oklch from var(--hero-angle) at 50% 55%,
+        var(--color-tag-orange),
+        var(--color-tag-pink),
+        var(--color-tag-purple),
+        var(--color-tag-blue),
+        var(--color-tag-orange)
+      );
   background-size:
     140% 220%,
     100% 100%;
