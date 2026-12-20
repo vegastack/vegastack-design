@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.176.0 sha256-CHak6Ab4wzpOwpAWdC62h6lgHUSmgHhiVGBhxJbJrlc=
+// @vegastack members-stack@0.176.0 sha256-Rjmcp7v6RlucUyBJ7lKiskTWty+1VCentyTcSCeDrmM=
 
 "use client";
 
@@ -86,8 +86,8 @@ export interface MembersStackPerson extends Person {
  * circle cut is the previous face's, mirrored in RTL. Literal for Tailwind.
  */
 const TUCK: Record<MembersStackSize, string> = {
-  24: "-ms-1.5 [mask-image:radial-gradient(circle_at_-6px_50%,transparent_14px,#000_14.5px)] rtl:[mask-image:radial-gradient(circle_at_30px_50%,transparent_14px,#000_14.5px)]",
-  20: "-ms-[5px] [mask-image:radial-gradient(circle_at_-5px_50%,transparent_12px,#000_12.5px)] rtl:[mask-image:radial-gradient(circle_at_25px_50%,transparent_12px,#000_12.5px)]",
+  24: "-ms-1.5 [mask-image:radial-gradient(circle_at_-6px_50%,transparent_14px,#000_14.5px)] rtl:[mask-image:radial-gradient(circle_at_calc(100%+6px)_50%,transparent_14px,#000_14.5px)]",
+  20: "-ms-[5px] [mask-image:radial-gradient(circle_at_-5px_50%,transparent_12px,#000_12.5px)] rtl:[mask-image:radial-gradient(circle_at_calc(100%+5px)_50%,transparent_12px,#000_12.5px)]",
 };
 
 /**

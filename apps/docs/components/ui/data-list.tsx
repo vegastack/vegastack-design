@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-ot6j6qCZGR9rNiRC9UoBgRy4mqEj/Z8ioTFVg0e5OrA=
+// @vegastack data-list@0.176.0 sha256-R+jje4W/SX/YvgX9yNOEOCp+OxdE6i76tIeSlhD8Nng=
 
 "use client";
 
@@ -1220,10 +1220,12 @@ function trailingColumn<T>({
       return (
         <span
           data-slot="data-list-trailing"
-          className="grid items-center justify-items-end *:col-start-1 *:row-start-1"
+          // The ⋯ floats over the fact, so it never makes the row taller than its line (the
+          // Tasks list keeps 40px rows).
+          className="relative flex min-h-5 items-center justify-end"
         >
           {fact}
-          <span className="flex opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
+          <span className="absolute end-0 top-1/2 flex -translate-y-1/2 opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
             <RowActionsMenu
               label={getRowLabel(row)}
               actions={menu}

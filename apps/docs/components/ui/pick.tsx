@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-F0D5iEDDky0NbO+kyKufk9Bh5W6sdWVGcEJDPYV3w9w=
+// @vegastack pick@0.183.0 sha256-zb6vdLkhqdKpqk6pe+MjRhe4uEpb5oLrMkm+6I+QIXc=
 
 "use client";
 
@@ -235,6 +235,12 @@ function PickBody({
       {allowEmpty ? (
         <LeaveEmpty
           label={emptyLabel}
+          // On a sheet it is a row like the others: a 32px dashed circle, body size.
+          className={
+            sheet
+              ? "min-h-14 gap-3 rounded-block py-2 text-base [&>span:first-child]:w-8 [&>span:first-child>span]:size-8"
+              : undefined
+          }
           onSelect={() => {
             onLeaveEmpty?.();
             close();

@@ -2204,7 +2204,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.176.0",
-        "integrity": "sha256-ot6j6qCZGR9rNiRC9UoBgRy4mqEj/Z8ioTFVg0e5OrA="
+        "integrity": "sha256-R+jje4W/SX/YvgX9yNOEOCp+OxdE6i76tIeSlhD8Nng="
       }
     },
     {
@@ -2649,7 +2649,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.176.0",
-        "integrity": "sha256-DoK4S+LUPQXDspbouzugALlZmPPc1+A3ORTCKdN4njA="
+        "integrity": "sha256-+xanCBF+qaV6pGI5deQguYmZ0GsQu8PmjTbi3b+Dx54="
       }
     },
     {
@@ -18752,7 +18752,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.176.0",
-        "integrity": "sha256-CHak6Ab4wzpOwpAWdC62h6lgHUSmgHhiVGBhxJbJrlc="
+        "integrity": "sha256-Rjmcp7v6RlucUyBJ7lKiskTWty+1VCentyTcSCeDrmM="
       }
     },
     {
@@ -29974,7 +29974,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-F0D5iEDDky0NbO+kyKufk9Bh5W6sdWVGcEJDPYV3w9w="
+        "integrity": "sha256-zb6vdLkhqdKpqk6pe+MjRhe4uEpb5oLrMkm+6I+QIXc="
       }
     },
     {
