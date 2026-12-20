@@ -3505,13 +3505,13 @@
 
 /* Hero grounds (DS-2.5, decisions 26, 28, 63): aurora, conic and grain-soft, on the `hero-*` tokens.
    Movement pauses under `data-offscreen`, reduced motion and print. */
-/* The ring rests at 225deg: a still frame (reduced motion, off screen, print, `moving={false}`)
-   puts the blue → orange seam at the bottom edge, nearest the calm centre, and the spin runs one
-   full turn from there, so the loop has no jump. */
+/* The ring rests at 0deg, the design's resting frame: a still frame (reduced motion, off screen,
+   print, `moving={false}`) puts the orange stop at the top, under the calm centre, so the card
+   shows blue on the left and pink on the right. The spin runs one full turn from there. */
 @property --hero-angle {
   syntax: "<angle>";
   inherits: false;
-  initial-value: 225deg;
+  initial-value: 0deg;
 }
 @keyframes vs-hero-drift {
   0%,
@@ -3532,10 +3532,10 @@
 }
 @keyframes vs-hero-spin {
   from {
-    --hero-angle: 225deg;
+    --hero-angle: 0deg;
   }
   to {
-    --hero-angle: 585deg;
+    --hero-angle: 360deg;
   }
 }
 @utility surface-aurora {
@@ -3579,6 +3579,17 @@
   }
 }
 @utility surface-conic {
+  /* The ring's warm stop. In dark the radial fade lays near-black over the ring, and a darkened
+     hue-52 orange reads brown: the dark stop leans towards red (hue ~36), which darkens to the
+     design's salmon instead. */
+  --hero-conic-warm: var(--color-tag-orange);
+  @variant dark {
+    --hero-conic-warm: color-mix(
+      in oklch,
+      var(--color-tag-orange) 40%,
+      var(--color-tag-red)
+    );
+  }
   background:
     radial-gradient(
       closest-side at 50% 55%,
@@ -3589,11 +3600,11 @@
        sRGB mix draws there (a still frame, reduced motion or off screen, shows it top-left). */
       conic-gradient(
         in oklch from var(--hero-angle) at 50% 55%,
-        var(--color-tag-orange),
+        var(--hero-conic-warm),
         var(--color-tag-pink),
         var(--color-tag-purple),
         var(--color-tag-blue),
-        var(--color-tag-orange)
+        var(--hero-conic-warm)
       );
   background-size:
     140% 220%,

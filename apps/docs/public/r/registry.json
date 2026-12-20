@@ -29671,7 +29671,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.183.0",
-        "integrity": "sha256-MNlNH86iDHZjmxC/1Spc2RmdXa5bsJFjgL7RPcedp88="
+        "integrity": "sha256-3h1fMFtcaYlvOVVypHNG/7xmWs5qHZUrdsCztRvWN5Q="
       }
     },
     {

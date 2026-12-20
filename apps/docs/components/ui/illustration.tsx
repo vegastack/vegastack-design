@@ -1,4 +1,4 @@
-// @vegastack illustration@0.183.0 sha256-MNlNH86iDHZjmxC/1Spc2RmdXa5bsJFjgL7RPcedp88=
+// @vegastack illustration@0.183.0 sha256-3h1fMFtcaYlvOVVypHNG/7xmWs5qHZUrdsCztRvWN5Q=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -40,8 +40,9 @@ const FILL_ACCENT: Record<TagHue, string> = {
   lime: "[--illustration-accent:var(--tag-lime-subtle)] dark:[--illustration-accent:color-mix(in_oklab,var(--tag-lime-text)_30%,transparent)]",
   yellow:
     "[--illustration-accent:var(--tag-yellow-subtle)] dark:[--illustration-accent:color-mix(in_oklab,var(--tag-yellow-text)_30%,transparent)]",
+  /* Dark leans the orange towards red, as the conic's warm stop: a dimmed hue-52 orange reads brown. */
   orange:
-    "[--illustration-accent:var(--tag-orange-subtle)] dark:[--illustration-accent:color-mix(in_oklab,var(--tag-orange-text)_30%,transparent)]",
+    "[--illustration-accent:var(--tag-orange-subtle)] dark:[--illustration-accent:color-mix(in_oklab,color-mix(in_oklch,var(--tag-orange-text)_40%,var(--tag-red-text))_30%,transparent)]",
   red: "[--illustration-accent:var(--tag-red-subtle)] dark:[--illustration-accent:color-mix(in_oklab,var(--tag-red-text)_30%,transparent)]",
   pink: "[--illustration-accent:var(--tag-pink-subtle)] dark:[--illustration-accent:color-mix(in_oklab,var(--tag-pink-text)_30%,transparent)]",
   magenta:
