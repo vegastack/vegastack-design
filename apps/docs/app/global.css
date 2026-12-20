@@ -3,6 +3,7 @@
 @import "fumadocs-ui/css/preset.css";
 @import "@fumadocs/story/css/preset.css"; /* Story explorer controls chrome */
 @import "@vegastack/design/theme.css"; /* our tokens (after preset so they remap fd vars) */
+@import "@vegastack/design/base.css"; /* the base layer every consumer loads: focus, cursor, surface edge, reduced motion, the page transition */
 @import "@vegastack/design/utilities.css"; /* shimmer / scroll-fade / scrollbar @utility helpers */
 @import "tw-animate-css";
 @import "fumadocs-twoslash/twoslash.css";
@@ -48,21 +49,13 @@
    below them: `text-base` is 16px again for everybody, which is what the docs shell wanted all
    along and what `.vs-type-product` existed to opt back out of. */
 
-html {
-  scrollbar-gutter: stable;
-}
-
-/* TYP-16 (ours) — Geist smoothed rendering (mirror of base.css; the docs load theme.css, not the
-   full base.css, the same reason the focus ring and the reduced-motion reset are mirrored below).
-   Keep in sync with base.css.
-
-   TYP-17's 14px default body size is DELIBERATELY NOT mirrored here. It is the right default for a
-   product surface, which is what base.css serves; the docs are a prose READING surface, where the
-   16px `text-base` the shadcn reset restored is correct and recorded (see the shell note above).
-   Vercel draws the same line — 14px in the dashboard, 16px in the docs. */
+/* The docs load base.css like every consumer, with one override: TYP-17's 14px default body size
+   is right for a product surface; the docs are a prose READING surface, where the 16px
+   `text-base` the shadcn reset restored is correct and recorded (see the shell note above).
+   Vercel draws the same line — 14px in the dashboard, 16px in the docs. Unlayered, so it beats
+   base.css's `@layer base` body rule. */
 body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: var(--text-base);
 }
 
 /* ── TYP-15 on the docs shell ──────────────────────────────────────────────────────────────────
@@ -205,134 +198,6 @@ figure > [class~="absolute"]:has(> button) + .fd-scroll-container {
           )
       )
   );
-}
-
-/* Mirror of the pointer-cursor rule in `@vegastack/design-tokens/base.css` (the docs load `theme.css` but
-   not the full `base.css`, the same reason `isolation: isolate` is mirrored in layout.tsx). Keep this
-   in sync with base.css: pointer on every enabled interactive control. The `:disabled` opt-out
-   that used to follow is gone — INT-2 is decided as **shadcn**, and upstream has no such rule. */
-@layer base {
-  button,
-  [role="button"],
-  [role="tab"],
-  [role="switch"],
-  [role="checkbox"],
-  [role="radio"],
-  [role="menuitem"],
-  [role="menuitemcheckbox"],
-  [role="menuitemradio"],
-  [role="option"],
-  summary {
-    cursor: pointer;
-  }
-  /* a11y: the ONE focus cue (mirror of base.css — docs load theme.css, not full base.css). Keep in
-     sync with base.css. No focus rings anywhere, Tabs included (FOC-13): a background tint everywhere, the
-     border tint on text entry. Programmatic focus targets (`tabindex="-1"`: Base UI popups, `<main>`)
-     take no tint, or a menu opened from the keyboard fills with it. */
-  :focus-visible {
-    outline: none;
-  }
-  :focus-visible:not(
-    textarea,
-    [contenteditable="true"],
-    input:not(
-      [type="range"],
-      [type="radio"],
-      [type="checkbox"],
-      [type="button"],
-      [type="submit"],
-      [type="reset"],
-      [type="color"],
-      [type="file"]
-    ),
-    [tabindex="-1"]:not([data-slot="combobox-chip"])
-  ) {
-    background-image: linear-gradient(var(--state-focus), var(--state-focus));
-  }
-  /* Native search clear: keep in sync with base.css. */
-  input[type="search"]::-webkit-search-cancel-button {
-    appearance: none;
-    width: 1rem;
-    height: 1rem;
-    cursor: pointer;
-    background-color: var(--muted-foreground);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-  input[type="search"]::-webkit-search-cancel-button:hover {
-    background-color: var(--foreground);
-  }
-}
-
-/* BRD-14 (amended 2026-12-15): the resting surface's own edge (mirror of base.css — keep in sync).
-   Outside `@layer`, like base.css, so a part's `outline-none` cannot take it away. */
-[data-surface=""],
-[data-surface="nested"] {
-  outline: 1px solid var(--surface-edge);
-  outline-offset: -1px;
-}
-
-/* a11y: forced-colors focus (mirror of base.css — keep in sync). When the OS replaces authored
-   colors, any focus affordance expressed as a COLOUR change disappears: TextEdit, Input, Textarea
-   and Select signal focus with a border tint, and forced-colors overrides border-color, leaving no
-   visible indicator at all. `Highlight` is a system colour the forced palette preserves.
-   Without this the docs site fails the contract suite's forced-colors focus assertion — consumers
-   already get it because they import the real `base.css`. */
-@media (forced-colors: active) {
-  :focus-visible {
-    outline: 2px solid Highlight;
-    outline-offset: 1px;
-  }
-  /* Text-entry controls signal focus with a border TINT and `outline-none`; forced-colors
-     replaces border-color, so they need a real outline (mirror of base.css B1-01 block). */
-  input:focus,
-  textarea:focus,
-  [contenteditable="true"]:focus,
-  [data-slot="text-edit"]:focus-within,
-  [data-field-group]:focus-within {
-    outline: 2px solid Highlight;
-    outline-offset: 1px;
-  }
-  /* …and only one of them paints: a bordered field group clips, so the inner control's offset
-     ring would be drawn and then cut (mirror of the base.css Fo1 block). */
-  [data-field-group] input:focus,
-  [data-field-group] textarea:focus {
-    outline: none;
-  }
-  /* A borderless tonal surface gets the system edge back (mirror of the base.css BRD-14 block). */
-  [data-surface] {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-}
-
-/* a11y: reduced-motion reset (mirror of base.css — keep in sync). The sanctioned `!important`
-   exception, and the ONE the design-lint token-css pass exempts. The `motion-*` utilities depend on
-   this reset existing; without it the published docs animate for users who asked the OS not to. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    /* Mirrors base.css: a zeroed DURATION alone leaves a staggered entrance playing out
-     * over its full delay window, so the delay is zeroed too. That is what lets every
-     * component drop its own `motion-reduce:` restatement (audit batch Di1 / B2-06). */
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
-
-  /* Mirrors base.css: the `*` reset above never reaches the ::view-transition-* pseudo-element
-     tree (it lives on the root's snapshot layer, outside normal element matching), so a
-     route-change cross-fade/morph needs its own kill switch. Enforced as a mirrored pair by
-     tooling/verify-docs-base-mirror.mjs. */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }
 
 /* Scroll-lock scrollbar-compensation override — the ONE non-reduced-motion `!important` exception

@@ -26924,6 +26924,10 @@
         "DrawerOverlay": {
           "attributes": [
             {
+              "name": "data-reduced-motion",
+              "values": ["fade"]
+            },
+            {
               "name": "data-slot",
               "values": ["drawer-overlay"]
             }
@@ -26956,6 +26960,10 @@
             {
               "name": "data-panel",
               "values": [""]
+            },
+            {
+              "name": "data-reduced-motion",
+              "values": ["fade"]
             },
             {
               "name": "data-size",
@@ -59793,6 +59801,10 @@
         "SheetContent": {
           "attributes": [
             {
+              "name": "data-reduced-motion",
+              "values": ["fade"]
+            },
+            {
               "name": "data-side",
               "values": []
             },
@@ -68071,6 +68083,10 @@
         },
         "Toast": {
           "attributes": [
+            {
+              "name": "data-reduced-motion",
+              "values": ["fade"]
+            },
             {
               "name": "data-slot",
               "values": ["toast"]

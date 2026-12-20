@@ -12,7 +12,7 @@ preview: motionStagger
 `motion-enter-up` `duration-stagger-step` (20 ms) after the one before, up to `stagger-max` (8): the
 ninth and later share the eighth's delay. It runs once — set `data-stagger-done` on the parent after
 the first entrance and a refresh shows the list at once; change the parent's `key` to replay. Under
-reduced motion the content appears at once.
+reduced motion every child fades in together, with no rise.
 
 ```tsx
 {
@@ -41,6 +41,15 @@ const showSpinner = useDelayedPending(isSaving);
 Router, with no flag since Next 16.3): on a route change the content rises 4 px and fades in
 over `duration-page` (200 ms) while the rail, column and bars hold still. Elsewhere the page simply
 swaps. Under reduced motion it only fades (`base.css`). The rules ship in `base.css`.
+
+## Reduced motion
+
+`base.css` handles `prefers-reduced-motion` once for every part (MOT-5): fades keep their duration;
+travel, scale, springs and smooth scroll stop. A part that enters and leaves by a CSS transition
+(Sheet, Drawer, a stacked Toast) sets `data-reduced-motion="fade"` on the moving element and
+multiplies its travel by `var(--motion-travel, 1)`, which `base.css` sets to 0. Where it only
+slides, its closed opacity is `var(--motion-travel, 1)` too, so it fades in place instead. Never
+add `motion-reduce:` utilities.
 
 ## View transitions
 

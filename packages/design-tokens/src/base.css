@@ -52,8 +52,8 @@
   /* Phase 8 (2026-12-15): a native `type="search"` field's clear button is the browser's own,
      painted in its accent (Chrome: a brand-blue ×). Draw it as every icon button: lucide's × in
      `muted-foreground`, the ink on hover. A part with its own clear (SearchInput, AddFilterMenu)
-     still hides the native one with its utility, which outranks this layer. Mirrored in the docs'
-     global.css (verify-docs-base-mirror). */
+     still hides the native one with its utility, which outranks this layer. The docs load base.css
+     too (verify-docs-base-mirror). */
   input[type="search"]::-webkit-search-cancel-button {
     appearance: none;
     width: 1rem;
@@ -342,6 +342,15 @@
     [class*="motion-stagger"] > *
   ) {
     animation-duration: var(--duration-quick) !important;
+  }
+  /* The same for a part that enters and leaves by a TRANSITION (Base UI's starting and ending
+   * styles: Sheet, Drawer, Toast). It marks the element `data-reduced-motion="fade"` and writes its
+   * travel times `--motion-travel` (zero above) and its closed opacity as `--motion-travel` where
+   * it only slides, so here it fades at its own duration (`--tw-duration`, which its enter and exit
+   * `duration-*` set) and nothing else transitions. */
+  [data-reduced-motion="fade"] {
+    transition-property: opacity !important;
+    transition-duration: var(--tw-duration, var(--duration-state)) !important;
   }
 
   /* View Transitions: the universal selector above never reaches the ::view-transition-* pseudo

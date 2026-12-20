@@ -1,4 +1,4 @@
-// @vegastack toast@0.176.0 sha256-p9Wk7EVFiUeljgXmzieX3JP2wmQJubc5g/dkYHJezR4=
+// @vegastack toast@0.176.0 sha256-ooHnoSztt6GSiUqSfQnOY6p7iKiHLZHU5SiVaT/tAIw=
 
 "use client";
 
@@ -109,19 +109,19 @@ const toastViewportVariants = cva(
 const TOAST_STACK = [
   "absolute end-0 z-[calc(1000-var(--toast-index))] will-change-transform",
   "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
+  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] [--tw-duration:var(--duration-layout)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
   "after:absolute after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
   "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-  "data-limited:opacity-0 data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
-  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
-  "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-  "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-  "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-  "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-  "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-  "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-  "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-  "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+  "data-limited:opacity-0 data-starting-style:opacity-[var(--motion-travel,1)] data-ending-style:not-data-limited:opacity-[var(--motion-travel,1)] data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%*var(--motion-travel,1)))]",
+  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--toast-dir,-1)*-150%*var(--motion-travel,1)))]",
+  "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%*var(--motion-travel,1)))]",
+  "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
+  "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
+  "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%*var(--motion-travel,1)))]",
+  "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%*var(--motion-travel,1)))]",
+  "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
+  "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
+  "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%*var(--motion-travel,1)))]",
 ];
 
 const toastVariants = cva(
@@ -280,6 +280,8 @@ function Toast({
   return (
     <ToastPrimitive.Root
       data-slot="toast"
+      // MOT-5: a stacked toast fades in and out at its own duration under reduced motion.
+      data-reduced-motion={resolvedAnchor === "none" ? undefined : "fade"}
       // A11Y-9: `tabIndex` follows `aria-hidden` — see `ToastHiddenFromAtContext`.
       render={
         render ??

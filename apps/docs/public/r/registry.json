@@ -3646,7 +3646,7 @@
         "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
         "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.176.0",
-        "integrity": "sha256-9jPLf00bAVtMVmXjsZk2wB/ZQhtorX9nxy73K3HHq7o="
+        "integrity": "sha256-NjMZio/jLdgKbScill9cID8cMvBggq322pmohVBeHqA="
       }
     },
     {
@@ -20210,7 +20210,7 @@
         "whenToUse": "The primitive under ResponsiveDialog's phone form and a non-modal panel docked beside the page (`showOverlay={false}`). A side panel over a page is a Drawer (L26, OVL-33).",
         "whenNotToUse": "A side panel over a page — a form, a record peek, a detail or filter view (Drawer, side layout); a decision (AlertDialog); a centred form (Dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-Jprs9a11GrAjbUe5eU9P71DC5C9pMlVs54pOmNoD/IM="
+        "integrity": "sha256-Py5CkMCS9zclp+9h/qMVkPxPJhTki1PsXLzP358myl4="
       }
     },
     {
@@ -21584,7 +21584,7 @@
         "whenToUse": "Brief confirmations of an action — 'Saved', 'Copied', 'Invitation sent' — and the loading → success/error arc of an async one.",
         "whenNotToUse": "Errors the user must resolve, destructive confirmations, or essential info — use inline copy or a Dialog.",
         "version": "0.176.0",
-        "integrity": "sha256-p9Wk7EVFiUeljgXmzieX3JP2wmQJubc5g/dkYHJezR4="
+        "integrity": "sha256-ooHnoSztt6GSiUqSfQnOY6p7iKiHLZHU5SiVaT/tAIw="
       }
     },
     {
