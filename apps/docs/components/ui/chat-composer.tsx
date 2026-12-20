@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.176.0 sha256-53bbE8SJLS6A07H2fAkYTDvlk+eF6ySBj/9BU75sfLU=
+// @vegastack chat-composer@0.176.0 sha256-bIeDPLa+aftxNYrwLQvJAQ9f0jlfodpZjokSzYV2ufM=
 
 "use client";
 
@@ -24,7 +24,11 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
 
 import { Button } from "@/components/ui/button";
-import { ChatMenu } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   TextEdit,
   type TextEditHandle,
@@ -1689,7 +1693,7 @@ export interface ChatComposerAddButtonProps extends Omit<
   "aria-label" | "children" | "tooltip"
 > {
   /**
-   * The + menu's items (`ChatMenuItem`, `ChatMenuSeparator`): Upload files, From Library. Without
+   * The + menu's items (`DropdownMenuItem`, `DropdownMenuSeparator`): Upload files, From Library. Without
    * it, + is a button: give it `onClick` to open the host's file picker. @default undefined
    */
   menu?: React.ReactNode;
@@ -1701,7 +1705,7 @@ export interface ChatComposerAddButtonProps extends Omit<
  * `ChatComposerAddButton` — + in the actions row: opens `menu` above it, or calls `onClick`.
  *
  * @example
- * <ChatComposerAddButton menu={<ChatMenuItem onSelect={upload}>Upload files</ChatMenuItem>} />
+ * <ChatComposerAddButton menu={<DropdownMenuItem onClick={upload}>Upload files</DropdownMenuItem>} />
  */
 export function ChatComposerAddButton({
   menu,
@@ -1712,21 +1716,22 @@ export function ChatComposerAddButton({
   const label = ariaLabel ?? labels?.add ?? "Add";
   if (menu) {
     return (
-      <ChatMenu
-        side="top"
-        align="start"
-        trigger={
-          <ChatComposerIconButton
-            aria-label={label}
-            data-slot="chat-composer-add"
-            {...props}
-          >
-            <Plus aria-hidden />
-          </ChatComposerIconButton>
-        }
-      >
-        {menu}
-      </ChatMenu>
+      <DropdownMenu density="compact">
+        <DropdownMenuTrigger
+          render={
+            <ChatComposerIconButton
+              aria-label={label}
+              data-slot="chat-composer-add"
+              {...props}
+            >
+              <Plus aria-hidden />
+            </ChatComposerIconButton>
+          }
+        />
+        <DropdownMenuContent side="top" align="start">
+          {menu}
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
   return (

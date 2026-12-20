@@ -19036,7 +19036,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/thread-block",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
         "@vegastack/textarea"
@@ -19069,7 +19069,7 @@
         "@vegastack/button",
         "@vegastack/button-group",
         "@vegastack/chat-card",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/status-glyph",
         "@vegastack/textarea",
         "@vegastack/inline-chip"
@@ -19495,7 +19495,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/button-group",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
         "@vegastack/answer-menu",
         "@vegastack/status-glyph",
@@ -19692,7 +19692,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
@@ -19727,7 +19727,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
@@ -19842,7 +19842,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/tooltip"
       ],
       "files": [

@@ -22932,7 +22932,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/thread-block",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
         "@vegastack/textarea"
@@ -22948,7 +22948,7 @@
         "whenToUse": "A plan waiting for a person's approval in an agent chat, and its approved, rejected or replaced line.",
         "whenNotToUse": "The task list a running plan becomes (TaskList); a static checklist in a document.",
         "version": "0.176.0",
-        "integrity": "sha256-gCHu23NUBVs45OTuihIeLMDm6jdMRwLqAKH0WwiiCRc="
+        "integrity": "sha256-yFEJxQTsLkzJ7YwLCrul5RJtaoUbLE9zITGd+4d/KM0="
       }
     },
     {
@@ -22968,7 +22968,7 @@
         "@vegastack/button",
         "@vegastack/button-group",
         "@vegastack/chat-card",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/status-glyph",
         "@vegastack/textarea",
         "@vegastack/inline-chip"
@@ -22984,7 +22984,7 @@
         "whenToUse": "A permission request waiting in an agent chat (ChatRequestCard), Subagents asking together (RequestBundleCard), an answered or refused ask in the turn's log (RequestLine).",
         "whenNotToUse": "A list of saved permissions in settings; a general confirmation dialog (AlertDialog).",
         "version": "0.176.0",
-        "integrity": "sha256-BlMSdwWjsQAgkZl55vqDxoZkOdaDz1xSikg7p1m5AFo="
+        "integrity": "sha256-niGolXPTlcsVzawskKwqPk7NgZEfxzW79W7OL+2GYqg="
       }
     },
     {
@@ -23438,7 +23438,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/button-group",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/link-provider",
         "@vegastack/answer-menu",
         "@vegastack/status-glyph",
@@ -23457,7 +23457,7 @@
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
         "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
         "version": "0.178.0",
-        "integrity": "sha256-RMjDY5wby5TCLEMK/U+u29DKSLKQURRvn1vGvNxJF30="
+        "integrity": "sha256-H8F1w0PR4Wwhmeo/KcTgrDmX4a5QOylcl1aiFdeGDL8="
       }
     },
     {
@@ -23653,7 +23653,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
@@ -23672,7 +23672,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full chat, a desktop quick ask. Put + and ChatComposerAgent in ChatComposerActionsStart, the model and the memory ring in ChatComposerActionsEnd, Plan in the + menu (a pressed ComposerChip while on); pass rest so a reply box rests at one line until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.176.0",
-        "integrity": "sha256-53bbE8SJLS6A07H2fAkYTDvlk+eF6ySBj/9BU75sfLU="
+        "integrity": "sha256-bIeDPLa+aftxNYrwLQvJAQ9f0jlfodpZjokSzYV2ufM="
       }
     },
     {
@@ -23691,7 +23691,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
@@ -23714,7 +23714,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.182.0",
-        "integrity": "sha256-VPmcB/BvdoJylH6HQg+z+NC0dA9JVBNQS5HMzy5Kx/o="
+        "integrity": "sha256-J8Z0d9NBOWlWIwseXUTxo6Kd6qC8x6sCkpVCoP2U3VE="
       }
     },
     {
@@ -23822,7 +23822,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/tooltip"
       ],
       "files": [
@@ -23836,7 +23836,7 @@
         "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ChatComposerActionsEnd).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.176.0",
-        "integrity": "sha256-T21y47MJ9/CFIy0+tEYG1hyjUFUPW6scxPZQmaepl5g="
+        "integrity": "sha256-BGd0pLxLyce3VIGya7GJgTKr5+HYo9wwmiwQNxOxCVc="
       }
     },
     {

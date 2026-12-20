@@ -36,10 +36,17 @@ import {
   type ComposerSteer,
 } from "@/components/ui/composer";
 import {
-  ChatMenu,
-  ChatMenuItem,
-  ChatMenuSeparator,
-} from "@/components/ui/chat-menu";
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ComposerChip } from "@/components/ui/composer-chip";
 import { ContextRing } from "@/components/ui/context-usage";
 import {
@@ -196,47 +203,39 @@ function AddMenu({
 }): ReactNode {
   return (
     <>
-      <ChatMenuItem onSelect={() => {}}>
-        <span className="inline-flex items-center gap-2">
-          <Upload aria-hidden className="size-4 text-muted-foreground" />
-          Upload files
-        </span>
-      </ChatMenuItem>
-      <ChatMenuItem onSelect={() => {}}>
-        <span className="inline-flex items-center gap-2">
-          <FolderOpen aria-hidden className="size-4 text-muted-foreground" />
-          From Library
-        </span>
-      </ChatMenuItem>
-      <ChatMenuItem onSelect={() => {}}>
-        <span className="inline-flex items-center gap-2">
-          <Clock aria-hidden className="size-4 text-muted-foreground" />
-          Recent outputs
-        </span>
-      </ChatMenuItem>
-      <ChatMenuSeparator />
-      <ChatMenuItem onSelect={onMention}>
-        <span className="inline-flex items-center gap-2">
-          <AtSign aria-hidden className="size-4 text-muted-foreground" />
-          Mention a page or task
-        </span>
-      </ChatMenuItem>
+      <DropdownMenuItem>
+        <Upload aria-hidden />
+        Upload files
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <FolderOpen aria-hidden />
+        From Library
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        <Clock aria-hidden />
+        Recent outputs
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={onMention}>
+        <AtSign aria-hidden />
+        Mention a page or task
+      </DropdownMenuItem>
       {onPlan ? (
         <>
-          <ChatMenuSeparator />
-          <ChatMenuItem
-            selected={plan}
-            hint="It proposes a plan and waits for your go-ahead · ⇧Tab"
-            onSelect={() => onPlan(!plan)}
+          <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem
+            checked={plan ?? false}
+            onCheckedChange={(on) => onPlan(on)}
+            closeOnClick
           >
-            <span className="inline-flex items-center gap-2">
-              <ListChecks
-                aria-hidden
-                className="size-4 text-muted-foreground"
-              />
-              Plan first
+            <ListChecks aria-hidden className="self-start mt-0.5" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span>Plan first</span>
+              <span className="max-w-64 text-xs text-pretty text-muted-foreground">
+                It proposes a plan and waits for your go-ahead · ⇧Tab
+              </span>
             </span>
-          </ChatMenuItem>
+          </DropdownMenuCheckboxItem>
         </>
       ) : null}
     </>
@@ -259,29 +258,36 @@ function Agent({
   open?: boolean;
 }): ReactNode {
   return (
-    <ChatMenu
-      side="top"
-      align="end"
-      open={open}
-      trigger={<ComposerMetaButton>{name}</ComposerMetaButton>}
-    >
-      {[
-        PICKER.find((a) => a.name === name) ?? { name, role: "" },
-        ...PICKER.filter((a) => a.name !== name),
-      ].map((agent) => (
-        <ChatMenuItem
-          key={agent.name}
-          selected={agent.name === name}
-          hint={agent.role || undefined}
-          onSelect={() => {}}
-        >
-          <span className="inline-flex min-w-0 items-center gap-2">
-            <AgentFace name={agent.name} size={20} label="" />
-            <span className="min-w-0 truncate">{agent.name}</span>
-          </span>
-        </ChatMenuItem>
-      ))}
-    </ChatMenu>
+    <DropdownMenu density="compact" open={open}>
+      <DropdownMenuTrigger
+        render={<ComposerMetaButton>{name}</ComposerMetaButton>}
+      />
+      <DropdownMenuContent side="top" align="end" className="w-72">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-normal">
+            Ask an agent · type @ in the field
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuRadioGroup value={name}>
+          {[
+            PICKER.find((a) => a.name === name) ?? { name, role: "" },
+            ...PICKER.filter((a) => a.name !== name),
+          ].map((agent) => (
+            <DropdownMenuRadioItem key={agent.name} value={agent.name}>
+              <AgentFace name={agent.name} size={20} label="" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="min-w-0 truncate">{agent.name}</span>
+                {agent.role ? (
+                  <span className="min-w-0 truncate text-xs text-muted-foreground">
+                    {agent.role}
+                  </span>
+                ) : null}
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

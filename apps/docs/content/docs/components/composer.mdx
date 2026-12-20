@@ -65,13 +65,14 @@ import {
   {canChange ? (
     <ComposerMeta
       agent={
-        <ChatMenu
-          side="top"
-          align="end"
-          trigger={<ComposerMetaButton>{agent.name}</ComposerMetaButton>}
-        >
-          {agents}
-        </ChatMenu>
+        <DropdownMenu density="compact">
+          <DropdownMenuTrigger
+            render={<ComposerMetaButton>{agent.name}</ComposerMetaButton>}
+          />
+          <DropdownMenuContent side="top" align="end">
+            {agents}
+          </DropdownMenuContent>
+        </DropdownMenu>
       }
       model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
     />

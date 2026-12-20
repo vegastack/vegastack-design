@@ -1,4 +1,4 @@
-// @vegastack chat-request-card@0.176.0 sha256-BlMSdwWjsQAgkZl55vqDxoZkOdaDz1xSikg7p1m5AFo=
+// @vegastack chat-request-card@0.176.0 sha256-niGolXPTlcsVzawskKwqPk7NgZEfxzW79W7OL+2GYqg=
 
 "use client";
 
@@ -21,7 +21,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { ChatCard } from "@/components/ui/chat-card";
-import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 import { useShownText } from "@/components/ui/inline-chip";
@@ -285,34 +291,43 @@ function RequestChoices({
         </Button>
       ) : null}
       {always.length > 0 ? (
-        <ChatMenu
-          trigger={
-            <Button
-              size={size}
-              variant="outline"
-              disabled={busy}
-              data-choice="always"
-            >
-              Always allow
-              <ChevronDown
-                aria-hidden="true"
-                data-icon="inline-end"
-                strokeWidth={1.5}
+        <DropdownMenu density="compact">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                size={size}
+                variant="outline"
+                disabled={busy}
+                data-choice="always"
               />
-            </Button>
-          }
-        >
-          {always.map((choice, index) => (
-            <ChatMenuItem
-              key={choice.id}
-              shortcut={index < 9 ? String(index + 1) : undefined}
-              hint={"scope" in choice ? choice.scope.label : undefined}
-              onSelect={() => void onAnswer(choice.id)}
-            >
-              {choice.label}
-            </ChatMenuItem>
-          ))}
-        </ChatMenu>
+            }
+          >
+            Always allow
+            <ChevronDown
+              aria-hidden="true"
+              data-icon="inline-end"
+              strokeWidth={1.5}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {always.map((choice, index) => {
+              const key = index < 9 ? String(index + 1) : undefined;
+              return (
+                <DropdownMenuItem
+                  key={choice.id}
+                  aria-keyshortcuts={key}
+                  onClick={() => void onAnswer(choice.id)}
+                >
+                  <AnswerRow
+                    label={choice.label}
+                    hint={"scope" in choice ? choice.scope.label : undefined}
+                    shortcut={key}
+                  />
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
       {decline ? (
         // Decline ▾: Decline at once, and the arrow's menu for a note or a rule so it never asks
@@ -330,34 +345,39 @@ function RequestChoices({
           >
             {declineLabel ?? decline.label}
           </Button>
-          <ChatMenu
-            align="end"
-            trigger={
-              <Button
-                ref={declineRef}
-                size={size === "xs" ? "icon-xs" : "icon-sm"}
-                variant="ghost"
-                disabled={busy}
-                data-choice="decline-more"
-                aria-label={MORE_DECLINE}
-                className="w-6 text-muted-foreground"
+          <DropdownMenu density="compact">
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  ref={declineRef}
+                  size={size === "xs" ? "icon-xs" : "icon-sm"}
+                  variant="ghost"
+                  disabled={busy}
+                  data-choice="decline-more"
+                  aria-label={MORE_DECLINE}
+                  className="w-6 text-muted-foreground"
+                />
+              }
+            >
+              <ChevronDown aria-hidden="true" strokeWidth={1.5} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                aria-keyshortcuts="1"
+                onClick={() => setNoting(true)}
               >
-                <ChevronDown aria-hidden="true" strokeWidth={1.5} />
-              </Button>
-            }
-          >
-            <ChatMenuItem shortcut="1" onSelect={() => setNoting(true)}>
-              {DECLINE_WITH_NOTE}
-            </ChatMenuItem>
-            {never ? (
-              <ChatMenuItem
-                shortcut="2"
-                onSelect={() => void onAnswer("never")}
-              >
-                {never.label}
-              </ChatMenuItem>
-            ) : null}
-          </ChatMenu>
+                <AnswerRow label={DECLINE_WITH_NOTE} shortcut="1" />
+              </DropdownMenuItem>
+              {never ? (
+                <DropdownMenuItem
+                  aria-keyshortcuts="2"
+                  onClick={() => void onAnswer("never")}
+                >
+                  <AnswerRow label={never.label} shortcut="2" />
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </ButtonGroup>
       ) : never ? (
         <Button
@@ -775,40 +795,49 @@ function RequestBundleCard({
                     {sites ? "Always allow these sites" : "Always allow these"}
                   </Button>
                 ) : always.length > 1 ? (
-                  <ChatMenu
-                    trigger={
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={bulkHeld}
-                        data-choice="always"
-                      >
-                        {sites
-                          ? "Always allow these sites"
-                          : "Always allow these"}
-                        <ChevronDown
-                          aria-hidden="true"
-                          data-icon="inline-end"
-                          strokeWidth={1.5}
+                  <DropdownMenu density="compact">
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={bulkHeld}
+                          data-choice="always"
                         />
-                      </Button>
-                    }
-                  >
-                    {always.map((choice, index) => (
-                      <ChatMenuItem
-                        key={choice.id}
-                        shortcut={index < 9 ? String(index + 1) : undefined}
-                        hint={
-                          "scope" in choice && choice.scope.label
-                            ? choice.scope.label
-                            : undefined
-                        }
-                        onSelect={() => void all.run(choice.id)}
-                      >
-                        {choice.label}
-                      </ChatMenuItem>
-                    ))}
-                  </ChatMenu>
+                      }
+                    >
+                      {sites
+                        ? "Always allow these sites"
+                        : "Always allow these"}
+                      <ChevronDown
+                        aria-hidden="true"
+                        data-icon="inline-end"
+                        strokeWidth={1.5}
+                      />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      {always.map((choice, index) => {
+                        const key = index < 9 ? String(index + 1) : undefined;
+                        return (
+                          <DropdownMenuItem
+                            key={choice.id}
+                            aria-keyshortcuts={key}
+                            onClick={() => void all.run(choice.id)}
+                          >
+                            <AnswerRow
+                              label={choice.label}
+                              hint={
+                                "scope" in choice && choice.scope.label
+                                  ? choice.scope.label
+                                  : undefined
+                              }
+                              shortcut={key}
+                            />
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ) : null}
                 <Button
                   size="sm"
@@ -921,6 +950,38 @@ function BundleRow({
         </p>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * A compact menu row: the words, the hint as a quiet second line, and the number key that picks it
+ * (the row carries it in `aria-keyshortcuts`).
+ */
+function AnswerRow({
+  label,
+  hint,
+  shortcut,
+}: {
+  label: React.ReactNode;
+  hint?: React.ReactNode;
+  shortcut?: string;
+}) {
+  return (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="min-w-0 truncate">{label}</span>
+        {hint != null ? (
+          <span className="line-clamp-2 max-w-64 min-w-0 text-xs text-pretty text-muted-foreground">
+            {hint}
+          </span>
+        ) : null}
+      </span>
+      {shortcut ? (
+        <DropdownMenuShortcut aria-hidden>
+          <span className="w-3 text-center tabular-nums">{shortcut}</span>
+        </DropdownMenuShortcut>
+      ) : null}
+    </>
   );
 }
 

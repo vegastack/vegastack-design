@@ -50,7 +50,7 @@ test("a number key picks a model and closes the menu", async () => {
   await vi.waitFor(() =>
     expect(
       document
-        .querySelector("[data-slot=chat-menu-content]")
+        .querySelector("[data-slot=dropdown-menu-content]")
         ?.contains(document.activeElement),
     ).toBe(true),
   );
@@ -59,7 +59,9 @@ test("a number key picks a model and closes the menu", async () => {
     .element(trigger())
     .toHaveAccessibleName("Model: Haiku 5.5, effort High");
   await vi.waitFor(() =>
-    expect(document.querySelector("[data-slot=chat-menu-content]")).toBeNull(),
+    expect(
+      document.querySelector("[data-slot=dropdown-menu-content]"),
+    ).toBeNull(),
   );
 });
 
@@ -68,12 +70,14 @@ test("Escape closes the menu", async () => {
   await trigger().click();
   await vi.waitFor(() =>
     expect(
-      document.querySelector("[data-slot=chat-menu-content]"),
+      document.querySelector("[data-slot=dropdown-menu-content]"),
     ).not.toBeNull(),
   );
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() =>
-    expect(document.querySelector("[data-slot=chat-menu-content]")).toBeNull(),
+    expect(
+      document.querySelector("[data-slot=dropdown-menu-content]"),
+    ).toBeNull(),
   );
 });
 
@@ -86,12 +90,14 @@ test("with shortcuts, ⌘⇧E opens the menu at Effort with focus on the chat's 
   );
   await userEvent.keyboard("{Escape}{Escape}");
   await vi.waitFor(() =>
-    expect(document.querySelector("[data-slot=chat-menu-content]")).toBeNull(),
+    expect(
+      document.querySelector("[data-slot=dropdown-menu-content]"),
+    ).toBeNull(),
   );
   await userEvent.keyboard(`{${mod}>}{Shift>}I{/Shift}{/${mod}}`);
   await vi.waitFor(() =>
     expect(
-      document.querySelector("[data-slot=chat-menu-content]"),
+      document.querySelector("[data-slot=dropdown-menu-content]"),
     ).not.toBeNull(),
   );
 });

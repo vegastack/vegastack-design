@@ -1,4 +1,4 @@
-// @vegastack composer@0.182.0 sha256-VPmcB/BvdoJylH6HQg+z+NC0dA9JVBNQS5HMzy5Kx/o=
+// @vegastack composer@0.182.0 sha256-J8Z0d9NBOWlWIwseXUTxo6Kd6qC8x6sCkpVCoP2U3VE=
 
 "use client";
 
@@ -22,7 +22,11 @@ import { composerSurfaceVariants } from "@/lib/composer-surface";
 import { tileOverlayButtonClasses } from "@/lib/tile-overlay";
 
 import { Button } from "@/components/ui/button";
-import { ChatMenu } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   TextEdit,
   type MentionOption,
@@ -1010,9 +1014,10 @@ export interface ComposerAgentProps extends Omit<
  * @example
  * <ComposerActionsStart>
  *   <ComposerAddButton menu={add} />
- *   <ChatMenu trigger={<ComposerAgent media={<AgentFace face={face} size={20} label="" />} description="Chief of staff">William</ComposerAgent>}>
- *     {agents}
- *   </ChatMenu>
+ *   <DropdownMenu density="compact">
+ *     <DropdownMenuTrigger render={<ComposerAgent media={<AgentFace face={face} size={20} label="" />} description="Chief of staff">William</ComposerAgent>} />
+ *     <DropdownMenuContent side="top">{agents}</DropdownMenuContent>
+ *   </DropdownMenu>
  * </ComposerActionsStart>
  */
 export function ComposerAgent({
@@ -1780,7 +1785,7 @@ export interface ComposerMetaProps extends Omit<
  *   <ComposerInput placeholder="Reply to Quote check" />
  *   <ComposerActions>…</ComposerActions>
  *   <ComposerMeta
- *     agent={<ChatMenu side="top" align="end" trigger={<ComposerMetaButton>Quote check</ComposerMetaButton>}>{agents}</ChatMenu>}
+ *     agent={<DropdownMenu density="compact"><DropdownMenuTrigger render={<ComposerMetaButton>Quote check</ComposerMetaButton>} /><DropdownMenuContent side="top" align="end">{agents}</DropdownMenuContent></DropdownMenu>}
  *     model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
  *   />
  * </Composer>
@@ -1831,7 +1836,7 @@ export interface ComposerMetaButtonProps extends Omit<
 
 /**
  * `ComposerMetaButton` — a quiet trigger for `ComposerMeta`: the words and a small ▾, muted until
- * hovered or open. A picker renders it (`<ChatMenu trigger={<ComposerMetaButton>…</ComposerMetaButton>}>`).
+ * hovered or open. A picker renders it (`<DropdownMenuTrigger render={<ComposerMetaButton>…</ComposerMetaButton>} />`).
  *
  * @example
  * <ComposerMetaButton>Quote check</ComposerMetaButton>
@@ -1910,7 +1915,7 @@ export interface ComposerAddButtonProps extends Omit<
   "aria-label" | "children" | "tooltip"
 > {
   /**
-   * The + menu's items (`ChatMenuItem`, `ChatMenuSeparator`): Upload files, From Library. Without
+   * The + menu's items (`DropdownMenuItem`, `DropdownMenuSeparator`): Upload files, From Library. Without
    * it, + is a button: give it `onClick` to open the host's file picker. @default undefined
    */
   menu?: React.ReactNode;
@@ -1922,7 +1927,7 @@ export interface ComposerAddButtonProps extends Omit<
  * `ComposerAddButton` — + in the actions row: opens `menu` above it, or calls `onClick`.
  *
  * @example
- * <ComposerAddButton menu={<ChatMenuItem onSelect={upload}>Upload files</ChatMenuItem>} />
+ * <ComposerAddButton menu={<DropdownMenuItem onClick={upload}>Upload files</DropdownMenuItem>} />
  */
 export function ComposerAddButton({
   menu,
@@ -1933,23 +1938,24 @@ export function ComposerAddButton({
   const label = ariaLabel ?? labels?.add ?? "Add";
   if (menu) {
     return (
-      <ChatMenu
-        side="top"
-        align="start"
-        trigger={
-          <ComposerIconButton
-            aria-label={label}
-            data-slot="composer-add"
-            // The resting capsule keeps + (the design's rest: +, the hint, the mic, Send).
-            data-rest-keep=""
-            {...props}
-          >
-            <Plus aria-hidden />
-          </ComposerIconButton>
-        }
-      >
-        {menu}
-      </ChatMenu>
+      <DropdownMenu density="compact">
+        <DropdownMenuTrigger
+          render={
+            <ComposerIconButton
+              aria-label={label}
+              data-slot="composer-add"
+              // The resting capsule keeps + (the design's rest: +, the hint, the mic, Send).
+              data-rest-keep=""
+              {...props}
+            >
+              <Plus aria-hidden />
+            </ComposerIconButton>
+          }
+        />
+        <DropdownMenuContent side="top" align="start">
+          {menu}
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
   return (

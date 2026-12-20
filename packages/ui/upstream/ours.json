@@ -1176,7 +1176,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph5 composer — operator batch approval 13-11-2026 \"Agent chat ground up\" (Round 3)",
-      "rationale": "Upstream has no model picker. Composes our chat-menu (number shortcuts, value submenus) with the operator's Round 3 rules: only the model's effort levels, Recommended, a warning on Max, unusable models muted under More models; no patch."
+      "rationale": "Upstream has no model picker. Composes upstream's dropdown-menu at compact density (radio rows, number keys, value submenus) with the operator's Round 3 rules: only the model's effort levels, Recommended, a warning on Max, unusable models muted under More models; no patch."
     },
     "context-panel": {
       "disposition": "keep",
@@ -1224,13 +1224,13 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph7 cards — operator batch approval 13-11-2026 \"Agent chat ground up\"",
-      "rationale": "Upstream has no agent cards. Chat Request Card, composed from upstream's button and textarea and our chat-card, chat-menu and status-glyph; no patch."
+      "rationale": "Upstream has no agent cards. Chat Request Card, composed from upstream's button, dropdown-menu and textarea and our chat-card and status-glyph; no patch."
     },
     "chat-plan-card": {
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph7 cards — operator batch approval 13-11-2026 \"Agent chat ground up\"",
-      "rationale": "Upstream has no agent cards. Chat Plan Card, composed from upstream's button, collapsible and textarea and our chat-card, chat-menu and status-glyph; no patch."
+      "rationale": "Upstream has no agent cards. Chat Plan Card, composed from upstream's button, collapsible, dropdown-menu and textarea and our chat-card and status-glyph; no patch."
     },
     "chat-question-card": {
       "disposition": "keep",

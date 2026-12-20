@@ -1,4 +1,4 @@
-// @vegastack chat-plan-card@0.176.0 sha256-gCHu23NUBVs45OTuihIeLMDm6jdMRwLqAKH0WwiiCRc=
+// @vegastack chat-plan-card@0.176.0 sha256-yFEJxQTsLkzJ7YwLCrul5RJtaoUbLE9zITGd+4d/KM0=
 
 "use client";
 
@@ -8,7 +8,12 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ThreadBlock } from "@/components/ui/thread-block";
-import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Collapsible,
   CollapsibleContent,
@@ -543,35 +548,35 @@ function PlanCardBody({
                 </Button>
               )}
               {onKeepPlanning || onReject ? (
-                <ChatMenu
-                  trigger={
-                    <Button size="sm" variant="ghost" disabled={decided}>
-                      {onKeepPlanning ? "Keep planning" : "Reject"}
-                      <ChevronDown
-                        aria-hidden="true"
-                        data-icon="inline-end"
-                        strokeWidth={1.5}
-                      />
-                    </Button>
-                  }
-                >
-                  {onKeepPlanning ? (
-                    <ChatMenuItem
-                      hint="Tell the agent what to change"
-                      onSelect={() => setNoting("keep")}
-                    >
-                      Keep planning…
-                    </ChatMenuItem>
-                  ) : null}
-                  {onReject ? (
-                    <ChatMenuItem
-                      hint="Nothing runs"
-                      onSelect={() => setNoting("reject")}
-                    >
-                      Reject…
-                    </ChatMenuItem>
-                  ) : null}
-                </ChatMenu>
+                <DropdownMenu density="compact">
+                  <DropdownMenuTrigger
+                    render={
+                      <Button size="sm" variant="ghost" disabled={decided} />
+                    }
+                  >
+                    {onKeepPlanning ? "Keep planning" : "Reject"}
+                    <ChevronDown
+                      aria-hidden="true"
+                      data-icon="inline-end"
+                      strokeWidth={1.5}
+                    />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {onKeepPlanning ? (
+                      <DropdownMenuItem onClick={() => setNoting("keep")}>
+                        <AnswerRow
+                          label="Keep planning…"
+                          hint="Tell the agent what to change"
+                        />
+                      </DropdownMenuItem>
+                    ) : null}
+                    {onReject ? (
+                      <DropdownMenuItem onClick={() => setNoting("reject")}>
+                        <AnswerRow label="Reject…" hint="Nothing runs" />
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : null}
             </>
           )
@@ -580,6 +585,26 @@ function PlanCardBody({
         <PlanBody data={data} showChanges={changes} />
       </ThreadBlock>
     </div>
+  );
+}
+
+/** A compact menu row: the words, and the hint as a quiet second line. */
+function AnswerRow({
+  label,
+  hint,
+}: {
+  label: React.ReactNode;
+  hint?: React.ReactNode;
+}) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="min-w-0 truncate">{label}</span>
+      {hint != null ? (
+        <span className="line-clamp-2 max-w-64 min-w-0 text-xs text-pretty text-muted-foreground">
+          {hint}
+        </span>
+      ) : null}
+    </span>
   );
 }
 

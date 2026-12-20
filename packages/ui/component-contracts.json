@@ -9599,13 +9599,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
         "@vegastack/agent-activity",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -10226,7 +10226,6 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/composer-surface",
-        "@vegastack/chat-menu",
         "@vegastack/text-edit",
         "@vegastack/text-spinner",
         "@vegastack/tooltip",
@@ -10236,7 +10235,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -11312,10 +11312,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/thread-block",
-        "@vegastack/chat-menu",
         "@vegastack/collapsible",
         "@vegastack/status-glyph",
-        "@vegastack/textarea"
+        "@vegastack/textarea",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -11683,10 +11683,10 @@
         "@vegastack/button",
         "@vegastack/button-group",
         "@vegastack/chat-card",
-        "@vegastack/chat-menu",
         "@vegastack/status-glyph",
         "@vegastack/textarea",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -14518,13 +14518,13 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/button-group",
-        "@vegastack/chat-menu",
         "@vegastack/link-provider",
         "@vegastack/answer-menu",
         "@vegastack/status-glyph",
         "@vegastack/thread-block",
         "@vegastack/use-announcer",
-        "@vegastack/agent-activity"
+        "@vegastack/agent-activity",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -43478,8 +43478,8 @@
       "docsSlug": "/docs/components/model-effort-menu",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/chat-menu",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/dropdown-menu"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -43512,6 +43512,7 @@
                 "model-effort-menu",
                 "model-effort-menu-effort",
                 "model-effort-menu-model",
+                "model-effort-menu-note",
                 "model-effort-menu-recommended",
                 "model-effort-menu-warning"
               ]
