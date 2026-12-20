@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.183.1 sha256-ZL6uHKZSayzVV4t1DvUQ4wejq1YsONw5nGTS0fgmQgI=
+// @vegastack file-preview@0.183.1 sha256-Q3r2JOc9TQVdI+Tvi2rg2l9sIfUfUU6tEpmSQVR8lH8=
 
 "use client";
 
@@ -575,6 +575,7 @@ function FilePreviewCard({
         >
           <LazyMediaDock
             source={{ src: url, kind: "audio", title: filename }}
+            volume
             className="w-full max-w-md"
           />
         </React.Suspense>

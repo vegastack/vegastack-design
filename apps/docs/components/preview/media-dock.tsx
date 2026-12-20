@@ -13,6 +13,7 @@ import {
   useGlobalPlayer,
 } from "@/components/ui/audio-player-global";
 import { Button } from "@/components/ui/button";
+import { MediaDockFloating } from "@/components/ui/media-dock-floating";
 
 const SAMPLE_AUDIO = "/preview/media-player-demo.wav";
 const SAMPLE_VIDEO = "/preview/media-player-demo.mp4";
@@ -79,7 +80,7 @@ export function mediaDockFloating(): ReactNode {
           <div className="flex-1 p-4">
             <OpenGlobal />
           </div>
-          <MediaDock variant="floating" />
+          <MediaDockFloating />
         </div>
       </AudioPlayerProvider>
     </Wrapper>

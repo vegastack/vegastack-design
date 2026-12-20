@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "c7aeaa046984c076d10ad262008198963f18abe0ad550e6486238c368a2de0bf",
+  "contractSha256": "d30cfefa0cab78d71ef46b64c68e23faaf824173472c94b76c926a2564840682",
   "expectedCounts": {
     "totalRegistryItems": 981,
     "components": 369,
@@ -232,6 +232,7 @@
       "wave": "Content/marketing",
       "family": "media",
       "sourceFiles": [
+        "packages/ui/registry/ui/media-dock-floating.tsx",
         "packages/ui/registry/ui/media-dock.tsx"
       ],
       "docsSlug": "/docs/components/media-dock",

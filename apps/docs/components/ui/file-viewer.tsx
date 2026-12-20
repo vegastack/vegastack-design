@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-kZ1kw1KsvdMfdi6venQV5WcaKGP0m4RlTqXCx3lMnio=
+// @vegastack file-viewer@0.183.0 sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk=
 
 "use client";
 
@@ -1874,14 +1874,32 @@ function MediaStage({
           className="w-full max-w-[min(64rem,calc((100cqh-7rem)*16/9))]"
         />
       ) : (
-        <MediaDock
-          source={{ src, kind: "audio", title: item.name }}
-          mediaRef={media}
-          onSourceExpired={item.refreshSrc}
-          // A precomputed waveform when the upload stored one; never a whole-file decode here.
-          peaks={item.peaks ?? undefined}
-          className="w-full max-w-lg"
-        />
+        <div
+          data-slot="file-viewer-audio-player"
+          className="flex w-full max-w-lg min-w-0 flex-col gap-2"
+        >
+          <div
+            data-slot="file-viewer-audio-header"
+            className="flex min-w-0 flex-col gap-1"
+          >
+            <span className="truncate text-sm font-medium text-foreground">
+              {item.name}
+            </span>
+            {item.size != null ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {formatBytes(item.size)}
+              </span>
+            ) : null}
+          </div>
+          <MediaDock
+            source={{ src, kind: "audio", title: item.name }}
+            mediaRef={media}
+            onSourceExpired={item.refreshSrc}
+            // A precomputed waveform when the upload stored one; never a whole-file decode here.
+            peaks={item.peaks ?? undefined}
+            volume
+          />
+        </div>
       )}
     </div>
   );

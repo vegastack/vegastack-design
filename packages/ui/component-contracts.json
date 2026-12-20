@@ -5119,7 +5119,10 @@
       "since": "0.184.0",
       "family": "media",
       "wave": "Content/marketing",
-      "sourceFiles": ["packages/ui/registry/ui/media-dock.tsx"],
+      "sourceFiles": [
+        "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock.tsx"
+      ],
       "publicSymbols": [
         {
           "name": "MediaDock",
@@ -5221,6 +5224,24 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
+        },
+        {
+          "name": "MediaDockFloating",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "MediaDockFloating renders GlobalAudioPlayer and takes no ref."
+          }
+        },
+        {
+          "name": "MediaDockFloatingProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -5259,7 +5280,9 @@
             "markers",
             "floating",
             "global-player",
-            "video"
+            "video",
+            "muted",
+            "volume"
           ],
           "evidence": "Observed from the media events, the rail slider and trim sliders, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, and the floating branch on GlobalAudioPlayer."
         },
@@ -5312,6 +5335,7 @@
         "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/media-player-controls",
+        "@vegastack/slider",
         "@vegastack/spinner"
       ],
       "npmDependencies": [
@@ -5324,7 +5348,10 @@
         "Space and K play from any control in the dock; the rail owns the arrows",
         "A lazy source resolves once on the first play and an expired URL is renewed once",
         "The timeline reports seeks and trim moves within the length and the other handle",
-        "The floating dock is the provider's one recording"
+        "The floating dock is the provider's one recording",
+        "A renewal that lands after the dock closed, its source changed or Try again neither loads nor plays",
+        "The floating capsule takes K, J, L, the arrows and C while focus is in it",
+        "The rail draws only the bars that fit; a video frame stays 16:9 under the 40vh cap"
       ],
       "testFiles": ["packages/ui/registry/ui/media-dock.test.tsx"],
       "coverage": {
@@ -5337,8 +5364,21 @@
       },
       "previewModule": "media-dock",
       "dataAttributes": {
+        "MediaDockFloating": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["media-dock-floating"]
+            }
+          ],
+          "cssVariables": []
+        },
         "MediaDockTimeline": {
           "attributes": [
+            {
+              "name": "data-bars",
+              "values": []
+            },
             {
               "name": "data-cut",
               "values": []

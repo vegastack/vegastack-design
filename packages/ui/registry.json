@@ -1000,6 +1000,7 @@
         "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/media-player-controls",
+        "@vegastack/slider",
         "@vegastack/spinner"
       ],
       "files": [
@@ -1007,6 +1008,11 @@
           "path": "packages/ui/registry/ui/media-dock.tsx",
           "type": "registry:ui",
           "target": "@ui/media-dock.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock-floating.tsx"
         }
       ],
       "meta": {

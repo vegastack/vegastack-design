@@ -1,7 +1,8 @@
+import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   MediaDock,
   MediaDockTimeline,
@@ -172,16 +173,81 @@ test("a lazy source resolves once, on the first play", async () => {
   expect(resolve).toHaveBeenCalledOnce();
 });
 
-test("a video source shows its frame above the bar", async () => {
+test("a video frame stays 16:9 when the 40vh cap binds, on the scrim", async () => {
   const screen = await render(
-    <MediaDock source={{ src: SOURCE, kind: "video", title: "Site walk" }} />,
+    <div style={{ width: 4000 }}>
+      <MediaDock source={{ src: SOURCE, kind: "video", title: "Site walk" }} />
+    </div>,
   );
-  const video = screen.container.querySelector(
+  const video = screen.container.querySelector<HTMLVideoElement>(
     '[data-slot="media-dock-video"]',
+  )!;
+  const box = video.getBoundingClientRect();
+  const cap = window.innerHeight * 0.4;
+  expect(box.height).toBeLessThanOrEqual(cap + 1);
+  expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+  expect(video.className).toContain("bg-scrim");
+});
+
+test("the rail draws only the bars that fit, so the whole recording shows", async () => {
+  const screen = await render(
+    <div style={{ width: 120 }}>
+      <MediaDockTimeline time={50} duration={100} />
+    </div>,
   );
-  expect(video).toBeInstanceOf(HTMLVideoElement);
-  expect(video!.className).toContain("aspect-video");
-  expect(video!.className).toContain("max-h-[40vh]");
+  const rail = screen.container.querySelector<HTMLElement>(
+    '[data-slot="media-dock-rail"]',
+  )!;
+  await vi.waitFor(() =>
+    expect(Number(rail.dataset.bars)).toBeLessThanOrEqual(30),
+  );
+  const bars = rail.querySelectorAll("span");
+  const played = rail.querySelectorAll("span[data-played]");
+  expect(played.length / bars.length).toBeCloseTo(0.5, 1);
+  expect(rail.scrollWidth).toBeLessThanOrEqual(rail.clientWidth);
+});
+
+test("a renewal that lands after the dock closed neither loads nor plays", async () => {
+  let renew!: (url: string) => void;
+  const onSourceExpired = vi.fn(
+    () => new Promise<string>((resolve) => (renew = resolve)),
+  );
+  const mediaRef = React.createRef<HTMLMediaElement>();
+  const screen = await render(
+    <MediaDock
+      source={{ src: SOURCE, kind: "audio", title: "Halo weekly" }}
+      mediaRef={mediaRef}
+      onSourceExpired={onSourceExpired}
+    />,
+  );
+  const media = mediaRef.current!;
+  const { play } = stubPlayback(media);
+  await userEvent.click(
+    screen.getByRole("button", { name: "Play Halo weekly" }),
+  );
+  play.mockClear();
+  media.dispatchEvent(new Event("error"));
+  await vi.waitFor(() => expect(onSourceExpired).toHaveBeenCalledOnce());
+  await screen.unmount();
+  renew("data:audio/wav;base64,renewed");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(play).not.toHaveBeenCalled();
+  expect(media.getAttribute("src")).toBe(SOURCE);
+});
+
+test("volume: mute and the level, named for the file (the level from sm)", async () => {
+  await page.viewport(1024, 768);
+  const { screen, media } = await renderDock({ volume: true });
+  await userEvent.click(
+    screen.getByRole("button", { name: "Mute Halo weekly" }),
+  );
+  expect(media.muted).toBe(true);
+  await expect
+    .element(screen.getByRole("button", { name: "Unmute Halo weekly" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("slider", { name: "Halo weekly volume" }))
+    .toBeInTheDocument();
 });
 
 test("the timeline reports seeks within the length and trims within the other handle", async () => {
@@ -243,6 +309,29 @@ test("the floating dock is the provider's one recording, and nothing while none 
   await expect
     .element(screen.getByRole("region", { name: "Halo weekly" }))
     .toBeInTheDocument();
+});
+
+test("the floating capsule takes K and C while focus is in it", async () => {
+  const play = vi
+    .spyOn(HTMLMediaElement.prototype, "play")
+    .mockImplementation(() => Promise.resolve());
+  const onCommentAt = vi.fn();
+  const screen = await render(
+    <AudioPlayerProvider>
+      <OpenButton />
+      <MediaDock variant="floating" onCommentAt={onCommentAt} />
+    </AudioPlayerProvider>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Open" }));
+  const capsule = screen.getByRole("region", { name: "Halo weekly" });
+  await expect.element(capsule).toBeInTheDocument();
+  capsule.element().querySelector<HTMLElement>("button")!.focus();
+  play.mockClear();
+  await userEvent.keyboard("k");
+  await vi.waitFor(() => expect(play).toHaveBeenCalled());
+  await userEvent.keyboard("c");
+  expect(onCommentAt).toHaveBeenCalledWith(0);
+  play.mockRestore();
 });
 
 test("VideoPlayer lays MediaDockControls over its frame", async () => {

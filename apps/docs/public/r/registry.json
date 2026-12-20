@@ -1114,6 +1114,7 @@
         "@vegastack/audio-player",
         "@vegastack/button",
         "@vegastack/media-player-controls",
+        "@vegastack/slider",
         "@vegastack/spinner"
       ],
       "files": [
@@ -1121,13 +1122,18 @@
           "path": "packages/ui/registry/ui/media-dock.tsx",
           "type": "registry:ui",
           "target": "@ui/media-dock.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/media-dock-floating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock-floating.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src and stored peaks), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or the clip editor timeline (timeline, cuts, trim). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.183.0",
-        "integrity": "sha256-EmN+Guo+sCryoAnDUqXEg7XRP8+KLKNiDD4OQAk5IQU="
+        "integrity": "sha256-Dra7hm0Z2PWqZedSvxc8xYClGHdERB8CREj5TMKQZXY="
       }
     },
     {
@@ -17343,7 +17349,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.183.0",
-        "integrity": "sha256-kZ1kw1KsvdMfdi6venQV5WcaKGP0m4RlTqXCx3lMnio="
+        "integrity": "sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk="
       }
     },
     {
@@ -22522,7 +22528,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
         "version": "0.183.1",
-        "integrity": "sha256-ZL6uHKZSayzVV4t1DvUQ4wejq1YsONw5nGTS0fgmQgI="
+        "integrity": "sha256-Q3r2JOc9TQVdI+Tvi2rg2l9sIfUfUU6tEpmSQVR8lH8="
       }
     },
     {

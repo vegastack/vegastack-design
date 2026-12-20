@@ -51,8 +51,16 @@ A video source shows its frame above the bar at 16:9, never taller than 40% of t
 `variant="floating"` is the capsule of the one recording `AudioPlayerProvider` holds. Mount the
 provider in the app shell above the routes and render the floating dock once at the end of the
 main column; open a recording from any page with `useGlobalPlayer().open(track)`. It keeps playing
-as the reader moves between pages, and on public pages. It renders nothing while no recording is
-open and loads its player only once one is.
+as the reader moves between pages, and on public pages. In the shell, import `MediaDockFloating`
+from `media-dock-floating`: that file holds no player code, and the capsule loads its player only
+once a recording opens. While focus is in it, K plays or pauses, J and L skip 10 seconds, ← and →
+move 5, and C comments where `onCommentAt` is given.
+
+```tsx
+import { MediaDockFloating } from "@/components/ui/media-dock-floating";
+
+<MediaDockFloating />;
+```
 
 <ComponentPreview
   name="mediaDockFloating"
@@ -70,6 +78,11 @@ shows `time` of `duration` and reports `onSeek`.
   name="mediaDockTimeline"
   file="components/preview/media-dock.tsx"
 />
+
+### A file's own playback
+
+`volume` adds mute and the volume level to the bar (only mute below `sm`), for a file stage or
+preview where the page has no other control for them.
 
 ### Loading
 

@@ -1,19 +1,29 @@
-// @vegastack media-dock@0.183.0 sha256-EmN+Guo+sCryoAnDUqXEg7XRP8+KLKNiDD4OQAk5IQU=
+// @vegastack media-dock@0.183.0 sha256-Dra7hm0Z2PWqZedSvxc8xYClGHdERB8CREj5TMKQZXY=
 
 "use client";
 
 import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
-import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import {
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
-import { GlobalAudioPlayer } from "@/components/ui/audio-player-global";
+import { MediaDockFloating } from "@/components/ui/media-dock-floating";
 import {
   MediaPlayerControls,
   clampTime,
   formatDefaultTime,
   formatPlaybackRate,
   getMediaDuration,
+  isMediaMuted,
+  setMediaMuted,
   useExclusivePlayback,
   useKeepsSpace,
   useMediaShortcuts,
@@ -27,8 +37,9 @@ MediaDock: the one player surface (DS-3.4). Three shapes:
   frame above the bar at 16:9, never taller than 40% of the viewport.
 - `floating` — the capsule of the app's one global recording: it reads `AudioPlayerProvider`
   (`audio-player-global`), which stays the one provider, so playback keeps across routes and on
-  public pages. It renders `GlobalAudioPlayer`, which loads its player UI only once a recording
-  opens.
+  public pages. It is `MediaDockFloating` (`media-dock-floating`), which an app shell imports
+  directly: that file holds no player code, and `GlobalAudioPlayer` loads the player UI only once
+  a recording opens.
 - `timeline` — the clip editor's footer: play, the time, the waveform with cut stretches faded,
   trim handles and the accent playhead, the length.
 
@@ -297,7 +308,25 @@ export function MediaDockTimeline({
   className,
   ...props
 }: MediaDockTimelineProps) {
-  const drawn = React.useMemo(() => drawBars(peaks, bars), [peaks, bars]);
+  // As many bars as the rail fits (2px a bar, 2px apart), never more than `bars`: the whole
+  // recording always shows, so the played part, the cuts and a seek agree.
+  const [fit, setFit] = React.useState<number | null>(null);
+  const observer = React.useRef<ResizeObserver | null>(null);
+  const measure = React.useCallback((element: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!element) return;
+    const update = () => {
+      const width = element.clientWidth;
+      if (width > 0) setFit(Math.max(1, Math.floor((width + 2) / 4)));
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") return;
+    observer.current = new ResizeObserver(update);
+    observer.current.observe(element);
+  }, []);
+  const count = Math.max(1, Math.min(Math.floor(bars), fit ?? bars));
+  const drawn = React.useMemo(() => drawBars(peaks, count), [peaks, count]);
   const canSeek = duration > 0 && onSeek != null;
   const shown = clamp(time, 0, duration > 0 ? duration : 0);
   const played = duration > 0 ? shown / duration : 0;
@@ -310,7 +339,9 @@ export function MediaDockTimeline({
       {...props}
     >
       <div
+        ref={measure}
         data-slot="media-dock-rail"
+        data-bars={drawn.length}
         role="slider"
         tabIndex={canSeek ? 0 : -1}
         aria-label={label}
@@ -453,8 +484,9 @@ export interface MediaDockProps extends Omit<
 > {
   /**
    * `inline` plays `source` in a bar where it is rendered; `floating` is the capsule of the
-   * recording held by `AudioPlayerProvider` (render it once in the app shell; it renders nothing
-   * while no recording is open, and reads no other prop than `className` and `skipSeconds`).
+   * recording held by `AudioPlayerProvider` (it renders nothing while no recording is open, and
+   * reads no other prop than `className`, `skipSeconds` and `onCommentAt`). An app shell imports
+   * `MediaDockFloating` from `media-dock-floating` instead, which ships no player code.
    * @default "inline"
    */
   variant?: "inline" | "floating";
@@ -508,6 +540,12 @@ export interface MediaDockProps extends Omit<
    * @default undefined
    */
   onCommentAt?: (seconds: number) => void;
+  /**
+   * Mute and volume on the bar (a file's own playback, where the page has no other control for
+   * them); below `sm` only the mute button shows. M mutes either way.
+   * @default false
+   */
+  volume?: boolean;
   /**
    * The rates the speed button steps through.
    * @default [1, 1.25, 1.5, 1.75, 2, 0.75]
@@ -578,9 +616,10 @@ export interface MediaDockProps extends Omit<
 export function MediaDock(props: MediaDockProps) {
   if (props.variant === "floating")
     return (
-      <GlobalAudioPlayer
+      <MediaDockFloating
         className={props.className}
         skipSeconds={props.skipSeconds ?? 10}
+        onCommentAt={props.onCommentAt}
       />
     );
   return <InlineDock {...props} />;
@@ -599,6 +638,7 @@ function InlineDock({
   onTrimChange,
   onCommentAt,
   playbackRates = DEFAULT_RATES,
+  volume = false,
   label,
   mediaRef,
   onSourceExpired,
@@ -619,6 +659,8 @@ function InlineDock({
   const [rate, setRate] = React.useState(1);
   const [loading, setLoading] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [muted, setMuted] = React.useState(false);
+  const [level, setLevel] = React.useState(1);
   const exclusiveProps = useExclusivePlayback(exclusive);
   const keepsSpace = useKeepsSpace();
 
@@ -629,6 +671,18 @@ function InlineDock({
   // A lazy source resolves once (per "Try again"); a renewal is armed once per URL.
   const resolved = React.useRef<Promise<string> | null>(null);
   const renewArmed = React.useRef(true);
+  // A pending renewal belongs to one generation: unmounting, a new source or "Try again" moves
+  // on, so a late URL never lands on (or restarts) a closed player.
+  const generation = React.useRef(0);
+  // Whether the person wants it playing: a renewal resumes only then.
+  const wantsPlay = React.useRef(false);
+  React.useEffect(() => {
+    generation.current += 1;
+    return () => {
+      generation.current += 1;
+      wantsPlay.current = false;
+    };
+  }, [src]);
   const callbacks = React.useRef({
     onSeek,
     onTimeChange,
@@ -661,6 +715,7 @@ function InlineDock({
   }, [src]);
 
   const play = React.useCallback(() => {
+    wantsPlay.current = true;
     void ensureSource()
       .then(() => media.current?.play())
       .catch(() => setPlaying(false));
@@ -670,7 +725,10 @@ function InlineDock({
     const element = media.current;
     if (!element) return;
     if (element.paused) play();
-    else element.pause();
+    else {
+      wantsPlay.current = false;
+      element.pause();
+    }
   }, [play]);
 
   const shortcuts = useMediaShortcuts({
@@ -696,6 +754,7 @@ function InlineDock({
 
   const retry = () => {
     setFailed(false);
+    generation.current += 1;
     renewArmed.current = true;
     resolved.current = null;
     if (!lazy) media.current?.load();
@@ -724,6 +783,10 @@ function InlineDock({
       setDuration(getMediaDuration(event.currentTarget)),
     onRateChange: (event: React.SyntheticEvent<HTMLMediaElement>) =>
       setRate(event.currentTarget.playbackRate),
+    onVolumeChange: (event: React.SyntheticEvent<HTMLMediaElement>) => {
+      setMuted(isMediaMuted(event.currentTarget));
+      setLevel(event.currentTarget.volume);
+    },
     onError: (event: React.SyntheticEvent<HTMLMediaElement>) => {
       const element = event.currentTarget;
       if (!element.getAttribute("src")) return;
@@ -732,16 +795,23 @@ function InlineDock({
         // An expired signed URL: renew it once and pick up where playback stopped.
         renewArmed.current = false;
         const at = element.currentTime;
-        const resume = !element.paused || playing;
+        const seq = generation.current;
+        const current = () =>
+          seq === generation.current &&
+          media.current === element &&
+          element.isConnected;
         void Promise.resolve()
           .then(() => renew())
           .then(
             (url) => {
+              if (!current()) return;
               element.src = url;
               element.currentTime = at;
-              if (resume) void element.play().catch(() => {});
+              if (wantsPlay.current) void element.play().catch(() => {});
             },
-            () => setFailed(true),
+            () => {
+              if (current()) setFailed(true);
+            },
           );
         return;
       }
@@ -851,7 +921,8 @@ function InlineDock({
           {...shared}
           data-slot="media-dock-video"
           playsInline
-          className="aspect-video max-h-[40vh] w-full rounded-block bg-black object-contain"
+          // 16:9 at any width: the 40vh cap narrows the frame instead of letterboxing a wide box.
+          className="mx-auto aspect-video w-full max-w-[calc(40vh*16/9)] rounded-block bg-scrim object-contain"
           onClick={toggle}
         />
       ) : (
@@ -907,6 +978,41 @@ function InlineDock({
           className={timeline ? "h-11" : undefined}
         />
         {readout(duration, "media-dock-duration")}
+        {volume && !timeline ? (
+          <>
+            <Button
+              data-slot="media-dock-mute"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={muted ? `Unmute ${name}` : `Mute ${name}`}
+              aria-pressed={muted}
+              aria-keyshortcuts="M"
+              onClick={() => {
+                const element = media.current;
+                if (element) setMediaMuted(element, !isMediaMuted(element));
+              }}
+            >
+              {muted ? <VolumeX /> : <Volume2 />}
+            </Button>
+            <Slider
+              data-slot="media-dock-volume"
+              value={[Math.round((muted ? 0 : level) * 100)]}
+              min={0}
+              max={100}
+              step={1}
+              aria-label={`${name} volume`}
+              className="w-20 shrink-0 max-sm:hidden"
+              onValueChange={(value) => {
+                const element = media.current;
+                if (!element) return;
+                const next = Array.isArray(value) ? value[0] : value;
+                const normalized = clamp((next ?? 0) / 100, 0, 1);
+                element.volume = normalized;
+                setMediaMuted(element, normalized === 0);
+              }}
+            />
+          </>
+        ) : null}
         {timeline ? null : (
           <Button
             data-slot="media-dock-speed"
