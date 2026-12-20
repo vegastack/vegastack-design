@@ -35554,7 +35554,7 @@
     },
     {
       "name": "answer-bar",
-      "phone": "planned",
+      "phone": "AppAnswerBar",
       "registryType": "registry:ui",
       "title": "Answer Bar",
       "summary": "The answers on a record opened from the Inbox: why it is here (\"Needs you · reason\") and the server's answers as small pills, the first primary. At the record's top on web (a hairline box); floating glass at a page's foot with two answers and the rest under ⋯.",
@@ -35597,7 +35597,8 @@
         "dimensions": [
           {
             "name": "placement",
-            "values": ["top", "floating"]
+            "values": ["top", "floating"],
+            "evidence": "packages/ui/registry/ui/answer-bar.tsx: placement prop"
           }
         ],
         "rationale": "Where the bar sits: at the record's top on web, floating glass at a page's foot."
@@ -35680,7 +35681,7 @@
     },
     {
       "name": "scan-review",
-      "phone": "planned",
+      "phone": "AppScanReview",
       "registryType": "registry:ui",
       "title": "Scan Review",
       "summary": "One scanned business card reviewed before it becomes a contact: the photo, the fields read from it with \"Check this\" on anything unsure, the duplicate line (Update {name} with what changes, or Add as new), Save and Discard; reading, saving, error and unreadable states.",
@@ -35750,7 +35751,8 @@
         "dimensions": [
           {
             "name": "state",
-            "values": ["reading", "review", "saving", "error", "unreadable"]
+            "values": ["reading", "review", "saving", "error", "unreadable"],
+            "evidence": "packages/ui/registry/ui/scan-review.tsx: state prop"
           }
         ],
         "rationale": "The scan's state picks what the review shows."
