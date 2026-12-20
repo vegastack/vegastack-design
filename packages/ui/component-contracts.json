@@ -40569,7 +40569,7 @@
     },
     {
       "name": "members-stack",
-      "phone": "planned",
+      "phone": "AppMembersStack",
       "registryType": "registry:ui",
       "title": "Members Stack",
       "summary": "Who has access, drawn one way everywhere: 24px faces overlapped 6px, at most three and a \"+N\" pill of the same height, active people first; only you, everyone in a space and a team as their own forms; names on hover and one members popover. mode=\"viewers\" (RecordViewers) shows who has looked: the same 24px faces, a hue ring for who is viewing now, a popover grouped Viewing now / Viewed.",
@@ -46850,7 +46850,7 @@
     },
     {
       "name": "person-avatar",
-      "phone": "planned",
+      "phone": "AppPersonAvatar",
       "registryType": "registry:ui",
       "title": "Person Avatar",
       "summary": "A person's avatar — the photo, else initials on their hue, else initials on the muted fallback — the one way every people surface draws a person; teams and workspaces are rounded squares, agents their faces (AgentFace). PersonName is the one way a person is named: it opens their card, reads Inactive for someone who left and draws an agent through AgentName.",
@@ -47012,7 +47012,8 @@
         "dimensions": [
           {
             "name": "kind",
-            "values": ["person", "team", "workspace", "agent"]
+            "values": ["person", "team", "workspace", "agent"],
+            "evidence": "packages/ui/registry/ui/person-avatar.tsx: the `kind` prop"
           }
         ],
         "rationale": "A person is the photo or initials on a circle; a team is the team icon, and a workspace its logo or initials, on a rounded square; an agent is its face (AgentFace): the Dot below 40px, the Pebble from 40px. The hue is data, not a variant axis."
@@ -47022,7 +47023,8 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["2xs", "xs", "sm", "default", "lg", "xl"]
+            "values": ["2xs", "xs", "sm", "default", "lg", "xl"],
+            "evidence": "packages/ui/registry/ui/person-avatar.tsx: the `size` prop"
           }
         ],
         "rationale": "16, 20, 24, 32, 40 and 64px: sm/default/lg are Avatar's own tiers, and 2xs, xs and xl ride on Avatar's default with their own box. Initials (one at 16 and 20px), icons (about 60% of the shape) and faces scale with the step, so no caller resizes an avatar with a className."
@@ -77212,7 +77214,7 @@
     },
     {
       "name": "place-icon",
-      "phone": "planned",
+      "phone": "AppPlaceIcon",
       "registryType": "registry:ui",
       "title": "Place Icon",
       "summary": "A space's, project's or team's mark: an icon from the identity set on a tonal tile in its hue, at the avatar sizes; stored emoji map to their nearest icon.",
