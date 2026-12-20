@@ -7,7 +7,8 @@
   </defs>
   <g filter="url(#vs-sketch)">
     <g data-layer="accent" fill="var(--illustration-accent)" stroke="none" transform="translate(4 4)">
-      <path d="M78.05 32.05L109.74 36.5A4 4 0 0 1 113.15 41.02L106.47 88.55A4 4 0 0 1 101.95 91.95L70.26 87.5A4 4 0 0 1 66.85 82.98L73.53 35.45A4 4 0 0 1 78.05 32.05Z" />
+      <!-- Upright under the tilted card, as the design renders it (P29). -->
+      <rect x="70" y="34" width="40" height="56" rx="4" />
     </g>
     <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path d="M78.05 32.05L109.74 36.5A4 4 0 0 1 113.15 41.02L106.47 88.55A4 4 0 0 1 101.95 91.95L70.26 87.5A4 4 0 0 1 66.85 82.98L73.53 35.45A4 4 0 0 1 78.05 32.05Z" />
