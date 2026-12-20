@@ -394,6 +394,7 @@ export function emptyTiers(): ReactNode {
         description="Something went wrong on our side."
         action={
           <Button variant="secondary" size="sm" shape="pill">
+            <RefreshCcwIcon aria-hidden />
             Try again
           </Button>
         }
