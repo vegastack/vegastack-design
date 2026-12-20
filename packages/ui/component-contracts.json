@@ -78061,7 +78061,7 @@
     },
     {
       "name": "icon-tile",
-      "phone": "planned",
+      "phone": "AppIconTile",
       "registryType": "registry:ui",
       "title": "Icon Tile",
       "summary": "The one tinted rounded square: a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a 28% corner.",
@@ -78199,7 +78199,7 @@
     },
     {
       "name": "file-tile",
-      "phone": "planned",
+      "phone": ["AppFileTile", "AppFileGlyph"],
       "registryType": "registry:ui",
       "title": "File Tile",
       "summary": "A file's or a Library item's tile: its type colour and glyph, or mono in a thread; FileGlyph is the glyph alone in the text colour.",
@@ -78342,7 +78342,7 @@
     },
     {
       "name": "logo",
-      "phone": "planned",
+      "phone": "AppLogo",
       "registryType": "registry:ui",
       "title": "Logo",
       "summary": "A company's or a provider's logo on a logo plate: the official mark, else the site's own icon, else the name's monogram, at ten sizes as a tile or a circle.",
