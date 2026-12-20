@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-A0JdRdGsVfq6Rd73t2+aGnqifB+pCWMXCmo+r46YkPc=
+// @vegastack pick@0.183.0 sha256-F0D5iEDDky0NbO+kyKufk9Bh5W6sdWVGcEJDPYV3w9w=
 
 "use client";
 
@@ -59,6 +59,8 @@ export interface PickProps {
   allowEmpty?: boolean;
   /** Called by "None fits". @default undefined */
   onLeaveEmpty?: () => void;
+  /** The "None fits" row's words, said for this field ("Nobody: leave it unassigned"). @default "None fits" */
+  emptyLabel?: React.ReactNode;
   /** The popover's width. @default "default" */
   size?: "default" | "md" | "lg" | "fit";
   /** One body: `PickRows`, `PickChoice`, `PickDate`… */
@@ -99,10 +101,12 @@ function onArrowKeys(event: React.KeyboardEvent<HTMLElement>) {
 
 function PickHead({
   question,
+  description,
   current,
   sheet,
 }: {
   question: React.ReactNode;
+  description?: React.ReactNode;
   current?: React.ReactNode;
   sheet: boolean;
 }) {
@@ -110,13 +114,27 @@ function PickHead({
     <div
       data-slot="pick-question"
       className={cn(
-        "flex items-baseline gap-3",
-        sheet ? "px-2 pb-2 text-lg font-semibold" : "px-2 pt-1 pb-1.5 text-xs",
+        "flex gap-3",
+        sheet
+          ? "items-start px-2 pb-2 text-lg font-semibold"
+          : "items-baseline px-2 pt-1 pb-1.5 text-xs",
       )}
     >
-      <span className={cn("min-w-0 flex-1", !sheet && "text-muted-foreground")}>
-        {question}
-      </span>
+      {sheet ? (
+        <span className="min-w-0 flex-1">
+          <span className="block">{question}</span>
+          {description ? (
+            <span
+              data-slot="pick-description"
+              className="mt-0.5 block text-sm font-normal text-muted-foreground"
+            >
+              {description}
+            </span>
+          ) : null}
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1 text-muted-foreground">{question}</span>
+      )}
       {current ? (
         <span
           className={cn(
@@ -188,14 +206,17 @@ export function PickSomethingElse({
 
 function PickBody({
   question,
+  description,
   current,
   onSomethingElse,
   allowEmpty,
   onLeaveEmpty,
+  emptyLabel,
   children,
   sheet,
 }: Omit<PickProps, "trigger" | "open" | "onOpenChange" | "size"> & {
   sheet: boolean;
+  description?: React.ReactNode;
 }) {
   const { close } = usePickContext();
   return (
@@ -204,10 +225,16 @@ function PickBody({
       onKeyDown={onArrowKeys}
       className="flex min-w-0 flex-col"
     >
-      <PickHead question={question} current={current} sheet={sheet} />
+      <PickHead
+        question={question}
+        description={description}
+        current={current}
+        sheet={sheet}
+      />
       {children}
       {allowEmpty ? (
         <LeaveEmpty
+          label={emptyLabel}
           onSelect={() => {
             onLeaveEmpty?.();
             close();
@@ -287,7 +314,10 @@ export function PickSheetContext({
  * <PickSheetBody question="Who's it for?"><PickRows … /></PickSheetBody>
  */
 export function PickSheetBody(
-  props: Omit<PickProps, "trigger" | "open" | "onOpenChange" | "size">,
+  props: Omit<PickProps, "trigger" | "open" | "onOpenChange" | "size"> & {
+    /** A line under the question: why the options are in this order. @default undefined */
+    description?: React.ReactNode;
+  },
 ) {
   return <PickBody {...props} sheet />;
 }

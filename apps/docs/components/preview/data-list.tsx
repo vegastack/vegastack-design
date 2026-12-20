@@ -1921,6 +1921,13 @@ export function dataListTrailing(): ReactNode {
         data={people}
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
+        variant="sections"
+        sections={[
+          { id: "active", label: "Active" },
+          { id: "invited", label: "Invited" },
+          { id: "suspended", label: "Suspended" },
+        ]}
+        getRowSection={(p) => p.status}
         trailing={(p) => `${p.id} Dec`}
         rowActions={() => [
           { label: "Edit", onSelect: () => {} },

@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.176.0 sha256-6e6n1GIHu3vstXbTMZ8VusFk3gcQuaUUcs1zyS0MWJQ=
+// @vegastack data-table-parts@0.176.0 sha256-DoK4S+LUPQXDspbouzugALlZmPPc1+A3ORTCKdN4njA=
 
 "use client";
 
@@ -1502,6 +1502,13 @@ export interface SectionToggleProps {
    * @default undefined
    */
   ref?: React.Ref<HTMLButtonElement>;
+  /**
+   * `band`: a small muted group label, chevron first, on the section row's band. `plain`: the
+   * label at body size and weight with "· count" muted and the chevron after it, no band (the
+   * Tasks list's group labels; DataList `variant="sections"`).
+   * @default "band"
+   */
+  look?: "band" | "plain";
 }
 
 const defaultCountLabel = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
@@ -1534,7 +1541,14 @@ export function SectionToggle({
   countLabel = defaultCountLabel,
   tabIndex,
   ref,
+  look = "band",
 }: SectionToggleProps) {
+  const plain = look === "plain";
+  const chevron = expanded ? (
+    <ChevronDown />
+  ) : (
+    <ChevronRight className="rtl:rotate-180" />
+  );
   return (
     <Button
       data-disclosure=""
@@ -1548,28 +1562,35 @@ export function SectionToggle({
       // `aria-expanded` here means "this SECTION is expanded", not "a popup is open":
       // `disclosureTriggerClasses` clears the ghost fill, `data-disclosure` keeps the hover layer,
       // and the header keeps its muted ink.
+      data-look={look}
       className={cn(
-        // design.md "Headings": a table section row is a group label.
-        "-mx-2 min-w-0 justify-start text-xs font-medium text-muted-foreground",
+        "-mx-2 min-w-0 justify-start font-medium",
         disclosureTriggerClasses,
-        "aria-expanded:text-muted-foreground",
-        "[&_svg:not([class*='size-'])]:size-3",
+        plain
+          ? // The Tasks list's group label: body size, foreground, "· 2" muted, chevron last.
+            "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
+          : // design.md "Headings": a table section row is a group label.
+            "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
       )}
     >
-      {expanded ? <ChevronDown /> : <ChevronRight className="rtl:rotate-180" />}
+      {plain ? null : chevron}
       <span className="min-w-0 truncate">{label}</span>
       {count != null ? (
         <>
           <span
             aria-hidden="true"
             data-slot="section-row-count"
-            className="text-muted-foreground tabular-nums"
+            className={cn(
+              "text-muted-foreground tabular-nums",
+              plain && "font-normal",
+            )}
           >
-            {displayCount(count)}
+            {plain ? `· ${displayCount(count)}` : displayCount(count)}
           </span>
           <span className="sr-only">, {countLabel(count)}</span>
         </>
       ) : null}
+      {plain ? chevron : null}
     </Button>
   );
 }
@@ -1594,13 +1615,26 @@ export interface SectionRowProps extends SectionToggleProps {
  * </TableBody>
  */
 export function SectionRow({ id, colSpan, ...toggle }: SectionRowProps) {
+  const plain = toggle.look === "plain";
   return (
     <TableRow
       data-slot="section-row"
       data-section={id}
-      className="[--row-fill-color:var(--muted)]"
+      className={
+        plain
+          ? // No band and no rule: the label stands on the page, 20px above (4px for the first).
+            "border-b-0 [--row-fill-color:transparent]"
+          : "[--row-fill-color:var(--muted)]"
+      }
     >
-      <TableHead scope="rowgroup" colSpan={colSpan} className="h-auto py-1">
+      <TableHead
+        scope="rowgroup"
+        colSpan={colSpan}
+        className={cn(
+          "h-auto",
+          plain ? "pt-5 pb-1 [tbody:first-of-type>tr>&]:pt-1" : "py-1",
+        )}
+      >
         <SectionToggle {...toggle} />
       </TableHead>
     </TableRow>

@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-Rsbz39dthQwbZHf2lbOnmIu1PnCqgraKzCQ5xBD8WJI=
+// @vegastack data-list@0.176.0 sha256-ot6j6qCZGR9rNiRC9UoBgRy4mqEj/Z8ioTFVg0e5OrA=
 
 "use client";
 
@@ -3222,6 +3222,7 @@ export function DataList<T>({
                         })
                       }
                       countLabel={sectionCountLabel}
+                      look={variant === "sections" ? "plain" : "band"}
                     />
                   ) : null}
                   {expanded

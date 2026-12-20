@@ -1,4 +1,4 @@
-// @vegastack pick-sheet@0.183.0 sha256-v7Or4xtRZePMRGV4X/xtF1JfDXydYZg8rNwGz0GolTs=
+// @vegastack pick-sheet@0.183.0 sha256-4x29qmTR8nosABo3moooTbhfrHU54nfZPaDDYgx+k+Y=
 
 "use client";
 
@@ -22,8 +22,11 @@ import {
 where several can be picked, which the body's own `multiple` keeps open).
 --- */
 
-/** Props accepted by `PickSheet`: the same as `Pick`'s. */
-export type PickSheetProps = Omit<PickProps, "size">;
+/** Props accepted by `PickSheet`: `Pick`'s, plus a line under the question. */
+export type PickSheetProps = Omit<PickProps, "size"> & {
+  /** A line under the question: why the options are in this order ("Ranked by what each one can do here"). @default undefined */
+  description?: React.ReactNode;
+};
 
 /**
  * `PickSheet` — smart input's picker as a phone sheet.
@@ -38,6 +41,7 @@ export function PickSheet({
   open,
   onOpenChange,
   question,
+  description,
   ...body
 }: PickSheetProps) {
   const [inner, setInner] = React.useState(false);
@@ -51,13 +55,21 @@ export function PickSheet({
   );
   const close = React.useCallback(() => setShown(false), [setShown]);
   return (
-    <Drawer open={shown} onOpenChange={setShown}>
+    <Drawer open={shown} onOpenChange={setShown} showSwipeHandle>
       <DrawerTrigger render={trigger} />
-      <DrawerContent size="sm">
+      {/* The phone grabber: 36px wide, as the sheet is drawn (iOS). */}
+      <DrawerContent
+        size="sm"
+        className="[&_[data-slot=drawer-swipe-handle][aria-hidden]]:after:w-9"
+      >
         <DrawerTitle className="sr-only">{question}</DrawerTitle>
         <DrawerBody>
           <PickSheetContext close={close}>
-            <PickSheetBody question={question} {...body} />
+            <PickSheetBody
+              question={question}
+              description={description}
+              {...body}
+            />
           </PickSheetContext>
         </DrawerBody>
       </DrawerContent>

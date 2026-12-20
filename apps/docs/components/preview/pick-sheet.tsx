@@ -5,14 +5,35 @@ import { Wrapper } from "./wrapper";
 import { FillValue } from "@/components/ui/fill-value";
 import { PickRows } from "@/components/ui/pick";
 import { PickSheet } from "@/components/ui/pick-sheet";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
-/** The picker as a phone sheet: larger rows, a tick on the current one. */
+/** The picker as a phone sheet: a grabber, the question and why the order, rows with a face, a
+ * tick on the current one. */
 function PickSheetExample() {
   const [who, setWho] = useState("priya");
   const people = [
-    { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels", section: "Likely" },
-    { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune", section: "Everyone" },
-  ];
+    {
+      id: "priya",
+      label: "Priya Nair",
+      meta: "Owns Halo Hotels",
+      section: "Likely",
+    },
+    {
+      id: "anika",
+      label: "Anika Shah",
+      meta: "Gets Meera's ops tasks",
+      section: "Likely",
+    },
+    {
+      id: "rohit",
+      label: "Rohit Shah",
+      meta: "Sales · Pune",
+      section: "Everyone",
+    },
+  ].map((p) => ({
+    ...p,
+    lead: <PersonAvatar person={{ name: p.label }} size="default" />,
+  }));
   return (
     <Wrapper>
       <PickSheet
@@ -24,7 +45,9 @@ function PickSheetExample() {
           </button>
         }
         question="Who's it for?"
+        description="Ranked by who works on Halo Hotels"
         allowEmpty
+        emptyLabel="Nobody: leave it unassigned"
         onSomethingElse={() => {}}
       >
         <PickRows

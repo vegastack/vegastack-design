@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.176.0 sha256-qrdFZ5O7NmfC/FjBJYuA/eOu7mATrPTmKzwYyadvXi4=
+// @vegastack members-stack@0.176.0 sha256-CHak6Ab4wzpOwpAWdC62h6lgHUSmgHhiVGBhxJbJrlc=
 
 "use client";
 
@@ -455,6 +455,10 @@ export function MembersStack({
             // face before.
             i > 0 && TUCK[size],
             i > 0 && TUCKED_INITIALS[size],
+            // At 20px the here-now dot steps down to 6px on a 1.5px ring, so it stays in the
+            // corner and off the initials.
+            size === 20 &&
+              "[&_[data-slot=person-avatar-indicator]]:size-1.5 [&_[data-slot=person-avatar-indicator]]:ring-[1.5px]",
             person.kind === "team" ||
               person.kind === "workspace" ||
               person.kind === "project"
