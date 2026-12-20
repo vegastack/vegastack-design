@@ -79,6 +79,21 @@ function declarations(sourceFile, name) {
   return found;
 }
 
+/** `export { name } from "…"`: a part kept beside its successor (P43) re-exports a symbol that
+ * another item declares — that item's record checks its docs. */
+function reexports(sourceFile, name) {
+  return sourceFile.statements.some(
+    (statement) =>
+      ts.isExportDeclaration(statement) &&
+      statement.moduleSpecifier &&
+      statement.exportClause &&
+      ts.isNamedExports(statement.exportClause) &&
+      statement.exportClause.elements.some(
+        (element) => element.name.text === name,
+      ),
+  );
+}
+
 for (const record of records) {
   const parsed = record.sourceFiles
     .filter((path) => /\.tsx?$/.test(path))
@@ -105,6 +120,11 @@ for (const record of records) {
         ...match,
       })),
     );
+    if (
+      matches.length === 0 &&
+      parsed.some((file) => reexports(file.sourceFile, symbol.name))
+    )
+      continue;
     if (matches.length !== 1) {
       problems.push(
         `${record.name}/${symbol.name}: expected one source declaration, found ${matches.length}`,

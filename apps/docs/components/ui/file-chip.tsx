@@ -1,4 +1,4 @@
-// @vegastack file-chip@0.176.0 sha256-eWxCH6aDSOcUpVJ6mwXtCmckJky5u6JngQHPFi9rVEA=
+// @vegastack file-chip@0.176.0 sha256-CulmWCl2p1I1gxMAoWGJ5ZJIA5AL0Q/uTEu2MZJaDTQ=
 
 "use client";
 
@@ -46,7 +46,7 @@ import { DRIVE_KIND, driveKindOf } from "@/lib/resource-kind";
 
 /** Props accepted by `FileChip`. */
 export interface FileChipProps {
-  /** The file's name, as people saved it. */
+  /** The file's name, as people saved it (none with `resource`). @default undefined */
   name?: string;
   /**
    * Something of the person's own that an agent touched — a Google Doc, a Meet call, a pull

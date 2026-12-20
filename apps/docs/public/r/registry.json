@@ -918,7 +918,7 @@
         "whenToUse": "A file in a list or a row — a chat's Files tab, an attachment line — that opens the app's viewer or the file's link.",
         "whenNotToUse": "A grid of files with previews (FileCard); a file mentioned in running text (InlineChip kind file).",
         "version": "0.176.0",
-        "integrity": "sha256-eWxCH6aDSOcUpVJ6mwXtCmckJky5u6JngQHPFi9rVEA="
+        "integrity": "sha256-CulmWCl2p1I1gxMAoWGJ5ZJIA5AL0Q/uTEu2MZJaDTQ="
       }
     },
     {
