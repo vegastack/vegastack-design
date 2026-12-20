@@ -54112,7 +54112,7 @@
       "registryType": "registry:ui",
       "title": "Route Tabs",
       "summary": "Tabs whose panels are pages — a named nav of links drawn as the segmented tabs, one URL per tab, with counts, an optimistic current tab while the next page loads, a panel that dims meanwhile, and a sideways-scrolling strip that keeps the current tab in view.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.25.89",
       "family": "navigation",
       "wave": "Navigation/layout",
@@ -62938,7 +62938,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
-        "@vegastack/use-overflow-fold"
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -68187,7 +68187,7 @@
       "registryType": "registry:ui",
       "title": "View Tabs",
       "summary": "A table's saved views as a tab row: shared views, a divider, then the reader's own; a lock on locked views; a + menu for a grid or board view, shared or personal; the open view's actions; one Select below a narrow container.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.25.71",
       "family": "data",
       "wave": "Data display",
@@ -75814,6 +75814,24 @@
             "status": "not-applicable",
             "rationale": "ScopeTabs does not forward a stable public ref."
           }
+        },
+        {
+          "name": "ScopeTabsCreateKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scope-tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ScopeTabsLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/scope-tabs.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -75860,10 +75878,18 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/scope-tabs",
-      "registryDependencies": ["@vegastack/route-tabs", "@vegastack/tabs"],
+      "registryDependencies": [
+        "@vegastack/tabs",
+        "@vegastack/button",
+        "@vegastack/dropdown-menu",
+        "@vegastack/link-provider",
+        "@vegastack/tooltip",
+        "@vegastack/use-overflow"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
-        "@vegastack/design-tokens@^0.43.0"
+        "@vegastack/design-tokens@^0.43.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",
@@ -75878,16 +75904,56 @@
         "ScopeTabs": {
           "attributes": [
             {
+              "name": "data-fold-content",
+              "values": [""]
+            },
+            {
+              "name": "data-fold-reserve",
+              "values": [""]
+            },
+            {
+              "name": "data-fold-trigger",
+              "values": [""]
+            },
+            {
+              "name": "data-folded",
+              "values": [""]
+            },
+            {
+              "name": "data-merged",
+              "values": [""]
+            },
+            {
+              "name": "data-orientation",
+              "values": ["horizontal"]
+            },
+            {
+              "name": "data-overflow",
+              "values": ["visible"]
+            },
+            {
+              "name": "data-pending",
+              "values": [""]
+            },
+            {
               "name": "data-scope-tabs",
               "values": ["link", "state"]
             },
             {
               "name": "data-slot",
-              "values": ["scope-tabs-tab"]
+              "values": [
+                "scope-tabs",
+                "scope-tabs-actions",
+                "scope-tabs-create",
+                "scope-tabs-fold-trigger",
+                "scope-tabs-tab",
+                "tabs-indicator",
+                "tabs-list"
+              ]
             },
             {
               "name": "data-variant",
-              "values": []
+              "values": ["default"]
             }
           ],
           "cssVariables": []
@@ -84922,6 +84988,33 @@
         {
           "name": "useScrollTabStop",
           "kind": "hook",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "measureFold",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UseOverflowFoldOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/use-overflow.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "UseOverflowFoldResult",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/use-overflow.ts",
           "ref": {
             "status": "not-applicable",

@@ -1,4 +1,4 @@
-// @vegastack tabs@0.176.0 sha256-JQxPx9c04U7xoO5Bx+o2BQza82ySjx4AP6rt/Vt/gJM=
+// @vegastack tabs@0.176.0 sha256-ArUevsc8xGp6TuQAoJ8eDsBUm7/e+2+/j9gUIgmbSf0=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useOverflowFold } from "@/components/ui/use-overflow-fold";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 function Tabs({
   className,
@@ -212,8 +212,11 @@ function flattenTabs(
 }
 
 /**
+ * @deprecated `overflow="menu"` — a page's scope or view row is `ScopeTabs`, the one switcher, which
+ * folds the same way (DS-2.29); this mode stays until R2.
+ *
  * LAY-14 `overflow="menu"` (widened MK 2026-10-29, list-toolbar T4): the list folds into one
- * dropdown when it does not fit the room it is given — measured by `useOverflowFold`, not set by a
+ * dropdown when it does not fit the room it is given — measured by `useOverflow`, not set by a
  * breakpoint. Folded, the list stays mounted out of flow and hidden (so it is still measured and
  * Base UI still owns the value), and the dropdown's trigger shows the active tab; picking an item
  * activates that tab.
@@ -226,10 +229,10 @@ function TabsFoldList({
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  const { rootRef, contentRef, folded } = useOverflowFold<
+  const { rootRef, contentRef, folded } = useOverflow<
     HTMLDivElement,
     HTMLDivElement
-  >();
+  >({ fold: true });
   const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(
     () => mergeRefs(setList, contentRef, ref),
