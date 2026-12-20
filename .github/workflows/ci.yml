@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   # Four parallel jobs (12-12-2026, lean CI plan § P12; PR p50 was 643 s as one serial job), plus the
-  # accessibility sweep's eight shards after the Docs build (16-12-2026). Each decides its own scope
+  # accessibility sweep's eleven shards after the Docs build (16-12-2026; eleven since 20-12-2026). Each decides its own scope
   # with `tooling/ci-scope.mjs` (the shards follow the Docs build's), so a job with nothing to prove
   # ends in seconds. The ruleset requires one check, `PR quality`, which passes only when all succeeded.
   static:
@@ -196,11 +196,13 @@ jobs:
           SITE_VISIBILITY: public
         run: node tooling/verify-docs-shell.mjs --self-test
 
-  # DOC-13's axe sweep over the export the Docs build job uploaded, in eight fixed shards (every
-  # eighth page of the sorted list): one sweep outlasted that job's 20 minutes (16-12-2026), and
-  # R1's ~400 swept pages outlasted three shards (20-12-2026: 134 pages unfinished at 19 min, so
-  # 8.5 s a page or slower; eight shards of ~50 pages take ~7-11 min with the 1 min setup). The
-  # matrix's one result is a failure when any shard fails, and `PR quality` requires it.
+  # DOC-13's axe sweep over the export the Docs build job uploaded, in eleven fixed shards (every
+  # eleventh page of the sorted list): one sweep outlasted that job's 20 minutes (16-12-2026), and
+  # R1's ~400 swept pages outlasted three shards (20-12-2026: 134 pages unfinished at 19 min). Sized
+  # from CI's own times (20-12-2026): at eight shards the slowest took 870-901 s with ~66 s of setup,
+  # so ~(901-66)x8 = 6,680 s of page work; at most 720 s a shard (12 min, 40% under the timeout)
+  # needs 6,680 / (720-66) = 10.2, so eleven shards of 36-37 pages. The matrix's one result is a
+  # failure when any shard fails, and `PR quality` requires it.
   a11y:
     name: Accessibility sweep
     needs: [docs]
@@ -210,7 +212,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       volumes:
@@ -244,11 +246,11 @@ jobs:
           name: docs-export
           path: apps/docs/out
       # Four pages at once on the 4-vCPU runner: axe is CPU-bound once the waits overlap.
-      - name: Accessibility sweep, shard ${{ matrix.shard }} of 8
+      - name: Accessibility sweep, shard ${{ matrix.shard }} of 11
         if: needs.docs.outputs.docs == 'true'
         env:
           SHARD: ${{ matrix.shard }}
-        run: node tooling/verify.mjs a11y --shard "$SHARD/8" --concurrency 4
+        run: node tooling/verify.mjs a11y --shard "$SHARD/11" --concurrency 4
 
   consume:
     name: Registry consume
