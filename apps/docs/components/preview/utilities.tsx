@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { useViewTransition } from "@/components/ui/use-view-transition";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
-import { LiveLine, WorkSummary } from "@/components/ui/work-log";
+import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
 import { pageDensityProps } from "@/lib/page-layout";
 
 /* ----------------------------------------------------------------------------

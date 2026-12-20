@@ -18,7 +18,7 @@ import {
   ComposerNotice,
   ComposerSubmit,
 } from "@/components/ui/composer";
-import { LiveLine, WorkSummary } from "@/components/ui/work-log";
+import { LiveLine, WorkSummary } from "@/components/ui/chat-work-log";
 import { EmptyHero, EmptyHeroMark } from "@/components/ui/empty-hero";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { PersonAvatar } from "@/components/ui/person-avatar";
