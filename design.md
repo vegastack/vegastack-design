@@ -807,7 +807,7 @@ themes:
     hero-lilac-a:
       type: "color"
       value: "oklch(0.96 0.022 297.4)"
-      description: "DS-2.5: the lilac hero (`tone=\"lilac\"`)."
+      description: "DS-2.5: the lilac hero (`tone=lilac`)."
     hero-lilac-b:
       type: "color"
       value: "oklch(0.906 0.049 295.6)"
@@ -821,7 +821,7 @@ themes:
     hero-warm-a:
       type: "color"
       value: "oklch(0.6 0.15 52)"
-      description: "DS-2.5: the warm hero (`tone=\"warm\"`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
+      description: "DS-2.5: the warm hero (`tone=warm`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
     hero-warm-b:
       type: "color"
       value: "oklch(0.6 0.16 356)"

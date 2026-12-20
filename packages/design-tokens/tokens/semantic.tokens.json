@@ -3132,7 +3132,7 @@
       ],
       "alpha": 1
     },
-    "$description": "DS-2.5: the lilac hero (`tone=\"lilac\"`)."
+    "$description": "DS-2.5: the lilac hero (`tone=lilac`)."
   },
   "hero-lilac-b": {
     "$type": "color",
@@ -3161,7 +3161,7 @@
   "hero-warm-a": {
     "$type": "color",
     "$value": "{tag-orange}",
-    "$description": "DS-2.5: the warm hero (`tone=\"warm\"`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
+    "$description": "DS-2.5: the warm hero (`tone=warm`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
   },
   "hero-warm-b": {
     "$type": "color",
