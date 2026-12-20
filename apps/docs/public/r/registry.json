@@ -18412,7 +18412,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.178.0",
-        "integrity": "sha256-x84wleYxhPkjUrOYjT1ZR2grEQjJ8XlAZksWUwa9KUk="
+        "integrity": "sha256-+ET5zDhXS5dZiRoPeLCBOJPLofUmVUzojgtc4oLCvEk="
       }
     },
     {
@@ -28947,7 +28947,7 @@
         "whenToUse": "Scope or view tabs over a list (Mine · Created · All), a record's own tabs, a section's sub-pages as links, and a table's saved views.",
         "whenNotToUse": "A layout switch (ListToolbar layout), a form choice (ToggleGroup, RadioGroup), panels inside a dialog (Tabs).",
         "version": "0.178.0",
-        "integrity": "sha256-7VEeD3nmiVJy5P6OQaras8FPa/yuQrqo/shuy1S9XtE="
+        "integrity": "sha256-yRPq+caJv11taXr77qVrAE2RRxeUyjd5irf7PpRMqkk="
       }
     },
     {

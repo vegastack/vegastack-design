@@ -183,3 +183,43 @@ export function scopeTabsCapsule(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `variant="track"`: a segmented control, the current tab a raised thumb (the Inbox's filter). */
+export function scopeTabsTrack(): ReactNode {
+  const [tab, setTab] = useState("you");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="track"
+        label="Show"
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: "you", label: "For you", count: 13 },
+          { value: "updates", label: "Updates", count: 7 },
+          { value: "done", label: "Done" },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** `variant="line"`: a settings page's sub-pages, underlined on a full-width hairline. */
+export function scopeTabsLine(): ReactNode {
+  const [tab, setTab] = useState("statuses");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="line"
+        label="Deals settings"
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: "fields", label: "Fields" },
+          { value: "lists", label: "Lists" },
+          { value: "statuses", label: "Statuses" },
+        ]}
+      />
+    </Wrapper>
+  );
+}

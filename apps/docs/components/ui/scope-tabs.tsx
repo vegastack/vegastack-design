@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.178.0 sha256-7VEeD3nmiVJy5P6OQaras8FPa/yuQrqo/shuy1S9XtE=
+// @vegastack scope-tabs@0.178.0 sha256-yRPq+caJv11taXr77qVrAE2RRxeUyjd5irf7PpRMqkk=
 
 "use client";
 
@@ -225,10 +225,12 @@ export interface ScopeTabsProps<K extends string = string> {
    * `capsule`: each tab a pill, the current one a soft fill (the Search page's scope, a hero's
    * switcher). `default`: the list switcher — a soft 8px tile under the current tab, no track.
    * `line`: underlined tabs on a hairline — a settings page's sub-pages (Fields · Statuses ·
-   * General), the secondary level under a page's own tabs.
+   * General), the secondary level under a page's own tabs. `track`: a segmented control — pill
+   * tabs (28px, small type) on a soft capsule track, the current one a raised thumb (the Inbox's
+   * For you · Updates).
    * @default "default"
    */
-  variant?: "default" | "capsule" | "line";
+  variant?: "default" | "capsule" | "line" | "track";
   /**
    * Extra classes on the root.
    * @default undefined
@@ -253,6 +255,13 @@ const LOOK = {
     "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
     "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
     "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  ].join(" "),
+  // The `tabs` primitive's segmented track and raised thumb, in capsules: 28px tabs, small type.
+  track: [
+    "[&_[data-slot=tabs-list]]:h-8 [&_[data-slot=tabs-list]]:gap-0 [&_[data-slot=tabs-list]]:rounded-capsule",
+    "[&_[data-slot=tabs-indicator]]:rounded-capsule",
+    "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:font-normal [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:font-medium [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:font-normal [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:font-medium [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
   ].join(" "),
   // The `tabs` primitive's own line look: underlined, on a full-width hairline.
   line: "[&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=scope-tabs-tab]]:px-3",
@@ -719,7 +728,9 @@ export function ScopeTabs<K extends string = string>({
               "max-w-full min-w-0 gap-1.5 font-medium",
               variant === "capsule"
                 ? "h-8 rounded-capsule px-3.5 text-sm"
-                : "h-7 rounded-segment px-2.5 text-small",
+                : variant === "track"
+                  ? "h-7 rounded-capsule px-3 text-small"
+                  : "h-7 rounded-segment px-2.5 text-small",
             )}
           >
             {currentItem ? (
