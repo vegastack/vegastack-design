@@ -18477,7 +18477,7 @@
         "whenToUse": "Reviewing a scanned business card: the Inbox's \"{n} cards to finish\", the web scan dialog, the phone sheet.",
         "whenNotToUse": "Typing a new contact in (a form), a contact's own page, confirming several records at once (ReviewBlock).",
         "version": "0.183.0",
-        "integrity": "sha256-s16HHPAiPszrCvhSBTFfFRgIVt8l+dKoNOL0CAcfF68="
+        "integrity": "sha256-M3vMYkP6c3hfICgdFsFJGUh6mbzea4FD37Ou3B9hybU="
       }
     },
     {
@@ -29388,7 +29388,7 @@
         "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-Czl2wPAZYGDZLc6wGYWJru/rYClt6nE6Q7AcLIpi9A0="
+        "integrity": "sha256-PAlut/Nx5eoBtwsePnWmLE5T1TPpfqER2iQmIUoNJM0="
       }
     },
     {
@@ -29978,7 +29978,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-BpKV7m19ERn9cIDiiTtwB3mWm7hkT5ZzfGsDcP7Ix6A="
+        "integrity": "sha256-KamsHsn3NC/KhMbIo4U9munvWb0sRp5d26Bnh/khhJ0="
       }
     },
     {

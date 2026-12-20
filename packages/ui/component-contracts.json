@@ -56767,7 +56767,8 @@
       "name": "search-input",
       "phone": "n/a",
       "copy": {
-        "clearLabel": "Clear search"
+        "clearLabel": "Clear search",
+        "searchLabel": "Search"
       },
       "registryType": "registry:ui",
       "title": "Search Input",

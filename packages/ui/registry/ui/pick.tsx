@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-BpKV7m19ERn9cIDiiTtwB3mWm7hkT5ZzfGsDcP7Ix6A=
+// @vegastack pick@0.183.0 sha256-KamsHsn3NC/KhMbIo4U9munvWb0sRp5d26Bnh/khhJ0=
 
 "use client";
 
@@ -194,7 +194,9 @@ export function PickSomethingElse({
         }}
         className={cn(
           "mt-1 w-full border border-thread-hairline bg-transparent px-2.5 outline-none",
-          sheet ? "h-12 rounded-block text-base" : "h-9 rounded-item text-sm",
+          sheet
+            ? "h-12 rounded-block text-base"
+            : "h-9 rounded-item text-small",
         )}
       />
     );
@@ -207,7 +209,7 @@ export function PickSomethingElse({
         "mt-1 flex w-full items-center gap-2 text-start text-muted-foreground state-layer hover:text-foreground",
         sheet
           ? "h-12 rounded-block px-2 text-base"
-          : "h-8 rounded-item px-2 text-sm",
+          : "h-8 rounded-item px-2 text-small",
       )}
     >
       <Plus aria-hidden className={sheet ? "size-4.5" : "size-3.5"} />
@@ -571,7 +573,7 @@ function PickChips({
             "inline-flex items-center rounded-full whitespace-nowrap",
             sheet
               ? "h-10 gap-2 px-3.5 text-base [&_svg]:size-4"
-              : "h-7 gap-1.5 px-2.5 text-sm [&_svg]:size-3.5",
+              : "h-7 gap-1.5 px-2.5 text-small [&_svg]:size-3.5",
             item.on
               ? "bg-foreground text-background"
               : "bg-foreground/6 state-layer",
@@ -861,6 +863,7 @@ export function PickAmount({
           className={cn(
             "px-2 pt-1.5 text-muted-foreground",
             sheet ? "text-sm" : "text-xs",
+            "leading-normal",
           )}
         >
           {note}
