@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 106442
-      sha256: "4027bc1a98bad478220b78876a1f4e8945a3b95590ff5efab642ca18de355841"
+      bytes: 106434
+      sha256: "d57198b9386200288d112fb9c853420e8df8ca8ac2830a1ebb40c5bd530382c1"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 50391
@@ -807,7 +807,7 @@ themes:
     hero-lilac-a:
       type: "color"
       value: "oklch(0.96 0.022 297.4)"
-      description: "DS-2.5: the lilac hero (`tone=\"lilac\"`)."
+      description: "DS-2.5: the lilac hero (`tone=lilac`)."
     hero-lilac-b:
       type: "color"
       value: "oklch(0.906 0.049 295.6)"
@@ -821,7 +821,7 @@ themes:
     hero-warm-a:
       type: "color"
       value: "oklch(0.6 0.15 52)"
-      description: "DS-2.5: the warm hero (`tone=\"warm\"`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
+      description: "DS-2.5: the warm hero (`tone=warm`): tag-orange 30%, tag-pink 26%, tag-purple 26%."
     hero-warm-b:
       type: "color"
       value: "oklch(0.6 0.16 356)"
