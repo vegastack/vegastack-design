@@ -37171,6 +37171,10 @@
         "ItemSkeleton": {
           "attributes": [
             {
+              "name": "data-media",
+              "values": ["tile"]
+            },
+            {
               "name": "data-size",
               "values": []
             },

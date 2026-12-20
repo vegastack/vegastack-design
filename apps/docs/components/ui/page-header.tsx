@@ -1,4 +1,4 @@
-// @vegastack page-header@0.176.0 sha256-G1CwqA1Lnd4D9RZuEqDEJZp6cZuzlzSiLmjd92qlovc=
+// @vegastack page-header@0.176.0 sha256-hkpIQyyX6X1zh6VsRLVk3X4W/7qv1ci8xJOrsTaXeTU=
 
 "use client";
 
@@ -378,8 +378,8 @@ export interface RowPageSkeletonProps extends Omit<
 > {
   /** How many rows. @default 8 */
   rows?: number;
-  /** The rows lead with a media box. @default true */
-  media?: boolean;
+  /** The rows' lead, as `ItemSkeleton`'s `media`: a tile, a circle or the 16px status glyph. @default true */
+  media?: boolean | "tile" | "circle" | "glyph";
   /** Draws the page header's toolbar row. @default true */
   toolbar?: boolean;
 }

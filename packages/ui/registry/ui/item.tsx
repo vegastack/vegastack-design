@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-pcsaXB1KslW6A2bS6+cge8i905UjL9XnkSERcoeFhi4=
+// @vegastack item@0.176.0 sha256-skVEGuu+XG9EcikI4DCZkId7ewWlySk/cYojkLGM5ek=
 
 "use client";
 
@@ -632,8 +632,8 @@ function ItemGroupLabel({
 }
 
 /**
- * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the media box when
- * the row has one, a title bar, an optional description bar and an optional trailing fact, hidden
+ * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the row's lead when
+ * it has one (a tile, a circle, or the 16px status glyph), a title bar, an optional description bar and an optional trailing fact, hidden
  * from assistive technology. Name the loading region around it.
  *
  * @example
@@ -649,8 +649,12 @@ function ItemSkeleton({
 }: Omit<React.ComponentProps<"div">, "children"> & {
   /** The row's size, as `Item`'s. @default "default" */
   size?: "default" | "sm" | "xs";
-  /** Draws the media box (an avatar, tile or mark). @default false */
-  media?: boolean;
+  /**
+   * The row's lead: `true` or `tile` a tile at the row's media size, `circle` a face or ring at that
+   * size, `glyph` the 16px status circle of a task or thread row (the design's loading rows).
+   * @default false
+   */
+  media?: boolean | "tile" | "circle" | "glyph";
   /** Draws a description bar under the title. @default false */
   description?: boolean;
   /** Draws a trailing fact (a time, a count). @default false */
@@ -669,9 +673,19 @@ function ItemSkeleton({
     >
       {media ? (
         <Skeleton
+          data-media={media === true ? "tile" : media}
           className={cn(
-            "shrink-0 rounded-tile",
-            size === "xs" ? "size-7" : size === "sm" ? "size-8" : "size-10",
+            "shrink-0",
+            media === "glyph"
+              ? "size-4 rounded-full"
+              : [
+                  media === "circle" ? "rounded-full" : "rounded-tile",
+                  size === "xs"
+                    ? "size-7"
+                    : size === "sm"
+                      ? "size-8"
+                      : "size-10",
+                ],
           )}
         />
       ) : null}

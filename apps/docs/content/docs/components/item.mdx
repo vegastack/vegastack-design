@@ -185,6 +185,11 @@ Inside an `ItemGroup` it is a list item, as a row is; name the loading region wi
 
 <ComponentPreview name="itemSkeleton" file="components/preview/item.tsx" />
 
+`media` takes the row's lead shape: `tile` (or `true`), `circle` for a face or ring, and `glyph`,
+the 16px status circle a task or thread row leads with.
+
+<ComponentPreview name="itemSkeletonGlyph" file="components/preview/item.tsx" />
+
 ### Link rows in a group
 
 An `Item` rendered as a link or a button inside an `ItemGroup` keeps its own role: the `listitem`

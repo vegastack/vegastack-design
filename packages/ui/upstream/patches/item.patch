@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..f41d941 100644
+index edb2ea3..2030d6c 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -693,7 +693,7 @@ index edb2ea3..f41d941 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,22 +594,110 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +594,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -735,8 +735,8 @@ index edb2ea3..f41d941 100644
 +}
 +
 +/**
-+ * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the media box when
-+ * the row has one, a title bar, an optional description bar and an optional trailing fact, hidden
++ * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the row's lead when
++ * it has one (a tile, a circle, or the 16px status glyph), a title bar, an optional description bar and an optional trailing fact, hidden
 + * from assistive technology. Name the loading region around it.
 + *
 + * @example
@@ -752,8 +752,12 @@ index edb2ea3..f41d941 100644
 +}: Omit<React.ComponentProps<"div">, "children"> & {
 +  /** The row's size, as `Item`'s. @default "default" */
 +  size?: "default" | "sm" | "xs";
-+  /** Draws the media box (an avatar, tile or mark). @default false */
-+  media?: boolean;
++  /**
++   * The row's lead: `true` or `tile` a tile at the row's media size, `circle` a face or ring at that
++   * size, `glyph` the 16px status circle of a task or thread row (the design's loading rows).
++   * @default false
++   */
++  media?: boolean | "tile" | "circle" | "glyph";
 +  /** Draws a description bar under the title. @default false */
 +  description?: boolean;
 +  /** Draws a trailing fact (a time, a count). @default false */
@@ -772,9 +776,19 @@ index edb2ea3..f41d941 100644
 +    >
 +      {media ? (
 +        <Skeleton
++          data-media={media === true ? "tile" : media}
 +          className={cn(
-+            "shrink-0 rounded-tile",
-+            size === "xs" ? "size-7" : size === "sm" ? "size-8" : "size-10",
++            "shrink-0",
++            media === "glyph"
++              ? "size-4 rounded-full"
++              : [
++                  media === "circle" ? "rounded-full" : "rounded-tile",
++                  size === "xs"
++                    ? "size-7"
++                    : size === "sm"
++                      ? "size-8"
++                      : "size-10",
++                ],
 +          )}
 +        />
 +      ) : null}

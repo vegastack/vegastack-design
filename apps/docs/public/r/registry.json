@@ -17602,7 +17602,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-pcsaXB1KslW6A2bS6+cge8i905UjL9XnkSERcoeFhi4="
+        "integrity": "sha256-skVEGuu+XG9EcikI4DCZkId7ewWlySk/cYojkLGM5ek="
       }
     },
     {
@@ -18570,7 +18570,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.176.0",
-        "integrity": "sha256-G1CwqA1Lnd4D9RZuEqDEJZp6cZuzlzSiLmjd92qlovc="
+        "integrity": "sha256-hkpIQyyX6X1zh6VsRLVk3X4W/7qv1ci8xJOrsTaXeTU="
       }
     },
     {

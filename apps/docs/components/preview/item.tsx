@@ -898,3 +898,16 @@ export function itemSkeleton(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `media="glyph"`: a task or thread list while it loads — the 16px status circle leads each row. */
+export function itemSkeletonGlyph(): ReactNode {
+  return (
+    <Wrapper className="block max-w-md">
+      <ItemGroup aria-busy>
+        {[0, 1, 2, 3].map((i) => (
+          <ItemSkeleton key={i} size="sm" media="glyph" trailing />
+        ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
