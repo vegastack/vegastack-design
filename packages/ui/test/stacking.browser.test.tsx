@@ -372,14 +372,18 @@ test("OVL-15: a toast inside a ToastPositioner is placed against its anchor", as
     '[data-slot="toast-positioner"]',
   )!;
   const anchorEl = (await trigger.element()) as HTMLElement;
-  const p = positioner.getBoundingClientRect();
   const a = anchorEl.getBoundingClientRect();
+  const offCentre = () => {
+    const r = positioner.getBoundingClientRect();
+    return Math.abs(r.left + r.width / 2 - (a.left + a.width / 2));
+  };
 
-  // Centred on the anchor — the whole point of anchoring. `side` may flip to avoid a collision,
-  // so the vertical assertion is adjacency, not "above".
-  expect(Math.abs(p.left + p.width / 2 - (a.left + a.width / 2))).toBeLessThan(
-    2,
-  );
+  // Centred on the anchor — the whole point of anchoring. The first transform is floating-ui's
+  // first pass, measured before the toast reaches its width; under load the check ran between
+  // passes and read 16 px (21-12-2026), so wait for the settled position, which must be centred.
+  // `side` may flip to avoid a collision, so the vertical assertion is adjacency, not "above".
+  await expect.poll(offCentre, { timeout: 3000 }).toBeLessThan(2);
+  const p = positioner.getBoundingClientRect();
   expect(
     Math.min(Math.abs(p.top - a.bottom), Math.abs(p.bottom - a.top)),
   ).toBeLessThan(24);

@@ -1035,6 +1035,43 @@ async function sweepRoute(context, base, route, opts, record) {
   }
 }
 
+/**
+ * Seconds each docs page took in CI's sweep, measured from the shards' `page-seconds` lines
+ * (`tooling/a11y-page-cost.json`). Round-robin shards were uneven: shard 1 took 14-16.5 min on CI
+ * against a 12-min target while others finished in 7 (21-12-2026), because a few pages (home,
+ * activity-feed, the thread parts) cost ten times the median. A page missing from the table costs
+ * the median, so a new page lands somewhere sensible until the table is re-measured.
+ */
+const PAGE_COST = join(ROOT, "tooling/a11y-page-cost.json");
+function readPageCost() {
+  return existsSync(PAGE_COST)
+    ? JSON.parse(readFileSync(PAGE_COST, "utf8")).seconds
+    : {};
+}
+
+/**
+ * Splits `routes` into `total` shards by measured cost: the costliest page first, each to the
+ * shard with the least work so far (ties to the lower shard, then by route), so the slowest shard
+ * is as short as the costs allow. Deterministic, disjoint, and together every route; each shard's
+ * routes come back sorted so a shard reports in the same order run after run.
+ */
+export function shardRoutes(routes, total, cost) {
+  const known = routes.map((r) => cost[r]).filter((c) => c > 0);
+  known.sort((a, b) => a - b);
+  const median = known.length ? known[Math.floor(known.length / 2)] : 1;
+  const of = (r) => (cost[r] > 0 ? cost[r] : median);
+  const shards = Array.from({ length: total }, () => ({ load: 0, routes: [] }));
+  for (const route of [...routes].sort(
+    (a, b) => of(b) - of(a) || a.localeCompare(b),
+  )) {
+    let best = shards[0];
+    for (const s of shards) if (s.load < best.load) best = s;
+    best.load += of(route);
+    best.routes.push(route);
+  }
+  return shards.map((s) => s.routes.sort((a, b) => a.localeCompare(b)));
+}
+
 /** Sweeps `routes` on `base`; returns { findings, pages, errors }. */
 export async function sweep(base, routes, opts) {
   const { chromium } = await import("playwright");
@@ -1069,8 +1106,12 @@ export async function sweep(base, routes, opts) {
         try {
           while (queue.length) {
             const route = queue.shift();
+            const began = Date.now();
             try {
-              pages.push(await sweepRoute(context, base, route, opts, record));
+              pages.push({
+                ...(await sweepRoute(context, base, route, opts, record)),
+                seconds: (Date.now() - began) / 1000,
+              });
             } catch (error) {
               errors.push({
                 route,
@@ -1318,6 +1359,21 @@ async function selfTest() {
         );
       if (serious("/minor").length || !at("/minor").length)
         failures.push("a minor finding should warn, not fail");
+      const split = shardRoutes(["/a", "/b", "/c", "/d", "/e"], 2, {
+        "/a": 10,
+        "/b": 1,
+        "/c": 1,
+        "/d": 1,
+      });
+      const flat = split.flat().sort();
+      if (
+        flat.join() !== "/a,/b,/c,/d,/e" ||
+        split[0].join() !== "/a" ||
+        split[1].length !== 4
+      )
+        failures.push(
+          `cost sharding is not disjoint, complete and balanced: ${JSON.stringify(split)}`,
+        );
       const page = result.pages.find((p) => p.route === "/clean");
       if (!page?.opened)
         failures.push("the clean page's dialog trigger was never opened");
@@ -1355,11 +1411,10 @@ async function main() {
   const all = filterRoutes(docsRoutes(), opts.only);
   // A shard is a fixed slice of the sorted routes (every n-th from the i-th), so shards never
   // overlap, together cover every page, and each reports in the same order run after run.
-  const routes = all
-    .filter((route) => inventory.get(route)?.size)
-    .filter(
-      (_, n) => !opts.shard || n % opts.shard.total === opts.shard.index - 1,
-    );
+  const swept = all.filter((route) => inventory.get(route)?.size);
+  const routes = opts.shard
+    ? shardRoutes(swept, opts.shard.total, readPageCost())[opts.shard.index - 1]
+    : swept;
   opts.expected = inventory;
   if (all.length > routes.length)
     console.log(
@@ -1390,6 +1445,10 @@ async function main() {
     server?.close();
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  // One line per run, for re-measuring tooling/a11y-page-cost.json from CI's logs.
+  console.log(
+    `a11y-sweep: page-seconds ${JSON.stringify(Object.fromEntries(result.pages.map((p) => [p.route, Math.round(p.seconds * 10) / 10])))}`,
+  );
   if (opts.json) {
     writeFileSync(opts.json, `${JSON.stringify(result, null, 2)}\n`);
     console.log(`a11y-sweep: wrote ${relative(process.cwd(), opts.json)}`);
