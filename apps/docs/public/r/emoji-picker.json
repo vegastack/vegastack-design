@@ -5,7 +5,7 @@
   "description": "A popover with a quick row, search, a category bar, recents and a category-grouped grid of emoji that returns the selected character via onValueChange (curated set, loaded lazily).",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

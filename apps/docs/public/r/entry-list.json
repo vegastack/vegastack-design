@@ -4,7 +4,7 @@
   "title": "Entry List",
   "description": "A short, compact list of plain entries in a sheet, dialog or popover: a line of text, its muted details and small actions at its end.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [],

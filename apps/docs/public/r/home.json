@@ -5,7 +5,7 @@
   "description": "Home's parts: HomeFrame (two columns over 860px, one page scroll, the quote under both), the serif HomeOpening, the For you line, Your work (WorkRow, plain rows that open in place with one title style; WorkList and WorkCard), the CheckInCard hero, TodayList and ReportsList, YourWeekCard, For you today's cards and the EndQuote.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

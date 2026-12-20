@@ -4,7 +4,7 @@
   "title": "Meta Line",
   "description": "An icon + text meta line under a record title: wrapping facts such as type, date and time, duration and owner, in the muted ink.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

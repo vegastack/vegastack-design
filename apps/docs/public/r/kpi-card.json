@@ -4,7 +4,7 @@
   "title": "KPI Card",
   "description": "A dashboard KPI tile — a large Stat in Card chrome with an optional hint, delta line, sparkline and whole-tile link — plus KpiGrid, the grid of tiles sized by its container width.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

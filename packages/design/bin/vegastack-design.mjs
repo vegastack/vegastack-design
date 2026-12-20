@@ -58,8 +58,11 @@ if (cmd == null || cmd === "--help" || cmd === "-h" || cmd === "help") {
 
 if (cmd === "check-updates") {
   // imported in-process (it's our own code with an exported main())
-  const { main } = await import(new URL("./check-updates.mjs", HERE).href);
-  process.exit(await main(rest));
+  const { main, exitAfterFlush } = await import(
+    new URL("./check-updates.mjs", HERE).href
+  );
+  // A --json report runs past 64 KB: exit only once stdout has drained into the pipe.
+  await exitAfterFlush(await main(rest));
 }
 
 if (cmd === "skills") {
@@ -83,7 +86,10 @@ if (cmd === "rename") {
 if (cmd === "owned-files") {
   // imported in-process (our own code, read-only; reads the registry index like check-updates)
   const { main } = await import(new URL("./owned-files.mjs", HERE).href);
-  process.exit(await main(rest));
+  const { exitAfterFlush } = await import(
+    new URL("./check-updates.mjs", HERE).href
+  );
+  await exitAfterFlush(await main(rest));
 }
 
 if (cmd === "verify") {

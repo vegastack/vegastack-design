@@ -5,7 +5,7 @@
   "description": "The small mark after a value an agent or a source filled; hover, focus or tap shows who filled it, how sure, and each source with its date and quote.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

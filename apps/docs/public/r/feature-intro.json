@@ -4,7 +4,7 @@
   "title": "Feature Intro",
   "description": "A module's first visit, shown once: the title, the product on a toned stage, three points with identity marks, one primary pill and a quiet line.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

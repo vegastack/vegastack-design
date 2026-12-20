@@ -5,7 +5,7 @@
   "description": "A short aside with the agent about a thread, over the thread while the work carries on: SideChat with Add to thread, SideChatLine (its closed line), SideChatButton and AgentPromptLine with Start side thread.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

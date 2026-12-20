@@ -4,7 +4,7 @@
   "title": "Context Panel",
   "description": "What fills a chat's context window: share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

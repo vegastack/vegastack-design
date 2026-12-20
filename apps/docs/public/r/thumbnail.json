@@ -4,7 +4,7 @@
   "title": "Thumbnail",
   "description": "A small rounded, cover-fit image, 32 or 48px, with a fallback for records that have no image.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

@@ -5,7 +5,7 @@
   "description": "Dated work against the calendar: a sticky label column, status-coloured bars from start to end, milestone diamonds, a today line, Month and Quarter zoom, rows without dates under No dates, and a vertical list grouped by month under 40rem.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

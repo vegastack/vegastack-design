@@ -5,7 +5,7 @@
   "description": "The pictures and videos one step made, laid out by count — one whole, two side by side, three in a row, four as a 2 × 2 grid, five or more as a carousel with a counter — each tile (MediaTile: block corner, hairline inside the picture) opening the nearest AttachmentPreview's one viewer, with one action row under the set: Save to Library · Use in… ▾ · Make variations.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

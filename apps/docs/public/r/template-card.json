@@ -5,7 +5,7 @@
   "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
   "dependencies": [
     "@base-ui/react@^1.6.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

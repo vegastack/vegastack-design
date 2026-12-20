@@ -5,7 +5,7 @@
   "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain), ink (a faint brand light from below) or a HeroSurface ground (aurora, conic, grain-soft). HeroArtifact is the card one artifact is drawn on.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

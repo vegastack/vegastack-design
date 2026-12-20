@@ -4,7 +4,7 @@
   "title": "Empty Hero",
   "description": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a serif headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

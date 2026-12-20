@@ -4,7 +4,7 @@
   "title": "Brand Logo",
   "description": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, light and dark, where the kit allows it; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [],

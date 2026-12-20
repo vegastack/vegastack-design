@@ -4,7 +4,7 @@
   "title": "Review Split 01",
   "description": "A record review page — summary and action items beside a sticky transcript, with a docked player, turning into tabs when its own container is narrow.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

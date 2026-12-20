@@ -4,7 +4,7 @@
   "title": "Change Line",
   "description": "One plain line that says what changed in a period: a lead, each figure with its change in its tone, a muted tail and one action; stacks in a narrow container.",
   "dependencies": [
-    "@vegastack/design@^0.43.0"
+    "@vegastack/design@^0.44.0"
   ],
   "registryDependencies": [
     "@vegastack/number-format"
@@ -18,7 +18,7 @@
     }
   ],
   "meta": {
-    "version": "0.176.0",
+    "version": "0.182.1",
     "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
     "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
     "integrity": "sha256-ATvR4kepCig2kXrMLAcdZXYicHxPjr9B708QK5OU4HA="

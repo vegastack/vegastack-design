@@ -4,7 +4,7 @@
   "title": "Shortcuts",
   "description": "The keyboard-shortcut registry — ShortcutProvider, ShortcutLayer, useShortcut and useShortcutList — top-layer scoping, typing-safe, and ShortcutKeys, the one Kbd hint for tooltips, menus and ⌘K.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

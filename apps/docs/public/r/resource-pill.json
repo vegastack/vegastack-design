@@ -5,7 +5,7 @@
   "description": "The person's own thing an agent touched — a Google Doc, Sheet or Slides deck, a Drive file, a Meet, a calendar event, a GitHub pull request or issue, a Slack message, an email — as an inline chip with its type's icon and real title, opening it; never a numbered source.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

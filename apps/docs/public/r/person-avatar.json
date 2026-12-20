@@ -4,7 +4,7 @@
   "title": "Person Avatar",
   "description": "A person's avatar — the photo, else initials on their hue, else initials on the muted fallback — the one way every people surface draws a person.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

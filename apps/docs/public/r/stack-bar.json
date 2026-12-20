@@ -4,7 +4,7 @@
   "title": "Stack Bar",
   "description": "Parts of one whole as one segmented bar with a row per part: its count and share, worked out once from whole numbers; colour by meaning, never order.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [
@@ -22,7 +22,7 @@
     }
   ],
   "meta": {
-    "version": "0.176.0",
+    "version": "0.182.1",
     "whenToUse": "Parts of one whole where the parts and their sizes both matter: tasks by status, runs by outcome, storage by kind.",
     "whenNotToUse": "Change over time (a stacked bar chart) or more than about eight parts (ranked bars).",
     "integrity": "sha256-wEjBxVMYfMXTQPp9MRlMT7RF53olbuM0Z4VHftyTdVg="

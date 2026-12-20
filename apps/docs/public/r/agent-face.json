@@ -4,7 +4,7 @@
   "title": "Agent Face",
   "description": "An agent's face: one of 18 preset characters in one of 9 palettes, the Pebble from 40px and the Dot below, showing nine states with CSS-only motion and a still pose under reduced motion.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

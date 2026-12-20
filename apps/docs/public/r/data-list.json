@@ -4,7 +4,7 @@
   "title": "Data List",
   "description": "A generic, typed data table — configurable columns, row selection (shift ranges, ⌘/Ctrl+A, Esc, a selection ActionBar), sortable columns (indicator, custom compare and first direction, client or manual), a standard rowActions ⋯ column always last, untinted-link rows (no underline), loading, Empty-based emptyState and noResults states, and rows that drag into folders and breadcrumbs.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

@@ -4,7 +4,7 @@
   "title": "Record Layout",
   "description": "A record page: the main column and one side panel of stacked, folding sections — docked from 1200px, floating below, a sheet on a phone — and the page bar's typed actions (members · Share · Watch · ☆ · ⋯ · ▥).",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

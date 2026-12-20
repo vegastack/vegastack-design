@@ -5,7 +5,7 @@
   "description": "The one frame of a reply's blocks in a thread: ThreadBlock (header with the app's icon, a kind badge and the agent that made it, body, actions, and one settled line), plus ChatRow, ChatGroup and formatChatDuration for the lines of work. Replaces chat-card.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

@@ -5,7 +5,7 @@
   "description": "The frame TextEdit and MarkdownView draw a fenced block in when a blockViews entry renders its language: the label, Preview / Code, a split view on a wide editable block, Expand (a full-screen dialog with pan and pinch) and a ⋯ menu.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

@@ -5,7 +5,7 @@
   "description": "One file in a row: its type's icon (FileTypeIcon) or a 20px thumbnail, its name and size, Google's mark for a Doc, Sheet or Slides deck; opens it, with uploading and failed states.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0"
+    "@vegastack/design@^0.44.0"
   ],
   "registryDependencies": [
     "@vegastack/button",

@@ -10,7 +10,7 @@
     "@tiptap/extensions@^3",
     "@tiptap/suggestion@^3",
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "@tiptap/extension-collaboration@^3.31.4",
     "@tiptap/extension-collaboration-caret@^3.31.4",

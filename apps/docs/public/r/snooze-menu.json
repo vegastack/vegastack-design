@@ -5,7 +5,7 @@
   "description": "The one Snooze menu: the server's choices with the time each returns at the row's end, then Pick a time, a calendar and a time field up to a limit with a button naming the time. A bottom sheet at phone width.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

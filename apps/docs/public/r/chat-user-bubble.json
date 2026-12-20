@@ -5,7 +5,7 @@
   "description": "The person's own chat message: Markdown rendered, images as thumbnails above it, clipped at about nine lines with a soft fade into Show more, Copy and Edit on hover.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

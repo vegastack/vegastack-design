@@ -5,7 +5,7 @@
   "description": "The Inbox: the page split (InboxSplit, the list beside the opened record, collapsing under 48rem; InboxDetailPane with InboxStepper \"3 of 12\" and J / K; InboxDetailEmpty), the list frame with header actions and tabs, counted sticky day groups, InboxRow (a 28px lead for who it is from, one title line, the MetaLine status \"Needs you · reason\", inline answers and the ⋯ swapping with the time; Snoozed and Done rows), the Updates tab's InboxUpdateGroup and InboxUpdateLine with Undo, and loading states.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

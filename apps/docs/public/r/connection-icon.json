@@ -5,7 +5,7 @@
   "description": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server): a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0"
+    "@vegastack/design@^0.44.0"
   ],
   "registryDependencies": [
     "@vegastack/brand-logo",

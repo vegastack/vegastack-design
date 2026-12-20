@@ -5,7 +5,7 @@
   "description": "The shared media transport — play/pause, seek (with chapter ticks and an edited timeline), elapsed/duration, mute + volume, playback speed, captions and picture-in-picture toggles, and one keyboard shortcut map — composed by Audio Player and Video Player.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

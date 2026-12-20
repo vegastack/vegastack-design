@@ -5,7 +5,7 @@
   "description": "A guarded, branching flow around a Stepper — conditional steps, sync and async advance guards, locking, reachability-derived deep links and resume, a panel layout for dialogs, an unsaved-work exit guard, and a phone layout chosen from the same predicate. Owns no fields and no validator.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

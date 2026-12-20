@@ -5,7 +5,7 @@
   "description": "A feature's first visit: one centred block with the title, a real Library page on a toned stage, a band of three features with identity marks, one primary pill and a quiet privacy line.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

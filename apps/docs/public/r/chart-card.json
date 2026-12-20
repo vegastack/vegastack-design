@@ -4,7 +4,7 @@
   "title": "Chart Card",
   "description": "The frame every chart sits in: title, (i), sub-line, basis badge and freshness (Since / As of); Ask AI and Full screen on hover or focus (in ⋯ on touch); Show as table and Download CSV; loading, empty and error states; a full-screen view with filters, the chart large and its numbers; and the AI disclosure and source line.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],
@@ -33,7 +33,7 @@
     }
   ],
   "meta": {
-    "version": "0.178.0",
+    "version": "0.182.1",
     "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
     "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
     "integrity": "sha256-v7Gx7guYOjw9d6dhuWTCVXxf0UN/09e8LBw0YqTiqMA="

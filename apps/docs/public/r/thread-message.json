@@ -5,7 +5,7 @@
   "description": "A person's message in a thread (own on the right in the agent's tint, others' on the left under their name), the agent scope that sets the tint, an agent reply's actions, the composer's quoted-reply chip, the sticky day divider and Jump to latest with its count. Replaces chat-user-bubble.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

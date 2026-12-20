@@ -1,4 +1,4 @@
-// @vegastack touchpoint-item@0.176.0 sha256-mwpvO3f5X3QkVegwcWH/DKo7LFGwsto7D2XXveATAjk=
+// @vegastack touchpoint-item@0.182.1 sha256-mptpGbpiERwKNWPqDUu3hZp+XxcP+NyR5PukZZ8hw2M=
 
 "use client";
 

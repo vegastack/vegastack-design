@@ -5,7 +5,7 @@
   "description": "The one failed-load state for a list: an alert with what did not load, an optional line, and Retry, which shows its progress in place.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

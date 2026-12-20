@@ -4,7 +4,7 @@
   "title": "Activity Feed",
   "description": "A record's history, Linear style: comment threads and activity events (\"Priya changed status from Open to Done · 2h\") in one list, with an All / Comments / Activity filter, an order toggle, collapsible event groups, a New divider, a floating Jump to latest, J/K/X keyboard navigation and a skeleton.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

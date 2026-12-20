@@ -4,7 +4,7 @@
   "title": "Destination Picker",
   "description": "Choose where something goes — spaces, their folders, recents, search, refusals with a reason.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "lucide-react@^1.47.0"
   ],

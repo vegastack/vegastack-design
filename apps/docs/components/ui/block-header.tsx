@@ -1,4 +1,4 @@
-// @vegastack block-header@0.176.0 sha256-li5Eq4TirkVrJK9Q9MO2t6AEwYzZWFDZHHR7nFbQgug=
+// @vegastack block-header@0.182.1 sha256-Ww6/pzAgmInlk5sjOC4pZzygJT9jiOZxZM6KPqbdggQ=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";

@@ -5,7 +5,7 @@
   "description": "One file as a card row: thumbnail or type icon, name, description lines and a ⋯ actions menu. A file opens the viewer, an href makes the whole card a link (a download, or a page elsewhere); UploadCard is the same row for a file uploading, with progress, Retry and Cancel.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

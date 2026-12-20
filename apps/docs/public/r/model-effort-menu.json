@@ -5,7 +5,7 @@
   "description": "A chat's model and effort as quiet text that opens one compact menu: models with number shortcuts, an Effort submenu with only the chosen model's levels, and More models with the ones you can't use, muted.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

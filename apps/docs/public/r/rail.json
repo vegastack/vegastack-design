@@ -5,7 +5,7 @@
   "description": "The module rail down the app's start edge: about seven modules, each an icon over a short label with a compact count badge or a dot, and a bottom group. Server-rendered; an item's animated icon loads when the browser is idle.",
   "dependencies": [
     "@base-ui/react@^1.6.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "files": [

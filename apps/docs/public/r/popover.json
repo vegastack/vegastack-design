@@ -5,7 +5,7 @@
   "description": "An anchored, dismissible surface for secondary content, with a header, title and description.",
   "dependencies": [
     "@base-ui/react@^1.6.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [],

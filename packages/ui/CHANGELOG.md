@@ -1,5 +1,12 @@
 # @vegastack/ui
 
+## 0.182.1
+
+### Patch Changes
+
+- Updated dependencies [[`b7ff2be`](https://github.com/vegastack/vegastack-design/commit/b7ff2bec8db8cd7f07b1a50ad3bb07609800e119)]:
+  - @vegastack/design@0.44.0
+
 ## 0.182.0
 
 ### Minor Changes

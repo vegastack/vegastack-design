@@ -5,7 +5,7 @@
   "description": "One thread in a list: two lines with one status at the right and a mark for where it came from; an automation as one row reading Last run · Next; ⋯ actions in a fixed order; ThreadRowSkeleton and ThreadListEmpty.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

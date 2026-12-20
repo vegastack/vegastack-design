@@ -5,7 +5,7 @@
   "description": "An agent's plan before it acts, in two modes: a permission request (goal, steps with effects and what they touch, assumptions, what it won't do, what it will ask, risk; Accept, Accept and allow, Request changes or Reject) or the plan inside a thread (a hairline checklist; Approve and run, Approve, ask before changes, Keep planning).",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

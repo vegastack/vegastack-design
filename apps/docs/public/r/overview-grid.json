@@ -5,7 +5,7 @@
   "description": "The overview of a list of spaces, projects or agents: your items first as living cards (who is working now, what needs you, one AI line), the rest as compact Join rows that join at once with Undo, and every state designed (loading, empty, no access, many).",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

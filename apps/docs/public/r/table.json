@@ -4,7 +4,7 @@
   "title": "Table",
   "description": "Styled semantic table primitives — a scrollable container plus header, body, footer, row, head, cell, caption.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

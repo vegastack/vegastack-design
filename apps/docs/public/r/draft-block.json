@@ -5,7 +5,7 @@
   "description": "An agent's draft to send, transparent with a hairline: an email, a Slack message or a calendar event with inline label and value rows, every field editable in place (the host decides which), placeholders that Send waits on, Send · Save as draft · ⋯ Don't send, settling into the server's line.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

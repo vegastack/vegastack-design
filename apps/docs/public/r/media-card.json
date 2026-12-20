@@ -4,7 +4,7 @@
   "title": "Media Card",
   "description": "A record as a card — an image, the title, a meta line, a badge and a ⋯ menu — where the whole card is one link.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0",
     "@base-ui/react@^1.6.0"
   ],

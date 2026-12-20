@@ -5,7 +5,7 @@
   "description": "The one picker for people, groups and agents — a field (single or multiple), a popover body for a host trigger, or a dropdown submenu — with avatar rows whose second line reads \"Group · email\", \"(you)\", group sizes, agents and people under their own headings, skeleton loading, footer actions and active people only.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

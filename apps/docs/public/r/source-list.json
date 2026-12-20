@@ -5,7 +5,7 @@
   "description": "The web pages an answer cites, numbered as its [[n]] markers: \"Sources · 3 ›\" with the first sites' icons, opening to one-line rows (number, site icon on a light tile in dark, title, site, ↗); SourceCard is the card a [[n]] pill opens, and sourceCitations wires the list into MarkdownView.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

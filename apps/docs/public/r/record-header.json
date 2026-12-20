@@ -4,7 +4,7 @@
   "title": "Record Header",
   "description": "The head of any record on its page or in a peek — where it lives, its key, icon and title renamed in place, status, meta line, chips, presence and actions.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

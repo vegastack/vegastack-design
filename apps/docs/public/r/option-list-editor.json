@@ -5,7 +5,7 @@
   "description": "The one editor for every option list — add, rename, reorder, colour, deactivate, merge, see what uses it, delete — in a field panel (compact) or on a settings page, with inactive and retired options; holds no data.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

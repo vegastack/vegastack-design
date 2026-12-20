@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.182.1] — December 19, 2026
+
+<!-- assembled from 1 changeset: d8622fe3f3f5 -->
+
+### 🛠 CLI & tooling
+
+- `vegastack-design check-updates` says what a pull deletes and installs when a release removes an item, drops a file from one, moves a file to another item or renames one. Each installed copy is resolved, by where its target lands (the resolver `owned-files` uses, so `@ui/…`, `@lib/…`, `@hooks/…`, `@components/…` and block targets all count), against the whole registry index, with the item it came from as recorded in `components.owned.json` (or, before a project has one, its provenance header). Every item row has `files`, `obsolete` (copies no item ships any more), `moved` (`{ file, to }`) and `replacedBy` (its replacements in the release's migration manifest, `rename-map.json`, now shipped with the CLI; `--rename-map <file>` reads another). An item the registry no longer has is `removed` (it was `missing`), with the copies to delete as its `files`; a replacement the project does not have yet is a `new` row. `--json` also lists every obsolete path and move at the top level. Obsolete, moved, removed and new all count as actionable for `--fail-on-update`. A headerless copy that no item ships and no record names is the app's own and never reported. `owned-files` reads the same record (the record wins over a header) and reports `obsolete` and `moved`. `check-updates` and `owned-files` now finish writing a large `--json` report before exiting, so a pipe reader gets all of it. [docs](/docs/install) ·
+  [`b7ff2be`](https://github.com/VegaStack/vegastack-design/commit/b7ff2be)
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.44.0`** (was `0.43.1`).
+- The design-system registry (`@vegastack/ui`) bumps 0.182.0 → 0.182.1.
+
 ## [0.182.0] — December 19, 2026
 
 <!-- assembled from 2 changesets: 9181f434a866 -->

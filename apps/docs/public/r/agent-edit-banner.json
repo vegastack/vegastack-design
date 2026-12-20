@@ -4,7 +4,7 @@
   "title": "Agent Edit Banner",
   "description": "The strip under a document's header after an agent changed it: the agent's purple bot, \"Edited by Claude, for Manoj · 3 changes · 2m ago\", View changes, Undo and a dismiss — with the undoing, refused, created and read-only states and the other agents behind +N.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

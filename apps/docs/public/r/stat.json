@@ -5,7 +5,7 @@
   "description": "A labelled value block — muted label over a value, honest faint empty state, optional delta line. Two scales.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

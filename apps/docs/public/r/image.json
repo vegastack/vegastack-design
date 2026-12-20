@@ -5,7 +5,7 @@
   "description": "A presentational framed image with aspect-ratio, rounding, a loading skeleton, and an error fallback.",
   "dependencies": [
     "class-variance-authority@^0.7.1",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [],

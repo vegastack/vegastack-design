@@ -5,7 +5,7 @@
   "description": "The box a person talks to an agent in, as a compound: an optional context strip (who it's talking to, Plan), files above an auto-growing text, and an actions row with round + and @ buttons, the model, and a round Send that morphs into Stop.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

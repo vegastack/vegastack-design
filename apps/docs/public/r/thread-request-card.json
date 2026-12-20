@@ -5,7 +5,7 @@
   "description": "An agent's permission request in a thread, drawn from the server's answers: Allow once, Always allow in two widths, Save as a draft, and Decline with a menu (Decline with a note, Block in two widths); RequestLine once settled. Replaces chat-request-card.",
   "dependencies": [
     "lucide-react@^1.47.0",
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [

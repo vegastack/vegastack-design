@@ -4,7 +4,7 @@
   "title": "Icon Glyph",
   "description": "A generic identity glyph with no entity, access or avatar semantics.",
   "dependencies": [
-    "@vegastack/design@^0.43.0",
+    "@vegastack/design@^0.44.0",
     "@vegastack/design-tokens@^0.43.0"
   ],
   "registryDependencies": [
