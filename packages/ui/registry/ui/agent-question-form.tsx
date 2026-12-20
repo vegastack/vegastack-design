@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.176.0 sha256-ne3Qy3Pvp18hynWJ1rlpWKuNi6xIEUSMYx6eCwTQnRY=
+// @vegastack agent-question-form@0.176.0 sha256-Q7nlTI5vOd0mH7D3BFNAM9cLn6Mz5QEgWqFZBPMev3U=
 
 "use client";
 
@@ -32,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
  * sends it. Anything else is the FULL form, one question at a time over `Questionnaire`: header
  * chips as steps, radio or checkbox choices with number-key shortcuts, an option's `preview` in a
  * monospace panel (below the choices in a narrow container, beside them from 42rem), Back and Next,
- * and a review step that lists every answer before "Submit answers".
+ * and a review step that lists every answer before "Send all".
  * ----------------------------------------------------------------------------------------------*/
 
 /** One option an agent offers. */

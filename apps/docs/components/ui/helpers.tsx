@@ -1,4 +1,4 @@
-// @vegastack helpers@0.182.0 sha256-IhV/p1OKv7Z2DsHOHtpx/wIh4WJngCQiP/+jEdLxeBE=
+// @vegastack helpers@0.182.0 sha256-iLPbO1RNzE6rf3Oby55GaauiQeldkRk64XtAm2oQFl8=
 
 "use client";
 
@@ -116,7 +116,7 @@ function subagentOf(part: ChatToolPart): SubagentView {
 }
 
 const STATUS_WORD: Record<SubagentStatus, string> = {
-  running: "Running",
+  running: "Working",
   waiting: "Waiting",
   done: "Finished",
   stopped: "Stopped",

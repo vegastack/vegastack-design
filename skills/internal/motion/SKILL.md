@@ -67,6 +67,11 @@ Springs become fades, a route change becomes a crossfade, loops stop on a restin
 restate it per component (`restated-motion-reduce`); a JS-driven animation reads the token or
 `usePrefersReducedMotion`.
 
+A part that enters and leaves by a CSS transition (Base UI's starting and ending styles: `Sheet`,
+`Drawer`, stacked toasts) marks its element `data-reduced-motion="fade"`. Under reduced motion it then
+keeps only its opacity transition at its own duration and its travel goes to zero; without the
+marker such a part snaps. Any new part that animates with CSS transitions carries it.
+
 ## Choreography from load to use
 
 - **First visit**: lists stagger once, `stagger-step` 20 ms, at most 8 items (`motion-stagger` on
