@@ -384,6 +384,7 @@ export * from "./place-icon-picker";
 export * from "./place-icon";
 export * from "./status-chip";
 export * from "./recording-icon";
+export * from "./selection-bar";
 export * from "./svg-image";
 export * from "./accent-scope";
 export * from "./answer-menu";

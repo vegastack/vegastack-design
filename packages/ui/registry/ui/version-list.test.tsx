@@ -1,8 +1,10 @@
 import "../../test/stacking.css";
+import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 // Real Tailwind + tokens for the hidden header's geometry.
+import { expectNoA11yViolations } from "../../test/a11y";
 import { VersionList, type VersionItem } from "./version-list";
 
 const asha = { name: "Asha Rao" };
@@ -126,4 +128,51 @@ test('groupBy="day" puts the rows under a heading per day; an unnamed row shows 
   first.focus();
   await userEvent.keyboard("{ArrowDown}{ArrowDown}");
   expect(onSelect).toHaveBeenLastCalledWith("d3");
+});
+
+test("Restore offers only a previewed version that is not the current one", async () => {
+  const onRestore = vi.fn();
+  const screen = await render(
+    <VersionList
+      versions={versions}
+      currentId="v3"
+      selectedId="v3"
+      onRestore={onRestore}
+    />,
+  );
+  expect(
+    screen.container.querySelector("[data-slot='version-list-restore']"),
+  ).toBeNull();
+  await screen.rerender(
+    <VersionList
+      versions={versions}
+      currentId="v3"
+      selectedId="v2"
+      onRestore={onRestore}
+    />,
+  );
+  await screen.getByRole("button", { name: "Restore this version" }).click();
+  expect(onRestore).toHaveBeenCalledWith("v2");
+});
+
+test("the server-rendered list is axe-clean before it hydrates", async () => {
+  // The web app server-renders: its first paint is this markup, with no effects run.
+  const host = document.createElement("div");
+  host.innerHTML = renderToString(
+    <VersionList
+      versions={versions}
+      currentId="v3"
+      selectedId="v2"
+      onSelect={() => {}}
+      onNamedOnlyChange={() => {}}
+      onRestore={() => {}}
+      groupBy="day"
+    />,
+  );
+  document.body.append(host);
+  try {
+    await expectNoA11yViolations(host);
+  } finally {
+    host.remove();
+  }
 });

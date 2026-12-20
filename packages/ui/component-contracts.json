@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 980,
-    "components": 368,
+    "totalRegistryItems": 981,
+    "components": 369,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -24,7 +24,7 @@
     "Core controls": 27,
     "Forms/editing": 64,
     "Navigation/layout": 31,
-    "Overlays": 32,
+    "Overlays": 33,
     "Data display": 104,
     "Content/marketing": 16,
     "Shared internals": 9,
@@ -165,8 +165,11 @@
     "Overlays": [
       "action-bar",
       "alert-dialog",
+      "answer-menu",
       "command-search",
+      "confirm-dialog",
       "context-menu",
+      "create-sheet",
       "dialog",
       "drawer",
       "dropdown-menu",
@@ -176,25 +179,23 @@
       "hover-card",
       "identity-mark-picker",
       "info-hint",
+      "option-merge-dialog",
       "peek",
       "permission-menu",
+      "place-icon-picker",
       "popover",
       "provider",
+      "record-menu",
+      "respond",
       "responsive-dialog",
+      "selection-bar",
       "share-dialog",
       "sheet",
       "shortcut-overlay",
-      "toast",
-      "tooltip",
-      "option-merge-dialog",
-      "respond",
-      "snooze-menu",
       "shortcuts",
-      "create-sheet",
-      "confirm-dialog",
-      "record-menu",
-      "place-icon-picker",
-      "answer-menu"
+      "snooze-menu",
+      "toast",
+      "tooltip"
     ],
     "Data display": [
       "activity-feed",
@@ -1261,6 +1262,122 @@
             {
               "name": "data-slot",
               "values": ["action-bar-separator"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "selection-bar",
+      "phone": "n/a",
+      "copy": {
+        "closeLabel": "Clear selection",
+        "selectAllMatching": "Select all matching",
+        "allMatchingSelected": "All matching selected",
+        "selection": "Selection"
+      },
+      "registryType": "registry:ui",
+      "title": "Selection Bar",
+      "summary": "The floating bar of a list selection: the count, Select all matching, the host’s actions and × to clear; a recipe over ActionBar.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "feedback",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/selection-bar.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SelectionBar",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/selection-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "SelectionBar takes no ref; it composes ActionBar."
+          }
+        },
+        {
+          "name": "SelectionBarProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/selection-bar.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["open", "hidden", "select-all-offer", "all-matching"],
+          "evidence": "packages/ui/registry/ui/selection-bar.tsx + packages/ui/registry/ui/selection-bar.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "status-announcement", "keyboard"],
+          "evidence": "packages/ui/registry/ui/selection-bar.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "all-matching", "dark"],
+          "evidence": "packages/ui/registry/ui/selection-bar.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["viewport-pinning", "text-truncation-and-flex-shrink"],
+        "rationale": "ActionBar pins it above the bottom edge and docks it full width on a phone; the count never wraps."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "ActionBar’s CSS enter/exit; the global reduced-motion reset collapses it."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/selection-bar",
+      "registryDependencies": ["@vegastack/action-bar", "@vegastack/button"],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Select all offers the matching rows until every one is selected, then says so",
+        "× clears, and with nothing selected the bar is inert"
+      ],
+      "testFiles": ["packages/ui/registry/ui/selection-bar.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "selection-bar",
+      "dataAttributes": {
+        "SelectionBar": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "selection-bar-close",
+                "selection-bar-count",
+                "selection-bar-select-all",
+                "selection-bar-status"
+              ]
             }
           ],
           "cssVariables": []
@@ -14284,7 +14401,9 @@
         "applyLabel": "Apply",
         "change": "Change",
         "edit": "Edit",
-        "discard": "Discard"
+        "discard": "Discard",
+        "toConfirm": "To confirm",
+        "selectAll": "Select all"
       },
       "registryType": "registry:ui",
       "title": "Review Block",
@@ -14360,7 +14479,9 @@
             "settled",
             "selectable",
             "results",
-            "failed-row"
+            "failed-row",
+            "list",
+            "warning"
           ],
           "evidence": "packages/ui/registry/ui/review-block.tsx + packages/ui/registry/ui/review-block.test.tsx"
         },
@@ -14371,7 +14492,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["open", "selectable", "settled"],
+          "values": ["open", "selectable", "settled", "list"],
           "evidence": "packages/ui/registry/ui/review-block.tsx"
         }
       },
@@ -14405,7 +14526,8 @@
       ],
       "invariants": [
         "Apply waits for a pick; while applying the buttons are held",
-        "A failed row says why and retries on its own"
+        "A failed row says why and retries on its own",
+        "As the To-confirm list, Confirm waits for a pick and a row’s warning sits on that row"
       ],
       "testFiles": ["packages/ui/registry/ui/review-block.test.tsx"],
       "coverage": {
@@ -41227,7 +41349,10 @@
         "resumeRecording": "Resume recording",
         "resumeRecording2": "Resume Recording",
         "stopRecording": "Stop recording",
-        "stopRecording2": "Stop Recording"
+        "stopRecording2": "Stop Recording",
+        "meeting": "Meeting",
+        "clip": "Clip",
+        "voiceNote": "Voice note"
       },
       "registryType": "registry:ui",
       "title": "Recording Icon",
@@ -41329,6 +41454,42 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "RecordingTile",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "RecordingTile takes no ref; it composes IconTile or FileTile."
+          }
+        },
+        {
+          "name": "RecordingTileProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordingTileKind",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RECORDING_TILE_LABELS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/ui/recording-icon.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
@@ -41382,7 +41543,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/recording-icon",
-      "registryDependencies": ["@vegastack/spinner"],
+      "registryDependencies": ["@vegastack/spinner", "@vegastack/icon-tile"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
@@ -41390,7 +41551,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -41423,8 +41584,25 @@
             }
           ],
           "cssVariables": []
+        },
+        "RecordingTile": {
+          "attributes": [
+            {
+              "name": "data-kind",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["recording-tile"]
+            }
+          ],
+          "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A meeting and a clip draw FileTile’s audio and video tiles, named by their kind"
+      ],
+      "testFiles": ["packages/ui/registry/ui/recording-icon.test.tsx"]
     },
     {
       "name": "member-list",
@@ -53638,7 +53816,8 @@
       "motion": {
         "status": "observed",
         "mechanisms": [
-          "@starting-style width/translate transition on a person's open (duration-panel)"
+          "view-transition width change on a person’s docked open and close (duration-panel, base.css .vs-record-panel)",
+          "@starting-style width/translate transition where the browser has no View Transitions, and for the floating panel"
         ],
         "reducedMotion": {
           "status": "covered",
@@ -53659,7 +53838,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/use-platform",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/use-view-transition"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -69956,7 +70136,7 @@
     },
     {
       "name": "version-list",
-      "phone": "planned",
+      "phone": "AppVersionList",
       "copy": {
         "safety": "Before a large deletion",
         "restore": "Before a restore",
@@ -69966,7 +70146,8 @@
         "emptyState": "No versions yet",
         "versionHistory": "Version history",
         "current": "Current",
-        "namedOnly": "Named only"
+        "namedOnly": "Named only",
+        "restoreThisVersion": "Restore this version"
       },
       "registryType": "registry:ui",
       "title": "Version List",
@@ -70079,7 +70260,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-roving-focus"
+        "@vegastack/use-roving-focus",
+        "@vegastack/button"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -70087,7 +70269,9 @@
       ],
       "invariants": [
         "Named only reports its toggle; arrow keys move the selection, across day groups too",
-        "Scrolling to the end asks for the next page"
+        "Scrolling to the end asks for the next page",
+        "Restore offers only a previewed version that is not the current one",
+        "The server-rendered list is axe-clean before it hydrates"
       ],
       "testFiles": ["packages/ui/registry/ui/version-list.test.tsx"],
       "coverage": {
@@ -70118,8 +70302,10 @@
                 "version-list-group",
                 "version-list-group-label",
                 "version-list-header",
+                "version-list-hint",
                 "version-list-item",
                 "version-list-items",
+                "version-list-restore",
                 "version-list-skeleton"
               ]
             }
@@ -87973,7 +88159,10 @@
       "docsSlug": "/docs/guides/components",
       "registryDependencies": [],
       "npmDependencies": [],
-      "invariants": ["Under reduced motion the update runs directly"],
+      "invariants": [
+        "Under reduced motion the update runs directly",
+        "onFinished runs once the update has run, with or without a transition"
+      ],
       "testFiles": ["packages/ui/registry/ui/use-view-transition.test.tsx"],
       "coverage": {
         "source": "required",

@@ -80,3 +80,34 @@ test("while applying the block holds its buttons", async () => {
     true,
   );
 });
+
+test("as the To-confirm list, Confirm waits for a pick and a row's warning sits on that row", async () => {
+  const onSelectedChange = vi.fn();
+  const listItems: ReviewItem[] = [
+    { ...items[0]!, warning: "Anu changed this task after it was suggested" },
+    items[1]!,
+  ];
+  const screen = await render(
+    <ReviewBlock
+      layout="list"
+      items={listItems}
+      selected={[]}
+      onSelectedChange={onSelectedChange}
+      onApply={noop}
+      onDiscard={noop}
+      applyLabel="Confirm 0"
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Confirm 0" }))
+    .toBeDisabled();
+  const warned = screen.container.querySelector(
+    "[data-slot='review-block-item'][data-warning]",
+  );
+  expect(warned?.textContent).toContain("Anu changed this task");
+  expect(
+    screen.container.querySelectorAll("[data-slot='review-block-warning']"),
+  ).toHaveLength(1);
+  await screen.getByRole("button", { name: "Select all" }).click();
+  expect(onSelectedChange).toHaveBeenCalledWith([0, 1]);
+});

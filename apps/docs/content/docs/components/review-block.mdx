@@ -54,6 +54,18 @@ applying, each row says Applied, Left out, or Couldn't apply with why and Try ag
   file="components/preview/review-block.tsx"
 />
 
+### To confirm
+
+`layout="list"` is a recording's Tasks tab: "To confirm · 3 of 4 selected" with Select all, plain
+rows (the checkbox, the title, a muted `detail` line, the host's `trailing` columns) and one sticky
+bar: the host's `barStart` (play and the time), "3 selected", Discard and Confirm. A row's
+`warning` sits on that row, in amber under its title, never above the list.
+
+<ComponentPreview
+  name="reviewBlockList"
+  file="components/preview/review-block.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -66,6 +78,7 @@ applying, each row says Applied, Left out, or Couldn't apply with why and Try ag
 - The old value is a `del` and the new one an `ins`; the arrow between them reads "to".
 - Each pick is a checkbox named "Include" and the item's title.
 - A row that couldn't apply is an alert with its own Try again.
+- A row's warning is text under its title; the glyph beside the title is decorative.
 
 <StatesTested name="review-block" />
 

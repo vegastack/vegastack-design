@@ -89,6 +89,18 @@ this way.
   file="components/preview/version-list.tsx"
 />
 
+### Preview, then restore
+
+Picking a row previews it. With `onRestore`, a previewed version that is not the current one offers
+"Restore this version" under the list; `restoringId` holds it while it runs. Leave `onRestore`
+unset for someone who can't edit: the list stays a history to preview. A clip keeps its last 10
+versions with Original last, and says so in `hint`.
+
+<ComponentPreview
+  name="versionListRestore"
+  file="components/preview/version-list.tsx"
+/>
+
 ### Under a host's title
 
 `heading` names the list ("Version history" by default; "History" where the host calls it that).
@@ -111,7 +123,10 @@ title — a sheet's.
 
 - The rows are a `listbox` labelled "Version history", each an `option` with `aria-selected`; the
   list is one tab stop and the selection follows the arrow keys.
-- "Named only" is a `switch` labelled by its text.
+- "Named only" is a `switch` labelled by its text from the server's first paint
+  (`aria-labelledby`), before the page hydrates.
+- "Restore this version" is a button under the list, never inside a row: an option holds no
+  control of its own.
 - By day, each day is a `group` inside the listbox, named by its heading.
 
 | Key                              | Action                             |

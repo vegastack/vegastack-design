@@ -107,26 +107,41 @@ test("▥ hides and shows the docked panel, reporting each choice, and ⌘. does
     <Record width={1300} onOpenChange={(o) => changes.push(o)} />,
   );
   await screen.getByRole("button", { name: "Hide details" }).click();
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
-  // A person's open plays the motion. `data-motion` clears on the panel's transitionend, which can
-  // land before the click's round trip resolves, so record each value it takes instead of reading
-  // it once afterwards.
+  // Docked, the change commits inside a View Transition: a frame after the old snapshot.
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("none");
+  // A person's open animates: in a View Transition where the browser has one (the panel is named
+  // `.vs-record-panel` for it), else the CSS motion. Both are brief, so record each value the
+  // panel takes instead of reading it once afterwards.
   const motions: (string | null)[] = [];
+  const named: string[] = [];
   const watch = new MutationObserver((records) => {
-    for (const r of records)
-      motions.push((r.target as Element).getAttribute("data-motion"));
+    for (const r of records) {
+      const el = r.target as HTMLElement;
+      motions.push(el.getAttribute("data-motion"));
+      named.push(el.style.getPropertyValue("view-transition-class"));
+    }
   });
   watch.observe(slot("record-panel")!, {
     attributes: true,
-    attributeFilter: ["data-motion"],
+    attributeFilter: ["data-motion", "style"],
   });
   await screen.getByRole("button", { name: "Show details" }).click();
-  watch.disconnect();
   const panel = slot("record-panel")!;
-  expect(getComputedStyle(panel).display).toBe("flex");
-  expect(motions).toContain("enter");
+  await expect.poll(() => getComputedStyle(panel).display).toBe("flex");
+  watch.disconnect();
+  if (typeof document.startViewTransition === "function")
+    expect(named).toContain("vs-record-panel");
+  else expect(motions).toContain("enter");
   await userEvent.keyboard("{Control>}.{/Control}");
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("none");
+  // The name is the transition's only: it is gone once the panel settles.
+  await expect
+    .poll(() => panel.style.getPropertyValue("view-transition-name"))
+    .toBe("");
   expect(changes).toEqual([false, true, false]);
 });
 
@@ -243,7 +258,9 @@ test("a page's reveal shows a hidden panel and opens a folded section, rememberi
   );
   expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
   await screen.getByRole("button", { name: "Show files" }).click();
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("flex");
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("flex");
   expect(opens).toEqual([true]);
   expect(folds).toEqual([["files", true]]);
 });

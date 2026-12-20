@@ -116,6 +116,10 @@ The page bar's panel toggle (`RecordPanelToggle`) is its last control, after ⋯
 | 640px to `dockAt` | The panel toggle floats it over the page, edge to edge under the bar: a raised layer, its hairline and the overlay shadow               | closed                  |
 | under 640px       | The panel toggle in the page bar opens the same sections as a bottom sheet titled "Details"; its Details section shows no second header | closed                  |
 
+- Docked, a person's open and close change the panel's width in a View Transition: it grows from
+  and shrinks to the page's edge on `duration-panel` while the main column settles, never a snap.
+  The panel is named only for its own transition, so a route change never captures it; where the
+  browser has no View Transitions the open keeps its CSS motion, and reduced motion has none.
 - `dockAt` on `RecordPanelProvider` is the record width, in rem, from which the panel docks, set
   per page type so the main column never shrinks below its measure: `69` (1104px, the default) for
   a 720px reading column (a task, a meeting, a chat), `74` for a wider record (a company, a

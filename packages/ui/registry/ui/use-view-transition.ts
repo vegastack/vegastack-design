@@ -1,4 +1,4 @@
-// @vegastack use-view-transition@0.183.0 sha256-94YTVLnSavFWCMSC7UPgZOsdvTPEaz78XO8jezy6pTA=
+// @vegastack use-view-transition@0.183.0 sha256-pm64WfWTHBe0N0e6hQd7a8xB8DtaewvaINYAZ+0IPsY=
 
 "use client";
 
@@ -48,6 +48,12 @@ export interface ViewTransitionOptions {
    * @default false
    */
   skipIfRunning?: boolean;
+  /**
+   * Called once the transition has finished animating — or straight after `update` when it ran
+   * without one. For undoing what only the transition needed (a temporary `view-transition-name`).
+   * @default undefined
+   */
+  onFinished?: () => void;
 }
 
 let running: ViewTransitionLike | null = null;
@@ -81,14 +87,18 @@ function prefersReducedMotion(): boolean {
  */
 export async function startViewTransition(
   update: () => void | Promise<void>,
-  { skipIfRunning = false }: ViewTransitionOptions = {},
+  { skipIfRunning = false, onFinished }: ViewTransitionOptions = {},
 ): Promise<void> {
   if (
     !supportsViewTransitions() ||
     prefersReducedMotion() ||
     (skipIfRunning && running)
   ) {
-    await update();
+    try {
+      await update();
+    } finally {
+      onFinished?.();
+    }
     return;
   }
   const doc = document as DocumentWithViewTransition;
@@ -100,9 +110,12 @@ export async function startViewTransition(
     return result;
   });
   running = transition;
-  transition.finished.finally(() => {
-    if (running === transition) running = null;
-  });
+  transition.finished
+    .finally(() => {
+      if (running === transition) running = null;
+      onFinished?.();
+    })
+    .catch(() => {});
   // A rejected `ready` (the transition was skipped) is not an error for the caller.
   transition.ready.catch(() => {});
   await transition.updateCallbackDone;
