@@ -213,9 +213,14 @@ export default defineConfig({
         // The pinned headless-shell renderer reproducibly SIGSEGVs after passing tests on
         // Linux. Use Playwright's supported full Chromium headless channel instead; the
         // same pinned image already ships it. Other manual engines keep their own launch.
+        // On macOS without a display (the vdev Mac mini) full Chromium is the one that crashes:
+        // CVDisplayLinkCreateWithCGDisplay fails (-6670) and the browser process SIGSEGVs within
+        // ~20 s at four workers (VITEST_BROWSER_CONNECTION_CLOSED). Headless-shell has no display
+        // dependency and passes the full suite there, so darwin keeps Playwright's default.
         launchOptions:
-          !process.env.VEGASTACK_BROWSER_ENGINE ||
-          process.env.VEGASTACK_BROWSER_ENGINE === "chromium"
+          (!process.env.VEGASTACK_BROWSER_ENGINE ||
+            process.env.VEGASTACK_BROWSER_ENGINE === "chromium") &&
+          process.platform !== "darwin"
             ? { channel: "chromium" }
             : undefined,
         contextOptions: {
