@@ -446,6 +446,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
+        "@vegastack/empty",
         "@vegastack/kbd",
         "@vegastack/peek",
         "@vegastack/shell",
@@ -477,7 +478,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.176.0",
-        "integrity": "sha256-fNRJxrrSERrXaBF8CNkWAgmvYJI1gAlLx59fmEU0JFc="
+        "integrity": "sha256-gDyI4BeMhSZBUKbGTXFKmi6Caf7A9JemxyzJBnPlw2E="
       }
     },
     {
@@ -1260,7 +1261,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.176.0",
-        "integrity": "sha256-WqzF6MaRdGjE6qVExfMo/W+sSj11pk+QfFwomLvh3+A="
+        "integrity": "sha256-x21zO6IhADY+xKhHqrCaHWsIgKicuJ/wRikzgjdw2vY="
       }
     },
     {
@@ -1984,7 +1985,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.176.0",
-        "integrity": "sha256-mHWn5JMflv+cJd8TSqoA7W5Su8dvx0x7m0tGW91zR2k="
+        "integrity": "sha256-ubUKXg5k5v98Ivyx/gL3YZol7eXYHKfvbwb5KCAo70k="
       }
     },
     {
@@ -2084,7 +2085,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.176.0",
-        "integrity": "sha256-u6WjD0hhNBs00LczJ5wMvgRk/5ZpFPedTvYvB623R5A="
+        "integrity": "sha256-TR63ZlV+E+v1zg3i8Hu4FXx4WYqlmDxJdraBcPo0/VM="
       }
     },
     {
@@ -2203,7 +2204,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.176.0",
-        "integrity": "sha256-++M/+GPF2HoLzXIvU7gB1Mw+41BrJZDA1YBPRezh1r4="
+        "integrity": "sha256-Rsbz39dthQwbZHf2lbOnmIu1PnCqgraKzCQ5xBD8WJI="
       }
     },
     {
@@ -2644,7 +2645,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.176.0",
-        "integrity": "sha256-W+spRhyDeYbbq1a4YbwKqYT8NuzLUC1V+ArwYvquzYc="
+        "integrity": "sha256-6e6n1GIHu3vstXbTMZ8VusFk3gcQuaUUcs1zyS0MWJQ="
       }
     },
     {
@@ -3979,7 +3980,7 @@
         "whenToUse": "When a list, table, or panel has no content — communicate the zero state and offer the next action.",
         "whenNotToUse": "While loading (skeleton/spinner) or for transient post-action feedback (toast).",
         "version": "0.176.0",
-        "integrity": "sha256-4Gn62RwPV9k1jP2UQiYshK0WEcU4sWZ2H9kPNL3Gpzg="
+        "integrity": "sha256-UPq0kHfmQ6QfPvYSzIcZJ39Zc2TOS3oNGVS5SHpxCKc="
       }
     },
     {
@@ -18382,10 +18383,10 @@
         "@vegastack/agent-face",
         "@vegastack/button",
         "@vegastack/connection-icon",
-        "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
-        "@vegastack/person-avatar",
         "@vegastack/date-time",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
+        "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
@@ -18403,7 +18404,7 @@
         "whenToUse": "The notifications panel: a feed of person and system events the user reads, acts on and marks read. Put it in a Sheet, Popover or docked panel.",
         "whenNotToUse": "Toasts for transient confirmations, an activity log on a record (ActivityFeed), or a bare unread marker (NotificationDot).",
         "version": "0.178.0",
-        "integrity": "sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas="
+        "integrity": "sha256-klVh7qYFJad+40MWt5ipjAebyuKyCmlFyF9qtkKNAe0="
       }
     },
     {
@@ -19198,6 +19199,7 @@
         "@vegastack/card",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
+        "@vegastack/empty",
         "@vegastack/item",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
@@ -19214,7 +19216,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.182.0",
-        "integrity": "sha256-k0qkfBCZSYFdsyxZE3ILWUnGLMmH276rsOriJCYLga0="
+        "integrity": "sha256-iw9Z+eqGzN7ThGzNwlbvgWnYZK37ZTRAx4Drpdo9zZs="
       }
     },
     {
@@ -20350,12 +20352,13 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.176.0",
-        "integrity": "sha256-RUJnFy4Ja1p5hk2yFCVwmOGo+B4vXa27ZzHt7Ds5Ja4="
+        "integrity": "sha256-zC7FjX0gsfJClP1WkfW782eiyQqN0pvGS+yMuvImRsk="
       },
       "registryDependencies": [
-        "@vegastack/skeleton",
+        "@vegastack/chart-tones",
+        "@vegastack/empty",
         "@vegastack/link-provider",
-        "@vegastack/chart-tones"
+        "@vegastack/skeleton"
       ]
     },
     {
@@ -27107,6 +27110,7 @@
       "registryDependencies": [
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty",
         "@vegastack/inbox",
         "@vegastack/list-error",
         "@vegastack/page-header",
@@ -27137,7 +27141,7 @@
         "whenToUse": "Your app's notification inbox, opened from the shell — copy it once and wire the rows, Mark all read and paging to your API.",
         "whenNotToUse": "A single transient message — use a toast; an activity history on a record — use ActivityFeed.",
         "version": "0.176.0",
-        "integrity": "sha256-U2aozWjFiL9N8wMGPuJrt228pbRVbrUjw7piGPrlZlg="
+        "integrity": "sha256-MtanJvIbclqa5q5/55QHQLocdtDNm/JhnGkzeHfhiDE="
       }
     },
     {
@@ -27391,7 +27395,7 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.182.0",
-        "integrity": "sha256-y9JM9x4mxfYQL29/nZUBUa6cbnusLdHzcL/V4szsSws="
+        "integrity": "sha256-feyJN3Fmp5eCg6aBSOC1hWVqykdjLnnT5NIhULu6uIU="
       }
     },
     {
@@ -28035,7 +28039,8 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/button"
+        "@vegastack/button",
+        "@vegastack/empty"
       ],
       "files": [
         {
@@ -28048,7 +28053,7 @@
         "whenToUse": "A list, table or feed whose first page failed to load, in place of its rows.",
         "whenNotToUse": "A later page that failed (LoadMore reads Retry), a form error (FieldError), or a page that failed as a whole (the app's error page).",
         "version": "0.176.0",
-        "integrity": "sha256-hAtlHqzJeDdveQbaZv1zmpDYDM8w8sXPMQhA2c8KtTc="
+        "integrity": "sha256-NSdTQXPdVF8IGU2YJ2YdNLEmICnz04sDXFnjDj3+ULc="
       }
     },
     {
@@ -28065,16 +28070,16 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/meta-line",
+        "@vegastack/answer-menu",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
+        "@vegastack/empty",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
+        "@vegastack/meta-line",
         "@vegastack/record-chip",
-        "@vegastack/answer-menu",
         "@vegastack/skeleton",
         "@vegastack/snooze-menu"
       ],
@@ -28089,7 +28094,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.179.0",
-        "integrity": "sha256-cU7P9yXG8fgDvBvdTgifYYXU77SqFkwKSd7cDIjJzzw="
+        "integrity": "sha256-BLF8KbC0SjwIEjBIxot+4FX+L01dlUT725L1LS6VNx4="
       }
     },
     {
@@ -28681,7 +28686,7 @@
         "whenToUse": "A company, contact, lead or deal's Overview: who has been in touch, how often and how strongly.",
         "whenNotToUse": "A dashboard's metrics (StatGroup), or a value against a limit (Meter).",
         "version": "0.182.0",
-        "integrity": "sha256-X/7z3uTdJAkanel6U/50D/j866icbQee32jWlQ/DYew="
+        "integrity": "sha256-atP57CEABUPXH4NIm5BO5K88PzlKW9vC0IBpITcaWnA="
       }
     },
     {
@@ -28934,7 +28939,7 @@
         "whenToUse": "A whole view with nothing in it yet (tier 1): no tasks, no chats, no pages.",
         "whenNotToUse": "A panel, a value, no matches or couldn't load (Empty, tiers 2–10; ListError).",
         "version": "0.176.0",
-        "integrity": "sha256-0bMFh4zMU9BbVfXM41f3FPyv9b1sfNgANkeUqylIh5I="
+        "integrity": "sha256-CHwdsn2HzquY8RD5pY8xagzkQdXnwZuD0C7TCLoNloM="
       }
     },
     {
@@ -29011,18 +29016,19 @@
         "@vegastack/agent-face",
         "@vegastack/avatar",
         "@vegastack/button",
-        "@vegastack/empty-hero",
+        "@vegastack/empty",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
-        "@vegastack/place-icon",
+        "@vegastack/illustration",
         "@vegastack/image",
         "@vegastack/person-avatar",
+        "@vegastack/place-icon",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
-        "@vegastack/workflow-icon",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/workflow-icon"
       ],
       "files": [
         {
@@ -29040,7 +29046,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.176.0",
-        "integrity": "sha256-Y5iNqfdZPaQIBl3GvM+lFNaHiKXEgHNI173tcFHU3qs="
+        "integrity": "sha256-851XtcGprvsSWspk5h8VV9a6VMTsGIr4WJA5EYX7ecw="
       }
     },
     {

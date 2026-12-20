@@ -30,10 +30,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/empty.tsx b/empty.tsx
-index e11ce34..9d3a45c 100644
+index e11ce34..6c69ffc 100644
 --- a/empty.tsx
 +++ b/empty.tsx
-@@ -1,17 +1,177 @@
+@@ -1,17 +1,183 @@
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
 +"use client";
@@ -86,8 +86,14 @@ index e11ce34..9d3a45c 100644
 +
 +/** The two empties every list shares: nothing matched, and nothing loaded. */
 +const EMPTY_PRESET = {
-+  "no-results": { art: "sketch-search" as IllustrationName, title: "No results" },
-+  error: { art: "sketch-connect" as IllustrationName, title: "Couldn’t load this" },
++  "no-results": {
++    art: "sketch-search" as IllustrationName,
++    title: "No results",
++  },
++  error: {
++    art: "sketch-connect" as IllustrationName,
++    title: "Couldn’t load this",
++  },
 +} as const;
 +
 +/** The one-part empty state (DS-2.24): art, a title, a line, one action. */
@@ -218,7 +224,7 @@ index e11ce34..9d3a45c 100644
  }
  
  function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -21,7 +181,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -21,7 +187,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex max-w-sm flex-col items-center gap-2", className)}
        {...props}
      />
@@ -227,7 +233,7 @@ index e11ce34..9d3a45c 100644
  }
  
  const emptyMediaVariants = cva(
-@@ -30,14 +190,18 @@ const emptyMediaVariants = cva(
+@@ -30,14 +196,18 @@ const emptyMediaVariants = cva(
      variants: {
        variant: {
          default: "bg-transparent",
@@ -249,7 +255,7 @@ index e11ce34..9d3a45c 100644
  
  function EmptyMedia({
    className,
-@@ -51,20 +215,30 @@ function EmptyMedia({
+@@ -51,20 +221,30 @@ function EmptyMedia({
        className={cn(emptyMediaVariants({ variant, className }))}
        {...props}
      />
@@ -292,7 +298,7 @@ index e11ce34..9d3a45c 100644
  }
  
  function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-@@ -72,12 +246,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+@@ -72,12 +252,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
      <div
        data-slot="empty-description"
        className={cn(
@@ -308,7 +314,7 @@ index e11ce34..9d3a45c 100644
  }
  
  function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -86,13 +260,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -86,13 +266,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="empty-content"
        className={cn(
          "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
@@ -326,7 +332,7 @@ index e11ce34..9d3a45c 100644
  export {
    Empty,
    EmptyHeader,
-@@ -100,4 +276,4 @@ export {
+@@ -100,4 +282,4 @@ export {
    EmptyDescription,
    EmptyContent,
    EmptyMedia,

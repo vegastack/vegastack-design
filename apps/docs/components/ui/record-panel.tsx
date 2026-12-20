@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.176.0 sha256-fNRJxrrSERrXaBF8CNkWAgmvYJI1gAlLx59fmEU0JFc=
+// @vegastack record-layout@0.176.0 sha256-gDyI4BeMhSZBUKbGTXFKmi6Caf7A9JemxyzJBnPlw2E=
 
 "use client";
 
@@ -26,6 +26,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { Empty } from "@/components/ui/empty";
 import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PeekSheet } from "@/components/ui/peek";
@@ -1099,16 +1100,23 @@ const HIDDEN_DETAIL =
 /** Native paragraph props for `RecordPanelEmpty`. */
 export type RecordPanelEmptyProps = React.ComponentPropsWithRef<"p">;
 
-/** `RecordPanelEmpty` — a section's one-line empty state. @example <RecordPanelEmpty>No files yet</RecordPanelEmpty> */
+/**
+ * `RecordPanelEmpty` — a section's one-line empty state: the one `Empty` at `inline`.
+ * @deprecated Use `<Empty tier="inline" title="No files yet" />`. Retired in R2.
+ * @example <RecordPanelEmpty>No files yet</RecordPanelEmpty>
+ */
 export function RecordPanelEmpty({
   className,
+  children,
   ...props
 }: RecordPanelEmptyProps) {
   return (
-    <p
+    <Empty
+      tier="inline"
       data-slot="record-panel-empty"
-      className={cn("py-1.5 text-sm text-muted-foreground", className)}
-      {...props}
+      title={children}
+      className={cn("py-1.5", className)}
+      {...(props as React.ComponentProps<"div">)}
     />
   );
 }

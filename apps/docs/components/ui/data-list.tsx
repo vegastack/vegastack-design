@@ -1,4 +1,4 @@
-// @vegastack data-list@0.176.0 sha256-++M/+GPF2HoLzXIvU7gB1Mw+41BrJZDA1YBPRezh1r4=
+// @vegastack data-list@0.176.0 sha256-Rsbz39dthQwbZHf2lbOnmIu1PnCqgraKzCQ5xBD8WJI=
 
 "use client";
 
@@ -14,15 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { LoadMore, type LoadMoreProps } from "@/components/ui/load-more";
-import { Inbox, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import {
   columnAlignOf,
   columnCellClass,
@@ -551,8 +544,8 @@ export interface DataListProps<T> extends Omit<
   stagger?: boolean;
   /**
    * The copy of the design-system `Empty` shown when `data` is empty, not `loading` and nothing
-   * is filtered — in the table, the grid and each board lane (an Inbox icon and "Nothing here"
-   * by default). Pass only the text, icon or action this list needs. A section's own `empty`
+   * is filtered — in the table, the grid and each board lane ("Nothing here" by default).
+   * Pass only the text or action this list needs. A section's own `empty`
    * wins for its lane.
 
    * @default undefined
@@ -736,8 +729,8 @@ export interface DataListProps<T> extends Omit<
   sortMode?: "manual" | "client";
   /**
    * The "no matches for these filters" state, used instead of `emptyState` while `data` is empty
-   * because of a search or filter. `true` shows the standard one (a SearchX icon, "No matches", a
-   * short description); pass an object to relabel it and wire "Clear filters" to the
+   * because of a search or filter. `true` shows the standard one (the search sketch, "No matches",
+   * a short description); pass an object to relabel it and wire "Clear filters" to the
    * `FilterRow`'s `onClear`.
    * @default undefined
    */
@@ -972,7 +965,8 @@ export interface DataListReorderMove extends DataListDropMove {
 export interface DataListEmpty {
   /**
    * The icon.
-   * @default <Inbox />
+   * @deprecated Not drawn: an empty state carries an illustration or nothing (DS-2.24).
+   * @default undefined
    */
   icon?: React.ReactNode;
   /**
@@ -992,37 +986,42 @@ export interface DataListEmpty {
   action?: React.ReactNode;
 }
 
-/**
- * `DataListEmptyState` — the standard empty state of a list, grid or lane: the design-system
- * `Empty` with an icon (Inbox), a title ("Nothing here") and an optional line and action.
- *
- * @example
- * <DataListEmptyState title="No companies yet" action={<Button>New company</Button>} />
- */
-export function DataListEmptyState({
-  icon,
+/** A list's empty state on the one `Empty` (DS-2.24): a section-tier title, line and action. */
+function ListEmpty({
   title = "Nothing here",
   description,
   action,
 }: DataListEmpty) {
   return (
-    <Empty icon={icon ?? <Inbox aria-hidden />} data-slot="data-list-empty">
-      <EmptyHeader>
-        <EmptyTitle>{title}</EmptyTitle>
-        {description != null ? (
-          <EmptyDescription>{description}</EmptyDescription>
-        ) : null}
-      </EmptyHeader>
-      {action != null ? <EmptyContent>{action}</EmptyContent> : null}
-    </Empty>
+    <Empty
+      tier="section"
+      data-slot="data-list-empty"
+      title={title}
+      description={description}
+      action={action}
+    />
   );
+}
+
+/**
+ * `DataListEmptyState` — the standard empty state of a list, grid or lane: the one `Empty` at
+ * `section`, with a title ("Nothing here") and an optional line and action. `icon` is no longer
+ * drawn (an empty state carries an illustration or nothing, DS-2.24).
+ *
+ * @deprecated Use `Empty` (`tier="section"`), or the list's `empty` prop. Retired in R2.
+ * @example
+ * <DataListEmptyState title="No companies yet" action={<Button>New company</Button>} />
+ */
+export function DataListEmptyState(props: DataListEmpty) {
+  return <ListEmpty {...props} />;
 }
 
 /** The `noResults` state's copy and its "Clear filters" action. */
 export interface DataListNoResults {
   /**
    * The icon.
-   * @default <SearchX />
+   * @deprecated Not drawn: the preset's search sketch is (DS-2.24).
+   * @default undefined
    */
   icon?: React.ReactNode;
   /**
@@ -1058,15 +1057,8 @@ export interface DataListNoResults {
   editFiltersLabel?: string;
 }
 
-/**
- * `NoResultsEmpty` — the standard "no matches" empty state, also usable
- * outside a DataList (a Board, a card grid).
- *
- * @example
- * <NoResultsEmpty onClear={clearFilters} />
- */
-export function NoResultsEmpty({
-  icon,
+/** The "no matches" state on the one `Empty` (`preset="no-results"`): its sketch, words and buttons. */
+function ListNoResults({
   title = "No matches",
   description = "Nothing matches these filters. Try a different search or clear the filters.",
   onClear,
@@ -1076,29 +1068,41 @@ export function NoResultsEmpty({
 }: DataListNoResults) {
   return (
     <Empty
-      icon={icon ?? <SearchX aria-hidden />}
+      tier="section"
+      preset="no-results"
       data-slot="data-list-no-results"
-    >
-      <EmptyHeader>
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
-      </EmptyHeader>
-      {onClear || onEditFilters ? (
-        <EmptyContent className="flex-row justify-center gap-2">
-          {onEditFilters ? (
-            <Button variant="outline" size="sm" onClick={onEditFilters}>
-              {editFiltersLabel}
-            </Button>
-          ) : null}
-          {onClear ? (
-            <Button variant="outline" size="sm" onClick={onClear}>
-              {clearLabel}
-            </Button>
-          ) : null}
-        </EmptyContent>
-      ) : null}
-    </Empty>
+      title={title}
+      description={description}
+      action={
+        onClear || onEditFilters ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {onEditFilters ? (
+              <Button variant="outline" size="sm" onClick={onEditFilters}>
+                {editFiltersLabel}
+              </Button>
+            ) : null}
+            {onClear ? (
+              <Button variant="outline" size="sm" onClick={onClear}>
+                {clearLabel}
+              </Button>
+            ) : null}
+          </div>
+        ) : undefined
+      }
+    />
   );
+}
+
+/**
+ * `NoResultsEmpty` — the standard "no matches" empty state, also usable outside a DataList (a
+ * Board, a card grid). `icon` is no longer drawn: the preset's search sketch is.
+ *
+ * @deprecated Use `Empty` with `preset="no-results"`, or the list's `noResults` prop. Retired in R2.
+ * @example
+ * <NoResultsEmpty onClear={clearFilters} />
+ */
+export function NoResultsEmpty(props: DataListNoResults) {
+  return <ListNoResults {...props} />;
 }
 
 /** The default client comparator: numbers, dates, booleans, then numeric-aware strings. */
@@ -1267,7 +1271,7 @@ export interface DataListSection {
   /**
    * Board view: this lane's empty copy — the design-system `Empty` it shows at rest (while
    * dragging, it shows "Drop here").
-   * @default the list's `empty` (an Inbox icon and "Nothing here")
+   * @default the list's `empty` ("Nothing here")
    */
   empty?: DataListEmpty;
   /**
@@ -3187,9 +3191,9 @@ export function DataList<T>({
             <TableBody>
               <EmptyRow colSpan={colSpan} slot="data-list-empty-row">
                 {noResults ? (
-                  <NoResultsEmpty {...(noResults === true ? {} : noResults)} />
+                  <ListNoResults {...(noResults === true ? {} : noResults)} />
                 ) : (
-                  (emptyState ?? <DataListEmptyState {...empty} />)
+                  (emptyState ?? <ListEmpty {...empty} />)
                 )}
               </EmptyRow>
             </TableBody>
@@ -3457,9 +3461,9 @@ export function DataList<T>({
     </div>
   );
   const emptyContent = noResults ? (
-    <NoResultsEmpty {...(noResults === true ? {} : noResults)} />
+    <ListNoResults {...(noResults === true ? {} : noResults)} />
   ) : (
-    (emptyState ?? <DataListEmptyState {...empty} />)
+    (emptyState ?? <ListEmpty {...empty} />)
   );
   const allIndexes = () => data.map((_, index) => index);
   const renderGrid = () => (

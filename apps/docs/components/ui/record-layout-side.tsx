@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.176.0 sha256-fNRJxrrSERrXaBF8CNkWAgmvYJI1gAlLx59fmEU0JFc=
+// @vegastack record-layout@0.176.0 sha256-gDyI4BeMhSZBUKbGTXFKmi6Caf7A9JemxyzJBnPlw2E=
 
 // The record panel's old file name, published beside `record-panel.tsx` for one release (P43,
 // DS-2.9): the same exports, so an app that still imports this path keeps one panel context.
