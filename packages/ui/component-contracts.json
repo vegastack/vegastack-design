@@ -76859,7 +76859,6 @@
         "@vegastack/place-icon",
         "@vegastack/image",
         "@vegastack/person-avatar",
-        "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
@@ -76867,7 +76866,8 @@
         "@vegastack/toast",
         "@vegastack/empty",
         "@vegastack/illustration",
-        "@vegastack/members-stack"
+        "@vegastack/members-stack",
+        "@vegastack/card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -76888,7 +76888,11 @@
             {
               "name": "data-slot",
               "values": [
+                "living-card-body",
+                "living-card-brief",
                 "living-card-foot",
+                "living-card-heading",
+                "living-card-live",
                 "living-card-needs",
                 "living-card-needs-count",
                 "living-card-next",
