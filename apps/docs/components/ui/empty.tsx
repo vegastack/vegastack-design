@@ -1,4 +1,4 @@
-// @vegastack empty@0.176.0 sha256-4Gn62RwPV9k1jP2UQiYshK0WEcU4sWZ2H9kPNL3Gpzg=
+// @vegastack empty@0.176.0 sha256-UPq0kHfmQ6QfPvYSzIcZJ39Zc2TOS3oNGVS5SHpxCKc=
 
 "use client";
 
@@ -37,18 +37,26 @@ const EMPTY_TIER: Record<
     title: "mt-4 text-base font-semibold",
     description: "mt-1 text-sm/6",
   },
+  // One muted line where the list would be, read from the start like the rows it stands in
+  // for (the design's "No related tasks"): no box, no art.
   inline: {
-    root: "px-3 py-4",
+    root: "items-start text-start text-sm",
     art: 0,
-    title: "text-sm font-medium",
-    description: "mt-0.5 text-sm",
+    title: "text-muted-foreground",
+    description: "mt-0.5",
   },
 };
 
 /** The two empties every list shares: nothing matched, and nothing loaded. */
 const EMPTY_PRESET = {
-  "no-results": { art: "sketch-search" as IllustrationName, title: "No results" },
-  error: { art: undefined, title: "Couldn't load this" },
+  "no-results": {
+    art: "sketch-search" as IllustrationName,
+    title: "No results",
+  },
+  error: {
+    art: "sketch-connect" as IllustrationName,
+    title: "Couldn’t load this",
+  },
 } as const;
 
 /** The one-part empty state (DS-2.24): art, a title, a line, one action. */
@@ -82,7 +90,7 @@ function Empty({
   action,
   children,
   ...props
-}: React.ComponentProps<"div"> &
+}: Omit<React.ComponentProps<"div">, "title"> &
   EmptyStateProps & {
     icon?: React.ReactNode;
     /** The composed empty's size; kept until R2. Prefer `tier`. @default "default" */
@@ -92,6 +100,7 @@ function Empty({
     const t = EMPTY_TIER[tier ?? "section"];
     const p = preset ? EMPTY_PRESET[preset] : undefined;
     const drawing = art !== undefined ? art : p?.art;
+    const heading = title ?? p?.title;
     return (
       <div
         data-slot="empty"
@@ -99,7 +108,8 @@ function Empty({
         data-preset={preset}
         role={preset === "error" ? "alert" : undefined}
         className={cn(
-          "flex w-full min-w-0 flex-col items-center justify-center text-center text-balance",
+          "flex w-full min-w-0 flex-col text-balance",
+          tier !== "inline" && "items-center justify-center text-center",
           t.root,
           className,
         )}
@@ -112,22 +122,26 @@ function Empty({
             drawing
           )
         ) : null}
-        <div
-          data-slot="empty-title"
-          className={cn(
-            "wrap-anywhere",
-            t.title,
-            (tier === "inline" || drawing == null) && "mt-0",
-          )}
-        >
-          {title ?? p?.title}
-        </div>
+        {heading != null ? (
+          <div
+            data-slot="empty-title"
+            className={cn(
+              "wrap-anywhere",
+              t.title,
+              (tier === "inline" || drawing == null) && "mt-0",
+            )}
+          >
+            {heading}
+          </div>
+        ) : null}
         {description ? (
           <p
             data-slot="empty-description"
             className={cn(
               "max-w-[38ch] text-muted-foreground wrap-anywhere",
               t.description,
+              // A line with no title above it keeps the title's distance from the art.
+              heading == null && drawing != null && tier !== "inline" && "mt-4",
             )}
           >
             {description}
@@ -184,10 +198,11 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        // A 48px bordered tile with a 24px muted icon; the tile sizes ANY icon passed in, so a
-        // consumer's own `size-*` on the svg cannot shrink it (the compact `sm` Empty takes
-        // 40px / 20px).
-        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-6",
+        // A 48px neutral tile (IconTile's `neutral` tone and `corner-tile`) with a 24px muted
+        // icon; the tile sizes ANY icon passed in, so a consumer's own `size-*` on the svg cannot
+        // shrink it (the compact `sm` Empty takes 40px / 20px). Kept for the composed empty
+        // until R2; the one `Empty` draws art or nothing.
+        icon: "flex size-12 shrink-0 items-center justify-center corner-tile bg-state-tile text-muted-foreground [&_svg]:size-6",
       },
     },
     defaultVariants: {

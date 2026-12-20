@@ -1,4 +1,4 @@
-// @vegastack stat@0.176.0 sha256-RUJnFy4Ja1p5hk2yFCVwmOGo+B4vXa27ZzHt7Ds5Ja4=
+// @vegastack stat@0.176.0 sha256-zC7FjX0gsfJClP1WkfW782eiyQqN0pvGS+yMuvImRsk=
 
 "use client";
 
@@ -6,6 +6,7 @@ import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
 import { cva } from "class-variance-authority";
 import { cn } from "@vegastack/design";
+import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { metricSlot } from "@/lib/chart-tones";
 
@@ -164,18 +165,20 @@ export type StatEmptyProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `StatEmpty` — the honest empty value ("No connection", "No group"): a muted,
- * contrast-safe phrase instead of a dash or a zero that would read as data.
+ * contrast-safe phrase instead of a dash or a zero that would read as data. The one `Empty` at
+ * `inline`.
+ * @deprecated Use `<Empty tier="inline" title="No connection" />`. Retired in R2.
  * @example <StatEmpty>No connection</StatEmpty>
  */
 export function StatEmpty({ className, children, ...props }: StatEmptyProps) {
   return (
-    <div
+    <Empty
+      tier="inline"
       data-slot="stat-empty"
-      className={cn("text-sm text-muted-foreground", className)}
+      title={children ?? "No data"}
+      className={className}
       {...props}
-    >
-      {children ?? "No data"}
-    </div>
+    />
   );
 }
 
@@ -391,7 +394,12 @@ export function StatGroup({
               ) : item.value === null ? (
                 <>
                   <StatValue aria-hidden>—</StatValue>
-                  <StatEmpty className="text-xs">{errorLabel}</StatEmpty>
+                  <Empty
+                    tier="inline"
+                    data-slot="stat-empty"
+                    title={errorLabel}
+                    className="text-xs"
+                  />
                 </>
               ) : (
                 <StatValue>{formatValue(item.value)}</StatValue>

@@ -17,9 +17,19 @@ preview: empty
 
 One part for every empty state: say what's empty, in the words of copy.md › Empty states, and
 `Empty` draws the rest. `tier` sets the room it takes — `hero` (a whole view with nothing yet),
-`page` (a page's list), `section` (a section or panel, the default) and `inline` (one line in a
-card, no art); `art` is a drawing of the [Illustration](/docs/components/illustration) set by name
-(or your own node); `preset="no-results"` and `preset="error"` bring their art and words. One action.
+`page` (a page's list), `section` (a section or panel, the default) and `inline` (one muted line
+read from the start, where the rows would be: no box, no art); `art` is a drawing of the
+[Illustration](/docs/components/illustration) set by name (or your own node);
+`preset="no-results"` (the search sketch, "No results") and `preset="error"` (the connect sketch,
+"Couldn't load this", announced as an alert) bring their art and words. One action. A line with
+no title is fine where the words are one sentence.
+
+It replaces the DS's own empties, which now draw it and retire in R2: `EmptyHero` and
+`EmptyHeroMark` (art replaces the pixel marks), `DataListEmptyState` and `NoResultsEmpty` (the
+list's `empty` and `noResults` props), `InboxEmpty`, `StatEmpty`, `ActionListEmpty`,
+`RecordPanelEmpty` (all `tier="inline"` but the Inbox's) and `EmptyRow`. `ListError`'s `section`
+and `page` sizes are `Empty` with the error preset; its `inline` size stays one line with Try
+again.
 
 ```tsx
 import { Empty } from "@/components/ui/empty";
@@ -27,9 +37,9 @@ import { Empty } from "@/components/ui/empty";
 <Empty
   tier="page"
   art="sketch-inbox"
-  title="You're all caught up"
-  description="Things that need you land here: asks, replies and reminders."
-  action={<Button variant="secondary">Open For you</Button>}
+  title="Nothing needs you right now."
+  description="New asks land here as they come in. Updates has what changed meanwhile."
+  action={<Button variant="secondary" shape="pill">See updates</Button>}
 />;
 <Empty preset="no-results" description="Try another word or clear the filters." />;
 <Empty tier="inline" title="No files yet" />;

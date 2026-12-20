@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.176.0 sha256-mHWn5JMflv+cJd8TSqoA7W5Su8dvx0x7m0tGW91zR2k=
+// @vegastack data-grid@0.176.0 sha256-ubUKXg5k5v98Ivyx/gL3YZol7eXYHKfvbwb5KCAo70k=
 
 "use client";
 
@@ -9,7 +9,6 @@ import {
   ArrowUp,
   ChevronDown,
   Columns3,
-  Inbox,
   Maximize2,
   Plus,
 } from "lucide-react";
@@ -31,7 +30,7 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { addRowButtonProps } from "@/lib/add-row";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import {
   alignClass,
   ColumnResizeHandle,
@@ -2962,13 +2961,7 @@ function GridCards<T>({
   if (items.length === 0)
     return (
       <div data-slot="data-grid-cards">
-        {emptyState ?? (
-          <Empty icon={<Inbox aria-hidden />}>
-            <EmptyHeader>
-              <EmptyTitle>Nothing here</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        )}
+        {emptyState ?? <Empty tier="section" title="Nothing here" />}
       </div>
     );
   return (

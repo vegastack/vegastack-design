@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-cU7P9yXG8fgDvBvdTgifYYXU77SqFkwKSd7cDIjJzzw=
+// @vegastack home@0.179.0 sha256-BLF8KbC0SjwIEjBIxot+4FX+L01dlUT725L1LS6VNx4=
 
 "use client";
 
@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   CalendarClock,
   Calendar as CalendarIcon,
-  CheckCheck,
   ChevronDown,
   Circle,
   Clock,
@@ -44,10 +43,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
 import { AppLink } from "@/components/ui/link-provider";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
@@ -698,11 +694,10 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
   labels?: Partial<WorkListLabels>;
   /**
-   * The empty state's pixel mark (`EmptyHeroMark` at `sm`, L27) in place of the check tile.
-   * Leave it out for the tile.
+   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
    * @default undefined
    */
-  mark?: EmptyHeroMarkName;
+  mark?: string;
 }
 
 /** The words of {@link WorkList}. */
@@ -718,7 +713,7 @@ export const WORK_LIST_LABELS: WorkListLabels = {
 
 /**
  * WorkList — Your work: one bordered surface whose cards open in place, a line saying how many
- * more wait, and "You're all caught up" when there is nothing.
+ * more wait, and "Nothing needs you right now." when there is nothing.
  *
  * @example
  * <WorkList more={3}>
@@ -730,7 +725,8 @@ export function WorkList({
   more,
   next,
   labels: labelsProp,
-  mark,
+  // Deprecated and not drawn; kept off the DOM.
+  mark: _mark,
   className,
   ...props
 }: WorkListProps) {
@@ -743,25 +739,13 @@ export function WorkList({
       {...props}
     >
       {empty ? (
-        <div
+        <Empty
+          tier="page"
+          art="sketch-tasks"
           data-slot="work-list-empty"
-          className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border px-6 py-12 text-center"
-        >
-          {mark ? (
-            <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
-          ) : (
-            <span
-              aria-hidden
-              className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
-            >
-              <CheckCheck />
-            </span>
-          )}
-          <p className="text-base font-semibold">You’re all caught up</p>
-          {next ? (
-            <p className="text-sm text-muted-foreground">Next: {next}.</p>
-          ) : null}
-        </div>
+          title="Nothing needs you right now."
+          description={next ? `Enjoy it. Next up: ${next}.` : undefined}
+        />
       ) : (
         <ul
           role="list"

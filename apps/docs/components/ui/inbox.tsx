@@ -1,4 +1,4 @@
-// @vegastack inbox@0.178.0 sha256-G09V2jN6VGbgyD45VVW4H4aOQigZOXreIAptN7aNhas=
+// @vegastack inbox@0.178.0 sha256-klVh7qYFJad+40MWt5ipjAebyuKyCmlFyF9qtkKNAe0=
 
 "use client";
 
@@ -6,7 +6,6 @@ import * as React from "react";
 import {
   AlarmClock,
   AtSign,
-  BellOff,
   Check,
   CircleCheck,
   CircleHelp,
@@ -34,10 +33,7 @@ import {
   useTimeZone,
 } from "@/components/ui/relative-time";
 import { formatTooltip } from "@/lib/date-time";
-import {
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -1670,49 +1666,42 @@ export function InboxUpdateLine({
 
 /** Props for {@link InboxEmpty}. */
 export interface InboxEmptyProps {
-  /** @default "You're all caught up" */
+  /** @default "Nothing needs you right now." */
   title?: React.ReactNode;
   /** @default undefined */
   description?: React.ReactNode;
-  /** @default a BellOff icon */
-  icon?: React.ReactNode;
   /**
-   * A tier-2 empty's pixel mark (`EmptyHeroMark` at `sm`) in place of the icon tile: what lands
-   * here, drawn in the machine's voice. Leave it out for the icon tile.
+   * @deprecated Not drawn: the Inbox's empty carries its sketch (DS-2.24).
    * @default undefined
    */
-  mark?: EmptyHeroMarkName;
+  icon?: React.ReactNode;
+  /**
+   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
+   * @default undefined
+   */
+  mark?: string;
 }
 
 /**
- * The empty state.
+ * The Inbox's empty state: the one `Empty` at `page` with the inbox sketch.
  *
+ * @deprecated Use `<Empty tier="page" art="sketch-inbox" title="Nothing needs you right now." />`.
+ * Retired in R2.
  * @example
- * <InboxEmpty description="New assignments show up here." />
+ * <InboxEmpty description="New asks land here as they come in." />
  */
 export function InboxEmpty({
-  title = "You’re all caught up",
+  title = "Nothing needs you right now.",
   description,
-  icon = <BellOff />,
-  mark,
 }: InboxEmptyProps) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      {mark ? (
-        <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
-      ) : (
-        <span
-          aria-hidden
-          className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
-        >
-          {icon}
-        </span>
-      )}
-      <h3 className="text-sm font-medium">{title}</h3>
-      {description ? (
-        <p className="max-w-64 text-xs text-muted-foreground">{description}</p>
-      ) : null}
-    </div>
+    <Empty
+      tier="page"
+      art="sketch-inbox"
+      data-slot="inbox-empty"
+      title={title}
+      description={description}
+    />
   );
 }
 

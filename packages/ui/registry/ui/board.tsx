@@ -1,4 +1,4 @@
-// @vegastack board@0.176.0 sha256-WqzF6MaRdGjE6qVExfMo/W+sSj11pk+QfFwomLvh3+A=
+// @vegastack board@0.176.0 sha256-x21zO6IhADY+xKhHqrCaHWsIgKicuJ/wRikzgjdw2vY=
 
 "use client";
 
@@ -8,7 +8,6 @@ import { flushSync } from "react-dom";
 import {
   Ellipsis,
   EyeOff,
-  Inbox,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -35,13 +34,7 @@ import {
   RowActionMenuItems,
   type RowAction,
 } from "@/components/ui/data-table-parts";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { LoadMore, type LoadMoreProps } from "@/components/ui/load-more";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -98,7 +91,8 @@ Deliberately NOT done here:
 export interface BoardEmpty {
   /**
    * The icon.
-   * @default <Inbox />
+   * @deprecated Not drawn: an empty state carries an illustration or nothing (DS-2.24).
+   * @default undefined
    */
   icon?: React.ReactNode;
   /**
@@ -153,8 +147,8 @@ export interface BoardColumn<T> {
    */
   loading?: boolean;
   /**
-   * An empty lane's copy: the design-system `Empty` it shows at rest (an Inbox icon and
-   * "Nothing here" by default). Pass only what this lane needs to say differently.
+   * An empty lane's copy: the design-system `Empty` it shows at rest ("Nothing here" by
+   * default). Pass only what this lane needs to say differently.
    * @default undefined
    */
   empty?: BoardEmpty;
@@ -1963,29 +1957,23 @@ export function Board<T>({
               column.emptyState
             ) : (
               <Empty
-                size="sm"
+                tier="section"
                 data-slot="board-column-empty"
-                icon={column.empty?.icon ?? <Inbox aria-hidden />}
-              >
-                <EmptyHeader>
-                  <EmptyTitle>
-                    {column.empty?.title ?? "Nothing here"}
-                  </EmptyTitle>
-                  {column.droppable === false && column.lockedReason ? (
-                    <EmptyDescription>{column.lockedReason}</EmptyDescription>
-                  ) : column.empty?.description != null ? (
-                    <EmptyDescription>
-                      {column.empty.description}
-                    </EmptyDescription>
-                  ) : null}
-                </EmptyHeader>
-                {column.empty?.action != null || (addInEmpty && showAdd) ? (
-                  <EmptyContent>
-                    {column.empty?.action}
-                    {addInEmpty ? addButton : null}
-                  </EmptyContent>
-                ) : null}
-              </Empty>
+                title={column.empty?.title ?? "Nothing here"}
+                description={
+                  column.droppable === false && column.lockedReason
+                    ? column.lockedReason
+                    : column.empty?.description
+                }
+                action={
+                  column.empty?.action != null || (addInEmpty && showAdd) ? (
+                    <>
+                      {column.empty?.action}
+                      {addInEmpty ? addButton : null}
+                    </>
+                  ) : undefined
+                }
+              />
             )
           ) : (
             <div

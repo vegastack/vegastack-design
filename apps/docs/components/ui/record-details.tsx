@@ -1,4 +1,4 @@
-// @vegastack record-details@0.182.0 sha256-k0qkfBCZSYFdsyxZE3ILWUnGLMmH276rsOriJCYLga0=
+// @vegastack record-details@0.182.0 sha256-iw9Z+eqGzN7ThGzNwlbvgWnYZK37ZTRAx4Drpdo9zZs=
 
 "use client";
 
@@ -8,6 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { disclosureTriggerClasses } from "@/lib/disclosure-trigger";
 import { Card, CardContent } from "@/components/ui/card";
+import { Empty } from "@/components/ui/empty";
 import {
   Collapsible,
   CollapsibleContent,
@@ -362,13 +363,23 @@ export function ActionListChips({ className, ...props }: ActionListChipsProps) {
 /** Native paragraph props for `ActionListEmpty`. */
 export type ActionListEmptyProps = React.ComponentPropsWithRef<"p">;
 
-/** `ActionListEmpty` — the compact one-line empty state of a section. @example <ActionListEmpty>No suggestions</ActionListEmpty> */
-export function ActionListEmpty({ className, ...props }: ActionListEmptyProps) {
+/**
+ * `ActionListEmpty` — the compact one-line empty state of a section: the one `Empty` at `inline`.
+ * @deprecated Use `<Empty tier="inline" title="No suggestions" />`. Retired in R2.
+ * @example <ActionListEmpty>No suggestions</ActionListEmpty>
+ */
+export function ActionListEmpty({
+  className,
+  children,
+  ...props
+}: ActionListEmptyProps) {
   return (
-    <p
+    <Empty
+      tier="inline"
       data-slot="action-list-empty"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
+      title={children}
+      className={className}
+      {...(props as React.ComponentProps<"div">)}
     />
   );
 }

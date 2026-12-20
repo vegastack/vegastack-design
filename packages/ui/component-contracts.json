@@ -21684,24 +21684,6 @@
           ],
           "cssVariables": []
         },
-        "DataListEmptyState": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["data-list-empty"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "NoResultsEmpty": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["data-list-no-results"]
-            }
-          ],
-          "cssVariables": []
-        },
         "DataList": {
           "attributes": [
             {
@@ -35006,14 +34988,14 @@
         "@vegastack/button",
         "@vegastack/connection-icon",
         "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
         "@vegastack/person-avatar",
         "@vegastack/date-time",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
         "@vegastack/tooltip",
-        "@vegastack/truncated-text"
+        "@vegastack/truncated-text",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -35133,6 +35115,15 @@
             {
               "name": "data-unread",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "InboxEmpty": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["inbox-empty"]
             }
           ],
           "cssVariables": []
@@ -50530,7 +50521,8 @@
         "@vegastack/item",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
@@ -51633,7 +51625,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
@@ -60461,7 +60454,8 @@
       "registryDependencies": [
         "@vegastack/skeleton",
         "@vegastack/link-provider",
-        "@vegastack/chart-tones"
+        "@vegastack/chart-tones",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -60569,7 +60563,12 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["stat-group", "stat-group-grid", "stat-group-item"]
+              "values": [
+                "stat-empty",
+                "stat-group",
+                "stat-group-grid",
+                "stat-group-item"
+              ]
             }
           ],
           "cssVariables": []
@@ -69462,7 +69461,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/list-error",
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": ["@vegastack/button", "@vegastack/empty"],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.43.0",
@@ -70007,7 +70006,6 @@
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
@@ -70015,7 +70013,8 @@
         "@vegastack/answer-menu",
         "@vegastack/skeleton",
         "@vegastack/snooze-menu",
-        "@vegastack/meta-line"
+        "@vegastack/meta-line",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -73028,7 +73027,7 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": ["interaction-tile", "interaction-tiles"]
+              "values": ["interaction-tile", "interaction-tiles", "stat-empty"]
             },
             {
               "name": "data-tile",
@@ -75729,7 +75728,7 @@
       "registryType": "registry:ui",
       "title": "Empty Hero",
       "summary": "The immersive tier-1 empty state: a grain canvas, a dot-matrix mark of the thing, a sans headline, one sentence, one primary action and optional starters, arriving once in a quiet stagger.",
-      "status": "preview",
+      "status": "deprecated",
       "since": "0.174.0",
       "family": "feedback",
       "wave": "Data display",
@@ -76716,7 +76715,6 @@
         "@vegastack/agent-face",
         "@vegastack/avatar",
         "@vegastack/button",
-        "@vegastack/empty-hero",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
         "@vegastack/place-icon",
@@ -76727,7 +76725,9 @@
         "@vegastack/section-header",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/empty",
+        "@vegastack/illustration"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -85951,7 +85951,8 @@
         "@vegastack/use-announcer",
         "@vegastack/shell",
         "@vegastack/rail",
-        "@vegastack/list-error"
+        "@vegastack/list-error",
+        "@vegastack/empty"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

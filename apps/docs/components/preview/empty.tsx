@@ -376,13 +376,27 @@ export function emptyTiers(): ReactNode {
         className="md:col-span-2"
         tier="page"
         art="sketch-inbox"
-        title="You're all caught up"
-        description="Things that need you land here: asks, replies and reminders."
-        action={<Button variant="secondary">Open For you</Button>}
+        title="Nothing needs you right now."
+        description="New asks land here as they come in. Updates has what changed meanwhile."
+        action={
+          <Button variant="secondary" shape="pill">
+            See updates
+          </Button>
+        }
       />
       <Empty
         preset="no-results"
         description="Try another word or clear the filters."
+      />
+      <Empty
+        preset="error"
+        title="Couldn’t load skills"
+        description="Something went wrong on our side."
+        action={
+          <Button variant="secondary" size="sm" shape="pill">
+            Try again
+          </Button>
+        }
       />
       <Empty tier="section" art="sketch-tasks" title="No tasks here" />
       <Empty

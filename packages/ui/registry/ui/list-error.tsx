@@ -1,11 +1,11 @@
-// @vegastack list-error@0.176.0 sha256-hAtlHqzJeDdveQbaZv1zmpDYDM8w8sXPMQhA2c8KtTc=
+// @vegastack list-error@0.176.0 sha256-NSdTQXPdVF8IGU2YJ2YdNLEmICnz04sDXFnjDj3+ULc=
 
 import * as React from "react";
-import { cva } from "class-variance-authority";
-import { TriangleAlert } from "lucide-react";
+import { RotateCw, TriangleAlert } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
+import { Empty } from "@/components/ui/empty";
 
 /**
  * Where the failed load stands, and so how much room it takes (API-50, the one failed-load part):
@@ -14,29 +14,8 @@ import { Button } from "@/components/ui/button";
  */
 export type ListErrorSize = "inline" | "section" | "page";
 
-const listErrorVariants = cva("", {
-  variants: {
-    size: {
-      inline: "flex min-w-0 items-start gap-x-2 py-1 text-start text-sm",
-      section:
-        "flex flex-col items-center gap-2 px-6 py-10 text-center text-balance",
-      page: "flex min-h-80 flex-col items-center justify-center gap-3 px-6 py-24 text-center text-balance",
-    },
-  },
-  defaultVariants: { size: "section" },
-});
-
-const iconVariants = cva("shrink-0 text-destructive-text", {
-  variants: {
-    size: {
-      inline: "mt-0.5 size-4",
-      section:
-        "flex size-10 items-center justify-center rounded-tile bg-muted [&_svg]:size-5",
-      page: "flex size-12 items-center justify-center rounded-tile bg-muted [&_svg]:size-6",
-    },
-  },
-  defaultVariants: { size: "section" },
-});
+/** The one-line failure inside a card, a section or a menu; `section` and `page` are `Empty`'s. */
+const INLINE = "flex min-w-0 items-start gap-x-2 py-1 text-start text-sm";
 
 /** Props for {@link ListError}. */
 export interface ListErrorProps extends Omit<
@@ -88,55 +67,57 @@ export function ListError({
   ...props
 }: ListErrorProps) {
   const heading = title ?? `Couldn’t load ${things ?? "this"}`;
-  const inline = size === "inline";
-  const Title = inline ? "span" : size === "page" ? "h2" : "h3";
-  const retry = (
-    <Button
-      variant={inline ? "ghost" : "outline"}
-      size={inline ? "xs" : "sm"}
-      className={inline ? "-my-1 -ms-2" : "mt-2"}
-      loading={retrying}
-      onClick={onRetry}
-    >
-      Try again
-    </Button>
-  );
+  if (size !== "inline")
+    // A view or a list that failed is an empty state in the same drawing family (DS-2.24): the
+    // error preset's sketch, what didn't load, one line and Try again as a pill.
+    return (
+      <Empty
+        tier={size}
+        preset="error"
+        data-slot="list-error"
+        data-size={size}
+        title={heading}
+        description={description}
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            shape="pill"
+            loading={retrying}
+            onClick={onRetry}
+          >
+            <RotateCw aria-hidden />
+            Try again
+          </Button>
+        }
+        className={cn(size === "page" && "min-h-80", className)}
+        {...props}
+      />
+    );
   return (
     <div
       role="alert"
       data-slot="list-error"
       data-size={size}
-      className={cn(listErrorVariants({ size }), className)}
+      className={cn(INLINE, className)}
       {...props}
     >
-      <span aria-hidden className={iconVariants({ size })}>
-        <TriangleAlert className={inline ? "size-4" : undefined} />
+      <TriangleAlert
+        aria-hidden
+        className="mt-0.5 size-4 shrink-0 text-destructive-text"
+      />
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 text-sm font-medium">{heading}</span>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="-my-1 -ms-2"
+          loading={retrying}
+          onClick={onRetry}
+        >
+          Try again
+        </Button>
       </span>
-      {inline ? (
-        // Title and Try again wrap as one group beside the icon: a narrow line moves Try again
-        // under the title with its label on the title's edge, never under the icon.
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-          <Title className="min-w-0 text-sm font-medium">{heading}</Title>
-          {retry}
-        </span>
-      ) : (
-        <>
-          <Title
-            className={cn(
-              "font-medium",
-              size === "page" ? "text-base" : "text-sm",
-            )}
-          >
-            {heading}
-          </Title>
-          {description ? (
-            <p className="max-w-80 text-sm text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-          {retry}
-        </>
-      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// @vegastack empty-hero@0.176.0 sha256-0bMFh4zMU9BbVfXM41f3FPyv9b1sfNgANkeUqylIh5I=
+// @vegastack empty-hero@0.176.0 sha256-CHwdsn2HzquY8RD5pY8xagzkQdXnwZuD0C7TCLoNloM=
 
 "use client";
 
@@ -178,6 +178,7 @@ export interface EmptyHeroMarkProps extends Omit<
  * `EmptyHeroMark` — one of `EmptyHero`'s dot-matrix marks on its own (decorative): 11 × 11 dots, the
  * lit ones in ink, the rest a faint grid.
  *
+ * @deprecated Use `Empty` with `art` (an illustration of the sketch set). Retired in R2 (DS-2.24).
  * @example
  * <EmptyHeroMark mark="tasks" />
  * <EmptyHeroMark mark="inbox" size="sm" draw />
@@ -329,6 +330,8 @@ function FirstViewMark({
  * `EmptyHero` — the immersive tier-1 empty state: grain canvas, a dot-matrix mark, a sans headline,
  * one sentence, one primary action and optional starters, arriving once in a quiet stagger.
  *
+ * @deprecated Use `<Empty tier="hero" art="sketch-tasks" title=… description=… action=… />`.
+ * Retired in R2 (DS-2.24).
  * @example
  * <EmptyHero
  *   mark="tasks"

@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-Y5iNqfdZPaQIBl3GvM+lFNaHiKXEgHNI173tcFHU3qs=
+// @vegastack overview-grid@0.176.0 sha256-851XtcGprvsSWspk5h8VV9a6VMTsGIr4WJA5EYX7ecw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,7 +8,8 @@ import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
-import { EmptyHeroMark } from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
+import type { IllustrationName } from "@/components/ui/illustration";
 import { PlaceIcon, placeIconOf } from "@/components/ui/place-icon";
 import { IconGlyph } from "@/components/ui/icon-glyph";
 import { Image } from "@/components/ui/image";
@@ -105,10 +106,11 @@ export const OVERVIEW_WORDS: Record<
 const OVERVIEW_GRID =
   "grid grid-cols-1 gap-4 @min-[32.5rem]/overview-grid:grid-cols-2 @min-[50.75rem]/overview-grid:grid-cols-3";
 
-const MARK_OF: Record<OverviewKind, "people" | "tasks" | "agents"> = {
-  space: "people",
-  project: "tasks",
-  agent: "agents",
+/** Each kind's empty-state sketch (the design's: Spaces, Projects' tasks, Agents). */
+const ART_OF: Record<OverviewKind, IllustrationName> = {
+  space: "sketch-spaces",
+  project: "sketch-tasks",
+  agent: "sketch-agent",
 };
 
 /** "Scout working now", "Scout and Asha working", "Scout and 3 more working". */
@@ -693,19 +695,19 @@ export function OverviewGrid({
         {emptyText ?? words.othersEmpty}
       </p>
     ) : (
-      <div
+      <Empty
+        tier="section"
+        art={ART_OF[kind]}
         data-slot="overview-grid-empty"
         data-surface=""
-        className="flex min-w-0 flex-col items-center gap-4 rounded-card bg-surface px-6 py-10 text-center motion-enter-up"
-      >
-        <EmptyHeroMark mark={MARK_OF[kind]} className="gap-0.5 *:size-1" />
-        <p className="max-w-sm text-sm text-muted-foreground">
-          {emptyText ?? words.empty}
-        </p>
-        {emptyAction != null ? (
-          <div className="flex items-center gap-2">{emptyAction}</div>
-        ) : null}
-      </div>
+        className="rounded-card bg-surface motion-enter-up"
+        description={emptyText ?? words.empty}
+        action={
+          emptyAction != null ? (
+            <div className="flex items-center gap-2">{emptyAction}</div>
+          ) : undefined
+        }
+      />
     );
   else
     body = rows ? (

@@ -400,6 +400,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/collapsible",
+        "@vegastack/empty",
         "@vegastack/kbd",
         "@vegastack/peek",
         "@vegastack/shell",
@@ -14995,10 +14996,10 @@
         "@vegastack/agent-face",
         "@vegastack/button",
         "@vegastack/connection-icon",
-        "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
-        "@vegastack/person-avatar",
         "@vegastack/date-time",
+        "@vegastack/dropdown-menu",
+        "@vegastack/empty",
+        "@vegastack/person-avatar",
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/tabs",
@@ -15720,6 +15721,7 @@
         "@vegastack/card",
         "@vegastack/collapsible",
         "@vegastack/disclosure-trigger",
+        "@vegastack/empty",
         "@vegastack/item",
         "@vegastack/person-avatar",
         "@vegastack/skeleton",
@@ -16756,9 +16758,10 @@
         "version": "0.176.0"
       },
       "registryDependencies": [
-        "@vegastack/skeleton",
+        "@vegastack/chart-tones",
+        "@vegastack/empty",
         "@vegastack/link-provider",
-        "@vegastack/chart-tones"
+        "@vegastack/skeleton"
       ]
     },
     {
@@ -22490,6 +22493,7 @@
       "registryDependencies": [
         "@vegastack/date-time",
         "@vegastack/dropdown-menu",
+        "@vegastack/empty",
         "@vegastack/inbox",
         "@vegastack/list-error",
         "@vegastack/page-header",
@@ -23319,7 +23323,10 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": ["@vegastack/button"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/empty"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/list-error.tsx",
@@ -23345,16 +23352,16 @@
         "@vegastack/design-tokens@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/meta-line",
+        "@vegastack/answer-menu",
         "@vegastack/button",
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
-        "@vegastack/empty-hero",
+        "@vegastack/empty",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
+        "@vegastack/meta-line",
         "@vegastack/record-chip",
-        "@vegastack/answer-menu",
         "@vegastack/skeleton",
         "@vegastack/snooze-menu"
       ],
@@ -24198,18 +24205,19 @@
         "@vegastack/agent-face",
         "@vegastack/avatar",
         "@vegastack/button",
-        "@vegastack/empty-hero",
+        "@vegastack/empty",
         "@vegastack/icon-data",
         "@vegastack/icon-glyph",
-        "@vegastack/place-icon",
+        "@vegastack/illustration",
         "@vegastack/image",
         "@vegastack/person-avatar",
+        "@vegastack/place-icon",
         "@vegastack/preview-card",
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
-        "@vegastack/workflow-icon",
-        "@vegastack/toast"
+        "@vegastack/toast",
+        "@vegastack/workflow-icon"
       ],
       "files": [
         {

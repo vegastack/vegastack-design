@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.176.0 sha256-W+spRhyDeYbbq1a4YbwKqYT8NuzLUC1V+ArwYvquzYc=
+// @vegastack data-table-parts@0.176.0 sha256-6e6n1GIHu3vstXbTMZ8VusFk3gcQuaUUcs1zyS0MWJQ=
 
 "use client";
 
@@ -12,7 +12,6 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Ellipsis,
-  Inbox,
   Sigma,
   X,
 } from "lucide-react";
@@ -41,7 +40,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { PanelActions } from "@/components/ui/panel-search";
 import {
   Select,
@@ -1259,8 +1258,9 @@ export interface EmptyRowProps {
 
 /**
  * `EmptyRow` — the "no records" state, rendered as a real full-width row so the
- * table keeps valid semantics instead of collapsing to a bare div.
+ * table keeps valid semantics instead of collapsing to a bare div. Its default is the one `Empty`.
  *
+ * @deprecated As a public export: put an `Empty` in the list's `emptyState`. Retired in R2.
  * @example
  * <TableBody><EmptyRow colSpan={columns.length + 1} /></TableBody>
  */
@@ -1270,13 +1270,7 @@ export function EmptyRow({
   slot = "data-table-empty-row",
   viewportWidth,
 }: EmptyRowProps) {
-  const content = children ?? (
-    <Empty icon={<Inbox aria-hidden />}>
-      <EmptyHeader>
-        <EmptyTitle>Nothing here</EmptyTitle>
-      </EmptyHeader>
-    </Empty>
-  );
+  const content = children ?? <Empty tier="section" title="Nothing here" />;
   return (
     <TableRow data-slot={slot} data-row-static="">
       {/* `p-2`: a custom empty node never touches the header row above it. */}

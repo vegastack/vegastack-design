@@ -1,21 +1,15 @@
-// @vegastack contact-history@0.182.0 sha256-X/7z3uTdJAkanel6U/50D/j866icbQee32jWlQ/DYew=
+// @vegastack contact-history@0.182.0 sha256-atP57CEABUPXH4NIm5BO5K88PzlKW9vC0IBpITcaWnA=
 
 "use client";
 
 import * as React from "react";
-import { CalendarClock, History, MessageCircle, Users } from "lucide-react";
+import { CalendarClock, History, MessageCircle } from "lucide-react";
 import { cn } from "@vegastack/design";
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { DateTime, RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Stat,
-  StatEmpty,
-  StatLabel,
-  StatSkeleton,
-  StatValue,
-} from "@/components/ui/stat";
+import { Stat, StatLabel, StatSkeleton, StatValue } from "@/components/ui/stat";
 import {
   StrengthBars,
   strengthLevelFromBand,
@@ -162,7 +156,7 @@ export function InteractionTiles({
               </div>
             </>
           ) : (
-            <StatEmpty>{labels.none}</StatEmpty>
+            <Empty tier="inline" data-slot="stat-empty" title={labels.none} />
           )}
         </Stat>
       </div>
@@ -324,11 +318,7 @@ export function ConnectionsList({
         {labels.connections}
       </h3>
       {connections.length === 0 ? (
-        <Empty size="sm" icon={<Users aria-hidden />}>
-          <EmptyHeader>
-            <EmptyTitle>{labels.empty}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <Empty tier="inline" title={labels.empty} />
       ) : (
         <ul className="flex flex-col">
           {connections.map((connection, index) => (

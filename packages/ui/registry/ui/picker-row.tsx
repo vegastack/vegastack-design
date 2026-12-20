@@ -1,4 +1,4 @@
-// @vegastack picker-row@0.182.0 sha256-y9JM9x4mxfYQL29/nZUBUa6cbnusLdHzcL/V4szsSws=
+// @vegastack picker-row@0.182.0 sha256-feyJN3Fmp5eCg6aBSOC1hWVqykdjLnnT5NIhULu6uIU=
 
 "use client";
 import * as React from "react";
@@ -13,7 +13,6 @@ import {
   Smile,
   Trophy,
   UsersRound,
-  SearchX,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { filterPickerEntries } from "@/lib/picker-search";
@@ -21,7 +20,7 @@ import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { PanelSearch, PanelSearchField } from "@/components/ui/panel-search";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Empty, EmptyHeader, EmptyDescription } from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
@@ -334,11 +333,7 @@ export function PickerRow({
             </div>
           ))
         ) : (
-          <Empty size="sm" icon={<SearchX aria-hidden />}>
-            <EmptyHeader>
-              <EmptyDescription>{emptyText}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <Empty tier="inline" title={emptyText} className="px-2 py-1.5" />
         )}
       </div>
       <Announcer />
