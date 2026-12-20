@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.176.0 sha256-0p3wDikYpH17j3PjvqpdoPXkw1a2wU6Hq8vvnP2oT+Y=
+// @vegastack media-player-controls@0.176.0 sha256-PCdMKpdWjxvILTTY5cUz4Rpo3gqd183W/XF8CSdo/Pc=
 
 "use client";
 
@@ -37,10 +37,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import {
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
@@ -1449,11 +1446,7 @@ function MarkerPin({
     >
       {avatars ? (
         <>
-          <MembersStack
-            popover={false}
-            people={shape.avatars}
-            size={20}
-          />
+          <MembersStack popover={false} people={shape.avatars} size={20} />
           {shape.text ? (
             <span
               data-slot="media-player-pin-count"

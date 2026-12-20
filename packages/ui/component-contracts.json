@@ -39220,7 +39220,8 @@
         "@vegastack/person-avatar",
         "@vegastack/slider",
         "@vegastack/spinner",
-        "@vegastack/tooltip"
+        "@vegastack/tooltip",
+        "@vegastack/members-stack"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -39973,6 +39974,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "MembersStackSize",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/members-stack.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -40080,6 +40090,10 @@
             },
             {
               "name": "data-mode",
+              "values": []
+            },
+            {
+              "name": "data-size",
               "values": []
             },
             {
@@ -45685,7 +45699,8 @@
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/use-async-search",
-        "@vegastack/icon-tile"
+        "@vegastack/icon-tile",
+        "@vegastack/members-stack"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -45751,11 +45766,7 @@
             },
             {
               "name": "data-slot",
-              "values": [
-                "people-picker",
-                "people-picker-avatars",
-                "people-picker-popover"
-              ]
+              "values": ["people-picker", "people-picker-popover"]
             },
             {
               "name": "data-variant",
@@ -76607,8 +76618,16 @@
               "values": []
             },
             {
+              "name": "data-size",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": ["place-icon"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["glyph"]
             }
           ],
           "cssVariables": []
@@ -76837,7 +76856,6 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/place-icon",
         "@vegastack/image",
         "@vegastack/person-avatar",
@@ -76848,7 +76866,8 @@
         "@vegastack/workflow-icon",
         "@vegastack/toast",
         "@vegastack/empty",
-        "@vegastack/illustration"
+        "@vegastack/illustration",
+        "@vegastack/members-stack"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

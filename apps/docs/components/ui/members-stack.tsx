@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.176.0 sha256-WJyoD4qDpKm5hFLTi4kbiUXl0S+Fd8T5TYMkGVl6lMY=
+// @vegastack members-stack@0.176.0 sha256-qrdFZ5O7NmfC/FjBJYuA/eOu7mATrPTmKzwYyadvXi4=
 
 "use client";
 
@@ -7,8 +7,6 @@ import { cn } from "@vegastack/design";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  PERSON_AVATAR_STACK_ITEM,
-  PERSON_AVATAR_STACK_RING,
   personAccessibleName,
   PersonAvatar,
   type Person,
@@ -30,9 +28,12 @@ import {
  * MembersStack — who has access to (or is in) a place, drawn one way everywhere: the page bar's
  * members slot, a space or record header, the Share button and a list row's Members cell.
  *
- * - 24px faces overlapped by 4px (so two initials always clear the next face), each with a 2px ring in the colour of the surface beneath.
- * - At most three faces, then a "+N" pill of the same 24px height (11px semibold tabular figures,
- *   muted fill), overlapped the same way and never larger than a face. "+N" caps at "99+".
+ * - Same-size faces (24px, or 20 with `size={20}`), first on top: each later face tucks 6px (5px at
+ *   20) under the one before it with a 2px mask cut-out, which reads as the surface's colour on any
+ *   fill, and centres its initials on the part still showing (DS-2.25).
+ * - At most three faces, then a "+N" pill of the face's height (11px semibold tabular figures,
+ *   muted fill), tucked the same way and never larger than a face. "+N" caps at "99+".
+ * - `variant="assignee"` is a task's people: the Assignee whole and on top, then the Contributors.
  * - Order: people active now first (a green dot on the face), then the order given (most recent
  *   editors first, then by name). You are never the first face unless you are alone.
  * - The combinations (M3), derived from the props unless `audience` names one: the whole space or
@@ -77,6 +78,32 @@ export interface MembersStackPerson extends Person {
   /** `viewers`: when they last looked, shown under "Viewed" as "3h ago". @default undefined */
   viewedAt?: Date | string | number | null;
 }
+
+/**
+ * One face tucked under the face before it (DS-2.25, the design's FaceStack): the overlap is a
+ * mask cut-out — a 2px gap that reads as the surface's colour on a page, a card or a row's hover
+ * fill alike, never a painted ring — so the first face sits on top. 6px at 24, 5px at 20; the
+ * circle cut is the previous face's, mirrored in RTL. Literal for Tailwind.
+ */
+const TUCK: Record<MembersStackSize, string> = {
+  24: "-ms-1.5 [mask-image:radial-gradient(circle_at_-6px_50%,transparent_14px,#000_14.5px)] rtl:[mask-image:radial-gradient(circle_at_30px_50%,transparent_14px,#000_14.5px)]",
+  20: "-ms-[5px] [mask-image:radial-gradient(circle_at_-5px_50%,transparent_12px,#000_12.5px)] rtl:[mask-image:radial-gradient(circle_at_25px_50%,transparent_12px,#000_12.5px)]",
+};
+
+/**
+ * A tucked face's initials centre on the part still showing, its end side: the mirror of
+ * `PERSON_AVATAR_STACK_ITEM`'s shift, for a first-on-top stack ("PN", never "N").
+ */
+const TUCKED_INITIALS: Record<MembersStackSize, string> = {
+  24: "[&_[data-slot=person-avatar-initials]]:translate-x-1 rtl:[&_[data-slot=person-avatar-initials]]:-translate-x-1",
+  20: "[&_[data-slot=person-avatar-initials]]:translate-x-[3px] rtl:[&_[data-slot=person-avatar-initials]]:-translate-x-[3px]",
+};
+
+/** The face's `PersonAvatar` step for each stack size. */
+const STEP = { 24: "sm", 20: "xs" } as const;
+
+/** The two face sizes: 24 (a header, a row's cell) and 20 (a dense row, a board card). */
+export type MembersStackSize = 20 | 24;
 
 /** A viewer's ring in their own hue (ten tag hues), else the muted ink. Literal for Tailwind. */
 const VIEWER_RING: Record<NonNullable<Person["hue"]>, string> = {
@@ -148,6 +175,120 @@ export interface MembersStackProps {
   footer?: React.ReactNode;
   /** Classes for the stack. @default undefined */
   className?: string;
+  /** The faces' size: 24, or 20 in a dense row or on a board card. @default 24 */
+  size?: MembersStackSize;
+  /**
+   * `faces` — who has access, as above. `assignee` — a task's people (decision 36): the
+   * `assignee` whole and on top (an empty dashed circle when there is none), then up to
+   * `maxContributors` `contributors` tucked under it, then "+N"; hover names them. No popover.
+   * @default "faces"
+   */
+  variant?: "faces" | "assignee";
+  /** `assignee`: the task's Assignee, drawn first and whole. @default undefined */
+  assignee?: Person | null;
+  /**
+   * `false`: the faces only, decorative and inert — inside another control (a picker's trigger, a
+   * card, a timeline pin) whose own words say who. No tooltip, popover or count.
+   * @default true
+   */
+  popover?: boolean;
+  /** `assignee`: the Contributors, in the host's order (people, then agents). @default [] */
+  contributors?: readonly Person[];
+  /** `assignee`: how many Contributors show before "+N" (a board card: 1). @default 2 */
+  maxContributors?: number;
+  /** `assignee`: the hover line's words. @default { assignee: "Assignee", none: "No assignee", contributors: "Contributors" } */
+  assigneeLabels?: { assignee?: string; none?: string; contributors?: string };
+}
+
+/** The `assignee` look: Assignee on top, Contributors tucked under it, then "+N". */
+function AssigneeStack({
+  assignee,
+  contributors = [],
+  maxContributors = 2,
+  size = 24,
+  labels,
+  className,
+}: {
+  assignee?: Person | null;
+  contributors?: readonly Person[];
+  maxContributors?: number;
+  size: MembersStackSize;
+  labels?: MembersStackProps["assigneeLabels"];
+  className?: string;
+}) {
+  const words = {
+    assignee: "Assignee",
+    none: "No assignee",
+    contributors: "Contributors",
+    ...labels,
+  };
+  const shown = contributors.slice(0, Math.max(0, maxContributors));
+  const extra = contributors.length - shown.length;
+  const tip = [
+    assignee
+      ? `${words.assignee} ${personAccessibleName(assignee)}`
+      : words.none,
+    contributors.length
+      ? `${words.contributors} ${contributors.map((c) => personAccessibleName(c)).join(", ")}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            role="img"
+            aria-label={tip}
+            data-slot="members-stack"
+            data-variant="assignee"
+            data-size={size}
+            className={cn("inline-flex shrink-0 items-center", className)}
+          />
+        }
+      >
+        <span
+          aria-hidden
+          data-slot="avatar-group"
+          className="inline-flex items-center"
+        >
+          {assignee ? (
+            <PersonAvatar person={assignee} size={STEP[size]} />
+          ) : (
+            <span
+              data-slot="members-stack-no-assignee"
+              className={cn(
+                "inline-block shrink-0 rounded-full border border-dashed border-foreground/25",
+                size === 24 ? "size-6" : "size-5",
+              )}
+            />
+          )}
+          {shown.map((person, i) => (
+            <span
+              key={`${person.id ?? person.name}-${i}`}
+              className={cn(
+                "inline-flex shrink-0 rounded-full",
+                TUCK[size],
+                TUCKED_INITIALS[size],
+              )}
+            >
+              <PersonAvatar person={person} size={STEP[size]} />
+            </span>
+          ))}
+          {extra > 0 ? (
+            <span
+              data-slot="members-stack-overflow"
+              className="ms-1 text-xs text-muted-foreground tabular-nums"
+            >
+              +{extra}
+            </span>
+          ) : null}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 /** "+N" for the people the faces leave out, capped at "99+". */
@@ -224,7 +365,25 @@ export function MembersStack({
   mode = "access",
   groupLabels,
   className,
+  size = 24,
+  variant = "faces",
+  assignee,
+  contributors,
+  maxContributors,
+  assigneeLabels,
+  popover = true,
 }: MembersStackProps) {
+  if (variant === "assignee")
+    return (
+      <AssigneeStack
+        assignee={assignee}
+        contributors={contributors}
+        maxContributors={maxContributors}
+        size={size}
+        labels={assigneeLabels}
+        className={className}
+      />
+    );
   const viewers = mode === "viewers";
   const group = groupProp ?? everyone ?? undefined;
   const audience: MembersStackAudience = viewers
@@ -275,7 +434,7 @@ export function MembersStack({
       : `${label}: ${namesLine(ordered, all)}`;
 
   const faces = grouped ? (
-    <PersonAvatar person={group} size="sm" />
+    <PersonAvatar person={group} size={STEP[size]} />
   ) : (
     // `avatar-group`: the slot `PersonAvatar` reads to give an agent's face its surface halo
     // and to centre overlapped initials, as in any avatar stack.
@@ -283,7 +442,7 @@ export function MembersStack({
       aria-hidden
       data-slot="avatar-group"
       data-members-stack-faces=""
-      className={cn("flex items-center", "-space-x-1")}
+      className="flex items-center"
     >
       {shown.map((person, i) => (
         <span
@@ -291,10 +450,11 @@ export function MembersStack({
           data-active={viewers && here(person) ? "" : undefined}
           className={cn(
             "inline-flex",
-            PERSON_AVATAR_STACK_ITEM,
-            // The next face overlaps this one's end side: the here-now dot sits at the bottom-start
-            // corner, so it never lands on the next face's initials.
-            "[&_[data-slot=person-avatar-indicator]]:start-0 [&_[data-slot=person-avatar-indicator]]:end-auto",
+            // First on top: each later face tucks under the one before it, its initials centred
+            // on the part showing; the here-now dot sits at the bottom-end corner, clear of the
+            // face before.
+            i > 0 && TUCK[size],
+            i > 0 && TUCKED_INITIALS[size],
             person.kind === "team" ||
               person.kind === "workspace" ||
               person.kind === "project"
@@ -304,20 +464,18 @@ export function MembersStack({
         >
           <PersonAvatar
             person={person}
-            // `viewers`: 22px, between the 20px row step and the 24px stack (its two initials
-            // size to the circle); a thin ring — the surface's, or the hue's for who is here.
-            size="sm"
+            size={STEP[size]}
+            // `viewers`: whoever is viewing now wears a thin ring in their own hue; the gap
+            // between faces is the cut-out, never a ring.
             className={
-              viewers
-                ? here(person)
-                  ? cn(
-                      "ring-[1.5px]",
-                      person.hue
-                        ? VIEWER_RING[person.hue]
-                        : "ring-muted-foreground",
-                    )
-                  : cn(PERSON_AVATAR_STACK_RING, "ring-[1.5px]")
-                : PERSON_AVATAR_STACK_RING
+              viewers && here(person)
+                ? cn(
+                    "ring-[1.5px]",
+                    person.hue
+                      ? VIEWER_RING[person.hue]
+                      : "ring-muted-foreground",
+                  )
+                : undefined
             }
             indicator={
               here(person) && !viewers ? (
@@ -334,10 +492,11 @@ export function MembersStack({
         <span
           data-slot="members-stack-overflow"
           className={cn(
-            "relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-semibold text-muted-foreground tabular-nums",
+            "relative inline-flex shrink-0 items-center justify-center rounded-full bg-muted px-1.5 font-semibold text-muted-foreground tabular-nums",
+            size === 24 ? "h-6 min-w-6" : "h-5 min-w-5",
             MEMBERS_COUNT_TEXT,
-            PERSON_AVATAR_STACK_RING,
-            viewers && "ring-[1.5px]",
+            // Tucked like a face: its start padding grows by the overlap, so "+N" clears it.
+            shown.length > 0 && cn(TUCK[size], "ps-3"),
           )}
         >
           {membersOverflowLabel(hidden)}
@@ -345,6 +504,19 @@ export function MembersStack({
       ) : null}
     </span>
   );
+
+  if (!popover)
+    return (
+      <span
+        aria-hidden
+        data-slot="members-stack"
+        data-audience={audience}
+        data-size={size}
+        className={cn("inline-flex shrink-0 items-center", className)}
+      >
+        {faces}
+      </span>
+    );
 
   return (
     <Popover>

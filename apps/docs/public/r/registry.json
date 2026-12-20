@@ -17800,6 +17800,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/dropdown-menu",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/slider",
         "@vegastack/spinner",
@@ -17816,7 +17817,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.176.0",
-        "integrity": "sha256-0p3wDikYpH17j3PjvqpdoPXkw1a2wU6Hq8vvnP2oT+Y="
+        "integrity": "sha256-PCdMKpdWjxvILTTY5cUz4Rpo3gqd183W/XF8CSdo/Pc="
       }
     },
     {
@@ -18683,7 +18684,7 @@
         "whenToUse": "Show who has access to or is in a place: the page bar's members slot, a space or record header, the Share button, a list row's Members cell (with count).",
         "whenNotToUse": "A picker of people (PeoplePicker) or a full member list (DataList).",
         "version": "0.176.0",
-        "integrity": "sha256-WJyoD4qDpKm5hFLTi4kbiUXl0S+Fd8T5TYMkGVl6lMY="
+        "integrity": "sha256-qrdFZ5O7NmfC/FjBJYuA/eOu7mATrPTmKzwYyadvXi4="
       }
     },
     {
@@ -18777,6 +18778,8 @@
         "@vegastack/button",
         "@vegastack/command",
         "@vegastack/dropdown-menu",
+        "@vegastack/icon-tile",
+        "@vegastack/members-stack",
         "@vegastack/panel-search",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
@@ -18784,8 +18787,7 @@
         "@vegastack/popover",
         "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search",
-        "@vegastack/icon-tile"
+        "@vegastack/use-async-search"
       ],
       "files": [
         {
@@ -18798,7 +18800,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.176.0",
-        "integrity": "sha256-ag+8+gUo+rwk9bUqG/m06C5iMKNSXITg50XIUenBBPQ="
+        "integrity": "sha256-sS8FOlrbRrNbxmh8hZ+bLFZiQendrgYIsitXNJwJ9y0="
       }
     },
     {
@@ -27349,7 +27351,7 @@
         "whenToUse": "Reusable identity glyphs and picker content.",
         "whenNotToUse": "Entity data or permission rules.",
         "version": "0.176.0",
-        "integrity": "sha256-shT04vao78qG5j+rFcCQljZ5UKG0NaVFrx6SdozQTLM="
+        "integrity": "sha256-1BObXhfu6ChR79VrO/Y27u5XJc05kxRQ3hVM6GRf5LI="
       }
     },
     {
@@ -29046,9 +29048,9 @@
         "@vegastack/button",
         "@vegastack/empty",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/illustration",
         "@vegastack/image",
+        "@vegastack/members-stack",
         "@vegastack/person-avatar",
         "@vegastack/place-icon",
         "@vegastack/preview-card",
@@ -29074,7 +29076,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.176.0",
-        "integrity": "sha256-851XtcGprvsSWspk5h8VV9a6VMTsGIr4WJA5EYX7ecw="
+        "integrity": "sha256-+op72NyJfHKNq3wgAP7Bmvfco7U2EO5RCjVk402ZRVw="
       }
     },
     {
@@ -29140,7 +29142,7 @@
         "whenToUse": "Identifying a space, a project or a team in a row, chip, picker, card or header.",
         "whenNotToUse": "A person (PersonAvatar), an agent (its face), a connection (BrandLogo) or a generic record glyph (IconGlyph).",
         "version": "0.182.0",
-        "integrity": "sha256-jR9RHVLVLqaD22YMcyzIqcnkFy8OZZ/bm0wtC79ZawY="
+        "integrity": "sha256-jubbJpiGphFjLFjjpEmoVx7NLd8z9SVVzg3A7h2I8w8="
       }
     },
     {

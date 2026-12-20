@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.176.0 sha256-ag+8+gUo+rwk9bUqG/m06C5iMKNSXITg50XIUenBBPQ=
+// @vegastack people-picker@0.176.0 sha256-sS8FOlrbRrNbxmh8hZ+bLFZiQendrgYIsitXNJwJ9y0=
 
 "use client";
 
@@ -25,11 +25,8 @@ import {
   PanelSearch,
   PanelSearchField,
 } from "@/components/ui/panel-search";
-import {
-  PERSON_AVATAR_STACK_RING,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { MembersStack } from "@/components/ui/members-stack";
 import {
   agentOf,
   NoNameCards,
@@ -945,22 +942,12 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
         }
       >
         {chosen.length > 0 ? (
-          <span
-            data-slot="people-picker-avatars"
-            className="flex shrink-0 -space-x-1.5"
-          >
-            {chosen.slice(0, 3).map((o) => (
-              <PersonAvatar
-                key={o.id}
-                person={o}
-                aria-hidden
-                className={cn(
-                  PERSON_AVATAR_STACK_RING,
-                  size === "sm" ? "size-5" : "size-6",
-                )}
-              />
-            ))}
-          </span>
+          <MembersStack
+            popover={false}
+            people={chosen.slice(0, 3)}
+            size={size === "sm" ? 20 : 24}
+            className="shrink-0"
+          />
         ) : null}
         <span
           className={cn(

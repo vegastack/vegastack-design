@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-851XtcGprvsSWspk5h8VV9a6VMTsGIr4WJA5EYX7ecw=
+// @vegastack overview-grid@0.176.0 sha256-+op72NyJfHKNq3wgAP7Bmvfco7U2EO5RCjVk402ZRVw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -12,10 +12,7 @@ import { Empty } from "@/components/ui/empty";
 import type { IllustrationName } from "@/components/ui/illustration";
 import { PlaceIcon, placeIconOf } from "@/components/ui/place-icon";
 import { Image } from "@/components/ui/image";
-import {
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";

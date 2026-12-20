@@ -150,7 +150,11 @@ export function membersStackAssignee(): ReactNode {
   ];
   return (
     <Wrapper className="flex-col items-start gap-4">
-      <MembersStack variant="assignee" assignee={asha} contributors={[lena, yuki]} />
+      <MembersStack
+        variant="assignee"
+        assignee={asha}
+        contributors={[lena, yuki]}
+      />
       <MembersStack
         variant="assignee"
         assignee={you}

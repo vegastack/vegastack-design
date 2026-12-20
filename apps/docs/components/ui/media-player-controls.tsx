@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.176.0 sha256-0p3wDikYpH17j3PjvqpdoPXkw1a2wU6Hq8vvnP2oT+Y=
+// @vegastack media-player-controls@0.176.0 sha256-PCdMKpdWjxvILTTY5cUz4Rpo3gqd183W/XF8CSdo/Pc=
 
 "use client";
 
@@ -37,11 +37,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import {
-  PERSON_AVATAR_STACK_RING,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { MembersStack } from "@/components/ui/members-stack";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -1185,7 +1182,7 @@ const CHAPTER_GAP_HALF_PX = 1.5;
 const MARKER_GAP_PX = 2;
 /** A comment pin's avatar (`PersonAvatar` `xs`), and how much the next one in a stack covers. */
 const PIN_AVATAR_PX = 20;
-const PIN_AVATAR_OVERLAP_PX = 6;
+const PIN_AVATAR_OVERLAP_PX = 5; // `MembersStack size={20}` tucks 5px
 /** The most avatars one pin stacks; the rest are a "+N". */
 const PIN_AVATARS_MAX = 2;
 
@@ -1449,20 +1446,7 @@ function MarkerPin({
     >
       {avatars ? (
         <>
-          <span className="flex items-center -space-x-1.5 rtl:space-x-reverse">
-            {shape.avatars.map((author, index) => (
-              <PersonAvatar
-                key={`${author.name}-${index}`}
-                person={author}
-                size="xs"
-                aria-hidden="true"
-                className={cn(
-                  shape.avatars.length > 1 && PERSON_AVATAR_STACK_RING,
-                  surface === "overlay" && "ring-2 ring-media-scrim",
-                )}
-              />
-            ))}
-          </span>
+          <MembersStack popover={false} people={shape.avatars} size={20} />
           {shape.text ? (
             <span
               data-slot="media-player-pin-count"

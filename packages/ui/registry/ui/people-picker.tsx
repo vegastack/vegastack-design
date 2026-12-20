@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.176.0 sha256-ag+8+gUo+rwk9bUqG/m06C5iMKNSXITg50XIUenBBPQ=
+// @vegastack people-picker@0.176.0 sha256-sS8FOlrbRrNbxmh8hZ+bLFZiQendrgYIsitXNJwJ9y0=
 
 "use client";
 
@@ -25,10 +25,7 @@ import {
   PanelSearch,
   PanelSearchField,
 } from "@/components/ui/panel-search";
-import {
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import {
   agentOf,

@@ -1,7 +1,8 @@
-// @vegastack place-icon@0.182.0 sha256-jR9RHVLVLqaD22YMcyzIqcnkFy8OZZ/bm0wtC79ZawY=
+// @vegastack place-icon@0.182.0 sha256-jubbJpiGphFjLFjjpEmoVx7NLd8z9SVVzg3A7h2I8w8=
 
 import * as React from "react";
 import { UserLock } from "lucide-react";
+import { cn } from "@vegastack/design";
 import { ICON_COMPONENTS } from "@/lib/icon-components";
 import type { IconName, IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
@@ -591,7 +592,39 @@ export interface PlaceIconProps extends Omit<
   size?: PersonAvatarSize;
   /** The item's name, when the mark stands alone; beside a visible name leave it out (decorative). @default undefined */
   label?: string;
+  /**
+   * `tile` — the icon on a tonal tile; `glyph` — the icon alone in the hue's ink (a nav row, a
+   * breadcrumb), at the same step sizes (absorbs `IconGlyph`, DS-2.25). Neither draws an emoji
+   * (ICO-12): a stored one is its nearest icon.
+   * @default "tile"
+   */
+  variant?: "tile" | "glyph";
 }
+
+/** The glyph's ink in each hue; none is the nav icons' ink. Literal for Tailwind. */
+const GLYPH_HUE: Record<AvatarHue, string> = {
+  blue: "text-tag-blue-text",
+  cyan: "text-tag-cyan-text",
+  green: "text-tag-green-text",
+  lime: "text-tag-lime-text",
+  yellow: "text-tag-yellow-text",
+  orange: "text-tag-orange-text",
+  red: "text-tag-red-text",
+  pink: "text-tag-pink-text",
+  magenta: "text-tag-magenta-text",
+  purple: "text-tag-purple-text",
+};
+
+/** The glyph's box at each step: the icon fills it, as the tile's step would be. */
+const GLYPH_SIZE: Record<PersonAvatarSize, string> = {
+  "2xs": "size-4 [&_svg]:size-4",
+  xs: "size-5 [&_svg]:size-5",
+  sm: "size-6 [&_svg]:size-6",
+  md: "size-7 [&_svg]:size-7",
+  default: "size-8 [&_svg]:size-8",
+  lg: "size-10 [&_svg]:size-10",
+  xl: "size-16 [&_svg]:size-16",
+};
 
 /**
  * `PlaceIcon` — a space's, project's or group's mark: its icon on a tonal tile in its hue.
@@ -600,6 +633,7 @@ export interface PlaceIconProps extends Omit<
  * @example <PlaceIcon kind="project" hue="orange" size="default" />
  * @example <PlaceIcon kind="space" icon={{ kind: "emoji", char: "📚" }} />
  * @example <PlaceIcon kind="space" access="personal" size="2xs" />
+ * @example <PlaceIcon kind="space" variant="glyph" icon={{ kind: "icon", name: "rocket" }} hue="purple" size="2xs" />
  */
 export function PlaceIcon({
   kind,
@@ -608,11 +642,37 @@ export function PlaceIcon({
   access,
   size = "sm",
   label,
+  variant = "tile",
   ...props
 }: PlaceIconProps) {
   const personal = kind === "space" && access === "personal";
   const mark = placeIconOf(icon, hue, kind);
   const Glyph = personal ? UserLock : ICON_COMPONENTS[mark.icon];
+  if (variant === "glyph") {
+    const { className, ...rest } = props;
+    const ink = personal || !mark.hue ? null : GLYPH_HUE[mark.hue];
+    return (
+      <span
+        data-slot="place-icon"
+        data-kind={kind}
+        data-variant="glyph"
+        data-size={size}
+        role={label ? "img" : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+        {...(rest as React.ComponentProps<"span">)}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center leading-none [&_svg]:shrink-0",
+          GLYPH_SIZE[size],
+          // No hue: the nav icons' ink, so an uncoloured mark sits at their weight.
+          ink ?? "text-sidebar-foreground/70",
+          className,
+        )}
+      >
+        <Glyph aria-hidden data-icon-tone="" />
+      </span>
+    );
+  }
   return (
     <IdentityTile
       data-slot="place-icon"

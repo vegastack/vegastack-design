@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.176.0 sha256-WJyoD4qDpKm5hFLTi4kbiUXl0S+Fd8T5TYMkGVl6lMY=
+// @vegastack members-stack@0.176.0 sha256-qrdFZ5O7NmfC/FjBJYuA/eOu7mATrPTmKzwYyadvXi4=
 
 "use client";
 
@@ -471,7 +471,9 @@ export function MembersStack({
               viewers && here(person)
                 ? cn(
                     "ring-[1.5px]",
-                    person.hue ? VIEWER_RING[person.hue] : "ring-muted-foreground",
+                    person.hue
+                      ? VIEWER_RING[person.hue]
+                      : "ring-muted-foreground",
                   )
                 : undefined
             }

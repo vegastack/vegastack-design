@@ -104,9 +104,28 @@ export function placeIconKinds(): ReactNode {
 export function placeIconGlyph(): ReactNode {
   return (
     <Wrapper>
-      <PlaceIcon kind="space" variant="glyph" size="xs" icon={{ kind: "icon", name: "rocket" }} hue="purple" label="Launch" />
-      <PlaceIcon kind="project" variant="glyph" size="sm" hue="blue" label="A project" />
-      <PlaceIcon kind="space" variant="glyph" size="default" icon={{ kind: "emoji", char: "📚" }} label="Library" />
+      <PlaceIcon
+        kind="space"
+        variant="glyph"
+        size="xs"
+        icon={{ kind: "icon", name: "rocket" }}
+        hue="purple"
+        label="Launch"
+      />
+      <PlaceIcon
+        kind="project"
+        variant="glyph"
+        size="sm"
+        hue="blue"
+        label="A project"
+      />
+      <PlaceIcon
+        kind="space"
+        variant="glyph"
+        size="default"
+        icon={{ kind: "emoji", char: "📚" }}
+        label="Library"
+      />
       <PlaceIcon kind="space" variant="glyph" size="lg" label="A space" />
     </Wrapper>
   );

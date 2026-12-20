@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.176.0 sha256-851XtcGprvsSWspk5h8VV9a6VMTsGIr4WJA5EYX7ecw=
+// @vegastack overview-grid@0.176.0 sha256-+op72NyJfHKNq3wgAP7Bmvfco7U2EO5RCjVk402ZRVw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,13 +11,9 @@ import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { Empty } from "@/components/ui/empty";
 import type { IllustrationName } from "@/components/ui/illustration";
 import { PlaceIcon, placeIconOf } from "@/components/ui/place-icon";
-import { IconGlyph } from "@/components/ui/icon-glyph";
 import { Image } from "@/components/ui/image";
-import {
-  PERSON_AVATAR_STACK_ITEM,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { MembersStack } from "@/components/ui/members-stack";
 import { PreviewCard } from "@/components/ui/preview-card";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -267,9 +263,12 @@ function Band({
         mark.hue ? BAND_HUE[mark.hue] : "from-muted text-muted-foreground",
       )}
     >
-      <IconGlyph
-        value={{ kind: "icon", name: mark.icon }}
-        className="size-16 text-current opacity-25 [&_svg]:size-16 [&_svg]:stroke-1"
+      <PlaceIcon
+        variant="glyph"
+        kind={kind}
+        icon={{ kind: "icon", name: mark.icon }}
+        size="xl"
+        className="text-current opacity-25 [&_svg]:stroke-1"
       />
     </div>
   );
@@ -348,19 +347,7 @@ export function LivingCard({
           data-slot="living-card-working"
           className="flex h-6 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
-          <span className="flex shrink-0 items-center">
-            {working.slice(0, 3).map((person, index) => (
-              <span
-                key={person.id ?? index}
-                className={cn(
-                  "rounded-full ring-2 ring-surface not-first:-ms-1",
-                  PERSON_AVATAR_STACK_ITEM,
-                )}
-              >
-                <PersonAvatar person={person} size="sm" aria-hidden />
-              </span>
-            ))}
-          </span>
+          <MembersStack popover={false} people={working.slice(0, 3)} />
           <span className="truncate">{workingCaption(working)}</span>
         </span>
       );
