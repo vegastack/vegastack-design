@@ -1,0 +1,53 @@
+---
+title: Pick Sheet
+description: "Pick on a phone: the same question, body, None fits and Something else, in a bottom sheet with larger rows."
+audience: public
+registry: pick-sheet
+status: preview
+since: 0.183.0
+a11y: a sheet named by its question
+preview: pickSheet
+---
+
+## Install
+
+<InstallSteps name="pick-sheet" />
+
+## Usage
+
+```tsx
+import { PickSheet } from "@/components/ui/pick-sheet";
+
+<PickSheet trigger={<button>Priya</button>} question="Who's it for?">
+  …
+</PickSheet>;
+```
+
+`PickSheet` takes `Pick`'s props and bodies and draws them in a bottom sheet for the mobile web app. A single pick closes it.
+
+<ComponentPreview name="pickSheet" file="components/preview/pick-sheet.tsx" />
+
+## Examples
+
+### On a phone
+
+The same bodies as `Pick`, larger: 56px rows and 40px chips.
+
+<ComponentPreview name="pickSheet" file="components/preview/pick-sheet.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/pick-sheet.tsx"
+  name="PickSheetProps"
+/>
+
+## Accessibility
+
+- The sheet is named by its question.
+
+<StatesTested name="pick-sheet" />
+
+## Do / Don't
+
+<DoDont do="Use it on a phone-sized screen." dont="Open a sheet on a laptop." />

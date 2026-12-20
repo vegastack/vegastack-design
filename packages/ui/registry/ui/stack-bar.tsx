@@ -1,4 +1,4 @@
-// @vegastack stack-bar@0.182.1 sha256-1b9n6Ju7oJps+dCR54ts582+iKfVa3RuacJwZsJctPg=
+// @vegastack stack-bar@0.182.1 sha256-XdFRBFH1LOAG1UIDvA/uvkD83/dkgqaar0EwHHm16AA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -198,9 +198,7 @@ export function StackBar({
           );
         })}
       </ul>
-      {foot ? (
-        <p className="text-xs text-pretty text-muted-foreground">{foot}</p>
-      ) : null}
+      {foot ? <p className="text-xs text-muted-foreground">{foot}</p> : null}
     </div>
   );
 }

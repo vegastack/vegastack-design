@@ -35,7 +35,7 @@ import {
   type FilterField,
   type FilterNode,
   type SortBuilderEntry,
-} from "@/components/ui/filter-bar-managed";
+} from "@/components/ui/filter-builder";
 import {
   SortMenu,
   sortSummary,

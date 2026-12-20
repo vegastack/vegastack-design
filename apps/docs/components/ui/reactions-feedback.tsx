@@ -1,4 +1,4 @@
-// @vegastack reactions@0.182.1 sha256-5TaciLNbFbkHI791n7KiLonGbQ79Qc7XQFodIYTAmaY=
+// @vegastack reactions@0.182.1 sha256-7gqO7M/elF7lqj5bYwndZxNuhMBoDByzsOpM1PsmfLo=
 
 "use client";
 
@@ -17,7 +17,7 @@ import type {
   FeedbackChoice,
   FeedbackChoicesProps,
 } from "@/components/ui/reactions";
-import type { RequestAnswer } from "@/components/ui/respond";
+import type { RequestAnswer } from "@/components/ui/answer-menu";
 
 /* ------------------------------------------------------------------------------------------------
  * The thumbs-down's menu, in its own file of the reactions item: `FeedbackChoices` loads it the
@@ -28,8 +28,10 @@ import type { RequestAnswer } from "@/components/ui/respond";
  * The note step loads only when Other opens it: respond carries the pickers and dialogs of every
  * answer kind.
  */
-const RespondStep = /* @__PURE__ */ React.lazy(() =>
-  import("@/components/ui/respond").then((m) => ({ default: m.RespondStep })),
+const AnswerStep = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/answer-menu").then((m) => ({
+    default: m.AnswerStep,
+  })),
 );
 
 const FEEDBACK_CHOICES: readonly { id: FeedbackChoice; label: string }[] = [
@@ -135,7 +137,7 @@ export function FeedbackMenu({
               </div>
             }
           >
-            <RespondStep
+            <AnswerStep
               answer={OTHER_STEP}
               noteMaxLength={noteMaxLength}
               submitting={busy}

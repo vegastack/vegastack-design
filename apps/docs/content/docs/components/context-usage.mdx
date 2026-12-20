@@ -1,0 +1,201 @@
+---
+title: Context Usage
+description: How full a chat's context window is, as a still ring and its share in the line under the composer, opening what fills it on hover, focus or click.
+audience: public
+registry: context-usage
+status: stable
+since: 0.76.0
+a11y: named with the share; focus opens; drop announced
+preview: contextUsageRing
+---
+
+## Install
+
+<InstallSteps name="context-usage" />
+
+## Usage
+
+```tsx
+import { ComposerActionsEnd } from "@/components/ui/composer";
+import { ContextRing } from "@/components/ui/context-usage";
+
+<ComposerActionsEnd>
+  <ContextRing
+    used={25_900}
+    window={200_000}
+    parts={[
+      { id: "instructions", label: "Instructions and tools", tokens: 15_700 },
+      { id: "memory", label: "Memory", tokens: 2_100 },
+      { id: "conversation", label: "Conversation", tokens: 6_900 },
+      { id: "tools", label: "Tool results", tokens: 1_200 },
+    ]}
+    onSummarize={summarize}
+    summarizing={summarizing}
+  />
+  {modelMenu}
+  <ComposerSubmit />
+</ComposerActionsEnd>;
+```
+
+`used` is what the last request carried and `window` the working window of the model the chat runs
+on, both in tokens. The ring sits in the composer's actions row, before the model
+(`ComposerActionsEnd`, see [`Composer`](/docs/components/composer)). It is still — it never spins — and shows nothing until the
+chat's first answer measures it. Hover or focus opens [`ContextUsage`](/docs/components/context-usage)
+after 150ms, so passing over it does nothing; a click toggles it. Tokens and shares only, never
+money, so everyone who can read the chat may see it; pass `onSummarize` only to people who can send.
+For upload or task progress use [`Progress`](/docs/components/progress); for what a run cost use
+[`RunUsage`](/docs/components/run-usage).
+
+<ComponentPreview
+  name="contextUsageRing"
+  file="components/preview/context-usage.tsx"
+/>
+
+### ContextUsage
+
+```tsx
+import { ContextUsage } from "@/components/ui/context-usage";
+
+<ContextUsage
+  used={25_900}
+  window={200_000}
+  parts={[
+    { id: "instructions", label: "Instructions and tools", tokens: 15_700 },
+    { id: "memory", label: "Memory", tokens: 2_100 },
+    { id: "conversation", label: "Conversation", tokens: 6_900 },
+    { id: "tools", label: "Tool results", tokens: 1_200 },
+  ]}
+  onSummarize={summarize}
+/>;
+```
+
+The body of [`ContextRing`](/docs/components/context-usage)'s panel, and of a Context section in a
+chat's side panel or a phone sheet. "26% used" with the tokens against the window, one segmented
+bar, then a legend — a swatch, the label, its tokens and its share in two tabular columns — that
+always adds up to the window: measured tokens the parts don't name list as Other, and Left ends it.
+Then where the conversation auto-compacts ("Auto-compacts at 90%") and, given `onSummarize`,
+Continue in a new thread, with nothing after it.
+
+<ComponentPreview
+  name="contextUsage"
+  file="components/preview/context-usage.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="context-usage" />
+
+## Examples
+
+### Tones
+
+A muted track with a foreground arc; the arc turns primary from 75% and the warning ink from 90%,
+where the share beside it takes the warning ink too.
+
+<ComponentPreview
+  name="contextUsageRingTones"
+  file="components/preview/context-usage.tsx"
+/>
+
+### Continue in a new thread
+
+The panel ends with Continue in a new thread. A returned promise, or `summarizing` from the host, keeps
+it busy. When `used` drops, as it does after the conversation is compacted, the ring says the new
+share once.
+
+<ComponentPreview
+  name="contextUsageRingSummarize"
+  file="components/preview/context-usage.tsx"
+/>
+
+### Read only
+
+Without `onSummarize` the panel has no button, for a reader who can't send. On a phone pass
+`onOpen` to open the host's own sheet with a `ContextUsage` instead of the hover panel.
+
+<ComponentPreview
+  name="contextUsageRingReadOnly"
+  file="components/preview/context-usage.tsx"
+/>
+
+### ContextUsage
+
+#### What the parts don't name
+
+When `used` is more than the parts add up to, the rest shows as Other, so the rows still sum to the
+window.
+
+<ComponentPreview
+  name="contextUsageOther"
+  file="components/preview/context-usage.tsx"
+/>
+
+#### Before the first answer
+
+With `used={null}` the panel says it is measured after the first answer and Continue in a new thread is held.
+
+<ComponentPreview
+  name="contextUsageEmpty"
+  file="components/preview/context-usage.tsx"
+/>
+
+#### In a side panel
+
+`variant="panel"` is the compact form for a record side panel's Details: one line, "9% · 37.5k /
+400k", whose tooltip says where the conversation auto-compacts; the bar; then each part as a row —
+swatch, label, tokens — with its share of the window in a tooltip, and Left muted last. It has no
+title and no button: put the action in the section header (`RecordPanelAction`).
+
+<ComponentPreview
+  name="contextUsageSide"
+  file="components/preview/context-usage.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/context-usage.tsx"
+  name="ContextRingProps"
+/>
+
+### ContextUsage
+
+<ApiTable
+  path="../../packages/ui/registry/ui/context-usage.tsx"
+  name="ContextUsageProps"
+/>
+
+## Accessibility
+
+- The ring is a button named with the share used, "Context 26% used"; the share is also
+  written beside it, so colour is never the only cue.
+- Keyboard focus opens the panel after the same 150ms as hover, without moving focus into it;
+  Enter toggles it and Escape closes it.
+- When the share drops it is announced once through a polite region; growth is not announced.
+
+| Key               | Action                          |
+| ----------------- | ------------------------------- |
+| <kbd>Tab</kbd>    | Focus the ring; the panel opens |
+| <kbd>Enter</kbd>  | Toggle the panel                |
+| <kbd>Escape</kbd> | Close it                        |
+
+<StatesTested name="context-usage" />
+
+### ContextUsage
+
+- The legend is a description list: each label is a term, its tokens and share its details.
+- The bar and swatches are decorative; every number is also in words.
+
+## Do / Don't
+
+<DoDont
+  do="Measure against the window of the model the chat runs on, and state it."
+  dont="Show money in the ring, animate it, or colour it yourself: the bands are the tones."
+/>
+
+### ContextUsage
+
+<DoDont
+  do="Pass the parts in the order they fill the window; let the panel add Other and Left."
+  dont="Show money here, or a breakdown that doesn't add up to the window."
+/>

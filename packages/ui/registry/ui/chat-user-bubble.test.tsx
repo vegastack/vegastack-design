@@ -7,7 +7,7 @@ import { DraftBlock } from "./draft-block";
 import { DiffView } from "./diff-view";
 import { FieldCellEditor } from "./field-cell";
 import { CommentItem } from "./comments";
-import { WorkLog } from "./chat-work-log";
+import { WorkLog } from "./work-log";
 import { MessageActivityNote } from "./message-parts";
 import { MiniThread } from "./mini-thread";
 import { MemoryGroup } from "./memory-group";
@@ -284,7 +284,7 @@ test("every part that shows a person's or an agent's Markdown as plain text show
   expect(onCopyText).toHaveBeenCalledOnce();
   const copied = onCopyText.mock.calls[0]![1] as string;
   expect.soft(copied).toContain("restricted:t8");
-  const input = screen.container.querySelector('[data-slot="work-row-input"]')!;
+  const input = screen.container.querySelector('[data-slot="step-row-input"]')!;
   expect.soft(input.textContent).toContain("Restricted item");
 
   // The long-text editor's anchor, beside its open popover.

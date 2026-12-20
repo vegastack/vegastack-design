@@ -1,5 +1,5 @@
 # component: input
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, FOC-16, BRD-12, MOT-16, FOC-17, FRM-19, FOC-18
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-8, FRM-4, FOC-14, FRM-17, BRD-12, MOT-16, FOC-17, FRM-19, FOC-18
 # hunks:
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
@@ -20,7 +20,7 @@
 #   FRM-17 (MK 2026-10-26, Regent product-cohesion W1-DS2): `Input` takes `credential` (default
 #     `true`); `false` sets `autoComplete="off"`, `data-1p-ignore`, `data-lpignore="true"` and
 #     `data-bwignore` before the caller's props, so an explicit `autoComplete` still wins.
-#   FOC-1, FOC-3, FOC-6, FOC-8: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-16, FOC-6, FOC-8: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` becomes `outline-hidden` plus `focus:border-ring/70` — the
 #     text-entry border tint, on `:focus` so it fires for mouse and keyboard alike, and no glow.
 #     `outline-hidden` rather than `outline-none`, so the FOC-7 forced-colours block has an
@@ -33,7 +33,7 @@
 #   API-26: NO HUNK — the engine already implements it. Base UI's `Input` is `Field.Control`, so
 #     inside a `Field` it reads the label, description and error ids and `aria-invalid` with no
 #     code; `input.test.tsx` pins it.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): no `focus:` border tint and no `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): no `focus:` border tint and no `not-
 #     focus:` guard on the invalid border — the border never changes on focus (base.css's background
 #     tint is the cue), and the invalid border holds in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

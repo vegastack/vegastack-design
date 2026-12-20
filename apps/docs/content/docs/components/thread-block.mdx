@@ -47,6 +47,17 @@ optional icon before the verb); `ChatGroup` folds a run of them behind one summa
 
 ## Examples
 
+### Surface
+
+A block is transparent with a hairline by default: the thread's ground shows through, and it never
+reads as a slab. `surface="tonal"` gives it one tonal step (`bg-surface`, no hairline) — only for a
+block over a busy ground, such as a picture or a pattern.
+
+<ComponentPreview
+  name="threadBlockSurfaces"
+  file="components/preview/thread-block.tsx"
+/>
+
 ### Settled
 
 <ComponentPreview
@@ -74,13 +85,15 @@ from one `ThreadState`, so a thread says its state one way on every surface.
 - **Failed:** a muted ✗-circle, the reason, Try again. **Stopped:** a muted stop square, who stopped it,
   Continue. **Ready and idle:** ✓ and the summary (ready keeps the title in weight).
   **Resolved:** a muted ✓, how it was resolved, Reopen.
+- **Suggested:** a bulb; the agent proposes the thread and nothing exists yet. A small Start pill
+  creates and opens it (`onStart`, `starting` while it does); `onDismiss` drops it.
 
 At phone width the time (with "Needs you", Stop or Reopen) drops under the title, so a long title
 and another agent's name never squeeze each other.
 
 Every fixed word — Needs you, Open thread, Show details, Hide details, Approve, Deny, Stop, Try again,
-Continue, Reopen, Resolve, the Working, Thinking and Resolved fallbacks and each state's spoken
-name — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
+Continue, Reopen, Resolve, Start, Dismiss, the Working, Thinking and Resolved fallbacks, each
+state's spoken name and each state's status word — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS`) on `ThreadLine`,
 `ThreadStateLine` and `ThreadRow`. Pass only what you change.
 
 <ComponentPreview
@@ -92,6 +105,18 @@ name — comes from `labels` (`ThreadLabels`, English defaults in `THREAD_LABELS
 
 <ComponentPreview
   name="threadLineStates"
+  file="components/preview/thread-block.tsx"
+/>
+
+#### Compact
+
+`variant="compact"` is the card a reply links to: the row's status glyph, the title, the status
+word and its reason ("Needs you · Post the result in #sales-quotes?", "Didn't finish · …"), the
+time and an Open chevron. The whole line is the link (`href` or `onOpen`); it draws no buttons. The
+status line is `ThreadStatusWords`, which the compact `ThreadRow` draws too.
+
+<ComponentPreview
+  name="threadLineCompact"
   file="components/preview/thread-block.tsx"
 />
 

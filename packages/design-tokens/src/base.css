@@ -52,8 +52,8 @@
   /* Phase 8 (2026-12-15): a native `type="search"` field's clear button is the browser's own,
      painted in its accent (Chrome: a brand-blue ×). Draw it as every icon button: lucide's × in
      `muted-foreground`, the ink on hover. A part with its own clear (SearchInput, AddFilterMenu)
-     still hides the native one with its utility, which outranks this layer. Mirrored in the docs'
-     global.css (verify-docs-base-mirror). */
+     still hides the native one with its utility, which outranks this layer. The docs load base.css
+     too (verify-docs-base-mirror). */
   input[type="search"]::-webkit-search-cancel-button {
     appearance: none;
     width: 1rem;
@@ -97,6 +97,28 @@
   }
   html {
     @apply font-sans;
+    /* DS-2.11 (T24): a page that grows a scrollbar does not shift sideways. */
+    scrollbar-gutter: stable;
+  }
+
+  /* DS-2.11 (foundations-audit §6.2, T10): `height: auto` and other keywords animate (a fold, a
+     drawer, a growing field) with no per-part opt-in. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  /* DS-2.11: body text wraps without a lone last word; short headings wrap evenly. A part never
+     restates these on a <p> or a heading. */
+  p,
+  li,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   /* FOC-1 + FOC-13 + FOC-14 — the SINGLE focus affordance in the system, and it is NOT a ring.
@@ -242,6 +264,28 @@
   }
 }
 
+/* DS-2.15 (slop 9): a route change moves the page content only. `Shell` names it `.vs-page` (React's
+ * <ViewTransition>); it rises `page-lift` and fades in over `duration-page` on the standard ease (the design's "200 ms
+ * standard ease"), the old page fades out
+ * on `duration-quick-exit`. The frame sits in the root snapshot, identical before and after. */
+::view-transition-old(.vs-page) {
+  animation: vs-page-out var(--duration-quick-exit) var(--motion-ease-exit) both;
+}
+::view-transition-new(.vs-page) {
+  animation: vs-page-in var(--duration-page) var(--motion-ease-standard) both;
+}
+@keyframes vs-page-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--page-lift);
+  }
+}
+@keyframes vs-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────────────────────────
  * MOT-5 — THE ONE SANCTIONED `!important` EXCEPTION (WCAG 2.1 reduced-motion override).
  * Users who set `prefers-reduced-motion: reduce` MUST have animations and transitions neutralised
@@ -255,6 +299,9 @@
  * in its `IMPORTANT_MODIFIER_EXEMPTIONS`.)
  * ──────────────────────────────────────────────────────────────────────────────────────────────*/
 @media (prefers-reduced-motion: reduce) {
+  /* MOT-5 (amended for DS-2.11): reduced motion keeps opacity fades at their duration and stops
+   * movement — transforms, springs and smooth scroll. Transitions, loops and delays settle at once;
+   * the entrances and exits below keep their fade with every travel, scale and turn set to nothing. */
   *,
   ::before,
   ::after {
@@ -268,29 +315,66 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+    /* No travel, no scale, no turn: tw-animate's enter/exit variables, the motion-* keyframes'
+     * `--motion-travel`, and the page's lift. */
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-rotate: 0 !important;
+    --motion-travel: 0 !important;
+    --page-lift: 0px !important;
+  }
+
+  /* The fades that stay: an overlay or popup opening and closing, a list or a swap entering. */
+  :is([class*="animate-in"], [class*="animate-out"]) {
+    animation-duration: var(
+      --tw-animation-duration,
+      var(--tw-duration, 150ms)
+    ) !important;
+  }
+  :is(
+    [class*="motion-enter-up"],
+    [class*="motion-swap"],
+    [class*="motion-stagger"] > *
+  ) {
+    animation-duration: var(--duration-quick) !important;
+  }
+  /* The same for a part that enters and leaves by a TRANSITION (Base UI's starting and ending
+   * styles: Sheet, Drawer, Toast). It marks the element `data-reduced-motion="fade"` and writes its
+   * travel times `--motion-travel` (zero above) and its closed opacity as `--motion-travel` where
+   * it only slides, so here it fades at its own duration (`--tw-duration`, which its enter and exit
+   * `duration-*` set) and nothing else transitions. */
+  [data-reduced-motion="fade"] {
+    transition-property: opacity !important;
+    transition-duration: var(--tw-duration, var(--duration-state)) !important;
   }
 
   /* View Transitions: the universal selector above never reaches the ::view-transition-* pseudo
    * element tree (it lives on the root's snapshot layer, outside normal element matching), so
-   * route-change cross-fades and morphs need their own reduced-motion kill switch. */
+   * route-change cross-fades and morphs need their own switch: no morph, and the page (`.vs-page`)
+   * only fades. */
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
   }
+  ::view-transition-old(.vs-page) {
+    animation: vs-page-out var(--duration-quick-exit) linear both !important;
+  }
+  ::view-transition-new(.vs-page) {
+    animation: vs-page-in var(--duration-page) linear both !important;
+  }
 
-  /* MOT-14: the chat motion set reads as zero too, so a component that computes a delay or a
-   * timer from these tokens (a stream fade, a loader cadence, a settle) sees "no motion" rather
-   * than a real length the global reset above would only partly cancel. No `!important`: these
-   * are custom properties, and a later theme override restating them is the consumer's choice. */
+  /* MOT-14: the cadences that are movement read as zero, so a component that computes a timer from
+   * them (a stream's word reveal, a loader's frames) sees "no motion". The quick, state, layout and
+   * page durations stay real: they time the fades that remain. No `!important`: these are custom
+   * properties, and a later theme override restating them is the consumer's choice. */
   :root,
   .dark {
-    --duration-instant: 0ms;
-    --duration-quick: 0ms;
-    --duration-quick-exit: 0ms;
-    --duration-state: 0ms;
-    --duration-state-exit: 0ms;
-    --duration-layout: 0ms;
     --duration-stream-word: 0ms;
     --duration-loader-frame: 0ms;
     --duration-loader-dots: 0ms;

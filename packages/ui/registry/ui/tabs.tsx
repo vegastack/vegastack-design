@@ -1,4 +1,4 @@
-// @vegastack tabs@0.182.1 sha256-DRXJjN3e+TYUKH6oga4rHn01eNZSHkZlYvwk4D/X5I8=
+// @vegastack tabs@0.182.1 sha256-xT/fuyvhY3DxprJT1jofKQpygZ6EgYA1WpqqQFwAjdA=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useOverflowFold } from "@/components/ui/use-overflow-fold";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 function Tabs({
   className,
@@ -212,8 +212,11 @@ function flattenTabs(
 }
 
 /**
+ * @deprecated `overflow="menu"` — a page's scope or view row is `ScopeTabs`, the one switcher, which
+ * folds the same way (DS-2.29); this mode stays until R2.
+ *
  * LAY-14 `overflow="menu"` (widened MK 2026-10-29, list-toolbar T4): the list folds into one
- * dropdown when it does not fit the room it is given — measured by `useOverflowFold`, not set by a
+ * dropdown when it does not fit the room it is given — measured by `useOverflow`, not set by a
  * breakpoint. Folded, the list stays mounted out of flow and hidden (so it is still measured and
  * Base UI still owns the value), and the dropdown's trigger shows the active tab; picking an item
  * activates that tab.
@@ -226,10 +229,10 @@ function TabsFoldList({
   children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  const { rootRef, contentRef, folded } = useOverflowFold<
+  const { rootRef, contentRef, folded } = useOverflow<
     HTMLDivElement,
     HTMLDivElement
-  >();
+  >({ fold: true });
   const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const mergedRef = React.useMemo(
     () => mergeRefs(setList, contentRef, ref),
@@ -377,19 +380,36 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
  * focus moves into the panel's content or leaves the panel, so the next keyboard arrival tints it
  * again.
  */
+/** LAY-34 (DS-2.31): the body stacks in a column, 16px apart unless `gap` says otherwise. */
+const BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
+
 function TabsContent({
   className,
+  gap = 4,
   onPointerDown,
   onFocus,
   onBlur,
   ...props
-}: TabsPrimitive.Panel.Props) {
+}: TabsPrimitive.Panel.Props & {
+  /** The space between the children, in spacing steps. @default 4 */
+  gap?: keyof typeof BODY_GAP;
+}) {
   // Set by a press and read by the focus it causes (pointerdown → mousedown → focus, one task).
   const pressed = React.useRef(false);
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm data-pointer-focus:bg-none", className)}
+      className={cn(
+        "flex flex-1 flex-col text-sm data-pointer-focus:bg-none",
+        BODY_GAP[gap] ?? BODY_GAP[4],
+        className,
+      )}
       onPointerDown={(event) => {
         pressed.current = true;
         setTimeout(() => {

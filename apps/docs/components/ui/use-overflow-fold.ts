@@ -1,10 +1,10 @@
-// @vegastack use-overflow-fold@0.26.4 sha256-sLdK+aXxQsdxdkMoVpLGyqoLjDrtU1Wjd1QyLonMOv0=
+// @vegastack use-overflow-fold@0.26.4 sha256-3wktRR9R0fWUSfAxPypzZtIQChqwPAOUTVglBqmF8rc=
 
 "use client";
 
 import * as React from "react";
 
-/** Options accepted by `useOverflowFold`. */
+/** Options accepted by `useOverflowFold`. @deprecated Use `useOverflow({ fold: true })`'s options (DS-2.29). */
 export interface UseOverflowFoldOptions {
   /**
    * How much wider than the content the room must grow before a folded row unfolds again, in
@@ -49,6 +49,8 @@ export interface UseOverflowFoldResult<
 }
 
 /**
+ * @deprecated Import `measureFold` from `use-overflow` (DS-2.29).
+ *
  * `measureFold` — the decision `useOverflowFold` makes, as a pure function: fold when the content
  * (plus what it shares the room with) is wider than the room; unfold only once the room is wider
  * than that by `hysteresis`. Exported for a host that measures on its own schedule.
@@ -73,6 +75,9 @@ export function measureFold({
 }
 
 /**
+ * @deprecated Use `useOverflow({ fold: true, … })` from `use-overflow`, which returns the same
+ * `{ rootRef, contentRef, folded }`. Retired in R2 (DS-2.29).
+ *
  * `useOverflowFold` — fold a row (tabs, saved views) into one control when it does not fit the
  * room it is given, measured rather than set by a breakpoint. The row stays mounted while folded
  * so its natural width is always known; the root's own width is the room. One `ResizeObserver`

@@ -574,3 +574,40 @@ export function selectWrap(): ReactNode {
     </Wrapper>
   );
 }
+
+interface SearchRepo {
+  id: string;
+  name: string;
+}
+
+const SEARCH_REPOS: SearchRepo[] = [
+  { id: "design", name: "vegastack-design" },
+  { id: "platform", name: "engg-vegastack-platform" },
+  { id: "factory", name: "vegafactory" },
+  { id: "tokens", name: "vegastack-design-tokens" },
+  { id: "docs", name: "vegastack-docs" },
+];
+
+/** `search`: a data-fed list with a search field in the popup (absorbs SearchableSelect). */
+export function selectSearch(): ReactNode {
+  const [value, setValue] = React.useState<SearchRepo | null>(SEARCH_REPOS[0]!);
+  return (
+    <Wrapper>
+      <div className="w-full max-w-72">
+        <Select<SearchRepo>
+          search
+          items={SEARCH_REPOS}
+          value={value}
+          onValueChange={setValue}
+          isItemEqualToValue={(a, b) => a.id === b.id}
+          itemToKey={(repo) => repo.id}
+          itemToStringLabel={(repo) => repo.name}
+          placeholder="Select repository"
+          searchLabel="Search repositories"
+          searchPlaceholder="Search repositories…"
+          emptyMessage="No repository found."
+        />
+      </div>
+    </Wrapper>
+  );
+}

@@ -30,10 +30,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/empty.tsx b/empty.tsx
-index e11ce34..c2d1c0d 100644
+index e11ce34..daf78cc 100644
 --- a/empty.tsx
 +++ b/empty.tsx
-@@ -1,17 +1,42 @@
+@@ -1,17 +1,190 @@
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
 +"use client";
@@ -44,17 +44,165 @@ index e11ce34..c2d1c0d 100644
 +import { cva, type VariantProps } from "class-variance-authority";
 +import { Inbox } from "lucide-react";
 +import { cn } from "@vegastack/design";
++import {
++  Illustration,
++  type IllustrationName,
++} from "@/components/ui/illustration";
++
++/** How much room the empty state takes, from a whole view down to one line in a card. */
++type EmptyTier = "hero" | "page" | "section" | "inline";
++
++const EMPTY_TIER: Record<
++  EmptyTier,
++  { root: string; art: number; title: string; description: string }
++> = {
++  hero: {
++    root: "px-6 py-16",
++    art: 150,
++    title: "mt-5 text-lg font-semibold",
++    description: "mt-1.5 text-sm/6",
++  },
++  page: {
++    root: "px-6 py-10",
++    art: 150,
++    title: "mt-5 text-lg font-semibold",
++    description: "mt-1.5 text-sm/6",
++  },
++  section: {
++    root: "px-4 py-8",
++    art: 120,
++    title: "mt-4 text-base font-semibold",
++    description: "mt-1 text-sm/6",
++  },
++  // One muted line where the list would be, read from the start like the rows it stands in
++  // for (the design's "No related tasks"): no box, no art.
++  inline: {
++    root: "items-start text-start text-sm",
++    art: 0,
++    title: "text-muted-foreground",
++    description: "mt-0.5",
++  },
++};
++
++/** The two empties every list shares: nothing matched, and nothing loaded. */
++const EMPTY_PRESET = {
++  "no-results": {
++    art: "sketch-search" as IllustrationName,
++    title: "No results",
++  },
++  error: {
++    art: "sketch-connect" as IllustrationName,
++    title: "Couldn’t load this",
++  },
++} as const;
++
++/** The one-part empty state (DS-2.24): art, a title, a line, one action. */
++interface EmptyStateProps {
++  /**
++   * `hero` a whole view with nothing yet, `page` a page's list, `section` a section or panel,
++   * `inline` one line in a card (no art). @default "section"
++   */
++  tier?: EmptyTier;
++  /** A drawing of the set by name, or your own node. Not drawn at `inline`. @default the preset's */
++  art?: IllustrationName | React.ReactNode;
++  /** `no-results` (search art, "No results") or `error` ("Couldn't load this"). @default undefined */
++  preset?: keyof typeof EMPTY_PRESET;
++  /** What's empty, in the words of copy.md › Empty states. @default the preset's */
++  title?: React.ReactNode;
++  /** One line: why, or what to do. @default undefined */
++  description?: React.ReactNode;
++  /** One action: a Button. @default undefined */
++  action?: React.ReactNode;
++}
 +
 +function Empty({
 +  className,
 +  icon,
 +  size = "default",
++  tier,
++  art,
++  preset,
++  title,
++  description,
++  action,
 +  children,
 +  ...props
-+}: React.ComponentProps<"div"> & {
-+  icon?: React.ReactNode;
-+  size?: "default" | "sm";
-+}) {
++}: Omit<React.ComponentProps<"div">, "title"> &
++  EmptyStateProps & {
++    icon?: React.ReactNode;
++    /** The composed empty's size; kept until R2. Prefer `tier`. @default "default" */
++    size?: "default" | "sm";
++  }) {
++  if (
++    title !== undefined ||
++    description !== undefined ||
++    action !== undefined ||
++    tier ||
++    art !== undefined ||
++    preset
++  ) {
++    const t = EMPTY_TIER[tier ?? "section"];
++    const p = preset ? EMPTY_PRESET[preset] : undefined;
++    const drawing = art !== undefined ? art : p?.art;
++    const heading = title ?? p?.title;
++    return (
++      <div
++        data-slot="empty"
++        data-tier={tier ?? "section"}
++        data-preset={preset}
++        role={preset === "error" ? "alert" : undefined}
++        className={cn(
++          "flex w-full min-w-0 flex-col text-balance",
++          tier !== "inline" && "items-center justify-center text-center",
++          t.root,
++          className,
++        )}
++        {...props}
++      >
++        {tier !== "inline" && drawing != null ? (
++          typeof drawing === "string" ? (
++            <Illustration name={drawing as IllustrationName} size={t.art} />
++          ) : (
++            drawing
++          )
++        ) : null}
++        {heading != null ? (
++          <div
++            data-slot="empty-title"
++            className={cn(
++              "wrap-anywhere",
++              t.title,
++              (tier === "inline" || drawing == null) && "mt-0",
++            )}
++          >
++            {heading}
++          </div>
++        ) : null}
++        {description ? (
++          <p
++            data-slot="empty-description"
++            className={cn(
++              "max-w-[38ch] text-muted-foreground wrap-anywhere",
++              t.description,
++              // A line with no title above it keeps the title's distance from the art.
++              heading == null && drawing != null && tier !== "inline" && "mt-4",
++            )}
++          >
++            {description}
++          </p>
++        ) : null}
++        {action ? (
++          <div
++            data-slot="empty-content"
++            className={tier === "inline" ? "mt-2" : "mt-5"}
++          >
++            {action}
++          </div>
++        ) : null}
++        {children}
++      </div>
++    );
++  }
    return (
      <div
        data-slot="empty"
@@ -83,7 +231,7 @@ index e11ce34..c2d1c0d 100644
  }
  
  function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -21,7 +46,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -21,7 +194,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("flex max-w-sm flex-col items-center gap-2", className)}
        {...props}
      />
@@ -92,15 +240,16 @@ index e11ce34..c2d1c0d 100644
  }
  
  const emptyMediaVariants = cva(
-@@ -30,14 +55,17 @@ const emptyMediaVariants = cva(
+@@ -30,14 +203,18 @@ const emptyMediaVariants = cva(
      variants: {
        variant: {
          default: "bg-transparent",
 -        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
-+        // A 48px bordered tile with a 24px muted icon; the tile sizes ANY icon passed in, so a
-+        // consumer's own `size-*` on the svg cannot shrink it (the compact `sm` Empty takes
-+        // 40px / 20px).
-+        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-6",
++        // A 48px neutral tile (IconTile's `neutral` tone and `corner-tile`) with a 24px muted
++        // icon; the tile sizes ANY icon passed in, so a consumer's own `size-*` on the svg cannot
++        // shrink it (the compact `sm` Empty takes 40px / 20px). Kept for the composed empty
++        // until R2; the one `Empty` draws art or nothing.
++        icon: "flex size-12 shrink-0 items-center justify-center corner-tile bg-state-tile text-muted-foreground [&_svg]:size-6",
        },
      },
      defaultVariants: {
@@ -113,7 +262,7 @@ index e11ce34..c2d1c0d 100644
  
  function EmptyMedia({
    className,
-@@ -51,20 +79,30 @@ function EmptyMedia({
+@@ -51,20 +228,30 @@ function EmptyMedia({
        className={cn(emptyMediaVariants({ variant, className }))}
        {...props}
      />
@@ -156,7 +305,7 @@ index e11ce34..c2d1c0d 100644
  }
  
  function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-@@ -72,12 +110,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+@@ -72,12 +259,12 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
      <div
        data-slot="empty-description"
        className={cn(
@@ -172,7 +321,7 @@ index e11ce34..c2d1c0d 100644
  }
  
  function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -86,11 +124,11 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -86,13 +273,15 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="empty-content"
        className={cn(
          "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
@@ -185,8 +334,12 @@ index e11ce34..c2d1c0d 100644
 +  );
  }
  
++export type { EmptyTier, EmptyStateProps };
++
  export {
-@@ -100,4 +138,4 @@ export {
+   Empty,
+   EmptyHeader,
+@@ -100,4 +289,4 @@ export {
    EmptyDescription,
    EmptyContent,
    EmptyMedia,

@@ -11,7 +11,7 @@ import {
   type WorkCardAnswers,
   type WorkCardBaseProps,
 } from "./home";
-import type { RequestAnswer } from "./respond";
+import type { RequestAnswer } from "./answer-menu";
 
 beforeEach(async () => {
   await page.viewport(1280, 800);
@@ -71,8 +71,8 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
   expect(names).toEqual([
     "Check in",
     "Today row",
-    "Reports row",
     "Work card",
+    "Reports row",
     "For you today card",
   ]);
 
@@ -91,9 +91,9 @@ test("the frame's DOM is the narrow reading order; For you today shows once at e
     .toEqual([
       "Check in",
       "Today row",
-      "Reports row",
       "For you today card",
       "Work card",
+      "Reports row",
     ]);
 });
 

@@ -1,4 +1,4 @@
-// @vegastack feature-intro@0.182.1 sha256-vo1+AVorHbh0OOCX9ra7ME1K9W3X4fKSy1O63ifcKo8=
+// @vegastack feature-intro@0.182.1 sha256-0/+d0aVkEKUrwUtEkWQYpj51mBGmWhqDgB0bUvCbBIQ=
 
 "use client";
 
@@ -145,9 +145,7 @@ function FeatureIntroBody({
           {title}
         </Heading>
         {subtitle != null && (
-          <p className="max-w-md text-base text-balance text-muted-foreground">
-            {subtitle}
-          </p>
+          <p className="max-w-md text-base text-muted-foreground">{subtitle}</p>
         )}
       </div>
       <div

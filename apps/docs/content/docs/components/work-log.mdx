@@ -1,0 +1,155 @@
+---
+title: Work Log
+description: "An agent at work: a live header that rolls from step to step, the steps it took, then a past-tense summary that folds."
+audience: public
+registry: work-log
+status: stable
+since: 0.79.0
+a11y: header discloses the steps; live words are polite
+preview: workLog
+---
+
+## Install
+
+<InstallSteps name="work-log" />
+
+## Usage
+
+```tsx
+import { StreamText, WorkLog } from "@/components/ui/work-log";
+
+<WorkLog
+  parts={message.parts}
+  live={running}
+  startedAt={turn.startedAt}
+  summary={turn.summary}
+  open={open}
+  onOpenChange={setOpen}
+/>
+<StreamText streaming={answer.state === "streaming"}>{answer.text}</StreamText>
+```
+
+The header is a dotted ring in the accent, the live step in present tense with the `text-working`
+sweep and a quiet timer: nothing under 5 seconds, then "12s", then "1m 04s" (`formatElapsed`). As
+the work moves on the label swaps with `motion-swap`, and its width follows the new words. When the
+turn settles the ring goes and the header becomes the server's past-tense summary; the steps fold.
+
+Each step is a kind icon (search, read, check, update, draft, send, run) joined to the next by a
+thin connector, then the verb and the record it touched as a plain `InlineChip`, and the result as
+plain muted text. The live step's verb is in the foreground; finished steps are muted and past
+tense. **Colour means state only**: the accent ring while it works, amber when it needs you, red for
+a step that didn't finish. `MessageParts` composes the log for a whole turn.
+
+<ComponentPreview name="workLog" file="components/preview/work-log.tsx" />
+
+## Anatomy
+
+<Anatomy name="work-log" />
+
+## Examples
+
+### Starting
+
+No step yet and under 5 seconds: the plain live words, no timer.
+
+<ComponentPreview
+  name="workLogStarting"
+  file="components/preview/work-log.tsx"
+/>
+
+### Needs you
+
+A step that asks for approval turns the ring amber and holds the timer.
+
+<ComponentPreview
+  name="workLogWaiting"
+  file="components/preview/work-log.tsx"
+/>
+
+### A step didn't finish
+
+A red dot in place of its icon; it unfolds to the plain error. Try again shows only when the host
+passes `onRetryStep`.
+
+<ComponentPreview name="workLogFailed" file="components/preview/work-log.tsx" />
+
+### Answer streaming
+
+`StreamText` sharpens each new word from a soft blur, reserves its first line, and wraps with
+`text-wrap: pretty` only once it completes. Reduced motion shows the words at once.
+
+<ComponentPreview
+  name="workLogStreaming"
+  file="components/preview/work-log.tsx"
+/>
+
+### Finished
+
+Folded by default; the header unfolds it. A step with output (`renderResult`) gets a ⌄ that unfolds
+a preview.
+
+<ComponentPreview name="workLogFolded" file="components/preview/work-log.tsx" />
+
+<ComponentPreview
+  name="workLogUnfolded"
+  file="components/preview/work-log.tsx"
+/>
+
+### Parts
+
+`StepRow`, `StepError` and the turn's `ErrorRow` on their own.
+
+<ComponentPreview name="workLogParts" file="components/preview/work-log.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="WorkLogProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="StepRowProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="StepErrorProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="StreamTextProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="WorkTimerProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/work-log.tsx"
+  name="ChatNoticeRowProps"
+/>
+
+## Accessibility
+
+- The header is a button with `aria-expanded` for the steps; a step's ⌄ is a named button with `aria-expanded`.
+- The live words are announced politely, with who is working when `agentName` is set ("Quote check is working: Updating Q-212"); the timer is hidden from screen readers.
+- A step that didn't finish carries "Didn't finish" on its dot, never colour alone.
+- Reduced motion: no blur, slide or reveal; labels swap at once and the fold is instant. The timer still ticks.
+
+<StatesTested name="work-log" />
+
+## Do / Don't
+
+<DoDont
+  do="Let the server word every step in both tenses, with the record it touched."
+  dont="Guess a step's label on the client, or add a working word."
+/>
+
+<DoDont
+  do="Keep results plain: '21% · floor 18%'."
+  dont="Colour a result, a record or a file type in the log: colour is state only."
+/>

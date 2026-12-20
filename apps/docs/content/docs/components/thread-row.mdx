@@ -34,8 +34,10 @@ A row is two lines: the title with the time, then the last line of the thread. A
 one status, the first of Needs you, Working, Waiting until and unread. A mark says where the thread
 came from — Slack, a check-in, a record — and people who share it stack beside it. An automation's
 thread is one row: its name, then "Last run · Next", "Not run yet", "Not scheduled", or "Paused" first.
-The ⋯ menu shows on hover or focus and always lists Pin, Rename, Share, Mark read and Delete in
-that order, whichever the caller passes. The row shows each action's key; the list binds them. The
+The time and ⋯ share one box (`ItemTrailing swap`): ⋯ takes the time's place on hover, on focus
+within the row and while its menu is open, so no column is kept for it; on touch the time stays and a
+long press on the row opens ⋯. ⋯ always lists Pin, Rename, Share, Mark read and Delete in that
+order, whichever the caller passes. The row shows each action's key; the list binds them. The
 `read` action toggles: it reads Mark read while any of the row's statuses is unread (even under
 Needs you) and Mark unread once it is read, so one `onSelect` flips it. Pin reads Unpin the same
 way on a pinned row.
@@ -45,14 +47,15 @@ way on a pinned row.
 ### A conversation's threads
 
 Pass `state` (the same `ThreadState` as `ThreadLine`) and the row becomes a conversation thread:
-the thread's mark leads the title (the agent's face breathing while it works, ✋ for Needs you, a
-muted ✗-circle failed, a stop square stopped, ✓ done), `summaryLines={2}` gives the summary two
+the thread's status glyph leads the title (`StatusGlyph`: the working ring, the amber Needs you
+ring, the suggested bulb, done, queued while it waits on someone, failed; a muted stop square when
+stopped), `summaryLines={2}` gives the summary two
 lines in the 320px Threads panel and the phone's drawer, and a third line — the state line — shows
 only when the state needs one: the working line, the question with up to four choices, an approval
 with Show details, the failure with Try again, who stopped it with Continue, or how it was resolved.
 The state carries Needs you and Working, so a `status` of those kinds isn't drawn again at the
-right; the unread dot still is. Stop, Resolve and Reopen show on hover or focus beside ⋯. Their
-words, the state line's and each state's spoken name come from `labels` (`ThreadLabels`, see
+right; the unread dot still is. Stop, Resolve and Reopen are the first items of ⋯, each only when
+its handler is passed. Their words, the state line's and each state's spoken name come from `labels` (`ThreadLabels`, see
 Thread Block).
 
 <ComponentPreview
@@ -62,6 +65,23 @@ Thread Block).
 
 <ComponentPreview
   name="threadRowConversationLong"
+  file="components/preview/thread-row.tsx"
+/>
+
+### An agent's threads and suggested threads
+
+`variant="compact"` is the two-line row of an agent's Threads panel and All threads: the title,
+then the state's status word and its reason ("Needs you · Post the result in #sales-quotes?",
+`ThreadStatusWords`). It draws no state line, so choices, approvals, Try again and Continue live in
+the thread.
+
+A suggested thread (`state={{ kind: "suggested", onStart, onDismiss }}`) is one the agent proposes
+from a brief or finished work: it has no `href` until Start creates it, so its title is not a link.
+A small Start pill creates it and opens it (`starting` holds the pill while it does), and Dismiss is
+in ⋯.
+
+<ComponentPreview
+  name="threadRowAgent"
   file="components/preview/thread-row.tsx"
 />
 
@@ -79,6 +99,9 @@ Thread Block).
 />
 
 ### Loading and empty
+
+`ThreadListEmpty` is `Empty tier="page"` with the inbox drawing and "No threads yet"; new code uses
+`Empty` directly (`ThreadListEmpty` is deprecated and stays until R2).
 
 <ComponentPreview
   name="threadRowStates"

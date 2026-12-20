@@ -18,6 +18,7 @@ const steps = [
     "contract fields",
     ["node", "tooling/verify-component-contracts.mjs", "--write"],
   ],
+  ["illustration set", ["node", "tooling/gen-illustrations.mjs"]],
   ["registry", ["pnpm", "-s", "registry:build"]],
   ["contract-derived surfaces", ["node", "tooling/sync-component-derived.mjs"]],
   ["design.md surfaces", ["node", "tooling/sync-design-md.mjs"]],
@@ -25,6 +26,7 @@ const steps = [
   ["toaster mirror", ["node", "tooling/sync-toaster-mirror.mjs"]],
   ["docs changelog", ["node", "tooling/sync-changelog.mjs"]],
   ["runbook page", ["node", "tooling/sync-runbook-page.mjs"]],
+  ["vegastack-words glossary", ["node", "tooling/gen-glossary.mjs"]],
 ];
 
 const status = () =>

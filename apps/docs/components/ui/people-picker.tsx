@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.182.1 sha256-FWyI4HtoKSao9pSmRqbr2C2szJkHEVF35XLW8i47hkA=
+// @vegastack people-picker@0.182.1 sha256-z5Q4U6gT8NoFvPPieGiZZlwm1h7Nsrajs9YID1rkqN8=
 
 "use client";
 
@@ -25,18 +25,15 @@ import {
   PanelSearch,
   PanelSearchField,
 } from "@/components/ui/panel-search";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { MembersStack } from "@/components/ui/members-stack";
 import {
-  PERSON_AVATAR_STACK_RING,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
-import {
-  AgentName,
   agentOf,
   NoNameCards,
+  AgentName,
   PersonName,
 } from "@/components/ui/person-hover-card";
-import { PersonOption } from "@/components/ui/searchable-select";
+import { PersonOption } from "@/components/ui/select";
 import { plainAgentName, plainName } from "@/lib/person-name";
 import {
   Popover,
@@ -48,6 +45,7 @@ import {
   useAsyncSearch,
   type AsyncSearchLoader,
 } from "@/components/ui/use-async-search";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ------------------------------------------------------------------------------------------------
  * PeoplePicker — the ONE picker for people and groups. Every surface that chooses a person (an
@@ -393,13 +391,11 @@ function PeoplePickerRow({
     <PersonOption
       avatar={
         option.icon ? (
-          <span
-            aria-hidden
+          <IconTile
             data-slot="people-picker-icon"
-            className="flex size-6 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-3.5"
-          >
-            {option.icon}
-          </span>
+            icon={option.icon}
+            size={24}
+          />
         ) : (
           <PersonAvatar person={option} aria-hidden />
         )
@@ -946,22 +942,12 @@ export function PeoplePicker<Multiple extends boolean | undefined = false>({
         }
       >
         {chosen.length > 0 ? (
-          <span
-            data-slot="people-picker-avatars"
-            className="flex shrink-0 -space-x-1.5"
-          >
-            {chosen.slice(0, 3).map((o) => (
-              <PersonAvatar
-                key={o.id}
-                person={o}
-                aria-hidden
-                className={cn(
-                  PERSON_AVATAR_STACK_RING,
-                  size === "sm" ? "size-5" : "size-6",
-                )}
-              />
-            ))}
-          </span>
+          <MembersStack
+            popover={false}
+            people={chosen.slice(0, 3)}
+            size={size === "sm" ? 20 : 24}
+            className="shrink-0"
+          />
         ) : null}
         <span
           className={cn(

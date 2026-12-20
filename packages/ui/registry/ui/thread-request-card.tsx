@@ -1,4 +1,4 @@
-// @vegastack thread-request-card@0.182.1 sha256-Y9aLubYfwOb3NVWvb9TuoeOjUiFBtT63mROK9T4E3Ow=
+// @vegastack thread-request-card@0.182.1 sha256-dgSvFxiYT11i5HKV8wmgAa5qXi4C3n3ksNFRuS1SXmw=
 
 "use client";
 
@@ -8,9 +8,14 @@ import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { ChatMenu, ChatMenuItem } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AppLink } from "@/components/ui/link-provider";
-import { RespondStep, type RequestAnswer } from "@/components/ui/respond";
+import { AnswerStep, type RequestAnswer } from "@/components/ui/answer-menu";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { AgentActivityMark } from "@/components/ui/agent-activity";
 import { ThreadBlock } from "@/components/ui/thread-block";
@@ -149,7 +154,7 @@ function RequestLine({
                 <AgentActivityMark state="working" />
               </span>
               {/* MOT-19: the live words carry the sweep until the run ends. */}
-              <span className="shimmer-live">Running</span>
+              <span className="shimmer-live">Working</span>
             </>
           ) : result === "done" ? (
             <span>
@@ -377,33 +382,34 @@ function ThreadRequestCard({
       );
     } else if (group === "always") {
       groups.push(
-        <ChatMenu
-          key="always"
-          trigger={
-            <Button
-              data-answer="always"
-              variant={filledAlways ? "default" : "outline"}
-              disabled={busy}
-            >
-              Always allow
-              <ChevronDown
-                aria-hidden="true"
-                data-icon="inline-end"
-                strokeWidth={1.5}
+        <DropdownMenu key="always" density="compact">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                data-answer="always"
+                variant={filledAlways ? "default" : "outline"}
+                disabled={busy}
               />
-            </Button>
-          }
-        >
-          {always.map((choice) => (
-            <ChatMenuItem
-              key={choice.id}
-              hint={choice.line}
-              onSelect={() => void answer(choice.id)}
-            >
-              {choice.label}
-            </ChatMenuItem>
-          ))}
-        </ChatMenu>,
+            }
+          >
+            Always allow
+            <ChevronDown
+              aria-hidden="true"
+              data-icon="inline-end"
+              strokeWidth={1.5}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {always.map((choice) => (
+              <DropdownMenuItem
+                key={choice.id}
+                onClick={() => void answer(choice.id)}
+              >
+                <AnswerRow label={choice.label} hint={choice.line} />
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>,
       );
     } else if (group === "save_draft") {
       groups.push(
@@ -432,37 +438,38 @@ function ThreadRequestCard({
               {decline.label}
             </Button>
           ) : null}
-          <ChatMenu
-            align="end"
-            trigger={
-              <Button
-                ref={declineMoreRef}
-                data-answer="decline-more"
-                size="icon"
-                variant="ghost"
-                disabled={busy}
-                aria-label="More ways to decline"
-                className="w-6 text-muted-foreground"
-              >
-                <ChevronDown aria-hidden="true" strokeWidth={1.5} />
-              </Button>
-            }
-          >
-            {decline ? (
-              <ChatMenuItem onSelect={() => setNoting(true)}>
-                {DECLINE_WITH_NOTE}
-              </ChatMenuItem>
-            ) : null}
-            {blocks.map((choice) => (
-              <ChatMenuItem
-                key={choice.id}
-                hint={choice.line}
-                onSelect={() => void answer(choice.id)}
-              >
-                {choice.label}
-              </ChatMenuItem>
-            ))}
-          </ChatMenu>
+          <DropdownMenu density="compact">
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  ref={declineMoreRef}
+                  data-answer="decline-more"
+                  size="icon"
+                  variant="ghost"
+                  disabled={busy}
+                  aria-label="More ways to decline"
+                  className="w-6 text-muted-foreground"
+                />
+              }
+            >
+              <ChevronDown aria-hidden="true" strokeWidth={1.5} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {decline ? (
+                <DropdownMenuItem onClick={() => setNoting(true)}>
+                  <AnswerRow label={DECLINE_WITH_NOTE} />
+                </DropdownMenuItem>
+              ) : null}
+              {blocks.map((choice) => (
+                <DropdownMenuItem
+                  key={choice.id}
+                  onClick={() => void answer(choice.id)}
+                >
+                  <AnswerRow label={choice.label} hint={choice.line} />
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </ButtonGroup>,
       );
     }
@@ -507,7 +514,7 @@ function ThreadRequestCard({
                 closeNote();
               }}
             >
-              <RespondStep
+              <AnswerStep
                 answer={noteStep}
                 submitting={busy}
                 error={message}
@@ -564,6 +571,26 @@ function ThreadRequestCard({
       </ThreadBlock>
       <Announcer />
     </>
+  );
+}
+
+/** A compact menu row: the words, and the hint as a quiet second line. */
+function AnswerRow({
+  label,
+  hint,
+}: {
+  label: React.ReactNode;
+  hint?: React.ReactNode;
+}) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="min-w-0 truncate">{label}</span>
+      {hint != null ? (
+        <span className="line-clamp-2 max-w-64 min-w-0 text-xs text-pretty text-muted-foreground">
+          {hint}
+        </span>
+      ) : null}
+    </span>
   );
 }
 

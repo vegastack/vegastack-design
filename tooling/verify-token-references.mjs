@@ -14,7 +14,7 @@
 //   with no definition, compiling to nothing, in silence.
 //
 // WHAT COUNTS AS DEFINED
-//   1. Anything in the built `@vegastack/design-tokens/theme.css` or `utilities.css` — the contract
+//   1. Anything in the built `@vegastack/design-tokens/theme.css`, `utilities.css` or `base.css` — the contract
 //      consumers get.
 //      Built, not authored, so a token that fails to survive the Style Dictionary build is not
 //      "defined" here either.
@@ -41,6 +41,9 @@ const THEME = join(ROOT, "packages/design-tokens/dist/theme.css");
 // The shipped utilities declare the custom properties they read (BRD-12 `row-fill`: `--row-fill-color`
 // and `--row-fill-layer`), so a component that sets one is naming a real, published contract.
 const UTILITIES = join(ROOT, "packages/design-tokens/dist/utilities.css");
+// The shipped base layer declares the variables it switches globally: reduced motion sets
+// `--motion-travel` (and `--page-lift`) to zero, and the parts that travel read it with a 1 fallback.
+const BASE = join(ROOT, "packages/design-tokens/dist/base.css");
 // Tailwind v4 ships its own default theme as CSS custom properties (`--spacing`, `--container-*`,
 // `--color-*`, `--text-*`, …). A component that consumes one is consuming a real, defined variable,
 // so the contract for this gate is BOTH themes. Resolved rather than vendored so a Tailwind upgrade
@@ -133,6 +136,22 @@ const RUNTIME_VARIABLES = new Set([
   "--toaster-offset-bottom",
 ]);
 
+// Variables a SCOPE sets at run time, read outside it too: a file may read one only with a fallback
+// (`var(--agent, var(--unread))`), never bare, since outside the scope a bare read is dropped
+// (R1 Codex tooling #13). `ThreadMessage`'s agent scope (COL-35) sets `--agent` from the agent's
+// face; a thread drawing (`Illustration`, DS-2.23) reads it with `--unread` as the fallback.
+const SCOPED_VARIABLES = new Set(["--agent"]);
+
+/** The scoped variables a file reads with no fallback: `var(--x)` or the shorthand `(--x)`. */
+function bareScopedReads(rawSource) {
+  const source = withoutComments(rawSource);
+  const bare = new Map();
+  for (const match of source.matchAll(/\((?:\s*)(--[a-z0-9-]+)\s*\)/g))
+    if (SCOPED_VARIABLES.has(match[1]) && !bare.has(match[1]))
+      bare.set(match[1], source.slice(0, match.index).split("\n").length);
+  return bare;
+}
+
 // Chart series colours are CONSUMER data: `chart.tsx` writes `--color-<seriesKey>` from the
 // `ChartConfig` the application passes, and the fixtures that demonstrate it name their own series
 // (`--color-desktop`, `--color-requests`). The key is the consumer's, so no contract can list it.
@@ -165,6 +184,7 @@ function contractTokens() {
   return new Set([
     ...declaredIn(THEME),
     ...declaredIn(UTILITIES),
+    ...declaredIn(BASE),
     ...declaredIn(TAILWIND_THEME),
   ]);
 }
@@ -241,6 +261,16 @@ function fileProblems(relative, source, contract, siblings = new Set()) {
     if (local.has(token)) continue;
     if (siblings.has(token)) continue;
     if (RUNTIME_VARIABLES.has(token)) continue;
+    if (SCOPED_VARIABLES.has(token)) {
+      const bareLine = bareScopedReads(source).get(token);
+      if (bareLine)
+        problems.push(
+          `${relative}:${bareLine} reads ${token} with no fallback. It is set only inside its scope ` +
+            `(an agent's thread); outside it the declaration is dropped. Read it as ` +
+            `var(${token}, <fallback>) or declare it in this file.`,
+        );
+      continue;
+    }
     if (CHART_SERIES_FILES.test(relative) && CHART_SERIES.test(token)) continue;
     problems.push(
       `${relative}:${line} references ${token}, which is not in the built token contract ` +

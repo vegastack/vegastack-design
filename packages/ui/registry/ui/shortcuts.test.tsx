@@ -5,14 +5,8 @@ import { expect, test, vi } from "vitest";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { Sheet, SheetContent, SheetTitle } from "./sheet";
-import {
-  ShortcutKeys,
-  ShortcutLayer,
-  ShortcutProvider,
-  shortcutTokens,
-  useShortcut,
-  useShortcutList,
-} from "./shortcuts";
+import { ShortcutKeys, shortcutTokens, useShortcutList } from "./shortcut-keys";
+import { ShortcutLayer, ShortcutProvider, useShortcut } from "./shortcuts";
 
 function Binding(props: Parameters<typeof useShortcut>[0]) {
   useShortcut(props);

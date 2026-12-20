@@ -1,4 +1,4 @@
-// @vegastack stat@0.182.1 sha256-ccyfoLjzHRdkiXgvNQoFv0bshH6+/CoJaYPclv1vghI=
+// @vegastack stat@0.182.1 sha256-YMt1oZhsODJlSxeE7MJyqvj5CytbQsPUVokMLZD9054=
 
 "use client";
 
@@ -6,8 +6,18 @@ import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
 import { cva } from "class-variance-authority";
 import { cn } from "@vegastack/design";
+import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { metricSlot } from "@/lib/chart-tones";
+import {
+  deltaTone,
+  type StatDeltaTone,
+  type StatGoodDirection,
+} from "@/lib/number-format";
+
+// Server-safe in number-format (a server-rendered PeriodSummary or ChangeLine calls it); stat keeps
+// exporting them for its own callers.
+export { deltaTone, type StatDeltaTone, type StatGoodDirection };
 
 /* ------------------------------------------------------------------------------------------------
  * Stat — a labelled value block (Wave 2c, from the app-teardown record-highlights pattern):
@@ -164,40 +174,21 @@ export type StatEmptyProps = React.ComponentPropsWithRef<"div">;
 
 /**
  * `StatEmpty` — the honest empty value ("No connection", "No group"): a muted,
- * contrast-safe phrase instead of a dash or a zero that would read as data.
+ * contrast-safe phrase instead of a dash or a zero that would read as data. The one `Empty` at
+ * `inline`.
+ * @deprecated Use `<Empty tier="inline" title="No connection" />`. Retired in R2.
  * @example <StatEmpty>No connection</StatEmpty>
  */
 export function StatEmpty({ className, children, ...props }: StatEmptyProps) {
   return (
-    <div
+    <Empty
+      tier="inline"
       data-slot="stat-empty"
-      className={cn("text-sm text-muted-foreground", className)}
+      title={children ?? "No data"}
+      className={className}
       {...props}
-    >
-      {children ?? "No data"}
-    </div>
+    />
   );
-}
-
-/** Which way a metric is better: up (people, tasks done), down (failures, cost), or neither. */
-export type StatGoodDirection = "up" | "down" | "none";
-
-/** How a change reads: good, bad, or neither. */
-export type StatDeltaTone = "positive" | "negative" | "neutral";
-
-/**
- * The tone of a change, from which way it went and which way the metric is better. No change is
- * neutral, and so is any move of a metric with no better direction: direction alone is never a
- * judgement (polish micro-craft 11).
- *
- * @example deltaTone("down", "down") // "positive": fewer failures
- */
-export function deltaTone(
-  direction: "up" | "down" | "flat",
-  goodDirection: StatGoodDirection = "none",
-): StatDeltaTone {
-  if (direction === "flat" || goodDirection === "none") return "neutral";
-  return direction === goodDirection ? "positive" : "negative";
 }
 
 /** Props for a directional change line beneath a statistic. */
@@ -391,7 +382,12 @@ export function StatGroup({
               ) : item.value === null ? (
                 <>
                   <StatValue aria-hidden>—</StatValue>
-                  <StatEmpty className="text-xs">{errorLabel}</StatEmpty>
+                  <Empty
+                    tier="inline"
+                    data-slot="stat-empty"
+                    title={errorLabel}
+                    className="text-xs"
+                  />
                 </>
               ) : (
                 <StatValue>{formatValue(item.value)}</StatValue>

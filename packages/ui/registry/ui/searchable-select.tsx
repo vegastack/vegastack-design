@@ -1,15 +1,20 @@
-// @vegastack searchable-select@0.182.1 sha256-u0ryibZ0IAxSs3yaugLedHUMGSWEyBWBvgsIZsPWd2o=
+// @vegastack searchable-select@0.176.0 sha256-KTH/LEW6xYu1tsYb7T07BapOokI/G+5TOGcHuNGueGw=
 
 "use client";
 
 import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { CheckIcon, ChevronsUpDown, MinusIcon, X } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronsUpDown,
+  MinusIcon,
+  SearchIcon,
+  X,
+} from "lucide-react";
 import { cn, mergeRefs } from "@vegastack/design";
 import {
   Combobox,
   ComboboxValue,
-  ComboboxInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxList,
@@ -31,6 +36,16 @@ import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { LoadMore, type LoadMoreState } from "@/components/ui/load-more";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+
+/**
+ * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
+ * and small type, no box and no focus ring; the caret shows where typing goes and the list below
+ * is its context. Select search and RecordPicker draw the same row.
+ */
+const PICKER_SEARCH =
+  "m-1.5 mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+const PICKER_SEARCH_INPUT =
+  "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 // Bundlers replace `process.env.NODE_ENV` at build time; declared here so consumers without
 // @types/node still type-check the dev-only warning below.
@@ -484,6 +499,8 @@ function OptionSkeletons({
 }
 
 /**
+ * @deprecated Use `<Select search …>` with the same props (DS-2.29). Retires in R2.
+ *
  * `SearchableSelect` — a searchable, single-select picker that looks like a `Select` and behaves
  * like a `Combobox`: a full-width trigger showing the current selection, a panel with a search
  * field at its head, filtered rows with a check on the selected one, and an optional clear control.
@@ -1137,16 +1154,20 @@ export function SearchableSelect<
           )}
         >
           {searchable ? (
-            <ComboboxInput
-              showTrigger={false}
-              aria-label={searchLabel}
-              // Inside a `Field`, Base UI hands the Field label's id to the combobox input as
-              // `aria-labelledby`, which outranks `aria-label`: the search box answered to the
-              // trigger's name ("Assignee"). The trigger is the control the Field names; an
-              // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
-              aria-labelledby={undefined}
-              placeholder={searchPlaceholder}
-            />
+            <div data-slot={`${slot}-search`} className={PICKER_SEARCH}>
+              <SearchIcon aria-hidden />
+              <BaseCombobox.Input
+                data-slot="combobox-input"
+                className={PICKER_SEARCH_INPUT}
+                aria-label={searchLabel}
+                // Inside a `Field`, Base UI hands the Field label's id to the combobox input as
+                // `aria-labelledby`, which outranks `aria-label`: the search box answered to the
+                // trigger's name ("Assignee"). The trigger is the control the Field names; an
+                // explicit `undefined` wins Base UI's prop merge (API-26's recipe on the toggle).
+                aria-labelledby={undefined}
+                placeholder={searchPlaceholder}
+              />
+            </div>
           ) : null}
           {/* The polite status region (API-27): mounted for the panel's life, only its text
               changes, and a sibling of the list (never inside the listbox). Screen-reader only: the

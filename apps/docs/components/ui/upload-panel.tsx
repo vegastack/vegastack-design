@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.182.1 sha256-pcUx8VXash8IIOJxz6WCBKUdFy8Bn/Njbq9Xx/zc49w=
+// @vegastack upload-panel@0.182.1 sha256-LwEgkTdBnwfchEJL01hgLIUymKFnlYNRnzTzRMH3nPM=
 
 "use client";
 
@@ -9,7 +9,6 @@ import {
   CircleAlertIcon,
   CircleCheckIcon,
   ClockIcon,
-  FolderIcon,
   LoaderIcon,
   XIcon,
 } from "lucide-react";
@@ -38,9 +37,10 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { FileTypeIcon, formatBytes } from "@/lib/file-kind";
 import { formatBytesProgress, formatTimeLeft } from "@/lib/upload-progress";
+import { FileTile } from "@/components/ui/file-tile";
 
 /* ---
 `UploadPanel` is the one place a person watches their uploads: a card pinned bottom-end that lists
@@ -565,14 +565,13 @@ export function UploadItem({
           }
         />
       ) : (
-        <span className="grid size-8 shrink-0 place-items-center rounded-tile bg-muted">
-          <FileTypeIcon
-            contentType={file.contentType}
-            name={file.name}
-            tinted={file.status !== "cancelled"}
-            className="size-4"
-          />
-        </span>
+        <FileTile
+          contentType={file.contentType}
+          name={file.name}
+          mono={file.status === "cancelled"}
+          size={32}
+          aria-hidden
+        />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <UploadName name={file.name} />
@@ -718,9 +717,7 @@ export function UploadGroup({
       {...props}
     >
       <div className="group/upload-row flex min-h-13 items-center gap-3 px-4 py-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-tile bg-muted">
-          <FolderIcon aria-hidden className="size-4 text-muted-foreground" />
-        </span>
+        <FileTile kind="folder" size={32} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-sm" title={folder.name}>
             {folder.name}
@@ -881,7 +878,7 @@ export function UploadPanel({
     () => ({ ...DEFAULT_LABELS, ...labelOverrides }),
     [labelOverrides],
   );
-  const viewportMobile = useIsMobile();
+  const viewportMobile = useMediaQuery("(max-width: 767px)");
   const mobile = compact ?? viewportMobile;
   const { announce, Announcer } = useAnnouncer();
   const [root, setRoot] = React.useState<HTMLElement | null>(null);

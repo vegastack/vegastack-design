@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "first-line",
+  "title": "First Line",
+  "description": "A record's first activity line when made from a sentence: who made it and how, the time, and each decision.",
+  "dependencies": [
+    "lucide-react@^1.47.0",
+    "@vegastack/design@^0.43.0",
+    "@vegastack/design-tokens@^0.43.0"
+  ],
+  "registryDependencies": [
+    "@vegastack/decisions-sent",
+    "@vegastack/decision-line"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/first-line.tsx",
+      "content": "// @vegastack first-line@0.183.0 sha256-nDDC0NX8OywwMr3CbGVULLE9dfClpm7TGYShJA+7k2s=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport { Sparkles } from \"lucide-react\";\nimport { DecisionsSent } from \"@/components/ui/decisions-sent\";\nimport type { Decision } from \"@/components/ui/decision-line\";\n\n/* ---\n`FirstLine` is a record's first activity line when it was made from a sentence: who made it and\nhow (\"You created this from one sentence\"), the time, and every decision with who made it, in the\nsame quiet rows as `DecisionsSent`.\n--- */\n\n/** Props accepted by `FirstLine`. */\nexport interface FirstLineProps extends Omit<\n  React.ComponentProps<\"div\">,\n  \"children\"\n> {\n  /** Who made it and how: `<><b>You</b> created this from one sentence</>`. */\n  activity: React.ReactNode;\n  /** When, at the line's end. @default undefined */\n  time?: React.ReactNode;\n  /** What smart input decided. @default [] */\n  decisions?: readonly Decision[];\n}\n\n/**\n * `FirstLine` — a record's first activity line, with its decisions.\n *\n * @example\n * <FirstLine activity={<><b>You</b> created this from one sentence</>} time=\"10:42\" decisions={decisions} />\n */\nexport function FirstLine({\n  activity,\n  time,\n  decisions = [],\n  className,\n  ...props\n}: FirstLineProps) {\n  return (\n    <div\n      data-slot=\"first-line\"\n      {...props}\n      className={cn(\"flex gap-3 text-sm\", className)}\n    >\n      <span className=\"flex w-6 shrink-0 justify-center self-start pt-0.75\">\n        <Sparkles aria-hidden className=\"size-3.5 text-tag-purple-text\" />\n      </span>\n      <div className=\"min-w-0 flex-1\">\n        <div className=\"flex items-baseline gap-2 leading-5\">\n          <span className=\"min-w-0 text-muted-foreground [&_b]:font-medium [&_b]:text-foreground\">\n            {activity}\n          </span>\n          <span className=\"flex-1\" />\n          {time ? (\n            <span className=\"shrink-0 text-xs text-muted-foreground tabular-nums\">\n              {time}\n            </span>\n          ) : null}\n        </div>\n        <DecisionsSent decisions={decisions} className=\"mt-1\" />\n      </div>\n    </div>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/first-line.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A record's first activity when made from a sentence.",
+    "whenNotToUse": "Later activity (ActivityFeed).",
+    "version": "0.183.0",
+    "integrity": "sha256-nDDC0NX8OywwMr3CbGVULLE9dfClpm7TGYShJA+7k2s="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:ui"
+}

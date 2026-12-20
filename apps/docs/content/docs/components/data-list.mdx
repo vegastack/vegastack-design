@@ -1021,6 +1021,15 @@ grouping, inline editing, multi-key sort, column management, virtualization — 
 [`DataGrid`](/docs/components/data-grid), and the Kanban tier is
 [`Board`](/docs/components/board); this primitive stays the presentational default.
 
+### Trailing fact and ⋯
+
+`trailing` puts the row's fact (a date, a count) in the last cell. With `rowActions` the fact and the ⋯ share that cell: the ⋯ takes the fact's place on hover, on focus within the row and while its menu is open, so no 48px column is reserved (API-66); on touch the ⋯ shows. `variant="sections"` draws the section rows as plain text rows with their count, no band.
+
+<ComponentPreview
+  name="dataListTrailing"
+  file="components/preview/data-list.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -1088,12 +1097,13 @@ fit, above). Upstream's `TableCell` is `whitespace-nowrap`, so `DataList` spells
 cell rather than relying on an inherited default. In the first column two shapes are unreadable
 when broken, so they stay on one line there too, until the table is squeezed:
 
-- `align: "end"` — the numeric convention. Give a number column `className: "tabular-nums"` too,
-  so its digits line up in the regular font.
+- `numeric: true` — the numeric convention (API-68): a count, an amount, a size or a date ends on
+  the inline end in tabular figures, so its digits line up in the regular font, and on a `line`
+  meta line it keeps its whole width. `align` still wins when you set it.
 - `mono: true` — for codes and IDs only (an order reference, a ticket key): renders values in the
   mono face (`font-mono text-sm tabular-nums`) and pins them to one line. `mono` styles body cells
   only: the header is a label and stays in the sans face. A count, a date or an amount is a number,
-  not an identifier — use `align: "end"` with `tabular-nums` instead.
+  not an identifier — use `numeric: true` instead.
 
 `nowrap` overrides the default in either direction: `nowrap: true` pins the first column to one
 line, and `nowrap: false` lets another column wrap between words (never inside one), sharing the

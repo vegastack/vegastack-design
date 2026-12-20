@@ -1,13 +1,13 @@
-// @vegastack button@0.182.1 sha256-Xtl3PiR0tr9ekodQ5DaYUazvAJyMpLeaOwJKp+vjUrU=
+// @vegastack button@0.182.1 sha256-CdwCZ9yUCt+DH7JXX+eajUH+qu2HJozvs6t1ZxldX9I=
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
 
-import { Spinner } from "@/components/ui/spinner";
+import { ButtonPending } from "@/components/ui/button-pending";
 
 const buttonRecipe = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,translate] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:translate-y-px aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-instant ease-standard select-none pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:[:is(button,a[href],input,select,textarea,[role=button])+&]:after:start-0 pointer-coarse:[&:has(+:is(button,a[href],input,select,textarea,[role=button]))]:after:end-0 active:not-aria-[haspopup]:not-data-disabled:scale-97 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 data-disabled:not-data-loading:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,6 +22,13 @@ const buttonRecipe = cva(
         destructive:
           "bg-destructive/10 text-destructive-text hover:bg-destructive/20 active:not-data-disabled:bg-destructive/25 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:active:not-data-disabled:bg-destructive/35",
         link: "text-ink underline-offset-4 hover:underline",
+        /**
+         * API-70 (DS-2.31): an action inside a line of text or under a field ("Show all",
+         * "Clear", "Add a note") — no height, padding or fill, muted ink that turns to foreground
+         * under the pointer, and a 44px hit area on touch. `link` stays for underlined prose links.
+         */
+        inline:
+          "text-muted-foreground hover:text-foreground aria-expanded:text-foreground [&_svg:not([class*='text-']):not([data-icon-tone])]:text-current",
       },
       size: {
         default:
@@ -46,6 +53,14 @@ const buttonRecipe = cva(
         pill: "rounded-capsule",
       },
     },
+    compoundVariants: [
+      {
+        // Last, so it wins over every size's height, padding and hit-area inset.
+        variant: "inline",
+        class:
+          "h-auto gap-1 rounded-inline p-0 has-data-[icon=inline-end]:pe-0 has-data-[icon=inline-start]:ps-0 pointer-coarse:after:-inset-3 active:not-aria-[haspopup]:not-data-disabled:scale-100",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -94,21 +109,9 @@ function Button({
       className={buttonVariants({ variant, size, shape, className })}
       {...props}
     >
-      {loading ? (
-        <>
-          <span
-            aria-hidden
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <Spinner aria-label={undefined} />
-          </span>
-          <span className="inline-flex items-center justify-center gap-[inherit] opacity-0">
-            {children}
-          </span>
-        </>
-      ) : (
-        children
-      )}
+      {/* The file stays server-safe, so `buttonVariants` can be called from a server component;
+          only the delayed spinner (T4, DS-2.15) is a client part, mounted while loading. */}
+      {loading ? <ButtonPending>{children}</ButtonPending> : children}
     </ButtonPrimitive>
   );
 }

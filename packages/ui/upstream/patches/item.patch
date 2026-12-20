@@ -1,11 +1,20 @@
 # component: item
-# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-1, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27
+# decisions: A11Y-7, API-16, API-19, API-20, API-29, DOC-2, FOC-13, FOC-6, LAY-11, API-37, COL-24, INT-4, LAY-20, BRD-12, COL-27, MOT-16, LAY-27, API-65, API-66, LAY-34, API-67
 # hunks:
+#   LAY-34 (DS-2.31): `ItemContent` is `min-w-0`; `ItemTitle lines` (1 or 2) ends in an ellipsis.
+#   API-67 (DS-2.31): `ItemSkeleton`, a row's placeholder at the row's size (a list item inside an `ItemGroup`).
+#   API-65 (DS-2.35, design Search ds line): `Item` takes `media`, one of the system's marks (IconTile,
+#     FileTile, Logo, an avatar), drawn in `ItemMedia variant="mark"` and sized from the row (40 · 32 at
+#     `sm` · 28 at `xs`).
+#   API-66 (DS-2.33, slop 1–2): `ItemTrailing` holds the row's trailing fact; with `swap` the fact and its
+#     ⋯ share one grid box, the ⋯ shown on hover, focus-within or an open menu (never on touch, where the
+#     host uses swipe or long-press), so no gutter is reserved. Replaces the retired API-33.
 #   LAY-27 (Regent operator 2026-12-15, polish micro-craft 1–3): a row of several lines holds
 #     `ItemActions` on its first line (`self-start` in a 20px box), the rule `ItemMedia` already
 #     follows, so a chevron or count never centres on the whole block.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the row's colour transition is `duration-instant
-#     ease-standard` (upstream's `duration-100`).
+#     ease-standard` (upstream's `duration-100`); its fold reads `duration-layout` (DS-2.6 retires
+#     `duration-slow`).
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -35,7 +44,7 @@
 #           text-muted-foreground`, polymorphic through `render`). `ItemGroup` reads a label that
 #           is its immediately preceding sibling after mount and points `aria-labelledby` at it;
 #           a caller's own `aria-label`/`aria-labelledby` always wins.
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
 #     focus-visible:ring-ring/50` is removed from `itemVariants`. `base.css` owns the one
 #     `:focus-visible` outline and nothing restates it; `outline-none` would suppress it.
 #   LAY-11: `line-clamp-1` is removed from `ItemTitle`. It sits on the same element as `flex`,
@@ -51,10 +60,10 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..196d35e 100644
+index edb2ea3..2030d6c 100644
 --- a/item.tsx
 +++ b/item.tsx
-@@ -1,23 +1,81 @@
+@@ -1,23 +1,100 @@
 -import * as React from "react"
 -import { mergeProps } from "@base-ui/react/merge-props"
 -import { useRender } from "@base-ui/react/use-render"
@@ -70,6 +79,7 @@ index edb2ea3..196d35e 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +
 +import { Separator } from "@/components/ui/separator";
++import { Skeleton } from "@/components/ui/skeleton";
 +import { TruncationFocusProvider } from "@/components/ui/truncated-text";
 +
 +/**
@@ -81,13 +91,26 @@ index edb2ea3..196d35e 100644
 + */
 +const ItemGroupContext = React.createContext(false);
 +
++/** DS-2.29: the size a group gives its rows (`ItemGroup size`); an `Item`'s own `size` wins. */
++const ItemGroupSizeContext = React.createContext<
++  "default" | "sm" | "xs" | undefined
++>(undefined);
++
 +function ItemGroup({
 +  className,
 +  children,
 +  ref,
 +  variant = "default",
++  size,
 +  ...props
 +}: React.ComponentProps<"div"> & {
++  /**
++   * The size of the rows inside (an `Item`'s own `size` wins). `xs` (DS-2.29, absorbs `EntryList`):
++   * a short list of plain entries in a sheet, a dialog or a popover — 14px text, muted details and
++   * small actions at the end of each line, rows flush with the container and 4px apart.
++   * @default undefined (each row's own size)
++   */
++  size?: "default" | "sm" | "xs";
 +  /**
 +   * `flush` (API-37, LAY-20): rows bled 8px into the enclosing card's padding (`-mx-2`, each row
 +   * `px-2`), so a row's text lines up with the card's own content while its hover fill stops 8px
@@ -126,13 +149,16 @@ index edb2ea3..196d35e 100644
        role="list"
        data-slot="item-group"
 +      data-variant={variant}
++      data-size={size}
        className={cn(
 -        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
 -        className
 +        "group/item-group flex flex-col",
 +        variant === "flush"
 +          ? "-mx-2 w-auto gap-px"
-+          : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
++          : size === "xs"
++            ? "w-full min-w-0 gap-1 [&_[data-slot=item]]:px-0 [&_[data-slot=item]]:py-0.5"
++            : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
 +        className,
        )}
        {...props}
@@ -140,14 +166,16 @@ index edb2ea3..196d35e 100644
 -  )
 +    >
 +      <ItemGroupContext.Provider value={true}>
-+        {children}
++        <ItemGroupSizeContext.Provider value={size}>
++          {children}
++        </ItemGroupSizeContext.Provider>
 +      </ItemGroupContext.Provider>
 +    </div>
 +  );
  }
  
  function ItemSeparator({
-@@ -28,48 +86,82 @@ function ItemSeparator({
+@@ -28,48 +105,96 @@ function ItemSeparator({
      <Separator
        data-slot="item-separator"
        orientation="horizontal"
@@ -198,16 +226,27 @@ index edb2ea3..196d35e 100644
  function Item({
    className,
    variant = "default",
-   size = "default",
+-  size = "default",
++  size: sizeProp,
    render,
 +  children,
 +  highlighted = false,
++  media,
    ...props
 -}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
 -  return useRender({
 +}: useRender.ComponentProps<"div"> &
-+  VariantProps<typeof itemVariants> & { highlighted?: boolean }) {
++  VariantProps<typeof itemVariants> & {
++    highlighted?: boolean;
++    /**
++     * API-65: the row's leading mark (`IconTile`, `FileTile`, `Logo`, an avatar), sized from the
++     * row: 40px, 32px at `sm`, 28px at `xs`.
++     */
++    media?: React.ReactNode;
++  }) {
 +  const inGroup = React.useContext(ItemGroupContext);
++  const groupSize = React.useContext(ItemGroupSizeContext);
++  const size = sizeProp ?? groupSize ?? "default";
 +  // A11Y-7 (amended): a row rendered as anything but a `div` — a link, a button — owns a role
 +  // of its own, and `listitem` would overwrite it. Such a row keeps its role and the `listitem`
 +  // moves to a wrapper instead. Its truncated cells (`TruncatedText`, `RelativeTime`) are not
@@ -228,15 +267,19 @@ index edb2ea3..196d35e 100644
 +          itemVariants({ variant, size }),
 +          // API-29: the "just changed" flash — the selected wash, eased in; clear the flag after a
 +          // moment to return the row to rest.
-+          highlighted && "bg-state-selected duration-slow",
++          highlighted && "bg-state-selected duration-layout",
 +          className,
 +        ),
 +        children: control ? (
 +          <TruncationFocusProvider focusable={false}>
++            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
 +            {children}
 +          </TruncationFocusProvider>
 +        ) : (
-+          children
++          <>
++            {media ? <ItemMedia variant="mark">{media}</ItemMedia> : null}
++            {children}
++          </>
 +        ),
        },
 -      props
@@ -244,7 +287,7 @@ index edb2ea3..196d35e 100644
      ),
      render,
      state: {
-@@ -77,25 +169,32 @@ function Item({
+@@ -77,25 +202,34 @@ function Item({
        variant,
        size,
      },
@@ -270,6 +313,8 @@ index edb2ea3..196d35e 100644
          image:
 -          "size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
 +          "size-10 overflow-hidden rounded-tile group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
++        // API-65: one of the system's marks (IconTile, FileTile, Logo, an avatar), sized from the row.
++        mark: "size-10 group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-7 *:size-full",
        },
      },
      defaultVariants: {
@@ -282,7 +327,7 @@ index edb2ea3..196d35e 100644
  
  function ItemMedia({
    className,
-@@ -109,7 +208,7 @@ function ItemMedia({
+@@ -109,7 +243,7 @@ function ItemMedia({
        className={cn(itemMediaVariants({ variant, className }))}
        {...props}
      />
@@ -291,11 +336,14 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -118,11 +217,11 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -117,48 +251,328 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+     <div
        data-slot="item-content"
        className={cn(
-         "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
 -        className
++        // LAY-34 (DS-2.31): `min-w-0`, so a long title truncates inside the row instead of pushing it.
++        "flex min-w-0 flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
 +        className,
        )}
        {...props}
@@ -304,23 +352,46 @@ index edb2ea3..196d35e 100644
 +  );
  }
  
- function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
-@@ -130,35 +229,84 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
++/**
++ * LAY-34 (DS-2.31): a row's title takes one line, or two with `lines={2}`, and ends in an
++ * ellipsis; the app never restates `truncate` or `wrap-anywhere`. Text alone clamps as a block; a
++ * title holding elements (an icon, a badge) stays a row of them and clips at the row's end.
++ */
++function ItemTitle({
++  className,
++  lines = 1,
++  children,
++  ...props
++}: React.ComponentProps<"div"> & {
++  /** How many lines the title may take before its ellipsis. @default 1 */
++  lines?: 1 | 2;
++}) {
++  const text = typeof children === "string" || typeof children === "number";
+   return (
      <div
        data-slot="item-title"
++      data-lines={lines}
        className={cn(
 -        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
 -        className
-+        "flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
++        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
++        text
++          ? lines === 2
++            ? "line-clamp-2 block wrap-anywhere"
++            : "block truncate"
++          : "overflow-hidden",
 +        className,
        )}
        {...props}
-     />
+-    />
 -  )
++    >
++      {children}
++    </div>
 +  );
- }
- 
--function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
++}
++
 +/**
 + * API-19 — a row that owns an accessible description (a command option, a menu item, a select
 + * option) provides a register function here; an `ItemDescription` inside it reports its `id`,
@@ -347,8 +418,9 @@ index edb2ea3..196d35e 100644
 +  const [id, setId] = React.useState("");
 +  const register = React.useCallback((next?: string) => setId(next ?? ""), []);
 +  return { id, register: own ? null : register };
-+}
-+
+ }
+ 
+-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
 +function ItemDescription({
 +  className,
 +  id: idProp,
@@ -396,10 +468,218 @@ index edb2ea3..196d35e 100644
      />
 -  )
 +  );
++}
++
++/** How long a touch holds still on a row before its ⋯ menu opens (the platforms' long press). */
++const LONG_PRESS_MS = 500;
++/** How far (px) a held touch may drift and still count as a press, not a scroll. */
++const LONG_PRESS_SLOP = 10;
++/** The compatibility mouse events a touch's release can send after a long press. */
++const SWALLOWED = ["mousedown", "mouseup", "click"] as const;
++/** A row's own controls: a long press that starts on one is that control's, not the row's. */
++const ROW_CONTROLS =
++  'button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="menuitem"], [contenteditable="true"], [contenteditable=""]';
++
++/**
++ * API-66, no audience lost: a touch's long press on the row (and the `contextmenu` a touch sends,
++ * Android's long press) opens the row's ⋯ menu, whatever the host. The row is the nearest
++ * `group/item`, the same element the swap's CSS reads. A press that moves is a scroll; a press on
++ * one of the row's own controls is that control's; the mouse events the release still sends are
++ * swallowed, so the menu stays open and the row's link isn't followed. A host that runs its own
++ * long press marks the row (or any element around the box) `data-long-press` (Inbox).
++ */
++function useRowLongPress(
++  box: React.RefObject<HTMLDivElement | null>,
++  enabled: boolean,
++) {
++  React.useEffect(() => {
++    const row =
++      box.current?.parentElement?.closest<HTMLElement>(".group\\/item");
++    if (!enabled || !row) return;
++    const trigger = () =>
++      box.current?.querySelector<HTMLElement>(
++        '[data-slot="item-trailing-action"] :is(button, [role="button"])',
++      ) ?? null;
++    let press: {
++      timer: ReturnType<typeof setTimeout>;
++      x: number;
++      y: number;
++    } | null = null;
++    let touch = false;
++    let fired = false;
++    let unswallow: (() => void) | null = null;
++    const cancel = () => {
++      if (press) clearTimeout(press.timer);
++      press = null;
++    };
++    const ours = (target: EventTarget | null) => {
++      if (box.current?.closest("[data-long-press]")) return false;
++      const control =
++        target instanceof Element ? target.closest(ROW_CONTROLS) : null;
++      return !control || control.contains(row) || !row.contains(control);
++    };
++    const fire = () => {
++      cancel();
++      const button = trigger();
++      if (!button || button.matches(':disabled, [aria-disabled="true"]'))
++        return;
++      fired = true;
++      // A pointer-like click (`detail` 1, before the swallow is up), so the menu opens as a press
++      // opens it, with no row highlighted as a keyboard open would.
++      button.dispatchEvent(
++        new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
++      );
++      // The release's compatibility mousedown and click would land outside the menu and close it,
++      // or follow the row's link: the window's capture phase takes them first. Only a pointer's
++      // (`detail` > 0); a keyboard's or assistive technology's click is never swallowed. The
++      // gesture ends at its click or at the next touch.
++      const swallow = (event: MouseEvent) => {
++        if (event.detail === 0) return;
++        event.preventDefault();
++        event.stopPropagation();
++        if (event.type === "click") done();
++      };
++      const done = () => {
++        fired = false;
++        for (const type of SWALLOWED)
++          window.removeEventListener(type, swallow, { capture: true });
++        window.removeEventListener("pointerdown", done, { capture: true });
++        unswallow = null;
++      };
++      unswallow?.();
++      for (const type of SWALLOWED)
++        window.addEventListener(type, swallow, { capture: true });
++      window.addEventListener("pointerdown", done, { capture: true });
++      unswallow = done;
++    };
++    const onPointerDown = (event: PointerEvent) => {
++      touch = event.pointerType === "touch";
++      cancel();
++      if (!touch || !event.isPrimary || !ours(event.target)) return;
++      press = {
++        timer: setTimeout(fire, LONG_PRESS_MS),
++        x: event.clientX,
++        y: event.clientY,
++      };
++    };
++    const onPointerMove = (event: PointerEvent) => {
++      if (
++        press &&
++        Math.hypot(event.clientX - press.x, event.clientY - press.y) >
++          LONG_PRESS_SLOP
++      )
++        cancel();
++    };
++    const onContextMenu = (event: MouseEvent) => {
++      if (!touch || !ours(event.target)) return;
++      event.preventDefault();
++      if (!fired) fire();
++    };
++    // iOS's link callout and text selection would answer the same press.
++    const coarse = window.matchMedia("(pointer: coarse)").matches;
++    const style = row.style as CSSStyleDeclaration & {
++      webkitTouchCallout?: string;
++    };
++    const before = [style.webkitTouchCallout, style.userSelect] as const;
++    if (coarse) {
++      style.webkitTouchCallout = "none";
++      style.userSelect = "none";
++    }
++    row.addEventListener("pointerdown", onPointerDown);
++    row.addEventListener("pointermove", onPointerMove);
++    row.addEventListener("pointerup", cancel);
++    row.addEventListener("pointercancel", cancel);
++    row.addEventListener("contextmenu", onContextMenu);
++    return () => {
++      cancel();
++      unswallow?.();
++      row.removeEventListener("pointerdown", onPointerDown);
++      row.removeEventListener("pointermove", onPointerMove);
++      row.removeEventListener("pointerup", cancel);
++      row.removeEventListener("pointercancel", cancel);
++      row.removeEventListener("contextmenu", onContextMenu);
++      if (coarse) {
++        style.webkitTouchCallout = before[0] ?? "";
++        style.userSelect = before[1];
++      }
++    };
++  }, [box, enabled]);
++}
++
++/**
++ * API-66: a row's trailing fact (a time, a count) and its ⋯ share one box. At rest the fact shows;
++ * on hover, focus within the row or while the ⋯ menu is open the ⋯ takes its place, so no gutter
++ * is ever kept for it. On touch the fact stays at rest (the design's phone rows) and a long press
++ * on the row opens the ⋯ menu, which the ⋯ anchors in the fact's place; the ⋯ stays in the
++ * accessibility tree and shows on keyboard focus, so no audience loses the row's actions. Without
++ * `swap` the fact and the action sit side by side.
++ */
++function ItemTrailing({
++  swap = false,
++  action,
++  className,
++  children,
++  ref,
++  ...props
++}: React.ComponentProps<"div"> & {
++  /** The fact and the ⋯ share one box (API-66). */
++  swap?: boolean;
++  /** The row's ⋯ (a menu trigger). */
++  action?: React.ReactNode;
++}) {
++  const box = React.useRef<HTMLDivElement>(null);
++  const boxRef = React.useMemo(
++    () => mergeRefs<HTMLDivElement>(box, ref),
++    [ref],
++  );
++  const swapped = swap && !!action;
++  useRowLongPress(box, swapped);
++  if (!swapped)
++    return (
++      <div
++        ref={ref}
++        data-slot="item-trailing"
++        className={cn(
++          "flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums group-has-data-[slot=item-description]/item:h-5 group-has-data-[slot=item-description]/item:self-start",
++          className,
++        )}
++        {...props}
++      >
++        {children}
++        {action}
++      </div>
++    );
++  return (
++    <div
++      ref={boxRef}
++      data-slot="item-trailing"
++      data-swap=""
++      className={cn(
++        "grid shrink-0 place-items-center text-xs text-muted-foreground tabular-nums *:col-start-1 *:row-start-1 group-has-data-[slot=item-description]/item:self-start",
++        className,
++      )}
++      {...props}
++    >
++      <span
++        data-slot="item-trailing-fact"
++        className="transition-opacity duration-instant pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0 group-has-data-popup-open/item:opacity-0 pointer-coarse:group-has-focus-visible/item:opacity-0"
++      >
++        {children}
++      </span>
++      {/* On touch the ⋯ takes no taps at rest (a tap on the fact opens the row); a long press, a
++          keyboard or a screen reader reaches it. */}
++      <span
++        data-slot="item-trailing-action"
++        className="flex opacity-0 transition-opacity duration-instant pointer-coarse:pointer-events-none pointer-fine:group-hover/item:opacity-100 pointer-fine:group-focus-within/item:opacity-100 group-has-data-popup-open/item:opacity-100 pointer-coarse:group-has-focus-visible/item:opacity-100"
++      >
++        {action}
++      </span>
++    </div>
++  );
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +315,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +581,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -413,7 +693,7 @@ index edb2ea3..196d35e 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,11 +328,39 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +594,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -452,10 +732,82 @@ index edb2ea3..196d35e 100644
 +      slot: "item-group-label",
 +    },
 +  });
++}
++
++/**
++ * `ItemSkeleton` — a row's placeholder at the row's own size (API-67, DS-2.31): the row's lead when
++ * it has one (a tile, a circle, or the 16px status glyph), a title bar, an optional description bar and an optional trailing fact, hidden
++ * from assistive technology. Name the loading region around it.
++ *
++ * @example
++ * <ItemGroup aria-busy>{[0, 1, 2].map((i) => <ItemSkeleton key={i} media description />)}</ItemGroup>
++ */
++function ItemSkeleton({
++  size = "default",
++  media = false,
++  description = false,
++  trailing = false,
++  className,
++  ...props
++}: Omit<React.ComponentProps<"div">, "children"> & {
++  /** The row's size, as `Item`'s. @default "default" */
++  size?: "default" | "sm" | "xs";
++  /**
++   * The row's lead: `true` or `tile` a tile at the row's media size, `circle` a face or ring at that
++   * size, `glyph` the 16px status circle of a task or thread row (the design's loading rows).
++   * @default false
++   */
++  media?: boolean | "tile" | "circle" | "glyph";
++  /** Draws a description bar under the title. @default false */
++  description?: boolean;
++  /** Draws a trailing fact (a time, a count). @default false */
++  trailing?: boolean;
++}) {
++  // A11Y-7: inside an `ItemGroup` (a list) the placeholder is a list item, as a row is.
++  const inGroup = React.useContext(ItemGroupContext);
++  return (
++    <div
++      aria-hidden
++      role={inGroup ? "listitem" : undefined}
++      data-slot="item-skeleton"
++      data-size={size}
++      className={cn(itemVariants({ size }), "border-transparent", className)}
++      {...props}
++    >
++      {media ? (
++        <Skeleton
++          data-media={media === true ? "tile" : media}
++          className={cn(
++            "shrink-0",
++            media === "glyph"
++              ? "size-4 rounded-full"
++              : [
++                  media === "circle" ? "rounded-full" : "rounded-tile",
++                  size === "xs"
++                    ? "size-7"
++                    : size === "sm"
++                      ? "size-8"
++                      : "size-10",
++                ],
++          )}
++        />
++      ) : null}
++      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
++        <Skeleton className="h-3.5 w-[62%]" />
++        {description && size !== "xs" ? (
++          <Skeleton className="h-3 w-[44%]" />
++        ) : null}
++      </div>
++      {trailing ? <Skeleton className="h-3 w-8 shrink-0" /> : null}
++    </div>
++  );
  }
  
  export {
-@@ -193,9 +369,12 @@ export {
++  ItemSkeleton,
++  ItemTrailing,
+   Item,
+   ItemMedia,
    ItemContent,
    ItemActions,
    ItemGroup,

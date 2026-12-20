@@ -60,11 +60,11 @@ has loaded. `srcSet` and `sizes` pass to the `<img>`, so a list row can ask for 
 
 ### Type colour
 
-`hue` makes the thumbnail wait in its type's colour: until the image loads, and when there is
-none, it is a flat fill in that tag hue with `fallback` (the type's icon) in the hue's ink, so a
-grid still loading reads by type instead of as grey boxes. For a file, pass its kind's
-`FILE_KIND_HUE` and `FileTypeIcon` from `file-kind`; for a record, its type's hue and icon. A
-`placeholder` blur, when given, wins over the fill.
+A file's thumbnail takes its `kind` and waits as its [FileTile](/docs/components/file-tile): until
+the image loads, and when there is none, it is the file's type colour and glyph, so a grid still
+loading reads by type instead of as grey boxes. For a record, `hue` and `fallback` give its type's
+tag hue and icon (`hue` for a file is deprecated and retires in R2). A `placeholder` blur, when
+given, wins over the fill.
 
 <ComponentPreview
   name="thumbnailTypeColour"

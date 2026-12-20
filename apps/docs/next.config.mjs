@@ -1,7 +1,8 @@
 import { createMDX } from "fumadocs-mdx/next";
 import { createNextStory } from "@fumadocs/story/next";
 
-const withMDX = createMDX();
+// The collections are the only Macro API module (`fumadocs-mdx/macro`): no other module is scanned.
+const withMDX = createMDX({ macro: { include: ["lib/collections.ts"] } });
 // Fumadocs Story: build-time plugin that transforms `*.story.tsx` files, generating the
 // props-controls metadata from each component's TypeScript types.
 const withStory = createNextStory();

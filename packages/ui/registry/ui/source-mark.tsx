@@ -1,4 +1,4 @@
-// @vegastack source-mark@0.182.1 sha256-yCkS/MwxDLebshKMhiWB0jDXGFf6Y1WKMtbKSTUhf2w=
+// @vegastack source-mark@0.182.1 sha256-m/8EOkkQ1Fyef49JwGC35IymVbFWMFacD3fEGjdqyvI=
 
 "use client";
 
@@ -182,7 +182,7 @@ function SourceBox({ source }: { source: SourceEntry }) {
         {Icon ? (
           <Icon aria-hidden className="size-3.5 shrink-0" />
         ) : (
-          <SiteIcon src={source.icon} />
+          <SiteIcon src={source.icon} name={source.label} />
         )}
         <span className="min-w-0 truncate">{source.label}</span>
         <span aria-hidden>·</span>

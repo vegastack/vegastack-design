@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/skeleton` (dogfoods the registry).
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 
 export function skeleton(): ReactNode {
   return (
@@ -114,6 +114,25 @@ export function skeletonRtl(): ReactNode {
           <Skeleton className="h-4 w-full max-w-[250px]" />
           <Skeleton className="h-4 w-4/5 max-w-[200px]" />
         </div>
+      </div>
+    </Wrapper>
+  );
+}
+
+export function skeletonTextSizes(): ReactNode {
+  return (
+    <Wrapper>
+      <div
+        role="status"
+        aria-label="Loading"
+        className="flex w-full max-w-xs flex-col gap-5"
+      >
+        {(["xs", "sm", "base", "title"] as const).map((size) => (
+          <div key={size} className="flex flex-col gap-1.5">
+            <p className="text-xs text-muted-foreground">{size}</p>
+            <SkeletonText size={size} lines={size === "title" ? 1 : 2} />
+          </div>
+        ))}
       </div>
     </Wrapper>
   );

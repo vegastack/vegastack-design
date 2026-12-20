@@ -1,13 +1,15 @@
-// @vegastack status-glyph@0.182.1 sha256-CX2r3qRBPMGuMuPmOdsV50TVkgKIq0ou9eIpbE1y5qg=
+// @vegastack status-glyph@0.182.1 sha256-SndoHT0hp3J5cNPl5fW2K7Ay+m1ElAX9xoW0tWh9xDk=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
   Check,
+  CircleAlert,
   CircleDashed,
   CircleSlash,
   Contrast,
   Hand,
+  Lightbulb,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -39,11 +41,29 @@ const INK: Record<ChatStatus, string> = {
 
 const LABEL: Record<ChatStatus, string> = {
   pending: "Not started",
-  running: "Running",
+  running: "Working",
   done: "Done",
   skipped: "Skipped",
-  failed: "Failed",
+  failed: "Didn't finish",
   "needs-you": "Needs you",
+};
+
+/**
+ * The state at a row's leading edge (slop 11): working (a turning ring in the accent), needs you
+ * (an amber ring with a dot, decision 12), suggested (a bulb), done (a green disc with a check),
+ * queued (a dashed ring), failed (a red disc with a white "!"), unread (the blue dot).
+ */
+export type StatusGlyphState =
+  "working" | "needs" | "suggested" | "done" | "queued" | "failed" | "unread";
+
+const STATE_LABEL: Record<StatusGlyphState, string> = {
+  working: "Working",
+  needs: "Needs you",
+  suggested: "Suggested",
+  done: "Done",
+  queued: "Queued",
+  failed: "Didn't finish",
+  unread: "Unread",
 };
 
 /** Props accepted by `StatusGlyph`. */
@@ -51,10 +71,18 @@ export interface StatusGlyphProps extends Omit<
   React.ComponentProps<"svg">,
   "children"
 > {
-  /** Which state to draw. */
-  status: ChatStatus;
-  /** 16px in a row, 14px in a meta line. @default 16 */
-  size?: 14 | 16;
+  /**
+   * A row's state (the refresh's glyphs). Pass this or `status`.
+   * @default undefined
+   */
+  state?: StatusGlyphState;
+  /**
+   * A chat step's state (the older glyph set; kept until R2). Ignored when `state` is set.
+   * @default undefined
+   */
+  status?: ChatStatus;
+  /** The glyph's size in px: 16 in a row, 14 in a meta line. @default 16 */
+  size?: number;
   /**
    * The accessible name. Defaults to the state in words ("Done", "Needs you"); pass `null` when the
    * words beside the glyph already say it, and the glyph is hidden from assistive technology.
@@ -64,9 +92,15 @@ export interface StatusGlyphProps extends Omit<
 }
 
 /**
- * One glyph per state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
+ * `StatusGlyph` — a state as a glyph, the same everywhere. `state` draws the refresh's row states
+ * (working ring, needs-you amber, suggested bulb, done, queued, failed, unread dot).
+ *
+ * With `status`, one glyph per chat state, the same everywhere in agent UI (COL-25): ✓ done in the check ink, ◌ not
  * started and ⊘ skipped muted, ◐ running in the blue accent and still, ✗ failed muted (always with
  * words beside it), ✋ needs you in the body ink (the person's turn, not an error). Lucide outline at stroke 1.5.
+ *
+ * @example
+ * <StatusGlyph state="needs" />
  *
  * @example
  * <StatusGlyph status="done" />
@@ -77,12 +111,24 @@ export interface StatusGlyphProps extends Omit<
  * </span>
  */
 function StatusGlyph({
-  status,
+  state,
+  status = "pending",
   size = 16,
   label,
   className,
   ...props
 }: StatusGlyphProps) {
+  if (state) {
+    const name = label === undefined ? STATE_LABEL[state] : label;
+    return (
+      <StateGlyph
+        state={state}
+        size={size}
+        name={name}
+        className={className as string | undefined}
+      />
+    );
+  }
   const Glyph = GLYPH[status];
   const name = label === undefined ? LABEL[status] : label;
   return (
@@ -93,14 +139,96 @@ function StatusGlyph({
       {...(name
         ? { role: "img", "aria-label": name }
         : { "aria-hidden": true })}
+      width={size}
+      height={size}
       className={cn(
         "shrink-0",
-        size === 14 ? "size-3.5" : "size-4",
+        size === 14 ? "size-3.5" : size === 16 ? "size-4" : undefined,
         INK[status],
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** The refresh's state glyphs, drawn as the design's `StateIcon` (`kit/patterns.tsx`). */
+function StateGlyph({
+  state,
+  size,
+  name,
+  className,
+}: {
+  state: StatusGlyphState;
+  size: number;
+  name: string | null;
+  className?: string;
+}) {
+  const a11y = name
+    ? ({ role: "img", "aria-label": name } as const)
+    : ({ "aria-hidden": true } as const);
+  const box = { width: size, height: size };
+  const shared = {
+    "data-slot": "status-glyph",
+    "data-state": state,
+    ...a11y,
+  };
+  if (state === "suggested")
+    return (
+      <Lightbulb
+        {...shared}
+        width={size}
+        height={size}
+        strokeWidth={1.8}
+        className={cn("shrink-0 text-muted-foreground", className)}
+      />
+    );
+  // COL-25 (register #1229): the design's solid disc with a white "!", drawn as a glyph in the
+  // inline glyph box (ICO-10), never a bg-* box; the words "Didn't finish" name it.
+  if (state === "failed")
+    return (
+      <CircleAlert
+        {...shared}
+        width={size}
+        height={size}
+        strokeWidth={2}
+        className={cn(
+          "shrink-0 fill-destructive text-destructive [&>line]:stroke-destructive-foreground",
+          className,
+        )}
+      />
+    );
+  if (state === "unread")
+    return (
+      <span
+        {...shared}
+        style={box}
+        className={cn("grid shrink-0 place-items-center", className)}
+      >
+        <span className="block size-[62.5%] rounded-full bg-unread" />
+      </span>
+    );
+  return (
+    <span
+      {...shared}
+      style={box}
+      className={cn(
+        "relative grid shrink-0 place-items-center rounded-full",
+        state === "working" &&
+          "animate-spin border-2 border-foreground/12 border-t-primary",
+        state === "needs" && "border-2 border-tag-orange",
+        state === "done" && "bg-tag-green text-white",
+        state === "queued" &&
+          "border-[1.5px] border-dashed border-foreground/30",
+        className,
+      )}
+    >
+      {state === "needs" ? (
+        <span className="absolute inset-[3px] rounded-full bg-tag-orange" />
+      ) : state === "done" ? (
+        <Check aria-hidden className="size-[70%]" strokeWidth={3} />
+      ) : null}
+    </span>
   );
 }
 

@@ -75,15 +75,31 @@ surrounding flex or grid flips with the document.
 
 ### Lines of text
 
-`SkeletonText` sketches a few lines while text loads: `text` — 16px bars of varied widths 12px
-apart — or `rows` — full-width 20px bars 8px apart, for a list. It is hidden from assistive
-technology; name the loading region around it.
+`SkeletonText` sketches a few lines while text loads: `text` — bars of varied widths, one line by
+default — or `rows` — full-width 20px bars 8px apart, for a list. `size` (API-67) is the text the
+bars stand for: `xs`, `sm` (the default, body), `base` or `title`, each bar as tall as that text's
+cap height and the gap between bars following it, so a placeholder sits where its text will. It is
+hidden from assistive technology; name the loading region around it.
 
 ```tsx
 <div role="status" aria-label="Loading">
   <SkeletonText lines={3} />
 </div>
 ```
+
+<ComponentPreview
+  name="skeletonTextSizes"
+  file="components/preview/skeleton.tsx"
+/>
+
+### Part skeletons
+
+A page's loading state is the real layout with each part's own placeholder in it, not a hand-drawn
+copy (API-67). Each part exports one: [`PageHeaderSkeleton` and `RowPageSkeleton`](/docs/components/page-header),
+[`ItemSkeleton`](/docs/components/item), [`CardSkeleton`](/docs/components/card),
+[`TableSkeleton`](/docs/components/table) and
+[`RecordPanelSkeleton`](/docs/components/record-layout). They are hidden from assistive technology;
+put `aria-busy` on the region that owns them.
 
 ## API Reference
 

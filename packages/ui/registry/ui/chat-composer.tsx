@@ -1,4 +1,4 @@
-// @vegastack chat-composer@0.182.1 sha256-5bcR2fOIyzO6eSHBFfYX/34TQTO53ujXKllSHks9R5k=
+// @vegastack chat-composer@0.182.1 sha256-7uPXCjfkSsqxM5Jog5r8WOmeYgen6XmQ79Bqe5NocJY=
 
 "use client";
 
@@ -24,7 +24,11 @@ import { cn, mergeRefs } from "@vegastack/design";
 import { composerSurfaceVariants } from "@/lib/composer-surface";
 
 import { Button } from "@/components/ui/button";
-import { ChatMenu } from "@/components/ui/chat-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   TextEdit,
   type TextEditHandle,
@@ -264,7 +268,7 @@ const CHROME_SLOTS = new Set([
  * Where the composer stands (API-50: the one composer). `chat` — a thread, an agent's page, the
  * desktop's quick ask — and `comment` — a task's or record's comments — rest at one line
  * (placeholder · Send) until focused or given something to send, then open to the full card with
- * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new chat) — is three
+ * its pickers (polish L15). `hero` — the point of the screen (Home's ask, a new thread) — is three
  * lines with its pickers in view and never rests: there the composer IS the next step, it is
  * usually focused already, and choosing the agent or model is part of starting.
  */
@@ -361,7 +365,7 @@ export interface ChatComposerProps extends Omit<
   holdOpen?: boolean;
   /**
    * Which composer this is: `chat` (a thread, an agent page, quick ask) or `comment` (a record's
-   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new chat:
+   * comments), both resting at one line until focused or filled, or `hero` (Home's ask, a new thread:
    * three lines with the pickers in view, never at rest). @default "chat"
    */
   variant?: ChatComposerVariant;
@@ -666,7 +670,7 @@ export function ChatComposer({
           data-slot="chat-composer-box"
           data-rest={restKind}
           // A bordered field group around text entry: its border is the text's focus cue, and
-          // base.css hangs the forced-colours focus outline on it (FOC-3/FOC-14).
+          // base.css hangs the forced-colours focus outline on it (FOC-16/FOC-14).
           data-field-group=""
           data-disabled={disabled ? "" : undefined}
           data-dragging={dragging ? "" : undefined}
@@ -1689,7 +1693,7 @@ export interface ChatComposerAddButtonProps extends Omit<
   "aria-label" | "children" | "tooltip"
 > {
   /**
-   * The + menu's items (`ChatMenuItem`, `ChatMenuSeparator`): Upload files, From Library. Without
+   * The + menu's items (`DropdownMenuItem`, `DropdownMenuSeparator`): Upload files, From Library. Without
    * it, + is a button: give it `onClick` to open the host's file picker. @default undefined
    */
   menu?: React.ReactNode;
@@ -1701,7 +1705,7 @@ export interface ChatComposerAddButtonProps extends Omit<
  * `ChatComposerAddButton` — + in the actions row: opens `menu` above it, or calls `onClick`.
  *
  * @example
- * <ChatComposerAddButton menu={<ChatMenuItem onSelect={upload}>Upload files</ChatMenuItem>} />
+ * <ChatComposerAddButton menu={<DropdownMenuItem onClick={upload}>Upload files</DropdownMenuItem>} />
  */
 export function ChatComposerAddButton({
   menu,
@@ -1712,21 +1716,22 @@ export function ChatComposerAddButton({
   const label = ariaLabel ?? labels?.add ?? "Add";
   if (menu) {
     return (
-      <ChatMenu
-        side="top"
-        align="start"
-        trigger={
-          <ChatComposerIconButton
-            aria-label={label}
-            data-slot="chat-composer-add"
-            {...props}
-          >
-            <Plus aria-hidden />
-          </ChatComposerIconButton>
-        }
-      >
-        {menu}
-      </ChatMenu>
+      <DropdownMenu density="compact">
+        <DropdownMenuTrigger
+          render={
+            <ChatComposerIconButton
+              aria-label={label}
+              data-slot="chat-composer-add"
+              {...props}
+            >
+              <Plus aria-hidden />
+            </ChatComposerIconButton>
+          }
+        />
+        <DropdownMenuContent side="top" align="start">
+          {menu}
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
   return (

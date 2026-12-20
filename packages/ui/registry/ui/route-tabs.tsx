@@ -1,4 +1,4 @@
-// @vegastack route-tabs@0.182.1 sha256-Td5f1dNo2JfbuvfdSbjymnG07fnz2u0QJ29HMllk0kc=
+// @vegastack route-tabs@0.178.0 sha256-h9gpVTyd/fVDTvXN6jsTwyRMQxXSceD2DhF+emREAgc=
 
 "use client";
 
@@ -229,6 +229,9 @@ function linkElement(
 }
 
 /**
+ * @deprecated Use `<ScopeTabs mode="links" …>`, the one switcher (DS-2.29); `RouteTabs` becomes
+ * internal to it and retires in R2.
+ *
  * `RouteTabs` — page tabs: a named `nav` of links drawn as the default segmented tabs (or underlined,
  * `variant="line"`, for a second level under a page's own tabs), the current one marked
  * `aria-current="page"`. A clicked tab is current at once — nothing flashes under it — until

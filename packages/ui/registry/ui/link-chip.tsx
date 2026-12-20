@@ -1,4 +1,4 @@
-// @vegastack link-chip@0.159.0 sha256-Y9jVyGuPK095fe1M8wBkFeFXnqBt8kteSVstvpOWBr0=
+// @vegastack link-chip@0.159.0 sha256-yqQZhT+/abISb5SG/bIjrDfWnTg3qZqLSnHK+wVwjj4=
 
 "use client";
 
@@ -61,7 +61,13 @@ export function LinkChip({
       kinds: {
         ...parent?.kinds,
         link: {
-          icon: <SiteIcon src={src} className="inline-flex opacity-100" />,
+          icon: (
+            <SiteIcon
+              src={src}
+              name={site || siteOf({ href })}
+              className="inline-flex opacity-100"
+            />
+          ),
           noun: "Link",
         },
       },
@@ -70,7 +76,7 @@ export function LinkChip({
       state: undefined,
       linkPreview: undefined,
     }),
-    [parent, src],
+    [parent, src, site, href],
   );
   const links = useLinkProvider();
   const label = title?.trim() || siteOf({ href, site });

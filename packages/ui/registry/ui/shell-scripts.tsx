@@ -1,4 +1,4 @@
-// @vegastack shell@0.182.1 sha256-q/Ily4H3o2bln4OOkrWlFTWEoLBXa2cEjUwDSiTJ938=
+// @vegastack shell@0.182.1 sha256-wAiScjh3VcnRdB3wMLqckpGlOTEi3jxyYj+d4rD10Mc=
 
 import { TIME_ZONE_COOKIE_SCRIPT } from "@/lib/date-time";
 import { SHELL_COOKIES, SHELL_SIZES } from "@/lib/shell-layout";
@@ -38,8 +38,8 @@ export function ShellStateScript({ nonce }: { nonce?: string }) {
 
 /**
  * `TimeZoneScript` — writes the browser's zone to the `tz` cookie (and again when the tab comes
- * back), so server renders use the viewer's zone. The same script as `relative-time`'s, from a
- * module with no client imports, for the root layout.
+ * back), so server renders use the viewer's zone. The one copy (DS-2.29): it lives here, in a
+ * module with no client imports, so the root layout can render it on every page.
  *
  * @example
  * <head><ShellStateScript /><TimeZoneScript /></head>

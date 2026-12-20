@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.182.0 sha256-rxNWdaxrVhhDZ1Lb7/s26+280B1yiG+DJ6VNqmCKuNE=
+// @vegastack share-dialog@0.182.0 sha256-RrTu/JAiYZhqi3ICWLmFsLhH19hevlYDYrJ1cgwjNWA=
 
 "use client";
 
@@ -56,7 +56,7 @@ import {
 } from "@/components/ui/select";
 import type { Space, SpaceHint } from "@/components/ui/space-picker";
 import { IconGlyph } from "@/components/ui/icon-glyph";
-import { IdentityMark } from "@/components/ui/identity-mark";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -65,6 +65,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { IconTile } from "@/components/ui/icon-tile";
 
 /* ------------------------------------------------------------------------------------------------
  * ShareDialog — the Share surface for one item, data-agnostic: every row, level and link comes
@@ -582,16 +583,9 @@ function SectionHeading({
   );
 }
 
-/** A 32px muted tile holding an icon, beside a row's text. */
-function IconTile({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-4"
-    >
-      {children}
-    </span>
-  );
+/** A 32px neutral tile holding an icon, beside a row's text (DS-2.21). */
+function RowTile({ children }: { children: React.ReactNode }) {
+  return <IconTile icon={children} size={32} />;
 }
 
 /**
@@ -998,14 +992,14 @@ export function ShareDialog({
       </SectionHeading>
       {statement ? (
         <div className="flex min-w-0 items-center gap-2">
-          <IconTile>{statement.tile}</IconTile>
+          <RowTile>{statement.tile}</RowTile>
           <span className="min-w-0 flex-1 truncate text-sm">
             {statement.text}
           </span>
         </div>
       ) : space ? (
         <div className="flex min-w-0 items-center gap-2">
-          <IdentityMark
+          <PlaceIcon
             kind="space"
             icon={space.icon}
             hue={space.hue}
@@ -1121,9 +1115,9 @@ export function ShareDialog({
         className="flex flex-col gap-2"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <IconTile>
+          <RowTile>
             <Users />
-          </IconTile>
+          </RowTile>
           <span
             id={audienceHeadingId}
             className="min-w-0 flex-1 truncate text-sm"
@@ -1179,9 +1173,9 @@ export function ShareDialog({
   const publishBody = (
     <div data-slot="share-public-link" className="flex flex-col gap-3 pb-1">
       <div className="flex min-w-0 items-center gap-2">
-        <IconTile>
+        <RowTile>
           <GlobeIcon />
-        </IconTile>
+        </RowTile>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1">
             <span id={publishLabelId} className="truncate text-sm">

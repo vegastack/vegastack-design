@@ -84,6 +84,17 @@ geometry through Base UI `render`:
 Recomposing it on `Chip` is a known deviation, fixed when the file is next touched. `Tag` and
 `FilterChip` are the two parts that compose `Chip`.
 
+### Field chips in a composer's row
+
+`variant="value"`, `"suggested"` and `"placeholder"` hold a field's value in a composer's chip row
+(New task: Place · Assignee · Due · More): a soft neutral wash with no edge and the segment corner,
+usually a picker's trigger (`render`), deeper while its picker is open. `suggested` marks a value
+VegaStack proposed with a sparkle; `placeholder` names an empty field, muted. `ComposerChipRow`
+lays them on one line, 6 apart, scrolling sideways under an edge fade when they don't fit. They
+replace `ComposerChip` and `SuggestionChip`, which stay published unchanged until the R2 release.
+
+<ComponentPreview name="chipField" file="components/preview/chip.tsx" />
+
 ### Chip vs Badge
 
 |        | `Badge`                      | `Chip`                                 |
@@ -104,9 +115,14 @@ Recomposing it on `Chip` is a known deviation, fixed when the file is next touch
 Render it yourself only when the remove control belongs to another engine — otherwise pass
 `onRemove` to `Chip`.
 
+### ComposerChipRow
+
+`ComposerChipRow` takes every `div` prop; with an `aria-label` it is a named `group`.
+
 ## Accessibility
 
-- The chip root is **not** interactive and has no hover or pressed state. Nothing happens when you click it, so nothing pretends otherwise.
+- The chip root is **not** interactive and has no hover or pressed state. Nothing happens when you click it, so nothing pretends otherwise. A field chip that opens a picker is that picker's trigger (`render`): it takes the hover wash through its `aria-haspopup` and the deeper wash while `aria-expanded`.
+- A `suggested` chip's sparkle is named "Suggested", so the mark is heard as well as seen.
 - The remove control is a real 24×24 `Button size="icon-xs"`, so its pointer target is its own border box (WCAG 2.5.8) rather than an invisible pseudo-element a nested `<button>` would clip.
 - `removeLabel` names what is removed — “Remove SaaS”, not “Remove”.
 - Hue is decorative. Never let a chip colour be the only signal of status or meaning.

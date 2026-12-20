@@ -8,6 +8,7 @@
 //   doctor          Check a consuming project's setup (PostCSS plugin, preset import, registry,
 //                   retired design-system vocabulary and DS composition in its own source).
 //   owned-files     List the registry-owned files installed in the project (read-only).
+//   rename          Move the project's own code onto renamed design-system parts (bin/rename-map.json).
 //
 // The bin is named `vegastack-design` (NOT `vegastack`) so it never collides with a platform CLI.
 // `check-updates` is imported in-process; `verify` is spawned (it's the standalone, hash-parity-tested
@@ -28,6 +29,7 @@ Commands:
   skills            Install the VegaStack agent skills (Claude Code + Codex)
   doctor            Check this project's setup and report what is wrong
   owned-files       List the registry-owned files installed in this project
+  rename            Move this project's imports onto renamed parts (--dry-run first)
 
 Run \`vegastack-design <command> --help\` for command options.
   -v, --version     Print version
@@ -72,6 +74,12 @@ if (cmd === "skills") {
 if (cmd === "doctor") {
   // imported in-process (our own code, read-only, no network, no credentials)
   const { main } = await import(new URL("./doctor.mjs", HERE).href);
+  process.exit(main(rest));
+}
+
+if (cmd === "rename") {
+  // imported in-process (our own code; writes only the project's own files, --dry-run writes none)
+  const { main } = await import(new URL("./rename.mjs", HERE).href);
   process.exit(main(rest));
 }
 

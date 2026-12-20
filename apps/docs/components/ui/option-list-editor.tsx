@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.182.1 sha256-cJxHLS6z745ffpEiXqLD+wkIrRGjbPaA4Ww4M5tsuNc=
+// @vegastack option-list-editor@0.182.1 sha256-NzBaNg2LNjRIJrBIOOfIxzeJga3qtxukTBtvCvit2Gk=
 
 "use client";
 
@@ -14,12 +14,7 @@ import {
   type RowAction,
 } from "@/components/ui/data-table-parts";
 import { stopMenuTyping } from "@/components/ui/dropdown-menu-form";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
@@ -841,19 +836,19 @@ export function OptionListEditor({
     );
   } else if (list.length === 0 && !inMenu) {
     body = (
-      <Empty size="sm" data-slot="option-list-editor-empty">
-        <EmptyHeader>
-          <EmptyTitle>{labels.empty}</EmptyTitle>
-        </EmptyHeader>
-        {addable && !disabled ? (
-          <EmptyContent>
+      <Empty
+        tier="inline"
+        data-slot="option-list-editor-empty"
+        title={labels.empty}
+        action={
+          addable && !disabled ? (
             <Button type="button" variant="outline" size="sm" onClick={add}>
               <Plus aria-hidden />
               {labels.add}
             </Button>
-          </EmptyContent>
-        ) : null}
-      </Empty>
+          ) : undefined
+        }
+      />
     );
   } else {
     body = (

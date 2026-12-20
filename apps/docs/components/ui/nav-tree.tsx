@@ -1,4 +1,4 @@
-// @vegastack nav-tree@0.182.1 sha256-ZrxmUx5+LSliZRPiD7j9ADdg2/A1vz2t2VnACz+fWrI=
+// @vegastack nav-tree@0.182.1 sha256-r4M1B7cYVT2oovRBSYQ8HyJGM84INkbYx2blg3FcCBg=
 
 "use client";
 
@@ -18,7 +18,8 @@ indent alone shows what belongs to what: no thread lines (operator, 17-11-2026: 
 indentation close, without the lines).
 
 Two levels at most (operator, 18-11-2026, rule N3): a first-level row has its 16px icon; a child is
-text only, one step in, so the component never draws an icon below the first level. A third level
+text only, one step in, so the component never draws an icon below the first level; its one
+exception is a 14px `mark` (a project's progress ring in the Spaces tree, decision 92). A third level
 is a design error: it still renders, but warns in development.
 
 Rows are 32px, and 44px (`size="touch"`, or by themselves in a shell narrower than 40rem, where
@@ -318,8 +319,11 @@ export function NavTreeSection({
           setFocused(false);
       }}
       className={cn(
-        // The row height lives here, so a section works inside a NavTree or on its own.
-        "flex flex-col [--nav-tree-row:--spacing(8)] group-data-[size=touch]/nav-tree:[--nav-tree-row:--spacing(11)] @max-[40rem]/shell:[--nav-tree-row:--spacing(11)]",
+        // The row height lives here, so a section works inside a NavTree or on its own. A section
+        // with no label adds no gap of its own: its rows follow the section above one pixel apart.
+        "flex flex-col",
+        !label && "not-first:-mt-0.75",
+        "[--nav-tree-row:--spacing(8)] group-data-[size=touch]/nav-tree:[--nav-tree-row:--spacing(11)] @max-[40rem]/shell:[--nav-tree-row:--spacing(11)]",
         className,
       )}
       {...props}
@@ -353,6 +357,18 @@ export interface NavTreeItemProps extends Omit<
   icon?: React.ReactNode;
   /** A count at the end, muted and tabular; a number (or digits) over 99 shows "99+". Zero or empty shows nothing. @default undefined */
   count?: number | string;
+  /**
+   * A state at the row's end in the count's place: an unread dot, a working spinner. The ⋯
+   * `action` takes its place on hover and focus, as it does the count's.
+   * @default undefined
+   */
+  trail?: React.ReactNode;
+  /**
+   * A second-level row's small mark (14px), before its label: a project's `ProjectRing` in the
+   * Spaces tree (decision 92). First-level rows use `icon`.
+   * @default undefined
+   */
+  mark?: React.ReactNode;
   /** Whether this is the current place. @default false */
   active?: boolean;
   /**
@@ -425,6 +441,8 @@ export function NavTreeItem({
   label,
   icon,
   count,
+  trail,
+  mark,
   active = false,
   quiet = false,
   action,
@@ -532,13 +550,22 @@ export function NavTreeItem({
     children: (
       <>
         {depth === 0 ? icon : null}
+        {depth > 0 && mark ? (
+          <span
+            data-slot="nav-tree-mark"
+            aria-hidden="true"
+            className="mt-0.75 flex size-3.5 flex-none items-center justify-center"
+          >
+            {mark}
+          </span>
+        ) : null}
         <span
           data-slot="nav-tree-label"
           className={cn(
             "line-clamp-2 min-w-0 flex-1 wrap-break-word",
             action && FADE,
             action &&
-              (shown
+              (shown || trail
                 ? "[--nav-tree-fade:--spacing(2)]"
                 : "[--nav-tree-fade:--spacing(5)]"),
           )}
@@ -555,6 +582,17 @@ export function NavTreeItem({
             )}
           >
             {countText(count!)}
+          </span>
+        ) : trail ? (
+          <span
+            data-slot="nav-tree-trail"
+            className={cn(
+              "flex h-5 flex-none items-center text-muted-foreground",
+              action &&
+                "group-focus-within/nav-tree-row:invisible group-hover/nav-tree-row:invisible group-has-data-popup-open/nav-tree-row:invisible pointer-coarse:invisible",
+            )}
+          >
+            {trail}
           </span>
         ) : null}
       </>

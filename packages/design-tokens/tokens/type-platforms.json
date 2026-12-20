@@ -1,0 +1,115 @@
+{
+  "$description": "TYP-21 (design refresh DS-2.1, decision 74): the type ramp for every platform, one source. `web` feeds the Tailwind theme (`--text-<step>` with its line height, weight and tracking) and, for the serif steps, the generated `text-<step>` utilities in utilities.css; `phone` feeds dist/type.dart (`DesignType.<dart>`). Sizes and lines are px, tracking em, family `sans` or `serif`. `kept` steps already exist in the theme: only their letter-spacing is restated here (sizes stay stock, TYP-15). A serif size drawn in the design file maps to the nearest step above (±2 px).",
+  "steps": {
+    "2xs": {
+      "dart": "xxs",
+      "use": "rail labels (DS-2.34)",
+      "web": { "size": 11, "line": 14, "weight": 500 },
+      "phone": { "size": 11, "line": 14, "weight": 500 }
+    },
+    "xs": {
+      "dart": "xs",
+      "use": "meta lines",
+      "kept": true,
+      "web": { "size": 12, "line": 16 },
+      "phone": { "size": 12, "line": 16 }
+    },
+    "small": {
+      "dart": "small",
+      "use": "small text (decision 74)",
+      "web": { "size": 13, "line": 20 },
+      "phone": { "size": 13, "line": 20 }
+    },
+    "sm": {
+      "dart": "sm",
+      "use": "body",
+      "kept": true,
+      "web": { "size": 14, "line": 20 },
+      "phone": { "size": 14, "line": 20 }
+    },
+    "chat": {
+      "dart": "chat",
+      "use": "thread messages and answers; 12 between paragraphs",
+      "paragraphGap": 12,
+      "web": { "size": 15, "line": 24 },
+      "phone": { "size": 16, "line": 24 }
+    },
+    "base": {
+      "dart": "base",
+      "use": "row title on phone, the day's sentence",
+      "kept": true,
+      "web": { "size": 16, "line": 24 },
+      "phone": { "size": 16, "line": 24 }
+    },
+    "lg": {
+      "dart": "lg",
+      "use": "section heading",
+      "kept": true,
+      "web": { "size": 18, "line": 26, "weight": 600, "tracking": -0.012 },
+      "phone": { "size": 18, "line": 24, "weight": 600 }
+    },
+    "page-title": {
+      "dart": "pageTitle",
+      "use": "a page's title",
+      "kept": true,
+      "web": { "size": 26, "line": 32, "weight": 600, "tracking": -0.04 },
+      "phone": { "size": 26, "line": 32, "weight": 600 }
+    },
+    "document": {
+      "dart": "document",
+      "use": "Library page body (decision 33)",
+      "web": { "size": 16, "line": 28 },
+      "phone": { "size": 17, "line": 28 }
+    },
+    "quote": {
+      "dart": "quote",
+      "use": "the end-of-Home quote, the thought of the day; muted ink",
+      "family": "serif",
+      "ink": "muted-foreground",
+      "web": { "size": 17, "line": 28 },
+      "phone": { "size": 17, "line": 28 }
+    },
+    "display-sm": {
+      "dart": "displaySm",
+      "use": "the greeting line (decision 60)",
+      "family": "serif",
+      "web": { "size": 28, "line": 34, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
+    },
+    "display-md": {
+      "dart": "displayMd",
+      "use": "check-in question, HeroBand title, sheet titles on web",
+      "family": "serif",
+      "web": { "size": 30, "line": 36, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
+    },
+    "display-lg": {
+      "dart": "displayLg",
+      "use": "first-run and hero titles, a Library document's title",
+      "family": "serif",
+      "web": { "size": 34, "line": 42, "tracking": -0.025 },
+      "phone": { "size": 30, "line": 36, "tracking": -0.025 }
+    },
+    "display-xl": {
+      "dart": "displayXl",
+      "use": "the /download hero only",
+      "family": "serif",
+      "web": { "size": 46, "line": 52, "tracking": -0.025 },
+      "phone": { "size": 34, "line": 42, "tracking": -0.025 }
+    },
+    "sheet-title": {
+      "dart": "sheetTitle",
+      "use": "a phone sheet's title (web: display-md)",
+      "family": "serif",
+      "web": { "size": 30, "line": 36, "tracking": -0.025 },
+      "phone": { "size": 26, "line": 32, "tracking": -0.025 }
+    }
+  },
+  "document": {
+    "$description": "`prose-document` headings inside a Library page (DS-3.3), and its measure.",
+    "width": 680,
+    "h1": { "size": 22, "line": 30, "weight": 600 },
+    "h2": { "size": 18, "line": 26, "weight": 600 },
+    "h3": { "size": 16, "line": 24, "weight": 600 }
+  }
+}

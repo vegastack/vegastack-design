@@ -1500,29 +1500,29 @@
  * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
  * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
 @property --vs-sweep-x {
-  syntax: "<percentage>";
+  syntax: "<length>";
   inherits: false;
-  initial-value: 100%;
+  initial-value: 0px;
 }
 
 :where(:has(.skeleton-sweep), .skeleton-sweep) {
   --vs-sweep-x: inherit;
 }
 
+/* DS-2.14 (the design's one shimmer): the band moves 0 → 100vw over skeleton-period. */
 @keyframes vs-sweep-clock {
   from {
-    --vs-sweep-x: 100%;
+    --vs-sweep-x: 0px;
   }
   to {
-    --vs-sweep-x: 0%;
+    --vs-sweep-x: 100vw;
   }
 }
 
 /* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
  * style work. Reduced motion keeps no timer at all. */
 :root:has(.skeleton-sweep) {
-  animation: vs-sweep-clock calc(var(--duration-loader-dots) * 8) linear
-    infinite;
+  animation: vs-sweep-clock var(--skeleton-period) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1559,21 +1559,22 @@
   }
 }
 
+/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark) with one viewport-wide band — 100°,
+   stops 44/50/56%, 100vw, fixed to the viewport — so every bar shows a slice of the same light. */
 @utility skeleton-sweep {
-  background-color: var(--state-tile);
+  background-color: var(--skeleton);
   background-image: linear-gradient(
     100deg,
-    var(--state-tile) 40%,
+    var(--skeleton) 44%,
     var(--skeleton-highlight) 50%,
-    var(--state-tile) 60%
+    var(--skeleton) 56%
   );
-  background-repeat: no-repeat;
-  background-size: 300vw 100%;
+  background-size: 100vw 100%;
   background-attachment: fixed;
-  background-position: var(--vs-sweep-x) 0;
+  background-position-x: var(--vs-sweep-x);
 
   &:where([dir="rtl"], [dir="rtl"] *) {
-    background-position: calc(100% - var(--vs-sweep-x)) 0;
+    background-position-x: calc(100vw - var(--vs-sweep-x));
   }
 
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
@@ -1638,13 +1639,13 @@
 }
 
 @utility motion-pop-in {
-  animation: vs-pop-in var(--duration-fast) var(--motion-ease-spring);
+  animation: vs-pop-in var(--duration-quick) var(--motion-ease-spring);
 }
 
 @keyframes vs-enter-up {
   from {
     opacity: 0;
-    translate: 0 calc(var(--spacing) * 1);
+    translate: 0 calc(var(--spacing) * var(--motion-travel, 1));
   }
   to {
     opacity: 1;
@@ -1653,7 +1654,7 @@
 }
 
 @utility motion-enter-up {
-  animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard);
+  animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1666,7 +1667,7 @@
  * page. Reduced motion collapses it to the end state: shown at once.
  * ------------------------------------------------------------------------- */
 @utility motion-reveal {
-  animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard)
+  animation: vs-enter-up var(--duration-quick) var(--motion-ease-standard)
     var(--reveal-delay, 150ms) both;
 }
 
@@ -1690,7 +1691,7 @@
 }
 
 @utility motion-shake {
-  animation: vs-shake var(--duration-slow) var(--motion-ease-standard);
+  animation: vs-shake var(--duration-layout) var(--motion-ease-standard);
 }
 
 @keyframes vs-flash {
@@ -1711,68 +1712,51 @@
 }
 
 @utility motion-flash {
-  animation: vs-flash var(--duration-slow) var(--motion-ease-standard);
+  animation: vs-flash var(--duration-layout) var(--motion-ease-standard);
 }
 
-/* ---------------------------------------------------------------------------
- * motion-stagger — staggered fade+rise for the children of a container
- * (content replacing a skeleton: rows, cards, a feed).
- *
- * Put it on the PARENT; each direct child plays `vs-enter-up` (the same keyframes
- * and timing as `motion-enter-up`) a step after the one before. The step is a
- * quarter of `--duration-fast` (~37ms), overridable per call-site with
- * `[--vs-stagger-step:60ms]`; children past the twelfth share the twelfth's
- * delay, so a long list never waits more than ~0.4s for its tail. `both` fill
- * keeps a waiting child hidden until its turn. Remount (a changing `key`) to
- * replay. Reduced motion: base.css zeroes the delays as well as the durations,
- * so the content appears at once, in its resting state.
+/* motion-stagger — a list arriving (MOT-16, DS-2.13): put it on the PARENT; each direct child
+ * plays `vs-enter-up` `duration-stagger-step` (20 ms) after the one before, capped at `stagger-max`
+ * (8): the ninth and later share the eighth's delay. It runs once: set `data-stagger-done` on the
+ * parent after the first entrance and a refresh shows the list at once. `sibling-index()` where the
+ * browser has it; the nth-child ladder otherwise. Reduced motion: base.css keeps the fade, drops the
+ * movement and the delays.
  * ------------------------------------------------------------------------- */
 @utility motion-stagger {
   & > * {
-    animation: vs-enter-up var(--duration-fast) var(--motion-ease-standard) both;
+    animation: vs-enter-up var(--duration-quick) var(--motion-ease-enter) both;
     animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 11
+      var(--duration-stagger-step) * min(sibling-index() - 1, 7)
     );
   }
-  & > :first-child {
+  &[data-stagger-done] > * {
+    animation: none;
+  }
+}
+@supports not (order: sibling-index()) {
+  .motion-stagger > * {
+    animation-delay: calc(var(--duration-stagger-step) * 7);
+  }
+  .motion-stagger > :first-child {
     animation-delay: 0s;
   }
-  & > :nth-child(2) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 1);
+  .motion-stagger > :nth-child(2) {
+    animation-delay: var(--duration-stagger-step);
   }
-  & > :nth-child(3) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 2);
+  .motion-stagger > :nth-child(3) {
+    animation-delay: calc(var(--duration-stagger-step) * 2);
   }
-  & > :nth-child(4) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 3);
+  .motion-stagger > :nth-child(4) {
+    animation-delay: calc(var(--duration-stagger-step) * 3);
   }
-  & > :nth-child(5) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 4);
+  .motion-stagger > :nth-child(5) {
+    animation-delay: calc(var(--duration-stagger-step) * 4);
   }
-  & > :nth-child(6) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 5);
+  .motion-stagger > :nth-child(6) {
+    animation-delay: calc(var(--duration-stagger-step) * 5);
   }
-  & > :nth-child(7) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 6);
-  }
-  & > :nth-child(8) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 7);
-  }
-  & > :nth-child(9) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 8);
-  }
-  & > :nth-child(10) {
-    animation-delay: calc(var(--vs-stagger-step, var(--duration-fast) / 4) * 9);
-  }
-  & > :nth-child(11) {
-    animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 10
-    );
-  }
-  & > :nth-child(12) {
-    animation-delay: calc(
-      var(--vs-stagger-step, var(--duration-fast) / 4) * 11
-    );
+  .motion-stagger > :nth-child(7) {
+    animation-delay: calc(var(--duration-stagger-step) * 6);
   }
 }
 
@@ -2394,7 +2378,7 @@
  * `@utility`: the two states carry different timing, which is the whole point.
  *
  * The doctrine these encode: **an exit is never slower than its enter.** Both
- * bars previously entered at `duration-base` and left at `duration-slow` with a
+ * bars previously entered at `duration-state` and left at `duration-layout` with a
  * `scale-95`, so dismissing one took half again as long as summoning it and the
  * bar shrank as it went. Vercel, Linear and Base UI's own defaults all leave at
  * or faster than they arrive. Enter is 150ms `emphasized`; exit is 100ms `exit`;
@@ -2420,7 +2404,7 @@
  * ------------------------------------------------------------------------- */
 @utility motion-dock-in {
   transition-property: translate, opacity;
-  transition-duration: var(--duration-fast);
+  transition-duration: var(--duration-quick);
   transition-timing-function: var(--motion-ease-emphasized);
   opacity: 1;
 }
@@ -2550,20 +2534,11 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Spark gradient: the subtle purple -> blue pair for "new" / AI-flavoured accents (e.g. a
- * What's new icon). Built from the theme-aware tag hues, so it follows light and dark.
- *   - gradient-spark         : background-image fill.
- *   - stop-spark-from / -to  : `stop-color` for the <stop>s of an SVG <linearGradient>, to give a
- *                              stroked icon the same gradient (stroke="url(#id)").
+ * Spark stops: the subtle purple -> blue pair for "new" / AI-flavoured accents (e.g. a What's new
+ * icon), as `stop-color` for the <stop>s of an SVG <linearGradient> (stroke="url(#id)"). Built from
+ * the theme-aware tag hues, so it follows light and dark. (`gradient-spark`, the fill, had no user
+ * and is gone, DS-2.8.)
  * ------------------------------------------------------------------------------------------- */
-@utility gradient-spark {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-tag-purple),
-    var(--color-tag-blue)
-  );
-}
-
 @utility stop-spark-from {
   stop-color: var(--color-tag-purple);
 }
@@ -2655,24 +2630,24 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * COL-31 (ours, Regent operator 2026-12-15, polish program L2): `surface-grain`, one static noise
- * texture for canvas-level moments only — Home's opening, a tier-1 empty state (`EmptyHero`), the
- * brief, onboarding, a creation hero, the focused composer's glow. Never on dense lists, tables,
- * forms or running text.
+ * COL-31 (ours, Regent operator 2026-12-15, polish program L2; amended 2026-12-20, design refresh
+ * DS-2.5, P29): `surface-grain`, one static noise texture for canvas-level moments only — Home's
+ * opening, a tier-1 empty state (`EmptyHero`), the brief, onboarding, a creation hero, the focused
+ * composer's glow. Never on dense lists, tables, forms or running text.
  *
- * SVG fractal noise, tiled at 160px, laid over the element's own fill on a `::before` that sits
- * under its content (`isolation: isolate` keeps it inside the element): about 3% in light
- * (multiply darkens the fill a hair) and 5% in dark (screen lifts it). It never animates. Print
- * and forced colours drop it, so it can never cost legibility. `--grain-opacity` tunes one place.
+ * The design's grain: SVG fractal noise (0.9, two octaves) at alpha `--pattern-grain-alpha` (0.35,
+ * written into the SVG, which cannot read a variable), tiled at 160px and laid at
+ * `--pattern-grain-opacity` (30%) on a `::before` under the content (`isolation: isolate` keeps it
+ * inside the element): multiply in light, screen in dark. It never animates. Print and forced
+ * colours drop it, so it can never cost legibility. `--grain-opacity` tunes one place.
  * ------------------------------------------------------------------------------------------- */
 @utility surface-grain {
   position: relative;
   isolation: isolate;
-  --grain-opacity: 0.035;
+  --grain-opacity: var(--pattern-grain-opacity);
   --grain-blend: multiply;
 
   @variant dark {
-    --grain-opacity: 0.05;
     --grain-blend: screen;
   }
 
@@ -2683,7 +2658,7 @@
     z-index: -1;
     pointer-events: none;
     border-radius: inherit;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 160px 160px;
     opacity: var(--grain-opacity);
     mix-blend-mode: var(--grain-blend);
@@ -2699,15 +2674,72 @@
 /* ---------------------------------------------------------------------------------------------
  * TYP-22 (ours, Regent operator 2026-12-15, polish program L3): type roles beyond the T1 ramp.
  *
- *   text-reading-title  Geist Serif 32/40 — a Library page's title in its reading view, a report
+ *   text-reading-title  Geist Serif 32/40 — kept until R2 for apps not yet moved; new code uses
+ *                       `text-display-lg` (DS-2.1)
  *   prose-reading   Geist Sans 16/1.65 in the 720px measure — long-form reading, never UI text
  *   font-pixel      Geist Pixel — agents working and thinking, dot-matrix marks, streaming stand-ins
  *
- * Amended 2026-12-15 (Regent operator, polish Amendment 5 R3): Geist Serif is for Library documents
- * only — a page's title and its reading view. AI text, greetings and empty states are Geist Sans;
- * `text-hero`, `text-opening` and `text-quote` are retired. Serif is never a control, nav item,
- * table, tab, badge or setting.
+ * TYP-21 (design refresh DS-2.1, decisions 60, 61, 74): Geist Serif is for the moments a page
+ * pauses — the Home greeting, the check-in question, the end-of-Home quote, sheet titles and a
+ * Library document's title. Never a control, nav item, table, tab, badge, setting or record title.
  * ------------------------------------------------------------------------------------------- */
+
+/* @generated type-roles:start — from tokens/type-platforms.json by build-tokens.mjs; do not edit */
+/* the end-of-Home quote, the thought of the day; muted ink */
+@utility text-quote {
+  font-family: var(--font-family-serif);
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  letter-spacing: 0em;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* the greeting line (decision 60) */
+@utility text-display-sm {
+  font-family: var(--font-family-serif);
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+/* check-in question, HeroBand title, sheet titles on web */
+@utility text-display-md {
+  font-family: var(--font-family-serif);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+/* first-run and hero titles, a Library document's title */
+@utility text-display-lg {
+  font-family: var(--font-family-serif);
+  font-size: 2.125rem;
+  line-height: 2.625rem;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+/* the /download hero only */
+@utility text-display-xl {
+  font-family: var(--font-family-serif);
+  font-size: 2.875rem;
+  line-height: 3.25rem;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+
+/* a phone sheet's title (web: display-md) */
+@utility text-sheet-title {
+  font-family: var(--font-family-serif);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+/* @generated type-roles:end */
 @utility text-reading-title {
   font-family: var(--font-family-serif);
   font-size: 2rem;
@@ -2842,8 +2874,8 @@
  * typing (Recommended)"): a text field lifts one soft shadow step while it holds the caret, laid
  * beside its `input-focus` border (FOC-14), never instead of it. At rest a field is its border
  * alone (FOC-17). A drop shadow below the field, not a ring around it: FOC-13 still has no focus
- * ring, and the shadow is not the cue (the border is). Dark mode needs a deeper shadow to read on
- * its near-black page. Forced colours drop it; the field's transition carries `box-shadow`, so it
+ * ring, and the shadow is not the cue (the border is). Dark draws the 1px `thread-hairline` ring
+ * instead, as every elevation does (DS-2.3, T16). Forced colours drop it; the field's transition carries `box-shadow`, so it
  * eases in on `duration-quick` and is instant under reduced motion (MOT-5).
  * ------------------------------------------------------------------------------------------- */
 @utility field-shadow {
@@ -2852,11 +2884,9 @@
     0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
       calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.08);
 
+  /* DS-2.3 (T16, contract §1.3 `shadow-field`): dark draws no shadow; a 1px hairline instead. */
   :where(.dark) & {
-    box-shadow:
-      0 1px 2px 0 oklch(0 0 0 / 0.32),
-      0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
-        calc(var(--spacing) * -0.5) oklch(0 0 0 / 0.48);
+    box-shadow: 0 0 0 1px var(--thread-hairline);
   }
 
   @media (forced-colors: active) {
@@ -3370,4 +3400,412 @@
 @utility text-body {
   font-size: var(--body-text, var(--text-sm));
   line-height: var(--body-leading, 1.5);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * LAY-33 (ours, operator 18-12-2026, the thread rhythm): one rule set spaces every thread, web
+ * and phone. Each item says what it is (`data-turn`: `you`, `agent`, `day`) and the pairs take
+ * four gaps: a new turn 40, your messages in a row 8, the agent's messages in a row 14, and a day
+ * line (or New) 40 above and 16 below. The gaps inside a turn (attachments → bubble 6, work log →
+ * answer 8, text → card 14, content → actions 6) belong to the parts, never to this rule. The
+ * rhythm replaces every per-message margin: a direct child keeps none of its own. The gaps are the
+ * `thread-*` tokens (DS-2.3).
+ * ------------------------------------------------------------------------------------------- */
+@utility thread-rhythm {
+  display: flex;
+  flex-direction: column;
+  & > * + * {
+    margin-top: var(--thread-turn);
+  }
+  & > [data-turn="you"] + [data-turn="you"] {
+    margin-top: var(--thread-same);
+  }
+  & > [data-turn="agent"] + [data-turn="agent"] {
+    margin-top: var(--thread-more);
+  }
+  & > * + [data-turn="day"] {
+    margin-top: var(--thread-turn);
+  }
+  & > [data-turn="day"] + * {
+    margin-top: var(--thread-day-after);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * DS-2.13 (design refresh): the utilities the refresh's parts wear. Values are tokens (DS-2.2–2.6).
+ * ------------------------------------------------------------------------------------------- */
+
+/* Concentric corners (BRD-12, decision 70): an element with corners of its own (`--corner-outer`,
+   default a capsule) and children set `--inset` in (default 0) remaps the control, segment, icon,
+   chip and inline roles inside it to `--corner-inner`: the outer corner less the inset, never under
+   a mark. A 20px card with rows 6px in gives its rows 14px (`rounded-(--corner-inner)`); a capsule
+   bar keeps capsule controls, as `capsule-scope` did (kept until R2). */
+@utility corner-scope {
+  --corner-inner: max(
+    var(--corner-mark),
+    calc(var(--corner-outer, var(--corner-capsule)) - var(--inset, 0px))
+  );
+  --corner-control: var(--corner-inner);
+  --corner-segment: var(--corner-inner);
+  --corner-icon: var(--corner-inner);
+  --corner-chip: var(--corner-inner);
+  --corner-inline: var(--corner-inner);
+}
+
+/* A row's surface (LAY-20, slop 2): inset from its list's edge by `row-inset`, with the item corner.
+   Inside a settings card the inset is `row-inset-card` (`[--row-inset:var(--row-inset-card)]`). */
+@utility row-surface {
+  margin-inline: var(--row-inset);
+  border-radius: var(--corner-item);
+}
+
+/* A pressed control sinks (T3): scale .97 while held, back in 100 ms. Reduced motion keeps it still. */
+@utility press {
+  transition-property: scale;
+  transition-duration: var(--duration-instant);
+  transition-timing-function: var(--motion-ease-standard);
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* A coarse pointer's target (A11Y-24, T7): an invisible ::after grows the hit area to 44×44 around a
+   small control, centred, never wider than the gap to a neighbour (`--hit-slop-max`, default 44px). */
+@utility hit-slop {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--hit-slop-max, 44px)) / 2));
+      inset-inline: min(0px, calc((100% - var(--hit-slop-max, 44px)) / 2));
+      min-block-size: 0;
+    }
+  }
+}
+
+/* Fades under floating chrome (the design's `.fade-top`, `.fade-x`): the scroll-driven fades, sized
+   by the `scroll-edge` tokens. */
+@utility scroll-edge-t {
+  @apply scroll-fade-t;
+  --scroll-fade-t-size: var(--scroll-edge);
+}
+@utility scroll-edge-x {
+  @apply scroll-fade-x;
+  --scroll-fade-size: var(--scroll-edge-x);
+}
+
+/* Hero grounds (DS-2.5, decisions 26, 28, 63): aurora, conic and grain-soft, on the `hero-*` tokens.
+   Movement pauses under `data-offscreen`, reduced motion and print. */
+/* The ring rests at 0deg, the design's resting frame: a still frame (reduced motion, off screen,
+   print, `moving={false}`) puts the orange stop at the top, under the calm centre, so the card
+   shows blue on the left and pink on the right. The spin runs one full turn from there. */
+@property --hero-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes vs-hero-drift {
+  0%,
+  100% {
+    background-position:
+      0 0,
+      0% 50%,
+      100% 0%,
+      50% 100%;
+  }
+  50% {
+    background-position:
+      0 0,
+      100% 50%,
+      0% 100%,
+      20% 0%;
+  }
+}
+@keyframes vs-hero-spin {
+  from {
+    --hero-angle: 0deg;
+  }
+  to {
+    --hero-angle: 360deg;
+  }
+}
+@utility surface-aurora {
+  /* The design's aurora carries the grain at `--pattern-aurora-grain` (18%) in overlay: the grain's
+     own alpha (0.35) times 18% is written into the first layer, which alone blends as overlay. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .063 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / 160px 160px repeat,
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 45%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 60% 100%,
+      color-mix(in oklab, var(--color-hero-c) 40%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface);
+  background-size:
+    160px 160px,
+    180% 180%,
+    160% 160%,
+    170% 170%,
+    auto;
+  background-blend-mode: overlay, normal, normal, normal, normal;
+  animation: vs-hero-drift var(--hero-period) ease-in-out infinite;
+  filter: saturate(1.05);
+  color: var(--hero-ink);
+
+  &[data-offscreen] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    animation-play-state: paused;
+  }
+}
+@utility surface-conic {
+  /* The ring's warm stop. In dark the radial fade lays near-black over the ring, and a darkened
+     hue-52 orange reads brown: the dark stop leans towards red (hue ~36), which darkens to the
+     design's salmon instead. */
+  --hero-conic-warm: var(--color-tag-orange);
+  @variant dark {
+    --hero-conic-warm: color-mix(
+      in oklch,
+      var(--color-tag-orange) 40%,
+      var(--color-tag-red)
+    );
+  }
+  background:
+    radial-gradient(
+      closest-side at 50% 55%,
+      var(--color-surface) 62%,
+      transparent 100%
+    ),
+    /* In OKLCH: the ring's blue → orange seam passes through purple and pink, never the grey an
+       sRGB mix draws there (a still frame, reduced motion or off screen, shows it top-left). */
+      conic-gradient(
+        in oklch from var(--hero-angle) at 50% 55%,
+        var(--hero-conic-warm),
+        var(--color-tag-pink),
+        var(--color-tag-purple),
+        var(--color-tag-blue),
+        var(--hero-conic-warm)
+      );
+  background-size:
+    140% 220%,
+    100% 100%;
+  background-position: center;
+  animation: vs-hero-spin var(--hero-conic-period) linear infinite;
+  color: var(--hero-ink);
+
+  &[data-offscreen] {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    animation-play-state: paused;
+  }
+}
+@utility surface-grain-soft {
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in oklab, var(--color-hero-warm-a) 30%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      120% 90% at 100% 100%,
+      color-mix(in oklab, var(--color-hero-warm-b) 26%, transparent),
+      transparent 60%
+    ),
+    var(--color-surface);
+  color: var(--hero-ink);
+}
+
+/* Card patterns (DS-2.5): dots and iso lines, masked off towards one corner. */
+@utility surface-dots {
+  background-image: radial-gradient(
+    var(--color-pattern-dots-ink) var(--pattern-dot),
+    transparent calc(var(--pattern-dot) * 1.2)
+  );
+  background-size: var(--pattern-dots-gap) var(--pattern-dots-gap);
+  mask-image: linear-gradient(135deg, #000, transparent 70%);
+}
+@utility surface-iso {
+  background-image:
+    repeating-linear-gradient(
+      30deg,
+      var(--color-pattern-iso-ink) 0 1px,
+      transparent 1px var(--pattern-iso-gap)
+    ),
+    repeating-linear-gradient(
+      150deg,
+      var(--color-pattern-iso-ink) 0 1px,
+      transparent 1px var(--pattern-iso-gap)
+    );
+  mask-image: linear-gradient(225deg, #000, transparent 65%);
+}
+@utility surface-mesh {
+  background:
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface);
+}
+
+/* An agent at work, beside a title (the design's shimmer): muted → foreground → muted swept across
+   the text every 2.4 s; still under reduced motion. */
+@keyframes vs-work-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@utility text-working {
+  background: linear-gradient(
+    90deg,
+    var(--color-muted-foreground) 35%,
+    var(--color-foreground) 50%,
+    var(--color-muted-foreground) 65%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: vs-work-shimmer var(--working-shimmer-period) linear infinite;
+
+  /* Reduced motion: a still frame of the shimmer (MOT-5). */
+  @media (prefers-reduced-motion: reduce) {
+    animation-play-state: paused;
+  }
+}
+
+/* A swap (copy → check, send → stop): the incoming glyph blurs 2px and fades in over the outgoing
+   one. Put it on each state's element; mount the new one. */
+@keyframes vs-swap-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@utility motion-swap {
+  animation: vs-swap-in var(--duration-quick) var(--motion-ease-enter) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: vs-fade-in-only;
+  }
+}
+@keyframes vs-fade-in-only {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Elevation (DS-2.3, T16): light casts a soft shadow, dark draws a 1px `thread-hairline` ring
+   instead. `field-shadow` (a field's own) stays. `shadow-sm` is upstream's name, restated from the
+   tokens (contract §1.3: 0 1 3 black 6%) so the stock 10% pair and its missing dark hairline never
+   reach a part; the theme value reads a variable so dark can swap it. */
+@theme inline {
+  --shadow-sm: var(--elevation-sm);
+}
+:root {
+  --elevation-sm: 0 1px 3px oklch(0 0 0 / 0.06);
+}
+.dark {
+  --elevation-sm: 0 0 0 1px var(--thread-hairline);
+}
+/* The composer at rest (the design's composer and smart input: a 0.5px edge and a soft 8% drop)
+   and the phone drawer's pushed screen (-10 0 40, black 20%). Dark: the hairline. */
+@utility shadow-composer {
+  box-shadow:
+    0 0 0 0.5px var(--border),
+    0 8px 24px oklch(0 0 0 / 0.08);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-drawer {
+  box-shadow: -10px 0 40px oklch(0 0 0 / 0.2);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-lift {
+  box-shadow: 0 2px 12px oklch(0 0 0 / 0.06);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-overlay {
+  box-shadow:
+    0 4px 16px oklch(0 0 0 / 0.08),
+    0 1px 3px oklch(0 0 0 / 0.06);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+@utility shadow-floating {
+  box-shadow:
+    0 4px 12px oklch(0 0 0 / 0.14),
+    0 1px 3px oklch(0 0 0 / 0.08);
+  @variant dark {
+    box-shadow: 0 0 0 1px var(--thread-hairline);
+  }
+}
+
+/* DS-2.15: a pinned footer lifts the Toaster so a toast never covers it. A footer that stays on
+   screen carries `data-toaster-lift` (MultiStepForm's sticky actions count); the Toaster reads
+   `--toaster-offset-bottom`. */
+:root:has(
+  [data-toaster-lift],
+  [data-slot="multi-step-form-actions"][data-sticky="true"]
+) {
+  --toaster-offset-bottom: 4.5rem;
+}
+@media (max-width: 48rem) {
+  :root:has([data-slot="multi-step-form-actions"][data-sticky="narrow"]) {
+    --toaster-offset-bottom: 4.5rem;
+  }
+}
+
+/* COL-35 (DS-2.2): your bubble's ground — the agent's colour (`--agent`, `--agent-hi` in dark) at
+   8% light / 15% dark over the background; outside an agent scope, `unread`. It sets
+   `--bubble-tint` on the element, so a clamp fade inside reads the same colour. */
+@utility bubble-tint {
+  --bubble-tint: color-mix(
+    in oklab,
+    var(--agent, var(--unread)) 8%,
+    var(--background)
+  );
+  background-color: var(--bubble-tint);
+
+  @variant dark {
+    --bubble-tint: color-mix(
+      in oklab,
+      var(--agent-hi, var(--unread)) 15%,
+      var(--background)
+    );
+  }
 }

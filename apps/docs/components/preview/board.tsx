@@ -6,7 +6,7 @@ import { Wrapper } from "./wrapper";
 import { Board, type BoardColumn } from "@/components/ui/board";
 import { BoardCard } from "@/components/ui/board-card";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { Badge } from "@/components/ui/badge";
 import { StageDot } from "@/components/ui/stage-dot";
 import { stageColor } from "@/lib/stage-color";
@@ -659,7 +659,7 @@ export function boardHeaderAdd(): ReactNode {
     LINEAR_LANES.map((lane, index) => ({
       id: lane.id,
       title: lane.title,
-      icon: <StatusIcon {...STATUS_ICON[lane.id]} size="sm" label="" />,
+      icon: <WorkflowIcon {...STATUS_ICON[lane.id]} size="sm" label="" />,
       items: (TASKS[index]?.items ?? []).slice(0, 2),
       hideable: true,
     })),
@@ -697,7 +697,7 @@ export function boardHeaderAdd(): ReactNode {
             title={task.title}
             eyebrow={task.meeting ? "↳ Harbour Tower handover" : undefined}
             status={
-              <StatusIcon
+              <WorkflowIcon
                 {...STATUS_ICON[column.id as LinearStatus]}
                 size="sm"
               />

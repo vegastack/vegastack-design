@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.182.1 sha256-IBUCWsv6d5gA2yaJp9iIWcOqgvw/oc55nLtpIftxTL4=
+// @vegastack status-group-editor@0.182.1 sha256-RUay5z8Ph71fJT6eDu2O1tnJobvAGUQKL2Vr+Qb17JA=
 
 "use client";
 
@@ -33,10 +33,10 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  StatusIcon,
+  WorkflowIcon,
   type StatusGroup,
   type StatusSemanticKey,
-} from "@/components/ui/status-icon";
+} from "@/components/ui/workflow-icon";
 
 /* ---
 `StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a card
@@ -238,7 +238,7 @@ export function StatusGroupEditor({
   const glyphOf = (id: string | null) => {
     const found = id ? statusById.get(id) : undefined;
     return found ? (
-      <StatusIcon
+      <WorkflowIcon
         group={found.group}
         index={found.index}
         count={found.count}
@@ -372,7 +372,7 @@ export function StatusGroupEditor({
                   labels={{ ...rowLabels, list: group.label }}
                   colourAt={hues ? "end" : "marker"}
                   marker={(status) => (
-                    <StatusIcon
+                    <WorkflowIcon
                       group={group.key}
                       // An ordered group fills by place, so adding a status recomputes every fill.
                       index={group.statuses.findIndex(
@@ -622,7 +622,7 @@ export function StatusDeleteDialog({
                 <SelectContent>
                   {targets.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
-                      <StatusIcon
+                      <WorkflowIcon
                         group={status.group}
                         semanticKey={t.semanticKey}
                         hue={t.hue}

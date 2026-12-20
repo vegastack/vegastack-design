@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { FileText, ListChecks, Users } from "lucide-react";
+import { FileText, Kanban, ListChecks, Table2, Users } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { TabsContent } from "@/components/ui/tabs";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
-/** State mode: the list below re-filters in place; counts in tabular figures. */
+/** State mode: the list below re-filters in place; counts in tabular figures (the Tasks list). */
 export function scopeTabs(): ReactNode {
   const [scope, setScope] = useState("mine");
   return (
@@ -15,10 +16,10 @@ export function scopeTabs(): ReactNode {
         value={scope}
         onValueChange={setScope}
         items={[
-          { value: "mine", label: "My tasks", count: 12 },
-          { value: "created", label: "Created by me", count: 4 },
-          { value: "reports", label: "My reports" },
-          { value: "overdue", label: "Overdue", count: 2 },
+          { value: "mine", label: "Mine", count: 11 },
+          { value: "created", label: "Created", count: 5 },
+          { value: "shared", label: "Shared", count: 3 },
+          { value: "all", label: "All" },
         ]}
       />
     </Wrapper>
@@ -114,6 +115,111 @@ export function scopeTabsFolded(): ReactNode {
           ]}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** Saved views: locked and changed marks, a "Mine" section, a + menu and the current view's ⋯. */
+export function scopeTabsViews(): ReactNode {
+  const [view, setView] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        label="Views"
+        value={view}
+        onValueChange={setView}
+        items={[
+          { value: "all", label: "All requests", icon: <Table2 aria-hidden /> },
+          {
+            value: "status",
+            label: "By status",
+            icon: <Kanban aria-hidden />,
+            locked: true,
+          },
+          {
+            value: "mine",
+            label: "My follow-ups",
+            icon: <Table2 aria-hidden />,
+            changed: true,
+            section: "Mine",
+          },
+        ]}
+        onCreate={() => {}}
+        createKinds={[
+          { value: "grid", label: "Grid view", icon: <Table2 aria-hidden /> },
+          { value: "board", label: "Board view", icon: <Kanban aria-hidden /> },
+        ]}
+        getItemActions={(item) =>
+          item.locked ? null : (
+            <>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+            </>
+          )
+        }
+      />
+    </Wrapper>
+  );
+}
+
+/** `variant="capsule"`: no track, pill tabs, the current one a soft fill (Search's scope). */
+export function scopeTabsCapsule(): ReactNode {
+  const [scope, setScope] = useState("all");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="capsule"
+        value={scope}
+        onValueChange={setScope}
+        items={[
+          { value: "all", label: "All", count: 11 },
+          { value: "tasks", label: "Tasks", count: 4 },
+          { value: "rec", label: "Recordings", count: 1 },
+          { value: "lib", label: "Library", count: 3 },
+          { value: "sales", label: "Sales", count: 3 },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** `variant="track"`: a segmented control, the current tab a raised thumb (the Inbox's filter). */
+export function scopeTabsTrack(): ReactNode {
+  const [tab, setTab] = useState("you");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="track"
+        label="Show"
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: "you", label: "For you", count: 13 },
+          { value: "updates", label: "Updates", count: 7 },
+          { value: "done", label: "Done" },
+        ]}
+      />
+    </Wrapper>
+  );
+}
+
+/** `variant="line"`: a settings page's sub-pages, underlined on a full-width hairline. */
+export function scopeTabsLine(): ReactNode {
+  const [tab, setTab] = useState("statuses");
+  return (
+    <Wrapper className="justify-start">
+      <ScopeTabs
+        variant="line"
+        label="Deals settings"
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: "fields", label: "Fields" },
+          { value: "lists", label: "Lists" },
+          { value: "statuses", label: "Statuses" },
+        ]}
+      />
     </Wrapper>
   );
 }

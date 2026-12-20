@@ -1,4 +1,4 @@
-// @vegastack settings-row@0.182.1 sha256-wnDwNAIoqGmMWoZCGRcvyQA8gQo0cRikk55lP+MtY2s=
+// @vegastack settings-row@0.182.1 sha256-3pyFJfcLainAiJr4ydMaDQbK+ttvhT7VBGwErp8Gf1Y=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -194,12 +194,13 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
 /**
  * `SettingsCard` — the container that groups `SettingsRow`s into one surface.
  *
- * **It IS upstream's `Card`**, not a second card recipe: the radius and the `bg-card` ground come
- * from `card.tsx`, so a settings card and every other card on the page are the same object. A
- * resting surface separates by tone, not a line (BRD-14): the card drops its hairline
- * (`border-0`, `data-surface` gives forced colours its edge back) and its rows carry no dividers —
- * they separate by their own spacing, with a little room at the card's top and bottom
- * (`py-1.5 gap-0`).
+ * **It IS upstream's `Card`**, not a second card recipe: the radius comes from `card.tsx`, so a
+ * settings card and every other card on the page are the same object. One look (DS-2.31, the
+ * design's Settings): a tonal `bg-surface` card with no edge and no outline — `variant` is ignored
+ * (kept in the props until R2 so callers compile) and the `--surface-edge` outline is not drawn
+ * (`data-surface="flat"`; forced colours still give it an edge). Its rows carry no dividers — they
+ * separate by their own spacing, with a little room at the card's top and bottom (`py-1.5 gap-0`).
+ * Content that is not rows goes in `SettingsCardContent`.
  *
  * Pure presentational and server-safe — no hooks, no `'use client'` (`Card` has none either).
  *
@@ -208,13 +209,45 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
  *   <SettingsRow label="Email notifications"><Switch /></SettingsRow>
  * </SettingsCard>
  */
-export function SettingsCard({ className, ref, ...props }: SettingsCardProps) {
+export function SettingsCard({
+  className,
+  ref,
+  // Ignored: one look (DS-2.31). Removed from the type in R2 (DS-3.11).
+  variant: _variant,
+  ...props
+}: SettingsCardProps) {
   return (
     <Card
       ref={ref}
       data-slot="settings-card"
-      data-surface=""
-      className={cn("gap-0 border-0 py-1.5", className)}
+      data-surface="flat"
+      className={cn("gap-0 border-0 bg-surface py-1.5", className)}
+      {...props}
+    />
+  );
+}
+
+/** Props accepted by `SettingsCardContent`. */
+export type SettingsCardContentProps = React.ComponentProps<"div">;
+
+/**
+ * `SettingsCardContent` — content in a `SettingsCard` that is not a row (a paragraph, a list, a
+ * preview, a form block), padded as a row is, so it lines up with the rows above and below and
+ * the app never restates `p-3`/`p-4` (DS-2.31).
+ *
+ * @example
+ * <SettingsCard>
+ *   <SettingsCardContent>These skills are always on for this agent.</SettingsCardContent>
+ * </SettingsCard>
+ */
+export function SettingsCardContent({
+  className,
+  ...props
+}: SettingsCardContentProps) {
+  return (
+    <div
+      data-slot="settings-card-content"
+      className={cn("flex flex-col gap-3 px-5 py-3.5 text-sm", className)}
       {...props}
     />
   );
@@ -274,6 +307,13 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
    * @default "md" for a field control (input, input group, textarea, select, combobox, searchable, country or region select, date or people picker, number field), otherwise "auto"
    */
   controlSize?: "sm" | "md" | "lg" | "auto";
+  /**
+   * A fact in the control's place (when it was added, a chevron) that the control (Remove, a
+   * menu) swaps in over on hover, on focus within the row and while its menu is open (API-66),
+   * so no gutter is kept for the control. On touch the control shows.
+   * @default undefined
+   */
+  meta?: React.ReactNode;
 }
 
 /**
@@ -310,15 +350,21 @@ export function SettingsRow({
   controlId,
   labelProps,
   controlSize,
+  meta,
   ref,
   ...props
 }: SettingsRowProps) {
+  const swap = meta != null && children != null;
   const LabelTag = controlId ? "label" : "span";
   return (
     <div
       ref={ref}
       data-slot="settings-row"
-      className={cn("@container/settings-row px-5 py-3.5", className)}
+      className={cn(
+        "@container/settings-row px-5 py-3.5",
+        swap && "group/settings-row",
+        className,
+      )}
       {...props}
     >
       <div
@@ -369,7 +415,21 @@ export function SettingsRow({
                   ],
             )}
           >
-            {children}
+            {swap ? (
+              <span className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
+                <span
+                  data-slot="settings-row-meta"
+                  className="text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant pointer-coarse:invisible pointer-fine:group-hover/settings-row:opacity-0 pointer-fine:group-focus-within/settings-row:opacity-0 pointer-fine:group-has-data-popup-open/settings-row:opacity-0"
+                >
+                  {meta}
+                </span>
+                <span className="flex items-center gap-2 opacity-0 transition-opacity duration-instant group-hover/settings-row:opacity-100 group-focus-within/settings-row:opacity-100 group-has-data-popup-open/settings-row:opacity-100 pointer-coarse:opacity-100">
+                  {children}
+                </span>
+              </span>
+            ) : (
+              children
+            )}
           </div>
         )}
       </div>

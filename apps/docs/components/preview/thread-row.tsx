@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { Wrapper } from "./wrapper";
 import {
   ThreadListEmpty,
@@ -22,9 +23,20 @@ const ACTIONS = [
 const DAY = 86_400_000;
 
 /** A thread list: one status per row, where each thread came from, and ⋯ on hover. */
+/** One fixed instant and zone, so the static docs page renders the same times on the server and in the browser. */
+const PREVIEW_NOW = Date.UTC(2026, 11, 20, 9, 0);
+
+function Frame(props: ComponentProps<typeof Wrapper>): ReactNode {
+  return (
+    <TimeZoneProvider timeZone="UTC" referenceNow={PREVIEW_NOW}>
+      <Wrapper {...props} />
+    </TimeZoneProvider>
+  );
+}
+
 export function threadRow(): ReactNode {
   return (
-    <Wrapper className="items-stretch p-2">
+    <Frame className="items-stretch p-2">
       <div className="flex w-full max-w-160 flex-col">
         <ThreadRow
           title="Marriott lobby quote"
@@ -64,20 +76,20 @@ export function threadRow(): ReactNode {
           href="#"
           status={{
             kind: "waiting",
-            until: new Date(Date.now() + 3 * DAY).toISOString(),
+            until: new Date(PREVIEW_NOW + 3 * DAY).toISOString(),
           }}
           actions={ACTIONS}
         />
       </div>
-    </Wrapper>
+    </Frame>
   );
 }
 
 /** An automation is one row: the automation's name, then Last run · Next. */
 export function threadRowAutomation(): ReactNode {
-  const now = Date.now();
+  const now = PREVIEW_NOW;
   return (
-    <Wrapper className="items-stretch p-2">
+    <Frame className="items-stretch p-2">
       <div className="flex w-full max-w-160 flex-col">
         <ThreadRow
           title="Daily digest"
@@ -105,20 +117,20 @@ export function threadRowAutomation(): ReactNode {
           actions={ACTIONS}
         />
       </div>
-    </Wrapper>
+    </Frame>
   );
 }
 
 /** Loading rows, and the list with no threads. */
 export function threadRowStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-stretch p-2">
+    <Frame className="flex-col items-stretch p-2">
       <div className="flex w-full max-w-160 flex-col">
         <ThreadRowSkeleton />
         <ThreadRowSkeleton />
       </div>
       <ThreadListEmpty />
-    </Wrapper>
+    </Frame>
   );
 }
 
@@ -128,7 +140,7 @@ const salesAgent = { name: "Sales" };
 /** A conversation's threads in the 320px Threads panel: the mark, two summary lines, and the state line when the state needs one. */
 export function threadRowConversation(): ReactNode {
   return (
-    <Wrapper className="items-stretch p-2">
+    <Frame className="items-stretch p-2">
       <div className="flex w-full max-w-80 flex-col">
         <ThreadRow
           data-demo="needs-you"
@@ -270,14 +282,14 @@ export function threadRowConversation(): ReactNode {
           actions={ACTIONS}
         />
       </div>
-    </Wrapper>
+    </Frame>
   );
 }
 
 /** All threads, full width: one summary line, long titles and a long question. */
 export function threadRowConversationLong(): ReactNode {
   return (
-    <Wrapper className="items-stretch p-2">
+    <Frame className="items-stretch p-2">
       <div className="flex w-full max-w-160 flex-col">
         <ThreadRow
           data-demo="long-needs-you"
@@ -316,6 +328,88 @@ export function threadRowConversationLong(): ReactNode {
           actions={ACTIONS}
         />
       </div>
-    </Wrapper>
+    </Frame>
+  );
+}
+
+/** An agent's Threads panel (DS-2.43, `variant="compact"`): the status glyph leads, the time and ⋯ share one box, suggested threads start with a pill. */
+export function threadRowAgent(): ReactNode {
+  return (
+    <Frame className="items-stretch p-2">
+      <div className="flex w-full max-w-85 flex-col">
+        <ThreadRow
+          variant="compact"
+          data-demo="needs-you"
+          title="Check Halo quote Q-212"
+          summary="Margin holds at 21.4% with the 12% discount"
+          time="12m"
+          href="#"
+          state={{
+            kind: "needs-you",
+            words: "Post the result in #sales-quotes?",
+          }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="working"
+          title="Check quote Q-219 for Orchid"
+          summary="Reading Price list v7"
+          time="now"
+          href="#"
+          state={{ kind: "working", words: "Reading Price list v7" }}
+          onStop={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="suggested"
+          title="Re-check Q-212 after approval"
+          summary={`#${158} is waiting on your approval`}
+          time={null}
+          state={{ kind: "suggested", onStart: noop, onDismiss: noop }}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="suggested-starting"
+          title="Re-check last week's quotes against v7"
+          summary="Price list v7 changed 14 lines on Monday"
+          time={null}
+          state={{
+            kind: "suggested",
+            onStart: noop,
+            onDismiss: noop,
+            starting: true,
+          }}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="done"
+          title="Check quote Q-207"
+          summary="No differences from Price list v7"
+          time="08:52"
+          href="#"
+          state={{ kind: "idle" }}
+          status={{ kind: "unread" }}
+          onResolve={noop}
+          actions={ACTIONS}
+        />
+        <ThreadRow
+          variant="compact"
+          data-demo="failed"
+          title="Monday price-list check"
+          summary="Couldn't reach the AI model"
+          time="Mon"
+          href="#"
+          state={{
+            kind: "failed",
+            words: "Didn't finish · Couldn't reach the AI model",
+          }}
+          onRetry={noop}
+          actions={ACTIONS}
+        />
+      </div>
+    </Frame>
   );
 }

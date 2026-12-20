@@ -1,5 +1,5 @@
 # component: menubar
-# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-1, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24
+# decisions: A11Y-13, API-19, BRD-1, DOC-1, DOC-2, FOC-13, FRM-4, INT-1, OVL-13, COL-24, INT-4, BRD-12, MOT-16, OVL-24
 # hunks:
 #   OVL-24 (Regent operator 2026-12-15, polish L16): `MenubarShortcut` inherits
 #     `DropdownMenuShortcut`'s `Kbd` chips and keeps only its own focus ink.
@@ -10,7 +10,7 @@
 #     `surface-popup` (fill `popover-raised`), so it reads as raised over a dialog in dark; light is unchanged.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1: `outline-hidden` is dropped from `MenubarTrigger`. A trigger is a real focusable
+#   FOC-13: `outline-hidden` is dropped from `MenubarTrigger`. A trigger is a real focusable
 #     control (`role="menuitem"`, in the bar's roving tab order), and upstream's class suppressed
 #     the one 2px `:focus-visible` outline `base.css` owns, leaving it with no focus indicator at
 #     all — caught by the geometry lane on all seven menubar fixtures. The two item parts keep

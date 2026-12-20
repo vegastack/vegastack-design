@@ -95,9 +95,12 @@ const SKIP_NODES = {
   // text caret: moving it scrolls the box. axe counts an editable root as focusable only when it is
   // the scroller itself, never as focusable content inside it (axe 4.13 `focusable-content` tests
   // tab order alone). Read-only, the same scroller holds no editable root, is still checked, and
-  // must be a tab stop (A11Y-6).
+  // must be a tab stop (A11Y-6). A menu's scroller (DropdownMenu's `max-h` list) is reached the
+  // way a menu is: focus is on the menu and ↑/↓ move it item to item (roving `tabindex=-1`),
+  // scrolling the item into view; a tab stop of its own would break the menu pattern, and axe reads
+  // the roving items as unfocusable.
   "scrollable-region-focusable": {
-    within: '[contenteditable="true"]',
+    within: '[contenteditable="true"], [role="menu"]',
     containing: '[contenteditable="true"]',
   },
 };
@@ -456,18 +459,74 @@ async function settle(page) {
   });
 }
 
-/** Visible layers right now, as stable indices into document.querySelectorAll(LAYER). */
-async function visibleLayers(page) {
-  return page.evaluate((sel) => {
-    const out = [];
-    document.querySelectorAll(sel).forEach((el, i) => {
+/**
+ * Before a trigger is tried, every layer already visible is tagged `data-a11y-sweep-before`, so a
+ * layer it opens is told apart by the element itself — never by its index in the document, which
+ * shifts when a layer mounts, re-mounts or closes between finding it and scanning it (the composer's
+ * menus did: the old index named no element).
+ */
+async function tagLayersBefore(page) {
+  await page.evaluate((sel) => {
+    for (const el of document.querySelectorAll("[data-a11y-sweep-before]"))
+      el.removeAttribute("data-a11y-sweep-before");
+    for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      if (r.width > 0 && r.height > 0 && style.visibility !== "hidden")
-        out.push(i);
-    });
-    return out;
+      if (
+        r.width > 0 &&
+        r.height > 0 &&
+        getComputedStyle(el).visibility !== "hidden"
+      )
+        el.setAttribute("data-a11y-sweep-before", "");
+    }
   }, LAYER);
+}
+
+/**
+ * How many layers are visible now that were not before the trigger; with `mark`, they are also
+ * tagged `data-a11y-sweep-layer` for the scan, in the same pass that finds them.
+ */
+async function freshLayers(page, mark = false) {
+  return page.evaluate(
+    ({ sel, mark }) => {
+      let n = 0;
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.hasAttribute("data-a11y-sweep-before")) continue;
+        const r = el.getBoundingClientRect();
+        if (
+          r.width > 0 &&
+          r.height > 0 &&
+          getComputedStyle(el).visibility !== "hidden"
+        ) {
+          n++;
+          if (mark) el.setAttribute("data-a11y-sweep-layer", "");
+        }
+      }
+      return n;
+    },
+    { sel: LAYER, mark },
+  );
+}
+
+/**
+ * Ends every running entrance, exit and transition at its end state. Reduced motion keeps opacity
+ * fades at their duration (MOT-5, DS-2.11), so a layer found the frame it appears is still
+ * part-transparent, and axe blends its colours with the page behind — a false contrast failure on
+ * nearly every opened popup. Finishing the fades is what a user sees a moment later, without a
+ * wait per layer. A looping animation (a spinner) cannot finish and is left as it is.
+ */
+async function finishMotion(page) {
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      if (a.playState === "finished") continue;
+      const iterations = a.effect?.getComputedTiming().iterations;
+      if (iterations === Infinity) continue;
+      try {
+        a.finish();
+      } catch {
+        // A zero-rate or otherwise unfinishable animation keeps playing.
+      }
+    }
+  });
 }
 
 /** A trigger's name and frame, for the report; never waits on a trigger that has gone. */
@@ -525,10 +584,11 @@ function applicable(trigger) {
  * run for seconds on a slow CI runner after the network is idle. Waits for 300ms with no DOM
  * change and an idle main thread, at most 10s.
  */
-async function loaded(page) {
-  await page
-    .waitForLoadState("networkidle", { timeout: 15_000 })
-    .catch(() => {});
+async function loaded(page, { network = true } = {}) {
+  if (network)
+    await page
+      .waitForLoadState("networkidle", { timeout: 15_000 })
+      .catch(() => {});
   await page.evaluate(
     () =>
       new Promise((done) => {
@@ -590,6 +650,19 @@ async function setTheme(page, theme) {
   await settle(page);
 }
 
+/**
+ * How long one trigger's scroll, hit test, click or focus may take. Measured at a load matching
+ * CI's (shards 1, 4, 6, 7 and 8 at once on vdev, 519-542 s each; CI's took 410-901 s), timing each
+ * step of 1,514 landed clicks: p99 4.3 s, the slowest single step 8.9 s (activity-feed's "Priya",
+ * a hit test). That time is the page's main thread, not the sweep's waiting: the step overlapped
+ * one 8.3 s long task, and home's slowest click (8.2 s) two of 3.4 and 4.3 s. Alone on a quiet
+ * machine the same pages' longest task is 0.16-0.36 s, so the long tasks are ordinary work on open
+ * stretched by CPU contention. CI is about 1.24x slower than vdev (8.9 s -> 11 s); 17 s is 1.5x that.
+ * A covered trigger never waits on this (it goes to the keyboard at once), so only a trigger slow to
+ * answer, or one replaced under the pointer (a lazily armed row menu), pays it.
+ */
+const ACT_MS = 17_000;
+
 const THEMES = ["light", "dark"];
 
 /**
@@ -597,7 +670,7 @@ const THEMES = ["light", "dark"];
  * disclosure — is scanned in the theme it is in and then in the other, so each trigger is clicked
  * once, not once per theme with a reload between (half the clicks and waits of a pass per theme).
  */
-async function sweepPage(page, route, opts, record) {
+async function sweepPage(page, route, opts, record, release = null) {
   let theme = "light";
   await setTheme(page, theme);
   await ensureAxe(page);
@@ -611,6 +684,7 @@ async function sweepPage(page, route, opts, record) {
       }
       // A layer the theme flip re-rendered away (a diagram redrawn in the new palette) is gone.
       if ((await page.locator(include.join(",")).count()) === 0) continue;
+      await finishMotion(page);
       for (const v of await axeRun(page, include))
         for (const node of v.nodes) {
           const key = `${theme}\u0000${v.id}\u0000${node.target}`;
@@ -642,7 +716,32 @@ async function sweepPage(page, route, opts, record) {
   // live flip leaves lazily rendered content (a timeline's rows, a scroller's messages) painted in
   // the old theme until it re-renders, which axe reads as failing contrast (measured: 93 false
   // findings). Opened states are scanned by flipping, which they survive.
-  await scan([FRAME], "rest", null, ["light"]);
+  if (release) {
+    await scan([FRAME], "rest", null, ["light"]);
+    // Then with every part loaded, in the frames that changed (the rest were scanned as they are).
+    const before = await page
+      .locator(FRAME)
+      .evaluateAll((els) => els.map((el) => el.innerHTML));
+    await release();
+    await loaded(page);
+    // By name: hydration can replace a frame's element, so a mark on it would not last.
+    const changed = await page
+      .locator(FRAME)
+      .evaluateAll(
+        (els, before) =>
+          els
+            .filter((el, i) => el.innerHTML !== before[i])
+            .map((el) => el.getAttribute("data-vrt-preview")),
+        before,
+      );
+    if (changed.length)
+      await scan(
+        changed.map((name) => `[data-vrt-preview="${name}"]`),
+        "rest",
+        null,
+        ["light"],
+      );
+  } else await scan([FRAME], "rest", null, ["light"]);
 
   if (opts.maxOpen === 0) {
     await setTheme(page, (theme = "dark"));
@@ -698,24 +797,44 @@ async function sweepPage(page, route, opts, record) {
     });
     // A trigger an earlier one hid (an accordion item's content, a replaced row) no longer applies.
     if (!(await applicable(trigger))) continue;
-    const before = new Set(await visibleLayers(page));
+    await tagLayersBefore(page);
     // A pointer first; where something covers the trigger (a row's stretched link, a video's
     // poster), the keyboard path a keyboard user takes — focus it and press Enter. Only a trigger
     // neither reaches is reported as uncovered.
     let reached = false;
     let why = "";
     try {
-      await trigger.scrollIntoViewIfNeeded({ timeout: 2_000 });
-      await trigger.click({ timeout: 2_000 });
+      await trigger.scrollIntoViewIfNeeded({ timeout: ACT_MS });
+      // Something over the trigger (another name's card left open under the resting pointer, a
+      // row's stretched link, a modal's backdrop) keeps a click retrying for its whole timeout and
+      // never lands: go straight to the keyboard instead.
+      const covered = await trigger.evaluate(
+        (el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return !hit || !(el === hit || el.contains(hit));
+        },
+        undefined,
+        { timeout: ACT_MS },
+      );
+      if (covered) throw new Error("covered");
+      await trigger.click({ timeout: ACT_MS });
       reached = true;
     } catch (error) {
-      why = /intercepts pointer events/.test(String(error))
-        ? "covered"
-        : String(error?.message ?? error)
-            .split("\n")[0]
-            .slice(0, 60);
+      why =
+        String(error?.message) === "covered" ||
+        /intercepts pointer events/.test(String(error))
+          ? "covered"
+          : String(error?.message ?? error)
+              .split("\n")[0]
+              .slice(0, 60);
       try {
-        await trigger.focus({ timeout: 1_000 });
+        // Replaced under the pointer (a lazily armed menu): no longer this trigger, and not reached.
+        if ((await trigger.count()) === 0) throw new Error("detached");
+        await trigger.focus({ timeout: ACT_MS });
         reached = await trigger.evaluate(
           (el) =>
             el === document.activeElement ||
@@ -740,12 +859,12 @@ async function sweepPage(page, route, opts, record) {
       }
       continue;
     }
-    let fresh = [];
+    let fresh = 0;
     let inline = false;
     const started = Date.now();
     while (Date.now() < started + 1_500) {
-      fresh = (await visibleLayers(page)).filter((i) => !before.has(i));
-      if (fresh.length) break;
+      fresh = await freshLayers(page);
+      if (fresh) break;
       // Expanded with no popup declared, and still no layer after a moment: inline content.
       inline =
         Date.now() - started >= 150 &&
@@ -761,7 +880,7 @@ async function sweepPage(page, route, opts, record) {
       if (inline) break;
       await page.waitForTimeout(50);
     }
-    if (!fresh.length) {
+    if (!fresh) {
       if (!inline) continue;
       // Scan its frame now: a later trigger (the next item of a single-select accordion) may close it.
       expanded++;
@@ -795,18 +914,13 @@ async function sweepPage(page, route, opts, record) {
     // The trigger can unmount once its layer opens (a menu that replaces it): name it if it is
     // still there, and never wait on it.
     const { name, frame } = await describe(trigger);
-    await page.evaluate(
-      ({ sel, idx }) => {
-        const all = document.querySelectorAll(sel);
-        for (const i of idx) all[i].setAttribute("data-a11y-sweep-layer", "");
-      },
-      { sel: LAYER, idx: fresh },
-    );
-    await scan(
-      ["[data-a11y-sweep-layer]"],
-      `open: ${name || `trigger ${i}`}`,
-      frame,
-    );
+    // Found and marked in one pass: a layer that closed on its own since (a tooltip) is not scanned.
+    if (await freshLayers(page, true))
+      await scan(
+        ["[data-a11y-sweep-layer]"],
+        `open: ${name || `trigger ${i}`}`,
+        frame,
+      );
     await page.evaluate(() =>
       document
         .querySelectorAll("[data-a11y-sweep-layer]")
@@ -818,8 +932,7 @@ async function sweepPage(page, route, opts, record) {
     let stuck = true;
     for (let attempt = 0; attempt < 3; attempt++) {
       await page.waitForTimeout(100);
-      const still = (await visibleLayers(page)).filter((i) => !before.has(i));
-      if (!still.length) {
+      if (!(await freshLayers(page))) {
         stuck = false;
         break;
       }
@@ -841,17 +954,82 @@ async function sweepPage(page, route, opts, record) {
   return { frames, opened, expanded, capped: i < triggers, unreached };
 }
 
+/**
+ * The first load holds back every script chunk the page's HTML does not name: the ones a part
+ * loads on demand (`React.lazy`, a block view's renderer). The page hydrates; the first scan in
+ * light then reads each on-demand part in its loading state, which a slow connection shows for
+ * real. Whether that state was still on screen at the scan used to depend on the machine: a slow
+ * CI runner scanned a block view's fallback that a fast one never saw. `release` lets them through;
+ * every later load (the reloads) is unheld.
+ */
+async function holdLazyChunks(page, url) {
+  const html = await (await page.request.get(url)).text();
+  let release;
+  const released = new Promise((r) => (release = r));
+  let holding = true;
+  const chunks = "**/_next/static/**/*.js";
+  const hold = async (r) => {
+    if (holding && !html.includes(new URL(r.request().url()).pathname))
+      await released;
+    await r.fallback();
+  };
+  await page.route(chunks, hold);
+  // The scripts the HTML loads, for the caller to wait on: a held chunk requested before the
+  // load event would hold that event too, and held chunks keep the network from going idle.
+  const named = new Set(
+    [...html.matchAll(/<script\b[^>]*>/g)]
+      .map((m) => m[0])
+      // A `nomodule` script (the legacy polyfills) is never fetched by a modern browser.
+      .filter((tag) => !/\bnomodule\b/i.test(tag))
+      .map((tag) => /\bsrc="([^"]+\.js)"/.exec(tag)?.[1])
+      .filter(Boolean)
+      .map((src) => new URL(src, url).pathname),
+  );
+  const done = new Set();
+  const settled = (req) => done.add(new URL(req.url()).pathname);
+  page.on("requestfinished", settled);
+  page.on("requestfailed", settled);
+  const ready = async () => {
+    const until = Date.now() + 60_000;
+    while ([...named].some((p) => !done.has(p))) {
+      if (Date.now() > until)
+        throw new Error("the page's scripts never loaded");
+      await page.waitForTimeout(50);
+    }
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('link[rel="stylesheet"]')].every(
+          (l) => l.sheet,
+        ),
+      undefined,
+      { timeout: 60_000 },
+    );
+  };
+  return {
+    ready,
+    // Unrouted too, so every later load is the plain one the rest of the sweep was measured on.
+    release: async () => {
+      holding = false;
+      release();
+      await page.unroute(chunks, hold);
+    },
+  };
+}
+
 async function sweepRoute(context, base, route, opts, record) {
   const page = await context.newPage();
   try {
+    const { ready, release } = await holdLazyChunks(page, `${base}${route}`);
     const response = await page.goto(`${base}${route}`, {
-      waitUntil: "load",
+      waitUntil: "domcontentloaded",
       timeout: 60_000,
     });
     if (!response || response.status() >= 400)
       throw new Error(`HTTP ${response?.status() ?? "no response"}`);
-    await loaded(page);
-    return { route, ...(await sweepPage(page, route, opts, record)) };
+    // The network never goes idle while chunks are held: wait for the page's own files, then itself.
+    await ready();
+    await loaded(page, { network: false });
+    return { route, ...(await sweepPage(page, route, opts, record, release)) };
   } finally {
     await page.close();
   }

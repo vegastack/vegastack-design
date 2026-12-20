@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 import { BoardCard, BoardCardChip } from "@/components/ui/board-card";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { CalendarDays, Tag } from "lucide-react";
 import {
   DropdownMenu,
@@ -168,7 +168,7 @@ export function boardCardSlots(): ReactNode {
       <BoardCard
         eyebrow="↳ Harbour Tower handover"
         title="Send the revised lighting schedule to the contractor"
-        status={<StatusIcon group="started" size="sm" />}
+        status={<WorkflowIcon group="started" size="sm" />}
         aside={<PersonAvatar person={{ name: "Priya Shah", hue: "purple" }} />}
         chips={
           <>

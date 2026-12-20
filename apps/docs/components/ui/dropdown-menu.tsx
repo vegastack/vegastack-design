@@ -1,4 +1,4 @@
-// @vegastack dropdown-menu@0.182.1 sha256-q1uPque0PcyIvsO260Nd6vj2D37PcOJ9qCwiurIBTew=
+// @vegastack dropdown-menu@0.182.1 sha256-Ir6MJFhJPoew7SMOcU4zaC9WPAGwAYAPhdzkP/yHybI=
 
 "use client";
 
@@ -15,8 +15,61 @@ import {
   useItemDescriptionId,
 } from "@/components/ui/item";
 
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+/**
+ * The menu's row density, from `DropdownMenu` to every popup and row under it (sub-menus too).
+ * `compact` is the one-column picker of a composer or a card (a model, an effort, a scope): rows
+ * at 32px with a wider gap, the ✓ of a radio or checkbox row in `check` (COL-25), and number keys
+ * that pick: a row with `aria-keyshortcuts="1"` is chosen by pressing 1 while its menu is open.
+ */
+type DropdownMenuDensity = "default" | "compact";
+const DropdownMenuDensityContext =
+  React.createContext<DropdownMenuDensity>("default");
+
+/**
+ * `DropdownMenu` — a menu of actions or choices on a trigger. `density="compact"` is the tight
+ * one-column picker of a composer or a card (absorbs `ChatMenu`, DS-2.29).
+ *
+ * @example
+ * <DropdownMenu density="compact">
+ *   <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>Opus 5.5</DropdownMenuTrigger>
+ *   <DropdownMenuContent side="top">
+ *     <DropdownMenuRadioGroup value={model} onValueChange={setModel}>
+ *       <DropdownMenuRadioItem value="opus" aria-keyshortcuts="1">Opus 5.5</DropdownMenuRadioItem>
+ *     </DropdownMenuRadioGroup>
+ *   </DropdownMenuContent>
+ * </DropdownMenu>
+ */
+function DropdownMenu({
+  density = "default",
+  ...props
+}: MenuPrimitive.Root.Props & {
+  /** Row density for every popup under it. @default "default" */
+  density?: DropdownMenuDensity;
+}) {
+  return (
+    <DropdownMenuDensityContext.Provider value={density}>
+      <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+    </DropdownMenuDensityContext.Provider>
+  );
+}
+
+/** Compact: a key a row names in `aria-keyshortcuts` picks it, among this popup's own rows. */
+function pickByShortcutKey(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key.length !== 1 || event.key === " ") return;
+  // A sub-menu is portaled; its keys bubble here through React and are its own to handle.
+  if (!event.currentTarget.contains(event.target as Node)) return;
+  const rows = event.currentTarget.querySelectorAll<HTMLElement>(
+    "[aria-keyshortcuts]",
+  );
+  const row = Array.from(rows).find(
+    (el) =>
+      el.getAttribute("aria-keyshortcuts") === event.key &&
+      !el.hasAttribute("data-disabled"),
+  );
+  if (!row) return;
+  event.preventDefault();
+  row.click();
 }
 
 function DropdownMenuPortal({
@@ -44,6 +97,7 @@ function DropdownMenuContent({
   className,
   container,
   children,
+  onKeyDown,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
@@ -52,6 +106,8 @@ function DropdownMenuContent({
   > &
   Pick<MenuPrimitive.Portal.Props, "container">) {
   const themeScope = useInternalThemeScope();
+  const density = React.useContext(DropdownMenuDensityContext);
+  const compact = density === "compact";
 
   return (
     <MenuPrimitive.Portal container={container}>
@@ -65,15 +121,21 @@ function DropdownMenuContent({
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
+          data-density={compact ? "compact" : undefined}
           className={cn(
             "relative z-50 max-h-(--available-height) w-max max-w-(--available-width) min-w-[max(--spacing(32),var(--anchor-width))] origin-(--transform-origin) flex flex-col overflow-hidden rounded-card bg-popover p-1.25 text-popover-foreground shadow-md border border-popover-border surface-popup data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit outline-none data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-start-1 data-[side=inline-start]:slide-in-from-end-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98",
+            compact && "min-w-56",
             className,
           )}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (compact && !event.defaultPrevented) pickByShortcutKey(event);
+          }}
           {...props}
         >
           <div
             data-slot="dropdown-menu-scroller"
-            className="relative min-h-0 overflow-x-hidden overflow-y-auto scroll-fade-y scroll-py-6"
+            className="relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6"
           >
             {children}
           </div>
@@ -117,6 +179,7 @@ function DropdownMenuItem({
   variant?: "default" | "destructive";
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
+  const density = React.useContext(DropdownMenuDensityContext);
   return (
     <ItemDescriptionContext.Provider value={description.register}>
       <MenuPrimitive.Item
@@ -126,6 +189,7 @@ function DropdownMenuItem({
         data-variant={variant}
         className={cn(
           "group/dropdown-menu-item relative flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive-text dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg:not([data-icon-tone])]:text-destructive [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          density === "compact" && "min-h-8 gap-3",
           className,
         )}
         {...props}
@@ -146,12 +210,14 @@ function DropdownMenuSubTrigger({
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean;
 }) {
+  const density = React.useContext(DropdownMenuDensityContext);
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
         "flex min-w-0 items-center gap-1.5 rounded-item px-2 py-1 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground not-data-[variant=destructive]:focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-popup-open:bg-state-selected data-popup-open:text-accent-foreground data-open:bg-state-selected data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+        density === "compact" && "min-h-8 gap-3",
         className,
       )}
       {...props}
@@ -196,6 +262,7 @@ function DropdownMenuCheckboxItem({
   inset?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
+  const density = React.useContext(DropdownMenuDensityContext);
   return (
     <ItemDescriptionContext.Provider value={description.register}>
       <MenuPrimitive.CheckboxItem
@@ -204,17 +271,30 @@ function DropdownMenuCheckboxItem({
         data-inset={inset}
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          density === "compact" && "min-h-8 gap-3",
           className,
         )}
         checked={checked}
         {...props}
       >
         <span
-          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
+          className={cn(
+            "pointer-events-none absolute end-2 top-1.5 flex items-center justify-center",
+            // Compact rows are 32px: the ✓ stays centred.
+            density === "compact" && "top-2",
+          )}
           data-slot="dropdown-menu-checkbox-item-indicator"
         >
           <MenuPrimitive.CheckboxItemIndicator>
-            <CheckIcon />
+            {density === "compact" ? (
+              <CheckIcon
+                data-icon-tone=""
+                strokeWidth={1.5}
+                className="text-check"
+              />
+            ) : (
+              <CheckIcon />
+            )}
           </MenuPrimitive.CheckboxItemIndicator>
         </span>
         {children}
@@ -236,11 +316,13 @@ function DropdownMenuRadioItem({
   className,
   children,
   inset,
+  closeOnClick,
   ...props
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean;
 }) {
   const description = useItemDescriptionId(props["aria-describedby"]);
+  const density = React.useContext(DropdownMenuDensityContext);
   return (
     <ItemDescriptionContext.Provider value={description.register}>
       <MenuPrimitive.RadioItem
@@ -249,16 +331,31 @@ function DropdownMenuRadioItem({
         data-inset={inset}
         className={cn(
           "relative flex min-w-0 items-center gap-1.5 rounded-item py-1 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-state-hover focus:text-accent-foreground focus:**:[&:not([data-icon-tone],[data-icon-tone]_*)]:text-accent-foreground data-inset:ps-7 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-']):not([data-icon-tone])]:text-muted-foreground focus:**:[svg:not([data-icon-tone])]:text-accent-foreground data-open:**:[svg:not([data-icon-tone])]:text-accent-foreground",
+          density === "compact" && "min-h-8 gap-3",
           className,
         )}
+        // Compact is a picker: choosing closes the menu unless the host says otherwise.
+        closeOnClick={closeOnClick ?? density === "compact"}
         {...props}
       >
         <span
-          className="pointer-events-none absolute end-2 top-1.5 flex items-center justify-center"
+          className={cn(
+            "pointer-events-none absolute end-2 top-1.5 flex items-center justify-center",
+            // Compact rows are 32px: the ✓ stays centred.
+            density === "compact" && "top-2",
+          )}
           data-slot="dropdown-menu-radio-item-indicator"
         >
           <MenuPrimitive.RadioItemIndicator>
-            <CheckIcon />
+            {density === "compact" ? (
+              <CheckIcon
+                data-icon-tone=""
+                strokeWidth={1.5}
+                className="text-check"
+              />
+            ) : (
+              <CheckIcon />
+            )}
           </MenuPrimitive.RadioItemIndicator>
         </span>
         {children}

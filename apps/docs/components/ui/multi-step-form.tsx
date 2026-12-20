@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.182.1 sha256-OXgkXE158/Zc4g3fj3BNUojJXGMPuio1bexuqFUTwwU=
+// @vegastack multi-step-form@0.182.1 sha256-Ct8H/5BREyMMNr79mz7jVSobsmmz/z/zVFobiQYcP/k=
 
 "use client";
 
@@ -28,7 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 
 /* ---
 `MultiStepForm` is the flow around a `Stepper`: it owns sequencing, guards, locking,
@@ -509,7 +509,7 @@ export function MultiStepForm({
   ...props
 }: MultiStepFormProps) {
   const refusalId = React.useId();
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   const visible = React.useMemo(
     () => steps.filter((s) => s.when !== false),
@@ -1577,9 +1577,9 @@ export function MultiStepFormActions({
   // generates every one.
   const stickyClasses =
     sticky === true
-      ? "sticky bottom-0 z-10 -mt-3 bg-background pt-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] data-stuck:shadow-[0_-1px_0_0_var(--border)] in-data-[slot=card]:bg-card not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
+      ? "sticky bottom-0 z-10 -mt-3 bg-background pt-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] [container-type:scroll-state] in-data-[slot=card]:bg-card not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
       : sticky === "narrow"
-        ? "@max-md/multi-step-form:sticky @max-md/multi-step-form:bottom-0 @max-md/multi-step-form:z-10 @max-md/multi-step-form:-mt-3 @max-md/multi-step-form:pt-3 @max-md/multi-step-form:bg-background @max-md/multi-step-form:data-stuck:shadow-[0_-1px_0_0_var(--border)] @max-md/multi-step-form:pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] @max-md/multi-step-form:in-data-[slot=card]:bg-card @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
+        ? "@max-md/multi-step-form:sticky @max-md/multi-step-form:bottom-0 @max-md/multi-step-form:z-10 @max-md/multi-step-form:-mt-3 @max-md/multi-step-form:pt-3 @max-md/multi-step-form:bg-background @max-md/multi-step-form:[container-type:scroll-state] @max-md/multi-step-form:pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] @max-md/multi-step-form:in-data-[slot=card]:bg-card @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=dialog-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=drawer-content]:bg-popover @max-md/multi-step-form:not-in-data-[slot=card]:in-data-[slot=sheet-content]:bg-popover"
         : undefined;
   if (overview) {
     // The section list IS the screen for a record being edited, so it carries the one action
@@ -1612,6 +1612,15 @@ export function MultiStepFormActions({
       )}
       {...props}
     >
+      {sticky ? (
+        // DS-2.15: the hairline over a pinned row — CSS `scroll-state(stuck)` where the browser
+        // has it, the JS `data-stuck` otherwise.
+        <span
+          aria-hidden
+          data-slot="multi-step-form-actions-edge"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px in-data-stuck:bg-border [@container_scroll-state(stuck:bottom)]:bg-border"
+        />
+      ) : null}
       {refusal?.tone === "error" ? (
         // `live` makes this destructive `Alert` `role="alert"`, which is assertive — correct here
         // and only here (A11Y-3): the message appeared after mount because the user asked to move

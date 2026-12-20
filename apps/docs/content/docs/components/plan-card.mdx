@@ -1,6 +1,6 @@
 ---
 title: Plan Card
-description: An agent's plan before it acts, with its steps, effects, risk and Accept, Accept and allow these in this conversation, Request changes or Reject.
+description: An agent's plan before it acts — a permission request with Accept or Reject, or a checklist in a thread with Approve and run and Keep planning.
 audience: public
 registry: plan-card
 status: stable
@@ -30,6 +30,7 @@ import { PlanCard } from "@/components/ui/plan-card";
 />;
 ```
 
+This is `mode="permission"`, the default; the plan inside a thread is `mode="thread"` (below).
 The plan is data (`PlanSpec`), the same words the web, Slack and the phone draw. The host computes
 the risk and what the agent will still ask about, and owns the answer: it passes `busy` while the
 answer travels and the new `state` once it lands. Accept and allow these in this conversation is offered only
@@ -42,6 +43,53 @@ glyph and colour as `mark` and `hue` (the same fields as a `Person`; `mark` wins
 <ComponentPreview name="planCard" file="components/preview/plan-card.tsx" />
 
 ## Examples
+
+### In a thread
+
+`mode` picks where the plan is answered (contract r2-4). `mode="permission"` is the request card
+above, with its four answers and seven states; a call without `mode` is this one until R2, then
+`mode` is required. `mode="thread"` is the plan inside an agent's turn (it replaces `ChatPlanCard`,
+which stays published until R2): `data: PlanData` as the thread carries it, drawn as a transparent
+card with a hairline, the steps as a checklist (each may say its `effect` and what it `touches`),
+then small pills under it: **Approve and run** and **Approve, ask before changes** when a step
+still needs an OK, else one **Approve**; then **Keep planning ▾** with Keep planning… ("Tell the
+agent what to change") and Reject… ("Nothing runs"), each taking an optional note. One decision per
+version: the pills hold from the press until a new state or version arrives, and a rejected promise
+frees them. Leave every handler out for a reader who can't decide: the plan reads "Waiting for
+approval" and offers nothing. Settled, it becomes one muted line that can show the plan again.
+
+```tsx
+<PlanCard
+  mode="thread"
+  data={plan}
+  onApprove={(mode) => answer(mode === "run" ? "accept_allow" : "accept")}
+  onKeepPlanning={(note) => answer("changes", note)}
+  onReject={(note) => answer("reject", note)}
+/>
+```
+
+<ComponentPreview
+  name="planCardThread"
+  file="components/preview/plan-card.tsx"
+/>
+
+Nothing that needs an OK: one Approve.
+
+<ComponentPreview
+  name="planCardThreadApprove"
+  file="components/preview/plan-card.tsx"
+/>
+
+A revised plan ("Changed ›" marks new and edited steps), a read-only reader, and the settled lines.
+
+<ComponentPreview
+  name="planCardThreadStates"
+  file="components/preview/plan-card.tsx"
+/>
+
+Each step's effect is a small pill hued by reach (read and draft quiet, change informational, send
+and spend warning, remove destructive); the word always carries the meaning. It was `EffectPill`,
+which stays published until R2.
 
 ### A revised plan
 
@@ -83,9 +131,18 @@ touches wraps under it, and the answers stack with Accept on top, full width.
 
 ## API Reference
 
+### `mode="permission"`
+
 <ApiTable
   path="../../packages/ui/registry/ui/plan-card.tsx"
-  name="PlanCardProps"
+  name="PlanCardPermissionProps"
+/>
+
+### `mode="thread"`
+
+<ApiTable
+  path="../../packages/ui/registry/ui/plan-card.tsx"
+  name="PlanCardThreadProps"
 />
 
 ## Accessibility
@@ -98,6 +155,9 @@ touches wraps under it, and the answers stack with Accept on top, full width.
   own note focused. Cancel returns focus to Request changes.
 - The settled line is announced through one polite live region when it changes on screen, never on
   first paint.
+- In a thread, the plan is a region named by its title; its steps are an ordered list whose glyphs
+  are decorative ("Step 2: " is read before each), and Keep planning ▾ is a menu whose items carry
+  their hint as a description.
 
 | Key              | Action                                           |
 | ---------------- | ------------------------------------------------ |

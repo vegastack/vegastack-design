@@ -30,30 +30,48 @@ import { DraftBlock } from "@/components/ui/draft-block";
 />;
 ```
 
-The draft's fields are editable in place: an email's To, Cc, Bcc, From, Subject and body; a Slack
-message's destination and text; an event's title, start, end, guests, place and description.
-Send is the filled button, then Save as draft (`saveLabel` takes the request's own words) and
-Don't send; sending is the permission, so no request card stands beside it. **Edit** focuses the
-body. **Copy** and the **⋯** menu sit at the header's end: Copy writes an email's subject and body
-or a message's words, and `menuItems` adds the host's own items ("Open in Gmail", an Always allow).
-Files going with it (`attachments`) sit in a row under the fields. In a narrow block (under 28rem,
-a phone) a long body clamps to six lines with **Show all**.
+The draft is transparent with a hairline: the app's logo and the draft's title (an email's
+subject, a Slack message's channel), then its fields as inline label and value rows — an email's To
+(with **Cc, Bcc** to open those rows), From and the body at the thread's reading size; a Slack
+message's words; an event's title, start, end, guests, place and description. Every field is
+editable in place, recipients and From included (decision 17). The files going with it
+(`attachments`) follow as mono tiles with their kind and size. Send is the filled pill, then Save
+as draft (`saveLabel` takes the request's own words) and **⋯** with Don't send and the host's
+`menuItems` ("Open in Gmail"); sending is the permission, so no request card stands beside it.
+There is no Edit button: the words are where you edit them. **Copy** at the header's end writes an
+email's subject and body or a message's words. In a narrow block (under 28rem, a phone) a long
+body clamps to six lines with **Show all**.
 
 While a press is on its way it holds: a second press is the same press, until the host answers
 with a new `state`, `pending` or `error`, or the promise `onSend` returned settles. While it sends,
 Send becomes the bolt loader and the block is busy; then the card folds into the server's line
-("Sent to Priya · 2:04 PM") on the motion tokens, with `settledLink` at its end ("View in Gmail",
-`http(s)` only). Under reduced motion it goes straight to the line. Offline, the buttons are off
-and "Needs a connection" says why. A draft kept here offers Edit and Send on its line. A send that
-failed or may not have gone (`state="error"`) keeps its line and adds a neutral Alert with `error`:
-it may have gone, so it asks the person to check rather than send again.
+("Sent to Priya · 2:04 PM") on the motion tokens, with `settledLink` as a quiet button at its end
+("Open", `http(s)` only). Under reduced motion it goes straight to the line. Offline, the buttons
+are off and "Needs a connection" says why. A draft kept here offers Edit and Send on its line, and
+opened again it is drawn open with `reopened`. A send that failed or may not have gone
+(`state="error"`) keeps its line and adds a neutral Alert with `error`: it may have gone, so it asks
+the person to check rather than send again.
 
-Who may change the words is the host's call, never the component's: an account's owner edits a
-send made in their own name, an approver a workspace or bot send (`editNotice` says the edit is
-logged), and anyone else gets `editable={false}`: the words as text, still with Send. A reader
-who can't send (`read-only`) sees the fields as text, an event's start and end in their own time
-zone. To, Cc, Bcc and Guests take typed addresses; with `people` (a people search) an Add people
-button adds a person's address.
+Who may change what is the host's call, never the component's: an account's owner edits a send
+made in their own name, an approver a workspace or bot send (`editNotice` says the edit is
+logged), and anyone else gets `editable={false}`: the words as text, still with Send. The host can
+open only some fields (`editableFields`: `to`, `cc`, `bcc`, `from`, `subject`, `body`; a Slack
+message's `channel` and `body`) and offer only some actions (`actions`: `send`, `save`,
+`discard`). A reader who can't send (`read-only`) sees the fields as text, an event's start and end
+in their own time zone. To, Cc and Bcc take typed addresses; with `people` (a people search) an
+Add people button adds a person's address.
+
+A gap the agent couldn't fill (decision 75) is an anchor in a field's text, `{{ph:<id>}}`,
+resolved through `placeholders` (`{ id, field, label, value }`, `value` `null` while empty) and
+drawn as a [Placeholder](/docs/components/placeholder). Pressing one calls `onFill(id)`;
+`renderPick` wraps each in its [Pick](/docs/components/pick), opened by `onFill`. Backspace on a
+filled one empties it (`onPlaceholderChange(id, null)`). Anchors are drawn in every field that
+carries one: the subject, the body, recipients, From and a Slack channel. Send waits while any
+placeholder is empty (`null` or blank), with one line above the actions: "1 placeholder left · how
+long · **Fill it**", which opens the first. The words around the placeholders open for editing once
+none in that field is empty, on a click, Enter or typing, which writes the filled values in; Tab
+alone passes through to each placeholder. The server checks the same at Send: nothing goes out with
+a gap.
 
 Every place the words show as text — the read body, Copy, a message's bubble and count, and file
 names — shows a mention as this reader may see it: a restricted one reads "Restricted
@@ -62,6 +80,47 @@ names — shows a mention as this reader may see it: a restricted one reads "Res
 <ComponentPreview name="draftBlock" file="components/preview/draft-block.tsx" />
 
 ## Examples
+
+### In a thread: an email and a Slack message
+
+<ComponentPreview
+  name="draftBlockEmail"
+  file="components/preview/draft-block.tsx"
+/>
+
+<ComponentPreview
+  name="draftBlockSlack"
+  file="components/preview/draft-block.tsx"
+/>
+
+### Placeholders and the check on Send
+
+<ComponentPreview
+  name="draftBlockPlaceholders"
+  file="components/preview/draft-block.tsx"
+/>
+
+<ComponentPreview
+  name="draftBlockPlaceholderPicking"
+  file="components/preview/draft-block.tsx"
+/>
+
+<ComponentPreview
+  name="draftBlockPlaceholderLeft"
+  file="components/preview/draft-block.tsx"
+/>
+
+<ComponentPreview
+  name="draftBlockPlaceholdersFilled"
+  file="components/preview/draft-block.tsx"
+/>
+
+### The host's gates
+
+<ComponentPreview
+  name="draftBlockHostGates"
+  file="components/preview/draft-block.tsx"
+/>
 
 ### Slack message and calendar event
 
@@ -102,8 +161,10 @@ here sends it. A reader who can't change it reads it with Copy only, without the
 - The block is busy while an answer is on its way; Send keeps its name ("Sending" to a screen
   reader) while the bolt runs. A failure while editing is an alert under the fields; a failed send
   is a neutral Alert under its line.
-- Copy, ⋯ and Show all are named buttons; Show all says whether the body is open
+- Copy, ⋯, Cc, Bcc and Show all are named buttons; Show all says whether the body is open
   (`aria-expanded`), and focus inside a clamped body opens it.
+- A placeholder is a button in the text; Send is disabled while one is empty, and the line above
+  the actions says how many are left and offers Fill it.
 
 <StatesTested name="draft-block" />
 

@@ -1,9 +1,9 @@
 # component: drawer
-# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, MOT-16, OVL-31, OVL-33
+# decisions: A11Y-9, DOC-1, DOC-2, OVL-13, OVL-21, LAY-17, OVL-25, BRD-12, LAY-24, MOT-16, OVL-31, OVL-33, MOT-5
 # hunks:
 #   OVL-33 (Regent operator 15-12-2026, polish L26 "Drawers, not sheets"; "Drawer replaces Sheet" via
 #     the coordinator 16-12-2026): a `left`/`right` drawer is the side drawer. `Drawer` puts `panel`
-#     and `phone` on upstream's own `DrawerContext`; below 640px (`useIsMobile`) a side drawer opens
+#     and `phone` on upstream's own `DrawerContext`; below 640px (`useMediaQuery("phone")`, 40rem) a side drawer opens
 #     as `down` with the swipe handle, the form locked while open (it tracks `onOpenChange`, so an
 #     uncontrolled drawer stays uncontrolled) — locked on the first render that has read the real
 #     viewport, so one open from a server render never keeps the hydration render's desktop guess. The inset popup takes the overlay `shadow-lg` and
@@ -21,6 +21,9 @@
 #     stacked"): stacked phone footers: Cancel above, action last (bottom), the action full width.
 #     `DrawerFooter` stacks `flex-col` in source order, as upstream does; a side drawer's phone
 #     footer (OVL-33) keeps that order, Cancel a quiet line above the full-width action.
+#   MOT-5 (DS-2.15, R1 motion gate C): popup and backdrop carry `data-reduced-motion="fade"`; the
+#     closed transform's travel is multiplied by `--motion-travel` and the popup's closed opacity is
+#     `--motion-travel` (1, so it slides solid; 0 under reduced motion, so it fades in place).
 #   MOT-16 (Regent operator 2026-12-15, polish L6): every duration and easing reads a token: the
 #     popup and backdrop move on `layout`/`enter` (upstream's `duration-450` and literal curves) and
 #     leave on `state-exit` with `exit` (upstream's 400ms scaled by `--drawer-swipe-strength`; the
@@ -58,10 +61,10 @@
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..259281b 100644
+index 42d7186..29cb806 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,115 @@
+@@ -1,42 +1,112 @@
 -"use client"
 +"use client";
  
@@ -73,7 +76,7 @@ index 42d7186..259281b 100644
 +import { cn, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { useModalInert } from "@/components/ui/use-modal-inert";
-+import { useIsMobile } from "@/components/ui/use-mobile";
++import { useMediaQuery } from "@/components/ui/use-media-query";
 +
 +import { Button } from "@/components/ui/button";
 +import { XIcon } from "lucide-react";
@@ -94,14 +97,11 @@ index 42d7186..259281b 100644
 +  showSwipeHandle: boolean;
 +  swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
 +};
-+
-+/** OVL-33: below this viewport width (Tailwind's `sm`), a side drawer is a bottom drawer. */
-+const PANEL_PHONE_BREAKPOINT = 640;
-+
-+/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
-+const subscribeNothing = () => () => {};
  
 -const DrawerContext = React.createContext<DrawerContextProps | null>(null)
++/** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
++const subscribeNothing = () => () => {};
++
 +const DrawerContext = React.createContext<DrawerContextProps | null>(null);
  
  function useDrawer() {
@@ -156,9 +156,9 @@ index 42d7186..259281b 100644
 -    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
 +  const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
 +  const panel = swipeDirection === "left" || swipeDirection === "right";
-+  // OVL-33: a side drawer's phone form is a bottom drawer. The form is LOCKED while open, as
-+  // ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
-+  const viewportPhone = useIsMobile(PANEL_PHONE_BREAKPOINT);
++  // OVL-33: a side drawer's phone form (below 40rem) is a bottom drawer. The form is LOCKED while
++  // open, as ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
++  const viewportPhone = useMediaQuery("phone");
 +  // The server render and the hydration render only assume the viewport (desktop): a drawer open
 +  // from the first paint locks its form on the first render that has read the real one.
 +  const measured = React.useSyncExternalStore(
@@ -195,7 +195,7 @@ index 42d7186..259281b 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +117,34 @@ function Drawer({
+@@ -44,23 +114,34 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -236,9 +236,11 @@ index 42d7186..259281b 100644
  }
  
  function DrawerOverlay({
-@@ -71,12 +155,12 @@ function DrawerOverlay({
+@@ -70,13 +151,14 @@ function DrawerOverlay({
+   return (
      <DrawerPrimitive.Backdrop
        data-slot="drawer-overlay"
++      data-reduced-motion="fade"
        className={cn(
 -        "fixed inset-0 z-50 min-h-dvh bg-black/10 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-xs supports-[-webkit-touch-callout:none]:absolute",
 -        className
@@ -252,7 +254,7 @@ index 42d7186..259281b 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,22 +172,71 @@ function DrawerSwipeHandle({
+@@ -88,22 +170,71 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -330,7 +332,7 @@ index 42d7186..259281b 100644
  
    return (
      <DrawerPortal data-slot="drawer-portal">
-@@ -113,29 +246,46 @@ function DrawerContent({
+@@ -113,77 +244,148 @@ function DrawerContent({
        <DrawerPrimitive.Viewport
          data-slot="drawer-viewport"
          data-modal={modal}
@@ -343,6 +345,7 @@ index 42d7186..259281b 100644
 +            panel ? () => initialFocusTarget(nodeRef.current) : undefined
 +          }
            data-slot="drawer-popup"
++          data-reduced-motion="fade"
            data-swipe-axis={swipeAxis}
            data-snap-points={hasSnapPoints ? "" : undefined}
 +          data-flush={flush ? "" : undefined}
@@ -370,7 +373,7 @@ index 42d7186..259281b 100644
              "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
              // Transitions.
 -            "data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
-+            "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-state-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-state-exit data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-state-exit",
++            "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-state-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-state-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-state-exit",
              // Axis: y.
              "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
              // Axis: x.
@@ -380,13 +383,18 @@ index 42d7186..259281b 100644
 +            // paint over the row (the backdrop sits outside the viewport and still covers it).
 +            "in-data-desktop-titlebar:data-[swipe-axis=x]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[swipe-direction=up]:top-(--shell-globalbar-height)",
              // Direction: down.
-             "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
+-            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
++            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
              // Direction: up.
-@@ -144,46 +294,99 @@ function DrawerContent({
-             "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc(-100%-var(--drawer-inset,0px)-2px),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
+-            "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc(-100%-var(--drawer-inset,0px)-2px),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
++            "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
+             // Direction: left.
+-            "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc(-100%-var(--drawer-inset,0px)-2px),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
++            "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
              // Direction: right.
-             "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
+-            "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
 -            className
++            "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
 +            className,
            )}
            {...props}
@@ -490,7 +498,7 @@ index 42d7186..259281b 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +395,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +394,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -504,7 +512,7 @@ index 42d7186..259281b 100644
  }
  
  function DrawerDescription({
-@@ -209,7 +412,7 @@ function DrawerDescription({
+@@ -209,7 +411,7 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -513,7 +521,7 @@ index 42d7186..259281b 100644
  }
  
  export {
-@@ -221,7 +424,8 @@ export {
+@@ -221,7 +423,8 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

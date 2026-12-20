@@ -1,4 +1,4 @@
-// @vegastack block-view@0.182.1 sha256-uMZ9iZZuTKb8VKqBJYrLU/ey9Iz9PUw+8WIW1dHp7jY=
+// @vegastack block-view@0.182.1 sha256-jKShIY1qJsr4dFR1QAv48P8FclR5pstRiKyVsrwsk4M=
 
 "use client";
 
@@ -66,7 +66,7 @@ export interface BlockViewAction {
   icon?: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   /**
    * Runs when picked. A returned string is shown as a toast ("SVG copied"); a rejection shows
-   * "Something went wrong".
+   * "Couldn't do that".
    */
   onSelect: (
     target: BlockViewActionTarget,
@@ -208,7 +208,7 @@ export function BlockViewFrame({
       });
       if (message) toast.add({ title: message });
     } catch {
-      toast.add({ title: "Something went wrong" });
+      toast.add({ title: "Couldn't do that" });
     }
   };
 
@@ -538,7 +538,7 @@ function PanZoom({
       <div
         role="group"
         aria-label="Zoom"
-        className="absolute end-2 bottom-2 flex items-center gap-0.5 rounded-capsule capsule-scope border border-popover-border surface-popup bg-popover p-0.5 shadow-sm"
+        className="absolute end-2 bottom-2 flex items-center gap-0.5 rounded-capsule corner-scope border border-popover-border surface-popup bg-popover p-0.5 shadow-sm"
       >
         <Button
           type="button"

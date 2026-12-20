@@ -63,6 +63,30 @@
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     },
+    // The tokens build reads past its own package (R1 Codex tooling #8): the illustration sources and
+    // their generator (phone illustrations), the component contracts (contract.g.dart), the files
+    // the phone manifest copies in, and the design package's version and phone skill. Each is an
+    // input here, or a change to it replays a cached dist/ from before it.
+    "@vegastack/design-tokens#build": {
+      "dependsOn": ["^build", "prepare:content"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tooling/contrast-check.mjs",
+        "$TURBO_ROOT$/tooling/gen-illustrations.mjs",
+        "$TURBO_ROOT$/tooling/lib/**",
+        "$TURBO_ROOT$/tooling/verify-theme-parity.mjs",
+        "$TURBO_ROOT$/tooling/retired-names.json",
+        "$TURBO_ROOT$/packages/ui/registry/illustrations/**",
+        "$TURBO_ROOT$/packages/ui/component-contracts.json",
+        "$TURBO_ROOT$/apps/docs/public/schemas/chart-spec.v1.json",
+        "$TURBO_ROOT$/apps/docs/public/schemas/chart-payload.v1.json",
+        "$TURBO_ROOT$/apps/docs/public/schemas/chart-fixtures.v1.json",
+        "$TURBO_ROOT$/apps/docs/public/agent-face-spec.json",
+        "$TURBO_ROOT$/packages/design/package.json",
+        "$TURBO_ROOT$/packages/design/skills/vegastack-phone/**"
+      ],
+      "outputs": ["dist/**"]
+    },
     // Docs-only authorities outside the package (Codex review, 12-12-2026): content-lint scans the
     // skills, changelog-lint reads the root CHANGELOG, and llms.txt renders the public skills.
     "@vegastack/docs#build": {

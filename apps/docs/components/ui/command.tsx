@@ -1,4 +1,4 @@
-// @vegastack command@0.182.1 sha256-5ukjYlW5F5pXNBukYlCi5XzS8sfTFuoU3OtO5O+YYZI=
+// @vegastack command@0.182.1 sha256-fqgX/NcGfVBLuEJMR8kOp2L8pGPsLtCkn3fuWl9FYcI=
 
 "use client";
 
@@ -299,6 +299,8 @@ function CommandDialog({
         showCloseButton={showCloseButton}
         size={size}
         style={style}
+        // OVL-35: the palette is an opaque `bg-popover` surface over its own 40% scrim.
+        overlayClassName="bg-scrim-palette dark:bg-scrim-palette"
       >
         <CommandDialogSizeContext.Provider value={size}>
           {children}
@@ -430,7 +432,7 @@ function CommandList({
       data-size={size}
       ref={setRef}
       className={cn(
-        "relative no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
+        "relative overscroll-contain no-scrollbar scroll-fade-y [--scroll-fade-b-inset:var(--command-actions-height)] max-h-72 scroll-pt-1 scroll-pb-[calc(var(--command-actions-height)+var(--spacing))] [--command-actions-height:0px] overflow-x-hidden overflow-y-auto outline-none data-[size=lg]:max-h-[min(28rem,60dvh)] data-[size=xl]:max-h-[min(28rem,60dvh)]",
         className,
       )}
       {...props}

@@ -1,0 +1,5 @@
+---
+"@vegastack/ui": minor
+---
+
+🧩 **Home parts for the design refresh** (DS-2.36). `HomeFrame` is one page scroll: the right column no longer sticks or scrolls on its own, My reports moves under Your work, quick actions lose their pull under the Check-in card (`quickActions` is deprecated), and a new `endQuote` slot ends the page under both columns. New `WorkRow`: Your work as plain rows with a lead mark, the title, the status as words and a trailing fact, opening in place with one title style; `WorkCard` keeps working and its open title no longer grows. `CheckInCard` takes `tone` (`hero` by default) and `onStart`: the kicker, the line in the serif, the inverted Start check-in pill and Last check-in; the Speak or type row and the mic are gone (`onType` and `onSpeak` are deprecated and serve Start until the app passes `onStart`). New `YourWeekCard` (today in the unread blue) and `EndQuote` (a muted serif quote with a ⋯ after the author). `CheckInMic` gains its glow layer (45% at rest, 90% while it listens). New **QuestionOptionRow**: one answer as a full-width 48px row with an unread-blue tint on hover and when picked, and its number key on the web.

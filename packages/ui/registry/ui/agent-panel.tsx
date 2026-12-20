@@ -1,4 +1,4 @@
-// @vegastack agent-panel@0.182.1 sha256-qKCVCAhNRlbkT9EMFxrEmrsEKw1IbaX7PFlCvfk5pio=
+// @vegastack agent-panel@0.182.1 sha256-gCvDTmMfjFx8YA+yoIB7Nun/NrV+Vcg/sOM8mYKJdAg=
 
 "use client";
 
@@ -43,9 +43,9 @@ import {
 } from "@/components/ui/person-avatar";
 import type { FaceState } from "@/components/ui/agent-face";
 import {
-  RecordAsideAction,
-  RecordAsideCard,
-} from "@/components/ui/record-aside";
+  RecordDetailsAction,
+  RecordDetails,
+} from "@/components/ui/record-details";
 import {
   DateTime,
   RelativeTime,
@@ -528,10 +528,10 @@ const DEFAULT_LABELS: AgentPanelLabels = {
   review: "Review",
   resume: "Resume",
   giveAccess: "Give access",
-  approve: "Approve",
-  decline: "Decline",
+  approve: "Allow",
+  decline: "Deny",
   retry: "Try again",
-  reconnect: "Reconnect",
+  reconnect: "Sign in again",
   markDone: "Mark task done",
   stoppedBy: (person) => `Stopped by ${person}`,
   changesStay: (count) =>
@@ -1019,10 +1019,10 @@ function StateBlock({ p }: { p: ResolvedProps }) {
       data-reason={kind ?? undefined}
       className={cn(
         "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 gap-y-1 text-sm",
-        // A question or an approval sits on the chat card surface (COL-25): it is what the card
-        // is for now. The ✋ glyph and the words carry it; the surface never does.
+        // A question or an approval sits in a hairline frame, transparent like the thread's
+        // blocks: it is what the card is for now. The ✋ glyph and the words carry it; no fill does.
         (question || kind === "approval") &&
-          "rounded-card border border-chat-hairline bg-chat-card p-2",
+          "rounded-card border border-chat-hairline p-2",
       )}
     >
       <span className="flex h-5 items-center">
@@ -1225,7 +1225,7 @@ function InstructionsBlock({ p }: { p: ResolvedProps }) {
       title={labels.instructions}
       action={
         canEdit && !editing && text ? (
-          <RecordAsideAction
+          <RecordDetailsAction
             id={editId}
             label={labels.editInstructions}
             icon={<Pencil />}
@@ -2015,7 +2015,7 @@ export function AgentPanel({
   }
 
   return (
-    <RecordAsideCard
+    <RecordDetails
       data-slot="agent-panel"
       data-variant="card"
       data-state={state}
@@ -2029,6 +2029,6 @@ export function AgentPanel({
         {body}
       </div>
       <Announcer />
-    </RecordAsideCard>
+    </RecordDetails>
   );
 }

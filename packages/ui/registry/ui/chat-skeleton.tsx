@@ -1,4 +1,4 @@
-// @vegastack chat-skeleton@0.182.1 sha256-RPG6PLSCmzPiJLEqi0dDdL/V5NYk+HX03yz3sgxfBE0=
+// @vegastack chat-skeleton@0.182.1 sha256-Sqvsc+lW+ft4DwuDes1gJt1287kvOfmrZzOVQgoP6fg=
 
 "use client";
 
@@ -30,7 +30,7 @@ function ChatSkeleton({ turns = 2, className, ...props }: ChatSkeletonProps) {
     <div
       data-slot="chat-skeleton"
       role="status"
-      aria-label="Loading the chat"
+      aria-label="Loading the thread"
       className={cn("flex min-w-0 motion-reveal flex-col gap-8", className)}
       {...props}
     >

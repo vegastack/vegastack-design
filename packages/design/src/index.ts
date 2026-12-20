@@ -6,6 +6,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 // importing `cn` would crash on import. `import type` is erased at build, so `mergeRefs`
 // can be typed against React's ref shapes without pulling React into the module graph.
 import type * as React from "react";
+import { BEHAVIOUR } from "./behaviour.generated";
 import {
   proseClassName as baseProse,
   proseDocument as documentProse,
@@ -16,10 +17,10 @@ import {
 // knows the stock radius scale, so without this `cn("rounded-item", "rounded-card")` kept BOTH and
 // the role that sorts later in the stylesheet won regardless of order. Teaching its `radius` theme
 // the role names makes a later role replace an earlier one, like any other conflicting utility.
-// TYP-21 (ours, Regent operator 2026-11-18): `text-page-title` is the one named font-size step
-// (the serif `text-opening` and `text-quote` retired with R3, 2026-12-15). Untaught, tailwind-merge
-// reads it as a text COLOUR, so `cn("text-page-title", "text-foreground")` dropped the size; taught, it conflicts only
-// with other font sizes, as `text-2xl` does.
+// TYP-21 (ours, Regent operator 2026-11-18; design refresh DS-2.1): the named font-size steps
+// (`text-page-title`, `text-small`, `text-chat`, the serif `text-display-*` and `text-quote`).
+// Untaught, tailwind-merge reads one as a text COLOUR, so `cn("text-page-title", "text-foreground")`
+// dropped the size; taught, each conflicts only with other font sizes, as `text-2xl` does.
 const CORNER_ROLES = [
   "control",
   "segment",
@@ -34,6 +35,8 @@ const CORNER_ROLES = [
   "bubble",
   "overlay",
   "tile",
+  "popover",
+  "composer-inner",
 ] as const;
 // L17 (polish #1193): the edge-fade utilities each own the element's `mask-image` and scroll-driven
 // `animation`, so two never combine — the one that sorts later in the stylesheet won regardless of
@@ -52,8 +55,22 @@ const twMerge = extendTailwindMerge<"scroll-fade">({
   extend: {
     theme: {
       radius: [...CORNER_ROLES],
-      // Type roles beyond the T1 ramp (TYP-22): font sizes, so `text-foreground` never drops them.
-      text: ["page-title", "reading-title"],
+      // Type roles beyond the T1 ramp (TYP-21, TYP-22, DS-2.1): font sizes, so `text-foreground`
+      // never drops them.
+      text: [
+        "page-title",
+        "reading-title",
+        "2xs",
+        "small",
+        "chat",
+        "document",
+        "quote",
+        "display-sm",
+        "display-md",
+        "display-lg",
+        "display-xl",
+        "sheet-title",
+      ],
     },
     classGroups: {
       "scroll-fade": SCROLL_FADES,
@@ -101,25 +118,26 @@ export type { ClassValue };
  */
 
 /**
- * Interaction timing constants (ms) — design decisions, not magic numbers (register P2-14).
+ * Interaction timing constants (ms) — design decisions, not magic numbers (register P2-14). The values
+ * are the `behaviour-*` design tokens (DS-2.3), generated into `behaviour.generated.ts`.
  * Single source for every JS-driven delay in the registry; change one value and every
  * component that expresses that role follows.
  */
 export const TIMINGS = {
   /** How long transient success feedback holds before reverting (CopyButton "Copied ✓"). */
-  feedbackRevertMs: 1500,
+  feedbackRevertMs: BEHAVIOUR.feedbackRevertMs,
   /** Debounce before auto-persisting a text field (AutoSaveInput). */
-  autoSaveDebounceMs: 800,
+  autoSaveDebounceMs: BEHAVIOUR.autosaveDebounceMs,
   /**
    * Debounce before a typed search query is sent (SearchInput's settled value, FilterBar
    * search, `useAsyncSearch`). Short enough to feel like type-ahead, long enough that one
    * word is one request; {@link TIMINGS.autoSaveDebounceMs} is too slow for this role.
    */
-  searchDebounceMs: 300,
+  searchDebounceMs: BEHAVIOUR.searchDebounceMs,
   /** Hover delay before a rich preview (HoverCard) opens — guards accidental opens. */
-  hoverOpenDelayMs: 700,
+  hoverOpenDelayMs: BEHAVIOUR.hoverOpenDelayMs,
   /** Hover delay before a rich preview closes — lets the pointer travel into the card. */
-  hoverCloseDelayMs: 300,
+  hoverCloseDelayMs: BEHAVIOUR.hoverCloseDelayMs,
   /**
    * Hover delay before a tooltip opens. A tooltip is a cheap label, not a preview, so it is
    * deliberately much faster than {@link TIMINGS.hoverOpenDelayMs} — long enough that sweeping
@@ -127,13 +145,13 @@ export const TIMINGS = {
    * instant. Base UI's `Tooltip.Provider` grouping then opens adjacent tips with no delay at
    * all. Set once, in the app-root provider.
    */
-  tooltipOpenDelayMs: 250,
+  tooltipOpenDelayMs: BEHAVIOUR.tooltipOpenDelayMs,
   /**
    * Delay before a tooltip closes. Zero: a tooltip has nothing to travel into (it is not
    * hoverable content, unlike a HoverCard), so holding it after the pointer leaves only
    * obscures what the user moved on to.
    */
-  tooltipCloseDelayMs: 0,
+  tooltipCloseDelayMs: BEHAVIOUR.tooltipCloseDelayMs,
 } as const;
 
 /**
@@ -149,9 +167,9 @@ export const TIMINGS = {
  *   far from the viewport edge, so a popup never sits flush against the window.
  */
 export const FLOATING = {
-  sideOffsetAttached: 4,
-  sideOffsetDetached: 8,
-  collisionPadding: 8,
+  sideOffsetAttached: BEHAVIOUR.offsetAttached,
+  sideOffsetDetached: BEHAVIOUR.offsetDetached,
+  collisionPadding: BEHAVIOUR.collisionPadding,
 } as const;
 
 /**

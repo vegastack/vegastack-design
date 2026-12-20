@@ -106,6 +106,15 @@ is a phone sheet, rows grow to 44px by themselves.
 
 <ComponentPreview name="navTreeTouch" file="components/preview/nav-tree.tsx" />
 
+### Spaces and projects
+
+The Spaces column is the tree's one two-level use: each space opens to its active projects, and a
+project's row carries its `ProjectRing` in the 14px `mark` slot (decision 92). `trail` holds a
+state at a row's end, a working spinner or an unread dot, and the ⋯ `action` takes its place on
+hover and focus, as it takes the count's. A `NavTreeSection` with no `label` adds no gap of its own.
+
+<ComponentPreview name="navTreeSpaces" file="components/preview/nav-tree.tsx" />
+
 ## API Reference
 
 <ApiTable

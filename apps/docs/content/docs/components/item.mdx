@@ -115,6 +115,15 @@ into the card's padding so their text lines up with the card's own content.
 </Card>
 ```
 
+### Entries
+
+`size="xs"` on the group is a short list of plain entries inside a sheet, a dialog or a popover:
+each row is an `xs` `Item` flush with the container, its details in `ItemDescription` and its small
+actions in `ItemActions`, the rows 4px apart. It replaces `EntryList`. A row's own `size` wins over
+the group's.
+
+<ComponentPreview name="itemGroupEntries" file="components/preview/item.tsx" />
+
 ### Header
 
 Use `ItemHeader` to add a header above the item content — a cover image, for instance.
@@ -159,6 +168,28 @@ first line by the same rule, in every row. Rows in a group are separated by spac
 
 <ComponentPreview name="itemLines" file="components/preview/item.tsx" />
 
+### Title lines
+
+`ItemTitle` takes one line and ends in an ellipsis; `lines={2}` (LAY-34) lets a title that is plain
+text take two before it clips, for names that carry the meaning ("Replace the emergency lighting
+in stairwell B"). `ItemContent` is `min-w-0`, so a long title truncates instead of pushing the
+trailing parts out of the row.
+
+<ComponentPreview name="itemTitleLines" file="components/preview/item.tsx" />
+
+### Loading
+
+`ItemSkeleton` (API-67) is a row's placeholder at the row's own `size`: a media box when `media`
+is set, a title bar, a description bar with `description` and a trailing fact with `trailing`.
+Inside an `ItemGroup` it is a list item, as a row is; name the loading region with `aria-busy`.
+
+<ComponentPreview name="itemSkeleton" file="components/preview/item.tsx" />
+
+`media` takes the row's lead shape: `tile` (or `true`), `circle` for a face or ring, and `glyph`,
+the 16px status circle a task or thread row leads with.
+
+<ComponentPreview name="itemSkeletonGlyph" file="components/preview/item.tsx" />
+
 ### Link rows in a group
 
 An `Item` rendered as a link or a button inside an `ItemGroup` keeps its own role: the `listitem`
@@ -193,6 +224,17 @@ is marked `data-highlighted`. Clear the flag after a moment to return it to rest
 ```tsx
 <Item highlighted={justChanged.has(task.id)}>…</Item>
 ```
+
+### Marks and the trailing swap
+
+`media` takes one of the system's marks, `IconTile`, `FileTile`, `Logo` or an avatar, and sizes it
+from the row: 40px, 32px at `sm`, 28px at `xs` (API-65). `ItemTrailing swap` puts the row's fact (a
+time, a count) and its ⋯ in one box: the ⋯ takes the fact's place on hover, on focus within the row
+and while its menu is open, so no gutter is kept for it. On touch the fact stays, and a long press
+anywhere on the row opens the same menu; the ⋯ stays reachable by keyboard and screen reader
+(API-66). A host with its own long press marks the row `data-long-press`.
+
+<ComponentPreview name="itemMediaTrailing" file="components/preview/item.tsx" />
 
 ## API Reference
 
@@ -253,7 +295,7 @@ is marked `data-highlighted`. Clear the flag after a moment to return it to rest
 Upstream's file plus `packages/ui/upstream/patches/item.patch`. Every hunk:
 
 - **API-29** — `Item` takes `highlighted`: `data-highlighted` and the `bg-state-selected` wash eased in
-  over `duration-slow`, the "just changed" flash.
+  over `duration-layout`, the "just changed" flash.
 - **A11Y-7** — `ItemGroup` licenses `role="listitem"` on the items inside it, through context, and
   hides the separator's rule from assistive tech. `role="list"` admits only `listitem` children, so
   upstream's own composition is a critical `aria-required-children` violation as shipped. A row

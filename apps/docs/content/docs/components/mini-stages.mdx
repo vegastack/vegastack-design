@@ -1,0 +1,62 @@
+---
+title: Mini Stages
+description: A deal's stages as one compact track — the passed stages filled, the current one marked, the rest empty.
+audience: public
+registry: mini-stages
+status: stable
+since: 0.177.0
+a11y: one labelled image; the label names the stage
+preview: miniStages
+---
+
+## Install
+
+<InstallSteps name="mini-stages" />
+
+## Usage
+
+```tsx
+import { MiniStages } from "@/components/ui/mini-stages";
+
+<MiniStages
+  stages={["Lead", "Qualified", "Proposal", "Negotiation", "Won"]}
+  current={2}
+  label="Proposal, stage 3 of 5"
+/>;
+```
+
+A record's stage track inside a card, a row or a template scene. It was a mini preview inside
+`preview-card`; it is its own item now, so a deal row installs it without `PreviewCard`.
+
+<ComponentPreview name="miniStages" file="components/preview/mini-stages.tsx" />
+
+## Examples
+
+### In a card
+
+A card with no cover takes the track in `Card`'s content, under the title, so the card stays short.
+
+<ComponentPreview
+  name="miniStagesCard"
+  file="components/preview/mini-stages.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/mini-stages.tsx"
+  name="MiniStagesProps"
+/>
+
+## Accessibility
+
+- The track is one image; `label` names the stage ("Proposal, stage 3 of 5").
+
+<StatesTested name="mini-stages" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the stages in pipeline order and name the current one in label."
+  dont="Use the track to choose a stage; that is a select."
+/>

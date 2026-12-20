@@ -1,8 +1,8 @@
 # component: resizable
-# decisions: A11Y-2, DOC-1, DOC-2, FOC-1, FOC-6, BRD-12
+# decisions: A11Y-2, DOC-1, DOC-2, FOC-13, FOC-6, BRD-12
 # hunks:
 #   BRD-12: the grip is `rounded-full` (an indicator with pill ends), not `rounded-lg` on a 4px bar (operator 2026-11-16).
-#   FOC-1, FOC-6: `focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden`
+#   FOC-13, FOC-6: `focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden`
 #     goes from `ResizableHandle`. `outline-hidden` is the v3 spelling of 'no outline', so
 #     upstream suppressed the one focus affordance this system has on a control that is
 #     keyboard-operable (arrow keys resize it). `ring-offset-background` is left alone: it paints

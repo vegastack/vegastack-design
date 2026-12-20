@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 /**
@@ -105,7 +105,7 @@ export function TraceInputLayers({
               /projects/{slug || "untitled-project"}
             </p>
             <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-              <StatusIcon
+              <WorkflowIcon
                 group="completed"
                 size="sm"
                 label="Valid project name"

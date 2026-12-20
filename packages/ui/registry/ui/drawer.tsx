@@ -1,4 +1,4 @@
-// @vegastack drawer@0.182.1 sha256-e739t6/ydxmh8HqrOzJk+sCV0GpTmzp4cbTkdxDoXac=
+// @vegastack drawer@0.182.1 sha256-aTSMeF4xCbwc9IhD7EQ0bb/p2tgH5nKR5egAtjGN5jQ=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,9 +23,6 @@ type DrawerContextProps = {
   showSwipeHandle: boolean;
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
 };
-
-/** OVL-33: below this viewport width (Tailwind's `sm`), a side drawer is a bottom drawer. */
-const PANEL_PHONE_BREAKPOINT = 640;
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -76,9 +73,9 @@ function Drawer({
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const panel = swipeDirection === "left" || swipeDirection === "right";
-  // OVL-33: a side drawer's phone form is a bottom drawer. The form is LOCKED while open, as
-  // ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
-  const viewportPhone = useIsMobile(PANEL_PHONE_BREAKPOINT);
+  // OVL-33: a side drawer's phone form (below 40rem) is a bottom drawer. The form is LOCKED while
+  // open, as ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
+  const viewportPhone = useMediaQuery("phone");
   // The server render and the hydration render only assume the viewport (desktop): a drawer open
   // from the first paint locks its form on the first render that has read the real one.
   const measured = React.useSyncExternalStore(
@@ -156,6 +153,7 @@ function DrawerOverlay({
   return (
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
+      data-reduced-motion="fade"
       className={cn(
         "fixed inset-0 z-50 min-h-dvh bg-black/20 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-layout ease-enter data-ending-style:ease-exit select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-state-exit data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 dark:bg-black/50 supports-[-webkit-touch-callout:none]:absolute",
         className,
@@ -256,6 +254,7 @@ function DrawerContent({
             panel ? () => initialFocusTarget(nodeRef.current) : undefined
           }
           data-slot="drawer-popup"
+          data-reduced-motion="fade"
           data-swipe-axis={swipeAxis}
           data-snap-points={hasSnapPoints ? "" : undefined}
           data-flush={flush ? "" : undefined}
@@ -279,7 +278,7 @@ function DrawerContent({
             // Stack.
             "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
             // Transitions.
-            "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-state-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-state-exit data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-state-exit",
+            "data-ending-style:ease-exit data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[min(0.9999,var(--motion-travel,1))] data-ending-style:duration-state-exit data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-state-exit data-starting-style:transform-(--closed-transform) data-starting-style:opacity-[var(--motion-travel,1)] data-swiping:duration-0 data-ending-style:data-swiping:duration-state-exit",
             // Axis: y.
             "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
             // Axis: x.
@@ -289,13 +288,13 @@ function DrawerContent({
             // paint over the row (the backdrop sits outside the viewport and still covers it).
             "in-data-desktop-titlebar:data-[swipe-axis=x]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[swipe-direction=up]:top-(--shell-globalbar-height)",
             // Direction: down.
-            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
+            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
             // Direction: up.
-            "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc(-100%-var(--drawer-inset,0px)-2px),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
+            "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
             // Direction: left.
-            "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc(-100%-var(--drawer-inset,0px)-2px),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
+            "data-[swipe-direction=left]:start-0 data-[swipe-direction=left]:origin-start data-[swipe-direction=left]:[--closed-transform:translate3d(calc((-100%-var(--drawer-inset,0px)-2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=left]:[--translate-x:calc(var(--drawer-swipe-movement-x)+var(--stack-peek-offset)+(var(--stack-shrink)*100%))]",
             // Direction: right.
-            "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
+            "data-[swipe-direction=right]:end-0 data-[swipe-direction=right]:origin-end data-[swipe-direction=right]:[--closed-transform:translate3d(calc((100%+var(--drawer-inset,0px)+2px)*var(--motion-travel,1)),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
             className,
           )}
           {...props}

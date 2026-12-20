@@ -1,6 +1,10 @@
 # component: input-group
-# decisions: API-26, DOC-1, DOC-2, FOC-1, FOC-3, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, FOC-16, BRD-12, MOT-16, FOC-17, FOC-18
+# decisions: API-26, DOC-1, DOC-2, FOC-13, FOC-16, FOC-5, FOC-6, FOC-14, FRM-16, INT-14, BRD-12, MOT-16, FOC-17, FOC-18, COL-36, MOT-18
 # hunks:
+#   MOT-18 (amended 20-12-2026, DS-2.41): `InputGroupInput` takes `typePlaceholder={{ examples }}`;
+#     `useTypingPlaceholder` drives its `placeholder` and holds while it has focus.
+#   COL-36 (DS-2.31): the group paints `bg-background` in light, so a field on a tonal surface needs no override.
+#   MOT-16 (DS-2.15): `InputGroupTextarea` grows with its text (`field-sizing-content`).
 #   FOC-18 (Regent operator 2026-12-16, Round 4 via coordinator: field shadow "Only while
 #     typing (Recommended)"): while the field holds the caret it adds the `field-shadow` drop
 #     shadow beside its `input-focus` border, and its transition carries `box-shadow`; at rest
@@ -13,7 +17,7 @@
 #     ease-standard` (upstream's `duration-150 ease-out`).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6: the group's `has-[[data-slot=input-group-control]:focus-visible]:border-ring`
+#   FOC-13, FOC-16, FOC-6: the group's `has-[[data-slot=input-group-control]:focus-visible]:border-ring`
 #     plus `ring-3 ring-ring/50` becomes `has-[[data-slot=input-group-control]:focus]:border-ring/70`
 #     — the text-entry border tint on the GROUP, on `:focus`, and no glow. Batch 4 added the same
 #     tint for `[data-slot=command-input]`: upstream's `CommandInput` puts cmdk's input inside an
@@ -29,7 +33,7 @@
 #   API-26: NO HUNK — `InputGroupInput` renders our `Input` (Base UI `Field.Control`) and
 #     `InputGroupTextarea` our `Textarea` (`Field.Control` since API-26), so both read the `Field`
 #     through the control they wrap; `input-group.test.tsx` pins it.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the group carries `data-field-group`
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the group carries `data-field-group`
 #     and no focus border: base.css paints the focus tint on the group, and the invalid border holds
 #     in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
@@ -55,10 +59,10 @@
 #     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
 #     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..d7369fe 100644
+index 2e3e7cd..72252ac 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
-@@ -1,36 +1,51 @@
+@@ -1,36 +1,55 @@
 -"use client"
 +"use client";
  
@@ -75,6 +79,10 @@ index 2e3e7cd..d7369fe 100644
 +import { Button } from "@/components/ui/button";
 +import { Input } from "@/components/ui/input";
 +import { Textarea } from "@/components/ui/textarea";
++import {
++  useTypingPlaceholder,
++  type TypingExamples,
++} from "@/components/ui/typing-placeholder";
  
 -function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 +function InputGroup({
@@ -99,7 +107,7 @@ index 2e3e7cd..d7369fe 100644
        className={cn(
 -        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
 -        className
-+        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-[input:focus,textarea:focus]:not-has-aria-invalid:field-shadow has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
++        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-control border border-border bg-background transition-[color,background-color,border-color,box-shadow] duration-quick ease-standard outline-none hover:border-input-hover has-[[data-slot=input-group-control]:read-only]:border-transparent has-[[data-slot=input-group-control]:read-only]:bg-readonly has-[input:focus,textarea:focus]:not-has-aria-invalid:border-input-focus has-[input:focus,textarea:focus]:not-has-aria-invalid:field-shadow has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>textarea]:rounded-card has-[>[data-align=block-start]]:rounded-card has-[>[data-align=block-end]]:rounded-card dark:bg-input/30 dark:has-disabled:bg-input/80 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
 +        shape === "pill" && "rounded-capsule capsule-scope",
 +        className,
        )}
@@ -124,7 +132,7 @@ index 2e3e7cd..d7369fe 100644
          "block-start":
            "order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
          "block-end":
-@@ -40,8 +55,8 @@ const inputGroupAddonVariants = cva(
+@@ -40,8 +59,8 @@ const inputGroupAddonVariants = cva(
      defaultVariants: {
        align: "inline-start",
      },
@@ -135,7 +143,7 @@ index 2e3e7cd..d7369fe 100644
  
  function InputGroupAddon({
    className,
-@@ -56,32 +71,34 @@ function InputGroupAddon({
+@@ -56,32 +75,34 @@ function InputGroupAddon({
        className={cn(inputGroupAddonVariants({ align }), className)}
        onClick={(e) => {
          if ((e.target as HTMLElement).closest("button")) {
@@ -180,7 +188,7 @@ index 2e3e7cd..d7369fe 100644
  
  function InputGroupButton({
    className,
-@@ -91,7 +108,7 @@ function InputGroupButton({
+@@ -91,7 +112,7 @@ function InputGroupButton({
    ...props
  }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
    VariantProps<typeof inputGroupButtonVariants> & {
@@ -189,7 +197,7 @@ index 2e3e7cd..d7369fe 100644
    }) {
    return (
      <Button
-@@ -101,7 +118,7 @@ function InputGroupButton({
+@@ -101,7 +122,7 @@ function InputGroupButton({
        className={cn(inputGroupButtonVariants({ size }), className)}
        {...props}
      />
@@ -198,7 +206,7 @@ index 2e3e7cd..d7369fe 100644
  }
  
  function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
-@@ -109,27 +126,27 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+@@ -109,27 +130,53 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
      <span
        className={cn(
          "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
@@ -211,14 +219,40 @@ index 2e3e7cd..d7369fe 100644
 +  );
  }
  
++const NO_EXAMPLES: readonly string[] = [];
++
  function InputGroupInput({
    className,
++  typePlaceholder,
++  placeholder,
++  onFocus,
++  onBlur,
    ...props
 -}: React.ComponentProps<"input">) {
-+}: React.ComponentProps<typeof Input>) {
++}: React.ComponentProps<typeof Input> & {
++  /**
++   * The person's own example asks, typed one after another while the field is empty and
++   * unfocused (`TypingPlaceholder`): each types in, holds, then clears. It starts on the first
++   * whole; reduced motion keeps that one, still; focus holds the whole current ask. No examples,
++   * `placeholder`. @default undefined
++   */
++  typePlaceholder?: TypingExamples;
++}) {
++  const [focused, setFocused] = React.useState(false);
++  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
++  const typed = useTypingPlaceholder(examples, { paused: focused });
    return (
      <Input
        data-slot="input-group-control"
++      placeholder={examples.length ? typed : placeholder}
++      onFocus={(event) => {
++        setFocused(true);
++        onFocus?.(event);
++      }}
++      onBlur={(event) => {
++        setFocused(false);
++        onBlur?.(event);
++      }}
        className={cn(
 -        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
 -        className
@@ -232,13 +266,13 @@ index 2e3e7cd..d7369fe 100644
  }
  
  function InputGroupTextarea({
-@@ -140,12 +157,12 @@ function InputGroupTextarea({
+@@ -140,12 +187,12 @@ function InputGroupTextarea({
      <Textarea
        data-slot="input-group-control"
        className={cn(
 -        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
 -        className
-+        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
++        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none field-sizing-content disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
 +        className,
        )}
        {...props}
@@ -248,7 +282,7 @@ index 2e3e7cd..d7369fe 100644
  }
  
  export {
-@@ -155,4 +172,4 @@ export {
+@@ -155,4 +202,4 @@ export {
    InputGroupText,
    InputGroupInput,
    InputGroupTextarea,

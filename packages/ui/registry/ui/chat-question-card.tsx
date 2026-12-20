@@ -1,4 +1,4 @@
-// @vegastack chat-question-card@0.182.1 sha256-e5+jI9h9Qo1wyP51MKNkoqNpdFTKyce5+WT33x817rc=
+// @vegastack chat-question-card@0.182.1 sha256-ZhM7/naR6aBuMcjECVBKslhrG4LVBKARpmaNiQvmKu4=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { cn } from "@vegastack/design";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ChatGroup } from "@/components/ui/thread-block-rows";
+import { ThreadBlockGroup } from "@/components/ui/thread-block-rows";
 import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -401,7 +401,7 @@ function QuestionForm({
             <OptionRow
               index={question.options.length}
               last
-              label="Other"
+              label="Something else"
               muted
               shortcut={
                 question.options.length < 9
@@ -621,13 +621,13 @@ function QuestionLine({ data, className, ...props }: QuestionLineProps) {
       className={cn("min-w-0", className)}
       {...props}
     >
-      <ChatGroup summary={`Answered ${total} questions`}>
+      <ThreadBlockGroup summary={`Answered ${total} questions`}>
         {rows.map((row) => (
           <React.Fragment key={row.question.id}>
             {line(row, row.question.prompt)}
           </React.Fragment>
         ))}
-      </ChatGroup>
+      </ThreadBlockGroup>
     </div>
   );
 }

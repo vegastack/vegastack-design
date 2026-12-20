@@ -1,9 +1,10 @@
-// @vegastack record-picker@0.182.1 sha256-2gbfl+IqON42xA21+JN1HnFYPPsotuFZzWey4sPDxwc=
+// @vegastack record-picker@0.182.1 sha256-7i2PVVT4OjC14qbzp9pgLV4hVv1qloZIPjXKGq+DBJo=
 
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Command as CommandPrimitive } from "cmdk";
+import { Check, ChevronRight, SearchIcon } from "lucide-react";
 import { cn } from "@vegastack/design";
 import {
   Breadcrumb,
@@ -19,7 +20,6 @@ import {
   CommandEmpty,
   CommandFilters,
   CommandGroup,
-  CommandInput,
   CommandItem,
   CommandList,
   CommandLoading,
@@ -31,13 +31,25 @@ import {
   type AsyncSearchPage,
 } from "@/components/ui/use-async-search";
 
+/**
+ * A picker's search, as the design draws it (PopSearch): a borderless 36px row — the search glyph
+ * and small type, no box and no focus ring; the caret shows where typing goes and the list below
+ * is its context. Select search and RecordPicker draw the same row.
+ */
+const PICKER_SEARCH =
+  "mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+const PICKER_SEARCH_INPUT =
+  "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
 /* ------------------------------------------------------------------------------------------------
  * RecordPicker — pick one or several records of the kinds the app passes in: a search over the
  * app's own loader, a kind filter ("All · Pages · Tables · Tasks"), the reader's recent records
  * while nothing is typed, and a check mark on what is picked. With `browse`, the empty search box
  * shows a folder at a time instead — rows marked `folder` open, a breadcrumb climbs back — while
- * typing still searches everything. As the content of a popover (`RecordPicker`) or as a dialog
- * (`RecordPickerDialog`). It knows no record kinds and no folder structure: both are the app's.
+ * typing still searches everything; with `onPickFolder` the open folder itself can be picked ("Move
+ * here"), for choosing where something goes. As the content of a popover (`RecordPicker`) or as a
+ * dialog (`RecordPickerDialog`). It knows no record kinds and no folder structure: both are the
+ * app's.
  * ----------------------------------------------------------------------------------------------*/
 
 /** A kind of record the picker offers. */
@@ -137,6 +149,25 @@ export interface RecordPickerProps {
    */
   rootLabel?: string;
   /**
+   * With `browse`: pick the open folder itself, not a record in it — a bar under the list ("Move
+   * here") calls this with the open folder (`null` is the top). For choosing where something goes;
+   * it replaces `DestinationPicker`. Hidden while a search is typed: a folder found by search opens,
+   * and is picked from inside.
+   * @default undefined
+   */
+  onPickFolder?: (folder: RecordPickerFolder | null) => void;
+  /**
+   * With `onPickFolder`: why the open folder can't be picked (it is where the item already is, or
+   * the reader can't add there). The button is off and the reason shows beside it. A folder that
+   * can't even be opened (the item itself) carries its own `disabledReason` on its row.
+   * @default undefined
+   */
+  folderDisabledReason?: (
+    folder: RecordPickerFolder | null,
+  ) => string | undefined;
+  /** With `onPickFolder`: the button's label. @default "Move here" */
+  pickFolderLabel?: string;
+  /**
    * The kind filter, shown when more than one kind is offered. Pass `false` when the loaders
    * can't narrow by kind.
    * @default true
@@ -230,6 +261,9 @@ export function RecordPicker({
   search,
   browse,
   rootLabel = "Home",
+  onPickFolder,
+  folderDisabledReason,
+  pickFolderLabel = "Move here",
   kindFilter = true,
   selectAll = false,
   recents,
@@ -430,6 +464,10 @@ export function RecordPicker({
 
   const showKinds = kindFilter && kinds.length > 1;
   const showSelectAll = multiple && selectAll;
+  const showPickFolder = browsing && onPickFolder !== undefined;
+  const folderRefused = showPickFolder
+    ? folderDisabledReason?.(folder)
+    : undefined;
 
   return (
     <Command
@@ -437,23 +475,28 @@ export function RecordPicker({
       data-slot="record-picker"
       className={cn("flex flex-col", className)}
     >
-      <CommandInput
-        value={results.query}
-        onValueChange={results.onSearchChange}
-        placeholder={placeholder}
-        onKeyDown={(event) => {
-          // Backspace in an empty box climbs one folder.
-          if (
-            event.key === "Backspace" &&
-            browse !== undefined &&
-            results.query === "" &&
-            trail.length > 0
-          ) {
-            event.preventDefault();
-            openFolder(trail.slice(0, -1));
-          }
-        }}
-      />
+      <div data-slot="record-picker-search" className={PICKER_SEARCH}>
+        <SearchIcon aria-hidden />
+        <CommandPrimitive.Input
+          data-slot="command-input"
+          className={PICKER_SEARCH_INPUT}
+          value={results.query}
+          onValueChange={results.onSearchChange}
+          placeholder={placeholder}
+          onKeyDown={(event) => {
+            // Backspace in an empty box climbs one folder.
+            if (
+              event.key === "Backspace" &&
+              browse !== undefined &&
+              results.query === "" &&
+              trail.length > 0
+            ) {
+              event.preventDefault();
+              openFolder(trail.slice(0, -1));
+            }
+          }}
+        />
+      </div>
       {showKinds || showSelectAll ? (
         <CommandFilters data-slot="record-picker-kinds">
           {showKinds
@@ -572,6 +615,25 @@ export function RecordPicker({
           </Button>
         </div>
       ) : null}
+      {showPickFolder ? (
+        <div
+          data-slot="record-picker-pick-folder"
+          className="flex items-center gap-2 border-t border-border p-1.5 text-sm text-muted-foreground"
+        >
+          <span className="min-w-0 flex-1 truncate px-1.5">
+            {folderRefused ?? folder?.title ?? rootLabel}
+          </span>
+          <Button
+            type="button"
+            size="xs"
+            disabled={folderRefused !== undefined}
+            onKeyDown={keepKeys}
+            onClick={() => onPickFolder?.(folder)}
+          >
+            {pickFolderLabel}
+          </Button>
+        </div>
+      ) : null}
       <Announcer />
     </Command>
   );
@@ -618,7 +680,8 @@ export interface RecordPickerDialogProps extends RecordPickerProps {
  * `RecordPickerDialog` — `RecordPicker` in a dialog. Single: a pick reports `onPick` and closes.
  * Multiple: rows toggle, and the footer's confirm reports the set with `onConfirm` and closes
  * (an async `onConfirm` holds the dialog until it settles; `false` keeps it open). The confirm is
- * off while nothing is picked and nothing was picked before.
+ * off while nothing is picked and nothing was picked before. With `browse` and `onPickFolder`, a
+ * picked folder reports and closes.
  *
  * @example
  * <RecordPickerDialog
@@ -639,6 +702,7 @@ export function RecordPickerDialog({
   cancelLabel,
   onConfirm,
   onPick,
+  onPickFolder,
   multiple = false,
   value,
   onValueChange,
@@ -697,6 +761,14 @@ export function RecordPickerDialog({
           onPick?.(item);
           onOpenChange(false);
         }}
+        onPickFolder={
+          onPickFolder
+            ? (folder) => {
+                onPickFolder(folder);
+                onOpenChange(false);
+              }
+            : undefined
+        }
       />
       {multiple ? (
         <DialogFooter

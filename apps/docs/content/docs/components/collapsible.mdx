@@ -61,6 +61,18 @@ Collapsible
   file="components/preview/collapsible.tsx"
 />
 
+### Disclosure
+
+`variant="disclosure"` on `CollapsibleTrigger` (API-69) is the quiet section toggle: muted ink that
+turns to foreground under the pointer, a leading chevron that turns as the panel opens, and no
+fill while it is expanded. It sits 8px inside its column so its label lines up with the text
+above. `CollapsibleContent` is a column 16px apart (LAY-34); `gap` picks another step.
+
+<ComponentPreview
+  name="collapsibleDisclosure"
+  file="components/preview/collapsible.tsx"
+/>
+
 ### Controlled State
 
 `open` and `onOpenChange` hand the state to the parent — which is what lets a second control, or the

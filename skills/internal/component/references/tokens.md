@@ -44,7 +44,7 @@ shadcn's `neutral` base, verbatim except for the two rows the register marks **o
 | `bg-muted` / `text-muted-foreground`                                             | wells, tracks, skeletons; and the secondary ink                 |
 | `bg-accent` / `text-accent-foreground`                                           | the hover wash                                                  |
 | `border-border` / `border-input`                                                 | the hairline, and the field hairline                            |
-| `outline-ring`                                                                   | the focus ring — near-black light, near-white dark (**FOC-2**)  |
+| `outline-ring`                                                                   | the focus ring ink — near-black light, near-white dark          |
 | `bg-sidebar` and its `-foreground`/`-accent`/`-border`/`-ring`/`-primary` family | the sidebar rail                                                |
 
 **Inside an arbitrary value, read the runtime token, never the bridge.** Write
@@ -60,7 +60,7 @@ role you mean.
 
 Two deviations from upstream, both recorded in the token source:
 
-- **`--ring` is the ink, not a mid-grey** (FOC-2). shadcn ships `oklch(0.708 0 0)` light, which only
+- **`--ring` is the ink, not a mid-grey.** shadcn ships `oklch(0.708 0 0)` light, which only
   reads as a focus cue because it is wrapped in a 3px glow. There is no glow here, so the ring has
   to carry its own contrast.
 - **`--muted-foreground` is `0.539`, not `0.556`.** Upstream's value measures 4.34:1 on `muted`,
@@ -159,8 +159,8 @@ variable and the retired `rounded-chat-card` in registry source.
 ## Type
 
 **Stock SIZES; the metrics above the copy tier are ours.** `text-sm` is 14px here, in a preview, in
-the docs shell and in a pasted shadcn snippet. `text-base` is 16px. Sizes never move, so TYP-1 stays
-shadcn.
+the docs shell and in a pasted shadcn snippet. `text-base` is 16px. The stock sizes follow base-nova;
+13 and 15 px are type tokens of ours (TYP-18).
 
 What does move is line-height and letter-spacing, declared once in the `@theme inline` bridge and
 never in a component (TYP-15, MK 2026-09-22). Geist splits a COPY tier from a HEADING tier and so
@@ -200,11 +200,11 @@ documents only (TYP-22 as amended by R3); `text-opening`, `text-quote` and `text
 | `text-code`       | `font-mono text-sm`                                          |
 | `text-code-sm`    | `font-mono text-xs`                                          |
 | `text-mono-label` | `text-xs font-medium` (a label is sans)                      |
-| `text-display-*`  | `text-4xl` … `text-7xl`                                      |
+| `text-display-*`  | the serif display steps `text-display-sm/md/lg/xl` (TYP-21)  |
 
-`font-semibold`, `font-bold` and `text-4xl`+ are ordinary utilities: TYP-4 and TYP-8 are decided as
-shadcn. `tracking-*` is NOT — TYP-6's "tracking is owned by roles" is gone, but TYP-15 puts tracking
-on the ramp instead, so it is owned globally rather than per component. Fonts are still Geist
+`font-semibold`, `font-bold` and `text-4xl`+ are ordinary utilities: weights and stock sizes follow
+base-nova. `tracking-*` is NOT: TYP-6 bans raw tracking and TYP-15 puts it on the ramp, so it is owned
+globally rather than per component. Fonts are still Geist
 (TYP-10) through `font-sans`, `font-mono`, `font-serif` and `font-heading`, and TYP-10's other half
 is enforced now too: a component that formats a number through `Intl.NumberFormat` or `.toFixed(`
 must carry `tabular-nums` (`tabular-figures`).
@@ -221,14 +221,12 @@ Three stacking bands survive as a convention rather than tokens: `z-10` local, `
 
 ## Motion
 
-Kept, because our own utilities consume them (MOT-6/MOT-7): `--duration-fast|base|slow`
-(150/200/300ms), `--duration-indeterminate`, and `--motion-ease-standard|emphasized|exit|spring`,
-bridged as `duration-fast`, `ease-standard` and friends.
-
-**Nothing pairs them any more.** MOT-2 and MOT-3 are decided as shadcn, so `transition-all`,
-`transition-colors`, `duration-100` and `ease-in-out` are all legal, and the `transition-pairing`
-and `color-transition` lints are gone. The keyed-presence utilities — `motion-pop-in`,
-`motion-enter-up`, `motion-shake`, `motion-flash`, `motion-dock-in`, `motion-dock-out`,
+The tokens and which interaction takes which are the `motion` skill (MOT-16): `duration-instant`,
+`quick`, `quick-exit`, `state`, `state-exit`, `layout`, `panel`, `page`, `stagger-step`, the springs
+`spring-sheet` and `spring-drawer`, the loop periods, and the eases `standard`, `enter`, `exit`,
+`emphasized`, `spring`. `duration-fast|base|slow` are retired. A raw duration, a stock easing or
+`transition-all` is flagged by `polish-raw-motion`. The keyed-presence utilities — `motion-pop-in`,
+`motion-enter-up`, `motion-shake`, `motion-flash`, `motion-dock-in`, `motion-dock-out`, `motion-swap`,
 `motion-indeterminate` — are ours and live in `packages/design-tokens/src/utilities.css`.
 
 ## Shared constants
@@ -245,7 +243,7 @@ owns its own chrome now.
 | deleted                                                       | write instead                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------ |
 | `surface-1` / `surface-2` / `surface-3`                       | `muted` (rest/well) · `accent` (hover, pressed)        |
-| `muted-foreground-faint`                                      | `muted-foreground` (FRM-2 = shadcn)                    |
+| `muted-foreground-faint`                                      | `muted-foreground`                                     |
 | `primary-hover` / `primary-active`                            | `bg-primary-hover` / `bg-primary-pressed` (COL-27)     |
 | `<family>-subtle` / `-subtle-hover` / `-border`               | `bg-<family>/10` · `/20` · `border-<family>`           |
 | every `--alpha-*`                                             | the literal percentage (`bg-foreground/10`)            |

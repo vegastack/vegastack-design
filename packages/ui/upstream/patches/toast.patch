@@ -1,10 +1,14 @@
 # component: toast
-# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-1, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28, MOT-16, OVL-29, API-29, COL-32
+# decisions: A11Y-3, A11Y-4, A11Y-8, A11Y-9, COL-12, COL-23, DOC-1, DOC-2, FOC-13, FOC-6, ICO-8, OVL-13, OVL-15, OVL-17, COL-25, BRD-12, BRD-1, COL-27, OVL-28, MOT-16, OVL-29, API-29, COL-32, MOT-5
 # hunks:
 #   OVL-29 (operator 16-12-2026 (Round 3, via coordinator), "8px (Recommended)"): the Positioner keeps `FLOATING.collisionPadding` (8px,
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 #     On the anchored-toast `ToastPositioner`, before the caller's props, so `positionerProps` can widen it.
+#   MOT-5 (DS-2.15, R1 motion gate C): a stacked toast carries `data-reduced-motion="fade"`; its
+#     enter and exit travel (the 150%) is multiplied by `--motion-travel` and its closed opacity is
+#     `--motion-travel`, so under reduced motion it fades in place on `layout` / `quick-exit`
+#     (`--tw-duration`) instead of appearing at once.
 #   MOT-16 (Regent operator 2026-12-15, polish L6): the stack moves on `layout` with `enter`
 #     (upstream's 500ms literal `cubic-bezier`), its height on `quick`, and an ending toast leaves on
 #     `quick-exit` with `exit`; the content's fade is `state`/`enter` (upstream's `duration-250`
@@ -32,7 +36,7 @@
 #     a toast with no type draws the neutral `Info` glyph in `muted-foreground`, so every toast shows its icon.
 #   OVL-15: the bottom viewport positions also rise by `--toaster-offset-bottom` (default `0px`),
 #     the app-set offset that lifts the stack above a sticky footer.
-#   FOC-1, FOC-6: the toast root's `outline-none focus-visible:border-ring
+#   FOC-13, FOC-6: the toast root's `outline-none focus-visible:border-ring
 #     focus-visible:ring-[3px] focus-visible:ring-ring/50` halo goes; dropping `outline-none` lets
 #     the single 2px `:focus-visible` outline `base.css` owns through.
 #   COL-12: `ToastIcon` paints each type in its own status family — `success`, `info` and
@@ -127,15 +131,15 @@
 #         needs a hand-rendered `data.render` body (MK, 03-10-2026).
 #     The `z-60` band the viewport and positioner take is the same row: it is one band above the
 #     single `z-50` overlay band, so a toast fired while a Dialog is open is visible instead of
-#     behind its scrim. OVL-2 is untouched — nothing else leaves `z-50` — and `z-60` is a plain
+#     behind its scrim. Upstream's z bands are untouched — nothing else leaves `z-50` — and `z-60` is a plain
 #     Tailwind utility, so no `--z-*` token returns.
 #   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
 #               decision of their own.
 diff --git a/toast.tsx b/toast.tsx
-index 325d01b..57ff05c 100644
+index 325d01b..cc8f272 100644
 --- a/toast.tsx
 +++ b/toast.tsx
-@@ -1,60 +1,303 @@
+@@ -1,60 +1,305 @@
 -"use client"
 +"use client";
  
@@ -254,19 +258,19 @@ index 325d01b..57ff05c 100644
 +const TOAST_STACK = [
 +  "absolute end-0 z-[calc(1000-var(--toast-index))] will-change-transform",
 +  "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-+  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
++  "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-dir,-1)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_var(--duration-layout)_var(--motion-ease-enter),opacity_var(--duration-layout)_var(--motion-ease-enter),height_var(--duration-quick)_var(--motion-ease-standard)] [--tw-duration:var(--duration-layout)] data-ending-style:duration-quick-exit data-ending-style:ease-exit",
 +  "after:absolute after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
 +  "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-+  "data-limited:opacity-0 data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
-+  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--toast-dir,-1)*-150%))]",
-+  "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-+  "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-+  "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-+  "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-+  "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-+  "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-+  "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-+  "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
++  "data-limited:opacity-0 data-starting-style:opacity-[var(--motion-travel,1)] data-ending-style:not-data-limited:opacity-[var(--motion-travel,1)] data-starting-style:[transform:translateY(calc(var(--toast-dir,-1)*-150%*var(--motion-travel,1)))]",
++  "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--toast-dir,-1)*-150%*var(--motion-travel,1)))]",
++  "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%*var(--motion-travel,1)))]",
++  "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
++  "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
++  "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%*var(--motion-travel,1)))]",
++  "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%*var(--motion-travel,1)))]",
++  "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
++  "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%*var(--motion-travel,1)))_translateY(var(--offset-y))]",
++  "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%*var(--motion-travel,1)))]",
 +];
 +
 +const toastVariants = cva(
@@ -450,6 +454,8 @@ index 325d01b..57ff05c 100644
 -        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
 -        className
 -      )}
++      // MOT-5: a stacked toast fades in and out at its own duration under reduced motion.
++      data-reduced-motion={resolvedAnchor === "none" ? undefined : "fade"}
 +      // A11Y-9: `tabIndex` follows `aria-hidden` — see `ToastHiddenFromAtContext`.
 +      render={
 +        render ??
@@ -474,7 +480,7 @@ index 325d01b..57ff05c 100644
  }
  
  function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-@@ -62,12 +305,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
+@@ -62,12 +307,12 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
      <ToastPrimitive.Content
        data-slot="toast-content"
        className={cn(
@@ -490,7 +496,7 @@ index 325d01b..57ff05c 100644
  }
  
  function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-@@ -77,7 +320,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
+@@ -77,7 +322,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
        className={cn("text-sm font-medium", className)}
        {...props}
      />
@@ -499,7 +505,7 @@ index 325d01b..57ff05c 100644
  }
  
  function ToastDescription({
-@@ -87,25 +330,35 @@ function ToastDescription({
+@@ -87,25 +332,35 @@ function ToastDescription({
    return (
      <ToastPrimitive.Description
        data-slot="toast-description"
@@ -539,7 +545,7 @@ index 325d01b..57ff05c 100644
  }
  
  function ToastClose({
-@@ -114,121 +367,305 @@ function ToastClose({
+@@ -114,121 +369,305 @@ function ToastClose({
    render = <Button variant="ghost" size="icon-sm" />,
    ...props
  }: ToastPrimitive.Close.Props) {

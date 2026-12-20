@@ -214,7 +214,7 @@ test("multi-select, notes and the review: the payload has one answer per questio
   expect(next(screen.container).textContent).toBe("Review");
   await userEvent.click(next(screen.container));
 
-  // Review lists every answer, then Submit answers sends them.
+  // Review lists every answer, then Send all sends them.
   await expect
     .poll(() => activeItem(screen.container).textContent)
     .toContain("Review your answers");
@@ -223,7 +223,7 @@ test("multi-select, notes and the review: the payload has one answer per questio
   expect(review.textContent).toContain("Assignee, Channel");
   expect(review.textContent).toContain("Only this week");
   const submit = slot(screen.container, "agent-question-form-submit")!;
-  expect(submit.textContent).toBe("Submit answers");
+  expect(submit.textContent).toBe("Send all");
   await userEvent.click(submit);
   expect(onSubmit).toHaveBeenCalledWith([
     { selected: ["Tabs"] },

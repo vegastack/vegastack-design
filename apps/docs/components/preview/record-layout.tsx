@@ -27,6 +27,7 @@ import {
   PageShareButton,
   PageWatchToggle,
 } from "@/components/ui/record-layout";
+import { RecordPanelSkeleton } from "@/components/ui/record-panel";
 import { MembersStack } from "@/components/ui/members-stack";
 import { Button } from "@/components/ui/button";
 import { ShellTopBar, ShellTopBarTitle } from "@/components/ui/shell";
@@ -321,6 +322,16 @@ export function recordLayoutCopyLink(): ReactNode {
           }
         />
       </ShellTopBar>
+    </Wrapper>
+  );
+}
+
+export function recordPanelSkeleton(): ReactNode {
+  return (
+    <Wrapper>
+      <div aria-busy className="w-full max-w-72">
+        <RecordPanelSkeleton rows={6} />
+      </div>
     </Wrapper>
   );
 }

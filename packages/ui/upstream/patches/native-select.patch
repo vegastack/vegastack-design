@@ -1,5 +1,5 @@
 # component: native-select
-# decisions: DOC-1, DOC-2, FOC-1, FOC-3, FOC-4, FOC-5, FOC-6, FRM-4, FOC-14, COL-24, INT-4, BRD-12, FOC-17
+# decisions: DOC-1, DOC-2, FOC-13, FOC-16, FOC-14, FOC-5, FOC-6, FRM-4, COL-24, INT-4, BRD-12, FOC-17
 # hunks:
 #   FOC-17 (amended 2026-12-15, Regent coordinator, polish Phase A): a field's resting edge is the
 #     standard `border` in place of `input` — its fill, content and chevron identify it, and WCAG
@@ -7,15 +7,15 @@
 #     `input-hover`, focus to `input-focus`, invalid keeps the destructive border.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-4, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-16, FOC-14, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` becomes `focus:border-ring/70`, and the dropped `outline-none`
 #     lets the global `:focus-visible` outline through. A native select is a button-style trigger,
-#     so it wears both the tint and the outline (FOC-4).
+#     so it wears both the tint and the outline (FOC-14).
 #   FOC-5: the invalid tint becomes `not-focus:aria-invalid:border-destructive` (and its dark
 #     counterpart), so focus outranks it; the `aria-invalid` halo rings go with the rest.
 #   FRM-4: `disabled:pointer-events-none` is dropped, so a disabled select stays hoverable and a
 #     Tooltip can explain it.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): no `focus:` border tint and no `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): no `focus:` border tint and no `not-
 #     focus:` guard on the invalid border — the border never changes on focus (base.css's background
 #     tint is the cue), and the invalid border holds in every state.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

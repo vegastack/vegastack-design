@@ -1,8 +1,10 @@
-// @vegastack template-card@0.182.1 sha256-8bYt3xarIVGbP8DpQZ834fxsJ4PpJrK+7em363iamMc=
+// @vegastack template-card@0.182.1 sha256-n1DDSGhQS6bwOWy9z1uv+SUz7jNgl8QbbZ11/sc7Chc=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
+
+import { Card } from "@/components/ui/card";
 
 /* ------------------------------------------------------------------------------------------------
  * TemplateCard — a starter to begin from (API-53; Regent operator 2026-12-16, Round 4 via
@@ -13,7 +15,8 @@ import { cn } from "@vegastack/design";
  * MOT-20). The title is the card's one link, stretched over it.
  *
  * Compose the scene from real parts — an email draft, a meeting note, a week, a pipeline — with
- * `TemplateSheet` for the raised paper they sit on. Server-safe: no hooks.
+ * `TemplateSheet` for the raised paper they sit on. A preset on `Card` (DS-2.27). No hooks of its
+ * own.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `TemplateCard`. */
@@ -80,16 +83,20 @@ export function TemplateCard({
       <a {...linkProps} />
     );
   }
+  // A preset on `Card` (DS-2.27): a plain card whose fill arrives with the lift.
   return (
-    <article
+    <Card
+      render={<article />}
+      surface="plain"
+      lift={href !== undefined}
+      press={false}
       data-slot="template-card"
       data-interactive={href !== undefined ? "" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col gap-3 rounded-card p-2 text-card-foreground",
-        href !== undefined && "hover-lift-fill",
         className,
       )}
-      {...props}
+      {...(props as React.ComponentProps<"div">)}
     >
       <div
         data-slot="template-card-stage"
@@ -117,7 +124,7 @@ export function TemplateCard({
           </p>
         )}
       </div>
-    </article>
+    </Card>
   );
 }
 

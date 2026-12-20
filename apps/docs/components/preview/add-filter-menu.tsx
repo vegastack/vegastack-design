@@ -10,7 +10,7 @@ import {
   FilterBuilder,
   type FilterField,
   type FilterNode,
-} from "@/components/ui/filter-bar-managed";
+} from "@/components/ui/filter-builder";
 
 const FIELDS = [
   { key: "status", label: "Status", icon: <CircleDot /> },

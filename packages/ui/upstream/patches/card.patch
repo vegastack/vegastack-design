@@ -1,6 +1,8 @@
 # component: card
-# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14
+# decisions: API-16, API-22, API-30, BRD-1, DOC-2, BRD-12, BRD-14, LAY-34, API-67, MOT-20
 # hunks:
+#   LAY-34 (DS-2.31): `CardContent` is a flex column 16px apart with a `gap` prop.
+#   API-67 (DS-2.31): `CardSkeleton`, the card's placeholder on its own surface.
 #   BRD-14 (polish Phase A, 2026-12-15): the footer band is `bg-state-tile`, a translucent step that
 #     reads on the light card too (`bg-muted/50` measured 0.976 on a 0.982 card: no band at all).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
@@ -17,16 +19,22 @@
 #   API-30: `Card` takes `variant` (`default` | `outline`, written as `data-variant`); `outline`
 #     is the tone-less bordered card (`border border-border`, `bg-transparent`) for the rare card
 #     that sits on its own surface step and needs an edge to read (MK, 25-09-2026; BRD-14).
+#   API-30, MOT-20, BRD-14 (design refresh DS-2.27, contract docs/plans/2026-12-20-refresh-contract.md):
+#     `Card` takes `surface` (`tonal` | `plain`), `pattern` (grain | dots | iso | mesh, a `surface-*`
+#     layer under the content), `media` (a full-bleed cover), `href` + `linkRender` (the whole card
+#     is one link, with `press`), `lift` (MOT-20's `hover-lift`, or `hover-lift-fill` on a plain
+#     card) and `render`; the root renders through `useRender` like `CardTitle`. `variant` is kept
+#     until R2. `MediaCard` and `TemplateCard` are presets on it.
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
 #     throws on import in an RSC without the boundary (`verify-rsc-safety.mjs`).
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..6b4f260 100644
+index cf02f48..eec5b06 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,33 @@
+@@ -1,22 +1,138 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -35,38 +43,151 @@ index cf02f48..6b4f260 100644
 +import { mergeProps } from "@base-ui/react/merge-props";
 +import { useRender } from "@base-ui/react/use-render";
 +import { cn } from "@vegastack/design";
++import { Skeleton } from "@/components/ui/skeleton";
++
++/** The card's ground (DS-2.27): `tonal` is the resting surface step (BRD-14); `plain` has no fill. */
++type CardSurface = "tonal" | "plain";
++/** A faint texture under the content (decision 28): only on cards that stand for a thing. */
++type CardPattern = "grain" | "dots" | "iso" | "mesh";
++
++/** Each pattern's layer: the `surface-*` utilities (DS-2.5), under the content. */
++const CARD_PATTERN: Record<CardPattern, string> = {
++  grain: "surface-grain",
++  dots: "surface-dots",
++  iso: "surface-iso",
++  mesh: "surface-mesh",
++};
++
++/** Props accepted by `Card`. */
++type CardProps = Omit<React.ComponentProps<"div">, "ref"> & {
++  ref?: React.Ref<HTMLElement>;
++  /** The element the card renders as (`<article />`, `<section />`), Base UI's `render`. @default undefined */
++  render?: useRender.RenderProp;
++  /** `sm` tightens the card's spacing to 12px. @default "default" */
++  size?: "default" | "sm";
++  /**
++   * `outline` is the tone-less bordered card. Kept until R2: new code sets `surface`.
++   * @default "default"
++   */
++  variant?: "default" | "outline";
++  /** `tonal`: the resting surface step, no border. `plain`: no fill (it sits on its section's ground). @default "tonal" */
++  surface?: CardSurface;
++  /** A faint texture under the content, for a card that stands for a thing (a company, a space, an agent). @default undefined */
++  pattern?: CardPattern;
++  /** Full-bleed media on top (a cover, a preview, a scene), clipped by the card's top corners. @default undefined */
++  media?: React.ReactNode;
++  /** Where the whole card goes: the card renders as one link. Put no other control inside it. @default undefined */
++  href?: string;
++  /** The link element to render instead of `<a>` (a router `Link`); it receives `href`, `className` and the card's attributes. @default undefined */
++  linkRender?: React.ReactElement<Record<string, unknown>>;
++  /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
++  press?: boolean;
++  /**
++   * The hover lift (MOT-20): on hover or keyboard focus the surface widens 6px each side, never
++   * its height. A tonal card keeps its surface and gains one soft shadow (`hover-lift`); a plain
++   * card's fill arrives widened (`hover-lift-fill`). Overview and template cards only.
++   * @default false
++   */
++  lift?: boolean;
++};
  
  function Card({
    className,
    size = "default",
 +  variant = "default",
++  surface = "tonal",
++  pattern,
++  media,
++  href,
++  linkRender,
++  press,
++  lift = false,
++  children,
++  ref,
++  render,
    ...props
 -}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
-+}: React.ComponentProps<"div"> & {
-+  size?: "default" | "sm";
-+  variant?: "default" | "outline";
-+}) {
-   return (
-     <div
-       data-slot="card"
-       data-size={size}
-+      data-variant={variant}
-+      // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
-+      data-surface={variant === "default" ? "" : undefined}
-       className={cn(
+-  return (
+-    <div
+-      data-slot="card"
+-      data-size={size}
+-      className={cn(
 -        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
 -        className
-+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
-+        className,
-       )}
-       {...props}
-     />
+-      )}
+-      {...props}
+-    />
 -  )
++}: CardProps) {
++  const linked = href !== undefined;
++  const plain = surface === "plain" || variant === "outline";
++  const pressed = press ?? linked;
++  const cardProps = {
++    "data-slot": "card",
++    "data-size": size,
++    "data-variant": variant,
++    "data-surface-kind": surface,
++    "data-pattern": pattern,
++    "data-lift": lift ? "" : undefined,
++    // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
++    "data-surface": !plain && !lift ? "" : undefined,
++    className: cn(
++      "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
++      // DS-2.27: the ground, the texture layer, full-bleed media, the whole-card link and the lift.
++      surface === "plain" && "bg-transparent",
++      (pattern !== undefined || lift) && "relative isolate",
++      media != null && "pt-0",
++      linked &&
++        "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
++      linked && !lift && "state-layer focus-visible:layer-focus",
++      pressed && "press",
++      lift &&
++        cn(
++          "overflow-visible bg-transparent",
++          plain ? "hover-lift-fill" : "hover-lift",
++          "focus-visible:before:-inset-x-1.5",
++        ),
++      className,
++    ),
++  };
++  const content = (
++    <>
++      {pattern !== undefined ? (
++        <span
++          aria-hidden="true"
++          data-slot="card-pattern"
++          className={cn(
++            "pointer-events-none absolute inset-0 -z-1 rounded-[inherit]",
++            CARD_PATTERN[pattern],
++          )}
++        />
++      ) : null}
++      {media != null ? (
++        <div
++          data-slot="card-media"
++          className="relative min-w-0 overflow-hidden rounded-t-card"
++        >
++          {media}
++        </div>
++      ) : null}
++      {children}
++    </>
 +  );
++  return useRender({
++    defaultTagName: linked ? "a" : "div",
++    render: linked ? (linkRender ?? render) : render,
++    ref,
++    props: mergeProps<"div">(
++      cardProps as React.ComponentProps<"div">,
++      props,
++      { children: content },
++      linked ? ({ href } as React.ComponentProps<"div">) : {},
++    ),
++  });
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +35,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,25 +140,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -116,7 +237,7 @@ index cf02f48..6b4f260 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +73,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+@@ -52,7 +178,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -125,7 +246,7 @@ index cf02f48..6b4f260 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,11 +82,11 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -61,21 +187,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="card-action"
        className={cn(
          "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
@@ -138,9 +259,37 @@ index cf02f48..6b4f260 100644
 +  );
  }
  
- function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -75,7 +96,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-       className={cn("px-(--card-spacing)", className)}
+-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
++/**
++ * LAY-34 (DS-2.31): a body slot stacks its children in a column, 16px apart by default, and takes
++ * `gap` for another step; the app never re-stacks it with `flex flex-col gap-N`. Literal classes,
++ * so a consumer's Tailwind scanner sees them.
++ */
++const BODY_GAP = {
++  0: "gap-0",
++  2: "gap-2",
++  3: "gap-3",
++  4: "gap-4",
++  6: "gap-6",
++} as const;
++
++function CardContent({
++  className,
++  gap = 4,
++  ...props
++}: React.ComponentProps<"div"> & {
++  /** The space between the children, in spacing steps. @default 4 */
++  gap?: keyof typeof BODY_GAP;
++}) {
+   return (
+     <div
+       data-slot="card-content"
+-      className={cn("px-(--card-spacing)", className)}
++      className={cn(
++        "flex flex-col px-(--card-spacing)",
++        BODY_GAP[gap] ?? BODY_GAP[4],
++        className,
++      )}
        {...props}
      />
 -  )
@@ -148,7 +297,7 @@ index cf02f48..6b4f260 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,12 +104,12 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +233,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -163,10 +312,62 @@ index cf02f48..6b4f260 100644
 +  );
  }
  
++/**
++ * `CardSkeleton` — a card's placeholder (API-67, DS-2.31): the card's own surface and padding, a
++ * title bar, an optional description bar and `lines` lines of body, hidden from assistive
++ * technology. Name the loading region around it.
++ *
++ * @example
++ * <CardSkeleton lines={3} />
++ */
++function CardSkeleton({
++  lines = 2,
++  description = false,
++  size = "default",
++  className,
++  ...props
++}: Omit<React.ComponentProps<"div">, "children"> & {
++  /** How many body lines. @default 2 */
++  lines?: number;
++  /** Draws a description bar under the title. @default false */
++  description?: boolean;
++  /** The card's size, as `Card`'s. @default "default" */
++  size?: "default" | "sm";
++}) {
++  return (
++    <Card
++      aria-hidden
++      size={size}
++      data-slot="card-skeleton"
++      className={className}
++      {...props}
++    >
++      <CardHeader>
++        <Skeleton className="h-4 w-32" />
++        {description ? <Skeleton className="h-3.5 w-48 max-w-full" /> : null}
++      </CardHeader>
++      {lines > 0 ? (
++        <CardContent gap={2}>
++          {Array.from({ length: lines }, (_, i) => (
++            <Skeleton
++              key={i}
++              className={cn("h-3.5", i % 2 === 0 ? "w-full" : "w-3/4")}
++            />
++          ))}
++        </CardContent>
++      ) : null}
++    </Card>
++  );
++}
++
++export type { CardProps, CardSurface, CardPattern };
  export {
-@@ -99,4 +120,4 @@ export {
+   Card,
+   CardHeader,
+@@ -99,4 +298,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,
 -}
++  CardSkeleton,
 +};

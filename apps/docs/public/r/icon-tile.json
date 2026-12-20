@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-tile",
+  "title": "Icon Tile",
+  "description": "The one tinted rounded square: a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a 28% corner.",
+  "dependencies": [
+    "@vegastack/design@^0.43.0",
+    "@vegastack/design-tokens@^0.43.0"
+  ],
+  "registryDependencies": [
+    "@vegastack/file-kind"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/icon-tile.tsx",
+      "content": "// @vegastack icon-tile@0.183.0 sha256-zxV2rUQEwLzM5XmC0WC+FPFUcmCOmd8bhYN4Pt6JXFI=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\nimport type { FileTileKind } from \"@/lib/file-kind\";\n\n/* ---\n`IconTile` is the one tinted rounded square: a glyph (or a letter) centred on a flat fill, at\n`corner-tile` (28% of its size, so a tile's corner grows with it). A tag hue for a record type, a\nfile's type colour (`file:<kind>`, see `fileTone`), `neutral` for a quiet glyph in a row, `accent`\nfor the workspace's own colour. `FileTile`, `Logo`'s monogram and every hand-built tile in the\nregistry draw through it, so one row of mixed tiles shares one corner and one glyph ratio.\n--- */\n\n/** The eleven tag hues (`--tag-*`), gray included. */\nexport type TagHue =\n  | \"blue\"\n  | \"cyan\"\n  | \"green\"\n  | \"lime\"\n  | \"yellow\"\n  | \"orange\"\n  | \"red\"\n  | \"pink\"\n  | \"magenta\"\n  | \"purple\"\n  | \"gray\";\n\n/** What colours a tile: a tag hue, a file's type colour, `neutral` or `accent`. */\nexport type IconTileTone =\n  TagHue | `file:${FileTileKind}` | \"neutral\" | \"accent\";\n\n/** The tile sizes, in px. */\nexport type IconTileSize = 18 | 20 | 24 | 28 | 32 | 36 | 40 | 44;\n\n// Static literals so the class scanner sees every pair: the fill and the ink its glyph takes on it.\nconst TONE: Record<IconTileTone, string> = {\n  neutral: \"bg-state-tile text-muted-foreground\",\n  accent: \"bg-primary/12 text-primary-text\",\n  blue: \"bg-tag-blue-subtle text-tag-blue-text\",\n  cyan: \"bg-tag-cyan-subtle text-tag-cyan-text\",\n  green: \"bg-tag-green-subtle text-tag-green-text\",\n  lime: \"bg-tag-lime-subtle text-tag-lime-text\",\n  yellow: \"bg-tag-yellow-subtle text-tag-yellow-text\",\n  orange: \"bg-tag-orange-subtle text-tag-orange-text\",\n  red: \"bg-tag-red-subtle text-tag-red-text\",\n  pink: \"bg-tag-pink-subtle text-tag-pink-text\",\n  magenta: \"bg-tag-magenta-subtle text-tag-magenta-text\",\n  purple: \"bg-tag-purple-subtle text-tag-purple-text\",\n  gray: \"bg-tag-gray-subtle text-tag-gray-text\",\n  \"file:sheet\": \"bg-file-sheet-subtle text-file-sheet-text\",\n  \"file:pdf\": \"bg-file-pdf-subtle text-file-pdf-text\",\n  \"file:doc\": \"bg-file-doc-subtle text-file-doc-text\",\n  \"file:slides\": \"bg-file-slides-subtle text-file-slides-text\",\n  \"file:image\": \"bg-file-image-subtle text-file-image-text\",\n  \"file:audio\": \"bg-file-audio-subtle text-file-audio-text\",\n  \"file:video\": \"bg-file-video-subtle text-file-video-text\",\n  \"file:archive\": \"bg-file-archive-subtle text-file-archive-text\",\n  \"file:code\": \"bg-file-code-subtle text-file-code-text\",\n  \"file:other\": \"bg-file-other-subtle text-file-other-text\",\n  \"file:page\": \"bg-file-page-subtle text-file-page-text\",\n  \"file:table\": \"bg-file-table-subtle text-file-table-text\",\n  \"file:link\": \"bg-file-link-subtle text-file-link-text\",\n  \"file:folder\": \"bg-file-folder-subtle text-file-folder-text\",\n  \"file:skill\": \"bg-file-skill-subtle text-file-skill-text\",\n};\n\n// The glyph is half the tile; a letter (a monogram) takes the step that fits.\nconst SIZE: Record<IconTileSize, string> = {\n  18: \"size-4.5 text-2xs\",\n  20: \"size-5 text-2xs\",\n  24: \"size-6 text-xs\",\n  28: \"size-7 text-xs\",\n  32: \"size-8 text-sm\",\n  36: \"size-9 text-sm\",\n  40: \"size-10 text-base\",\n  44: \"size-11 text-base\",\n};\n\n/** Props accepted by `IconTile`. */\nexport interface IconTileProps extends Omit<\n  React.ComponentProps<\"span\">,\n  \"children\"\n> {\n  /** The glyph (a lucide icon) or a short text, such as a monogram's letter. */\n  icon: React.ReactNode;\n  /**\n   * The tile's colour: a tag hue, a file's type colour (`fileTone(kind)`), `neutral` or `accent`.\n   * @default \"neutral\"\n   */\n  tone?: IconTileTone;\n  /**\n   * The tile's size in px. The glyph is half of it; the corner is `corner-tile` (28%).\n   * @default 36\n   */\n  size?: IconTileSize;\n  /**\n   * What the tile stands for, when nothing beside it says so. Without it the tile is decorative.\n   * @default undefined\n   */\n  label?: string;\n}\n\n/**\n * `IconTile` — a tinted rounded square with a centred glyph: a record type, a file kind, a\n * module's mark. Decorative unless `label` is given.\n *\n * @example\n * <IconTile icon={<ListChecksIcon />} tone=\"green\" size={28} />\n *\n * @example\n * <IconTile icon={<FileIcon />} tone={fileTone(\"spreadsheet\")} label=\"Spreadsheet\" />\n */\nexport function IconTile({\n  icon,\n  tone = \"neutral\",\n  size = 36,\n  label,\n  className,\n  ...props\n}: IconTileProps) {\n  return (\n    <span\n      data-slot=\"icon-tile\"\n      data-tone={tone}\n      data-size={size}\n      {...(label\n        ? { role: \"img\", \"aria-label\": label }\n        : { \"aria-hidden\": true })}\n      {...props}\n      className={cn(\n        \"inline-grid shrink-0 place-items-center overflow-hidden rounded-tile leading-none font-semibold select-none [&_svg]:pointer-events-none [&_svg]:size-1/2 [&_svg]:shrink-0\",\n        TONE[tone],\n        SIZE[size],\n        className,\n      )}\n    >\n      {icon}\n    </span>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/icon-tile.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "Any tinted square glyph: a record type, a file kind, a setting's mark, a monogram.",
+    "whenNotToUse": "A person (PersonAvatar), a space or team (PlaceIcon), a company's logo (Logo).",
+    "version": "0.183.0",
+    "integrity": "sha256-zxV2rUQEwLzM5XmC0WC+FPFUcmCOmd8bhYN4Pt6JXFI="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:ui"
+}

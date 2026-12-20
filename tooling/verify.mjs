@@ -153,8 +153,8 @@ const DOCS_STEPS = [
 
 // DOC-13: accessibility is one axe sweep over every preview of the built export, light and dark, at
 // rest and with each preview's layers opened; serious and critical fail. Its own lane (16-12-2026):
-// CI runs it as three shards over the export the Docs build job uploads (`verify.mjs a11y --shard
-// i/3`), because one sweep outlasted that job's 20 minutes. Arguments after the mode pass through.
+// CI runs it as eleven shards over the export the Docs build job uploads (`verify.mjs a11y --shard
+// i/11`, sized in ci.yml), because one sweep outlasted that job's 20 minutes. Arguments after the mode pass through.
 const A11Y_STEPS = [
   {
     name: "accessibility sweep over every preview",

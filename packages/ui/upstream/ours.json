@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 173,
+    "total": 364,
     "fromExtras": 40
   },
   "items": {
@@ -15,6 +15,12 @@
       "family": "display",
       "source": "Operator brief 2026-10-04 (Regent activity timeline) — approved by MK 2026-10-04",
       "rationale": "Upstream ships no record history. A list of events and comment threads composing upstream button, select and skeleton with our person-hover-card, person-avatar and relative-time; no patch."
+    },
+    "agent-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.43)",
+      "rationale": "Upstream ships no agent card. One agent from its digest as a character card (face on a band of its hue with the card pattern over upstream card), a list row or a template tile; replaces agent-directory-card in R2; no patch."
     },
     "agent-directory-card": {
       "disposition": "keep",
@@ -495,7 +501,7 @@
       "disposition": "keep",
       "family": "overlay",
       "source": "Operator brief 2026-10-03 (Regent spaces UX, implementation-plan.md §5 D2/D5/D7/D9) — approved by MK 2026-10-03 (go-dark mandate)",
-      "rationale": "Upstream ships Dialog and Sheet but no switch between them. A recipe over upstream dialog and sheet with use-mobile; no patch."
+      "rationale": "Upstream ships Dialog and Sheet but no switch between them. A recipe over upstream dialog and sheet with use-media-query; no patch."
     },
     "search-input": {
       "disposition": "keep",
@@ -718,6 +724,11 @@
       "disposition": "keep",
       "family": "hook",
       "source": "registry:hook — not a component, so extras.md does not list it"
+    },
+    "use-delayed-pending": {
+      "disposition": "keep",
+      "family": "hook",
+      "source": "registry:hook — not a component, so extras.md does not list it (DS-2.15)"
     },
     "version-list": {
       "disposition": "keep",
@@ -1072,6 +1083,12 @@
       "source": "Regent operator, 12-12-2026, work-structure plan DS-4 (\"Approve, go dark to end\"; \"Take all recommendations\"; answers Q31: \"while listening the mic becomes a stop square with a pulse, words appear grey italic as spoken, no bars anywhere; big mic 64 on web\")",
       "rationale": "Upstream ships no dictation control. The check-in's large mic over upstream button and our spinner: primary at rest with a keyboard switch, a stop square on the destructive colour with two level-driven box-shadow rings while listening, the words in a polite status region above; no patch."
     },
+    "question-option-row": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.36)",
+      "rationale": "Upstream ships no one-tap answer row. One full-width row for the check-in options, agent questions and Inbox answers: a hairline round it, the unread blue tint on hover and when picked, its number key on the web; no patch."
+    },
     "agent-question-form": {
       "disposition": "keep",
       "family": "chat",
@@ -1159,7 +1176,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph5 composer — operator batch approval 13-11-2026 \"Agent chat ground up\" (Round 3)",
-      "rationale": "Upstream has no model picker. Composes our chat-menu (number shortcuts, value submenus) with the operator's Round 3 rules: only the model's effort levels, Recommended, a warning on Max, unusable models muted under More models; no patch."
+      "rationale": "Upstream has no model picker. Composes upstream's dropdown-menu at compact density (radio rows, number keys, value submenus) with the operator's Round 3 rules: only the model's effort levels, Recommended, a warning on Max, unusable models muted under More models; no patch."
     },
     "context-panel": {
       "disposition": "keep",
@@ -1207,13 +1224,13 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph7 cards — operator batch approval 13-11-2026 \"Agent chat ground up\"",
-      "rationale": "Upstream has no agent cards. Chat Request Card, composed from upstream's button and textarea and our chat-card, chat-menu and status-glyph; no patch."
+      "rationale": "Upstream has no agent cards. Chat Request Card, composed from upstream's button, dropdown-menu and textarea and our chat-card and status-glyph; no patch."
     },
     "chat-plan-card": {
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent chat ground up, Ph7 cards — operator batch approval 13-11-2026 \"Agent chat ground up\"",
-      "rationale": "Upstream has no agent cards. Chat Plan Card, composed from upstream's button, collapsible and textarea and our chat-card, chat-menu and status-glyph; no patch."
+      "rationale": "Upstream has no agent cards. Chat Plan Card, composed from upstream's button, collapsible, dropdown-menu and textarea and our chat-card and status-glyph; no patch."
     },
     "chat-question-card": {
       "disposition": "keep",
@@ -1469,6 +1486,18 @@
       "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
       "rationale": "Upstream ships no thread message. chat-user-bubble rebuilt with own and other sides, plus reply actions, the quoted-reply chip, the sticky day divider and Jump to latest composing upstream's message-scroller button; no patch."
     },
+    "thread-actions-menu": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.38)",
+      "rationale": "Upstream ships no thread menu. The thread page's one ⋯ in a fixed order on upstream's DropdownMenu (B-AGT-294/299, decision 82: no Mute items); no patch."
+    },
+    "day-line": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh, DS-2.38 (contract docs/plans/2026-12-20-refresh-contract.md §3.2; LAY-33 thread rhythm)",
+      "rationale": "Upstream ships no thread day line. A quiet day label and the New line that replaces it, both separators carrying data-turn for the thread rhythm, reading the zone from our relative-time provider; no patch."
+    },
     "draft-block": {
       "disposition": "keep",
       "family": "chat",
@@ -1618,6 +1647,36 @@
       "source": "Polish program A.3 part C (chat artifacts C) — chat-artifacts 01-decisions Round 3 A4, 16-12-2026: \"1 full · 2–4 grid · 5+ carousel (Recommended)\"; build approval O2, \"Approve, go dark (Recommended)\"",
       "rationale": "Upstream has no media group. It lays a step's pictures out by count over upstream's own carousel (embla) for five or more, and its tiles join attachment's preview scope (API-58, API-60); no patch."
     },
+    "typing-placeholder": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.41 Composer (contract §3.2 row 2.41; design kit/patterns.tsx TypingHint, Home ds placeholderExamples, Library ds TypingPlaceholder on InputGroup)",
+      "rationale": "Upstream has no typing hint. The person's example asks typed one after another (MOT-18 amended), a still first example under reduced motion, and the same text as a hook for ComposerInput's and InputGroupInput's placeholder; no patch."
+    },
+    "answer-bar": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.37 Inbox parts (contract §3.2 rows 2.37; design screens/inbox.tsx ds line 'AnswerBar', inbox-records.tsx AnswerBar, s-inbox-page)",
+      "rationale": "Upstream has no answer bar for a record. MetaStatus for the reason and our Button pills (size sm, shape pill) in a hairline box at the top, or floating glass; no patch."
+    },
+    "scan-review": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.37 Inbox parts with DS-3.5's spec (contract §3.2 rows 2.37; design screens/inbox.tsx:43,54,351,607 and sales.tsx scan dialog, s-inbox-page cards states)",
+      "rationale": "Upstream has no card-scan review. Our Input (ghost), PersonAvatar, Skeleton and Button pills composed into the photo, the field list with Check this and the duplicate line; no patch."
+    },
+    "made-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.42 Thread outputs (contract §3.2 rows 2.42, ruling r2-6; design screens/thread.tsx ds lines 20–22, s-thread-outputs)",
+      "rationale": "Upstream has no card for a page or table an agent made. A transparent card with a hairline, a neutral kind tile, our Button recipe on an AppLink for Open, and the host's preview faded at the foot; no patch."
+    },
+    "record-changes": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh R1, DS-2.42 Thread outputs (contract §3.2 rows 2.42, ruling r2-6; design screens/thread.tsx ds lines 20–22, s-thread-outputs)",
+      "rationale": "Upstream has no list of records an agent changed. Lines with our Button (Undo, Redo) and AppLink (the line opens the record), transparent with a hairline and inset dividers; no patch."
+    },
     "list-page-header": {
       "disposition": "keep",
       "family": "navigation",
@@ -1698,9 +1757,9 @@
     },
     "mini-stages": {
       "disposition": "keep",
-      "family": "internal",
-      "source": "part of preview-card (a mini preview drawn with real data). Regent polish program Phase A, amendment 1 (L12/L14, API-50) — operator 15-12-2026 \"go dark\"",
-      "rationale": "Upstream ships no stage track. A PreviewCard mini: one segment per stage filled to the current one in quiet ink, one accent at most (L12, L22); no patch."
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1, DS-2.27), docs/plans/2026-12-20-refresh-contract.md: split from preview-card into its own item; first shipped in Regent polish program Phase A, amendment 1 (L12/L14, API-50)",
+      "rationale": "Upstream ships no stage track. One segment per stage filled to the current one in quiet ink, one accent at most (L12, L22); its own item so a deal row or template scene installs it without PreviewCard; no patch."
     },
     "agent-activity": {
       "disposition": "keep",
@@ -1754,6 +1813,318 @@
       "family": "display",
       "source": "Regent chat artifacts, Round 3, 16-12-2026 (A5, A6, A8 + A9) — build approval O2 \"Approve, go dark\", via coordinator (polish A.3 E)",
       "rationale": "Upstream ships no recording-stills strip. A chat card with a snap strip of 16:9 Thumbnails and moment badges that play from that moment (API-62); no patch."
+    },
+    "illustration-art": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of illustration: the set generated from registry/illustrations/*.svg by tooling/gen-illustrations.mjs (DS-2.23), apart so the drawings are data and Illustration stays one small part."
+    },
+    "illustration": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no illustrations. The design's Sketch and the check-in and thread LineArt as one generated set (decision 27, ds-cleanup §5.3); the phone draws the same assets. No patch."
+    },
+    "icon-tile": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no tile. One part replaces 19 hand-built tiles (ds-cleanup §1.7, §5.1; design kit/style.tsx FileTile, KindTile, TypeTile); corner-tile 28% (contract §5 #18); no patch."
+    },
+    "file-tile": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no file tile. The design's FileTile (incl. mono) and KindGlyph as one part on IconTile; replaces FileTypeIcon (→ FileGlyph) and FileKindTile, kept until R2 (P43); no patch."
+    },
+    "logo": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no logo. One part for the design's CompanyMark and BrandLogo tiles (ds-cleanup §1.8, §5.2): official mark, site icon, monogram; replaces BrandLogo, BrandFavicon, SiteIcon and the link-chip favicon, kept until R2 (P43); no patch."
+    },
+    "project-ring": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no project mark. Decision 92 and the design's ProjectRing (kit/patterns.tsx); replaces PlaceIcon's project kind and the ProgressCell bar for projects (queued); no patch."
+    },
+    "place-tree": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no place tree. Decisions 83, 84 and the design's PlaceTree (tasks-parts.tsx); no patch."
+    },
+    "place-chip": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no place picker. Decision 83: one chip replaces the space and project pickers; no patch."
+    },
+    "underline": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no smart-input underline. smart-input.md Underline as drawn in screens/smart-parts.tsx; no patch."
+    },
+    "fill-value": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no filled-value look. The web app's Suggested (src/shared/smart-input/suggested.tsx) moves into the DS as FillValue with the design's fills; no patch."
+    },
+    "decision-line": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The web app's DecisionLine moves into the DS with the design's look; no patch."
+    },
+    "leave-empty": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md LeaveEmpty; no patch."
+    },
+    "pick": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no question picker. smart-input.md pickers as drawn in screens/smart-parts.tsx; composes popover, calendar and slider; no patch."
+    },
+    "pick-sheet": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md PickSheet; composes drawer; no patch."
+    },
+    "form-row": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's FRow (smart-parts.tsx) as FormRow; no patch."
+    },
+    "fill-from-text": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. smart-input.md Fill from text; no patch."
+    },
+    "decisions-sent": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's DecisionsSent (smart-parts.tsx); no patch."
+    },
+    "first-line": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has none. The design's FirstLine (smart-parts.tsx); no patch."
+    },
+    "accent-scope": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Regent accent themes — operator batch approval 25-11-2026 \"Approve, go dark\" (A1–A13, R1–R5, COL-27); renamed from accent (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no accent switch. The person's accent on <html data-accent>, its cookie, a page-level scope and a picker over upstream radio-group and button recipes; no patch."
+    },
+    "activity-item": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\"); renamed from touchpoint-item (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no activity timeline entry. Ours: our activity feed's kind icons with upstream badge and our relative time; no patch."
+    },
+    "answer-menu": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\"); renamed from respond (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no request answer surface. RespondMenu is the one filled Respond over upstream dropdown-menu (an answer per row with its line, ItemTitle + ItemDescription) and the responsive-dialog sheet at phone width; RespondStep continues an answer in place with upstream textarea, input, radio-group, the date-picker calendar and the people-picker list; AnswerPair is two upstream buttons; no patch."
+    },
+    "assistant-panel": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack shell layout overhaul, P0 lane C — Regent operator batch approval 16-11-2026 \"Shell layout overhaul\" (\"Approve, go dark\"); renamed from shell-assistant (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no docked assistant card. Shell Assistant is the frame the host's chat renders in; no patch (OVL-26)."
+    },
+    "composer": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent agents platform P3 (talk to agents), DS-2 — operator approval 2026-11-04 (go-dark, \"You've my approval for all changes as required\"); renamed from chat-composer (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no chat box with mentions. A composition of our text-edit (Markdown, the same mention chips as a comment) with upstream button and tooltip: Enter sends, the send button swaps to Stop while the agent answers, chips above the text; no patch."
+    },
+    "contact-history": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Regent operator, 12-12-2026, work-structure plan SDS-3 (\"Approve, go dark to end\"; \"Take all recommendations\"); renamed from interaction-summary (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no interaction summary. Ours: our stat, person avatar and empty with upstream tooltip; the strength meter is five bars with role meter; no patch."
+    },
+    "context-usage": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent harness DS1 Task D.1 (the chat memory ring in the composer) — operator batch approval 12-11-2026 \"Agent harness\"; renamed from context-ring (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no context meter. A composition of upstream button and popover with our use-announcer: upload-panel's masked conic ring in three tones (blue under 75%, amber from 75%, red from 90%) and an empty outline, a breakdown with Continue in a new chat; no patch."
+    },
+    "filter-builder": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "extras.md; renamed from filter-bar-managed (DS-2.9, decisions 55 and 78, API-64)"
+    },
+    "helpers": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent chat ground up, Ph6 thread and work display — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2); renamed from chat-subagents (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no agent-turn renderers. Chat Subagents, composed from our chat primitives (chat-card, status-glyph, text-spinner) and upstream's collapsible and button; no patch."
+    },
+    "number-cells": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan §9, §18.1–18.3 (ChartSpec v1 and the chart kit) — operator batch approval 02-12-2026; renamed from data-cells (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no analytics cells. Ours: InlineBar and DeltaText for tables and lists; no patch."
+    },
+    "number-source": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan §9, §18.1–18.3 (ChartSpec v1 and the chart kit) — operator batch approval 02-12-2026; renamed from basis-badge (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no basis label. Ours: a 20px span in a decorative tag hue per basis (plan P-4), its meaning in the title; no patch."
+    },
+    "period-summary": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app analytics design parity (04-12-2026, mandate analytics-parity/00-mandate.md), the CO components board; renamed from change-line (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no period summary line. Ours: a plain line of figures with their changes and one action; no patch."
+    },
+    "person-name": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Catch-up program package DS-7 (thread parts) — operator approved 12-12-2026: \"Approve, go dark to end\"; renamed from agent-name-lazy (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no agent names. FileCard shows \"Made by\" an agent on every page that lists files, and a static AgentName costs ~8.5 KB gzipped up front for a card that is rarely opened; this keeps the name as text until the first hover or focus loads AgentName. Composes person-hover-card (AgentName); no patch."
+    },
+    "picker-row": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Operator-approved icon picker implementation plan, 6 October 2026; renamed from picker-panel (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Generic identity rendering and shared picker composition; upstream has no equivalent."
+    },
+    "place-icon": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Polish design language L33 (operator, 15-12-2026: \"Map to icons\"); renamed from identity-mark (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no identity mark. An icon from the identity catalogue on person-avatar's IdentityTile (upstream avatar in a tag hue), with the emoji-to-icon map for stored emoji; no patch."
+    },
+    "place-icon-picker": {
+      "disposition": "keep",
+      "family": "overlay",
+      "source": "Operator-approved icon picker implementation plan, 6 October 2026; identity marks, L33 (operator, 15-12-2026: \"Map to icons\"); renamed from identity-mark-picker (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live IdentityMark preview; no emoji; no patch."
+    },
+    "record-details": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Operator brief 2026-09-25 (record side panel redesign) — approved by MK 2026-09-25; renamed from record-aside (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no record rail. A fixed composition of upstream card, item, avatar, button and tooltip; no patch."
+    },
+    "button-pending": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of button: its delayed loading label (T4, DS-2.15), the one client piece, kept apart so button.tsx and buttonVariants stay server-safe"
+    },
+    "record-panel": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of record-layout (its client side panel: strip, panels, phone row). VegaStack layout v2, P0 part 5 — operator approval 17-11-2026; renamed from record-layout-side (DS-2.9, API-64)"
+    },
+    "recording-icon": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "VegaStack Create and record — operator batch approval 22-11-2026 (\"Proceed go dark now meticulously and carefully\"); renamed from meeting-icon (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no meeting icon. One rule for a meeting's glyph (person, group, or the upstream-backed Spinner while live) and the recording controls' words and glyphs; no patch."
+    },
+    "retention-table": {
+      "disposition": "keep",
+      "family": "display",
+      "source": "Web app workspace-analytics plan §9, §18.1–18.3 (ChartSpec v1 and the chart kit) — operator batch approval 02-12-2026; renamed from cohort-grid (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no cohort grid. Ours: a captioned table shaded on the sequential scale, empty cells for periods not reached; no patch."
+    },
+    "status-chip": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Polish program Phase A, 07-component-map.md › Status (StatusPicker + StatusChip) — operator 15-12-2026, \"go ahead, plan it and go dark\"; renamed from status-picker (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no status concept. One look (StatusIcon + name) and one picker over upstream command and popover plus our record-chip and editable-cell triggers; replaces five web pickers (API-50); no patch."
+    },
+    "svg-image": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\"); renamed from svg-block (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream ships no SVG block view. An svg fence drawn as an image from a blob URL (no script runs), as a blockViews entry beside mermaidBlockView; no patch."
+    },
+    "thread-skeleton": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent chat ground up, Ph6 thread and work display — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2); renamed from chat-skeleton (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no agent-turn renderers. Chat Skeleton, composed from our chat primitives (chat-card, status-glyph, text-spinner) and upstream's collapsible and button; no patch."
+    },
+    "thread-task-list": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent chat ground up, Ph6 thread and work display — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2); renamed from chat-task-list (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no agent-turn renderers. Chat Task List, composed from our chat primitives (chat-card, status-glyph, text-spinner) and upstream's collapsible and button; no patch."
+    },
+    "top-bar": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"; renamed from global-bar (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no app bar. Three slots (leading, centred search, trailing) on upstream's button and kbd, which are also the desktop app's title row (LAY-24); no patch."
+    },
+    "top-bar-client": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of global-bar (the search and Ask triggers, which print the platform's shortcut through use-platform) apart so GlobalBar stays server-safe. Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"; renamed from global-bar-client (DS-2.9, API-64)"
+    },
+    "work-chip": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent chat ground up, Ph4 design-system foundations — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2); renamed from chat-chip (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no background-work chip. A pill on the chat card surface with an attention tone that never fills (COL-25); no patch."
+    },
+    "work-log": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "VegaStack agent chat ground up, Ph6 thread and work display — operator batch approval 13-11-2026 \"Agent chat ground up\" (Rounds 1–2); renamed from chat-work-log (DS-2.9, decisions 55 and 78, API-64)",
+      "rationale": "Upstream has no agent-turn renderers. Chat Work Log, composed from our chat primitives (chat-card, status-glyph, text-spinner) and upstream's collapsible and button; no patch."
+    },
+    "workflow-icon": {
+      "disposition": "keep",
+      "family": "data-display",
+      "source": "extras.md; renamed from status-icon (DS-2.9, decisions 55 and 78, API-64)"
+    },
+    "search-field": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no search field. Merges search-input, panel-search and command-search's field into one part with size and variant (Search ds line); search-input stays until R2 (P43); no patch."
+    },
+    "request-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream ships no agent-ask card. One card for a permission ask, a reminder, a blocked step and an agent ask: the server's answers as small pills (permission grouped into Allow ▾ / Deny ▾), a hairline, no tint; replaces thread-request-card, chat-request-card and ask-card (kept until R2); no patch."
+    },
+    "question-card": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream's questionnaire is a review-step form with no per-question Skip, progress dots or thread settle; one card for an agent's questions in a thread and as a form, rows from QuestionOptionRow; replaces chat-question-card and agent-question-form (kept until R2); no patch."
+    },
+    "placeholder": {
+      "disposition": "keep",
+      "family": "chat",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-2.40)",
+      "rationale": "Upstream ships no inline draft gap. A placeholder in a draft's text (decision 75): muted with a solid underline until filled, the trigger of its Pick; no patch."
+    },
+    "hero-surface": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Design refresh contract (DS-1.1, DS-2.27), docs/plans/2026-12-20-refresh-contract.md; decisions 26, 63",
+      "rationale": "Upstream ships no hero ground. The design's Hero (aurora, conic, warm grain) on the surface-* utilities and hero-* tokens, pausing off screen and under reduced motion; no patch."
     }
   }
 }

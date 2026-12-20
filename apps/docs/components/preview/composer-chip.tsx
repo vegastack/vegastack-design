@@ -6,15 +6,15 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/composer-chip` (dogfoods the registry) → auto-scanned.
 import { ComposerChip } from "@/components/ui/composer-chip";
 import {
-  ChatComposer,
-  ChatComposerActions,
-  ChatComposerActionsEnd,
-  ChatComposerActionsStart,
-  ChatComposerAddButton,
-  ChatComposerAttachments,
-  ChatComposerInput,
-  ChatComposerSubmit,
-} from "@/components/ui/chat-composer";
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerActionsStart,
+  ComposerAddButton,
+  ComposerAttachments,
+  ComposerInput,
+  ComposerSubmit,
+} from "@/components/ui/composer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -112,8 +112,8 @@ export function composerChipPasted(): ReactNode {
     ] as { id: string; pasted: { lines: number } | { characters: number } }[]);
     return (
       <div className="flex w-full max-w-2xl flex-col gap-6">
-        <ChatComposer onSubmit={() => {}} onStop={() => {}}>
-          <ChatComposerAttachments>
+        <Composer onSubmit={() => {}} onStop={() => {}}>
+          <ComposerAttachments>
             {chips.map((chip) => (
               <ComposerChip
                 key={chip.id}
@@ -125,17 +125,17 @@ export function composerChipPasted(): ReactNode {
                 }
               />
             ))}
-          </ChatComposerAttachments>
-          <ChatComposerInput placeholder="Ask the Assistant…" />
-          <ChatComposerActions>
-            <ChatComposerActionsStart>
-              <ChatComposerAddButton onClick={() => {}} />
-            </ChatComposerActionsStart>
-            <ChatComposerActionsEnd>
-              <ChatComposerSubmit />
-            </ChatComposerActionsEnd>
-          </ChatComposerActions>
-        </ChatComposer>
+          </ComposerAttachments>
+          <ComposerInput placeholder="Ask the Assistant…" />
+          <ComposerActions>
+            <ComposerActionsStart>
+              <ComposerAddButton onClick={() => {}} />
+            </ComposerActionsStart>
+            <ComposerActionsEnd>
+              <ComposerSubmit />
+            </ComposerActionsEnd>
+          </ComposerActions>
+        </Composer>
         <div
           data-demo="pasted-chips"
           className="flex flex-wrap items-center gap-1.5"

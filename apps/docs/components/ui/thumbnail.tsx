@@ -1,10 +1,12 @@
-// @vegastack thumbnail@0.182.1 sha256-O/Aqlk8OZ4fT1NhGqVO60IwdDGhkhho7cquLXEgb/Vg=
+// @vegastack thumbnail@0.182.1 sha256-teanBCC9u0V3UCAOjnaS9+Wc4XQGiQQwKag0lLF/jG0=
 
 "use client";
 
 import * as React from "react";
 import { ImageIcon } from "lucide-react";
 import { cn } from "@vegastack/design";
+import { FileTile } from "@/components/ui/file-tile";
+import type { FileShownKind } from "@/lib/file-kind";
 /**
  * A tag hue a thumbnail's type takes (COL-33): the `--tag-*` palette, gray included — `Chip`'s
  * hues without `neutral`, spelled out so a thumbnail needs no chip.
@@ -83,6 +85,14 @@ export interface ThumbnailProps extends Omit<
    */
   size?: "sm" | "default" | "video";
   /**
+   * What file this is. Until the image loads, and when there is none, the thumbnail is the file's
+   * `FileTile`: its type colour and glyph (DS-2.21), so a grid that is still loading reads by type.
+   * Wins over `hue`; a blur `placeholder` wins over it while loading.
+   * @default undefined
+   */
+  kind?: FileShownKind;
+  /**
+   * @deprecated For a file, use `kind` (drawn by `FileTile`). Retired in R2.
    * The hue of what this is — a file's kind (`FILE_KIND_HUE`), a record's type. Until the image
    * loads, and when there is none, the thumbnail is a flat fill in this tag hue with `fallback` (the
    * type's icon) in its ink, so a grid that is still loading reads by type instead of as grey
@@ -108,7 +118,7 @@ export interface ThumbnailProps extends Omit<
  * <Thumbnail src={frame.src} size="video" alt="" fallback={<ImageOffIcon />} />
  *
  * @example
- * <Thumbnail src={sheet.thumb} hue={FILE_KIND_HUE.spreadsheet} fallback={<FileSpreadsheetIcon />} alt="" />
+ * <Thumbnail src={sheet.thumb} kind="spreadsheet" alt="" />
  */
 export function Thumbnail({
   src,
@@ -118,10 +128,12 @@ export function Thumbnail({
   sizes,
   placeholder,
   size = "default",
-  hue,
+  hue: hueProp,
+  kind,
   className,
   ...props
 }: ThumbnailProps) {
+  const hue = kind ? undefined : hueProp;
   // State is keyed by the candidate set (src + srcSet): a new src or srcSet gets its own attempt
   // after a failure, and shows its placeholder again until it loads.
   const candidate = src ? `${src} ${srcSet ?? ""}` : null;
@@ -144,6 +156,7 @@ export function Thumbnail({
       data-size={size}
       data-fallback={showImage ? undefined : ""}
       data-hue={hue}
+      data-kind={kind}
       data-loading={waiting ? "" : undefined}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
@@ -158,6 +171,18 @@ export function Thumbnail({
       )}
       {...props}
     >
+      {kind && ((waiting && !placeholder) || (!showImage && !fallback)) ? (
+        // The file's tile under the image while it loads, or in place of one that's missing.
+        <FileTile
+          kind={kind}
+          aria-hidden
+          data-slot="thumbnail-type"
+          className={cn(
+            "absolute inset-0 size-full rounded-none",
+            size === "video" && "[&_svg]:size-6",
+          )}
+        />
+      ) : null}
       {waiting && hue && !placeholder ? (
         // The type's icon on its fill while the image loads; the image covers it once decoded.
         <span
@@ -197,7 +222,7 @@ export function Thumbnail({
           aria-hidden={alt ? undefined : true}
           className="flex size-full items-center justify-center"
         >
-          {fallback ?? <ImageIcon aria-hidden />}
+          {kind && !fallback ? null : (fallback ?? <ImageIcon aria-hidden />)}
         </span>
       )}
     </span>

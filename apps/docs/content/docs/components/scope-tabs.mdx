@@ -1,6 +1,6 @@
 ---
 title: Scope Tabs
-description: The one segmented control for scope and record tabs — links or state, a sliding indicator, tabular counts, a menu when it does not fit.
+description: The one switcher for scope, record tabs and saved views — links or state, a soft tile under the current tab, tabular counts, a menu when it does not fit.
 audience: public
 registry: scope-tabs
 status: preview
@@ -29,18 +29,19 @@ import { ScopeTabs } from "@/components/ui/scope-tabs";
 />;
 ```
 
-`ScopeTabs` is the one tab control for pages: the scope or view tabs over a list (between the title
-and the toolbar, UI ground rules P4) and a record's own tabs. The phone draws the same control from
-the same props. It replaces the mix of `Tabs`, `RouteTabs`, pill `ToggleGroup`s and segmented
-toolbar controls pages used for the same job.
+`ScopeTabs` is the one switcher for pages (DS-2.29): the scope over a list (Mine · Created · All,
+between the title and the toolbar, UI ground rules P4), a record's own tabs, a section's sub-pages
+and a table's saved views. The phone draws the same control from the same props. It replaces
+`RouteTabs`, `ViewTabs` and `TabsList overflow="menu"`, which stay for one release and retire in R2.
 
-Give every item an `href` and the tabs are links — a named `nav`, the current tab marked
-`aria-current="page"`, rendered through `linkRender` (your router's `Link`). Leave `href` out and
-they are state: controlled with `value` / `onValueChange`, or uncontrolled with `defaultValue`, and
-optional `TabsContent` panels as children. Either way one indicator slides under the current tab,
-counts sit in muted tabular figures, and when the row does not fit the room it is given (measured,
-not a breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never
-scrolled.
+`mode="links"` (the default when every item has an `href`) is navigation — a named `nav`, the current
+tab marked `aria-current="page"`, rendered through `linkRender` (your router's `Link`); a clicked tab
+is current at once while its page loads. `mode="state"` switches in place: controlled with `value` /
+`onValueChange`, or uncontrolled with `defaultValue`, and optional `TabsContent` panels as children.
+Either way a soft tile slides under the current tab, the others are plain muted text, counts sit in
+muted tabular figures, and when the row does not fit the room it is given (measured, not a
+breakpoint) it folds into one menu showing the current tab and ▾ — never clipped, never scrolled.
+`overflow="none"` never folds.
 
 <ComponentPreview name="scopeTabs" file="components/preview/scope-tabs.tsx" />
 
@@ -73,6 +74,49 @@ In a narrow room the row becomes one menu.
   file="components/preview/scope-tabs.tsx"
 />
 
+### Saved views
+
+A table's views: `locked` draws a lock and `changed` a dot (both read aloud), `section` opens a
+labelled group after a divider ("Mine"), `onCreate` adds a `+` (a menu when `createKinds` has more
+than one kind) and `getItemActions` gives the current view a ⋯ menu. Folded, the `+` and the ⋯ become
+one ⋯. Pass `onCreate` and `getItemActions` only to a reader who may create or manage views: the
+switcher never shows an action it was not handed.
+
+<ComponentPreview
+  name="scopeTabsViews"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### Capsule
+
+`variant="capsule"` draws no track: each tab is a pill and the current one a soft fill, its corner
+concentric with the row. The Search page's scope uses it.
+
+<ComponentPreview
+  name="scopeTabsCapsule"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### Track
+
+`variant="track"` is a segmented control: 28px pill tabs in small type on a soft capsule track, the
+current one a raised thumb that slides between them. The Inbox's For you · Updates · Done uses it.
+
+<ComponentPreview
+  name="scopeTabsTrack"
+  file="components/preview/scope-tabs.tsx"
+/>
+
+### Line
+
+`variant="line"` underlines the current tab on a full-width hairline: a settings page's sub-pages
+(Fields · Lists · Statuses), the secondary level under a page's own tabs.
+
+<ComponentPreview
+  name="scopeTabsLine"
+  file="components/preview/scope-tabs.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -85,11 +129,19 @@ In a narrow room the row becomes one menu.
   name="ScopeTabsItem"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/scope-tabs.tsx"
+  name="ScopeTabsCreateKind"
+/>
+
 ## Accessibility
 
 - State mode is a `tablist` named by `label`; each tab is a `tab` and its count is read with it.
 - Link mode is a `nav` named by `label`; the current link carries `aria-current="page"`.
 - Folded, the row is one menu button named `{label}: {current tab}`.
+- A locked or changed view reads ", locked" or ", changed" after its name; a cut name shows whole
+  in a tooltip on hover and focus, and the tab always reads the whole name.
+- The `+` is named by its one kind or by `labels.create`; the ⋯ by `labels.actions(current label)`.
 
 | Key                                 | Action                                 |
 | ----------------------------------- | -------------------------------------- |
@@ -102,7 +154,7 @@ In a narrow room the row becomes one menu.
 ## Do / Don't
 
 <DoDont
-  do="Use ScopeTabs for every page's scope tabs and every record's tabs."
+  do="Use ScopeTabs for every page's scope tabs, every record's tabs and a table's saved views."
   dont="Build a page's tabs from ToggleGroup, a segmented control in the toolbar or a hand-made strip."
 />
 

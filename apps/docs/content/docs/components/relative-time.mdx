@@ -199,10 +199,8 @@ with the org zone from app config as the fallback, and provide it to the tree:
 ```tsx
 // app/layout.tsx (server)
 import { cookies } from "next/headers";
-import {
-  TimeZoneProvider,
-  TimeZoneScript,
-} from "@/components/ui/relative-time";
+import { TimeZoneProvider } from "@/components/ui/relative-time";
+import { TimeZoneScript } from "@/components/ui/shell-scripts";
 import { TIME_ZONE_COOKIE, getTimeZone } from "@/lib/date-time";
 import { config } from "@/config";
 
@@ -219,7 +217,8 @@ const timeZone = getTimeZone(
 </body>;
 ```
 
-`TimeZoneScript` writes the cookie on load and again when the tab becomes visible, so a changed
+`TimeZoneScript` (from `shell-scripts`, in the `shell` item: a module with no client imports, so
+the root layout can render it on public pages too) writes the cookie on load and again when the tab becomes visible, so a changed
 zone reaches the next request. Client code reads the zone with `useTimeZone()`; server code passes
 `timeZone` to each function.
 

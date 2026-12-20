@@ -1,4 +1,4 @@
-// @vegastack kpi-card@0.182.1 sha256-K+0dYeocYRPRgNXhU93lmA6AWH6oNgYEz4p5LiLme64=
+// @vegastack kpi-card@0.182.1 sha256-JWHDIR3/p2kGB6oKXgCjEnBCwX2QNoLMCMQEduz9ubA=
 
 import * as React from "react";
 import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
-import { BasisBadge } from "@/components/ui/basis-badge";
+import { NumberSource } from "@/components/ui/number-source";
 import type { ChartBasis } from "@/lib/chart-spec";
 import { BASIS_LABELS } from "@/lib/chart-format";
 import {
@@ -659,7 +659,9 @@ export function KpiCard({
                 part,
               )}
             >
-              {shownBasis ? <BasisBadge basis={shownBasis} size="sm" /> : null}
+              {shownBasis ? (
+                <NumberSource basis={shownBasis} size="sm" />
+              ) : null}
               {statusMark("notice")}
               {lastLineNotice ? (
                 <span
@@ -840,7 +842,7 @@ export function KpiGrid({
       {note != null ? (
         <p
           data-slot="kpi-grid-note"
-          className="mb-3 text-sm text-pretty text-muted-foreground"
+          className="mb-3 text-sm text-muted-foreground"
         >
           {note}
         </p>

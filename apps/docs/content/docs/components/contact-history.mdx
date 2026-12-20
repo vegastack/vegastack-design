@@ -1,0 +1,110 @@
+---
+title: Contact History
+description: How a record has been in touch — first, last and next, the 90-day counts, and Connections from strongest.
+audience: public
+registry: contact-history
+status: stable
+since: 0.165.0
+a11y: meters with their band as text; a Connections heading
+preview: contactHistory
+---
+
+## Install
+
+<InstallSteps name="contact-history" />
+
+## Usage
+
+```tsx
+import { ContactHistory } from "@/components/ui/contact-history";
+
+<ContactHistory
+  first={summary.first} // { at, type: "Meeting", teammate: "Priya Shah" }
+  last={summary.last}
+  next={summary.next} // { at, title }
+  total={summary.total90}
+  byType={summary.byType} // every activity type, in the workspace's order, each with its icon
+  connections={summary.connections} // strongest first
+  loading={pending}
+/>;
+```
+
+On a Company, Contact, lead or deal: `InteractionTiles` shows three hairline tiles, each led by its
+icon tile — First interaction and Last interaction (the date, then "Call · Priya Shah") and Next
+activity (the date, then its title); one with nothing reads "None". They sit side by side from 32rem
+of their own width and stack below it. `InteractionCounts` is one strip, "Interactions (90 days)"
+with the total, then each activity type above zero in the order the host passes, by the icon the
+host gives it from `ACTIVITY_TYPE_ICONS` (a custom type with no icon shows its name). `ConnectionsList` lists the teammates in
+touch, the strongest first ("Strongest connection · 14 interactions · 2d ago"), each with a
+`StrengthBars` from Very weak to Very strong. Everything counts only what the reader can open, and
+opening a record's page is not an interaction: the host counts, the parts draw.
+
+## Anatomy
+
+<Anatomy name="contact-history" />
+
+## Examples
+
+### A Company
+
+<ComponentPreview
+  name="contactHistory"
+  file="components/preview/contact-history.tsx"
+/>
+
+### Nothing yet
+
+<ComponentPreview
+  name="contactHistoryEmpty"
+  file="components/preview/contact-history.tsx"
+/>
+
+### Loading
+
+<ComponentPreview
+  name="contactHistoryLoading"
+  file="components/preview/contact-history.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-history.tsx"
+  name="ContactHistoryProps"
+/>
+
+### InteractionTiles
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-history.tsx"
+  name="InteractionTilesProps"
+/>
+
+### InteractionCounts
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-history.tsx"
+  name="InteractionCountsProps"
+/>
+
+### ConnectionsList
+
+<ApiTable
+  path="../../packages/ui/registry/ui/contact-history.tsx"
+  name="ConnectionsListProps"
+/>
+
+## Accessibility
+
+- A connection's `StrengthBars` is one `img` named by its band ("Very strong"); the bars are
+  decorative. See [Strength Bars](/docs/components/strength-bars).
+- Connections is a section under its own heading; the counts strip is a description list.
+
+<StatesTested name="contact-history" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass every activity type in the workspace's order and let the strip leave out the ones at zero."
+  dont="Count page views as interactions, or offer Log activity inside the summary."
+/>

@@ -115,6 +115,22 @@ Put the sort control inside `TableHead` as a `Button` and mirror the direction o
 
 <ComponentPreview name="tableDataTable" file="components/preview/table.tsx" />
 
+### Numeric columns
+
+`numeric` on `TableHead` and `TableCell` (API-68) marks a column of numbers: it ends on the inline
+end and its figures are tabular, so digits line up down the column. Set it on the head and on
+every cell of the column; the app never restates `text-end tabular-nums`.
+
+<ComponentPreview name="tableNumeric" file="components/preview/table.tsx" />
+
+### Loading
+
+`TableSkeleton` (API-67) is a table's placeholder at the table's own row height: a header row
+(`header`, on by default) and `rows` (5) rows of `columns` (4) cells, the first cell widest. Name
+the loading region with `aria-busy`.
+
+<ComponentPreview name="tableSkeleton" file="components/preview/table.tsx" />
+
 ### RTL
 
 Wrap the subtree in `DirectionProvider direction="rtl"`. `TableHead` aligns with `text-start` and the

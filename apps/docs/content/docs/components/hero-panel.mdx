@@ -1,6 +1,6 @@
 ---
 title: Hero Panel
-description: The top of a start page — a headline, the prompt, and real artifacts at one scale rising from the bottom edge — neutral or ink, never violet.
+description: The top of a start page — a headline, the prompt, and real artifacts at one scale rising from the bottom edge — neutral, ink or a hero ground.
 audience: public
 registry: hero-panel
 status: stable
@@ -33,7 +33,7 @@ bottom edge. On a narrow panel the outer two step out. The prompt goes in `child
 `InputGroup` with a type chip, or a `ChatComposer`.
 
 One hero per page, at the top of a start page (Make) or a module's first-run home; never on a
-record page. The five artifacts in the preview ship with the [`make-01`](/docs/blocks/make-01)
+record page. The five artifacts in the preview ship with the [`make-01`](/docs/blocks/start-page-01)
 block.
 
 <ComponentPreview name="heroPanel" file="components/preview/hero-panel.tsx" />
@@ -52,6 +52,17 @@ ink for one signature place.
 
 <ComponentPreview
   name="heroPanelInk"
+  file="components/preview/hero-panel.tsx"
+/>
+
+### Hero ground
+
+`variant="aurora"`, `"conic"` or `"grain-soft"` lays the panel on a
+[`HeroSurface`](/docs/components/hero-surface), with its `tone` (`accent`, `lilac` or `warm`); the
+ground moves slowly and stops off screen and under reduced motion.
+
+<ComponentPreview
+  name="heroPanelAurora"
   file="components/preview/hero-panel.tsx"
 />
 
@@ -81,5 +92,5 @@ inside.
 
 <DoDont
   do="Show real artifacts from your product, all through HeroArtifact so they share one scale."
-  dont="Use clip-art shapes, mixed sizes, a violet panel or more than one hero on a page."
+  dont="Use clip-art shapes, mixed sizes or more than one hero on a page."
 />

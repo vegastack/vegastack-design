@@ -185,6 +185,20 @@ never for more than one row in a group.
   file="components/preview/dropdown-menu.tsx"
 />
 
+### Compact
+
+`density="compact"` on `DropdownMenu` is the one-column picker of a composer or a card — a model,
+an effort, a scope. Every popup under it, sub-menus included, gets 32px rows with a wider gap, and
+a radio or checkbox row's ✓ in `check`. A row with `aria-keyshortcuts="1"` is picked by pressing 1
+while its menu is open; show the number with `DropdownMenuShortcut` on the rows that aren't
+chosen. A hint line is `ItemDescription` inside `ItemContent`, and a sub-menu row names its current
+choice in muted text before the chevron. It replaces `ChatMenu`.
+
+<ComponentPreview
+  name="dropdownMenuCompact"
+  file="components/preview/dropdown-menu.tsx"
+/>
+
 ### Avatar
 
 The trigger composes through Base UI's `render` prop, so an icon `Button` holding an `Avatar` is

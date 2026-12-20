@@ -1,0 +1,72 @@
+---
+title: Decision Line
+description: "One quiet line of what smart input decided: each value dotted, at most three then +n more, amber Check this when one is unsure."
+audience: public
+registry: decision-line
+status: preview
+since: 0.183.0
+a11y: a group; each value a button with `onAccept`
+preview: decisionLine
+---
+
+## Install
+
+<InstallSteps name="decision-line" />
+
+## Usage
+
+```tsx
+import { DecisionLine } from "@/components/ui/decision-line";
+
+<DecisionLine
+  decisions={[
+    {
+      id: "due",
+      sentence: (
+        <>
+          due <b>Fri 25 Dec</b>
+        </>
+      ),
+      fill: "check",
+    },
+  ]}
+/>;
+```
+
+`DecisionLine` sits under the sentence of a dialog, or above the composer, and says what smart input decided. Each decision is a phrase with its value in `<b>`, dotted. At most `max` show; the rest wait behind "+n more". An unsure one ends the line in amber "Check this". It fades in when the pause settles.
+
+<ComponentPreview
+  name="decisionLine"
+  file="components/preview/decision-line.tsx"
+/>
+
+## Examples
+
+### Accept and dismiss
+
+With `onAccept`, each value is a button that puts it in its field; `onDismiss` adds a ✕.
+
+<ComponentPreview
+  name="decisionLineAccept"
+  file="components/preview/decision-line.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/decision-line.tsx"
+  name="DecisionLineProps"
+/>
+
+## Accessibility
+
+- The line is a named group; each value with `onAccept` is a button.
+
+<StatesTested name="decision-line" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the line to the values that matter; money, recipients and sharing always wait here."
+  dont="Write model prose on the line: values and short phrases only."
+/>

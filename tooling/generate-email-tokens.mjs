@@ -27,6 +27,7 @@ import { fileURLToPath } from "node:url";
 import {
   accentIds,
   buildAccents,
+  compositeRgb8,
   toHex,
 } from "../packages/design-tokens/accents.mjs";
 import {
@@ -42,37 +43,13 @@ export const OUTPUT = join(
   "packages/ui/registry/blocks/email-kit/email-tokens.ts",
 );
 
-// ── colour maths (OKLab → linear sRGB is the same matrix contrast-check.mjs uses) ───────────────
-function oklchToLinearSrgb([L, C, H]) {
-  const hr = (H * Math.PI) / 180;
-  const a = C * Math.cos(hr);
-  const b = C * Math.sin(hr);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-}
-const clamp = (x) => Math.max(0, Math.min(1, x));
-const lin2gam = (x) =>
-  x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(clamp(x), 1 / 2.4) - 0.055;
+// ── colour maths: the design tokens' one converter (DS-2.2) ──────────────────────────────────────
 const gam2lin = (x) =>
   x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
 
-/** OKLCH (+ alpha) → gamma-encoded sRGB channels 0..255, alpha-composited over `under`. */
-function toRgb(color, under) {
-  const rgb = oklchToLinearSrgb(color.components).map(clamp).map(lin2gam);
-  const alpha = color.alpha ?? 1;
-  if (alpha >= 1) return rgb.map((c) => Math.round(c * 255));
-  if (!under)
-    throw new Error("a translucent token needs a surface to composite over");
-  return rgb.map((c, i) =>
-    Math.round((alpha * c + (1 - alpha) * (under[i] / 255)) * 255),
-  );
-}
+/** OKLCH (+ alpha) → sRGB channels 0..255, alpha-composited over `under`. */
+const toRgb = (color, under) =>
+  compositeRgb8(color.components, color.alpha ?? 1, under);
 const hex = (rgb) =>
   `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 const fromHex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

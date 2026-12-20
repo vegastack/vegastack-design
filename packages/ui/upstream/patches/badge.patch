@@ -1,5 +1,5 @@
 # component: badge
-# decisions: A11Y-13, A11Y-2, A11Y-8, API-16, API-25, COL-12, DOC-2, FOC-1, FOC-5, FOC-6, FOC-13, FOC-14, API-36, COL-24, INT-4, BRD-12, COL-27, API-46, MOT-16, ICO-10
+# decisions: A11Y-13, A11Y-2, A11Y-8, API-16, API-25, COL-12, DOC-2, FOC-13, FOC-5, FOC-6, FOC-14, API-36, COL-24, INT-4, BRD-12, COL-27, API-46, MOT-16, ICO-10
 # hunks:
 #   ICO-10 (operator 16-12-2026 via coordinator, MK item 19: "match the icon box"): `[&>svg]:size-3!`
 #     becomes `glyph-lead`, the one inline glyph box (C31): an icon is the box (14px at 12px text), an
@@ -17,7 +17,7 @@
 #           `overflow-hidden`, so its pointer target clears 24px. Upstream's is 20px tall.
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
 #           throws on import in an RSC without the boundary (`verify-rsc-safety.mjs`).
-#   FOC-1, FOC-6: the `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`
+#   FOC-13, FOC-6: the `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`
 #     glow and the `aria-invalid` rings are removed; `base.css` owns focus outright.
 #   FOC-5: the invalid border becomes `not-focus:aria-invalid:border-destructive`, so a focused
 #     badge shows the focus cue rather than the red tint.
@@ -28,7 +28,7 @@
 #     `badge.test.tsx` and shown on the docs page.
 #   API-25: `BadgeVariant` — the non-null variant union derived from `badgeVariants` — is
 #     declared and exported, so a consumer types a status map against the system's own union.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the invalid border drops its `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the invalid border drops its `not-
 #     focus:` guard, so it holds in every state and focus never changes the border.
 #   FOC-13: the solid `default` badge rendered as a link or a button steps to the `primary-focus`
 #     fill on keyboard focus (`[a,button]:focus-visible:bg-primary-focus`): the focus tint can't

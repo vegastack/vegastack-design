@@ -45,7 +45,7 @@ describe("affected component closure", () => {
       "attachment",
       // block-view draws a fence's source with the code panel (B.2).
       "block-view",
-      // chat-composer's text is a TextEdit.
+      // chat-composer's text is a TextEdit (and composer's, its new name).
       "chat-composer",
       // chat-message-parts reads answers and chat-user-bubble the person's Markdown through a
       // MarkdownView (agent chat ground up, Ph6).
@@ -53,6 +53,7 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      "composer",
       // draft-block edits a draft's body with TextEdit inside a ThreadBlock (DS-7).
       "draft-block",
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).
@@ -90,6 +91,7 @@ describe("affected component closure", () => {
       "source-mark",
       // svg-block draws its source with BlockView inside a ThreadBlock (DS-7).
       "svg-block",
+      "svg-image",
       "text-edit",
       // thread-message reads its text through a MarkdownView (DS-7).
       "thread-message",
@@ -97,10 +99,9 @@ describe("affected component closure", () => {
     expect(result.componentTestFiles).toEqual([
       "packages/ui/registry/ui/attachment.test.tsx",
       "packages/ui/registry/ui/block-view.test.tsx",
-      "packages/ui/registry/ui/chat-composer.test.tsx",
-      "packages/ui/registry/ui/chat-message-parts.test.tsx",
       "packages/ui/registry/ui/chat-user-bubble.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
+      "packages/ui/registry/ui/composer.test.tsx",
       "packages/ui/registry/ui/draft-block.test.tsx",
       "packages/ui/registry/ui/field-cell.test.tsx",
       "packages/ui/registry/ui/file-card.test.tsx",
@@ -114,7 +115,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/side-chat.test.tsx",
       "packages/ui/registry/ui/source-list.test.tsx",
       "packages/ui/registry/ui/source-mark.test.tsx",
-      "packages/ui/registry/ui/svg-block.test.tsx",
+      "packages/ui/registry/ui/svg-image.test.tsx",
       "packages/ui/registry/ui/text-edit.test.tsx",
     ]);
     // bubble's preview renders a CodeBlock, so its fixtures run although bubble does not depend on it.
@@ -134,8 +135,11 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      "composer",
       // composer-chip's preview shows the pasted look in a ChatComposer's attachments row (main chat).
       "composer-chip",
+      // day-line's preview sets its lines between ThreadMessages, which read through a MarkdownView (DS-2.38).
+      "day-line",
       // document-layout's preview reads its page through a MarkdownView at the document scale.
       "document-layout",
       "draft-block",
@@ -179,6 +183,7 @@ describe("affected component closure", () => {
       "source-list",
       "source-mark",
       "svg-block",
+      "svg-image",
       "text-edit",
       "thread-message",
       // version-compare's preview reads the selected version through a MarkdownView.
@@ -205,6 +210,7 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      "composer",
       // contact-value copies a value with CopyButton (SDS-2).
       "contact-value",
       "copy-button",
@@ -248,6 +254,7 @@ describe("affected component closure", () => {
       // status-pages-01's error page copies its reference with CopyButton (DS-60).
       "status-pages-01",
       "svg-block",
+      "svg-image",
       "terminal",
       // text-edit's code-block node view carries the copy affordance.
       "text-edit",
@@ -282,6 +289,7 @@ describe("affected component closure", () => {
       "chat-user-bubble",
       "code-block",
       "comments",
+      "composer",
       "draft-block",
       // field-cell edits long text with TextEdit (Regent R5, 2026-10-24).
       "field-cell",
@@ -313,6 +321,7 @@ describe("affected component closure", () => {
       "source-list",
       "source-mark",
       "svg-block",
+      "svg-image",
       "text-edit",
       "thread-message",
     ]);
@@ -400,6 +409,14 @@ describe("path classification", () => {
       "unowned cross-cutting browser test: packages/ui/test/new-contract.browser.test.tsx",
       "unowned registry path: packages/ui/registry/ui/new-widget.tsx",
     ]);
+  });
+
+  it("seeds the item a generator builds from a changed input", () => {
+    const result = plan(
+      change("packages/ui/registry/illustrations/sketch-tasks.svg"),
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.affectedItems).toContain("illustration");
   });
 
   it("rejects a hand-edited generated copy", () => {

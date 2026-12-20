@@ -100,6 +100,17 @@ const openLink = useOpenLink();
 </Button>;
 ```
 
+### A quiet link
+
+`variant="quiet"` on `AppLink` (DS-2.31) reads as text: the foreground ink, underlined only under
+the pointer or on focus. Use it for a name or title that opens its record; `default` leaves the
+look to the host.
+
+<ComponentPreview
+  name="linkProviderQuiet"
+  file="components/preview/link-provider.tsx"
+/>
+
 ## API Reference
 
 ### LinkProvider
@@ -134,6 +145,12 @@ An `<a>` (every anchor prop). `href` is optional, so `<AppLink />` works as a `l
       type: "(href: string, event: React.MouseEvent<HTMLAnchorElement>) => void",
       description:
         "Opens an in-app link on a plain click instead of the provider's navigate.",
+    },
+    variant: {
+      type: '"default" | "quiet"',
+      default: '"default"',
+      description:
+        "quiet: foreground ink, underlined only under the pointer or on focus.",
     },
   }}
 />

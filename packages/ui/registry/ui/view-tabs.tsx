@@ -1,4 +1,4 @@
-// @vegastack view-tabs@0.182.1 sha256-riyk+1SCDKEz2eU/JpKcc2fCT/XWmTkmW/+0A7Z18z8=
+// @vegastack view-tabs@0.176.0 sha256-Bfc3Urim8wSfWPhHhhuFR8c5ZJwstcXdlgGZI1nO82w=
 
 "use client";
 
@@ -296,6 +296,9 @@ function ViewSelectTrigger({
 }
 
 /**
+ * @deprecated Use `ScopeTabs` with `locked`, `changed` and `section` items, `onCreate` with
+ * `createKinds`, and `getItemActions` (DS-2.29). Retires in R2.
+ *
  * `ViewTabs` — a table's saved views: shared ones, a divider, then the reader's own; a lock on a
  * locked view; a `+` menu to create a grid or board view; the open view's ⋯
  * menu. When the tabs don't fit the width it is given (measured), the row is one `Select` with the

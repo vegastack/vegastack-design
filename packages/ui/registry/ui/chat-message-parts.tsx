@@ -1,4 +1,4 @@
-// @vegastack chat-message-parts@0.182.1 sha256-ROEGk9cDwJa7kD7wWsxXNBEAMenL2DXDzkz+aybRrJU=
+// @vegastack chat-message-parts@0.182.1 sha256-psxydBnO8Cf6lKsNN0pzUHrknXfSFJTZhMNLIeBAo60=
 
 "use client";
 
@@ -201,7 +201,7 @@ function waitingWords(turn: ChatTurn, parts: readonly ChatPart[]) {
       const running = parts
         .filter(isSubagentPart)
         .filter((p) => isToolRunning(p)).length;
-      return running ? plural(running, "Subagent") : "Subagents";
+      return running ? plural(running, "helper") : "helpers";
     }
     case "agents": {
       const asked = parts

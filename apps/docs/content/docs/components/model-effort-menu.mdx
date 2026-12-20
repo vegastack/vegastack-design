@@ -51,12 +51,12 @@ import { ModelEffortMenu } from "@/components/ui/model-effort-menu";
 ```
 
 The model and its effort, "Sonnet 5.5 Medium ▾", in the composer's actions row
-(`ChatComposerActionsEnd`, see [`ChatComposer`](/docs/components/chat-composer)), just before Send. It opens one [`ChatMenu`](/docs/components/chat-menu) about 240px wide: the models,
-each with a primary ✓ or its number in one right slot and its purpose as a tooltip — never a detail
+(`ChatComposerActionsEnd`, see [`ChatComposer`](/docs/components/composer)), just before Send. It opens one compact [`DropdownMenu`](/docs/components/dropdown-menu) about 240px wide: the models,
+each a radio row with its ✓ when chosen or its number key otherwise and its purpose as a tooltip — never a detail
 pane; then **Effort Medium ›**, whose submenu opens with a one-line explainer and lists only the
 levels the chosen model supports (`efforts`), "Recommended" on its default and a usage warning, the
 only amber, on Max; then **More models ›**, where models this person can't use are muted with
-"Off · ask an admin". Effort lasts for the chat; a new chat starts from the agent's setting.
+"Off · ask an admin". Effort lasts for the thread; a new thread starts from the agent's setting.
 
 <ComponentPreview
   name="modelEffortMenu"

@@ -1,4 +1,4 @@
-// @vegastack deck-preview@0.182.1 sha256-r/+3ofVj4RzZgkNdwD7H/uLkPfPix44GxbgiGz821pY=
+// @vegastack deck-preview@0.182.1 sha256-TQmsQMZJILGIsfwTkrNB8xiUpYCkd8S48hmyNItyD0U=
 
 "use client";
 
@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ChatCard } from "@/components/ui/chat-card";
+import { ThreadBlock } from "@/components/ui/thread-block";
 import { Dialog, DialogPortal } from "@/components/ui/dialog";
 import { useShownText } from "@/components/ui/inline-chip";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -464,19 +464,12 @@ export function DeckPreview({
   const more = slides ? Math.max(0, slides.length - 1 - rest.length) : 0;
   const cover = slides?.[0];
   return (
-    <ChatCard
+    <ThreadBlock
       data-deck=""
       aria-label={`Deck ${name}`}
       className={cn("max-w-140 motion-enter-up", className)}
-      title={
-        <span className="flex min-w-0 items-center gap-2">
-          <PresentationIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          <span className="truncate">{name}</span>
-        </span>
-      }
+      icon={<PresentationIcon aria-hidden="true" />}
+      title={name}
       meta={count === null ? null : `${count} slide${count === 1 ? "" : "s"}`}
       aside={
         <a
@@ -574,6 +567,6 @@ export function DeckPreview({
           onOpenChange={setPresenting}
         />
       ) : null}
-    </ChatCard>
+    </ThreadBlock>
   );
 }

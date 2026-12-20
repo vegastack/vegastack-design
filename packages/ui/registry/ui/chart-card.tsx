@@ -1,4 +1,4 @@
-// @vegastack chart-card@0.182.1 sha256-e+LeX7WCSoB7Er6gBavqsEoq8tYLufHBTuNFzeH1bnI=
+// @vegastack chart-card@0.182.1 sha256-QsDdgZ6sPRPkIazF0JWzTAvTUW3haGQ6vzUONeNHR0E=
 
 "use client";
 
@@ -26,7 +26,7 @@ import type {
 import { formatChartDate } from "@/lib/chart-format";
 import { chartCsv, chartCsvFilename } from "@/lib/chart-csv";
 import { chartTable, type ChartValueText } from "@/lib/chart-scene";
-import { BasisBadge } from "@/components/ui/basis-badge";
+import { NumberSource } from "@/components/ui/number-source";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chart, ChartTableView } from "@/components/ui/chart-view";
@@ -305,9 +305,7 @@ function StateBody({
         className="flex flex-col items-center justify-center gap-3 py-8 text-center"
         style={{ minHeight: Math.min(height, 200) }}
       >
-        <p className="max-w-sm text-sm text-pretty text-muted-foreground">
-          {emptyText}
-        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">{emptyText}</p>
         {emptyAction}
       </div>
     );
@@ -324,9 +322,7 @@ function StateBody({
       >
         <TriangleAlert className="size-4" />
       </span>
-      <p className="max-w-sm text-sm text-pretty text-muted-foreground">
-        {errorText}
-      </p>
+      <p className="max-w-sm text-sm text-muted-foreground">{errorText}</p>
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RotateCw aria-hidden />
@@ -623,7 +619,7 @@ export function ChartFullScreen({
           {info ? (
             <InfoHint label="How this is counted">{info}</InfoHint>
           ) : null}
-          {shownBasis && ready ? <BasisBadge basis={shownBasis} /> : null}
+          {shownBasis && ready ? <NumberSource basis={shownBasis} /> : null}
           {early && freshness && ready ? (
             <span
               data-slot="chart-card-freshness"
@@ -920,7 +916,7 @@ export function ChartCard({
                 ) : null}
               </div>
             ) : null}
-            {shownBasis ? <BasisBadge basis={shownBasis} /> : null}
+            {shownBasis ? <NumberSource basis={shownBasis} /> : null}
             {early && freshness ? (
               <span
                 data-slot="chart-card-freshness"
@@ -934,7 +930,7 @@ export function ChartCard({
             <p
               data-slot="chart-card-subtitle"
               // Never cut: it wraps at its words.
-              className="text-xs text-pretty text-muted-foreground"
+              className="text-xs text-muted-foreground"
             >
               {sub}
             </p>

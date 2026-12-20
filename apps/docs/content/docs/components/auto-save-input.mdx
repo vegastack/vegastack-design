@@ -111,7 +111,7 @@ conflict ("Not saved"). It is a polite live region, empty while idle.
 `InputGroupAddon align="inline-end"` on an input or textarea, or beside a select: a muted
 spinner while saving, a `text-success-text` check once saved, a `text-destructive-text`
 warning triangle when the save failed (`text-warning-text` on a conflict). Each state pops in
-(a fade and a 0.9 → 1 scale on the motion tokens), the check fades out over `duration-slow`
+(a fade and a 0.9 → 1 scale on the motion tokens), the check fades out over `duration-layout`
 when the status returns to `idle`, and the box is always reserved, so nothing shifts. The
 wording ("Saving", "Saved", "Couldn't save") stays as screen-reader text in the live region;
 reduced motion swaps instantly.

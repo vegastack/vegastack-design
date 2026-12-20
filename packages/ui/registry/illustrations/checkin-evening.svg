@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" data-tone="purple" aria-hidden="true">
+  <g data-layer="accent" fill="var(--illustration-accent)" stroke="none">
+    <path d="M38 8a14 14 0 1 0 12 20A12 12 0 0 1 38 8Z" />
+  </g>
+  <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 8a14 14 0 1 0 12 20A12 12 0 0 1 38 8Z" />
+    <path d="M12 10l1.5 3 3 1.5-3 1.5L12 19l-1.5-3-3-1.5 3-1.5zM54 34l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" />
+  </g>
+</svg>

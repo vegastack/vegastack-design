@@ -11,9 +11,36 @@
 // on-fill foreground, with hover and pressed expressed by the component as `/80`, `/90`, `/10`,
 // `/20`. Nothing derives anything any more, so the whole preprocessor, its OKLCH compositing maths
 // and its theme-run detection go with it.
+import { readFileSync } from "node:fs";
 import StyleDictionary from "style-dictionary";
 
 const typeOf = (t) => t.$type ?? t.type;
+
+// TYP-21: the type ramp's web column (tokens/type-platforms.json) as Tailwind theme lines. A `kept`
+// step at a stock size (xs, sm, base: TYP-15) restates only its letter-spacing.
+const TYPE = JSON.parse(
+  readFileSync(
+    new URL("./tokens/type-platforms.json", import.meta.url),
+    "utf8",
+  ),
+);
+const rem = (px) => `${+(px / 16).toFixed(4)}rem`;
+export function typeRampLines(names) {
+  const lines = [];
+  for (const name of names) {
+    const step = TYPE.steps[name];
+    if (!step) throw new Error(`type-platforms.json has no step "${name}"`);
+    const w = step.web;
+    const stock = step.kept && ["xs", "sm", "base"].includes(name);
+    if (!stock) {
+      lines.push(`  --text-${name}: ${rem(w.size)};`);
+      lines.push(`  --text-${name}--line-height: ${rem(w.line)};`);
+    }
+    lines.push(`  --text-${name}--letter-spacing: ${w.tracking ?? 0}em;`);
+    if (w.weight) lines.push(`  --text-${name}--font-weight: ${w.weight};`);
+  }
+  return lines;
+}
 const valueOf = (t) => t.$value ?? t.value;
 
 // DTCG oklch object -> `oklch(L C H / a)` string.
@@ -163,12 +190,7 @@ StyleDictionary.registerFormat({
       "     clips Geist's descenders once negative tracking pulls the glyphs together; Vercel runs",
       "     48px at 56px leading, not 48. And stock `text-lg` (1.556) is looser than `text-base`",
       "     (1.5) — non-monotonic, and backwards from the shape this ramp exists to produce. */",
-      "  --text-xs--letter-spacing: 0em;",
-      "  --text-sm--letter-spacing: 0em;",
-      "  --text-base--letter-spacing: 0em;",
-      "  --text-lg: 1.125rem;",
-      "  --text-lg--line-height: 1.625rem;",
-      "  --text-lg--letter-spacing: -0.012em;",
+      ...typeRampLines(["xs", "sm", "base", "lg"]),
       "  --text-xl: 1.25rem;",
       "  --text-xl--line-height: 1.625rem;",
       "  --text-xl--letter-spacing: -0.02em;",
@@ -180,10 +202,11 @@ StyleDictionary.registerFormat({
       "     and `RecordHeader`'s h1); nothing but a page title takes it. The role carries its weight,",
       "     600, so every title that wears it is 26/600 without a second utility (polish Phase A: a",
       "     record title that wore the size alone rendered at 400). */",
-      "  --text-page-title: 1.625rem;",
-      "  --text-page-title--line-height: 2rem;",
-      "  --text-page-title--letter-spacing: -0.04em;",
-      "  --text-page-title--font-weight: 600;",
+      ...typeRampLines(["page-title"]),
+      "  /* TYP-21 (design refresh DS-2.1, decision 74): the steps the refresh adds, from",
+      "     tokens/type-platforms.json (`web`). 13 and 15 px are tokens now; the serif steps are",
+      "     utilities (utilities.css, generated from the same file). */",
+      ...typeRampLines(["2xs", "small", "chat", "document"]),
       "  --text-3xl: 1.875rem;",
       "  --text-3xl--line-height: 2.375rem;",
       "  --text-3xl--letter-spacing: -0.04em;",
@@ -211,6 +234,9 @@ StyleDictionary.registerFormat({
       "  --ease-emphasized: var(--motion-ease-emphasized);",
       "  --ease-exit: var(--motion-ease-exit);",
       "  --ease-spring: var(--motion-ease-spring);",
+      "  /* DS-2.6: the sheet and drawer springs as linear() easings (`ease-spring-sheet`). */",
+      "  --ease-spring-sheet: var(--motion-spring-sheet);",
+      "  --ease-spring-drawer: var(--motion-spring-drawer);",
       "  --transition-duration-fast: var(--duration-fast);",
       "  --transition-duration-base: var(--duration-base);",
       "  --transition-duration-slow: var(--duration-slow);",
@@ -222,6 +248,9 @@ StyleDictionary.registerFormat({
       "  --transition-duration-instant: var(--duration-instant);",
       "  --transition-duration-quick: var(--duration-quick);",
       "  --transition-duration-quick-exit: var(--duration-quick-exit);",
+      "  --transition-duration-panel: var(--duration-panel);",
+      "  --transition-duration-panel-exit: var(--duration-panel-exit);",
+      "  --transition-duration-page: var(--duration-page);",
       "  --transition-duration-state: var(--duration-state);",
       "  --transition-duration-state-exit: var(--duration-state-exit);",
       "  --transition-duration-layout: var(--duration-layout);",
@@ -241,6 +270,8 @@ StyleDictionary.registerFormat({
       "  --radius-bubble: var(--corner-bubble);",
       "  --radius-overlay: var(--corner-overlay);",
       "  --radius-tile: var(--corner-tile);",
+      "  --radius-popover: var(--corner-popover);",
+      "  --radius-composer-inner: var(--corner-composer-inner);",
       "}\n",
     ].join("\n");
   },

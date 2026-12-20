@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.182.1 sha256-s0ZFhlWD68Csyv+GdgcDSBFdPdc+z6v6Vf3eHtMCQVw=
+// @vegastack overview-grid@0.182.1 sha256-+i/bVUdtaw3JDBkWvqRoRxLQvumgOkgMIPftaLkGc+c=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -7,21 +7,21 @@ import { Lock } from "lucide-react";
 import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
-import { AgentActivityMark } from "@/components/ui/agent-activity";
-import { EmptyHeroMark } from "@/components/ui/empty-hero";
-import { IdentityMark, identityMarkOf } from "@/components/ui/identity-mark";
-import { IconGlyph } from "@/components/ui/icon-glyph";
-import { Image } from "@/components/ui/image";
 import {
-  PERSON_AVATAR_STACK_ITEM,
-  PersonAvatar,
-  type Person,
-} from "@/components/ui/person-avatar";
-import { PreviewCard } from "@/components/ui/preview-card";
+  AgentActivity,
+  AgentActivityMark,
+} from "@/components/ui/agent-activity";
+import { Empty } from "@/components/ui/empty";
+import type { IllustrationName } from "@/components/ui/illustration";
+import { PlaceIcon, placeIconOf } from "@/components/ui/place-icon";
+import { Image } from "@/components/ui/image";
+import { PersonAvatar, type Person } from "@/components/ui/person-avatar";
+import { MembersStack } from "@/components/ui/members-stack";
+import { Card } from "@/components/ui/card";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 
 /* ------------------------------------------------------------------------------------------------
  * OverviewGrid — the one overview of a list of spaces, projects or agents (L12, L32). It answers
@@ -105,10 +105,11 @@ export const OVERVIEW_WORDS: Record<
 const OVERVIEW_GRID =
   "grid grid-cols-1 gap-4 @min-[32.5rem]/overview-grid:grid-cols-2 @min-[50.75rem]/overview-grid:grid-cols-3";
 
-const MARK_OF: Record<OverviewKind, "people" | "tasks" | "agents"> = {
-  space: "people",
-  project: "tasks",
-  agent: "agents",
+/** Each kind's empty-state sketch (the design's: Spaces, Projects' tasks, Agents). */
+const ART_OF: Record<OverviewKind, IllustrationName> = {
+  space: "sketch-spaces",
+  project: "sketch-tasks",
+  agent: "sketch-agent",
 };
 
 /** "Scout working now", "Scout and Asha working", "Scout and 3 more working". */
@@ -156,7 +157,7 @@ export type LivingCardCover =
 
 /** Props accepted by `LivingCard`. */
 export interface LivingCardProps extends Omit<
-  React.ComponentProps<"article">,
+  React.ComponentProps<"div">,
   "title"
 > {
   /** What the card is: a space, a project or an agent. Picks its mark, its band and its words. */
@@ -254,7 +255,7 @@ function Band({
       </div>
     );
   if (!cover) return null;
-  const mark = identityMarkOf(icon ?? null, hue, kind);
+  const mark = placeIconOf(icon ?? null, hue, kind);
   const generated = (
     <div
       aria-hidden
@@ -265,9 +266,12 @@ function Band({
         mark.hue ? BAND_HUE[mark.hue] : "from-muted text-muted-foreground",
       )}
     >
-      <IconGlyph
-        value={{ kind: "icon", name: mark.icon }}
-        className="size-16 text-current opacity-25 [&_svg]:size-16 [&_svg]:stroke-1"
+      <PlaceIcon
+        variant="glyph"
+        kind={kind}
+        icon={{ kind: "icon", name: mark.icon }}
+        size="xl"
+        className="text-current opacity-25 [&_svg]:stroke-1"
       />
     </div>
   );
@@ -292,7 +296,7 @@ function Band({
  * optional cover band (an agent's band is its face and what it is doing now), the title line —
  * mark, name, lock, presence dot, and when it last changed at its end — the one AI line, who is
  * working now (or the next open thing), and what needs you at the foot. Cards in a row share one
- * height. Composes `PreviewCard`.
+ * height. Composes `Card` (DS-2.27: `media`, the whole-card link and the lift).
  *
  * @example
  * <LivingCard
@@ -325,7 +329,7 @@ export function LivingCard({
   now,
   needs,
   activeAt,
-  titleAs = "h3",
+  titleAs: TitleTag = "h3",
   className,
   ...props
 }: LivingCardProps) {
@@ -346,19 +350,7 @@ export function LivingCard({
           data-slot="living-card-working"
           className="flex h-6 min-w-0 items-center gap-2 text-sm text-muted-foreground"
         >
-          <span className="flex shrink-0 items-center">
-            {working.slice(0, 3).map((person, index) => (
-              <span
-                key={person.id ?? index}
-                className={cn(
-                  "rounded-full ring-2 ring-surface not-first:-ms-1",
-                  PERSON_AVATAR_STACK_ITEM,
-                )}
-              >
-                <PersonAvatar person={person} size="sm" aria-hidden />
-              </span>
-            ))}
-          </span>
+          <MembersStack popover={false} people={working.slice(0, 3)} />
           <span className="truncate">{workingCaption(working)}</span>
         </span>
       );
@@ -368,7 +360,7 @@ export function LivingCard({
           data-slot="living-card-next"
           className="flex h-6 min-w-0 items-center gap-2 text-sm"
         >
-          <StatusIcon group="unstarted" size="sm" label="" />
+          <WorkflowIcon group="unstarted" size="sm" label="" />
           <span className="min-w-0 truncate text-foreground">{next.title}</span>
           {next.due ? (
             <span className="-ms-1 shrink-0 text-muted-foreground">
@@ -434,60 +426,77 @@ export function LivingCard({
   const hasBand = agent || cover != null;
 
   return (
-    <PreviewCard
+    <Card
       data-kind={kind}
       data-living=""
       size="sm"
-      title={
-        <span
-          data-slot="living-card-title"
-          className="flex h-6 min-w-0 items-center gap-2"
-        >
-          {agent ? null : <IdentityMark kind={kind} icon={icon} hue={hue} />}
-          <span className="min-w-0 truncate">{name}</span>
-          {isPrivate ? (
-            <Lock
-              aria-label="Private"
-              role="img"
-              className="size-3.5 shrink-0 text-muted-foreground"
-            />
-          ) : null}
-        </span>
-      }
-      meta={
-        activeAt != null ? (
-          <RelativeTime
-            date={activeAt}
-            className="justify-end text-end text-xs text-muted-foreground tabular-nums"
-          />
-        ) : undefined
-      }
       href={href}
       linkRender={linkRender}
-      live={live && !agent}
-      liveLabel="An agent is working"
-      titleAs={titleAs}
-      description={brief ?? null}
-      preview={hasBand ? band : undefined}
-      action={
-        life != null || needsNode != null ? (
-          <span
+      lift={href !== undefined}
+      media={hasBand ? band : undefined}
+      className={cn("h-full gap-0 py-0", className)}
+      {...props}
+    >
+      <div
+        data-slot="living-card-body"
+        className="flex min-w-0 flex-1 flex-col gap-1 p-3"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <TitleTag
+            data-slot="living-card-heading"
+            className="flex min-w-0 flex-1 items-center gap-2 text-base leading-snug font-semibold text-foreground"
+          >
+            <span
+              data-slot="living-card-title"
+              className="flex h-6 min-w-0 items-center gap-2"
+            >
+              {agent ? null : <PlaceIcon kind={kind} icon={icon} hue={hue} />}
+              <span className="min-w-0 truncate">{name}</span>
+              {isPrivate ? (
+                <Lock
+                  aria-label="Private"
+                  role="img"
+                  className="size-3.5 shrink-0 text-muted-foreground"
+                />
+              ) : null}
+            </span>
+            {live && !agent ? (
+              // R15: an agent at work here is the presence dot on Strike's beat.
+              <AgentActivity
+                data-slot="living-card-live"
+                size="dot"
+                state="working"
+                label="An agent is working"
+              />
+            ) : null}
+          </TitleTag>
+          {activeAt != null ? (
+            <RelativeTime
+              date={activeAt}
+              className="shrink-0 justify-end text-end text-xs text-muted-foreground tabular-nums"
+            />
+          ) : null}
+        </div>
+        {brief != null ? (
+          // The AI line holds its two lines, so every card of a kind lays out the same (R7).
+          <p
+            data-slot="living-card-brief"
+            className="line-clamp-2 min-h-10 text-sm text-muted-foreground"
+          >
+            {brief}
+          </p>
+        ) : null}
+        {life != null || needsNode != null ? (
+          <div
             data-slot="living-card-foot"
-            className="flex min-w-0 flex-1 flex-col gap-2"
+            className="mt-auto flex min-w-0 flex-col gap-2 pt-3"
           >
             {life}
             {needsNode}
-          </span>
-        ) : undefined
-      }
-      className={cn(
-        "h-full",
-        // The AI line holds its two lines, so every card of a kind lays out the same (R7).
-        "[&_[data-slot=preview-card-description]]:min-h-10",
-        className,
-      )}
-      {...props}
-    />
+          </div>
+        ) : null}
+      </div>
+    </Card>
   );
 }
 
@@ -693,19 +702,19 @@ export function OverviewGrid({
         {emptyText ?? words.othersEmpty}
       </p>
     ) : (
-      <div
+      <Empty
+        tier="section"
+        art={ART_OF[kind]}
         data-slot="overview-grid-empty"
         data-surface=""
-        className="flex min-w-0 flex-col items-center gap-4 rounded-card bg-surface px-6 py-10 text-center motion-enter-up"
-      >
-        <EmptyHeroMark mark={MARK_OF[kind]} className="gap-0.5 *:size-1" />
-        <p className="max-w-sm text-sm text-balance text-muted-foreground">
-          {emptyText ?? words.empty}
-        </p>
-        {emptyAction != null ? (
-          <div className="flex items-center gap-2">{emptyAction}</div>
-        ) : null}
-      </div>
+        className="rounded-card bg-surface motion-enter-up"
+        description={emptyText ?? words.empty}
+        action={
+          emptyAction != null ? (
+            <div className="flex items-center gap-2">{emptyAction}</div>
+          ) : undefined
+        }
+      />
     );
   else
     body = rows ? (

@@ -19,12 +19,13 @@ export default async function Page(props: PageProps<"/internal/[...slug]">) {
   const page = internalSource.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  // Fumadocs MDX 16 loads a page's content on demand.
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page);
 
   return (
-    <DocsPage id="content" toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
+    <DocsPage toc={toc} full={page.data.full}>
+      <DocsTitle id="content">{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">
         {page.data.description}
       </DocsDescription>

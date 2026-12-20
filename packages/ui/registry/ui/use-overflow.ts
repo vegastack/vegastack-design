@@ -1,4 +1,4 @@
-// @vegastack use-overflow@0.174.0 sha256-lkF3Duablqhqh2GaJqpFLxBRKzb4kDG8OfDsakPuevk=
+// @vegastack use-overflow@0.174.0 sha256-j1Y7AEivEGEaXw5K6Chhz/MsCYo5RXsR9C40/A7rpQ8=
 
 "use client";
 
@@ -106,16 +106,98 @@ function unwatch(element: Element, measure: () => void): void {
   sharedObserver?.unobserve(element);
 }
 
+/** Options accepted by `useOverflow({ fold: true })`: fold a row into one control when it does not fit. */
+export interface UseOverflowFoldOptions {
+  /** Fold mode: measure a row against the room it is given (the switcher's tabs, saved views). */
+  fold: true;
+  /**
+   * How much wider than the content the room must grow before a folded row unfolds again, in
+   * pixels. The gap stops a row sitting right at the edge from folding and unfolding on every
+   * frame (the fold control is narrower than the row it replaces, so the room jumps when it folds).
+   * @default 24
+   */
+  hysteresis?: number;
+  /**
+   * Room the content shares with siblings inside the root that do not shrink (a `+` button, a ⋯),
+   * in pixels — or a function that measures them on each pass.
+   * @default 0
+   */
+  reserve?: number | ((root: HTMLElement) => number);
+  /**
+   * Never fold: the content always shows (a page that wants a scrolling row instead).
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * Values whose change should force a re-measure (the tab labels, their counts). The root and the
+   * content are observed already; this is for content changes that move neither box.
+   * @default []
+   */
+  deps?: React.DependencyList;
+}
+
+/** What `useOverflow({ fold: true })` returns. */
+export interface UseOverflowFoldResult<
+  Root extends HTMLElement,
+  Content extends HTMLElement,
+> {
+  /** Attach to the element whose width is the room — it must fill its host (`w-full min-w-0`). */
+  rootRef: React.RefCallback<Root>;
+  /**
+   * Attach to the row that folds. Keep it mounted while folded (out of flow, `invisible`, `inert`)
+   * so its natural width can still be measured.
+   */
+  contentRef: React.RefCallback<Content>;
+  /** Whether the row is folded (the content does not fit the room). `false` until measured. */
+  folded: boolean;
+}
+
 /**
- * `useOverflow` — report whether `node` is currently overflowing along `axis`.
+ * `measureFold` — the decision `useOverflow({ fold: true })` makes, as a pure function: fold when
+ * the content (plus what it shares the room with) is wider than the room; unfold only once the
+ * room is wider than that by `hysteresis`. Exported for a host that measures on its own schedule.
  *
- * The system's ONE overflow measurement. It backs three different jobs that all
+ * @example
+ * const next = measureFold({ need: list.scrollWidth, available: root.clientWidth, folded });
+ */
+export function measureFold({
+  need,
+  available,
+  folded,
+  hysteresis = 24,
+}: {
+  need: number;
+  available: number;
+  folded: boolean;
+  hysteresis?: number;
+}): boolean {
+  // The +0.5 slack absorbs sub-pixel rounding, as `measureOverflow`'s +1 does.
+  if (!folded) return need > available + 0.5;
+  return need + hysteresis >= available;
+}
+
+/** Whether `useOverflow`'s first argument asks for fold mode (an element never carries `fold`). */
+function isFold(
+  arg: HTMLElement | null | UseOverflowFoldOptions,
+): arg is UseOverflowFoldOptions {
+  return (
+    arg !== null &&
+    typeof arg === "object" &&
+    (arg as { fold?: unknown }).fold === true
+  );
+}
+
+/**
+ * `useOverflow` — report whether `node` is currently overflowing along `axis`; or, called with
+ * `{ fold: true }`, fold a row into one control when it does not fit the room it is given.
+ *
+ * The system's ONE overflow measurement. It backs four different jobs that all
  * asked the same question separately before: whether truncated text is actually
  * clipped (so the reveal affordance is offered only when it means something),
  * whether a scroll viewport is actually scrollable (so `tabIndex` is added only
  * when there is something to scroll — an unconditional tab stop on a table that
- * fits is a dead stop for every keyboard user), and whether a clamped block is
- * taller than its clamp.
+ * fits is a dead stop for every keyboard user), whether a clamped block is
+ * taller than its clamp, and whether a row of tabs still fits (fold mode).
  *
  * Measurement is live: one shared `ResizeObserver` watches the element AND its
  * element children, so it tracks both the viewport resizing and its CONTENT
@@ -126,18 +208,49 @@ function unwatch(element: Element, measure: () => void): void {
  * A surface that mounts many copies and needs the answer only on contact (a grid
  * cell's full-text tooltip) should call `measureOverflow` from the event instead.
  *
- * SSR-safe: the first render always returns `false` and the real value lands
- * after the element is laid out, so a server render never claims content is
- * clipped.
+ * Fold mode (`{ fold: true, reserve?, hysteresis?, disabled?, deps? }`) returns
+ * `{ rootRef, contentRef, folded }`: the row stays mounted while folded so its natural width is
+ * always known, and the root's own width is the room. It is how `ScopeTabs` folds into its menu.
+ * Keep one call site in one mode: the first argument's kind must not change between renders.
+ *
+ * SSR-safe: the first render always returns `false` (or `folded: false`) and the real value lands
+ * after the element is laid out, so a server render never claims content is clipped.
  *
  * @example
  * const [node, setNode] = React.useState<HTMLDivElement | null>(null);
  * const scrollable = useOverflow(node, { axis: "either" });
  * return <div ref={setNode} tabIndex={scrollable ? 0 : undefined} className="overflow-auto">…</div>;
+ *
+ * @example
+ * const { rootRef, contentRef, folded } = useOverflow<HTMLDivElement, HTMLDivElement>({ fold: true });
+ * <div ref={rootRef} className="w-full min-w-0">
+ *   <div ref={contentRef} inert={folded} className={folded ? "invisible absolute" : "flex"}>…</div>
+ *   {folded ? <FoldMenu /> : null}
+ * </div>
  */
+export function useOverflow<
+  Root extends HTMLElement = HTMLElement,
+  Content extends HTMLElement = HTMLElement,
+>(options: UseOverflowFoldOptions): UseOverflowFoldResult<Root, Content>;
 export function useOverflow(
   node: HTMLElement | null,
-  { axis = "inline", paused = false, deps = [] }: UseOverflowOptions = {},
+  options?: UseOverflowOptions,
+): boolean;
+export function useOverflow(
+  arg: HTMLElement | null | UseOverflowFoldOptions,
+  options: UseOverflowOptions = {},
+): boolean | UseOverflowFoldResult<HTMLElement, HTMLElement> {
+  // Both measurements run on every call, the unused one switched off, so the hooks' order never
+  // depends on the argument (rules of hooks).
+  const fold = isFold(arg);
+  const overflowing = useElementOverflow(fold ? null : arg, options);
+  const folded = useFold(fold ? arg : null);
+  return fold ? folded : overflowing;
+}
+
+function useElementOverflow(
+  node: HTMLElement | null,
+  { axis = "inline", paused = false, deps = [] }: UseOverflowOptions,
 ): boolean {
   const [overflowing, setOverflowing] = React.useState(false);
 
@@ -157,6 +270,57 @@ export function useOverflow(
   }, [node, axis, paused, ...deps]);
 
   return overflowing;
+}
+
+function useFold(
+  options: UseOverflowFoldOptions | null,
+): UseOverflowFoldResult<HTMLElement, HTMLElement> {
+  const off = options === null || options.disabled === true;
+  const hysteresis = options?.hysteresis ?? 24;
+  const reserve = options?.reserve ?? 0;
+  const deps = options?.deps ?? [];
+  const [root, setRoot] = React.useState<HTMLElement | null>(null);
+  const [content, setContent] = React.useState<HTMLElement | null>(null);
+  const [folded, setFolded] = React.useState(false);
+  const reserveRef = React.useRef(reserve);
+  React.useEffect(() => {
+    reserveRef.current = reserve;
+  });
+
+  React.useLayoutEffect(() => {
+    if (off) {
+      setFolded(false);
+      return;
+    }
+    if (!root || !content) return;
+    const measure = () => {
+      const extra =
+        typeof reserveRef.current === "function"
+          ? reserveRef.current(root)
+          : reserveRef.current;
+      setFolded((current) =>
+        measureFold({
+          need: content.scrollWidth + extra,
+          available: root.clientWidth,
+          folded: current,
+          hysteresis,
+        }),
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(content);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [root, content, off, hysteresis, ...deps]);
+
+  return {
+    rootRef: setRoot as React.RefCallback<HTMLElement>,
+    contentRef: setContent as React.RefCallback<HTMLElement>,
+    folded: off ? false : folded,
+  };
 }
 
 const FOCUSABLE =

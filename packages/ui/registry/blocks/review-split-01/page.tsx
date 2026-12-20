@@ -1,4 +1,4 @@
-// @vegastack review-split-01@0.182.1 sha256-XnC0k2/G1mttSuhRO6d0OvYRUyVwDAAoOdE2Hht7k+I=
+// @vegastack review-split-01@0.182.1 sha256-suUDlYAx0xQ+lhGlhXEEF6ItkMckWO3V37wLb47eCAg=
 
 import { ShellPage } from "@/components/ui/shell";
 import { PageHeader } from "@/components/ui/page-header";
@@ -10,7 +10,7 @@ import {
   SEGMENTS,
   SPEAKERS,
   SUMMARY,
-} from "./components/sample-meeting";
+} from "./components/sample-recording";
 
 /**
  * `review-split-01` — a record's review page: a `PageHeader` h1 over `ReviewSplit`, the two-pane

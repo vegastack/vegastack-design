@@ -70,7 +70,7 @@ function isDisabled(el: HTMLElement | null): boolean {
   return el?.getAttribute("aria-disabled") === "true";
 }
 
-// The phone layouts branch on `useIsMobile`, which subscribes to `matchMedia`. The runner's
+// The phone layouts branch on `useMediaQuery`, which subscribes to `matchMedia`. The runner's
 // own viewport is not a contract, so every test STATES which side of the breakpoint it is
 // on rather than inheriting one — otherwise a narrow runner silently tests the phone layout
 // for the whole file, which is exactly what happened on the first run.

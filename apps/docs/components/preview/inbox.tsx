@@ -1,9 +1,31 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarDays, CheckCheck, FileText, SquareCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  Check,
+  CheckCheck,
+  Clock,
+  Disc3,
+  FileText,
+  IdCard,
+  ScanLine,
+  SquareCheck,
+} from "lucide-react";
+import { AnswerBar } from "@/components/ui/answer-bar";
+import { Button } from "@/components/ui/button";
+import { FileTile } from "@/components/ui/file-tile";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Logo } from "@/components/ui/logo";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { TimeZoneProvider } from "@/components/ui/relative-time";
+import { ScanReview } from "@/components/ui/scan-review";
+import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 import {
   Inbox,
+  InboxDetailPane,
   InboxEmpty,
   InboxFilters,
   InboxGroup,
@@ -12,6 +34,8 @@ import {
   InboxMenuAction,
   InboxRow,
   InboxSkeleton,
+  InboxSplit,
+  InboxStepper,
   InboxUpdateGroup,
   InboxUpdateLine,
   type InboxLabel,
@@ -550,5 +574,565 @@ export function inboxUpdateLines(): ReactNode {
         </InboxList>
       </Inbox>
     </Frame>
+  );
+}
+
+/* ---------------------------------------------------------------- the Inbox page */
+
+const DESIGN_CHOICES: readonly SnoozeChoice[] = [
+  {
+    key: "today",
+    label: "Later today",
+    timeLabel: "18:00",
+    until: new Date(NOW + 4 * 60 * MIN).toISOString(),
+  },
+  {
+    key: "tomorrow",
+    label: "Tomorrow",
+    timeLabel: "Thu 9:30",
+    until: new Date(NOW + 24 * 60 * MIN).toISOString(),
+  },
+  {
+    key: "week",
+    label: "Next week",
+    timeLabel: "Mon 9:30",
+    until: new Date(NOW + 5 * 24 * 60 * MIN).toISOString(),
+  },
+];
+const DESIGN_MAX_UNTIL = new Date(NOW + 30 * 24 * 60 * MIN).toISOString();
+
+const needs = (reason: string) => ({
+  state: "needs" as const,
+  word: "Needs you",
+  reason,
+});
+const person = (name: string) => (
+  <PersonAvatar person={{ name }} size="sm" aria-hidden />
+);
+const agentFace = (name: string) => (
+  <PersonAvatar person={{ name, kind: "agent" }} size="sm" aria-hidden />
+);
+const company = (name: string) => <Logo name={name} size={28} aria-hidden />;
+const pill = (words: ReactNode) => (
+  <Button size="sm" shape="pill">
+    {words}
+  </Button>
+);
+
+/** One row of the page, as the server serves it (decision 51). */
+interface PageRow {
+  value: string;
+  lead: ReactNode;
+  title: string;
+  status?: ReturnType<typeof needs>;
+  why?: string;
+  at: number;
+  unread: boolean;
+  actions?: ReactNode;
+}
+
+const PAGE_TODAY: PageRow[] = [
+  {
+    value: "draft",
+    lead: agentFace("Quote check"),
+    title: "Send the Q-212 reply to Rohit",
+    status: needs("Draft ready · Q-212 attached"),
+    at: NOW - 29 * MIN,
+    unread: true,
+  },
+  {
+    value: "q212",
+    lead: agentFace("Quote check"),
+    title: "Which price should line 2 use?",
+    status: needs("Quote check, before Q-212 goes out"),
+    at: NOW - 32 * MIN,
+    unread: true,
+    actions: pill("Answer"),
+  },
+  {
+    value: "join",
+    lead: person("Anika Shah"),
+    title: "Anika Shah asks to join Halo Hotels",
+    status: needs("Space access · can edit"),
+    at: NOW - 36 * MIN,
+    unread: true,
+    actions: pill("Approve"),
+  },
+  {
+    value: "deal",
+    lead: company("Halo Hotels"),
+    title: "Halo Pune: lobby and rooms",
+    why: "Priya assigned you this deal",
+    at: NOW - 45 * MIN,
+    unread: true,
+  },
+  {
+    value: "disc",
+    lead: person("Priya Nair"),
+    title: "Approve 12% discount on the Halo quote",
+    status: needs(`Priya asks for it · #${158} due today`),
+    at: NOW - 55 * MIN,
+    unread: true,
+    actions: pill("Approve"),
+  },
+  {
+    value: "nda",
+    lead: company("Halo Hotels"),
+    title: "Collect signed NDA from Halo",
+    status: needs("2 days overdue · Halo Hotels"),
+    at: NOW - 60 * MIN,
+    unread: true,
+  },
+  {
+    value: "gmail",
+    lead: <Logo provider="gmail" name="Gmail" size={28} aria-hidden />,
+    title: "Gmail stops syncing on Sat 12 Dec",
+    status: needs("Sign in again to keep mail flowing"),
+    at: NOW - 58 * MIN,
+    unread: false,
+    actions: pill("Sign in again"),
+  },
+  {
+    value: "mention",
+    lead: person("Priya Nair"),
+    title: "“Can you confirm 3000K for the lobby?”",
+    why: "Priya mentioned you in Halo lobby lighting brief",
+    at: NOW - 80 * MIN,
+    unread: true,
+  },
+];
+
+const PAGE_EARLIER: PageRow[] = [
+  {
+    value: "rec",
+    lead: <IconTile icon={<Disc3 />} tone="pink" size={28} />,
+    title: "Halo weekly: 4 tasks to confirm",
+    status: needs("From Tuesday's recording"),
+    at: NOW - 6 * 24 * 60 * MIN,
+    unread: false,
+    actions: pill("Confirm"),
+  },
+  {
+    value: "cards",
+    lead: <IconTile icon={<IdCard />} tone="orange" size={28} />,
+    title: "2 cards to finish",
+    status: needs("Not saved yet · Orchid site walk"),
+    at: NOW - 7 * 24 * 60 * MIN,
+    unread: true,
+  },
+  {
+    value: "autofill",
+    lead: <FileTile kind="table" size={28} aria-hidden />,
+    title: "Autofill didn't finish on Price list v7",
+    status: needs("42 of 310 rows left"),
+    at: NOW - 7 * 24 * 60 * MIN,
+    unread: false,
+    actions: pill("Try again"),
+  },
+  {
+    value: "samples",
+    lead: person("Ravi Menon"),
+    title: "Prepare samples for the Orchid showroom visit",
+    why: "Assigned by Ravi · due Tue 15 Dec",
+    at: NOW - 7 * 24 * 60 * MIN,
+    unread: false,
+    actions: pill("Done"),
+  },
+  {
+    value: "won",
+    lead: company("Lumen Interiors"),
+    title: "Lumen Interiors signed: ₹9,20,000",
+    why: "Priya won the Lumen showroom deal",
+    at: NOW - 13 * 24 * 60 * MIN,
+    unread: false,
+    actions: pill(
+      <>
+        <Check />
+        Seen
+      </>,
+    ),
+  },
+];
+const PAGE_ORDER = [...PAGE_TODAY, ...PAGE_EARLIER].map((row) => row.value);
+
+function pageRow(row: PageRow): ReactNode {
+  return (
+    <InboxRow
+      key={row.value}
+      value={row.value}
+      lead={row.lead}
+      title={row.title}
+      status={row.status}
+      why={row.why}
+      at={row.at}
+      unread={row.unread}
+      actions={row.actions}
+      menu={
+        <>
+          <DropdownMenuItem>
+            <Check />
+            Done
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Clock />
+            Snooze
+          </DropdownMenuItem>
+        </>
+      }
+    />
+  );
+}
+
+/** The page's list pane: For you · Updates, the list's ⋯, and the rows grouped Today and Earlier. */
+function PageList({
+  active,
+  onActive,
+}: {
+  active: string | null;
+  onActive: (value: string) => void;
+}) {
+  return (
+    <Inbox
+      layout="split"
+      filters={
+        <InboxFilters
+          value="for-you"
+          onValueChange={() => {}}
+          tabs={[
+            { value: "for-you", label: "For you", count: 13 },
+            { value: "updates", label: "Updates", count: 7 },
+          ]}
+        />
+      }
+      actions={
+        <InboxMenuAction label="Inbox options">
+          <DropdownMenuItem>
+            <CheckCheck />
+            Mark all seen
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Check />
+            Show done
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Clock />
+            Snoozed
+          </DropdownMenuItem>
+        </InboxMenuAction>
+      }
+      activeId={active}
+      onActiveChange={onActive}
+      onOpen={onActive}
+    >
+      <InboxGroup label="Today" count={PAGE_TODAY.length}>
+        {PAGE_TODAY.map(pageRow)}
+      </InboxGroup>
+      <InboxGroup label="Earlier" count={PAGE_EARLIER.length}>
+        {PAGE_EARLIER.map(pageRow)}
+      </InboxGroup>
+    </Inbox>
+  );
+}
+
+function PageFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="not-prose h-[44rem] w-full overflow-hidden rounded-card border bg-background">
+      <TimeZoneProvider
+        timeZone="Asia/Kolkata"
+        dateFormat={{ dateStyle: "dmy", hourCycle: "h23" }}
+      >
+        {children}
+      </TimeZoneProvider>
+    </div>
+  );
+}
+
+/** The pane's header: Snooze, then the stepper, then Open full page. */
+function paneHeader({
+  index,
+  onStep,
+  snoozeOpen = false,
+}: {
+  index: number;
+  onStep: (index: number) => void;
+  snoozeOpen?: boolean;
+}) {
+  return {
+    actions: (
+      <SnoozeMenu
+        choices={DESIGN_CHOICES}
+        maxUntil={DESIGN_MAX_UNTIL}
+        onSnooze={() => {}}
+        defaultOpen={snoozeOpen}
+      >
+        <Button variant="ghost" size="sm">
+          <Clock />
+          Snooze
+        </Button>
+      </SnoozeMenu>
+    ),
+    stepper: (
+      <InboxStepper
+        index={index}
+        total={PAGE_ORDER.length}
+        onPrev={() => onStep(index - 1)}
+        onNext={() => onStep(index + 1)}
+      />
+    ),
+    trailing: (
+      <InboxHeaderAction label="Open full page" icon={<ArrowUpRight />} />
+    ),
+  };
+}
+
+/** A task record's stand-in: the app's own record body renders here (RecordPage, not DS). */
+function TaskBody() {
+  return (
+    <div className="flex flex-col gap-5">
+      <AnswerBar
+        status={needs("Was due Mon 7 Dec. How is it going?")}
+        answers={[
+          { id: "done", label: "Done" },
+          { id: "still", label: "Still on it" },
+          { id: "date", label: "New date" },
+          { id: "hand", label: "Hand over" },
+          { id: "blocked", label: "Blocked" },
+        ]}
+        onAnswer={() => {}}
+      />
+      <h2 className="text-2xl font-semibold">Collect signed NDA from Halo</h2>
+      <dl className="grid gap-y-2 text-sm">
+        {[
+          ["Status", "In progress"],
+          ["Due", "Mon 7 Dec · 2 days overdue"],
+          ["Assignee", "Manoj Kumar"],
+          ["Project", "Halo Hotels"],
+        ].map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[8.25rem_1fr]">
+            <dt className="text-muted-foreground">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/**
+ * The Inbox page (decision 35): the list on the left, the opened record on the right with its
+ * answers on top, Snooze and "6 of 13" in the pane's header. J / K walk the list; the stepper's
+ * arrows (and J / K from the pane) move the open item. Under 48rem of its own width only the list
+ * shows.
+ */
+export function inboxPage(): ReactNode {
+  const [active, setActive] = useState<string | null>("nda");
+  const index = active ? PAGE_ORDER.indexOf(active) : -1;
+  const header = paneHeader({
+    index,
+    onStep: (next) => setActive(PAGE_ORDER[next] ?? active),
+  });
+  return (
+    <PageFrame>
+      <InboxSplit
+        list={<PageList active={active} onActive={setActive} />}
+        detail={
+          <InboxDetailPane
+            crumb={[
+              <>
+                <Building2 />
+                Halo Hotels
+              </>,
+              "Tasks",
+              <span key="n" className="tabular-nums">
+                {`#${139}`}
+              </span>,
+            ]}
+            {...header}
+          >
+            {active ? <TaskBody /> : null}
+          </InboxDetailPane>
+        }
+      />
+    </PageFrame>
+  );
+}
+
+/**
+ * Hovering a row, or the open row: the time and dot give way to the inline answer and the ⋯ in
+ * the same box (`ItemTrailing swap`); the meta line keeps its reason whole and the row its height.
+ */
+export function inboxPageRowSwap(): ReactNode {
+  const [active, setActive] = useState<string | null>("join");
+  return (
+    <div className="not-prose h-[24rem] w-96 overflow-hidden rounded-card border bg-background">
+      <TimeZoneProvider
+        timeZone="Asia/Kolkata"
+        dateFormat={{ dateStyle: "dmy", hourCycle: "h23" }}
+      >
+        <PageList active={active} onActive={setActive} />
+      </TimeZoneProvider>
+    </div>
+  );
+}
+
+/** The pane with nothing open: "No item open". */
+export function inboxPageNothingOpen(): ReactNode {
+  return (
+    <PageFrame>
+      <InboxSplit
+        list={<PageList active={null} onActive={() => {}} />}
+        detail={<InboxDetailPane />}
+      />
+    </PageFrame>
+  );
+}
+
+const SCAN_IMAGE =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300"><rect width="520" height="300" rx="16" fill="rgb(251 250 247)"/><text x="36" y="58" font-family="sans-serif" font-size="20" font-weight="700" fill="rgb(107 33 168)">ORCHID RESORTS</text><text x="36" y="200" font-family="serif" font-size="30" fill="rgb(31 41 55)">Sara D'Souza</text><text x="36" y="226" font-family="sans-serif" font-size="16" fill="rgb(107 114 128)">Procurement · Goa</text><text x="36" y="262" font-family="monospace" font-size="15" fill="rgb(55 65 81)">sara.dsouza@orchidresorts.com · +91 98220 41617</text></svg>`,
+  );
+
+/** "2 cards to finish", opened: each scan's review in place (decision 47). */
+export function inboxPageCards({
+  match = true,
+}: { match?: boolean } = {}): ReactNode {
+  const [fields, setFields] = useState(() =>
+    match
+      ? [
+          { key: "name", label: "Name", value: "Sara D'Souza" },
+          { key: "title", label: "Title", value: "Procurement" },
+          { key: "company", label: "Company", value: "Orchid Resorts" },
+          {
+            key: "email",
+            label: "Email",
+            value: "sara.dsouza@orchidresorts.com",
+          },
+          {
+            key: "phone",
+            label: "Phone",
+            value: "+91 98220 41617",
+            uncertain: true,
+          },
+        ]
+      : [
+          { key: "name", label: "Name", value: "Vikram Desai" },
+          {
+            key: "title",
+            label: "Title",
+            value: "Facilities Manager",
+            uncertain: true,
+          },
+          { key: "company", label: "Company", value: "Coral Bay" },
+          { key: "email", label: "Email", value: "vikram.d@coralbay.in" },
+          { key: "phone", label: "Phone", value: "+91 98470 22310" },
+        ],
+  );
+  const [resolution, setResolution] = useState<"update" | "new">("update");
+  const header = paneHeader({ index: 9, onStep: () => {} });
+  return (
+    <PageFrame>
+      <InboxSplit
+        list={<PageList active="cards" onActive={() => {}} />}
+        detail={
+          <InboxDetailPane
+            crumb={[
+              <>
+                <ScanLine />
+                Sales
+              </>,
+              "Cards to finish",
+            ]}
+            {...header}
+          >
+            <div className="flex flex-col gap-5">
+              <div>
+                <p className="flex items-center gap-1.5 text-small text-muted-foreground">
+                  <ScanLine className="size-3.5" />
+                  Card {match ? 1 : 2} of 2 · Scanned Mon 7 Dec at the Orchid
+                  site walk
+                </p>
+                <h2 className="mt-1.5 text-2xl font-semibold">
+                  {fields[0]!.value}
+                </h2>
+              </div>
+              <ScanReview
+                image={SCAN_IMAGE}
+                fields={fields}
+                onFieldChange={(key, value) =>
+                  setFields((all) =>
+                    all.map((f) => (f.key === key ? { ...f, value } : f)),
+                  )
+                }
+                duplicate={
+                  match
+                    ? {
+                        name: "Sara D'Souza",
+                        company: "Orchid Resorts",
+                        changes: [{ label: "Phone", after: "+91 98220 41617" }],
+                      }
+                    : null
+                }
+                note={
+                  match
+                    ? undefined
+                    : "New contact at Coral Bay. Check the title first."
+                }
+                resolution={resolution}
+                onResolutionChange={setResolution}
+                onSave={() => {}}
+                onDiscard={() => {}}
+                onRetry={() => {}}
+                onEnterDetails={() => {}}
+                progress={
+                  match ? (
+                    <>
+                      Next:{" "}
+                      <span className="text-foreground">
+                        Vikram Desai, Coral Bay
+                      </span>
+                    </>
+                  ) : (
+                    "Last card. Saving it clears this item."
+                  )
+                }
+              />
+            </div>
+          </InboxDetailPane>
+        }
+      />
+    </PageFrame>
+  );
+}
+
+/** The second card: a new person, Save contact, "Check this" on the title. */
+export function inboxPageCardsNew(): ReactNode {
+  return inboxPageCards({ match: false });
+}
+
+/** The pane's Snooze, open: the server's choices with their times, then Pick a date and time. */
+export function inboxPageSnooze(): ReactNode {
+  const header = paneHeader({ index: 5, onStep: () => {}, snoozeOpen: true });
+  return (
+    <PageFrame>
+      <InboxSplit
+        list={<PageList active="nda" onActive={() => {}} />}
+        detail={
+          <InboxDetailPane
+            crumb={[
+              <>
+                <Building2 />
+                Halo Hotels
+              </>,
+              "Tasks",
+              `#${139}`,
+            ]}
+            {...header}
+          >
+            <TaskBody />
+          </InboxDetailPane>
+        }
+      />
+    </PageFrame>
   );
 }

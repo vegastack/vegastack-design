@@ -1,0 +1,57 @@
+---
+title: Fill Value
+description: "A field's value by who decided it: smart input sure (dotted), unsure (amber, Check this), you (plain with a lock), or empty."
+audience: public
+registry: fill-value
+status: preview
+since: 0.183.0
+a11y: the lock and the alert icon are named
+preview: fillValue
+---
+
+## Install
+
+<InstallSteps name="fill-value" />
+
+## Usage
+
+```tsx
+import { FillValue } from "@/components/ui/fill-value";
+
+<FillValue fill="sure">Priya Nair</FillValue>;
+```
+
+`FillValue` draws a field's value by who filled it: `sure` dotted, `check` amber with "Check this", `set` plain with a lock (never decided again), `empty` the muted placeholder, `plain` with no smart input. `aiOff` shows every value plain. `reason` is a workspace fact in a tooltip, never model prose. `SuggestionMark` and `fillOf` read a smart input suggestion.
+
+<ComponentPreview name="fillValue" file="components/preview/fill-value.tsx" />
+
+## Examples
+
+### Compact
+
+In a chip, the amber icon stands for "Check this".
+
+<ComponentPreview
+  name="fillValueCompact"
+  file="components/preview/fill-value.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/fill-value.tsx"
+  name="FillValueProps"
+/>
+
+## Accessibility
+
+- "You set this" and "Check this" are named images, so a screen reader hears who decided.
+
+<StatesTested name="fill-value" />
+
+## Do / Don't
+
+<DoDont
+  do="Show a value you set as plain text with its lock."
+  dont="Re-decide a value the person set by hand."
+/>

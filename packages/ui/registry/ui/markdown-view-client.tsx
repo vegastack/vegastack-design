@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.182.1 sha256-//haOl5bW7DZcdm6XXlxejqPwEIgLtPtTRnmgb+2GEg=
+// @vegastack markdown-view@0.182.1 sha256-JwitLln5bASdLE4E0jdsVsV778zHAIOnh/kfWFLS0JQ=
 
 "use client";
 
@@ -596,7 +596,7 @@ export function MarkdownViewEffects({
           data-slot="markdown-find-bar"
           role="search"
           aria-label={labels.label}
-          className="fixed end-4 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] z-50 flex h-8 items-center gap-0.5 rounded-capsule border capsule-scope border-popover-border surface-popup bg-popover ps-2.5 pe-0.5 font-sans text-sm text-popover-foreground shadow-md print:hidden"
+          className="fixed end-4 bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] z-50 flex h-8 items-center gap-0.5 rounded-capsule border corner-scope border-popover-border surface-popup bg-popover ps-2.5 pe-0.5 font-sans text-sm text-popover-foreground shadow-md print:hidden"
           // Escape closes; Enter and Space stay the buttons' own (activate the focused one).
           onKeyDown={(event) => {
             if (event.key === "Escape" && onFindClose) {
@@ -896,7 +896,7 @@ const SELECTION_GAP = 8;
 
 /** `TextEdit`'s menu surface: a single-line floating bar, so a pill. */
 const MENU_SURFACE =
-  "z-50 rounded-capsule border border-popover-border surface-popup bg-popover p-1 text-popover-foreground shadow-md capsule-scope";
+  "z-50 rounded-capsule border border-popover-border surface-popup bg-popover p-1 text-popover-foreground shadow-md corner-scope";
 
 /** Every scrolling ancestor's visible box, intersected with the viewport inside its safe area. */
 function visibleArea(root: HTMLElement, safeTop: number, safeBottom: number) {
@@ -2197,7 +2197,9 @@ export function MarkdownBlockView({
         data-slot="block-view-fallback"
         // Inline: the prose recipe's `pre` margins (a root rule) would beat a class and pad the box.
         style={{ margin: 0 }}
-        className="relative min-h-48 overflow-x-auto px-4 py-3 font-mono text-xs text-muted-foreground"
+        // Wrapped, not scrolled: a scroller here would hold no focusable element, so a keyboard
+        // could not reach its overflow while the view loads.
+        className="relative min-h-48 px-4 py-3 font-mono text-xs whitespace-pre-wrap break-words text-muted-foreground"
       >
         <code>{source}</code>
       </pre>

@@ -1,4 +1,4 @@
-// @vegastack relative-time@0.182.1 sha256-rkYyhun/U2aTsZSdfBFTChsqMqKsMYP9yVxzrucFs3I=
+// @vegastack relative-time@0.182.1 sha256-/ZBydVCCObSVljo0KSUNr4SwkF571iCrZut4vDr2zVs=
 
 "use client";
 
@@ -223,6 +223,9 @@ export function useDateFormat(): DateFormat | undefined {
  * `TimeZoneScript` — a tiny inline script that writes the browser's zone to the `tz` cookie (and
  * rewrites it when the tab becomes visible again), so server renders use the viewer's zone. Render
  * once in the root layout's `<head>` or `<body>`.
+ *
+ * @deprecated Import `TimeZoneScript` from `shell-scripts` (server-safe, beside the shell's state
+ * script). Kept here so existing imports still compile; removed in R2 (DS-3.11).
  *
  * @example
  * <head>

@@ -74,7 +74,7 @@ the host gives, the first of: a question (`question`, `choices`, `onAnswer`), an
 access (`blockedReason`, `onReconnect` or `onGiveAccess`), a pause (`pausedReason`, `onResume`) or a
 stop (`stoppedBy`, `finishedAt`, `changeCount`); the reason is its sentence and
 its action, under the one word Needs you. A Done card, or a failed or stopped one, whose agent was
-disconnected since takes `disconnected` and adds it to its sentence (with Reconnect when
+disconnected since takes `disconnected` and adds it to its sentence (with Sign in again when
 `onReconnect` is set and there is no other action). `reasonHelp` (a Learn more link) follows a
 pause's, a failure's or a missing access's reason, outside a failure's quotes. `questionWait` tells a viewer who may not answer the question whom it waits on
 ("Waiting on Priya to answer."), unquoted, after the question's words or alone when they aren't shown.
@@ -104,9 +104,9 @@ defaults shown here.
 The same card in each of the four states: Queued with Stop, and with the host's hint after a while
 (and a long name that truncates); Working with its progress; Needs you with each reason it can
 carry — a question with one-tap answers and Reply…, an approval with Approve and Decline (or Review
-when it is decided elsewhere), a failure with Try again, a missing access with Reconnect for the owner
+when it is decided elsewhere), a failure with Try again, a missing access with Sign in again for the owner
 or Give access for a viewer who can share, a pause with Resume, a stop with what stays; and Done with its date, run time, closing message and Mark task done — and a Done card whose
-agent has since been disconnected, with Reconnect. Only a question or an approval sits on the chat
+agent has since been disconnected, with Sign in again. Only a question or an approval sits on the chat
 card surface. A run's Undo shows disabled with its reason when the run can't be undone. Only Needs
 you rings the avatar (`AgentStateRing`) and lifts the card (`data-attention`).
 

@@ -1,0 +1,119 @@
+// @vegastack hero-surface@0.176.0 sha256-PAlut/Nx5eoBtwsePnWmLE5T1TPpfqER2iQmIUoNJM0=
+
+"use client";
+
+import * as React from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { cn } from "@vegastack/design";
+
+/* ------------------------------------------------------------------------------------------------
+ * HeroSurface — the one highlighted ground of a screen (DS-2.27; decisions 26, 63): the check-in
+ * card on Home, a first-run or creation hero, the download page. Three grounds, all on the
+ * `surface-*` utilities and the `hero-*` tokens (DS-2.5):
+ *
+ *   aurora      three soft colour fields drifting slowly, with a faint grain (the default)
+ *   conic       a slow ring of light around a calm centre
+ *   grain-soft  a still, warm two-tone wash under the same faint grain
+ *
+ * `tone` recolours the aurora's fields: `accent` (`hero-a/b/c`), `lilac` or `warm`. The ground has
+ * no edge (63) and carries `hero-ink`. Movement stops while the surface is off screen (an
+ * IntersectionObserver sets `data-offscreen`), under reduced motion and in print, and with
+ * `moving={false}`. One per screen: two moving grounds compete for the eye.
+ * ----------------------------------------------------------------------------------------------*/
+
+/** The hero grounds. */
+export type HeroSurfaceVariant = "aurora" | "conic" | "grain-soft";
+/** The aurora's colour fields: the accent's (`hero-a/b/c`), lilac or warm. */
+export type HeroSurfaceTone = "accent" | "lilac" | "warm";
+
+/** Props accepted by `HeroSurface`. */
+export interface HeroSurfaceProps extends useRender.ComponentProps<"div"> {
+  /** The ground. @default "aurora" */
+  variant?: HeroSurfaceVariant;
+  /** The aurora's colour fields; `conic` and `grain-soft` keep their own colours. @default "accent" */
+  tone?: HeroSurfaceTone;
+  /** The ground drifts (aurora) or turns (conic); `false` holds a still frame. @default true */
+  moving?: boolean;
+}
+
+const VARIANT: Record<HeroSurfaceVariant, string> = {
+  aurora: "surface-aurora",
+  conic: "surface-conic",
+  // The design's warm grain wears the aurora's faint grain (18% in overlay) over its wash.
+  "grain-soft":
+    "surface-grain-soft surface-grain [--grain-opacity:var(--pattern-aurora-grain)] [--grain-blend:overlay] dark:[--grain-blend:overlay]",
+};
+
+/** Each tone re-points the aurora's three fields. */
+const TONE: Record<HeroSurfaceTone, string | undefined> = {
+  accent: undefined,
+  lilac:
+    "[--color-hero-a:var(--hero-lilac-a)] [--color-hero-b:var(--hero-lilac-b)] [--color-hero-c:var(--hero-lilac-c)]",
+  warm: "[--color-hero-a:var(--hero-warm-a)] [--color-hero-b:var(--hero-warm-b)] [--color-hero-c:var(--hero-warm-c)]",
+};
+
+/**
+ * `HeroSurface` — a screen's one highlighted ground: aurora, conic or a soft warm grain, moving
+ * slowly and pausing off screen. Lay the content on it; set the corner and padding yourself.
+ *
+ * @example
+ * <HeroSurface className="rounded-card p-5">
+ *   <p className="font-serif text-xl">What's the one thing that would make today a win?</p>
+ *   <Button shape="pill">Start check-in</Button>
+ * </HeroSurface>
+ * <HeroSurface variant="conic" render={<section />} className="rounded-card p-8">…</HeroSurface>
+ */
+export function HeroSurface({
+  variant = "aurora",
+  tone = "accent",
+  moving = true,
+  className,
+  render,
+  ref,
+  ...props
+}: HeroSurfaceProps) {
+  const localRef = React.useRef<HTMLDivElement | null>(null);
+  const animated = moving && variant !== "grain-soft";
+
+  // Pause the drift while the ground is off screen: the attribute is set on the element itself, so
+  // scrolling never re-renders the content.
+  React.useEffect(() => {
+    const element = localRef.current;
+    if (!animated || element == null) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry)
+        element.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      element.removeAttribute("data-offscreen");
+    };
+  }, [animated]);
+
+  return useRender({
+    defaultTagName: "div",
+    ref: ref ? [ref, localRef] : localRef,
+    render,
+    props: mergeProps<"div">(
+      {
+        ...({ "data-slot": "hero-surface" } as React.ComponentProps<"div">),
+        className: cn(
+          "relative isolate overflow-hidden",
+          VARIANT[variant],
+          variant === "aurora" && TONE[tone],
+          !moving && "animate-none",
+          className,
+        ),
+      },
+      props,
+    ),
+    state: {
+      variant,
+      tone,
+      moving: animated,
+    },
+  });
+}

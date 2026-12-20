@@ -1,4 +1,4 @@
-// @vegastack home@0.182.1 sha256-g+ubf5ZjLlEu3EB7cQzG8UlLNPas2dJDzphu5alVpy8=
+// @vegastack home@0.182.1 sha256-UA8X1l/kx6IVTzs3SSFQuQx3dKd6nYKdtNX3mWdaffc=
 
 "use client";
 
@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   CalendarClock,
   Calendar as CalendarIcon,
-  CheckCheck,
   ChevronDown,
   Circle,
   Clock,
@@ -17,7 +16,6 @@ import {
   Hourglass,
   Lightbulb,
   MessageSquare,
-  Mic,
   MoreHorizontal,
   Quote,
   Scale,
@@ -45,22 +43,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
+import { HeroSurface } from "@/components/ui/hero-surface";
 import { AppLink } from "@/components/ui/link-provider";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
 import { SplitChip, SplitChipButton } from "@/components/ui/record-chip";
 import {
   AnswerPair,
-  RespondMenu,
+  AnswerMenu,
   type AnswerField,
   type AnswerInput,
   type LoadAnswerPeople,
   type RequestAnswer,
-} from "@/components/ui/respond";
+} from "@/components/ui/answer-menu";
+import { MetaStatus } from "@/components/ui/meta-line";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 
@@ -145,12 +142,12 @@ function HomeMenu({
 }
 
 /**
- * A leaving card fades on `duration-fast` and its row collapses to nothing: the outer element (no
+ * A leaving card fades on `duration-quick` and its row collapses to nothing: the outer element (no
  * padding of its own) shrinks its one grid row to `0fr`, and its child clips. It is `inert`, so it
  * leaves the tab order at once.
  */
 const LEAVING_CLASS =
-  "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,flex-basis,margin,opacity] duration-fast ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
+  "grid min-w-0 grid-rows-[1fr] transition-[grid-template-rows,flex-basis,margin,opacity] duration-quick ease-exit data-leaving:pointer-events-none data-leaving:grid-rows-[0fr] data-leaving:opacity-0";
 
 /* ------------------------------------------------------------------ frame */
 
@@ -165,18 +162,25 @@ export interface HomeFrameProps extends Omit<
   composer?: React.ReactNode;
   /** The For you line (`HomeForYouCount`), at the end of the Your work heading. @default undefined */
   forYouCount?: React.ReactNode;
-  /** Your work (`WorkList`). @default undefined */
+  /** Your work (`WorkRow`s, or `WorkList` with `WorkCard`s). @default undefined */
   work?: React.ReactNode;
   /** The Check-in card (`CheckInCard`). @default undefined */
   checkIn?: React.ReactNode;
-  /** Quick actions, under the Check-in card. @default undefined */
+  /**
+   * Quick actions, under the Check-in card at the column's own gap.
+   * @deprecated Home's quick actions move into the one Create menu (decision 62); the slot goes
+   * once the app stops passing it.
+   * @default undefined
+   */
   quickActions?: React.ReactNode;
   /** Today (`TodayList`). @default undefined */
   today?: React.ReactNode;
-  /** My reports (`ReportsList`). @default undefined */
+  /** My reports (`ReportsList`), under Your work. @default undefined */
   reports?: React.ReactNode;
-  /** For you today (`ForYouTodayList`). @default undefined */
+  /** For you today (`ForYouTodayList`), and Your week (`YourWeekCard`) above it. @default undefined */
   forYouToday?: React.ReactNode;
+  /** The thought for the day (`EndQuote`), ending the page under both columns. @default undefined */
+  endQuote?: React.ReactNode;
 }
 
 /** True when a slot was given something to draw. */
@@ -201,19 +205,19 @@ function Slot({
 }
 
 /**
- * HomeFrame — Home's layout. The DOM is the narrow reading order — the opening, the composer, the
- * Check-in card, quick actions, Today, My reports, Your work, For you today — so focus follows what
- * a narrow frame shows. Wide (the frame wider than 860px) places Your work under the opening on the
- * left, scrolling with the page, and the rest in a 304px column on the right that stays in place
- * (For you today drawn at the column's end there; the narrow copy after Your work is hidden). The
- * column sticks `--home-frame-top` below the scroll area's top (a bar that overlaps it) and is never
- * taller than `--home-frame-height` (the scroll area's height) less that offset; set both on the
- * frame (`style`), defaulting to 0 and the window's height.
+ * HomeFrame — Home's layout, one page scroll: nothing in it sticks or scrolls on its own. The DOM
+ * is the narrow reading order — the opening, the composer, the Check-in card, Today, Your work, My
+ * reports, For you today, then the quote — so focus follows what a narrow frame shows. Wide (the
+ * frame wider than 860px) places Your work and My reports under the opening on the left and the
+ * rest in a 19rem column on the right (For you today drawn at the column's end there; the narrow
+ * copy after My reports is hidden); both columns move with the page, and the quote ends the page
+ * under both.
  *
  * @example
- * <HomeFrame opening={<HomeOpening date="Saturday 12 December">…</HomeOpening>}
- *   forYouCount={<HomeForYouCount count={4} href="/for-you" />} work={<WorkList>…</WorkList>}
- *   checkIn={<CheckInCard purpose="Plan your day" onType={type} onSpeak={speak} />} />
+ * <HomeFrame opening={<HomeOpening date="Wednesday 9 December">…</HomeOpening>}
+ *   forYouCount={<HomeForYouCount count={13} href="/inbox" />} work={<WorkRow … />}
+ *   checkIn={<CheckInCard purpose="How does today look, with Kestrel at 11?" onStart={start} />}
+ *   endQuote={<EndQuote quote="Well done is better than well said." author="Benjamin Franklin" />} />
  */
 export function HomeFrame({
   opening,
@@ -225,29 +229,24 @@ export function HomeFrame({
   today,
   reports,
   forYouToday,
+  endQuote,
   className,
   ...props
 }: HomeFrameProps) {
   const hasTop = given(opening) || given(composer);
+  const hasMain = given(work) || given(reports);
   const hasRail =
-    given(checkIn) ||
-    given(quickActions) ||
-    given(today) ||
-    given(reports) ||
-    given(forYouToday);
+    given(checkIn) || given(quickActions) || given(today) || given(forYouToday);
   const workHeadingId = React.useId();
   return (
     <div
       data-slot="home-frame"
-      className={cn(
-        "@container/home-frame w-full [--home-frame-height:100dvh] [--home-frame-top:0rem]",
-        className,
-      )}
+      className={cn("@container/home-frame w-full", className)}
       {...props}
     >
       <div
         data-slot="home-frame-grid"
-        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:grid-rows-[auto_1fr] @min-[53.8125rem]/home-frame:gap-x-14"
+        className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:grid @min-[53.8125rem]/home-frame:grid-cols-[minmax(0,1fr)_19rem] @min-[53.8125rem]/home-frame:grid-rows-[auto_1fr] @min-[53.8125rem]/home-frame:gap-x-14 @min-[53.8125rem]/home-frame:gap-y-10"
       >
         {hasTop ? (
           <div
@@ -261,61 +260,58 @@ export function HomeFrame({
         {hasRail ? (
           <div
             data-slot="home-frame-aside"
-            className="min-w-0 @min-[53.8125rem]/home-frame:sticky @min-[53.8125rem]/home-frame:top-(--home-frame-top) @min-[53.8125rem]/home-frame:col-start-2 @min-[53.8125rem]/home-frame:row-span-2 @min-[53.8125rem]/home-frame:row-start-1 @min-[53.8125rem]/home-frame:self-start"
+            className="flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-2 @min-[53.8125rem]/home-frame:row-span-2 @min-[53.8125rem]/home-frame:row-start-1 @min-[53.8125rem]/home-frame:gap-9"
           >
-            <div
-              data-slot="home-frame-aside-scroll"
-              className="flex flex-col gap-8 @min-[53.8125rem]/home-frame:relative @min-[53.8125rem]/home-frame:max-h-[calc(var(--home-frame-height)-var(--home-frame-top))] @min-[53.8125rem]/home-frame:gap-9 @min-[53.8125rem]/home-frame:overflow-y-auto"
+            <Slot name="check-in">{checkIn}</Slot>
+            <Slot name="quick-actions">{quickActions}</Slot>
+            <Slot name="today">{today}</Slot>
+            <Slot
+              name="for-you-today"
+              className="hidden @min-[53.8125rem]/home-frame:block"
             >
-              <Slot name="check-in">{checkIn}</Slot>
-              {/* Quick actions tuck up under the Check-in card only when there is one: as the rail's
-                  first item the pull would clip them at the top of its scroll box. */}
-              <Slot
-                name="quick-actions"
-                className={
-                  given(checkIn)
-                    ? "@min-[53.8125rem]/home-frame:-mt-6"
-                    : undefined
-                }
-              >
-                {quickActions}
-              </Slot>
-              <Slot name="today">{today}</Slot>
-              <Slot name="reports">{reports}</Slot>
-              <Slot
-                name="for-you-today"
-                className="hidden @min-[53.8125rem]/home-frame:block"
-              >
-                {forYouToday}
-              </Slot>
-            </div>
+              {forYouToday}
+            </Slot>
           </div>
         ) : null}
-        {given(work) ? (
-          <section
-            aria-labelledby={workHeadingId}
-            data-slot="home-frame-work"
+        {hasMain ? (
+          <div
+            data-slot="home-frame-main"
             className={cn(
-              "flex min-w-0 flex-col gap-3 @min-[53.8125rem]/home-frame:col-start-1",
+              "flex min-w-0 flex-col gap-8 @min-[53.8125rem]/home-frame:col-start-1 @min-[53.8125rem]/home-frame:gap-10",
               hasTop
                 ? "@min-[53.8125rem]/home-frame:row-start-2"
                 : "@min-[53.8125rem]/home-frame:row-start-1",
             )}
           >
-            <div className="flex min-h-7 items-center justify-between gap-3">
-              <h2 id={workHeadingId} className="text-lg font-semibold">
-                Your work
-              </h2>
-              {forYouCount}
-            </div>
-            {work}
-          </section>
+            {given(work) ? (
+              <section
+                aria-labelledby={workHeadingId}
+                data-slot="home-frame-work"
+                className="flex min-w-0 flex-col gap-3"
+              >
+                <div className="flex min-h-7 items-center justify-between gap-3">
+                  <h2 id={workHeadingId} className="text-lg font-semibold">
+                    Your work
+                  </h2>
+                  {forYouCount}
+                </div>
+                {work}
+              </section>
+            ) : null}
+            <Slot name="reports">{reports}</Slot>
+          </div>
         ) : null}
         <Slot
           name="for-you-today-narrow"
           className="@min-[53.8125rem]/home-frame:hidden"
         >
           {forYouToday}
+        </Slot>
+        <Slot
+          name="end-quote"
+          className="pt-6 pb-4 @min-[53.8125rem]/home-frame:col-span-2 @min-[53.8125rem]/home-frame:pt-4"
+        >
+          {endQuote}
         </Slot>
       </div>
     </div>
@@ -382,7 +378,7 @@ export function HomeOpening({
       ) : (
         <p
           data-slot="home-opening-text"
-          className="max-w-[65ch] text-base text-pretty text-foreground"
+          className="max-w-[65ch] text-base text-foreground"
         >
           {children}
         </p>
@@ -520,15 +516,15 @@ export function ConversationOpening({
           <>
             <h2
               data-slot="conversation-opening-title"
-              // TYP-22's one serif role (32/40), the same line a Library title reads in.
-              className="text-reading-title text-balance text-foreground"
+              // The greeting line, serif 28/34 (text-display-sm, decision 60).
+              className="text-display-sm text-foreground"
             >
               {title}
             </h2>
             {children != null ? (
               <p
                 data-slot="conversation-opening-text"
-                className="max-w-[65ch] text-base text-pretty text-muted-foreground"
+                className="max-w-[65ch] text-base text-muted-foreground"
               >
                 {children}
               </p>
@@ -699,11 +695,10 @@ export interface WorkListProps extends React.ComponentProps<"div"> {
   /** The words, for a caller that counts differently. @default WORK_LIST_LABELS */
   labels?: Partial<WorkListLabels>;
   /**
-   * The empty state's pixel mark (`EmptyHeroMark` at `sm`, L27) in place of the check tile.
-   * Leave it out for the tile.
+   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
    * @default undefined
    */
-  mark?: EmptyHeroMarkName;
+  mark?: string;
 }
 
 /** The words of {@link WorkList}. */
@@ -719,7 +714,7 @@ export const WORK_LIST_LABELS: WorkListLabels = {
 
 /**
  * WorkList — Your work: one bordered surface whose cards open in place, a line saying how many
- * more wait, and "You're all caught up" when there is nothing.
+ * more wait, and "Nothing needs you right now." when there is nothing.
  *
  * @example
  * <WorkList more={3}>
@@ -731,7 +726,8 @@ export function WorkList({
   more,
   next,
   labels: labelsProp,
-  mark,
+  // Deprecated and not drawn; kept off the DOM.
+  mark: _mark,
   className,
   ...props
 }: WorkListProps) {
@@ -744,25 +740,13 @@ export function WorkList({
       {...props}
     >
       {empty ? (
-        <div
+        <Empty
+          tier="page"
+          art="sketch-tasks"
           data-slot="work-list-empty"
-          className="flex flex-col items-center gap-2 rounded-card border border-dashed border-border px-6 py-12 text-center"
-        >
-          {mark ? (
-            <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
-          ) : (
-            <span
-              aria-hidden
-              className="mb-1 flex size-10 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-5"
-            >
-              <CheckCheck />
-            </span>
-          )}
-          <p className="text-base font-semibold">You’re all caught up</p>
-          {next ? (
-            <p className="text-sm text-muted-foreground">Next: {next}.</p>
-          ) : null}
-        </div>
+          title="Nothing needs you right now."
+          description={next ? `Enjoy it. Next up: ${next}.` : undefined}
+        />
       ) : (
         <ul
           role="list"
@@ -846,7 +830,7 @@ export interface WorkCardBaseProps extends Omit<
   open: boolean;
   /** Opens or closes it. */
   onOpenChange: (open: boolean) => void;
-  /** Discuss with your Assistant. @default undefined */
+  /** Ask about this. @default undefined */
   onDiscuss?: () => void;
   /** Snooze, beside the ⋯ button; the app passes DS-5's choices. @default undefined */
   snooze?: WorkCardSnooze;
@@ -895,9 +879,9 @@ export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
 
 /**
  * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile, the title
- * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the title
- * large, its line and facts, the answers (one or two as `AnswerPair`, three or more as
- * `RespondMenu`) and the source; Snooze and the ⋯ menu (Discuss with your Assistant, Not useful,
+ * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the same
+ * title (one style open and closed; it wraps instead of truncating), its line and facts, the answers (one or two as `AnswerPair`, three or more as
+ * `RespondMenu`) and the source; Snooze and the ⋯ menu (Ask about this, Not useful,
  * Don't show this kind) in its head. Once Discuss has started a thread, `thread` is its row under
  * the card, in the text column.
  *
@@ -963,7 +947,7 @@ export function WorkCard({
             {onDiscuss ? (
               <DropdownMenuItem onClick={onDiscuss}>
                 <MessageSquare />
-                Discuss with your Assistant
+                Ask about this
               </DropdownMenuItem>
             ) : null}
             {onDiscuss && (onNotUseful || onHideKind) ? (
@@ -1042,7 +1026,8 @@ export function WorkCard({
             >
               {open ? (
                 <>
-                  <span className="text-lg font-semibold break-words text-foreground">
+                  {/* One title style open and closed (TYP-20): opening only lets it wrap. */}
+                  <span className="text-base font-medium break-words text-foreground">
                     {title}
                   </span>
                   <span className="text-sm text-muted-foreground">
@@ -1145,7 +1130,7 @@ export function WorkCard({
                       loadPeople={loadPeople}
                     />
                   ) : (
-                    <RespondMenu
+                    <AnswerMenu
                       answers={answers}
                       fields={fields}
                       onAnswer={onAnswer}
@@ -1213,6 +1198,175 @@ export function WorkCardSkeleton({
   );
 }
 
+/* ---------------------------------------------------------------- work row */
+
+/** The 11 tag hues a status word can wear in place of its state's colour. */
+type WorkRowHue =
+  | "blue"
+  | "cyan"
+  | "green"
+  | "lime"
+  | "yellow"
+  | "orange"
+  | "red"
+  | "pink"
+  | "magenta"
+  | "purple"
+  | "gray";
+
+/**
+ * A row's status as words: the `MetaLine` status shape ("Needs you · reason"), drawn by
+ * `MetaStatus`. The word takes its state's colour (needs orange, working the accent, done green,
+ * failed red, muted grey) unless `tone` names another.
+ */
+export interface WorkRowStatus {
+  /** The state, for the word's colour. @default "muted" */
+  state?: "needs" | "working" | "done" | "failed" | "muted";
+  /** The status word ("Needs you", "Working", "3 finished"). */
+  word: string;
+  /** Why, after the word in the muted ink ("Priya asks for it before the quarter ends"). @default undefined */
+  reason?: React.ReactNode;
+  /** A colour in place of the state's. @default undefined */
+  tone?: "warning" | "info" | "success" | "destructive" | "muted" | WorkRowHue;
+  /** A mark before the word. @default undefined */
+  icon?: React.ReactNode;
+}
+
+/** Props for {@link WorkRow}. */
+export interface WorkRowProps extends Omit<
+  React.ComponentProps<"div">,
+  "title" | "children"
+> {
+  /** The row's title, one line closed and open alike. */
+  title: React.ReactNode;
+  /** The leading mark: the row's state (`StatusGlyph`), an avatar or a logo. @default undefined */
+  lead?: React.ReactNode;
+  /** The status as words under the title ("Needs you · reason"). @default undefined */
+  status?: WorkRowStatus;
+  /**
+   * The trailing fact (a time, "Mon") or an action (a Start pill), at the row's end; the row's ⋯
+   * takes the fact's place on hover through `ItemTrailing swap`. @default undefined
+   */
+  trailing?: React.ReactNode;
+  /** Open: the body shows under the title. @default false */
+  open?: boolean;
+  /** Opens or closes it; the whole row is its trigger when it has a body. @default undefined */
+  onOpenChange?: (open: boolean) => void;
+  /** The body, aligned to the title's text edge: what opening the row shows. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * WorkRow — one row of Your work, plain on the page (no card): a leading state mark, the title and
+ * its status as words ("Needs you · Priya asks for it before the quarter ends"), a trailing fact.
+ * A row with a body opens in place: the title keeps its one style (14/20 medium), the body slides
+ * open under it at the title's text edge, and the row keeps a faint fill while open. Hover fills
+ * are inset rows (`rounded-item`).
+ *
+ * @example
+ * <WorkRow lead={<StatusGlyph state="needs" />} title="Approve 12% discount on the Halo quote"
+ *   status={{ state: "needs", word: "Needs you", reason: "Priya asks for it before the quarter ends" }}
+ *   trailing="09:05" open={open} onOpenChange={setOpen}>
+ *   <AnswerPair … />
+ * </WorkRow>
+ */
+export function WorkRow({
+  title,
+  lead,
+  status,
+  trailing,
+  open = false,
+  onOpenChange,
+  children,
+  className,
+  ...props
+}: WorkRowProps) {
+  const body = given(children);
+  const head = (
+    <>
+      <span
+        data-slot="work-row-title"
+        className="block truncate text-sm font-medium text-foreground"
+      >
+        {title}
+      </span>
+      {status ? (
+        <MetaStatus
+          {...status}
+          data-slot="work-row-status"
+          className="text-xs text-muted-foreground"
+        />
+      ) : null}
+    </>
+  );
+  const row = (
+    <>
+      {lead != null ? (
+        <span
+          data-slot="work-row-lead"
+          className="flex shrink-0 items-center group-data-open/work-row:h-5"
+        >
+          {lead}
+        </span>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {body ? (
+          // The whole row opens it: the trigger's ::after covers the row; the body and the
+          // trailing slot sit above it.
+          <CollapsibleTrigger
+            data-slot="work-row-trigger"
+            className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-['']"
+          >
+            {head}
+          </CollapsibleTrigger>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-0.5">{head}</div>
+        )}
+        {body ? (
+          <CollapsibleContent
+            data-slot="work-row-body"
+            className="relative min-w-0"
+          >
+            <div className="pt-3 pb-1">{children}</div>
+          </CollapsibleContent>
+        ) : null}
+      </div>
+      {trailing != null ? (
+        <span
+          data-slot="work-row-trailing"
+          className="relative flex shrink-0 items-center text-xs text-muted-foreground tabular-nums group-data-open/work-row:h-5"
+        >
+          {trailing}
+        </span>
+      ) : null}
+    </>
+  );
+  const rowClass = cn(
+    "group/work-row relative flex min-w-0 gap-3 rounded-item px-3 py-2 transition-colors duration-quick hover:bg-state-hover",
+    open ? "items-start bg-state-hover/60" : "items-center",
+    body && "has-[[data-slot=work-row-trigger]:focus-visible]:bg-state-hover",
+    className,
+  );
+  if (!body)
+    return (
+      <div data-slot="work-row" className={rowClass} {...props}>
+        {row}
+      </div>
+    );
+  return (
+    <Collapsible
+      data-slot="work-row"
+      data-open={open ? "" : undefined}
+      open={open}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      className={rowClass}
+      {...props}
+    >
+      {row}
+    </Collapsible>
+  );
+}
+
 /* ---------------------------------------------------------------- check-in */
 
 /** The moment a check-in asks about, in place of its purpose. */
@@ -1227,44 +1381,73 @@ export interface CheckInMoment {
 
 /** Props for {@link CheckInCard}. */
 export interface CheckInCardProps extends React.ComponentProps<"div"> {
-  /** What the check-in is for, one line ("Plan your day"). */
+  /**
+   * `hero` is Home's one hero surface (Aurora, no edge); `default` the same card on the quiet tonal
+   * surface, for anywhere but Home's right column.
+   * @default "hero"
+   */
+  tone?: "default" | "hero";
+  /**
+   * The line for the time of day: the question the Assistant wrote for today ("How does today
+   * look, with Kestrel at 11?"), or what a check-in is before it has one.
+   */
   purpose: string;
-  /** The evening check-in: the sunset icon. @default false */
+  /** The evening check-in: the sunset icon on the `default` tone. @default false */
   evening?: boolean;
-  /** The streak, at the end of the top line ("5 days"). @default undefined */
+  /** The streak, in the card's top-right corner (a `StreakCount`). @default undefined */
   streak?: React.ReactNode;
   /** A moment to ask about: its question and context take the purpose's place. @default undefined */
   moment?: CheckInMoment;
-  /** When the last one was ("2 hours ago"): "Last check-in {lastCheckIn}". @default undefined */
+  /** When the last one was ("yesterday at 18:10"): "Last check-in {lastCheckIn}" under the button. @default undefined */
   lastCheckIn?: string;
-  /** Speak or type: opens the check-in to type. */
-  onType: () => void;
-  /** The mic: opens the check-in speaking. */
-  onSpeak: () => void;
-  /** The check-in is opening. @default false */
+  /**
+   * Start check-in: opens the check-in itself (its own thread, the big mic ready). Nothing opens
+   * inside the card.
+   * @default undefined
+   */
+  onStart?: () => void;
+  /**
+   * What Start did before `onStart`: opened the check-in to type.
+   * @deprecated The card has no Speak or type row; pass `onStart`. Start calls it when neither
+   * `onStart` nor `onSpeak` is given.
+   * @default undefined
+   */
+  onType?: () => void;
+  /**
+   * What the card's mic did before `onStart`: opened the check-in speaking.
+   * @deprecated The card has no mic (decision 3); pass `onStart`. Start calls it when `onStart`
+   * is not given.
+   * @default undefined
+   */
+  onSpeak?: () => void;
+  /** The check-in is opening: Start shows its spinner. @default false */
   pending?: boolean;
-  /** Offline: the row cannot start one. @default false */
+  /** Offline: Start is disabled. @default false */
   disabled?: boolean;
-  /** A skeleton in the card. @default false */
+  /** A skeleton in the card, at the card's height. @default false */
   loading?: boolean;
 }
 
 /**
- * CheckInCard — the only way into the day's check-in on Home (its look follows the design refresh,
- * decision 2, COL-28): "Check-in" with the streak at the end, what it is
- * for (or a moment's question with its context), and the Speak or type row: a field-like capsule
- * that opens it to type and a round mic that opens it speaking.
+ * CheckInCard — the only way into the day's check-in on Home, and Home's one hero surface (Aurora,
+ * decision 26; no edge, decision 63; no mic, decision 3). The kicker "Check-in" with the streak in
+ * the top-right corner, the line for the time of day in the serif (or a moment's question with its
+ * context), the inverted Start check-in pill and, under it, the quiet "Last check-in …" line.
+ * Start opens the check-in itself, which opens on its big mic; nothing opens inside the card.
+ * Offline, Start is disabled.
  *
  * @example
- * <CheckInCard purpose="Plan your day" streak="5 days" lastCheckIn="yesterday"
- *   onType={() => open("type")} onSpeak={() => open("speak")} />
+ * <CheckInCard purpose="How does today look, with Kestrel at 11?"
+ *   streak={<StreakCount count={12} />} lastCheckIn="yesterday at 18:10" onStart={start} />
  */
 export function CheckInCard({
+  tone = "hero",
   purpose,
   evening = false,
   streak,
   moment,
   lastCheckIn,
+  onStart,
   onType,
   onSpeak,
   pending = false,
@@ -1273,31 +1456,41 @@ export function CheckInCard({
   className,
   ...props
 }: CheckInCardProps) {
+  const hero = tone === "hero";
   const TimeIcon = evening ? Sunset : Sun;
-  return (
-    <div
-      data-slot="check-in-card"
-      data-moment={moment ? "" : undefined}
-      aria-busy={pending || loading || undefined}
-      className={cn(
-        "flex flex-col gap-3 rounded-card bg-state-tile p-4 text-foreground",
-        className,
-      )}
-      {...props}
-    >
-      <div className="flex min-h-7 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <TimeIcon aria-hidden className="size-3.5" />
+  const start = onStart ?? onSpeak ?? onType;
+  const rootProps = {
+    "data-slot": "check-in-card",
+    "data-tone": tone,
+    "data-evening": evening ? "" : undefined,
+    "data-moment": moment ? "" : undefined,
+    "aria-busy": pending || loading || undefined,
+    ...props,
+  };
+  const rootClass = cn(
+    "flex min-w-0 flex-col rounded-card p-5",
+    hero ? "text-hero-ink" : "bg-state-tile text-foreground",
+    className,
+  );
+  const content = (
+    <>
+      <div
+        className={cn(
+          "flex min-h-5 items-center gap-1.5 text-xs font-medium",
+          hero ? "text-hero-ink-muted" : "text-muted-foreground",
+        )}
+      >
+        {hero ? null : <TimeIcon aria-hidden className="size-3.5" />}
         <span>Check-in</span>
         {streak != null || moment ? (
           <span className="ms-auto flex items-center gap-1">
             {streak != null ? (
-              <span data-slot="check-in-card-streak">{streak}</span>
+              <span data-slot="check-in-card-streak" className="tabular-nums">
+                {streak}
+              </span>
             ) : null}
             {moment ? (
-              <HomeMenu
-                label="Check-in actions"
-                className="-me-1.5 text-muted-foreground"
-              >
+              <HomeMenu label="Check-in actions" className="-me-1.5">
                 <DropdownMenuItem onClick={moment.onDismiss}>
                   Dismiss
                 </DropdownMenuItem>
@@ -1307,56 +1500,66 @@ export function CheckInCard({
         ) : null}
       </div>
       {loading ? (
-        <div aria-hidden className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-10 w-full rounded-capsule" />
+        <div aria-hidden className="mt-2 flex flex-col">
+          <Skeleton className="my-1 h-5 w-3/4" />
+          <Skeleton className="mt-4 h-9 w-32 rounded-capsule" />
+          <Skeleton className="mt-3 h-4 w-36" />
         </div>
       ) : (
         <>
-          {moment ? (
-            <div className="flex flex-col gap-1">
-              <p className="text-base font-medium">{moment.question}</p>
-              {moment.context ? (
-                <div className="text-sm text-muted-foreground">
-                  {moment.context}
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <p className="text-base font-medium">{purpose}</p>
-          )}
-          <div
-            data-slot="check-in-card-input"
-            className="flex items-center gap-2"
+          <p
+            data-slot="check-in-card-purpose"
+            className="mt-2 font-serif text-xl"
           >
-            <Button
-              variant="outline"
-              data-slot="check-in-card-type"
-              disabled={disabled || pending}
-              onClick={onType}
-              className="h-10 min-w-0 flex-1 justify-start rounded-capsule bg-card px-4 font-normal text-muted-foreground hover:bg-card dark:bg-card"
+            {moment ? moment.question : purpose}
+          </p>
+          {moment?.context ? (
+            <div
+              className={cn(
+                "mt-1 text-sm",
+                hero ? "text-hero-ink-muted" : "text-muted-foreground",
+              )}
             >
-              <span className="truncate">Speak or type</span>
-            </Button>
+              {moment.context}
+            </div>
+          ) : null}
+          <div className="mt-4 flex items-center gap-2">
             <Button
-              size="icon"
-              data-slot="check-in-card-speak"
-              aria-label="Speak"
-              disabled={disabled}
+              size="lg"
+              shape="pill"
+              data-slot="check-in-card-start"
+              disabled={disabled || !start}
               loading={pending}
-              onClick={onSpeak}
-              className="size-10 rounded-capsule"
+              onClick={start}
+              className="bg-foreground px-4 text-background hover:bg-foreground/90"
             >
-              <Mic />
+              Start check-in
             </Button>
           </div>
           {lastCheckIn ? (
-            <p className="text-xs text-muted-foreground">
+            <p
+              data-slot="check-in-card-last"
+              className={cn(
+                "mt-3 text-xs",
+                hero ? "text-hero-ink-muted" : "text-muted-foreground",
+              )}
+            >
               Last check-in {lastCheckIn}
             </p>
           ) : null}
         </>
       )}
+    </>
+  );
+  // The hero's ground is the one HeroSurface (DS-2.27; decision 26): the aurora on the hero
+  // tokens, no edge (63), its ink `hero-ink`.
+  return hero ? (
+    <HeroSurface variant="aurora" {...rootProps} className={rootClass}>
+      {content}
+    </HeroSurface>
+  ) : (
+    <div {...rootProps} className={rootClass}>
+      {content}
     </div>
   );
 }
@@ -1701,7 +1904,7 @@ export interface ForYouTodayListProps extends React.ComponentProps<"section"> {
 }
 
 /**
- * ForYouTodayList — For you today: the heading with "Chosen by your Assistant", then its cards,
+ * ForYouTodayList — For you today: the heading, then its cards,
  * one column in the rail, two columns in a narrow frame and a row that scrolls sideways at 520px
  * and below.
  *
@@ -1728,9 +1931,6 @@ export function ForYouTodayList({
         >
           For you today
         </h2>
-        <span className="text-xs text-muted-foreground">
-          Chosen by your Assistant
-        </span>
       </div>
       {/* At 520px and below the cards scroll sideways: each takes 78% of the row, so the next one
           peeks in by its tile and title, and a 48px fade at the edge it runs past says there is more. */}
@@ -1933,5 +2133,177 @@ export function ForYouTodayCardSkeleton({
       <Skeleton className="h-4 w-3/4" />
       <Skeleton className="h-3 w-full" />
     </div>
+  );
+}
+
+/* -------------------------------------------------------------- your week */
+
+/** One day's bar in {@link YourWeekCard}. */
+export interface YourWeekDay {
+  /** The day's short name ("M", "Mon"). */
+  label: string;
+  /** Tasks closed that day. */
+  closed: number;
+  /** Today: its bar in the unread blue. @default false */
+  today?: boolean;
+}
+
+/** Props for {@link YourWeekCard}. */
+export interface YourWeekCardProps extends Omit<
+  React.ComponentProps<"section">,
+  "title" | "children"
+> {
+  /** This week's days, Monday first; days still ahead are given 0. */
+  days: readonly YourWeekDay[];
+  /** The one line under the bars, framed as progress ("12 closed this week, 3 more than last week"). */
+  children: React.ReactNode;
+  /** The heading. @default "Your week" */
+  title?: string;
+}
+
+/**
+ * YourWeekCard — Your week on Home's right column: neutral bars of the tasks closed each day, today
+ * in the one `unread` blue (never an inverted block, in light or dark), the day letters under
+ * them, and one line the caller writes. Progress only: no goal or target. The chart is one image
+ * named with every day's count.
+ *
+ * @example
+ * <YourWeekCard days={[{ label: "M", closed: 3 }, { label: "T", closed: 5 },
+ *   { label: "W", closed: 4, today: true }, { label: "T", closed: 0 }]}>
+ *   12 closed this week, 3 more than last week.
+ * </YourWeekCard>
+ */
+export function YourWeekCard({
+  days,
+  children,
+  title = "Your week",
+  className,
+  ...props
+}: YourWeekCardProps) {
+  const headingId = React.useId();
+  const most = Math.max(1, ...days.map((day) => day.closed));
+  const named = `Tasks closed each day this week: ${days
+    .map((day) => `${day.label} ${day.closed}`)
+    .join(", ")}`;
+  return (
+    <section
+      data-slot="your-week-card"
+      aria-labelledby={headingId}
+      className={cn("flex min-w-0 flex-col gap-2", className)}
+      {...props}
+    >
+      <h2
+        id={headingId}
+        className="flex min-h-6 items-center text-sm font-medium text-muted-foreground"
+      >
+        {title}
+      </h2>
+      <div
+        role="img"
+        aria-label={named}
+        data-slot="your-week-chart"
+        className="flex items-end gap-2"
+      >
+        {days.map((day, index) => (
+          <div
+            key={`${day.label}-${index}`}
+            data-today={day.today ? "" : undefined}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
+          >
+            <span className="flex h-12 w-full items-end">
+              <span
+                className={cn(
+                  "block w-full rounded-mark",
+                  day.today
+                    ? "bg-unread"
+                    : day.closed > 0
+                      ? "bg-foreground/15"
+                      : "bg-foreground/6",
+                  day.closed > 0 ? "min-h-1" : "h-1",
+                )}
+                style={
+                  day.closed > 0
+                    ? { height: `${(day.closed / most) * 100}%` }
+                    : undefined
+                }
+              />
+            </span>
+            <span
+              className={cn(
+                "text-xs tabular-nums",
+                day.today
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {day.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">{children}</p>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- end quote */
+
+/** Props for {@link EndQuote}. */
+export interface EndQuoteProps extends Omit<
+  React.ComponentProps<"figure">,
+  "children"
+> {
+  /** The quote, without quotation marks; the quote sets it in curly quotes. */
+  quote: string;
+  /** Who said it, and where from ("Benjamin Franklin · Poor Richard's Almanack"). */
+  author: string;
+  /**
+   * The ⋯ after the author line (Less like this, Choose topics): shown on hover or focus, placed
+   * after the line so it reserves no space. @default undefined
+   */
+  actions?: React.ReactNode;
+}
+
+/**
+ * EndQuote — the thought for the day, ending Home under both columns (`HomeFrame endQuote`): the
+ * quote in the muted serif, centred and balanced, the author line under it, and an optional ⋯
+ * after the author that shows on hover or focus. It is not a card and carries no source chip.
+ *
+ * @example
+ * <EndQuote quote="Well done is better than well said."
+ *   author="Benjamin Franklin · Poor Richard's Almanack"
+ *   actions={<DropdownMenu>…</DropdownMenu>} />
+ */
+export function EndQuote({
+  quote,
+  author,
+  actions,
+  className,
+  ...props
+}: EndQuoteProps) {
+  return (
+    <figure
+      data-slot="end-quote"
+      className={cn(
+        "group/end-quote mx-auto flex max-w-[44ch] flex-col items-center gap-2 px-6 text-center",
+        className,
+      )}
+      {...props}
+    >
+      <blockquote className="text-quote text-balance">“{quote}”</blockquote>
+      <figcaption className="text-xs text-muted-foreground">
+        <span className="relative inline-block">
+          {author}
+          {actions != null ? (
+            <span
+              data-slot="end-quote-actions"
+              className="absolute start-full top-1/2 ms-1 -translate-y-1/2 opacity-0 transition-opacity duration-quick group-focus-within/end-quote:opacity-100 group-hover/end-quote:opacity-100 has-data-popup-open:opacity-100"
+            >
+              {actions}
+            </span>
+          ) : null}
+        </span>
+      </figcaption>
+    </figure>
   );
 }

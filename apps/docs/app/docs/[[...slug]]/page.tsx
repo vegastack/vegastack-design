@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { ComponentPreview } from "@/components/component-preview";
+import { PlatformTabs } from "@/components/platform-tabs";
 import { PageActions, PageFacts } from "@/components/page-header";
 import { gitConfig } from "@/lib/shared";
 import {
@@ -25,7 +26,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  // Fumadocs MDX 16 loads a page's content on demand.
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page);
   // Canon row 0: the `shadcn add @vegastack/<name>` target is declared frontmatter, never
   // inferred from the slug — an inferred value lets a wrong or missing one pass silently.
@@ -46,9 +48,10 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           __html: serializeStructuredData(structuredData),
         }}
       />
-      {/* `id="content"` is the skip-link target (DC-06), on the docs and home roots alike. */}
-      <DocsPage id="content" toc={page.data.toc} full={page.data.full}>
-        <DocsTitle>{page.data.title}</DocsTitle>
+      {/* The title is the skip-link target (`id="content"`, DC-06): Fumadocs 17 gives the page
+          container its own id. */}
+      <DocsPage toc={toc} full={page.data.full}>
+        <DocsTitle id="content">{page.data.title}</DocsTitle>
         <DocsDescription className="mb-0">{description}</DocsDescription>
         <PageFacts
           status={page.data.status}
@@ -68,9 +71,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
         <DocsBody>
           {/* The hero fixture renders through the SAME frame as every example (DC-05): identical
               chrome, width toggle, fullscreen and product type scope — Preview tab only. */}
-          {page.data.preview ? (
-            <ComponentPreview name={page.data.preview} hero />
-          ) : null}
+          <PlatformTabs phone={page.data.phone}>
+            {page.data.preview ? (
+              <ComponentPreview name={page.data.preview} hero />
+            ) : undefined}
+          </PlatformTabs>
           <MDX
             components={getMDXComponents({
               a: createRelativeLink(source, page),

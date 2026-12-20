@@ -1,9 +1,9 @@
-// @vegastack snooze-menu@0.182.1 sha256-zKNwcrfPJk0ButpO/W7Ji9VKCg7Plu2GbHQHgqvaPX4=
+// @vegastack snooze-menu@0.182.1 sha256-6ipW30b8dV9AXTIaS2keMES4j9CtKuiRLC/JE3BS/0s=
 
 "use client";
 
 import * as React from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CalendarClock } from "lucide-react";
 import { cn } from "@vegastack/design";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
@@ -26,7 +27,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { TimeField } from "@/components/ui/time-field";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   formatDate,
   formatTimeOfDay,
@@ -52,18 +53,23 @@ export interface SnoozeChoice {
 export interface SnoozeMenuProps {
   /** The choices, in the server's order. */
   choices: readonly SnoozeChoice[];
-  /** The latest instant Pick a time allows (ISO). */
+  /** The latest instant Pick a date and time allows (ISO). */
   maxUntil: string;
   /** Snoozes until the instant chosen (ISO). */
   onSnooze: (until: string) => void;
   /** The trigger: the button that opens the menu. */
   children: React.ReactElement;
+  /**
+   * Opens on mount (uncontrolled), for docs and design states.
+   * @default false
+   */
+  defaultOpen?: boolean;
 }
 
 /** Phone width: below it the menu is a bottom sheet. */
 const PHONE_BREAKPOINT = 640;
 
-/** Pick a time: a day on the calendar and a time, up to `maxUntil`. */
+/** Pick a date and time: a day on the calendar and a time, up to `maxUntil`. */
 function SnoozePickTime({
   maxUntil,
   onBack,
@@ -114,7 +120,7 @@ function SnoozePickTime({
         >
           <ArrowLeft />
         </Button>
-        <p className="text-sm font-medium">Pick a time</p>
+        <p className="text-sm font-medium">Pick a date and time</p>
       </div>
       <div className="flex justify-center">
         <CalendarBody>
@@ -157,8 +163,8 @@ function SnoozePickTime({
 }
 
 /**
- * SnoozeMenu — the one Snooze menu, for the Inbox and Home's cards. Headed Snooze, it lists the
- * server's choices with the time each returns at the row's end, then Pick a time, which turns the
+ * SnoozeMenu — the one Snooze menu, for the Inbox and Home's cards. Headed Snooze until, it lists the
+ * server's choices with the time each returns at the row's end, then Pick a date and time, which turns the
  * menu into a calendar and a time field up to `maxUntil`. At phone width it is a bottom sheet. It
  * holds no choices and no times of its own.
  *
@@ -172,9 +178,10 @@ export function SnoozeMenu({
   maxUntil,
   onSnooze,
   children,
+  defaultOpen = false,
 }: SnoozeMenuProps) {
-  const phoneNow = useIsMobile(PHONE_BREAKPOINT);
-  const [open, setOpen] = React.useState(false);
+  const phoneNow = useMediaQuery("phone");
+  const [open, setOpen] = React.useState(defaultOpen);
   const [picking, setPicking] = React.useState(false);
   // The form chosen on opening stays until it closes, so a resize across 640px keeps a draft.
   const [heldPhone, setHeldPhone] = React.useState(phoneNow);
@@ -226,14 +233,14 @@ export function SnoozeMenu({
         >
           <ResponsiveDialogContent
             data-slot="snooze-sheet"
-            aria-label={picking ? "Pick a time" : undefined}
+            aria-label={picking ? "Pick a date and time" : undefined}
           >
             {picking ? (
               <ResponsiveDialogBody>{pick}</ResponsiveDialogBody>
             ) : (
               <>
                 <ResponsiveDialogHeader>
-                  <ResponsiveDialogTitle>Snooze</ResponsiveDialogTitle>
+                  <ResponsiveDialogTitle>Snooze until</ResponsiveDialogTitle>
                 </ResponsiveDialogHeader>
                 <ResponsiveDialogBody className="flex flex-col gap-1">
                   {choices.map((choice) => (
@@ -251,9 +258,10 @@ export function SnoozeMenu({
                     variant="ghost"
                     data-slot="snooze-choice"
                     onClick={() => setPicking(true)}
-                    className="h-auto min-h-12 w-full justify-start rounded-item px-3 font-normal"
+                    className="h-auto min-h-12 w-full justify-start gap-3 rounded-item px-3 font-normal"
                   >
-                    Pick a time
+                    <CalendarClock aria-hidden />
+                    Pick a date and time
                   </Button>
                 </ResponsiveDialogBody>
               </>
@@ -276,7 +284,7 @@ export function SnoozeMenu({
           pick
         ) : (
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Snooze</DropdownMenuLabel>
+            <DropdownMenuLabel>Snooze until</DropdownMenuLabel>
             {choices.map((choice) => (
               <DropdownMenuItem
                 key={choice.key}
@@ -287,13 +295,15 @@ export function SnoozeMenu({
                 {rowText(choice)}
               </DropdownMenuItem>
             ))}
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               data-slot="snooze-choice"
               closeOnClick={false}
               onClick={() => setPicking(true)}
               className="min-h-9"
             >
-              Pick a time
+              <CalendarClock aria-hidden />
+              Pick a date and time
             </DropdownMenuItem>
           </DropdownMenuGroup>
         )}

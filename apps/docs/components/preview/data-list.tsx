@@ -50,7 +50,7 @@ import {
 import { MediaCard } from "@/components/ui/media-card";
 import { DataListPager } from "@/components/ui/data-list-pager";
 import { Badge } from "@/components/ui/badge";
-import { StatusChip, type StatusOption } from "@/components/ui/status-picker";
+import { StatusChip, type StatusOption } from "@/components/ui/status-chip";
 import { Input } from "@/components/ui/input";
 import {
   InputGroup,
@@ -1906,6 +1906,33 @@ export function dataListCompactLine(): ReactNode {
         density={density}
         onDensityChange={setDensity}
         toolbar={<ListToolbar aria-label="People view" />}
+      />
+    </Wrapper>
+  );
+}
+
+/** API-66: the row's trailing fact and its ⋯ share the last cell; the ⋯ takes the date's place on
+ *  hover or focus. No 48px column is kept for it. */
+export function dataListTrailing(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <DataList
+        columns={columns.slice(0, 3)}
+        data={people}
+        getRowId={(p) => p.id}
+        getRowLabel={(p) => p.name}
+        variant="sections"
+        sections={[
+          { id: "active", label: "Active" },
+          { id: "invited", label: "Invited" },
+          { id: "suspended", label: "Suspended" },
+        ]}
+        getRowSection={(p) => p.status}
+        trailing={(p) => `${p.id} Dec`}
+        rowActions={() => [
+          { label: "Edit", onSelect: () => {} },
+          { label: "Remove", onSelect: () => {}, destructive: true },
+        ]}
       />
     </Wrapper>
   );

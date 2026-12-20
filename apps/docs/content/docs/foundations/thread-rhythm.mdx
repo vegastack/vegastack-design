@@ -1,0 +1,61 @@
+---
+title: Thread rhythm
+description: The spacing, type and colour of a thread — a turn opens with space, messages in a turn sit close, and your bubble takes the agent's colour.
+audience: public
+---
+
+A thread reads as a conversation when space says who is talking: a new turn opens with room, and
+messages inside a turn sit close (LAY-33). The parts own the gaps; a thread never sets a margin by
+hand.
+
+## The gaps
+
+`thread-rhythm` on the thread's list reads `data-turn` on each message (`you`, `agent` or `day`)
+and spaces them with four tokens:
+
+| Token              | Value | Between                                               |
+| ------------------ | ----- | ----------------------------------------------------- |
+| `thread-turn`      | 40    | one person's turn and the next, and before a day line |
+| `thread-same`      | 8     | two of your messages in a row                         |
+| `thread-more`      | 14    | two of the agent's messages in a row                  |
+| `thread-day-after` | 16    | a day line and the message after it                   |
+
+Inside a turn the parts space their own content: attachments to the bubble 6, the work log to the
+answer 8, text to a card 14, content to its reply actions 6.
+
+## Type
+
+Messages and answers are `text-chat`: 15/24 on the web, 16/24 on the phone, with 12px between
+paragraphs (TYP-20). An expanded message never changes size.
+
+## Your bubble
+
+Your messages sit in a bubble: 20px corners, padding 16 × 10 (`bubble-padding-x`/`-y`), at most
+82% of the thread's width. Its fill is `bubble-tint`: the agent's own colour at 8% in light and 15%
+in dark (COL-35, decision 71), so a thread with each agent looks like that agent. Outside an agent's
+thread it takes the unread blue at the same mix.
+
+- A long message clamps at 9 lines on the web and 5 on the phone, fading into the tint; **Show
+  more** opens it in place.
+- A message sent while the agent works waits as a transparent bubble with a hairline.
+- An agent's answer has no bubble: it is text on the page.
+
+## Cards in a thread
+
+Drafts, questions and plans are transparent with a `thread-hairline` edge (decision 32), and carry
+no warning tint: state is the amber word and its icon (decision 73).
+
+<DoDont
+  do="Let thread-rhythm space the turns, and set messages in text-chat."
+  dont="Add a margin to a message, tint a question card amber, or give an agent's answer a bubble."
+/>
+
+## Phone
+
+The phone's thread reads the same gaps (`DesignSpace.threadTurn` and the rest), and `AppBubble`
+draws the tint.
+
+## Related
+
+- [Typography](/docs/foundations/typography) — `text-chat`.
+- [Illustrations](/docs/foundations/illustrations) — a message's opening drawing.

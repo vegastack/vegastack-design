@@ -177,6 +177,17 @@ type. The design system stores nothing. The panel's first section is always `Rec
 ("Details"). It sits on the page's own ground with one hairline on its inner side, facing the
 work, and none at the top bar or the frame's edge (COL-26, R1, R2). Its sections part by hairlines.
 
+### Loading
+
+`RecordPanelSkeleton` (API-67, imported from `@/components/ui/record-panel`) is the panel's facts while they load: `rows` (8) label-and-value
+bars 12px apart, in the panel's own rhythm. Put it where the facts go, usually inside
+`RecordPanelDetails`, and name the loading region with `aria-busy`.
+
+<ComponentPreview
+  name="recordPanelSkeleton"
+  file="components/preview/record-layout.tsx"
+/>
+
 ### Sections and rows
 
 Each `RecordPanelSection` is a 40px header — the title (14/600), a muted count, then the fold

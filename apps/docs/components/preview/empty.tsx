@@ -367,3 +367,44 @@ export function emptySection(): ReactNode {
     </Wrapper>
   );
 }
+
+/** The props: one part for every empty state, by tier, with a drawing of the set. */
+export function emptyTiers(): ReactNode {
+  return (
+    <Wrapper className="grid w-full gap-6 md:grid-cols-2">
+      <Empty
+        className="md:col-span-2"
+        tier="page"
+        art="sketch-inbox"
+        title="Nothing needs you right now."
+        description="New asks land here as they come in. Updates has what changed meanwhile."
+        action={
+          <Button variant="secondary" shape="pill">
+            See updates
+          </Button>
+        }
+      />
+      <Empty
+        preset="no-results"
+        description="Try another word or clear the filters."
+      />
+      <Empty
+        preset="error"
+        title="Couldn’t load skills"
+        description="Something went wrong on our side."
+        action={
+          <Button variant="secondary" size="sm" shape="pill">
+            <RefreshCcwIcon aria-hidden />
+            Try again
+          </Button>
+        }
+      />
+      <Empty tier="section" art="sketch-tasks" title="No tasks here" />
+      <Empty
+        tier="inline"
+        title="No files yet"
+        description="Drop a file on the task to attach it."
+      />
+    </Wrapper>
+  );
+}

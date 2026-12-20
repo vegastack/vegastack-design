@@ -10,27 +10,19 @@ import {
   SearchDialogOverlay,
   type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
-import { useDocsSearch } from "fumadocs-core/search/client";
-// fumadocs-core 16.14 replaced Orama with ZBSearch behind the same module path and renamed
-// `oramaStaticClient` → `staticClient` (the old name is a deprecated alias). The client now
-// builds its own database from `/api/search`, so the `initOrama` factory — and the direct
-// `@orama/orama` dependency it needed — are gone.
-import { staticClient } from "fumadocs-core/search/client/orama-static";
+import { useStaticSearch } from "fumadocs-core/search/client";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
 
+/**
+ * The docs search: the static export has no server, so the browser downloads the index from
+ * `/api/search` (built at export) and searches it itself.
+ */
 export default function DefaultSearchDialog(props: SharedProps) {
   const { locale } = useI18n();
-  const { search, setSearch, query } = useDocsSearch({
-    client: staticClient({ locale }),
-  });
+  const search = useStaticSearch({ locale });
 
   return (
-    <SearchDialog
-      search={search}
-      onSearchChange={setSearch}
-      isLoading={query.isLoading}
-      {...props}
-    >
+    <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>
@@ -38,7 +30,7 @@ export default function DefaultSearchDialog(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList items={query.data !== "empty" ? query.data : null} />
+        <SearchDialogList />
       </SearchDialogContent>
     </SearchDialog>
   );

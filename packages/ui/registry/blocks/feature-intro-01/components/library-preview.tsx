@@ -1,7 +1,7 @@
-// @vegastack feature-intro-01@0.182.1 sha256-03RT7AnUDbKh4+AS3aqZpC4WY2wZ9VyXV+kC3eO+ycE=
+// @vegastack feature-intro-01@0.182.1 sha256-XzqpE4xiehPmDR9k0AeX3U8dKpj9GDyrBLo1qRlLtLA=
 
 import { Thumbnail } from "@/components/ui/thumbnail";
-import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";
+import { FileTypeIcon, type FileKind } from "@/lib/file-kind";
 
 const SOURCES: { name: string; kind: FileKind }[] = [
   { name: "Aurora care sheet.pdf", kind: "pdf" },
@@ -44,15 +44,7 @@ export function LibraryPreview() {
         </p>
         <div className="flex items-center gap-2">
           {SOURCES.map((source) => (
-            <Thumbnail
-              key={source.name}
-              alt=""
-              size="sm"
-              hue={FILE_KIND_HUE[source.kind]}
-              fallback={
-                <FileTypeIcon kind={source.kind} className="text-inherit" />
-              }
-            />
+            <Thumbnail key={source.name} alt="" size="sm" kind={source.kind} />
           ))}
           <span className="text-xs text-muted-foreground">+4 files</span>
         </div>

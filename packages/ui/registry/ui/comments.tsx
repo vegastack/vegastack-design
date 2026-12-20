@@ -1,4 +1,4 @@
-// @vegastack comments@0.182.1 sha256-wT4yRlYRPSWve/fpwZFTpZNjowEeWQkKAoRfjbqEsu4=
+// @vegastack comments@0.182.1 sha256-qcgnBLNCxXUUd4s4ILBCgLFL36vI+zPqy4eab6Aohc4=
 
 "use client";
 
@@ -31,7 +31,7 @@ import {
   useInlineChipResolver,
 } from "@/components/ui/inline-chip";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
-import { NoNameCards } from "@/components/ui/person-hover-card";
+import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
 import { FieldCounter } from "@/components/ui/field";
 import { Attachment } from "@/components/ui/attachment";
 import { LoadMore } from "@/components/ui/load-more";
@@ -55,7 +55,6 @@ import {
   PersonBadge,
   type Person,
 } from "@/components/ui/person-avatar";
-import { PersonName } from "@/components/ui/person-hover-card";
 import {
   ReactionAdd,
   Reactions,
@@ -2158,7 +2157,7 @@ export interface CommentThreadProps {
    */
   owner?: { name: React.ReactNode; face: AgentFaceSpec };
   /**
-   * A resolved thread folds to one row, "Thread resolved · N replies", a button that opens it
+   * A resolved thread folds to one row, "Resolved · N replies", a button that opens it
    * again (`aria-expanded`); it starts folded. @default false
    */
   foldResolved?: boolean;
@@ -2287,7 +2286,7 @@ export interface CommentThreadProps {
  * removed", or the resolved line.
  * `collapsed` shows the first comment, "N replies", the last reply and any `working` row.
  * An agent's thread (`owner`) leads with "<face> Scout Thread · 2 replies"; with `foldResolved`
- * a resolved thread folds to "Thread resolved · 2 replies" and opens on a press. `replyNote` puts
+ * a resolved thread folds to "Resolved · 2 replies" and opens on a press. `replyNote` puts
  * one line above the reply box.
  *
  * @example
@@ -2542,9 +2541,7 @@ export function CommentThread({
             <NoNameCards>{owner.name}</NoNameCards>
           </span>
         ) : null}
-        <span className="shrink-0">
-          Thread resolved · {replyCount(replies)}
-        </span>
+        <span className="shrink-0">Resolved · {replyCount(replies)}</span>
       </Button>
       {onReopen ? (
         <Button
@@ -2566,7 +2563,7 @@ export function CommentThread({
         {owner.name}
       </span>
       <span className="shrink-0">
-        Thread{replies > 0 ? ` · ${replyCount(replies)}` : null}
+        Comment{replies > 0 ? ` · ${replyCount(replies)}` : null}
       </span>
     </div>
   ) : null;

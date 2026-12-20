@@ -1,12 +1,14 @@
 ---
 title: Grain
-description: One static noise texture for canvas-level moments only — never on lists, tables, forms or text.
+description: One static noise texture for arrival moments and cards with character — never on lists, tables, forms or text.
 audience: public
 ---
 
 `surface-grain` lays one static SVG fractal-noise texture under the content of an element
-(decision **COL-31**, 15-12-2026). It gives a canvas-level moment a material feel without a colour
-or a line: about **3%** with `multiply` in light, about **5%** with `screen` in dark.
+(COL-31). It gives a surface a material feel without a colour or a line, at the
+`pattern-grain-alpha` and `pattern-grain-opacity` tokens, with `multiply` in light and `screen` in
+dark. Grain is the cards' texture (decision 28): `Card pattern="grain"` wears it, and the other
+patterns are on [Patterns](/docs/foundations/patterns).
 
 <div className="not-prose grid gap-4 sm:grid-cols-2">
   <div className="surface-grain flex min-h-40 flex-col items-center justify-center gap-2 rounded-card bg-canvas p-8 text-center">
@@ -29,14 +31,14 @@ or a line: about **3%** with `multiply` in light, about **5%** with `screen` in 
 
 ## Where it goes
 
-Only on **canvas-level moments**, where a person arrives rather than works:
+Where a person arrives rather than works, and on a card with character:
 
-- Home's opening.
-- A tier-1 empty state (`EmptyHero`): a whole view with nothing in it yet.
-- The brief, onboarding and a creation hero.
-- The composer's focused glow.
+- A card with character: `Card pattern="grain"` (an agent's card, a featured card).
+- A whole empty view (`Empty tier="hero"`).
+- Over a hero surface: the aurora carries its own grain overlay ([Hero surfaces](/docs/foundations/hero-surfaces)).
+- Onboarding and a creation hero.
 
-Never on dense lists, tables, forms, menus or running text, and never twice in one view.
+Never on dense lists, tables, forms, menus or running text, and never two textures on one surface.
 
 ```tsx
 <section className="surface-grain rounded-card bg-card p-8">…</section>
@@ -52,11 +54,12 @@ Never on dense lists, tables, forms, menus or running text, and never twice in o
   need less.
 
 <DoDont
-  do="Put surface-grain on a whole canvas-level moment — Home's opening, an EmptyHero."
-  dont="Grain a list, a table, a form, a card in a grid or a block of text, or animate it."
+  do="Grain a card with character through Card pattern, or a whole arrival moment."
+  dont="Grain a list, a table, a form or a block of text, stack it with another pattern, or animate it."
 />
 
 ## Related
 
 - [Elevation](/docs/foundations/elevation) — tone, not lines.
-- [Empty states](/docs/foundations/empty-states) — the tier-1 hero.
+- [Patterns](/docs/foundations/patterns) — grain, dots, iso and mesh.
+- [Empty states](/docs/foundations/empty-states)

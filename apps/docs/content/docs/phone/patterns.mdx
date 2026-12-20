@@ -1,0 +1,52 @@
+---
+title: Phone patterns
+description: The phone app's screen patterns — root and pushed headers, the drawer, plain and typed lists, settings cards, sheets, glass menus and the bottom search.
+audience: public
+---
+
+The phone shapes the same product for one hand. These patterns are shared by every screen; each is
+a `lib/ds` widget, so a screen composes them rather than redrawing them.
+
+## Headers
+
+- **Root page**: floating glass circle buttons at the top — the menu on the left, up to two actions
+  grouped in one capsule on the right — then a large left-aligned title (`AppRootHeader`).
+- **Pushed page**: a back circle, a centred title, and actions grouped in one capsule; a sheet has
+  an X instead of back (`AppPushHeader`).
+- **Scroll edge**: content fades and blurs under the floating header, never a hard cut.
+
+## Drawer
+
+The main screen slides right and scales to 0.92 with rounded corners and a dimming scrim
+(`spring-drawer`, `scrim-drawer`); the drawer sits underneath. Its rows are plain text about 52pt
+tall with no dividers, a trailing unread dot, spinner or type glyph, muted section labels and
+**Show more**. The bottom row holds the avatar, a search capsule and the compose circle
+(`AppDrawer`).
+
+## Lists
+
+- **Navigation lists** are plain rows with no dividers.
+- **Typed lists** lead each row with a tinted icon tile, then a title and a muted meta line
+  (`AppItem`).
+- **Settings** are grouped cards with inset dividers; a one-row group is a capsule card. A muted
+  label sits above each group and a footnote below where needed (`AppSettingsSection`).
+
+## Sheets
+
+A sheet opens with a hand-drawn [illustration](/docs/foundations/illustrations), a serif title
+(`text-sheet-title`), a muted body, a full-width inverted primary pill and a grey secondary pill. It rises on
+`spring-sheet` and snaps with a light haptic (`AppSheet`).
+
+## Menus and search
+
+- **Menus** are glass pull-downs with a check on the selected item, icons, and a divider before
+  the secondary action (`AppDropdownMenu`). Under Reduce Transparency the glass turns opaque.
+- **Search** is a floating field at the bottom, in reach of the thumb, with filter and close
+  circles beside it (`AppSearchInput`). The composer is a capsule that expands into a card with
+  chips when focused.
+- The **tab bar** shows icons with labels (decision 29), on glass (`AppTabBar`).
+
+<DoDont
+  do="Compose a screen from lib/ds widgets: a root header, a typed list, a sheet with its illustration."
+  dont="Draw a divider between navigation rows, hand-build a sheet or a menu, or put glass on a card."
+/>

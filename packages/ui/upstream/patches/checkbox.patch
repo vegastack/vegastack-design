@@ -1,5 +1,5 @@
 # component: checkbox
-# decisions: A11Y-19, DOC-1, DOC-2, FOC-1, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, BRD-12, BRD-11, MOT-16, FOC-17
+# decisions: A11Y-19, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, BRD-12, MOT-16, FOC-17
 # hunks:
 #   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
 #     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
@@ -11,10 +11,10 @@
 #     box already checked on load never animates.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   BRD-11: the box is `rounded-mark` (4px) instead of `rounded-[4px]`.
+#   BRD-12: the box is `rounded-mark` (4px) instead of `rounded-[4px]`.
 #   A11Y-24 (widened MK 2026-10-26, Regent product-cohesion W1-DS2): on a coarse pointer the
 #     invisible `after:` hit area grows to 44×44 (`pointer-coarse:after:-inset-3.5`).
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-3
 #     focus-visible:ring-ring/50` and the `aria-invalid` halo rings are removed. `base.css` owns
 #     the one `:focus-visible` outline and `outline-none` would suppress it.
 #   FOC-5: the invalid tint and its checked counterpart become
@@ -31,7 +31,7 @@
 #     only inside a disabled Field; Base UI sets `data-disabled` on the root.
 #   shape: ours — `shape?: "square" | "circle"` (default square) adds `rounded-full` for a
 #     round check that marks a task done; square stays for selection and form fields.
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the invalid border drops its `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the invalid border drops its `not-
 #     focus:` guard, so it holds in every state and focus never changes the border.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)

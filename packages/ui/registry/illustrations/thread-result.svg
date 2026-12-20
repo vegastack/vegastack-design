@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" data-tone="agent" aria-hidden="true">
+  <g data-layer="ink" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 6l3.6 3 4.6-.8 1.7 4.4 4.4 1.7-.8 4.6 3 3.6-3 3.6.8 4.6-4.4 1.7-1.7 4.4-4.6-.8-3.6 3-3.6-3-4.6.8-1.7-4.4-4.4-1.7.8-4.6-3-3.6 3-3.6-.8-4.6 4.4-1.7 1.7-4.4 4.6.8z" />
+  </g>
+  <g data-layer="accent" fill="none" stroke="var(--illustration-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m17.5 24.5 4.5 4.5 9-10" />
+  </g>
+</svg>

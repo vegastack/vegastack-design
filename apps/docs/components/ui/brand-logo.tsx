@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.182.1 sha256-nDHOyYvc7qpRo3viJEv4Q+c5+82Fau6cBrlcaUlXbVY=
+// @vegastack brand-logo@0.182.1 sha256-+AL+43+LN781e8oRRmyJtupw740mPjKx1WjiJ4+ix60=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -319,6 +319,33 @@ const SITES: Readonly<Record<Brand, { site: string; page?: string }>> = {
 /** The host app's favicon route for a site: `/api/favicon?site=<host>`. */
 export function brandIconUrl(site: string): string {
   return `/api/favicon?site=${encodeURIComponent(site)}`;
+}
+
+/**
+ * What names a brand, for `Logo`: its name, its official mark where the kit allows one at `px`
+ * (the mark's drawn size), and the site (and product page) whose icon names it otherwise.
+ *
+ * @example
+ * const { name, mark, site } = brandSource("slack", 20);
+ */
+export function brandSource(
+  brand: Brand,
+  px: number,
+): {
+  name: string;
+  mark?: BrandIconModule;
+  ownClearSpace: boolean;
+  site: string;
+  page: string;
+} {
+  const { site, page = `https://${site}/` } = SITES[brand];
+  return {
+    name: BRAND_NAME[brand],
+    mark: px >= (MARK_MIN_PX[brand] ?? 0) ? MARKS[brand] : undefined,
+    ownClearSpace: OWN_CLEAR_SPACE.has(brand),
+    site,
+    page,
+  };
 }
 
 /** Props accepted by `BrandLogo`. */

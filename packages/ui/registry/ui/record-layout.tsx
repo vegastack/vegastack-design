@@ -1,4 +1,4 @@
-// @vegastack record-layout@0.182.1 sha256-ItfmlJdH4PdUN8S78ENdqCXJcySmBMd+kSJ33W7nJ6s=
+// @vegastack record-layout@0.182.1 sha256-Svu9xPy04AKhbxsejQ4arYfnbRDJWR+Mw2SDoscupl8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -38,7 +38,7 @@ export {
   type RecordPanelProviderProps,
   type RecordPanelSectionProps,
   type RecordPanelToggleProps,
-} from "@/components/ui/record-layout-side";
+} from "@/components/ui/record-panel";
 
 /* ------------------------------------------------------------------------------------------------
  * RecordLayout — a record page: the main column (the work, in reading order: title, description,

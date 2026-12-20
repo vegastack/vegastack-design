@@ -3,11 +3,13 @@ title: Context Ring
 description: How full a chat's context window is, as a still ring and its share in the line under the composer, opening what fills it on hover, focus or click.
 audience: public
 registry: context-ring
-status: stable
+status: deprecated
 since: 0.76.0
 a11y: named with the share; focus opens; drop announced
 preview: contextRing
 ---
+
+> Renamed: use [context-usage](/docs/components/context-usage). This name ships beside it for one release and retires in R2.
 
 ## Install
 
@@ -63,9 +65,9 @@ where the share beside it takes the warning ink too.
   file="components/preview/context-ring.tsx"
 />
 
-### Continue in a new chat
+### Continue in a new thread
 
-The panel ends with Continue in a new chat. A returned promise, or `summarizing` from the host, keeps
+The panel ends with Continue in a new thread. A returned promise, or `summarizing` from the host, keeps
 it busy. When `used` drops, as it does after the conversation is compacted, the ring says the new
 share once.
 

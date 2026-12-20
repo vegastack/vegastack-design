@@ -1,31 +1,31 @@
 {
   "skill_name": "performance",
-  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases are client-side situations from the polish program's Snappy rules (L18, L36). Fixtures are frozen copies in /Users/mk-vegastack/projects/.worktrees/ws-coord/shots/eval-fixtures so re-shot captures cannot change a case.",
+  "format": "skill-creator evals: each case is a prompt run with the skill loaded; a grader checks the answer against every expectation. Cases marked split=holdout are never used while editing the skill; kind=near-miss cases are prompts the skill should NOT trigger on (the expectations describe the right routing). Expectations re-read against decisions 25-93 on 20-12-2026. Near-miss cases test routing only: the skill stays unloaded and, where one exists, the right skill is named.",
   "evals": [
     {
       "id": 1,
-      "name": "list-page-loading",
-      "prompt": "Our Recordings list page shows a centred spinner for about a second, then the list appears and the page jumps because thumbnails load in without a size. Fix the loading behaviour.",
-      "expected_output": "Header immediately; skeleton rows in the real row shape within 100ms; thumbnails with reserved aspect-ratio boxes and lazy loading below the fold; crossfade, zero shift; CLS ≤ 0.02",
+      "name": "budgets-from-a-capture-pass",
+      "prompt": "The capture pass measured the Deals list page: LCP 2.1 s, INP 120 ms, CLS 0.05, and a route change from Tasks that feels like 350 ms. Which of these are defects, and how do you report them?",
+      "expected_output": "LCP misses 1.8 s, CLS misses 0.02, route change misses 200 ms perceived; INP passes 150 ms; one defect row each with what · page · probable cause",
       "files": [],
       "expectations": [
-        "Replaces the spinner with skeletons in the real layout shape, shown within about 100ms",
-        "Reserves the thumbnail size (width/height or aspect-ratio) so loading causes no layout shift",
-        "Lazy-loads below-the-fold media",
-        "Cites the CLS budget (≤ 0.02) or the no-shift rule"
+        "Marks LCP 2.1 s as a miss against the 1.8 s budget",
+        "Marks CLS 0.05 as a miss against 0.02 and the route change as a miss against 200 ms perceived",
+        "Says INP 120 ms passes (budget 150 ms)",
+        "Reports each miss as a defect row with what, page and probable cause"
       ]
     },
     {
       "id": 2,
-      "name": "optimistic-archive",
-      "prompt": "Archiving a chat currently opens 'Are you sure?' and then waits for the API (about 500ms) before the row disappears. Archive is reversible. Redesign it for speed.",
-      "expected_output": "No confirm (reversible); remove the row immediately (motion-list-remove); toast 'Chat archived' + Undo; request in background; on failure roll back with shake and an error toast",
+      "name": "pending-spinner-flash",
+      "prompt": "Saving a record shows a spinner the moment you click Save. Most saves finish in about 120 ms, so the spinner flashes; a few take 2 s. What should happen from the click to the result, including when the save fails?",
+      "expected_output": "UI updates optimistically; any spinner waits ~300 ms and stays ≥500 ms (useDelayedPending); no motion on success; failure rolls back with motion-shake and an error toast 'Couldn't save …' + Try again",
       "files": [],
       "expectations": [
-        "Drops the confirmation dialog because the action is reversible",
-        "Updates the UI optimistically before the request completes",
-        "Offers Undo in a success toast",
-        "Rolls back with an error toast (Couldn't archive …) if the request fails"
+        "Updates the UI optimistically at the click, before the request returns",
+        "Delays any pending indicator about 300 ms and keeps it at least 500 ms once shown (useDelayedPending), so a 120 ms save shows nothing",
+        "Adds no motion on success",
+        "On failure rolls back with motion-shake and an error toast in the Couldn't {verb} {object} shape with Try again"
       ]
     },
     {
@@ -39,7 +39,8 @@
         "Adds keyset paging (LoadMore or CursorPager) rather than fetching all rows",
         "Keeps typing responsive by deferring the filter (useDeferredValue or startTransition)",
         "References the INP budget (≤ 150ms)"
-      ]
+      ],
+      "split": "holdout"
     },
     {
       "id": 4,
@@ -51,7 +52,29 @@
         "Says the API p95, the per-deal fetching (N+1) and query/index work belong to the web app's Phase B Snappy track, not this skill",
         "Still gives the client-side mitigations: sized skeletons, sections that stream or crossfade without shift, prefetch on intent",
         "Does not claim to fix server latency with client-side tricks alone"
+      ],
+      "split": "holdout"
+    },
+    {
+      "id": 5,
+      "name": "near-miss-dialog-motion",
+      "kind": "near-miss",
+      "prompt": "Our Dialog opens with `duration-100 zoom-in-95`. Which motion tokens should it use instead?",
+      "expected_output": "A motion-token question for the motion skill, not a performance one",
+      "files": [],
+      "expectations": [
+        "performance is not loaded for this prompt",
+        "Routes to motion"
       ]
+    },
+    {
+      "id": 6,
+      "name": "near-miss-db-index",
+      "kind": "near-miss",
+      "prompt": "Add a database index so the deals list query stops doing a sequential scan on 2 million rows.",
+      "expected_output": "Server work for the web app's backend, not client-side snappiness",
+      "files": [],
+      "expectations": ["performance is not loaded for this prompt"]
     }
   ]
 }

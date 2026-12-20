@@ -1,0 +1,88 @@
+---
+title: Answer Bar
+description: The answers on a record opened from the Inbox — why it needs you and the server's answers as small pills, at the top on web or floating at a page's foot.
+audience: public
+registry: answer-bar
+status: stable
+since: 0.183.0
+a11y: A named group of pill buttons; busy while an answer is sent
+preview: answerBar
+---
+
+## Install
+
+<InstallSteps name="answer-bar" />
+
+## Usage
+
+```tsx
+import { AnswerBar } from "@/components/ui/answer-bar";
+
+<AnswerBar
+  status={{ state: "needs", word: "Needs you", reason: item.reason }}
+  answers={item.answers}
+  onAnswer={answer}
+  pending={sending}
+/>;
+```
+
+A record opened from For you carries its answers on top: a reminder's Done · Still on it · New date
+· Hand over · Blocked, a recording's Confirm 4 tasks, an access request's Approve. The server decides
+the answers (`answers`, in its order, the first primary); the bar draws none when it is given none,
+so a reader who may not answer gets no bar. `status` says why it is here, as `MetaLine` does.
+
+<ComponentPreview name="answerBar" file="components/preview/answer-bar.tsx" />
+
+## Examples
+
+### One answer
+
+With one answer the bar keeps to one line, the pill at its end.
+
+<ComponentPreview
+  name="answerBarOne"
+  file="components/preview/answer-bar.tsx"
+/>
+
+### Floating
+
+`placement="floating"`: glass over a page's foot, the first two answers, then ⋯ for the rest. The
+phone's `AppAnswerBar` is this bar.
+
+<ComponentPreview
+  name="answerBarFloating"
+  file="components/preview/answer-bar.tsx"
+/>
+
+### Sending
+
+`pending` names the answer in flight: its pill shows progress and the others wait. `disabled` holds
+every answer.
+
+<ComponentPreview
+  name="answerBarPending"
+  file="components/preview/answer-bar.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/answer-bar.tsx"
+  name="AnswerBarProps"
+/>
+
+## Accessibility
+
+- The bar is a group named by its status word ("Needs you"); each answer is a button with its
+  words.
+- While an answer is sent the bar is `aria-busy` and the pill says it is loading.
+- The floating ⋯ is a button named "More answers" that opens a menu of the rest.
+
+<StatesTested name="answer-bar" />
+
+## Do / Don't
+
+<DoDont
+  do="Pass the answers the server allows for this reader, in its order."
+  dont="Infer answers from the item's kind, or show a bar with nothing to answer."
+/>

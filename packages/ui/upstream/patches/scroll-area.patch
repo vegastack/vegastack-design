@@ -1,7 +1,7 @@
 # component: scroll-area
-# decisions: A11Y-22, A11Y-6, API-50, DOC-1, DOC-2, FOC-1, FOC-6, MOT-16
+# decisions: A11Y-22, A11Y-6, API-50, DOC-1, DOC-2, FOC-13, FOC-6, MOT-16
 # hunks:
-#   FOC-1, FOC-6: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50
+#   FOC-13, FOC-6: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50
 #     focus-visible:outline-1` goes from the viewport. The viewport IS a tab stop (see A11Y-6),
 #     so `outline-none` would leave the one focusable part of this component with no affordance.
 #   A11Y-6: the tab-stop half needs NO HUNK — Base UI's `ScrollArea.Viewport` sets

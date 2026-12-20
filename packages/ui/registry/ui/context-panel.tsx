@@ -1,4 +1,4 @@
-// @vegastack context-panel@0.182.1 sha256-PNgfYqv0YBKWxQHl0zPokq8p9fcYtSrfcrcAsROKDWk=
+// @vegastack context-panel@0.182.1 sha256-JyG7wdu9D0RUNhyZG7RX/4qMNq681SX5Ihw6jH+A808=
 
 "use client";
 
@@ -16,7 +16,7 @@ import {
 /* ------------------------------------------------------------------------------------------------
  * ContextPanel — what fills a chat's context window, adding up to it: "26% used  25.9k /
  * 200k", one segmented bar, and a legend (swatch, label, tokens, share) in tabular columns that ends
- * with what's left. Then where the conversation auto-compacts, and Continue in a new chat for whoever may
+ * with what's left. Then where the conversation auto-compacts, and Continue in a new thread for whoever may
  * send.
  * It is the body of `ContextRing`'s hover panel and of a phone's Context sheet. `variant="panel"`
  * is the record side panel's compact form: one line ("9% · 37.5k / 400k"), the bar, and the parts as
@@ -46,7 +46,7 @@ export interface ContextPanelLabels {
   free?: string;
   /** The note under the legend. @default (percent) => `Auto-compacts at ${percent}%` */
   threshold?: (percent: number) => string;
-  /** The button. @default "Continue in a new chat" */
+  /** The button. @default "Continue in a new thread" */
   summarize?: string;
   /** The button while its action runs. @default "Starting" */
   summarizing?: string;
@@ -68,7 +68,7 @@ export interface ContextPanelProps extends Omit<
   /** What fills the window, in order; any measured remainder lists as Other. @default [] */
   parts?: readonly ContextPart[];
   /**
-   * The panel's action (Continue in a new chat). Without it there is no button (a reader who can't
+   * The panel's action (Continue in a new thread). Without it there is no button (a reader who can't
    * send). A returned promise keeps the button busy until it settles.
    * @default undefined
    */
@@ -81,7 +81,7 @@ export interface ContextPanelProps extends Omit<
   labels?: ContextPanelLabels;
   /**
    * `default` — the hover panel: title, "26% used", the bar, a legend with shares, the note and
-   * Continue in a new chat. `panel` — a side panel's Details: one line "9% · 37.5k / 400k" (the note
+   * Continue in a new thread. `panel` — a side panel's Details: one line "9% · 37.5k / 400k" (the note
    * in its tooltip), the bar and compact rows (swatch · label · tokens, the share in a tooltip, Left
    * muted last). No title and no button: put the action in the section header (`onSummarize` is
    * ignored).
@@ -127,7 +127,7 @@ const share = (tokens: number, of: number) =>
 
 /**
  * `ContextPanel` — a chat's context, adding up to its window: the share used, one segmented bar, the
- * parts with tokens and shares, what's left, where it auto-compacts and Continue in a new chat.
+ * parts with tokens and shares, what's left, where it auto-compacts and Continue in a new thread.
  *
  * @example
  * <ContextPanel
@@ -370,7 +370,7 @@ export function ContextPanel({
           {busy ? <TextSpinner label="" /> : null}
           {busy
             ? (labels?.summarizing ?? "Starting")
-            : (labels?.summarize ?? "Continue in a new chat")}
+            : (labels?.summarize ?? "Continue in a new thread")}
         </Button>
       ) : null}
     </div>

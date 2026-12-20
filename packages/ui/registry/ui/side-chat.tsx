@@ -1,4 +1,4 @@
-// @vegastack side-chat@0.182.1 sha256-AADKvMGM/g604w+9orUrrGGRpIzQDjOaM/wtQAc0B8o=
+// @vegastack side-chat@0.182.1 sha256-+hF5o+SxECmhRfBfG2XMsGuE62dktG49SD1J7FT8V/s=
 
 "use client";
 
@@ -14,12 +14,12 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
-  ChatComposer,
-  ChatComposerActions,
-  ChatComposerActionsEnd,
-  ChatComposerInput,
-  ChatComposerSubmit,
-} from "@/components/ui/chat-composer";
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerInput,
+  ComposerSubmit,
+} from "@/components/ui/composer";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,7 +50,7 @@ export interface SideChatMessage {
   role: "user" | "agent";
   /**
    * The message, as Markdown; an empty string draws no text, only `content`, and an agent reply
-   * with none has no Add to main chat (it passes the words).
+   * with none has no Add to main thread (it passes the words).
    */
   text: string;
   /**
@@ -90,7 +90,7 @@ export interface SideChatProps extends Omit<
 /**
  * A floating panel over the thread, anchored to the thread view's bottom-right (put it in the
  * thread view's `relative` box): "Side thread" and close, the messages — the person's as
- * `ThreadMessage`, the agent's as plain text with Add to main chat on hover — and a compact composer.
+ * `ThreadMessage`, the agent's as plain text with Add to main thread on hover — and a compact composer.
  * 384px wide and at most 480px (70% of the viewport) tall; on a phone it spans the width less the
  * margins. Non-modal: the thread keeps working under it. Esc closes it.
  *
@@ -226,7 +226,7 @@ function SideChat({
                 {message.content != null ? (
                   <SideChatContent>{message.content}</SideChatContent>
                 ) : null}
-                {/* Add to main chat passes the reply's words: one with none (a card, a file) has nothing to pass. */}
+                {/* Add to main thread passes the reply's words: one with none (a card, a file) has nothing to pass. */}
                 {message.text.trim() ? (
                   <>
                     {/* Once added, the reply says so in words: a lone check reads as nothing. */}
@@ -243,7 +243,7 @@ function SideChat({
                           strokeWidth={1.5}
                           className="text-check"
                         />
-                        Added to the main chat
+                        Added to the main thread
                       </Button>
                     ) : (
                       <Tooltip>
@@ -252,7 +252,7 @@ function SideChat({
                             <Button
                               variant="ghost"
                               size="icon-xs"
-                              aria-label="Add to main chat"
+                              aria-label="Add to main thread"
                               onClick={() => onAddToThread(message.id)}
                               className="opacity-0 transition-opacity duration-instant group-focus-within/side-chat-reply:opacity-100 group-hover/side-chat-reply:opacity-100 pointer-coarse:hidden"
                             />
@@ -263,7 +263,7 @@ function SideChat({
                             strokeWidth={1.5}
                           />
                         </TooltipTrigger>
-                        <TooltipContent>Add to main chat</TooltipContent>
+                        <TooltipContent>Add to main thread</TooltipContent>
                       </Tooltip>
                     )}
                     {/* On touch there is no hover: the action lives in the message's menu. */}
@@ -295,8 +295,8 @@ function SideChat({
                             />
                           )}
                           {message.added
-                            ? "Added to the main chat"
-                            : "Add to main chat"}
+                            ? "Added to the main thread"
+                            : "Add to main thread"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -309,19 +309,19 @@ function SideChat({
         <div ref={endRef} />
       </div>
       <div className="shrink-0 p-2 pt-0">
-        <ChatComposer
+        <Composer
           onSubmit={onSend}
           state={pending ? "sending" : "idle"}
           error={error}
           autoFocus
         >
-          <ChatComposerInput placeholder="Ask about this thread…" minRows={1} />
-          <ChatComposerActions>
-            <ChatComposerActionsEnd>
-              <ChatComposerSubmit />
-            </ChatComposerActionsEnd>
-          </ChatComposerActions>
-        </ChatComposer>
+          <ComposerInput placeholder="Ask about this thread…" minRows={1} />
+          <ComposerActions>
+            <ComposerActionsEnd>
+              <ComposerSubmit />
+            </ComposerActionsEnd>
+          </ComposerActions>
+        </Composer>
       </div>
     </div>
   );

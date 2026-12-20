@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.182.1 sha256-huyno0OsaRBANr7DBsAUes7NVOWm6IGnOpPZ9Wbrt9w=
+// @vegastack responsive-dialog@0.182.1 sha256-6nO98EeA0zP96cp2q0JvxjDwTWqIqQgAh4fuAFd4gYE=
 
 "use client";
 
@@ -38,7 +38,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,7 +51,7 @@ import {
  * ResponsiveDialog — THE dialog (API-50: one component per job): a centred `Dialog` from `sm`
  * (640px) up and a bottom `Sheet` below it: the same header, body and footer, a drag handle, a footer that stays at the bottom and
  * clears the home indicator (safe-area inset). The consumer writes no layout code and no
- * `useIsMobile` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
+ * `useMediaQuery` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
  * the focus trap, Escape and focus return are the same in either. Reach for a plain `Dialog` only
  * where a phone must never get a sheet (there is no such case in the apps today).
  *
@@ -115,7 +115,7 @@ export function ResponsiveDialog({
   onOpenChange,
   ...props
 }: ResponsiveDialogProps) {
-  const viewportMobile = useIsMobile(breakpoint);
+  const viewportMobile = useMediaQuery(`(max-width: ${breakpoint - 1}px)`);
   // The open state lives here, not in the swapped root, so it survives a swap.
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = openProp ?? openState;
@@ -281,13 +281,35 @@ export function ResponsiveDialogDescription(
  * @example
  * <ResponsiveDialogBody>…long list…</ResponsiveDialogBody>
  */
-export function ResponsiveDialogBody(props: React.ComponentProps<"div">) {
+export function ResponsiveDialogBody({
+  gap = 4,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /**
+   * The space between the children, in spacing steps (LAY-34, DS-2.31): the body is a column,
+   * 16px apart by default, on the phone sheet and the desktop dialog alike. @default 4
+   */
+  gap?: 0 | 2 | 3 | 4 | 6;
+}) {
   return useResponsiveMobile() ? (
-    <SheetBody {...props} />
+    <SheetBody gap={gap} className={className} {...props} />
   ) : (
-    <DialogBody {...props} />
+    <DialogBody
+      className={cn("flex flex-col", DIALOG_BODY_GAP[gap], className)}
+      {...props}
+    />
   );
 }
+
+/** The desktop body's column gap, literal so a consumer's Tailwind scanner sees it. */
+const DIALOG_BODY_GAP = {
+  0: "gap-0",
+  2: "gap-2",
+  3: "gap-3",
+  4: "gap-4",
+  6: "gap-6",
+} as const;
 
 /**
  * `ResponsiveDialogFooter` — the actions. On a phone it stays at the sheet's bottom and clears

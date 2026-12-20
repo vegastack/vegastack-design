@@ -18,10 +18,11 @@ Three moves carry the look (polish program, 15-12-2026):
 1. **Depth from tone, not lines.** Surfaces separate by shade and space. Borders survive only where
    they draw structure a person scans: inputs, table grids, the edge of a floating surface
    (BRD-14; [Elevation](/docs/foundations/elevation)).
-2. **Type with a voice.** Geist Sans does the work, AI text and greetings included; Geist Serif is
-   for Library documents only, a page's title and its reading view (R3); Geist
-   Mono carries ids and code; Geist Pixel draws the machine — agents thinking, a dot-matrix empty
-   state, the bolt loader (TYP-22; [Typography](/docs/foundations/typography)).
+2. **Type with a voice.** Geist Sans does the work, AI text included; Geist Serif marks a few
+   display moments — the greeting line, the check-in question, the end quote, sheet titles and
+   Library document titles (decisions 30, 60, 61), never a UI label; Geist Mono carries ids and
+   code; Geist Pixel draws the machine only — an agent working or thinking, the bolt loader
+   (TYP-22; [Typography](/docs/foundations/typography)).
 3. **Motion where work happens.** Things move only when something real changes: a message leaves
    the composer, an agent's step settles, a row is done, a sheet arrives. Everything else is still
    (MOT-16; [Motion](/docs/foundations/motion)).
@@ -89,8 +90,8 @@ theme, so a heading is correctly spaced without anyone reaching for `tracking-*`
 <TypeScaleSizes />
 
 Use `font-sans` for everything textual, with `tabular-nums` for numbers and currency, and `font-mono`
-for code and identifiers. The serif speaks only in Library documents (`text-reading-title` and the
-reading view), and `font-pixel` only for the machine;
+for code and identifiers. The serif speaks only where a page pauses (the greeting, the check-in question, the end-of-Home
+quote, sheet titles and a Library document's title: `text-display-*`, `text-quote`), and `font-pixel` only for the machine;
 neither is ever a control, navigation, a table, a tab, a badge or a setting.
 
 <DoDont

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TimeZoneProvider } from "@/components/ui/relative-time";
 import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
 
-/** The viewer's own zone, so Pick a time reads the day and time they chose. */
+/** The viewer's own zone, so Pick a date and time reads the day and time they chose. */
 const TIME_ZONE =
   typeof Intl === "undefined"
     ? "UTC"
@@ -44,10 +44,10 @@ const CHOICES: readonly SnoozeChoice[] = [
   },
 ];
 
-/** Pick a time goes no further than 30 days out. */
+/** Pick a date and time goes no further than 30 days out. */
 const MAX_UNTIL = new Date(NOW + 30 * DAY).toISOString();
 
-/** The three choices with their times, then Pick a time: a calendar, a time and a named button. */
+/** The three choices with their times, then Pick a date and time: a calendar, a time and a named button. */
 export function snoozeMenu(): ReactNode {
   const [until, setUntil] = useState<string | null>(null);
   return (
@@ -73,6 +73,29 @@ export function snoozeMenu(): ReactNode {
             })}`
           : "Not snoozed."}
       </p>
+    </Wrapper>
+  );
+}
+
+/** Open on arrival (`defaultOpen`), as docs and design states show it. */
+export function snoozeMenuOpen(): ReactNode {
+  return (
+    <Wrapper className="min-h-72 flex-col items-end">
+      <TimeZoneProvider
+        timeZone={TIME_ZONE}
+        dateFormat={{ dateStyle: "dmy", hourCycle: "h23" }}
+      >
+        <SnoozeMenu
+          choices={CHOICES}
+          maxUntil={MAX_UNTIL}
+          onSnooze={() => {}}
+          defaultOpen
+        >
+          <Button variant="ghost" size="sm">
+            Snooze
+          </Button>
+        </SnoozeMenu>
+      </TimeZoneProvider>
     </Wrapper>
   );
 }

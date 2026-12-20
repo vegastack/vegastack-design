@@ -16,7 +16,7 @@ import {
   SEGMENTS,
   SPEAKERS,
   SUMMARY,
-} from "../../../../packages/ui/registry/blocks/review-split-01/components/sample-meeting";
+} from "../../../../packages/ui/registry/blocks/review-split-01/components/sample-recording";
 import { PageHeader } from "@/components/ui/page-header";
 import { Wrapper } from "./wrapper";
 

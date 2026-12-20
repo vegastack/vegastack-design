@@ -1,4 +1,4 @@
-// @vegastack shell-01@0.176.0 sha256-uxu936G36h8jyvqD7GhlYwlJXQhgXL3mwE22OMXwqCw=
+// @vegastack shell-01@0.176.0 sha256-BsIFAJrBD7nRARMqYPJ9njo1ATARvVzVnfTU8EMD8hE=
 
 "use client";
 
@@ -32,13 +32,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { MembersStack } from "@/components/ui/members-stack";
 import {
-  GlobalBar,
-  GlobalBarCenter,
-  GlobalBarHelp,
-  GlobalBarLeading,
-  GlobalBarSearch,
-  GlobalBarTrailing,
-} from "@/components/ui/global-bar";
+  TopBar,
+  TopBarCenter,
+  TopBarHelp,
+  TopBarLeading,
+  TopBarSearch,
+  TopBarTrailing,
+} from "@/components/ui/top-bar";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import {
   Peek,
@@ -58,7 +58,7 @@ import {
   RailTile,
   RailTop,
 } from "@/components/ui/rail";
-import { AssistantCard } from "@/components/ui/shell-assistant";
+import { AssistantPanel } from "@/components/ui/assistant-panel";
 import {
   Shell,
   ShellBottomBar,
@@ -131,15 +131,15 @@ export default function Shell01Page({
     <Shell
       fill={fill}
       globalBar={
-        <GlobalBar>
-          <GlobalBarLeading>
+        <TopBar>
+          <TopBarLeading>
             <ShellColumnToggle />
-          </GlobalBarLeading>
-          <GlobalBarCenter>
+          </TopBarLeading>
+          <TopBarCenter>
             <Button variant="ghost" size="icon-sm" aria-label="Recent">
               <History />
             </Button>
-            <GlobalBarSearch
+            <TopBarSearch
               label="Search or ask anything…"
               ask={{
                 label: "Ask William",
@@ -148,11 +148,11 @@ export default function Shell01Page({
                 expanded: askOpen,
               }}
             />
-          </GlobalBarCenter>
-          <GlobalBarTrailing>
-            <GlobalBarHelp dot="new updates" />
-          </GlobalBarTrailing>
-        </GlobalBar>
+          </TopBarCenter>
+          <TopBarTrailing>
+            <TopBarHelp dot="new updates" />
+          </TopBarTrailing>
+        </TopBar>
       }
       rail={
         <Rail>
@@ -421,7 +421,7 @@ function Assistant({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <AssistantCard
+    <AssistantPanel
       id="shell-01-assistant"
       aria-labelledby="shell-01-assistant-title"
       open={open}
@@ -447,6 +447,6 @@ function Assistant({
       <p className="px-4 py-2 text-sm text-muted-foreground">
         Ask anything about your workspace.
       </p>
-    </AssistantCard>
+    </AssistantPanel>
   );
 }

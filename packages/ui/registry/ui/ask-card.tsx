@@ -1,4 +1,4 @@
-// @vegastack ask-card@0.182.1 sha256-lhg4OCQjuR3oFBrz+xDzOzQncl5/bA5PwGG1FpL6Ixo=
+// @vegastack ask-card@0.182.1 sha256-jh992sOi+OwXEDkx2vW756krxS3GKGkxXIOKc8ld3hY=
 
 "use client";
 
@@ -669,7 +669,7 @@ function ActionTitle({
     // One line of text: the class rides after the title's last word, joined by a no-break space
     // and kept whole, so it reads as the title's qualifier and a wrapped line never starts with
     // its dot (C2).
-    <p className="min-w-0 text-pretty wrap-anywhere">
+    <p className="min-w-0 wrap-anywhere">
       <span
         id={id}
         data-slot="ask-card-title"
@@ -903,7 +903,7 @@ export function AskCard({
         {reason && open ? (
           <p
             data-slot="ask-card-reason"
-            className="min-w-0 text-xs text-pretty wrap-break-word text-muted-foreground"
+            className="min-w-0 text-xs wrap-break-word text-muted-foreground"
           >
             {reason}
           </p>

@@ -2,6 +2,7 @@ import { render } from "vitest-browser-react";
 import { expect, test, vi } from "vitest";
 import "../../test/geometry.css";
 import { FileChip } from "./file-chip";
+import { InlineChipProvider } from "./inline-chip";
 
 const chipOf = (c: HTMLElement) =>
   c.querySelector<HTMLElement>('[data-slot="file-chip"]')!;
@@ -38,4 +39,33 @@ test("uploading shows a spinner and does not open; failed says so and keeps the 
   const failed = await render(<FileChip name="b.pdf" status="failed" />);
   await expect.element(failed.getByText("b.pdf")).toBeInTheDocument();
   await expect.element(failed.getByText("Upload failed")).toBeInTheDocument();
+});
+
+test("a resource the reader may not open is the restricted chip: no title, URL, preview or name", async () => {
+  const screen = await render(
+    <InlineChipProvider
+      value={{
+        state: (kind, id) =>
+          kind === "resource:doc" &&
+          id === "https://docs.google.com/document/d/9"
+            ? { restricted: true }
+            : null,
+      }}
+    >
+      <FileChip
+        resource={{
+          kind: "doc",
+          url: "https://docs.google.com/document/d/9",
+          title: "Board pay review",
+          meta: "Edited today",
+        }}
+      />
+    </InlineChipProvider>,
+  );
+  const chip = screen.container.querySelector("[data-slot=inline-chip]")!;
+  expect(chip).toHaveAttribute("data-restricted", "");
+  expect(screen.container.querySelector("a")).toBeNull();
+  expect(screen.container.innerHTML).not.toMatch(
+    /Board pay review|docs\.google|Edited today/,
+  );
 });

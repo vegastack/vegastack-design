@@ -182,3 +182,67 @@ export function recordPickerBrowse(): ReactNode {
     </Wrapper>
   );
 }
+
+// Where a file can go: spaces at the top, folders inside them.
+const PLACES: Record<string, RecordPickerItem[]> = {
+  "": [
+    { id: "sales", kind: "space", title: "Sales", folder: true },
+    { id: "office", kind: "space", title: "Office", folder: true },
+  ],
+  sales: [
+    { id: "contracts", kind: "folder", title: "Contracts", folder: true },
+    { id: "pricing", kind: "folder", title: "Pricing", folder: true },
+  ],
+  contracts: [{ id: "signed", kind: "folder", title: "Signed", folder: true }],
+  pricing: [],
+  signed: [],
+  office: [],
+};
+const PLACE_KINDS = [
+  { id: "space", noun: "Spaces", icon: <Folder /> },
+  { id: "folder", noun: "Folders", icon: <Folder /> },
+];
+const browsePlaces: RecordPickerBrowse = async (folder) => {
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return { items: PLACES[folder?.id ?? ""] ?? [] };
+};
+const searchPlaces: RecordPickerSearch = async (query) => {
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return {
+    items: Object.values(PLACES)
+      .flat()
+      .filter((r) => r.title.toLowerCase().includes(query.toLowerCase())),
+  };
+};
+
+/** Choosing where something goes: open a folder and pick it with Move here. */
+export function recordPickerDestination(): ReactNode {
+  const [open, setOpen] = useState(false);
+  const [moved, setMoved] = useState<string | null>(null);
+  return (
+    <Wrapper>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        {moved ? `Moved to ${moved}` : "Move to…"}
+      </Button>
+      <RecordPickerDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Move Price list.xlsx"
+        kinds={PLACE_KINDS}
+        kindFilter={false}
+        browse={browsePlaces}
+        rootLabel="Spaces"
+        search={searchPlaces}
+        placeholder="Search folders"
+        onPickFolder={(folder) => setMoved(folder?.title ?? null)}
+        folderDisabledReason={(folder) =>
+          folder === null
+            ? "Open a space or a folder"
+            : folder.id === "pricing"
+              ? "It's already here"
+              : undefined
+        }
+      />
+    </Wrapper>
+  );
+}

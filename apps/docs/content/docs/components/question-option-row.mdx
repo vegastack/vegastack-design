@@ -1,0 +1,87 @@
+---
+title: Question Option Row
+description: One answer to a question as a full-width row — tap it, or press its number on the web.
+audience: public
+registry: question-option-row
+status: preview
+since: 0.183.0
+a11y: radio or checkbox, checked state; key in aria-keyshortcuts
+preview: questionOptionRow
+---
+
+## Install
+
+<InstallSteps name="question-option-row" />
+
+## Usage
+
+```tsx
+import { QuestionOptionRow } from "@/components/ui/question-option-row";
+
+<div role="radiogroup" aria-label={question} className="grid gap-1.5">
+  {options.map((option, index) => (
+    <QuestionOptionRow
+      key={option}
+      index={index}
+      selected={picked === option}
+      onSelect={() => pick(option)}
+    >
+      {option}
+    </QuestionOptionRow>
+  ))}
+</div>;
+```
+
+`QuestionOptionRow` is one answer to a question, drawn as a full-width row 48px tall on the web with
+a hairline round it. Hovering tints it in the `unread` blue with an accent hairline; picked, it
+keeps them. It is the one row for the check-in's mood options, an agent's question
+(`QuestionCard`) and an Inbox answer, so every question answers the same way.
+
+On the web, `index` gives the row its number key: the row at `index` 0 is picked with
+
+<kbd>1</kbd>, up to <kbd>9</kbd>. A digit typed into a field never picks a row.
+Give `index` only to the rows of the one question that takes keys on the screen.
+
+<ComponentPreview
+  name="questionOptionRow"
+  file="components/preview/question-option-row.tsx"
+/>
+
+## Examples
+
+### States
+
+At rest, picked, a long answer that wraps, and turned off.
+
+<ComponentPreview
+  name="questionOptionRowStates"
+  file="components/preview/question-option-row.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/question-option-row.tsx"
+  name="QuestionOptionRowProps"
+/>
+
+## Accessibility
+
+- Each row is a button with `role="radio"` (pass `role="checkbox"` for a question with several
+  answers) and `aria-checked`; lay the rows in a `radiogroup` (or `group`) named by the question.
+- The number key is named in `aria-keyshortcuts`.
+
+| Key                                 | Action                                       |
+| ----------------------------------- | -------------------------------------------- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Pick the focused row                         |
+| <kbd>1</kbd>–<kbd>9</kbd>           | Pick the row with that number (web, `index`) |
+| <kbd>Tab</kbd>                      | Move between rows                            |
+
+<StatesTested name="question-option-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Use the Assistant's own words for each option, one tap each."
+  dont="Draw options as chips or a radio list, or add a second confirm step after the pick."
+/>

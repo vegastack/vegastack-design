@@ -1,13 +1,15 @@
 ---
 title: Context Panel
-description: What fills a chat's context window — share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat.
+description: What fills a chat's context window — share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new thread.
 audience: public
 registry: context-panel
-status: stable
+status: deprecated
 since: 0.78.0
 a11y: parts as a description list; bar decorative
 preview: contextPanel
 ---
+
+> Renamed: use [context-usage](/docs/components/context-usage). This name ships beside it for one release and retires in R2.
 
 ## Install
 
@@ -36,7 +38,7 @@ chat's side panel or a phone sheet. "26% used" with the tokens against the windo
 bar, then a legend — a swatch, the label, its tokens and its share in two tabular columns — that
 always adds up to the window: measured tokens the parts don't name list as Other, and Left ends it.
 Then where the conversation auto-compacts ("Auto-compacts at 90%") and, given `onSummarize`,
-Continue in a new chat, with nothing after it.
+Continue in a new thread, with nothing after it.
 
 <ComponentPreview
   name="contextPanel"
@@ -57,7 +59,7 @@ window.
 
 ### Before the first answer
 
-With `used={null}` the panel says it is measured after the first answer and Continue in a new chat is held.
+With `used={null}` the panel says it is measured after the first answer and Continue in a new thread is held.
 
 <ComponentPreview
   name="contextPanelEmpty"

@@ -1,4 +1,4 @@
-// @vegastack shell@0.182.1 sha256-q/Ily4H3o2bln4OOkrWlFTWEoLBXa2cEjUwDSiTJ938=
+// @vegastack shell@0.182.1 sha256-wAiScjh3VcnRdB3wMLqckpGlOTEi3jxyYj+d4rD10Mc=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -67,6 +67,7 @@ const NO_DRAG =
  * data attributes that Tailwind's variants would spell as hundred-character class names.
  */
 const SHELL_CSS = `
+/* DS-2.15: the page transition (.vs-page) is in base.css, so it ships with the package CSS. */
 /* Screen only: printing gets the page alone, with none of the frame's geometry (below). */
 @media screen {
 ${S} {
@@ -141,7 +142,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 [data-slot="shell-floating-area"] > * { pointer-events: auto; }
 /* The assistant (LAY-26) shows only while open, and only from 40rem: a phone puts its parts in a
    bottom sheet instead. */
-[data-slot="shell-assistant-area"] > [data-slot="assistant-card"] { display: none; }
+[data-slot="shell-assistant-area"] > [data-slot="assistant-panel"] { display: none; }
 [data-slot="shell-scrim"] {
   position: fixed;
   inset: 0;
@@ -253,7 +254,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   [data-slot="shell-main-area"] { height: 100%; }
   /* The assistant docked beside the page: a second card with the same inset and corners (split
      view). */
-  [data-slot="shell-assistant-area"] > [data-slot="assistant-card"][data-open] {
+  [data-slot="shell-assistant-area"] > [data-slot="assistant-panel"][data-open] {
     --background: var(--shell-card);
     --color-background: var(--shell-card);
     display: flex;
@@ -300,7 +301,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 }
 }
 @media print {
-  ${S} :is([data-slot="shell-rail-area"], [data-slot="shell-column-area"], [data-slot="assistant-card"], [data-slot="global-bar"], [data-slot="shell-topbar"], [data-slot="shell-floating-area"], [data-slot="shell-bottombar"], [data-slot="shell-scrim"], [data-slot="shell-skip"]) { display: none; }
+  ${S} :is([data-slot="shell-rail-area"], [data-slot="shell-column-area"], [data-slot="assistant-panel"], [data-slot="top-bar"], [data-slot="shell-topbar"], [data-slot="shell-floating-area"], [data-slot="shell-bottombar"], [data-slot="shell-scrim"], [data-slot="shell-skip"]) { display: none; }
   ${S}, [data-slot="shell-room"], [data-slot="shell-card"], [data-slot="shell-main-area"] { height: auto; width: auto; overflow: visible; margin: 0; border: 0; display: block; }
   [data-slot="shell-fit"] { margin: 0; }
   [data-slot="shell-content"] { overflow: visible; padding: 0; }
@@ -425,7 +426,7 @@ export function Shell({
               </div>
             ) : null}
             <div data-slot="shell-main-area">
-              {children}
+              <ShellPageTransition>{children}</ShellPageTransition>
               {floating}
             </div>
           </div>
@@ -437,6 +438,25 @@ export function Shell({
       {bottomBar}
       <ShellController />
     </div>
+  );
+}
+
+type ViewTransitionComponent = React.ComponentType<{
+  default?: string;
+  children?: React.ReactNode;
+}>;
+/** React's `<ViewTransition>` where the React build has it (React 19.3; Next 16.3+ App Router,
+ * no flag); none elsewhere, so the content simply swaps. */
+const ReactViewTransition = ((React as unknown as Record<string, unknown>)
+  .ViewTransition ??
+  (React as unknown as Record<string, unknown>).unstable_ViewTransition) as
+  ViewTransitionComponent | undefined;
+
+/** DS-2.15: the page content (never the frame) animates on a route change, as `.vs-page`. */
+function ShellPageTransition({ children }: { children?: React.ReactNode }) {
+  if (!ReactViewTransition) return children;
+  return (
+    <ReactViewTransition default="vs-page">{children}</ReactViewTransition>
   );
 }
 

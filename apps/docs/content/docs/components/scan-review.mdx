@@ -1,0 +1,103 @@
+---
+title: Scan Review
+description: One scanned business card, reviewed before it becomes a contact — the photo, the fields with Check this, the duplicate line, Save and Discard.
+audience: public
+registry: scan-review
+status: stable
+since: 0.183.0
+a11y: Labelled fields; invalid fields say why; busy while reading
+preview: scanReview
+---
+
+## Install
+
+<InstallSteps name="scan-review" />
+
+## Usage
+
+```tsx
+import { ScanReview } from "@/components/ui/scan-review";
+
+<ScanReview
+  image={scan.imageUrl}
+  state={scan.state}
+  fields={fields}
+  onFieldChange={edit}
+  duplicate={scan.match}
+  resolution={resolution}
+  onResolutionChange={setResolution}
+  onSave={save}
+  onDiscard={discard}
+  onRetry={retry}
+  onEnterDetails={enterDetails}
+/>;
+```
+
+Unsaved card scans become one Inbox item, "2 cards to finish", which opens each scan's review in
+place; the web scan dialog and the phone sheet (`AppScanReview`) show the same review. The part holds
+no data: the host owns the fields (`onFieldChange`), the match (`duplicate`) and the save.
+
+- **Fields** read from the card, each a quiet field you can fix. A field that was hard to read is
+  marked and says Check this (`uncertain`); a value the server refused says why (`error`).
+- **Duplicate line** when the card looks like someone already in Sales: Looks like Sara D’Souza at
+  Orchid Resorts, what an Update would change (before → after), and Update Sara or Add as new.
+  `resolution` makes one of them primary; choosing calls `onResolutionChange`, then `onSave`.
+- **A new person** gets Save contact (and Save as lead with `leads`), with an optional `note`.
+- **Foot**: `progress` ("Next: Vikram Desai, Coral Bay") and Discard scan.
+
+<ComponentPreview name="scanReview" file="components/preview/scan-review.tsx" />
+
+## Examples
+
+### A new contact
+
+<ComponentPreview
+  name="scanReviewNew"
+  file="components/preview/scan-review.tsx"
+/>
+
+### Reading
+
+<ComponentPreview
+  name="scanReviewReading"
+  file="components/preview/scan-review.tsx"
+/>
+
+### Couldn't read it
+
+Try again with a sharper photo, or enter the details yourself; the photo stays with the scan.
+
+<ComponentPreview
+  name="scanReviewUnreadable"
+  file="components/preview/scan-review.tsx"
+/>
+
+### The save failed
+
+<ComponentPreview
+  name="scanReviewError"
+  file="components/preview/scan-review.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/scan-review.tsx"
+  name="ScanReviewProps"
+/>
+
+## Accessibility
+
+- Each field is a text field labelled by its name; Check this is said after it.
+- A refused value marks the field invalid and is read as its description.
+- The review is `aria-busy` while the card is read or saved; a failed save is an alert.
+- `readOnly` keeps the review readable and removes Save and Discard for someone who may not save.
+
+<StatesTested name="scan-review" />
+
+## Do / Don't
+
+<DoDont
+  do="Say Check this on what was hard to read, and show what an Update would change."
+  dont="Save a matched card without offering Add as new, or confirm several cards at once."
+/>

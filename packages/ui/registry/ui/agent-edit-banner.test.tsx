@@ -53,9 +53,10 @@ test("undoing: Undo spins and both buttons are disabled", async () => {
   const undo = screen.getByRole("button", { name: UNDO });
   await expect.element(undo).toHaveAttribute("aria-busy", "true");
   await expect.element(undo).toHaveAttribute("data-disabled");
-  expect(
-    undo.element().querySelector("[data-slot=spinner], svg"),
-  ).not.toBeNull();
+  // The spinner shows after the Button pending delay of 300 ms (DS-2.15).
+  await expect
+    .poll(() => undo.element().querySelector("[data-slot=spinner], svg"))
+    .not.toBeNull();
   await expect
     .element(screen.getByRole("button", { name: VIEW }))
     .toHaveAttribute("data-disabled");

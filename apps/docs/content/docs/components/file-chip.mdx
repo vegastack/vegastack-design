@@ -46,6 +46,19 @@ the icon, no action) and a failed upload (a warning icon, the name kept, "Upload
   file="components/preview/file-chip.tsx"
 />
 
+### A resource
+
+`resource` makes the chip an inline reference to something of the person's own that an agent
+touched — a Google Doc, a Meet call, a pull request, a Slack message, a record — its type's icon and
+real title on the text's baseline, opening it (another site in a new tab). A resource the reader may
+not open is the restricted chip: no title, link or preview. It replaces `ResourcePill`, which is kept
+until R2.
+
+<ComponentPreview
+  name="fileChipResource"
+  file="components/preview/file-chip.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

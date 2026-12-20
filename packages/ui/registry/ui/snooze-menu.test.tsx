@@ -19,7 +19,7 @@ const CHOICES = [
   },
 ];
 
-test("lists the served choices with their times, then Pick a time; a choice snoozes until it", async () => {
+test("lists the served choices with their times, then Pick a date and time; a choice snoozes until it", async () => {
   const onSnooze = vi.fn();
   const screen = await render(
     <SnoozeMenu
@@ -35,13 +35,13 @@ test("lists the served choices with their times, then Pick a time; a choice snoo
     .element(screen.getByRole("menuitem", { name: /Next working day/ }))
     .toHaveTextContent("Next working dayTomorrow, 9:30");
   await expect
-    .element(screen.getByRole("menuitem", { name: "Pick a time" }))
+    .element(screen.getByRole("menuitem", { name: "Pick a date and time" }))
     .toBeInTheDocument();
   await screen.getByRole("menuitem", { name: /In 1 hour/ }).click();
   expect(onSnooze).toHaveBeenCalledWith("2026-12-11T10:30:00Z");
 });
 
-test("Pick a time shows a calendar and a time field, and waits for a day", async () => {
+test("Pick a date and time shows a calendar and a time field, and waits for a day", async () => {
   const screen = await render(
     <SnoozeMenu
       choices={CHOICES}
@@ -52,7 +52,7 @@ test("Pick a time shows a calendar and a time field, and waits for a day", async
     </SnoozeMenu>,
   );
   await screen.getByRole("button", { name: "Snooze" }).click();
-  await screen.getByRole("menuitem", { name: "Pick a time" }).click();
+  await screen.getByRole("menuitem", { name: "Pick a date and time" }).click();
   await expect.element(screen.getByRole("grid")).toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Snooze" }).last())

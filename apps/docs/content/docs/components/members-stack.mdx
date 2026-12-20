@@ -101,6 +101,29 @@ each with when they last looked (`viewedAt`, "2h ago"), and ends in the `footer`
   file="components/preview/members-stack.tsx"
 />
 
+### Sizes
+
+Faces are one size, 24 or 20 (a dense row, a board card), first on top: each later face tucks 6px
+(5px at 20) under the one before with a 2px cut-out, which reads as the surface's colour on a page,
+a card or a row's hover fill, and centres its initials on the part still showing. `popover={false}`
+draws the faces alone, inert, inside another control (a picker's trigger, a card).
+
+<ComponentPreview
+  name="membersStackSizes"
+  file="components/preview/members-stack.tsx"
+/>
+
+### Assignee
+
+`variant="assignee"` is a task's people (decision 36): the `assignee` whole and on top, or an empty
+dashed circle when there is none, then up to `maxContributors` `contributors` (2; a board card 1)
+in the host's order, people then agents, then "+N". Hover names them.
+
+<ComponentPreview
+  name="membersStackAssignee"
+  file="components/preview/members-stack.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

@@ -1,6 +1,6 @@
 ---
 title: Inbox
-description: The notification Inbox — For you · Updates · Done tabs, calm rows that print the served kind line, Updates grouped per record with Undo, and J / K triage.
+description: The Inbox — the list beside the opened record with "3 of 12", rows that lead with who it is from and say "Needs you · reason", Updates with Undo.
 audience: public
 registry: inbox
 status: stable
@@ -37,14 +37,16 @@ import {
 </Inbox>;
 ```
 
-`InboxRow` takes the fields of the server's Inbox item under the same names (`label`, `kindLine`,
-`title`, `why`, `dueAt`, `overdue`, `unread`, `via`, `agent`, `avatar`, `returns`, `result`,
-`settledBy`) and defines none of its own. The Updates tab is one `InboxUpdateGroup` per record;
+`InboxRow` takes the fields of the server's Inbox item under the same names (`title`, `why`,
+`dueAt`, `overdue`, `unread`, `via`, `agent`, `avatar`, `returns`, `result`, `settledBy`), plus a
+`lead` (who or what it is from), a `status` ("Needs you · reason") and the server's inline
+`actions`. `label` only picks the fallback tile; `kindLine` is deprecated and no longer drawn. The Updates tab is one `InboxUpdateGroup` per record;
 opening it lists the record's lines with `InboxUpdateLine`.
 
 ### When to use
 
-- **Use it** for the notifications panel: what someone or an agent asked of you (For you), one row
+- **Use it** for the Inbox page — `InboxSplit` holds the list (`layout="split"`) beside an
+  `InboxDetailPane` with the opened record — and for the notifications panel: what someone or an agent asked of you (For you), one row
   per record you follow with its newest change (Updates), and what was settled (Done), which the
   user reads, opens, triages and marks read.
 - `Inbox` fills its container. Dock it in a `Sheet`, a `Popover` or a panel beside the sidebar; on a
@@ -57,8 +59,8 @@ opening it lists the record's lines with `InboxUpdateLine`.
 - **Don't use it** for transient confirmations (Toast), a record's history (Activity Feed), or a bare
   unread marker in the chrome (NotificationDot).
 
-`InboxFilters` draws its For you · Updates · Done tabs as the list pages' scope tabs (the segmented
-`TabsList`). There is no Unread toggle: unread rows read as unread in every tab.
+`InboxFilters` draws its For you · Updates · Done tabs with
+[`ScopeTabs`](/docs/components/scope-tabs), the one switcher, on its segmented track (`variant="track"`). There is no Unread toggle: unread rows read as unread in every tab.
 
 ## Anatomy
 
@@ -70,14 +72,24 @@ opening it lists the record's lines with `InboxUpdateLine`.
   triage.
 - `InboxFilters` — tabs (For you · Updates · Done unless you pass `tabs`, each with an optional
   count). No Unread toggle: unread rows read as unread in every tab.
-- `InboxGroup` — a label that sticks within the scroll area, with no divider above or below it
-  (16px above, except on the first group; 6px below), over a list it names. `InboxList` is the ungrouped list.
-- `InboxRow` — the calm row (`data-unread`, `data-done`, `data-snoozed`): a 28px tile (the agent's
-  face, else the actor's avatar, else the label's icon from `INBOX_LABEL_ICONS`); a 12px line
-  (`data-slot="inbox-row-kind"`) with `kindLine` as served, then the due text (or, without one, when it
-  arrived: `at`, "10 min"), the connected app's logo and the unread dot (`inbox-item-unread`); the 14px medium title, up to three lines; one muted
-  `why` line. No button at rest: the row menu shows on hover or focus, Unsnooze on a snoozed row.
-  The whole row is one open control (`inbox-item-link`).
+- `InboxSplit` — the page: the list (384px) beside the detail pane, with no gap. It measures its own
+  width: under 48rem only the list shows and the app opens an item as a page of its own.
+- `InboxDetailPane` — the right pane: a 48px header (the crumb, `actions` such as Snooze, an
+  `InboxStepper`, `trailing` such as Open full page) over the record's own body, which scrolls (or,
+  `body="fill"`, a thread that scrolls itself). With nothing open it shows `InboxDetailEmpty`, "No
+  item open". The record's answers sit at its top in an [`AnswerBar`](/docs/components/answer-bar).
+- `InboxStepper` — "3 of 12" with previous and next; K and J step from anywhere outside a field.
+- `InboxGroup` — a 13px label that sticks within the scroll area, with its `count` ("Today · 8"),
+  no divider (16px above except on the first group, 4px below), in line with the rows' leads, over
+  a list it names. `InboxList` is the ungrouped list.
+- `InboxRow` — the row (`data-unread`, `data-done`, `data-snoozed`): a 28px `lead` saying who or what
+  it is from (a person's avatar, an agent's face, a company `Logo`, an app logo, an `IconTile` or
+  `FileTile` when a thing sent it; without one the agent's face, the actor's avatar or the kind's
+  icon); one title line, medium while unread, with the time (or the due text, or "Returns …"), the
+  app's logo and the unread dot (`inbox-item-unread`) at its end; one meta line: the `status` in its
+  colour ("Needs you" in amber) or a muted `why`. No button at rest: on hover, focus or the active
+  row the inline `actions` and the ⋯ take the time's place in the same box (`ItemTrailing swap`),
+  so the row never changes height. The whole row is one open control (`inbox-item-link`).
 - `InboxUpdateGroup` — one record's row on the Updates tab: a 28px tile with the record's icon, the
   record's name with the unread dot and the newest line's time, the newest line, then "3 more" and
   Undo.
@@ -88,14 +100,55 @@ opening it lists the record's lines with `InboxUpdateLine`.
 
 ## Examples
 
-### Calm rows
+### The Inbox page
 
-One `InboxRow` per item. The 12px line prints the server's `kindLine` once ("Approve · Scout",
-"Confirm · Quote check, for Ravi") and never a label of its own; `label` only picks the tile's icon
-when there is no agent and no actor. The line ends with the due text ("Due tomorrow", "Overdue 2d"
-in the overdue ink when `overdue`), the connected app's logo when the item came from one (`via`)
-and the unread dot. An unread row and a read one differ only by the dot. The title wraps to three
-lines and never breaks a word; the whole title and the whole `why` show on hover. Give each row a
+`InboxSplit` with the list (`Inbox layout="split"`: the tabs and the list's ⋯ on one 48px row) and
+the opened record in an `InboxDetailPane`: the crumb, Snooze, "6 of 13" and Open full page; the
+record's answers on top in an `AnswerBar`. J / K walk the list; the stepper's arrows, and J / K from
+outside the list, move the open item.
+
+<ComponentPreview name="inboxPage" file="components/preview/inbox.tsx" />
+
+### The row's answers and ⋯
+
+On hover, focus or the open row, the time and dot give way to the inline answer (`actions`, small
+pills: Approve, Answer ▾, Confirm, Sign in again, Done, Download) and the ⋯ in the same box; the meta
+line keeps its reason whole. The server decides what is inline; leave `actions` out for a reader who
+may not answer from the row. On touch the ⋯ is a long press.
+
+<ComponentPreview name="inboxPageRowSwap" file="components/preview/inbox.tsx" />
+
+### Cards to finish
+
+Unsaved card scans are one item, "2 cards to finish", which opens each scan's
+[`ScanReview`](/docs/components/scan-review) in place: Update the matched contact or Add as new, or
+Save contact for a new person.
+
+<ComponentPreview name="inboxPageCards" file="components/preview/inbox.tsx" />
+
+<ComponentPreview
+  name="inboxPageCardsNew"
+  file="components/preview/inbox.tsx"
+/>
+
+### Snooze from the pane
+
+<ComponentPreview name="inboxPageSnooze" file="components/preview/inbox.tsx" />
+
+### Nothing open
+
+<ComponentPreview
+  name="inboxPageNothingOpen"
+  file="components/preview/inbox.tsx"
+/>
+
+### Rows in a panel
+
+One `InboxRow` per item, here without a `lead`: the agent's face, the actor's avatar or the kind's
+icon stands in. The title line ends with the due text ("Due tomorrow", "Overdue 2d" in the overdue
+ink when `overdue`), the connected app's logo when the item came from one (`via`) and the unread
+dot. The title keeps to one line (the whole of it in a tooltip and the opened record), so the row
+never reflows when its answers swap in. Give each row a
 `value`, and the Inbox's `activeId` marks the selected row (here, the Confirm row). The row menu
 the Inbox passes holds Done (for Assigned, Mention and FYI only), then Snooze.
 
@@ -103,7 +156,7 @@ the Inbox passes holds Done (for Assigned, Mention and FYI only), then Snooze.
 
 ### Labels
 
-The eight labels and their icons, the tile of a row with no agent and no actor: Approve `check`,
+The eight labels and their icons, the tile of a row with no `lead`, no agent and no actor: Approve `check`,
 Answer `circle-help`, Confirm `circle-check`, Reminder `alarm-clock`, Fix `wrench`, Assigned
 `user-check`, Mention `at-sign`, FYI `info`. The phone draws the same eight.
 
@@ -111,9 +164,9 @@ Answer `circle-help`, Confirm `circle-check`, Reminder `alarm-clock`, Fix `wrenc
 
 ### Snoozed
 
-A row in the Snoozed filter passes `returns`: the 12px line ends with "Returns tomorrow, 9:30" in
-place of the due text, and one outline Unsnooze sits under the title. It is the one row with a
-button.
+A row in the Snoozed list passes `returns`: the title line ends with "Returns tomorrow, 9:30" in
+place of the time, and an outline Unsnooze sits under the title, with Change time (a `SnoozeMenu`
+of the server's choices) when `returns.changeTime` is given.
 
 <ComponentPreview name="inboxRowSnoozed" file="components/preview/inbox.tsx" />
 
@@ -242,6 +295,34 @@ same three.
   name="InboxFiltersProps"
 />
 
+### InboxSplit
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxSplitProps"
+/>
+
+### InboxDetailPane
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailPaneProps"
+/>
+
+### InboxStepper
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxStepperProps"
+/>
+
+### InboxDetailEmpty
+
+<ApiTable
+  path="../../packages/ui/registry/ui/inbox.tsx"
+  name="InboxDetailEmptyProps"
+/>
+
 ### InboxGroup
 
 <ApiTable
@@ -277,11 +358,13 @@ same three.
 | J / ↓        | The next row: focus moves to it, it becomes active and `onActiveChange` fires |
 | K / ↑        | The previous row (K with none active starts from the last)                    |
 | Enter        | Opens the focused row (`onOpen`, or its link when there is no `onOpen`)       |
+| J / K (page) | Outside the list and any field: the stepper's next and previous item          |
 | Tab          | Each row's open control, then its menu and a snoozed row's Unsnooze, in order |
 | ← / → (tabs) | Move between the filter tabs                                                  |
 
-- An `InboxRow` is one open control named by `kindLine` and then the title ("Unread: Approve ·
-  Scout, Discount of 14%…"); the tile, the dot and the logo are decorative. Its menu is in the tab
+- An `InboxRow` is one open control named by its title, then its status ("Unread: Approve 12%
+  discount on the Halo quote, Needs you · Priya asks for it"); a deprecated `kindLine` still leads
+  the name when given. The lead, the dot and the logo are decorative. Its menu is in the tab
   order and shows on focus; a snoozed row's Unsnooze is a button of its own. An `InboxUpdateGroup`
   is named by the record and its newest line; Undo on a group or a line is a button that shows its
   progress while `undoing`.
@@ -299,8 +382,8 @@ same three.
 ## Do / Don't
 
 <DoDont
-  do="Print the server's kindLine as served — the label's word is already in it."
-  dont="Add a label chip or a second kind word to a row, or a button at rest other than a snoozed row's Unsnooze."
+  do="Lead with who or what it is from, and say why in the status: Needs you · reason."
+  dont="Add a kind line, a label chip or a button at rest other than a snoozed row's Unsnooze."
 />
 
 <DoDont
@@ -309,6 +392,6 @@ same three.
 />
 
 <DoDont
-  do="Open rows in a peek beside the Inbox with onOpen, so J / K triage keeps going."
-  dont="Put answer buttons on a row — the opened item answers."
+  do="Put only the server's inline answer on a row (at most the primary); the rest live in ⋯ and the opened record's AnswerBar."
+  dont="Infer row answers from the kind, or keep a column for them at rest."
 />

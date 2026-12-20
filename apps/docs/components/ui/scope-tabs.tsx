@@ -1,29 +1,63 @@
-// @vegastack scope-tabs@0.182.1 sha256-v3bTsBSmXirt/4B5rSRbmzSNDo8kDXqp7y6e6YyaEo0=
+// @vegastack scope-tabs@0.178.0 sha256-mZYHs7xHfnVW5VGE/ptkKPSUTdoJjzN8el57BIghdS8=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
-import { RouteTabs } from "@/components/ui/route-tabs";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Check, ChevronDown, Ellipsis, Lock, Plus } from "lucide-react";
+import { cn, mergeRefs } from "@vegastack/design";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AppLink } from "@/components/ui/link-provider";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  tabsIndicatorVariants,
+  tabsListVariants,
+  tabsTriggerVariants,
+} from "@/components/ui/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useOverflow } from "@/components/ui/use-overflow";
 
 /* ---
-`ScopeTabs` is the one segmented control for a page's scope or view tabs (API-50): "My tasks ·
-Created by me · My reports" over a list (UI ground rules P4: title, then these tabs, then the toolbar), and a
-record's own tabs ("Overview · Tasks · Files"). The phone draws the same control with the same props.
+`ScopeTabs` is the one switcher (API-50, DS-2.29): a list page's scope ("Mine · Created · Shared ·
+All"), a record's own tabs ("Overview · Tasks · Files") and a table's saved views. It replaces
+`RouteTabs`, `ViewTabs` and `TabsList overflow="menu"`. The phone draws the same control with the
+same props (`AppScopeTabs`).
 
-It takes one list of items and has two modes. Give every item an `href` and it is navigation: a named
-`nav` of links (`RouteTabs` underneath), the current one marked `aria-current="page"`, links rendered
-through `linkRender` (your router's `Link`; nothing here imports a framework). Leave `href` out and it
-is state: a Base UI tab list (`Tabs` underneath), controlled through `value`/`onValueChange` or
-uncontrolled through `defaultValue`, with optional `TabsContent` panels as children.
+It takes one list of items and has two modes. `mode="links"` (the default when every item has an
+`href`) is navigation: a named `nav` of links, the current one marked `aria-current="page"`, rendered
+through `linkRender` (your router's `Link`; nothing here imports a framework); a clicked tab shows as
+current at once while its page loads. `mode="state"` is a Base UI tab list, controlled through
+`value`/`onValueChange` or uncontrolled through `defaultValue`, with optional `TabsContent` panels as
+children.
 
-Both modes slide one indicator under the current tab (MOT-16 `motion-indicator`, owned by `Tabs` and
-`RouteTabs`), show counts in muted tabular figures, and fold into one menu — the current tab and ▾ —
-when the row does not fit the room it is given (measured, never clipped and never scrolled).
+The current tab sits on a soft filled tile (no track); the others are plain muted text; counts are
+muted tabular figures. When the row does not fit the room it is given (measured, never clipped and
+never scrolled) it folds into one menu: the current tab and ▾. `overflow="none"` never folds.
+
+Saved views: `locked` draws a lock, `changed` a dot (both read to screen readers); `section` starts
+a labelled group after a divider ("Mine"); `onCreate` adds a `+` (a menu when `createKinds` has more
+than one kind); `getItemActions` gives the current item a ⋯ menu. Folded, the `+` and the ⋯ become
+one ⋯ menu so the folded trigger keeps room for the name. Leave `onCreate` or `getItemActions` out
+for a reader who may not create or manage: the control never shows an action it was not handed.
 --- */
 
-/** One scope tab. */
+/** One tab. */
 export interface ScopeTabsItem {
   /** Stable id — the tab's value in state mode, and how `value` names the current tab in link mode. */
   value: string;
@@ -35,7 +69,7 @@ export interface ScopeTabsItem {
    */
   count?: number | null;
   /**
-   * The page this tab opens. When every item has one, the tabs are links (link mode).
+   * The page this tab opens (link mode).
    * @default undefined
    */
   href?: string;
@@ -59,12 +93,70 @@ export interface ScopeTabsItem {
    * @default false
    */
   disabled?: boolean;
+  /**
+   * A saved view only its owners may change: a lock after the name.
+   * @default false
+   */
+  locked?: boolean;
+  /**
+   * The view's filters, sort or display differ from what is saved: a dot after the name.
+   * @default false
+   */
+  changed?: boolean;
+  /**
+   * The group this tab opens, when it differs from the tab before it: a divider and this label
+   * come first ("Mine" before a reader's own views). Folded, the menu groups the same way.
+   * @default undefined
+   */
+  section?: string;
 }
 
+/** A kind the `+` menu offers ("Grid view", "Board view"). */
+export interface ScopeTabsCreateKind<K extends string = string> {
+  /** What `onCreate` receives. */
+  value: K;
+  /** The menu item's text. */
+  label: string;
+  /**
+   * A 16px icon before the text.
+   * @default undefined
+   */
+  icon?: React.ReactNode;
+}
+
+/** The words `ScopeTabs` shows besides the tabs. */
+export interface ScopeTabsLabels {
+  /** The `+` button's name. */
+  create: string;
+  /** The ⋯ button's name, given the current tab's label. */
+  actions: (label: string) => string;
+  /** Read after a locked tab's label. */
+  locked: string;
+  /** Read after a changed tab's label. */
+  changed: string;
+}
+
+const DEFAULT_LABELS: ScopeTabsLabels = {
+  create: "New view",
+  actions: (label) => `${label} options`,
+  locked: "locked",
+  changed: "changed",
+};
+
 /** Props accepted by `ScopeTabs`. */
-export interface ScopeTabsProps {
+export interface ScopeTabsProps<K extends string = string> {
   /** The tabs, in order. */
   items: readonly ScopeTabsItem[];
+  /**
+   * `links`: each tab is a page (`href`). `state`: the tabs switch in place.
+   * @default "links" when every item has an `href`, else "state"
+   */
+  mode?: "links" | "state";
+  /**
+   * `menu`: fold into one menu when the row does not fit the room it is given. `none`: never fold.
+   * @default "menu"
+   */
+  overflow?: "menu" | "none";
   /**
    * The current tab's `value`. State mode: controlled. Link mode: names the current tab when
    * `currentHref` is not given.
@@ -89,11 +181,12 @@ export interface ScopeTabsProps {
   currentHref?: string | null;
   /**
    * Link mode: the element each tab renders as — your router's link (`<Link href="" scroll={false} />`).
+   * Its own classes and `onClick` survive.
    * @default the provider's link, else <a />
    */
   linkRender?: React.ReactElement;
   /**
-   * The row's accessible name ("Scope", "Project tabs").
+   * The row's accessible name ("Scope", "Project tabs", "Views").
    * @default "Scope"
    */
   label?: string;
@@ -103,10 +196,41 @@ export interface ScopeTabsProps {
    */
   formatCount?: (count: number) => string;
   /**
+   * Offer a `+` after the tabs: called with the kind picked. Omit it when the reader can't create.
+   * @default undefined
+   */
+  onCreate?: (kind: K) => void;
+  /**
+   * The kinds the `+` offers. One kind (or none given): the `+` is a button; several: a menu.
+   * @default one kind, `"new"`, named by `labels.create`
+   */
+  createKinds?: readonly ScopeTabsCreateKind<K>[];
+  /**
+   * The current tab's menu items (`DropdownMenuItem`s: rename, duplicate, delete…), shown in a ⋯
+   * after the tabs, and in the folded ⋯ too. Return `null` for none (a reader who may not manage).
+   * @default undefined
+   */
+  getItemActions?: (item: ScopeTabsItem) => React.ReactNode;
+  /**
+   * The control's words.
+   * @default English
+   */
+  labels?: Partial<ScopeTabsLabels>;
+  /**
    * State mode only: `TabsContent` panels, rendered after the row inside the same `Tabs` root.
    * @default undefined
    */
   children?: React.ReactNode;
+  /**
+   * `capsule`: each tab a pill, the current one a soft fill (the Search page's scope, a hero's
+   * switcher). `default`: the list switcher — a soft 8px tile under the current tab, no track.
+   * `line`: underlined tabs on a hairline — a settings page's sub-pages (Fields · Statuses ·
+   * General), the secondary level under a page's own tabs. `track`: a segmented control — pill
+   * tabs (28px, small type) on a soft capsule track, the current one a raised thumb (the Inbox's
+   * For you · Updates).
+   * @default "default"
+   */
+  variant?: "default" | "capsule" | "line" | "track";
   /**
    * Extra classes on the root.
    * @default undefined
@@ -114,23 +238,93 @@ export interface ScopeTabsProps {
   className?: string;
 }
 
+/**
+ * The switcher's look, laid on the shared tab list from here (the `tabs` primitive keeps its own
+ * variants): no track, a soft tile under the current tab. `tabs-trigger` is a link tab,
+ * `scope-tabs-tab` a state tab.
+ */
+const LOOK = {
+  default: [
+    "[&_[data-slot=tabs-list]]:h-7 [&_[data-slot=tabs-list]]:gap-0.5 [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    "[&_[data-slot=tabs-indicator]]:rounded-segment [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
+    "[&_[data-slot=tabs-trigger]]:rounded-segment [&_[data-slot=tabs-trigger]]:px-2.5 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-segment [&_[data-slot=scope-tabs-tab]]:px-2.5 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+  ].join(" "),
+  capsule: [
+    "[&_[data-slot=tabs-list]]:h-8 [&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:rounded-capsule [&_[data-slot=tabs-list]]:bg-transparent [&_[data-slot=tabs-list]]:p-0",
+    "[&_[data-slot=tabs-indicator]]:rounded-capsule [&_[data-slot=tabs-indicator]]:bg-foreground/7 [&_[data-slot=tabs-indicator]]:shadow-none dark:[&_[data-slot=tabs-indicator]]:bg-foreground/10",
+    "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
+  ].join(" "),
+  // The `tabs` primitive's segmented track and raised thumb, in capsules: 28px tabs, small type.
+  track: [
+    "[&_[data-slot=tabs-list]]:h-8 [&_[data-slot=tabs-list]]:gap-0 [&_[data-slot=tabs-list]]:rounded-capsule",
+    "[&_[data-slot=tabs-indicator]]:rounded-capsule",
+    "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=tabs-trigger]]:text-small [&_[data-slot=tabs-trigger]]:font-normal [&_[data-slot=tabs-trigger]]:text-muted-foreground [&_[data-slot=tabs-trigger][data-active]]:font-medium [&_[data-slot=tabs-trigger][data-active]]:text-foreground",
+    "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3 [&_[data-slot=scope-tabs-tab]]:text-small [&_[data-slot=scope-tabs-tab]]:font-normal [&_[data-slot=scope-tabs-tab]]:text-muted-foreground [&_[data-slot=scope-tabs-tab][data-active]]:font-medium [&_[data-slot=scope-tabs-tab][data-active]]:text-foreground",
+  ].join(" "),
+  // The `tabs` primitive's own line look: underlined, on a full-width hairline.
+  line: "[&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=scope-tabs-tab]]:px-3",
+} as const;
+
 const defaultFormat = (n: number) => n.toLocaleString("en");
 
+/** A tab's name, cut with an ellipsis past 12rem; the full name in a tooltip only while it is cut. */
+function useCutName(name: string) {
+  const [node, setNode] = React.useState<HTMLSpanElement | null>(null);
+  const cut = useOverflow(node, { deps: [name] });
+  return { cut, nameRef: setNode };
+}
+
+/** The inside of a tab, a folded trigger or a menu row: icon, name, marks, count. */
 function ScopeTabsLabel({
   item,
   formatCount,
+  labels,
+  nameRef,
+  wrap = false,
 }: {
   item: ScopeTabsItem;
   formatCount: (count: number) => string;
+  labels: ScopeTabsLabels;
+  nameRef?: React.Ref<HTMLSpanElement>;
+  /** Wrap a long name instead of cutting it (the folded menu). */
+  wrap?: boolean;
 }) {
   return (
     <>
       {item.icon}
-      <span className="min-w-0 truncate">{item.label}</span>
+      <span
+        ref={nameRef}
+        data-slot="scope-tabs-name"
+        className={wrap ? "min-w-0 wrap-anywhere" : "max-w-48 min-w-0 truncate"}
+      >
+        {item.label}
+      </span>
+      {item.changed ? (
+        <>
+          <span
+            aria-hidden
+            data-slot="scope-tabs-changed"
+            className="size-1.5 shrink-0 rounded-full bg-ink"
+          />
+          <span className="sr-only">, {labels.changed}</span>
+        </>
+      ) : null}
+      {item.locked ? (
+        <>
+          <Lock
+            aria-hidden
+            data-slot="scope-tabs-lock"
+            className="size-3 text-muted-foreground"
+          />
+          <span className="sr-only">, {labels.locked}</span>
+        </>
+      ) : null}
       {item.count == null ? null : (
         <span
           data-slot="scope-tabs-count"
-          className="text-muted-foreground tabular-nums"
+          className="font-normal text-muted-foreground tabular-nums"
         >
           {formatCount(item.count)}
         </span>
@@ -139,10 +333,242 @@ function ScopeTabsLabel({
   );
 }
 
+/** The divider and label before a tab that opens a new section. */
+function SectionStart({ label }: { label: string }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        data-slot="scope-tabs-divider"
+        className="mx-1 h-4 w-px shrink-0 self-center bg-border"
+      />
+      <span
+        aria-hidden
+        data-slot="scope-tabs-section"
+        className="shrink-0 self-center px-1 text-xs text-muted-foreground"
+      >
+        {label}
+      </span>
+    </>
+  );
+}
+
+/** Whether the item at `index` opens a section (its `section` differs from the tab before it). */
+function opensSection(items: readonly ScopeTabsItem[], index: number) {
+  const section = items[index]?.section;
+  return section !== undefined && section !== items[index - 1]?.section;
+}
+
+/** Merge the tab's props into the caller's link element (default `<a>`), keeping its `onClick`. */
+function linkElement(
+  linkRender: React.ReactElement | undefined,
+  props: Record<string, unknown> & {
+    className: string;
+    onClick: React.MouseEventHandler<HTMLElement>;
+  },
+): React.ReactElement {
+  const template = (linkRender ?? <AppLink />) as React.ReactElement<{
+    className?: string;
+    onClick?: React.MouseEventHandler<HTMLElement>;
+  }>;
+  const own = template.props.onClick;
+  // No children: the tab (or menu item) that renders through it supplies its own.
+  return React.cloneElement(template, {
+    ...props,
+    className: cn(props.className, template.props.className),
+    onClick: (event: React.MouseEvent<HTMLElement>) => {
+      own?.(event);
+      props.onClick(event);
+    },
+  } as object);
+}
+
+/** A plain left click: the only click that starts a navigation here. */
+function plainClick(event: React.MouseEvent<HTMLElement>) {
+  return !(
+    event.defaultPrevented ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  );
+}
+
 /**
- * `ScopeTabs` — the one segmented control for a list page's scope tabs and a record's tabs: links
- * when every item has an `href`, else in-place state. One sliding indicator, tabular counts, and a
- * fold into one menu when the row does not fit.
+ * MOT-16: where the current link sits in the strip, as the `--active-tab-*` variables Base UI's
+ * `Tabs.Indicator` writes, so the link strip's tile slides exactly as the state list's does.
+ */
+function useCurrentLinkBox(
+  strip: React.RefObject<HTMLDivElement | null>,
+  key: string,
+): React.CSSProperties | null {
+  const [box, setBox] = React.useState<React.CSSProperties | null>(null);
+  React.useLayoutEffect(() => {
+    const list = strip.current;
+    if (!list) return;
+    const measure = () => {
+      const active = list.querySelector<HTMLElement>(
+        ':scope > [data-slot="tabs-trigger"][data-active]',
+      );
+      if (!active || active.offsetWidth === 0) return setBox(null);
+      const outer = list.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      setBox({
+        "--active-tab-left": `${rect.left - outer.left + list.scrollLeft - list.clientLeft}px`,
+        "--active-tab-top": `${rect.top - outer.top + list.scrollTop - list.clientTop}px`,
+        "--active-tab-width": `${active.offsetWidth}px`,
+        "--active-tab-height": `${active.offsetHeight}px`,
+      } as React.CSSProperties);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    for (const child of Array.from(list.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [strip, key]);
+  return box;
+}
+
+/**
+ * Link mode's current tab: the clicked one at once (until `currentHref` moves), else the one whose
+ * `href` or `also` path matches. A click counts only until the page moves, so returning to the page
+ * it left never revives it.
+ */
+function useLinkCurrent(
+  items: readonly ScopeTabsItem[],
+  currentHref: string | null,
+) {
+  const [clicked, setClicked] = React.useState<{
+    from: string | null;
+    href: string;
+  } | null>(null);
+  if (clicked && clicked.from !== currentHref) setClicked(null);
+  const pending = clicked && clicked.from === currentHref ? clicked.href : null;
+  const matched =
+    items.find(
+      (item) =>
+        currentHref !== null &&
+        (item.href === currentHref || item.also?.includes(currentHref)),
+    )?.href ?? null;
+  const current = pending ?? matched;
+  const request = (href: string) =>
+    // Back to the page already shown: nothing will load, so nothing is pending.
+    setClicked(href === matched ? null : { from: currentHref, href });
+  return { current, pending, request };
+}
+
+/** A tab whose full name shows in a tooltip while the name is cut; the tab stays the one stop. */
+function CutTab({
+  item,
+  render,
+  formatCount,
+  labels,
+}: {
+  item: ScopeTabsItem;
+  render: React.ReactElement;
+  formatCount: (count: number) => string;
+  labels: ScopeTabsLabels;
+}) {
+  const { cut, nameRef } = useCutName(item.label);
+  return (
+    <Tooltip disabled={!cut}>
+      <TooltipTrigger render={render} data-truncated={cut ? "" : undefined}>
+        <ScopeTabsLabel
+          item={item}
+          formatCount={formatCount}
+          labels={labels}
+          nameRef={nameRef}
+        />
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs break-words">
+        {item.label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * Keeps keyboard focus through a fold: a focused tab hands it to the folded menu's trigger as the
+ * row folds, and the trigger hands it back to the current tab as the row unfolds. Focus that went
+ * elsewhere stays there.
+ */
+function useFoldFocus(
+  strip: React.RefObject<HTMLDivElement | null>,
+  folded: boolean,
+) {
+  // The last control in the row that had focus: an inert or removed one loses focus without a
+  // `focusin` anywhere else.
+  const last = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    const root = strip.current?.parentElement;
+    if (!root) return;
+    const onIn = (event: FocusEvent) => {
+      last.current = event.target as HTMLElement;
+    };
+    const onOut = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const moved = event.relatedTarget as Node | null;
+      if (moved && root.contains(moved)) return;
+      // Decided after the commit that may have caused it: a control the fold hid or removed (its
+      // blur can fire while it is still attached) keeps its claim; leaving for the page drops it.
+      queueMicrotask(() => {
+        if (last.current !== target) return;
+        if (target.isConnected && !target.closest("[inert]"))
+          last.current = null;
+      });
+    };
+    root.addEventListener("focusin", onIn);
+    root.addEventListener("focusout", onOut);
+    return () => {
+      root.removeEventListener("focusin", onIn);
+      root.removeEventListener("focusout", onOut);
+    };
+  }, [strip]);
+  const first = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const row = strip.current;
+    const root = row?.parentElement;
+    const was = last.current;
+    if (!row || !root || !was) return;
+    const active = document.activeElement;
+    // Still on the control the fold hid or took away, or dropped to the page.
+    if (active && active !== document.body && active !== was) return;
+    const target = folded
+      ? row.contains(was)
+        ? root.querySelector<HTMLElement>("[data-fold-trigger]")
+        : null
+      : was.hasAttribute("data-fold-trigger")
+        ? (row.querySelector<HTMLElement>(
+            '[aria-current="page"], [role="tab"][aria-selected="true"]',
+          ) ??
+          row.querySelector<HTMLElement>("a[href], [role=tab]:not([disabled])"))
+        : null;
+    if (!target) return;
+    // The row it lands in may still be settling out of its hidden state: try for a few frames,
+    // while nothing else has taken focus.
+    let tries = 0;
+    const land = () => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now !== was) return;
+      target.focus();
+      if (document.activeElement !== target && ++tries < 10)
+        requestAnimationFrame(land);
+    };
+    land();
+  }, [folded, strip]);
+}
+
+/**
+ * `ScopeTabs` — the one switcher: a list page's scope, a record's tabs and a table's saved views.
+ * Links when every item has an `href` (or `mode="links"`), else in-place state. A soft tile under
+ * the current tab, tabular counts, a fold into one menu when the row does not fit, and optional
+ * create and per-view actions.
  *
  * @example
  * // State: the list below re-filters in place
@@ -150,9 +576,9 @@ function ScopeTabsLabel({
  *   value={scope}
  *   onValueChange={setScope}
  *   items={[
- *     { value: "mine", label: "My tasks", count: 12 },
- *     { value: "created", label: "Created by me" },
- *     { value: "reports", label: "My reports" },
+ *     { value: "mine", label: "Mine", count: 11 },
+ *     { value: "created", label: "Created", count: 5 },
+ *     { value: "all", label: "All" },
  *   ]}
  * />
  *
@@ -167,9 +593,23 @@ function ScopeTabsLabel({
  *     { value: "tasks", label: "Tasks", href: "/p/12/tasks", count: 4 },
  *   ]}
  * />
+ *
+ * @example
+ * // Saved views: create and manage only when the reader may
+ * <ScopeTabs
+ *   label="Views"
+ *   value={view}
+ *   onValueChange={setView}
+ *   items={views.map((v) => ({ value: v.id, label: v.name, locked: v.locked, changed: v.dirty, section: v.mine ? "Mine" : undefined }))}
+ *   onCreate={canCreate ? newView : undefined}
+ *   createKinds={[{ value: "grid", label: "Grid view" }, { value: "board", label: "Board view" }]}
+ *   getItemActions={(item) => (canManage ? <DropdownMenuItem>Rename</DropdownMenuItem> : null)}
+ * />
  */
-export function ScopeTabs({
+export function ScopeTabs<K extends string = string>({
   items,
+  mode: modeProp,
+  overflow = "menu",
   value,
   defaultValue,
   onValueChange,
@@ -177,70 +617,409 @@ export function ScopeTabs({
   linkRender,
   label = "Scope",
   formatCount = defaultFormat,
+  onCreate,
+  createKinds,
+  getItemActions,
+  labels: labelOverrides,
   children,
+  variant = "default",
   className,
-}: ScopeTabsProps) {
-  const linkMode = items.length > 0 && items.every((item) => item.href);
+}: ScopeTabsProps<K>) {
+  const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  const mode =
+    modeProp ??
+    (items.length > 0 && items.every((item) => item.href) ? "links" : "state");
+  const links = mode === "links";
 
-  if (linkMode) {
-    const current =
-      currentHref ??
-      items.find((item) => item.value === value)?.href ??
-      items[0]?.href ??
-      null;
-    return (
-      <RouteTabs
-        data-scope-tabs="link"
-        label={label}
-        overflow="menu"
-        currentHref={current}
-        linkRender={linkRender}
-        formatCount={formatCount}
-        className={cn("w-full", className)}
-        tabs={items.map((item) => ({
-          href: item.href as string,
-          // RouteTabs draws the count itself; the label carries the icon.
-          label: item.icon ? (
+  // State mode's value: controlled, or held here so the folded menu can pick too.
+  const [own, setOwn] = React.useState(defaultValue ?? items[0]?.value);
+  const stateValue = value ?? own;
+  const pick = (next: string) => {
+    if (value === undefined) setOwn(next);
+    onValueChange?.(next);
+  };
+
+  // Link mode's current tab.
+  const linkHref =
+    currentHref ??
+    items.find((item) => item.value === value)?.href ??
+    items[0]?.href ??
+    null;
+  const link = useLinkCurrent(items, links ? linkHref : null);
+
+  const currentItem =
+    (links
+      ? items.find((item) => item.href === link.current)
+      : items.find((item) => item.value === stateValue)) ?? null;
+  const actions =
+    currentItem && getItemActions ? getItemActions(currentItem) : null;
+  const hasActions = actions != null && actions !== false;
+
+  const layoutKey = items
+    .map((item) => `${item.value}:${item.label}:${item.count ?? ""}`)
+    .join("|");
+  const fold = useOverflow<HTMLElement, HTMLDivElement>({
+    fold: true,
+    disabled: overflow === "none",
+    hysteresis: onCreate || hasActions ? 0 : 24,
+    reserve: (root) => {
+      let trailing = 0;
+      for (const button of root.querySelectorAll<HTMLElement>(
+        ":scope > [data-fold-reserve]",
+      ))
+        // A merged ⋯ (folded) stands for both buttons, so the room to unfold stays the same.
+        trailing +=
+          (button.getBoundingClientRect().width + 4) *
+          (button.hasAttribute("data-merged") ? 2 : 1);
+      return trailing;
+    },
+    deps: [layoutKey, onCreate != null, hasActions],
+  });
+  const folded = fold.folded;
+
+  const strip = React.useRef<HTMLDivElement>(null);
+  const stripRef = React.useMemo(
+    () => mergeRefs<HTMLDivElement>(strip, fold.contentRef),
+    [fold.contentRef],
+  );
+  useFoldFocus(strip, folded);
+  const indicatorBox = useCurrentLinkBox(
+    strip,
+    links ? `${link.current ?? ""}|${layoutKey}` : "",
+  );
+
+  const kinds: readonly ScopeTabsCreateKind<K>[] =
+    createKinds && createKinds.length > 0
+      ? createKinds
+      : [{ value: "new" as K, label: labels.create }];
+  const createItems = onCreate
+    ? kinds.map((kind) => (
+        <DropdownMenuItem key={kind.value} onClick={() => onCreate(kind.value)}>
+          {kind.icon}
+          {kind.label}
+        </DropdownMenuItem>
+      ))
+    : null;
+  // Folded, the `+` and the ⋯ become one ⋯ (the item's actions, then the kinds).
+  const merged = folded && createItems != null && hasActions;
+  const single = kinds.length === 1 ? kinds[0] : undefined;
+
+  const createControl =
+    onCreate && !merged ? (
+      single ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={single.label}
+          data-slot="scope-tabs-create"
+          data-fold-reserve=""
+          onClick={() => onCreate(single.value)}
+        >
+          <Plus />
+        </Button>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={labels.create}
+                data-slot="scope-tabs-create"
+                data-fold-reserve=""
+              >
+                <Plus />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="start">{createItems}</DropdownMenuContent>
+        </DropdownMenu>
+      )
+    ) : null;
+
+  const actionsMenu =
+    hasActions && currentItem ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={labels.actions(currentItem.label)}
+              data-slot="scope-tabs-actions"
+              data-fold-reserve=""
+              data-merged={merged ? "" : undefined}
+            >
+              <Ellipsis />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="start">
+          {actions}
+          {merged ? (
             <>
-              {item.icon}
-              {item.label}
+              <DropdownMenuSeparator />
+              {createItems}
             </>
-          ) : (
-            item.label
-          ),
-          count: item.count,
-          also: item.also,
-          "aria-label":
-            item["aria-label"] ?? (item.icon ? item.label : undefined),
-        }))}
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+
+  /** The folded menu's rows, grouped by section like the row. */
+  const foldRows = (row: (item: ScopeTabsItem) => React.ReactNode) => {
+    const groups: { section?: string; items: ScopeTabsItem[] }[] = [];
+    items.forEach((item, index) => {
+      if (index === 0 || opensSection(items, index))
+        groups.push({ section: item.section, items: [] });
+      groups[groups.length - 1]!.items.push(item);
+    });
+    return groups.map((group, index) => (
+      <React.Fragment key={`${group.section ?? ""}-${index}`}>
+        {index > 0 ? <DropdownMenuSeparator /> : null}
+        <DropdownMenuGroup>
+          {group.section ? (
+            <DropdownMenuLabel>{group.section}</DropdownMenuLabel>
+          ) : null}
+          {group.items.map(row)}
+        </DropdownMenuGroup>
+      </React.Fragment>
+    ));
+  };
+
+  const foldMenu = folded ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            data-slot="scope-tabs-fold-trigger"
+            data-fold-trigger=""
+            aria-label={
+              currentItem
+                ? `${label}: ${currentItem["aria-label"] ?? currentItem.label}`
+                : label
+            }
+            className={cn(
+              "max-w-full min-w-0 gap-1.5 font-medium",
+              variant === "capsule"
+                ? "h-8 rounded-capsule px-3.5 text-sm"
+                : variant === "track"
+                  ? "h-7 rounded-capsule px-3 text-small"
+                  : "h-7 rounded-segment px-2.5 text-small",
+            )}
+          >
+            {currentItem ? (
+              <span className="flex min-w-0 items-center gap-1.5 overflow-hidden [&>svg]:shrink-0">
+                <ScopeTabsLabel
+                  item={currentItem}
+                  formatCount={formatCount}
+                  labels={labels}
+                />
+              </span>
+            ) : (
+              // None current (a page under the nav that isn't one of its tabs): the row's name.
+              <span className="min-w-0 truncate">{label}</span>
+            )}
+            <ChevronDown aria-hidden className="text-muted-foreground" />
+          </Button>
+        }
       />
+      <DropdownMenuContent align="start" className="min-w-48">
+        {links ? (
+          foldRows((item) => (
+            <DropdownMenuItem
+              key={item.value}
+              // A real link: modifier and middle clicks, the context menu and the router all
+              // behave as on a tab.
+              render={linkElement(linkRender, {
+                href: item.href,
+                "aria-current": item.href === link.current ? "page" : undefined,
+                "aria-label": item["aria-label"],
+                className: "",
+                onClick: (event) => {
+                  if (plainClick(event) && item.href !== link.current)
+                    link.request(item.href as string);
+                },
+              })}
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <ScopeTabsLabel
+                  item={item}
+                  formatCount={formatCount}
+                  labels={labels}
+                  wrap
+                />
+              </span>
+              {item.href === link.current ? (
+                <Check aria-hidden className="text-muted-foreground" />
+              ) : null}
+            </DropdownMenuItem>
+          ))
+        ) : (
+          <DropdownMenuRadioGroup
+            value={stateValue}
+            onValueChange={(next) => pick(String(next))}
+          >
+            {foldRows((item) => (
+              <DropdownMenuRadioItem
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+              >
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <ScopeTabsLabel
+                    item={item}
+                    formatCount={formatCount}
+                    labels={labels}
+                    wrap
+                  />
+                </span>
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null;
+
+  // Folded, the measured row stays mounted out of flow, hidden and inert.
+  const hiddenRow = folded
+    ? "pointer-events-none invisible absolute start-0 top-0 max-w-none"
+    : undefined;
+  const listVariant = variant === "line" ? "line" : "default";
+  const rowClass = cn(
+    "relative flex w-full min-w-0 items-center gap-1",
+    folded && "overflow-x-clip",
+    LOOK[variant],
+  );
+
+  if (links) {
+    return (
+      <nav
+        ref={fold.rootRef}
+        aria-label={label}
+        aria-busy={link.pending ? true : undefined}
+        data-slot="scope-tabs"
+        data-scope-tabs="link"
+        data-variant={variant}
+        data-pending={link.pending ? "" : undefined}
+        data-folded={folded ? "" : undefined}
+        className={cn("group/tabs", rowClass, className)}
+      >
+        <div
+          ref={stripRef}
+          data-slot="tabs-list"
+          data-orientation="horizontal"
+          data-variant={listVariant}
+          data-overflow="visible"
+          data-fold-content=""
+          aria-hidden={folded || undefined}
+          inert={folded || undefined}
+          className={cn(
+            tabsListVariants({ variant: listVariant, overflow: "visible" }),
+            hiddenRow,
+          )}
+        >
+          <span
+            aria-hidden
+            data-slot="tabs-indicator"
+            data-variant={listVariant}
+            data-orientation="horizontal"
+            hidden={indicatorBox === null}
+            style={indicatorBox ?? undefined}
+            className={tabsIndicatorVariants({ variant: listVariant })}
+          />
+          {items.map((item, index) => {
+            const isCurrent = item.href === link.current;
+            return (
+              <React.Fragment key={item.value}>
+                {opensSection(items, index) ? (
+                  <SectionStart label={item.section as string} />
+                ) : null}
+                <CutTab
+                  item={item}
+                  formatCount={formatCount}
+                  labels={labels}
+                  render={linkElement(linkRender, {
+                    href: item.href,
+                    "aria-current": isCurrent ? "page" : undefined,
+                    "aria-label":
+                      item["aria-label"] ??
+                      (item.icon ? item.label : undefined),
+                    "data-active": isCurrent ? "" : undefined,
+                    "data-pending": item.href === link.pending ? "" : undefined,
+                    "data-slot": "tabs-trigger",
+                    className: cn(tabsTriggerVariants(), "flex-none"),
+                    onClick: (event) => {
+                      if (plainClick(event) && !isCurrent)
+                        link.request(item.href as string);
+                    },
+                  })}
+                />
+              </React.Fragment>
+            );
+          })}
+        </div>
+        {foldMenu}
+        {createControl}
+        {actionsMenu}
+      </nav>
     );
   }
 
   return (
     <Tabs
       data-scope-tabs="state"
-      value={value}
-      defaultValue={
-        value === undefined ? (defaultValue ?? items[0]?.value) : undefined
-      }
-      onValueChange={(next) => onValueChange?.(String(next))}
+      data-variant={variant}
+      value={stateValue}
+      onValueChange={(next) => pick(String(next))}
       className={cn("w-full min-w-0", className)}
     >
-      <TabsList overflow="menu" aria-label={label}>
-        {items.map((item) => (
-          <TabsTrigger
-            key={item.value}
-            value={item.value}
-            disabled={item.disabled}
-            aria-label={item["aria-label"]}
-            data-slot="scope-tabs-tab"
-            className="flex-none"
-          >
-            <ScopeTabsLabel item={item} formatCount={formatCount} />
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      <div
+        ref={fold.rootRef}
+        data-slot="scope-tabs"
+        data-folded={folded ? "" : undefined}
+        className={rowClass}
+      >
+        <TabsList
+          ref={stripRef}
+          variant={listVariant}
+          overflow="visible"
+          aria-label={label}
+          data-fold-content=""
+          aria-hidden={folded || undefined}
+          inert={folded || undefined}
+          className={hiddenRow}
+        >
+          {items.map((item, index) => (
+            <React.Fragment key={item.value}>
+              {opensSection(items, index) ? (
+                <SectionStart label={item.section as string} />
+              ) : null}
+              <CutTab
+                item={item}
+                formatCount={formatCount}
+                labels={labels}
+                render={
+                  <TabsTrigger
+                    value={item.value}
+                    disabled={item.disabled}
+                    aria-label={
+                      item["aria-label"] ?? (item.icon ? item.label : undefined)
+                    }
+                    data-slot="scope-tabs-tab"
+                    className="flex-none"
+                  />
+                }
+              />
+            </React.Fragment>
+          ))}
+        </TabsList>
+        {foldMenu}
+        {createControl}
+        {actionsMenu}
+      </div>
       {children}
     </Tabs>
   );

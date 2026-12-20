@@ -1,12 +1,12 @@
 # component: toggle
-# decisions: A11Y-1, A11Y-12, API-5, DOC-2, FOC-1, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, API-39, COL-24, INT-4, BRD-12, COL-27, FOC-13, FOC-15, MOT-16
+# decisions: A11Y-1, A11Y-12, API-5, DOC-2, FOC-13, FOC-5, FOC-6, FRM-4, TYP-18, FOC-14, API-39, COL-24, INT-4, BRD-12, COL-27, FOC-15, MOT-16
 # hunks:
 #   MOT-16 (Regent operator 2026-12-15, polish L6): `transition-all` becomes `transition-colors` on
 #     `instant` with `standard`.
 #   COL-27: the pressed outline is `ink` around its grey fill, so no accent colours it (Black is unchanged).
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
+#   FOC-13, FOC-6: `outline-none focus-visible:border-ring focus-visible:ring-[3px]
 #     focus-visible:ring-ring/50` and the `aria-invalid` rings are removed.
 #   FOC-5: the invalid border becomes `not-focus:aria-invalid:border-destructive`.
 #   FRM-4: `disabled:pointer-events-none` is dropped, so a disabled toggle stays hoverable and a
@@ -21,7 +21,7 @@
 #     `test/control-paint.browser.test.tsx` (ICO-8's sibling fix, 2026-09-22).
 #   TYP-18: the `sm` tier's `text-[0.8rem]` becomes `text-xs`, matching Button's `sm` tier — the
 #     two share a geometry (`h-7`, `px-2.5`) and must not disagree on type (MK, 2026-09-22).
-#   FOC-14 (supersedes the FOC-3 border tint and FOC-5 above): the invalid border drops its `not-
+#   FOC-14 (supersedes the old border tint and FOC-5 above): the invalid border drops its `not-
 #     focus:` guard, so it holds in every state and focus never changes the border.
 #   A11Y-1: a pressed toggle names its ink (`aria-pressed:text-foreground`, `data-[state=on]:`)
 #     instead of inheriting it, so a selected chip inside a muted parent still reads at AA on the

@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.182.1 sha256-tRcj550vcccGcPGMfpA88MixKuEr8M1S4nxk15j4ELg=
+// @vegastack record-chip@0.182.1 sha256-kdf5wx9rVoiG8Dhn2nUMS+qjp/8M6NudBsVpo3/C410=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -295,7 +295,7 @@ export function RecordChip({
         ghost
           ? // Ghost keeps only a semantic icon — a status circle or a priority flag, in its own
             // colour; any other record-type icon is dropped.
-            "[&:not(:has([data-slot=status-icon],[data-slot=priority-icon]))]:hidden"
+            "[&:not(:has([data-slot=workflow-icon],[data-slot=priority-icon]))]:hidden"
           : "text-muted-foreground",
       )}
     >

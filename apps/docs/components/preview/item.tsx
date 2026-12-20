@@ -9,18 +9,24 @@ import {
   Building2Icon,
   FlagIcon,
   InboxIcon,
+  MoreHorizontalIcon,
   PlusIcon,
   ShieldAlertIcon,
 } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/item` (dogfoods the registry) → auto-scanned.
+import { FileTile } from "@/components/ui/file-tile";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Logo } from "@/components/ui/logo";
 import {
   Item,
   ItemActions,
+  ItemTrailing,
   ItemContent,
   ItemDescription,
   ItemFooter,
   ItemGroup,
+  ItemSkeleton,
   ItemGroupLabel,
   ItemHeader,
   ItemMedia,
@@ -37,7 +43,7 @@ import {
   ProgressValue,
 } from "@/components/ui/progress";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -526,7 +532,7 @@ export function itemChecklist(): ReactNode {
           {CHECKLIST.map((step) => (
             <Item key={step.id} size="sm">
               <ItemMedia>
-                <StatusIcon
+                <WorkflowIcon
                   {...STATUS_ICON[step.done ? "done" : "todo"]}
                   size="sm"
                 />
@@ -749,6 +755,157 @@ export function itemLines(): ReactNode {
               />
             </ItemActions>
           </Item>
+        ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+/**
+ * API-65 and API-66: a mark in the `media` slot; the time gives way to ⋯ on hover or focus, and on
+ * touch a long press on the row opens the same menu.
+ */
+export function itemMediaTrailing(): ReactNode {
+  const more = (name: string) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`More for ${name}`}
+          />
+        }
+      >
+        <MoreHorizontalIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem>Open</DropdownMenuItem>
+        <DropdownMenuItem>Copy link</DropdownMenuItem>
+        <DropdownMenuItem>Add to favourites</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  return (
+    <Wrapper className="block">
+      <ItemGroup className="mx-auto max-w-md">
+        <Item
+          size="sm"
+          media={<FileTile name="Q3 forecast.xlsx" aria-hidden />}
+        >
+          <ItemContent>
+            <ItemTitle>Q3 forecast.xlsx</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("Q3 forecast.xlsx")}>
+            2h
+          </ItemTrailing>
+        </Item>
+        <Item size="sm" media={<Logo name="Halo Hotels" aria-hidden />}>
+          <ItemContent>
+            <ItemTitle>Halo Hotels</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("Halo Hotels")}>
+            Mon
+          </ItemTrailing>
+        </Item>
+        <Item size="sm" media={<IconTile icon={<FlagIcon />} tone="green" />}>
+          <ItemContent>
+            <ItemTitle>Send Halo the lobby fixture schedule</ItemTitle>
+          </ItemContent>
+          <ItemTrailing swap action={more("the task")}>
+            15:00
+          </ItemTrailing>
+        </Item>
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+/** `ItemGroup size="xs"`: a short list of plain entries in a sheet or popover (absorbs EntryList). */
+export function itemGroupEntries(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <ItemGroup size="xs" className="mx-auto w-full max-w-md">
+        <Item>
+          <ItemContent>
+            <ItemTitle>Task Install glazing is now Done</ItemTitle>
+            <ItemDescription>Asha, 2h ago</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button variant="ghost" size="xs">
+              Open
+            </Button>
+            <Button variant="ghost" size="xs">
+              Looks fine
+            </Button>
+          </ItemActions>
+        </Item>
+        <Item>
+          <ItemContent>
+            <ItemTitle>Product Linear 40 was renamed</ItemTitle>
+            <ItemDescription>Sanjay, yesterday</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button variant="ghost" size="xs">
+              Open
+            </Button>
+          </ItemActions>
+        </Item>
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+export function itemTitleLines(): ReactNode {
+  const rows = [
+    {
+      title:
+        "Replace the emergency lighting in stairwell B before the fire inspection on Friday",
+      lines: 2 as const,
+      description: "Facilities · due 14 Dec",
+    },
+    {
+      title:
+        "Replace the emergency lighting in stairwell B before the fire inspection on Friday",
+      lines: 1 as const,
+      description: "Facilities · due 14 Dec",
+    },
+  ];
+  return (
+    <Wrapper className="block max-w-sm">
+      <ItemGroup aria-label="Tasks">
+        {rows.map((row) => (
+          <Item key={row.lines}>
+            <ItemContent>
+              <ItemTitle lines={row.lines}>{row.title}</ItemTitle>
+              <ItemDescription>{`${row.description} · lines={${row.lines}}`}</ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+export function itemSkeleton(): ReactNode {
+  return (
+    <Wrapper className="block max-w-sm">
+      <ItemGroup aria-busy>
+        {[0, 1, 2].map((i) => (
+          <ItemSkeleton key={i} media description trailing />
+        ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+/** `media="glyph"`: a task or thread list while it loads — the 16px status circle leads each row. */
+export function itemSkeletonGlyph(): ReactNode {
+  return (
+    <Wrapper className="block max-w-md">
+      <ItemGroup aria-busy>
+        {[0, 1, 2, 3].map((i) => (
+          <ItemSkeleton key={i} size="sm" media="glyph" trailing />
         ))}
       </ItemGroup>
     </Wrapper>

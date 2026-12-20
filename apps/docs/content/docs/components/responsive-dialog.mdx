@@ -156,6 +156,12 @@ const newButton = React.useRef<HTMLButtonElement>(null);
   file="components/preview/responsive-dialog.tsx"
 />
 
+### Body gap
+
+`ResponsiveDialogBody` is a column 16px apart as a dialog and as a drawer (LAY-34); `gap` (`0`,
+`2`, `3`, `4` or `6`) picks another step, so a form's fields are never re-stacked with
+`flex flex-col gap-N`.
+
 ## API Reference
 
 <ApiTable

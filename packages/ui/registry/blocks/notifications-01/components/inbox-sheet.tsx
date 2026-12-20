@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.176.0 sha256-U2aozWjFiL9N8wMGPuJrt228pbRVbrUjw7piGPrlZlg=
+// @vegastack notifications-01@0.176.0 sha256-MtanJvIbclqa5q5/55QHQLocdtDNm/JhnGkzeHfhiDE=
 
 "use client";
 
@@ -8,7 +8,6 @@ import { CheckCheck, CheckSquare, Package, UsersRound } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Inbox,
-  InboxEmpty,
   InboxFilters,
   InboxGroup,
   InboxHeaderAction,
@@ -17,6 +16,7 @@ import {
   InboxSkeleton,
   InboxUpdateGroup,
 } from "@/components/ui/inbox";
+import { Empty } from "@/components/ui/empty";
 import { ListError } from "@/components/ui/list-error";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -176,16 +176,19 @@ export function InboxSheet({
   } else if (empty) {
     body =
       tab === "done" ? (
-        <InboxEmpty title="Nothing done yet" />
+        <Empty tier="page" art="sketch-inbox" title="Nothing done yet" />
       ) : tab === "updates" ? (
-        <InboxEmpty
-          title="No updates"
-          description="Changes to what you follow show up here."
+        <Empty
+          tier="page"
+          art="sketch-inbox"
+          title="Nothing changed on what you follow."
         />
       ) : (
-        <InboxEmpty
-          title="No notifications"
-          description="Assignments and requests show up here."
+        <Empty
+          tier="page"
+          art="sketch-inbox"
+          title="Nothing needs you right now."
+          description="New asks land here as they come in."
         />
       );
   } else if (tab === "updates") {

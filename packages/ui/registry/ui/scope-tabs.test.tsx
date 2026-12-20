@@ -1,0 +1,183 @@
+import * as React from "react";
+import { render } from "vitest-browser-react";
+import { expect, test, vi } from "vitest";
+// The fold measures the row against its room, which needs real layout.
+import geometryCss from "../../test/geometry.css?inline";
+import { DropdownMenuItem } from "./dropdown-menu";
+import { ScopeTabs, type ScopeTabsItem } from "./scope-tabs";
+
+const sheet = document.createElement("style");
+sheet.textContent = geometryCss;
+document.head.append(sheet);
+
+const LINKS: ScopeTabsItem[] = [
+  { value: "overview", label: "Overview", href: "/p/12" },
+  { value: "tasks", label: "Tasks", href: "/p/12/tasks", count: 4 },
+  {
+    value: "files",
+    label: "Files",
+    href: "/p/12/files",
+    also: ["/p/12/files/9"],
+  },
+];
+
+/** Links that never navigate: the test drives `currentHref` itself, as a router would. */
+function Inert(props: React.ComponentProps<"a">) {
+  return (
+    <a
+      {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        event.preventDefault();
+      }}
+    />
+  );
+}
+
+const link = (href: string) =>
+  document.querySelector<HTMLAnchorElement>(
+    `nav [data-slot="tabs-list"] a[href="${href}"]`,
+  )!;
+
+test("links: a click is current at once and pending until currentHref moves; also paths count", async () => {
+  function Host() {
+    const [path, setPath] = React.useState("/p/12");
+    return (
+      <>
+        <ScopeTabs
+          label="Project tabs"
+          items={LINKS}
+          currentHref={path}
+          linkRender={<Inert />}
+        />
+        <button type="button" onClick={() => setPath("/p/12/files/9")}>
+          land
+        </button>
+      </>
+    );
+  }
+  const screen = await render(<Host />);
+  const nav = screen.getByRole("navigation", { name: "Project tabs" });
+  expect(link("/p/12").getAttribute("aria-current")).toBe("page");
+  link("/p/12/tasks").click();
+  await expect
+    .poll(() => link("/p/12/tasks").getAttribute("aria-current"))
+    .toBe("page");
+  expect(link("/p/12/tasks").hasAttribute("data-pending")).toBe(true);
+  expect(link("/p/12").getAttribute("aria-current")).toBeNull();
+  await expect.element(nav).toHaveAttribute("aria-busy", "true");
+
+  await screen.getByRole("button", { name: "land" }).click();
+  await expect
+    .poll(() => link("/p/12/files").getAttribute("aria-current"))
+    .toBe("page");
+  expect(link("/p/12/tasks").hasAttribute("data-pending")).toBe(false);
+  await expect.element(nav).not.toHaveAttribute("aria-busy");
+});
+
+const VIEWS: ScopeTabsItem[] = [
+  { value: "all", label: "All requests" },
+  { value: "board", label: "By status", locked: true },
+  { value: "mine", label: "My follow-ups", changed: true, section: "Mine" },
+];
+
+function Views(
+  props: Partial<React.ComponentProps<typeof ScopeTabs<"grid" | "board">>> & {
+    width?: number;
+  },
+) {
+  const [value, setValue] = React.useState("all");
+  return (
+    <div style={{ width: props.width ?? 900 }}>
+      <ScopeTabs<"grid" | "board">
+        label="Views"
+        items={VIEWS}
+        value={value}
+        onValueChange={setValue}
+        {...props}
+      />
+    </div>
+  );
+}
+
+test("saved views: marks read aloud, a section label, and the + reports only the kind", async () => {
+  const onCreate = vi.fn();
+  const screen = await render(
+    <Views
+      onCreate={onCreate}
+      createKinds={[
+        { value: "grid", label: "Grid view" },
+        { value: "board", label: "Board view" },
+      ]}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("tab", { name: /^By status ?, locked$/ }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("tab", { name: /^My follow-ups ?, changed$/ }))
+    .toBeVisible();
+  expect(
+    screen.container.querySelector('[data-slot="scope-tabs-section"]')
+      ?.textContent,
+  ).toBe("Mine");
+  await screen.getByRole("button", { name: "New view" }).click();
+  await screen.getByRole("menuitem", { name: "Board view" }).click();
+  expect(onCreate).toHaveBeenCalledWith("board");
+});
+
+test("no audience lost: without onCreate or actions, no + and no ⋯ are drawn", async () => {
+  const screen = await render(
+    <Views getItemActions={(item) => (item.locked ? null : null)} />,
+  );
+  await expect.element(screen.getByRole("tablist")).toBeVisible();
+  expect(
+    screen.container.querySelector(
+      '[data-slot="scope-tabs-create"], [data-slot="scope-tabs-actions"]',
+    ),
+  ).toBeNull();
+});
+
+test("the current view's actions sit in a ⋯; folded, the + and the ⋯ become one ⋯", async () => {
+  function Sized() {
+    const [width, setWidth] = React.useState(900);
+    return (
+      <>
+        <button type="button" onClick={() => setWidth(160)}>
+          Narrow
+        </button>
+        <Views
+          width={width}
+          onCreate={() => {}}
+          getItemActions={() => <DropdownMenuItem>Rename</DropdownMenuItem>}
+        />
+      </>
+    );
+  }
+  const screen = await render(<Sized />);
+  await expect
+    .element(screen.getByRole("button", { name: "All requests options" }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "New view" }))
+    .toBeVisible();
+
+  await screen.getByRole("button", { name: "Narrow" }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Views: All requests" }))
+    .toBeVisible();
+  // Folded: the row stays mounted (to be measured) but hidden and inert.
+  expect(
+    screen.container.querySelector('[role="tablist"]')!.closest("[inert]"),
+  ).not.toBeNull();
+  expect(
+    screen.container.querySelector('[data-slot="scope-tabs-create"]'),
+  ).toBeNull();
+  await screen.getByRole("button", { name: "All requests options" }).click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Rename" }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "New view" }))
+    .toBeVisible();
+});

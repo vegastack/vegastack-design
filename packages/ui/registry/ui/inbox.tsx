@@ -1,4 +1,4 @@
-// @vegastack inbox@0.182.1 sha256-94VAfji0UrucvITPAW32ZlVQJ0AtUV4NSlW9rujAWpo=
+// @vegastack inbox@0.182.1 sha256-GvEasDEOJUdmEwH+KvTraeY7HvQEix3Vi6GpHlBIx3c=
 
 "use client";
 
@@ -6,8 +6,10 @@ import * as React from "react";
 import {
   AlarmClock,
   AtSign,
-  BellOff,
   Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
   CircleCheck,
   CircleHelp,
   Info,
@@ -34,12 +36,12 @@ import {
   useTimeZone,
 } from "@/components/ui/relative-time";
 import { formatTooltip } from "@/lib/date-time";
-import {
-  EmptyHeroMark,
-  type EmptyHeroMarkName,
-} from "@/components/ui/empty-hero";
+import { Empty } from "@/components/ui/empty";
+import { ItemTrailing } from "@/components/ui/item";
+import { MetaStatus, type MetaLineStatus } from "@/components/ui/meta-line";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SnoozeMenu, type SnoozeChoice } from "@/components/ui/snooze-menu";
+import { ScopeTabs } from "@/components/ui/scope-tabs";
 import {
   Tooltip,
   TooltipContent,
@@ -93,10 +95,12 @@ export interface InboxProps extends Omit<
    * `panel`: a self-contained panel (a header, and a body that scrolls on its own) for a `Sheet`,
    * a `Popover` or a docked panel. `page`: the list of an Inbox page — no header (the page's
    * title and top bar hold the title and actions, a column the filters), and the rows scroll
-   * with the page, so infinite scroll watches the viewport.
+   * with the page, so infinite scroll watches the viewport. `split`: the list pane of an
+   * {@link InboxSplit} — one 48px header row (the `filters` tabs, then `actions`; the title is
+   * visually hidden) over a body that scrolls on its own and fades under the header.
    * @default "panel"
    */
-  layout?: "panel" | "page";
+  layout?: "panel" | "page" | "split";
   /**
    * Header icon buttons before the close button — usually {@link InboxHeaderAction}s
    * ("Mark all read", a settings menu).
@@ -218,6 +222,7 @@ export function Inbox({
 }: InboxProps) {
   const titleId = React.useId();
   const page = layout === "page";
+  const split = layout === "split";
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const [ownActiveId, setOwnActiveId] = React.useState<string | null>(null);
   const activeId = activeIdProp !== undefined ? activeIdProp : ownActiveId;
@@ -343,6 +348,22 @@ export function Inbox({
         <h2 id={titleId} className="sr-only">
           {title}
         </h2>
+      ) : split ? (
+        // The design's list header: the tabs, then the list's ⋯, on one 48px row.
+        <header className="flex h-12 shrink-0 items-center gap-2 ps-4.5 pe-2.5">
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+          <div className="min-w-0 flex-1">{filters}</div>
+          {actions}
+          {onClose ? (
+            <InboxHeaderAction
+              label={closeLabel}
+              icon={<X />}
+              onClick={onClose}
+            />
+          ) : null}
+        </header>
       ) : (
         <header className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-2">
           <div className="flex min-h-8 items-center gap-1">
@@ -365,7 +386,10 @@ export function Inbox({
       <div
         ref={bodyRef}
         data-slot="inbox-body"
-        className={cn(!page && "relative min-h-0 flex-1 overflow-y-auto")}
+        className={cn(
+          !page && "relative min-h-0 flex-1 overflow-y-auto",
+          split && "scroll-fade-y pt-1 pb-6",
+        )}
       >
         <InboxContext.Provider value={context}>
           {children}
@@ -484,14 +508,9 @@ export const INBOX_TABS: readonly InboxTab[] = [
   { value: "done", label: "Done" },
 ];
 
-function FilterCount({ count }: { count?: number }) {
-  if (!count || count <= 0) return null;
-  return (
-    <span className="text-muted-foreground tabular-nums">
-      {count > 99 ? "99+" : count}
-    </span>
-  );
-}
+/** A tab's count: past 99 it reads "99+". */
+const formatInboxCount = (count: number) =>
+  count > 99 ? "99+" : String(count);
 
 /** Props for {@link InboxFilters}. */
 export interface InboxFiltersProps {
@@ -534,28 +553,22 @@ export function InboxFilters({
       // The tabs fold into a dropdown only when they do not fit the row.
       className={cn("flex min-w-0 items-center", className)}
     >
-      <Tabs
+      {/* The one switcher, in place: it folds into one menu only when the tabs do not fit. */}
+      <ScopeTabs
+        mode="state"
+        variant="track"
+        label={label}
         value={value}
-        onValueChange={(next) => onValueChange(String(next))}
+        onValueChange={onValueChange}
+        formatCount={formatInboxCount}
+        items={tabs.map((tab) => ({
+          value: tab.value,
+          label: tab.label,
+          // 0 or unset hides the count.
+          count: tab.count && tab.count > 0 ? tab.count : null,
+        }))}
         className="max-w-full min-w-0 grow"
-      >
-        {/* The list pages' segmented tabs, folding by measurement (`overflow="menu"`), so a triage queue
-            reads as a list. */}
-        <TabsList aria-label={label} overflow="menu">
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              data-slot="inbox-filters-tab"
-            >
-              {tab.label}
-              {/* A space so the name reads "For you 2"; flex drops it visually. */}
-              {tab.count ? " " : null}
-              <FilterCount count={tab.count} />
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      />
     </div>
   );
 }
@@ -605,19 +618,26 @@ const ROWS_CLASS =
 
 /** Props for {@link InboxGroup}. */
 export interface InboxGroupProps extends React.ComponentProps<"ul"> {
-  /** The small-caps sticky label ("Today"), also the list's name. */
+  /** The sticky label ("Today"), also the list's name. */
   label: React.ReactNode;
+  /**
+   * How many items the group holds, after the label: "Today · 8". Leave it out for no count.
+   * @default undefined
+   */
+  count?: number;
 }
 
 /**
- * A day (or other) group: a label that sticks to the top of the scroll area (no dividers; 16px
- * above except on the first group, 6px below) over a list named by it.
+ * A day (or other) group: a 13px label that sticks to the top of the scroll area (no dividers;
+ * 16px above except on the first group, 4px below), in line with the rows' leads, over a list
+ * named by it. For you groups by Today and Earlier; Updates by Today and Earlier this week.
  *
  * @example
- * <InboxGroup label="Today">{rows}</InboxGroup>
+ * <InboxGroup label="Today" count={8}>{rows}</InboxGroup>
  */
 export function InboxGroup({
   label,
+  count,
   className,
   children,
   ...props
@@ -627,10 +647,15 @@ export function InboxGroup({
     <div data-slot="inbox-group" className="group/inbox-group">
       <div
         id={id}
-        // On a page the label starts at the page's own edge, in line with the rows' avatars.
-        className="sticky top-0 z-10 bg-background px-4 pt-4 pb-1.5 text-xs font-medium text-muted-foreground group-first/inbox-group:pt-2 group-data-[layout=page]/inbox:px-0"
+        data-slot="inbox-group-label"
+        // In a pane the label starts where the rows' leads do (8px list inset + 10px row padding);
+        // on a page it starts at the page's own edge, in line with the rows' avatars.
+        className="sticky top-0 z-10 bg-background px-4.5 pt-4 pb-1 text-small text-muted-foreground group-first/inbox-group:pt-1 group-data-[layout=page]/inbox:px-0"
       >
         {label}
+        {count != null ? (
+          <span className="tabular-nums"> · {count}</span>
+        ) : null}
       </div>
       <ul
         role="list"
@@ -834,6 +859,7 @@ export interface InboxRowState {
     "data-slot": "inbox-item";
     "data-value"?: string;
     "data-active"?: true;
+    "data-long-press"?: "";
   };
 }
 
@@ -886,6 +912,8 @@ export function useInboxRow({
       "data-active": active || undefined,
       tabIndex: focusesSelf ? -1 : undefined,
       "aria-current": active && focusesSelf ? "true" : undefined,
+      // The row runs its own long press (`ItemTrailing` stands aside for it).
+      "data-long-press": menu ? "" : undefined,
       ...longPress.handlers,
       onClick: (event) => {
         onClick?.(event);
@@ -933,22 +961,46 @@ export function InboxRowTitle({
 }: InboxRowTitleProps) {
   if (!row.opens) return <>{children}</>;
   return (
-    <Button
-      variant="ghost"
-      nativeButton={false}
-      render={<span />}
-      data-slot="inbox-item-link"
-      aria-current={row.active ? "true" : undefined}
-      onClick={row.open}
-      className={cn(
-        // The row's menu opens from it (a long press, a right-click): the row shows that, so the
-        // title never takes a ghost button's open fill of its own.
-        "static inline h-auto rounded-none border-0 p-0 text-start text-sm font-normal whitespace-normal text-inherit select-text hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0 [&&[aria-expanded=true]]:bg-transparent",
-        className,
-      )}
+    <OpenControl
+      active={row.active}
+      onOpen={row.open}
+      // The row draws hover, focus and press as its own inset fill; the title takes none of its own.
+      className={cn("inline text-start select-text", className)}
     >
       {children}
-    </Button>
+    </OpenControl>
+  );
+}
+
+/**
+ * A row's open control (`data-slot="inbox-item-link"`): a span with the button role, so a title
+ * wraps like a sentence and J / K can focus it. Enter or Space opens the row. It paints no fill:
+ * the row's own inset surface shows hover, focus and the active row.
+ */
+function OpenControl({
+  active,
+  onOpen,
+  className,
+  ...props
+}: Omit<React.ComponentProps<"span">, "onClick" | "onKeyDown"> & {
+  active: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      data-slot="inbox-item-link"
+      aria-current={active ? "true" : undefined}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onOpen();
+      }}
+      className={cn("cursor-pointer outline-none", className)}
+      {...props}
+    />
   );
 }
 
@@ -1046,6 +1098,29 @@ export interface InboxRowActor {
   image?: string | null;
 }
 
+/** A snoozed row's return: when, Unsnooze, and Change time. */
+export interface InboxRowReturns {
+  /** When it returns, printed after "Returns" ("tomorrow, 9:30"). */
+  text: string;
+  /** Unsnooze: back to For you now. */
+  onUnsnooze: () => void;
+  /**
+   * Change time beside Unsnooze: the {@link SnoozeMenu} with these choices, calling `onChange`
+   * with the new instant (ISO). Leave it out for Unsnooze alone.
+   * @default undefined
+   */
+  changeTime?: {
+    /** The server's Snooze choices, in its order. */
+    choices: readonly SnoozeChoice[];
+    /** The latest instant Pick a date and time allows (ISO). */
+    maxUntil: string;
+    /** Snoozes it again until the instant chosen (ISO). */
+    onChange: (until: string) => void;
+    /** The button's words. @default "Change time" */
+    label?: string;
+  } | null;
+}
+
 /** Props for {@link InboxRow}. */
 export interface InboxRowProps extends Omit<
   React.ComponentProps<"li">,
@@ -1058,54 +1133,92 @@ export interface InboxRowProps extends Omit<
    * @default undefined
    */
   onOpen?: () => void;
-  /** The kind: picks the tile's icon and is never printed (its word is in `kindLine`). */
-  label: InboxLabel;
-  /** The 12px line, printed as served: "Approve · Priya", "Confirm · Quote check, for Ravi". */
-  kindLine: string;
-  /** The item's title: up to three lines, the whole of it on hover. */
+  /**
+   * Who or what it is from, drawn 28px at the row's start (decision 51): a person's avatar, an
+   * agent's face, a company `Logo`, an app logo, or an `IconTile` / `FileTile` when a thing sent
+   * it. Without it the row draws the agent's face, else the actor's avatar, else the kind's icon.
+   * @default undefined
+   */
+  lead?: React.ReactNode;
+  /**
+   * The kind. Picks the fallback tile's icon when there is no `lead`, `agent` or `avatar`; never
+   * printed.
+   * @default undefined
+   */
+  label?: InboxLabel;
+  /**
+   * @deprecated The kind line is not drawn (DS-2.37): `lead` says who it is from and `status`
+   * why it needs you. Still read in the row's accessible name. Retired in R2.
+   * @default undefined
+   */
+  kindLine?: string;
+  /** The item's title: one line, the whole of it in a tooltip and in the opened item. */
   title: string;
   /**
-   * When it arrived (ISO or epoch ms): "10 min", "Yest." at the line's end, where neither a due
-   * time nor "Returns {time}" takes the place.
+   * The meta line's status (`MetaStatus`): "Needs you · reason" in amber for anything you owe
+   * (approve, answer, confirm, reminder, fix). Assigned, mentions and FYI leave it out and pass a
+   * muted `why`.
+   * @default undefined
+   */
+  status?: MetaLineStatus | null;
+  /**
+   * The inline answers the server allows on the row (Approve, Answer ▾, Confirm, Sign in again,
+   * Done, Download): small pill buttons. They swap in, with the ⋯, for the time on hover, focus
+   * and the active row, so no column is kept for them. Leave it out when the reader may not
+   * answer from the row.
+   * @default undefined
+   */
+  actions?: React.ReactNode;
+  /**
+   * When it arrived (ISO or epoch ms): "10 min", "Yest." at the title line's end, where neither a
+   * due time nor "Returns {time}" takes the place.
    * @default undefined
    */
   at?: string | number | Date | null;
-  /** One muted line saying why it is here. @default undefined */
+  /** One muted meta line saying why it is here, when there is no `status`. @default undefined */
   why?: string | null;
   /** When it is due (ISO); the line ends with "Due tomorrow", "Overdue 2d". @default undefined */
   dueAt?: string | null;
   /** The due text takes the overdue ink. @default false */
   overdue?: boolean;
-  /** Not read yet: the dot at the line's end. */
+  /** Not read yet: the title in medium weight and the dot at the line's end. */
   unread: boolean;
   /** The connected app it came from (`slack`, `gmail`): its logo at the line's end. @default undefined */
   via?: string | null;
-  /** The agent that wrote or suggested it: its face is the tile. @default undefined */
+  /** The agent that wrote or suggested it: its face is the lead without `lead`. @default undefined */
   agent?: InboxRowAgent | null;
-  /** The person who acted: their avatar is the tile when there is no agent. @default undefined */
+  /** The person who acted: their avatar is the lead without `lead` or `agent`. @default undefined */
   avatar?: InboxRowActor | null;
   /**
-   * A snoozed row: the line ends with "Returns {text}" and Unsnooze sits under the title.
+   * A snoozed row: the line ends with "Returns {text}"; Unsnooze (and Change time, with
+   * `changeTime`) sit under the title.
    * @default undefined
    */
-  returns?: { text: string; onUnsnooze: () => void } | null;
+  returns?: InboxRowReturns | null;
   /** A row in Done: its result in place of `why`. @default undefined */
   result?: string | null;
   /** A row in Done: who settled it, after the result. @default undefined */
   settledBy?: string | null;
-  /** The row menu's `DropdownMenuItem`s, shown on hover, focus or a long press. @default undefined */
+  /**
+   * The row menu's `DropdownMenuItem`s. Its ⋯ takes the time's place on hover, focus, the active
+   * row or while open; on touch a long press opens it.
+   * @default undefined
+   */
   menu?: React.ReactNode;
   /** The row menu button's accessible name. @default "More actions" */
   menuLabel?: string;
 }
 
-/** The row menu, pinned to the row's top end: on hover or focus with a pointer, on a long press by touch. */
-const ROW_MENU_CLASS =
-  "absolute end-2 top-2 z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within/inbox-item:opacity-100 pointer-fine:group-hover/inbox-item:opacity-100 pointer-fine:group-has-data-popup-open/inbox-item:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:opacity-0 pointer-coarse:group-has-focus-visible/inbox-item:pointer-events-auto pointer-coarse:group-has-focus-visible/inbox-item:opacity-100 pointer-coarse:group-has-data-popup-open/inbox-item:opacity-100";
+/**
+ * The trailing box: with a pointer the active row swaps its time for the ⋯, as hover and focus do.
+ * On touch `ItemTrailing` keeps the time and anchors the open menu in its place.
+ */
+const ROW_SWAP_CLASS =
+  "pointer-fine:data-active:**:data-[slot=item-trailing-action]:opacity-100 pointer-fine:data-active:**:data-[slot=item-trailing-fact]:opacity-0";
 
-/** The end of the 12px line steps aside while the row menu shows over it. */
-const UNDER_MENU_CLASS =
-  "pointer-fine:group-focus-within/inbox-item:invisible pointer-fine:group-hover/inbox-item:invisible pointer-fine:group-has-data-popup-open/inbox-item:invisible pointer-coarse:group-has-focus-visible/inbox-item:invisible pointer-coarse:group-has-data-popup-open/inbox-item:invisible";
+/** The inline answers: hidden at rest, in on hover, focus within, the active row or an open menu. */
+const ROW_ACTIONS_CLASS =
+  "relative z-10 -my-0.75 hidden shrink-0 items-center gap-1.5 pointer-fine:group-hover/item:flex pointer-fine:group-focus-within/item:flex pointer-fine:group-data-active/item:flex group-has-data-popup-open/item:flex";
 
 /**
  * A row's text. With a pointer it sits over the open control, so the title's full text shows on
@@ -1152,7 +1265,7 @@ function InboxRowTile({
       />
     );
   }
-  const Icon = INBOX_LABEL_ICONS[label];
+  const Icon = INBOX_LABEL_ICONS[label ?? "fyi"];
   return (
     <span className="flex size-7 items-center justify-center rounded-tile bg-state-tile text-muted-foreground [&_svg]:size-4">
       <Icon />
@@ -1177,16 +1290,12 @@ function InboxRowOpen({
   onOpen: () => void;
 }) {
   return (
-    <Button
-      variant="ghost"
-      nativeButton={false}
-      render={<span />}
-      data-slot="inbox-item-link"
+    <OpenControl
+      active={row.active}
+      onOpen={onOpen}
       aria-label={name}
       aria-describedby={describedBy}
-      aria-current={row.active ? "true" : undefined}
-      onClick={onOpen}
-      className="absolute inset-0 h-auto rounded-item border-0 p-0 hover:not-focus-visible:bg-none active:not-aria-[haspopup]:translate-y-0"
+      className="absolute inset-0 rounded-item"
     />
   );
 }
@@ -1248,22 +1357,31 @@ function RowTime({
 }
 
 /**
- * InboxRow — the calm Inbox row: a 28px tile; a 12px line with `kindLine`, then the due text (or
- * when it arrived), the connected app's logo and the unread dot; the 14px medium title (up to three lines); one muted
- * `why` line. No button at rest: the row menu shows on hover, focus or a long press, and Unsnooze
- * shows on a snoozed row. In Done the result takes `why`'s place.
+ * InboxRow — the Inbox row (decision 51): a 28px `lead` saying who or what it is from; one title
+ * line (medium while unread), with the time (or the due text, or "Returns …"), the connected
+ * app's logo and the unread dot at its end; one meta line, the `status` ("Needs you · reason" in
+ * amber) or a muted `why`. No button at rest: on hover, focus or the active row the inline
+ * `actions` and the ⋯ take the time's place in the same box (`ItemTrailing swap`), so the row
+ * never changes height and no column is kept for them; on touch a long press opens the ⋯ menu.
+ * A snoozed row shows Unsnooze (and Change time) under the title; in Done the result takes
+ * `why`'s place.
  *
  * @example
- * <InboxRow value={item.id} label="approve" kindLine="Approve · Priya" title="Discount for Acme"
- *   why="Above the 10% limit" dueAt={item.dueAt} unread onOpen={() => open(item.id)}
- *   menu={<DropdownMenuItem onClick={snooze}>Snooze</DropdownMenuItem>} />
+ * <InboxRow value={item.id} lead={<PersonAvatar person={priya} size="sm" />}
+ *   title="Approve 12% discount on the Halo quote" unread at={item.at}
+ *   status={{ state: "needs", word: "Needs you", reason: "Priya asks for it" }}
+ *   actions={<Button size="sm" shape="pill" onClick={approve}>Approve</Button>}
+ *   menu={<DropdownMenuItem onClick={deny}>Deny</DropdownMenuItem>} />
  */
 export function InboxRow({
   value,
   onOpen,
+  lead,
   label,
   kindLine,
   title,
+  status,
+  actions,
   at,
   why,
   dueAt,
@@ -1287,12 +1405,23 @@ export function InboxRow({
   const open = rowOpener(row, onOpen);
   const timeId = React.useId();
   const timeSpoken = useSpokenTime(at);
-  const name = `${unread ? "Unread: " : ""}${kindLine}, ${title}`;
   const second = done
     ? [result, settledBy ? `Settled by ${settledBy}` : null]
         .filter(Boolean)
         .join(" · ")
     : why;
+  const statusWords = status
+    ? [status.word, typeof status.reason === "string" ? status.reason : null]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
+  const name = [
+    `${unread ? "Unread: " : ""}${kindLine ? `${kindLine}, ` : ""}${title}`,
+    statusWords,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const showDot = unread && !done;
   return (
     <li
       {...row.rowProps}
@@ -1306,9 +1435,11 @@ export function InboxRow({
       data-done={done || undefined}
       data-snoozed={returns ? true : undefined}
       className={cn(
-        // LAY-20: an inset `rounded-item` shape; unread is the dot, never a fill (COL-24).
-        "group/inbox-item relative grid scroll-mt-10 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-item px-3 py-3 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
+        // LAY-20: an inset `rounded-item` surface (8px in from the pane on both sides); unread is
+        // the dot and the title's weight, never a fill (COL-24).
+        "group/inbox-item group/item relative flex min-h-15.5 scroll-mt-10 gap-3 rounded-item px-2.5 py-2.5 transition-colors state-layer group-data-[layout=page]/inbox:px-2",
         "data-active:bg-state-selected has-[[data-slot=inbox-item-link]:focus-visible]:bg-state-hover",
+        ROW_SWAP_CLASS,
         open && "cursor-pointer",
         menu &&
           "pointer-coarse:[-webkit-touch-callout:none] pointer-coarse:select-none",
@@ -1324,81 +1455,114 @@ export function InboxRow({
           onOpen={open}
         />
       ) : null}
-      <div aria-hidden className="pt-0.5">
-        <InboxRowTile label={label} agent={agent} avatar={avatar} />
+      <div
+        aria-hidden
+        data-slot="inbox-row-lead"
+        className="mt-0.5 flex size-7 shrink-0 items-center justify-center [&_[data-slot=avatar]]:size-7"
+      >
+        {lead ?? <InboxRowTile label={label} agent={agent} avatar={avatar} />}
       </div>
-      <div className={ROW_TEXT_CLASS}>
-        <div
-          data-slot="inbox-row-kind"
-          className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground"
-        >
-          <span className="min-w-0 truncate">{kindLine}</span>
-          <span
+      <div className={cn(ROW_TEXT_CLASS, "flex-1")}>
+        <div className="flex h-5 min-w-0 items-center gap-2">
+          <TruncatedText
+            focusable={false}
             className={cn(
-              "ms-auto flex shrink-0 items-center gap-1.5",
-              menu && UNDER_MENU_CLASS,
+              "min-h-0 min-w-0 flex-1 py-0 text-sm leading-5 break-words",
+              done
+                ? "text-muted-foreground"
+                : unread
+                  ? "font-medium text-foreground"
+                  : "text-foreground",
             )}
           >
-            {returns ? (
-              <span className="whitespace-nowrap">Returns {returns.text}</span>
-            ) : dueAt ? (
-              <DueLabel
-                date={dueAt}
-                title={false}
-                toned={false}
-                focusable={false}
+            {title}
+          </TruncatedText>
+          {actions ? (
+            <span data-slot="inbox-row-actions" className={ROW_ACTIONS_CLASS}>
+              {actions}
+            </span>
+          ) : null}
+          <ItemTrailing
+            swap
+            action={
+              menu ? (
+                <InboxRowMenu
+                  row={row}
+                  label={menuLabel}
+                  size="icon-xs"
+                  className="-me-1"
+                >
+                  {menu}
+                </InboxRowMenu>
+              ) : undefined
+            }
+            className="relative z-10 justify-items-end"
+          >
+            <span className="flex items-center gap-2">
+              {returns ? (
+                <span className="whitespace-nowrap">
+                  Returns {returns.text}
+                </span>
+              ) : dueAt ? (
+                <DueLabel
+                  date={dueAt}
+                  title={false}
+                  toned={false}
+                  focusable={false}
+                  className={cn(
+                    "whitespace-nowrap",
+                    overdue && "text-destructive-text",
+                  )}
+                />
+              ) : at != null ? (
+                <RowTime at={at} id={timeId} className="whitespace-nowrap" />
+              ) : null}
+              {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}
+              <span
+                data-slot={showDot ? "inbox-item-unread" : undefined}
+                aria-hidden
                 className={cn(
-                  "whitespace-nowrap",
-                  overdue && "text-destructive-text",
+                  "size-2 shrink-0 rounded-full",
+                  showDot ? "bg-unread" : "bg-transparent",
                 )}
               />
-            ) : at != null ? (
-              <RowTime at={at} id={timeId} className="whitespace-nowrap" />
-            ) : null}
-            {via ? <ConnectionIcon connectionKey={via} size="sm" /> : null}
-            {unread && !done ? (
-              <span
-                data-slot="inbox-item-unread"
-                className="size-1.5 shrink-0 rounded-full bg-unread"
-              />
-            ) : null}
-          </span>
+            </span>
+          </ItemTrailing>
         </div>
-        <TruncatedText
-          as="p"
-          lines={3}
-          focusable={false}
-          className={cn(
-            "min-h-0 text-sm leading-5 font-medium break-words",
-            done ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {title}
-        </TruncatedText>
-        {second ? (
+        {status ? (
+          <MetaStatus
+            {...status}
+            data-slot="inbox-row-status"
+            className="text-small"
+          />
+        ) : second ? (
           <TruncatedText
             as="p"
             focusable={false}
-            className="min-h-0 py-0 text-xs leading-5 text-muted-foreground"
+            className="min-h-0 py-0 text-small text-muted-foreground"
           >
             {second}
           </TruncatedText>
         ) : null}
         {returns ? (
-          <div className="relative z-10 mt-1.5">
+          <div className="relative z-10 mt-1.5 flex items-center gap-1.5">
             <Button variant="outline" size="sm" onClick={returns.onUnsnooze}>
               Unsnooze
             </Button>
+            {returns.changeTime ? (
+              <SnoozeMenu
+                choices={returns.changeTime.choices}
+                maxUntil={returns.changeTime.maxUntil}
+                onSnooze={returns.changeTime.onChange}
+              >
+                <Button variant="ghost" size="sm">
+                  {returns.changeTime.label ?? "Change time"}
+                </Button>
+              </SnoozeMenu>
+            ) : null}
           </div>
         ) : null}
       </div>
-      {menu ? (
-        <div className={ROW_MENU_CLASS}>
-          <InboxRowMenu row={row} label={menuLabel} size="icon-xs">
-            {menu}
-          </InboxRowMenu>
-        </div>
-      ) : null}
     </li>
   );
 }
@@ -1666,53 +1830,368 @@ export function InboxUpdateLine({
   );
 }
 
+/* ------------------------------------------------------------- split page */
+
+/** Props for {@link InboxSplit}. */
+export interface InboxSplitProps extends Omit<
+  React.ComponentProps<"div">,
+  "children"
+> {
+  /** The list pane: an {@link Inbox} with `layout="split"`, its tabs and rows. */
+  list: React.ReactNode;
+  /** The detail pane: an {@link InboxDetailPane} holding the opened record. @default undefined */
+  detail?: React.ReactNode;
+  /** The detail pane, when `detail` is not given. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * InboxSplit — the Inbox page: the list on the left (384px), the opened record on the right
+ * (decision 35), with no gap and no sheet. It measures its own width, not the window's: under
+ * 48rem only the list shows, and the app opens an item as a page of its own. The app owns the
+ * routing and the keys: J / K in the list, the {@link InboxStepper} in the pane.
+ *
+ * @example
+ * <InboxSplit
+ *   list={<Inbox layout="split" filters={tabs} actions={listMenu} activeId={openId} onOpen={open}>{groups}</Inbox>}
+ *   detail={<InboxDetailPane crumb={crumb} stepper={stepper}>{record}</InboxDetailPane>}
+ * />
+ */
+export function InboxSplit({
+  list,
+  detail,
+  children,
+  className,
+  ...props
+}: InboxSplitProps) {
+  return (
+    <div
+      data-slot="inbox-split"
+      className={cn("@container/inbox-split h-full min-h-0 w-full", className)}
+      {...props}
+    >
+      <div className="flex h-full min-h-0 w-full">
+        <div
+          data-slot="inbox-split-list"
+          className="flex min-h-0 w-full min-w-0 flex-col @3xl/inbox-split:w-96 @3xl/inbox-split:shrink-0 @3xl/inbox-split:border-e"
+        >
+          {list}
+        </div>
+        <div
+          data-slot="inbox-split-detail"
+          className="hidden min-h-0 min-w-0 flex-1 flex-col @3xl/inbox-split:flex"
+        >
+          {detail ?? children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A key press that belongs to a field, an open menu or a dialog: never the stepper's. */
+function fieldTarget(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  return (
+    !!el &&
+    typeof el.closest === "function" &&
+    (el.isContentEditable ||
+      !!el.closest(
+        "input,textarea,select,[contenteditable=true],[role=menu],[role=listbox],[role=combobox],[role=dialog],[role=alertdialog]",
+      ))
+  );
+}
+
+/** Props for {@link InboxStepper}. */
+export interface InboxStepperProps {
+  /** The open item's place in the list, from 0. */
+  index: number;
+  /** How many items the list holds. Under 2 the stepper is not drawn. */
+  total: number;
+  /** Opens the item before (K); the button is held on the first. */
+  onPrev: () => void;
+  /** Opens the item after (J); the button is held on the last. */
+  onNext: () => void;
+  /**
+   * J and K step while focus is outside a field, a menu or a dialog. A key the list's
+   * {@link Inbox} already took (its own J / K) is left alone.
+   * @default true
+   */
+  keys?: boolean;
+  /** @default "Previous item" */
+  prevLabel?: string;
+  /** @default "Next item" */
+  nextLabel?: string;
+}
+
+/**
+ * InboxStepper — "3 of 12" and the previous and next buttons in the detail pane's header. The app
+ * moves the open item; K and J do the same from anywhere on the page.
+ *
+ * @example
+ * <InboxStepper index={2} total={12} onPrev={prev} onNext={next} />
+ */
+export function InboxStepper({
+  index,
+  total,
+  onPrev,
+  onNext,
+  keys = true,
+  prevLabel = "Previous item",
+  nextLabel = "Next item",
+}: InboxStepperProps) {
+  const drawn = total >= 2 && index >= 0 && index < total;
+  const step = React.useRef({ onPrev, onNext, index, total });
+  step.current = { onPrev, onNext, index, total };
+  React.useEffect(() => {
+    if (!keys || !drawn) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        fieldTarget(event.target)
+      )
+        return;
+      const key = event.key.toLowerCase();
+      const at = step.current;
+      if (key === "j" && at.index < at.total - 1) {
+        event.preventDefault();
+        at.onNext();
+      } else if (key === "k" && at.index > 0) {
+        event.preventDefault();
+        at.onPrev();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [keys, drawn]);
+  if (!drawn) return null;
+  return (
+    <div
+      data-slot="inbox-stepper"
+      aria-keyshortcuts={keys ? "K J" : undefined}
+      className="flex shrink-0 items-center gap-0.5"
+    >
+      <span className="me-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+        {index + 1} of {total}
+      </span>
+      <InboxHeaderAction
+        label={prevLabel}
+        icon={<ChevronUp />}
+        disabled={index === 0}
+        onClick={onPrev}
+      />
+      <InboxHeaderAction
+        label={nextLabel}
+        icon={<ChevronDown />}
+        disabled={index === total - 1}
+        onClick={onNext}
+      />
+    </div>
+  );
+}
+
+/** Props for {@link InboxDetailPane}. */
+export interface InboxDetailPaneProps extends Omit<
+  React.ComponentProps<"section">,
+  "title"
+> {
+  /**
+   * Where the opened record lives, as steps: "Halo Hotels › Tasks › #139". The first step is the
+   * place (put its face, logo or icon in it); chevrons go between. Leave it out while nothing
+   * is open.
+   * @default undefined
+   */
+  crumb?: React.ReactNode | readonly React.ReactNode[];
+  /** Header buttons before the stepper (Snooze). @default undefined */
+  actions?: React.ReactNode;
+  /** An {@link InboxStepper}. @default undefined */
+  stepper?: React.ReactNode;
+  /** Header buttons after the stepper (Open full page). @default undefined */
+  trailing?: React.ReactNode;
+  /**
+   * `page`: the body scrolls, the record centred at 720px with the page's padding. `fill`: the
+   * record (a thread with its own composer) fills the body and scrolls itself.
+   * @default "page"
+   */
+  body?: "page" | "fill";
+  /**
+   * The pane's accessible name.
+   * @default "Opened item"
+   */
+  "aria-label"?: string;
+  /**
+   * What shows while no item is open.
+   * @default <InboxDetailEmpty />
+   */
+  empty?: React.ReactNode;
+  /** The opened record's own body; nothing shows `empty`. @default undefined */
+  children?: React.ReactNode;
+}
+
+/**
+ * InboxDetailPane — the right pane of an {@link InboxSplit}: a 48px header (the crumb, Snooze,
+ * the stepper, Open full page) over the record's own body, which scrolls on its own and fades
+ * under the header. With no item open it shows {@link InboxDetailEmpty}. The record's answers sit
+ * at its top in an `AnswerBar`.
+ *
+ * @example
+ * <InboxDetailPane crumb={[<><Building2 />Halo Hotels</>, "Tasks", "#139"]}
+ *   actions={<SnoozeMenu …><Button variant="ghost" size="sm"><Clock />Snooze</Button></SnoozeMenu>}
+ *   stepper={<InboxStepper index={5} total={13} onPrev={prev} onNext={next} />}>
+ *   <AnswerBar status={needs} answers={answers} onAnswer={answer} />
+ *   {record}
+ * </InboxDetailPane>
+ */
+export function InboxDetailPane({
+  crumb,
+  actions,
+  stepper,
+  trailing,
+  body = "page",
+  empty,
+  "aria-label": label = "Opened item",
+  className,
+  children,
+  ...props
+}: InboxDetailPaneProps) {
+  const open = children != null && children !== false;
+  const steps = (
+    Array.isArray(crumb) ? crumb : crumb != null ? [crumb] : []
+  ).filter((step) => step != null && step !== false);
+  return (
+    <section
+      data-slot="inbox-detail-pane"
+      aria-label={label}
+      className={cn(
+        "flex h-full min-h-0 w-full min-w-0 flex-col bg-background text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {open ? (
+        <header className="flex h-12 shrink-0 items-center gap-1.5 ps-6 pe-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="min-w-0 flex-1 text-small text-muted-foreground"
+          >
+            <ol className="flex min-w-0 items-center gap-1.5">
+              {steps.map((step, i) => (
+                <li
+                  key={i}
+                  className={cn(
+                    "flex min-w-0 items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0",
+                    i === 0 ? "shrink-0 font-medium text-foreground" : "",
+                  )}
+                  aria-current={i === steps.length - 1 ? "page" : undefined}
+                >
+                  {i > 0 ? (
+                    <ChevronRight aria-hidden className="opacity-60" />
+                  ) : null}
+                  <span className="min-w-0 truncate [&_svg]:me-1.5 [&_svg]:inline [&_svg]:align-[-0.15em]">
+                    {step}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          {actions}
+          {stepper}
+          {trailing}
+        </header>
+      ) : null}
+      <div
+        data-slot="inbox-detail-body"
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col",
+          (!open || body === "page") &&
+            "relative scroll-fade-t overflow-y-auto",
+        )}
+      >
+        {!open ? (
+          (empty ?? <InboxDetailEmpty />)
+        ) : body === "page" ? (
+          <div className="mx-auto w-full max-w-180 px-8 pt-4 pb-12">
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Props for {@link InboxDetailEmpty}. */
+export interface InboxDetailEmptyProps {
+  /** @default "No item open" */
+  title?: React.ReactNode;
+  /** @default "Choose an item from the list. J and K move between items, Enter opens one." */
+  description?: React.ReactNode;
+}
+
+/**
+ * The detail pane while nothing is open: "No item open", and how to open one.
+ *
+ * @example
+ * <InboxDetailEmpty />
+ */
+export function InboxDetailEmpty({
+  title = "No item open",
+  description = "Choose an item from the list. J and K move between items, Enter opens one.",
+}: InboxDetailEmptyProps) {
+  return (
+    <Empty
+      tier="section"
+      data-slot="inbox-detail-empty"
+      title={title}
+      description={description}
+      className="h-full min-h-64"
+    />
+  );
+}
+
 /* ----------------------------------------------------------------- states */
 
 /** Props for {@link InboxEmpty}. */
 export interface InboxEmptyProps {
-  /** @default "You're all caught up" */
+  /** @default "Nothing needs you right now." */
   title?: React.ReactNode;
   /** @default undefined */
   description?: React.ReactNode;
-  /** @default a BellOff icon */
-  icon?: React.ReactNode;
   /**
-   * A tier-2 empty's pixel mark (`EmptyHeroMark` at `sm`) in place of the icon tile: what lands
-   * here, drawn in the machine's voice. Leave it out for the icon tile.
+   * @deprecated Not drawn: the Inbox's empty carries its sketch (DS-2.24).
    * @default undefined
    */
-  mark?: EmptyHeroMarkName;
+  icon?: React.ReactNode;
+  /**
+   * @deprecated Not drawn: pixel marks gave way to the sketch set (DS-2.24).
+   * @default undefined
+   */
+  mark?: string;
 }
 
 /**
- * The empty state.
+ * The Inbox's empty state: the one `Empty` at `page` with the inbox sketch.
  *
+ * @deprecated Use `<Empty tier="page" art="sketch-inbox" title="Nothing needs you right now." />`.
+ * Retired in R2.
  * @example
- * <InboxEmpty description="New assignments show up here." />
+ * <InboxEmpty description="New asks land here as they come in." />
  */
 export function InboxEmpty({
-  title = "You’re all caught up",
+  title = "Nothing needs you right now.",
   description,
-  icon = <BellOff />,
-  mark,
 }: InboxEmptyProps) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      {mark ? (
-        <EmptyHeroMark mark={mark} size="sm" className="mb-1" />
-      ) : (
-        <span
-          aria-hidden
-          className="flex size-10 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-5"
-        >
-          {icon}
-        </span>
-      )}
-      <h3 className="text-sm font-medium">{title}</h3>
-      {description ? (
-        <p className="max-w-64 text-xs text-muted-foreground">{description}</p>
-      ) : null}
-    </div>
+    <Empty
+      tier="page"
+      art="sketch-inbox"
+      data-slot="inbox-empty"
+      title={title}
+      description={description}
+    />
   );
 }
 

@@ -17,7 +17,7 @@ export const designMdConfig = {
   // REBUILT BY THE SHADCN RESET (Batch 1, 2026-09-18). The foundation tables and the recipe set
   // are resolved against the LIVE token contract, so every entry here names a token that must
   // exist. The radius ramp, the shadow role, the two type ladders and the four `<family>-subtle`
-  // families are gone (BRD-3/BRD-4/BRD-6, TYP-1, COL-12 in shadcn's shape), so the tables and the
+  // families are gone (upstream base-nova's shape, and COL-12), so the tables and the
   // recipes are re-expressed on what the system actually ships. The doctrine PROSE around them is
   // rewritten in Batch 9; this is the machine-checked half.
   foundationTables: {

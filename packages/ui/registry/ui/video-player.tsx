@@ -1,4 +1,4 @@
-// @vegastack video-player@0.182.1 sha256-1OTq6I903NCj3xM1wI+bTMY4ll0liuSmpzEqz0u81+M=
+// @vegastack video-player@0.182.1 sha256-tJyARdGIsPOx3xr4T+drEmbc/ejzF4G+nwuFFgQwjS0=
 
 "use client";
 
@@ -1544,7 +1544,7 @@ export function VideoPlayer({
           data-slot="video-player-controls-scrim"
           data-state={controlsVisible ? "visible" : "hidden"}
           className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-media-scrim to-transparent transition-opacity duration-fast ease-standard",
+            "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-media-scrim to-transparent transition-opacity duration-quick ease-standard",
             controlsVisible ? "opacity-100" : "opacity-0",
           )}
         />
@@ -1563,7 +1563,7 @@ export function VideoPlayer({
             data-slot="video-player-controls-overlay"
             data-state={controlsVisible ? "visible" : "hidden"}
             className={cn(
-              "absolute inset-x-2 bottom-2 z-10 transition-opacity duration-fast ease-standard",
+              "absolute inset-x-2 bottom-2 z-10 transition-opacity duration-quick ease-standard",
               controlsVisible ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           >
@@ -1647,7 +1647,7 @@ function MarkerDots({
       data-state={visible ? "visible" : "hidden"}
       className={cn(
         // `inset-x-4`: the controls overlay's inset plus its padding (`MARKER_DOTS_INSET_PX`).
-        "pointer-events-none absolute inset-x-4 bottom-2 z-10 h-1.5 transition-opacity duration-fast ease-standard",
+        "pointer-events-none absolute inset-x-4 bottom-2 z-10 h-1.5 transition-opacity duration-quick ease-standard",
         visible ? "opacity-100" : "opacity-0",
       )}
     >

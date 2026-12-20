@@ -1,4 +1,4 @@
-// @vegastack data-list@0.182.1 sha256-cwUcTp+V/oZivehDTVltnS0J7MSu7tM0ZU2NdX93oWg=
+// @vegastack data-list@0.182.1 sha256-4jyfyN2uXhOdmnMUGzmJ6mXxzTGGbzASrQbQ3esuO7Y=
 
 "use client";
 
@@ -14,15 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { LoadMore, type LoadMoreProps } from "@/components/ui/load-more";
-import { Inbox, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import {
   columnAlignOf,
   columnCellClass,
@@ -55,6 +48,7 @@ import {
   type RowActionItem,
   type RowActionSeparator,
   type RowOpenDetails,
+  ROW_FILL_INSET_CLASS,
 } from "@/components/ui/data-table-parts";
 import {
   TruncatedText,
@@ -543,9 +537,15 @@ export interface DataListProps<T> extends Omit<
    */
   loadingRows?: number;
   /**
+   * The rows arrive one after another (`motion-stagger`, 20ms apart, capped at the eighth) the
+   * first time the list shows them; a refresh, a sort or the next page shows at once (DS-2.31).
+   * Reduced motion keeps the fade and drops the movement. @default false
+   */
+  stagger?: boolean;
+  /**
    * The copy of the design-system `Empty` shown when `data` is empty, not `loading` and nothing
-   * is filtered — in the table, the grid and each board lane (an Inbox icon and "Nothing here"
-   * by default). Pass only the text, icon or action this list needs. A section's own `empty`
+   * is filtered — in the table, the grid and each board lane ("Nothing here" by default).
+   * Pass only the text or action this list needs. A section's own `empty`
    * wins for its lane.
 
    * @default undefined
@@ -729,8 +729,8 @@ export interface DataListProps<T> extends Omit<
   sortMode?: "manual" | "client";
   /**
    * The "no matches for these filters" state, used instead of `emptyState` while `data` is empty
-   * because of a search or filter. `true` shows the standard one (a SearchX icon, "No matches", a
-   * short description); pass an object to relabel it and wire "Clear filters" to the
+   * because of a search or filter. `true` shows the standard one (the search sketch, "No matches",
+   * a short description); pass an object to relabel it and wire "Clear filters" to the
    * `FilterRow`'s `onClear`.
    * @default undefined
    */
@@ -741,6 +741,21 @@ export interface DataListProps<T> extends Omit<
    * @default undefined
    */
   rowActions?: (row: T) => RowAction[];
+  /**
+   * The row's trailing fact (a time, a count), in the last cell (DS-2.33, API-66). With
+   * `rowActions`, the fact and the ⋯ share that one cell: the ⋯ takes the fact's place on hover,
+   * on focus within the row and while its menu is open, so no 48px column is reserved for it; on
+   * touch the ⋯ shows in its place. The menu's actions (and who sees them) are `rowActions`' as
+   * before.
+   * @default undefined
+   */
+  trailing?: (row: T) => React.ReactNode;
+  /**
+   * `sections`: a sectioned list whose section rows are plain text rows with their count, no
+   * fill (Tasks' due groups). `default` keeps the section row's band.
+   * @default "default"
+   */
+  variant?: "default" | "sections";
   /**
    * The ⋯ trigger's accessible name, from the row's label (`getRowLabel`).
    * @default (label) => `Actions for ${label}`
@@ -950,7 +965,8 @@ export interface DataListReorderMove extends DataListDropMove {
 export interface DataListEmpty {
   /**
    * The icon.
-   * @default <Inbox />
+   * @deprecated Not drawn: an empty state carries an illustration or nothing (DS-2.24).
+   * @default undefined
    */
   icon?: React.ReactNode;
   /**
@@ -970,37 +986,42 @@ export interface DataListEmpty {
   action?: React.ReactNode;
 }
 
-/**
- * `DataListEmptyState` — the standard empty state of a list, grid or lane: the design-system
- * `Empty` with an icon (Inbox), a title ("Nothing here") and an optional line and action.
- *
- * @example
- * <DataListEmptyState title="No companies yet" action={<Button>New company</Button>} />
- */
-export function DataListEmptyState({
-  icon,
+/** A list's empty state on the one `Empty` (DS-2.24): a section-tier title, line and action. */
+function ListEmpty({
   title = "Nothing here",
   description,
   action,
 }: DataListEmpty) {
   return (
-    <Empty icon={icon ?? <Inbox aria-hidden />} data-slot="data-list-empty">
-      <EmptyHeader>
-        <EmptyTitle>{title}</EmptyTitle>
-        {description != null ? (
-          <EmptyDescription>{description}</EmptyDescription>
-        ) : null}
-      </EmptyHeader>
-      {action != null ? <EmptyContent>{action}</EmptyContent> : null}
-    </Empty>
+    <Empty
+      tier="section"
+      data-slot="data-list-empty"
+      title={title}
+      description={description}
+      action={action}
+    />
   );
+}
+
+/**
+ * `DataListEmptyState` — the standard empty state of a list, grid or lane: the one `Empty` at
+ * `section`, with a title ("Nothing here") and an optional line and action. `icon` is no longer
+ * drawn (an empty state carries an illustration or nothing, DS-2.24).
+ *
+ * @deprecated Use `Empty` (`tier="section"`), or the list's `empty` prop. Retired in R2.
+ * @example
+ * <DataListEmptyState title="No companies yet" action={<Button>New company</Button>} />
+ */
+export function DataListEmptyState(props: DataListEmpty) {
+  return <ListEmpty {...props} />;
 }
 
 /** The `noResults` state's copy and its "Clear filters" action. */
 export interface DataListNoResults {
   /**
    * The icon.
-   * @default <SearchX />
+   * @deprecated Not drawn: the preset's search sketch is (DS-2.24).
+   * @default undefined
    */
   icon?: React.ReactNode;
   /**
@@ -1036,15 +1057,8 @@ export interface DataListNoResults {
   editFiltersLabel?: string;
 }
 
-/**
- * `NoResultsEmpty` — the standard "no matches" empty state, also usable
- * outside a DataList (a Board, a card grid).
- *
- * @example
- * <NoResultsEmpty onClear={clearFilters} />
- */
-export function NoResultsEmpty({
-  icon,
+/** The "no matches" state on the one `Empty` (`preset="no-results"`): its sketch, words and buttons. */
+function ListNoResults({
   title = "No matches",
   description = "Nothing matches these filters. Try a different search or clear the filters.",
   onClear,
@@ -1054,29 +1068,41 @@ export function NoResultsEmpty({
 }: DataListNoResults) {
   return (
     <Empty
-      icon={icon ?? <SearchX aria-hidden />}
+      tier="section"
+      preset="no-results"
       data-slot="data-list-no-results"
-    >
-      <EmptyHeader>
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
-      </EmptyHeader>
-      {onClear || onEditFilters ? (
-        <EmptyContent className="flex-row justify-center gap-2">
-          {onEditFilters ? (
-            <Button variant="outline" size="sm" onClick={onEditFilters}>
-              {editFiltersLabel}
-            </Button>
-          ) : null}
-          {onClear ? (
-            <Button variant="outline" size="sm" onClick={onClear}>
-              {clearLabel}
-            </Button>
-          ) : null}
-        </EmptyContent>
-      ) : null}
-    </Empty>
+      title={title}
+      description={description}
+      action={
+        onClear || onEditFilters ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {onEditFilters ? (
+              <Button variant="outline" size="sm" onClick={onEditFilters}>
+                {editFiltersLabel}
+              </Button>
+            ) : null}
+            {onClear ? (
+              <Button variant="outline" size="sm" onClick={onClear}>
+                {clearLabel}
+              </Button>
+            ) : null}
+          </div>
+        ) : undefined
+      }
+    />
   );
+}
+
+/**
+ * `NoResultsEmpty` — the standard "no matches" empty state, also usable outside a DataList (a
+ * Board, a card grid). `icon` is no longer drawn: the preset's search sketch is.
+ *
+ * @deprecated Use `Empty` with `preset="no-results"`, or the list's `noResults` prop. Retired in R2.
+ * @example
+ * <NoResultsEmpty onClear={clearFilters} />
+ */
+export function NoResultsEmpty(props: DataListNoResults) {
+  return <ListNoResults {...props} />;
 }
 
 /** The default client comparator: numbers, dates, booleans, then numeric-aware strings. */
@@ -1155,6 +1181,63 @@ export function rowActionsColumn<T>({
   };
 }
 
+/**
+ * The trailing cell (API-66): the row's fact, and with actions its ⋯ in the same box, shown in
+ * the fact's place on hover, focus within the row or an open menu (always on touch).
+ */
+function trailingColumn<T>({
+  trailing,
+  getRowLabel,
+  actions,
+  actionsLabel,
+}: {
+  trailing: (row: T) => React.ReactNode;
+  getRowLabel: (row: T) => string;
+  actions?: (row: T) => RowAction[];
+  actionsLabel?: (label: string) => string;
+}): DataListColumn<T> {
+  return {
+    key: "__row-trailing",
+    header: <span className="sr-only">{actions ? "Actions" : "Details"}</span>,
+    align: "end",
+    mobile: "visible",
+    interactive: Boolean(actions),
+    render: (row) => {
+      const menu = actions ? actions(row) : [];
+      const fact = (
+        <span
+          data-slot="data-list-trailing-fact"
+          className={cn(
+            "text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant",
+            menu.length > 0 &&
+              "pointer-coarse:invisible pointer-fine:group-hover/data-list-row:opacity-0 pointer-fine:group-focus-within/data-list-row:opacity-0 pointer-fine:group-has-data-popup-open/data-list-row:opacity-0",
+          )}
+        >
+          {trailing(row)}
+        </span>
+      );
+      if (menu.length === 0) return fact;
+      return (
+        <span
+          data-slot="data-list-trailing"
+          // The ⋯ floats over the fact, so it never makes the row taller than its line (the
+          // Tasks list keeps 40px rows).
+          className="relative flex min-h-5 items-center justify-end"
+        >
+          {fact}
+          <span className="absolute end-0 top-1/2 flex -translate-y-1/2 opacity-0 transition-opacity duration-instant group-hover/data-list-row:opacity-100 group-focus-within/data-list-row:opacity-100 group-has-data-popup-open/data-list-row:opacity-100 pointer-coarse:opacity-100">
+            <RowActionsMenu
+              label={getRowLabel(row)}
+              actions={menu}
+              actionsLabel={actionsLabel}
+            />
+          </span>
+        </span>
+      );
+    },
+  };
+}
+
 /** One section of a sectioned `DataList`. */
 export interface DataListSection {
   /** Matches what `getRowSection` returns for the section's rows. */
@@ -1190,7 +1273,7 @@ export interface DataListSection {
   /**
    * Board view: this lane's empty copy — the design-system `Empty` it shows at rest (while
    * dragging, it shows "Drop here").
-   * @default the list's `empty` (an Inbox icon and "Nothing here")
+   * @default the list's `empty` ("Nothing here")
    */
   empty?: DataListEmpty;
   /**
@@ -1522,6 +1605,29 @@ function itemsLabel(count: number): string {
 }
 
 /**
+ * `stagger` (DS-2.31): the row bodies wear `motion-stagger` the first time rows show; once the
+ * entrance has played (eight steps of `duration-stagger-step` after `duration-quick`) they carry
+ * `data-stagger-done`, so later renders — a refresh, a sort, the next page — show at once.
+ */
+function useStaggerOnce(active: boolean) {
+  const [state, setState] = React.useState<"idle" | "playing" | "done">("idle");
+  React.useEffect(() => {
+    if (!active || state !== "idle") return;
+    setState("playing");
+  }, [active, state]);
+  React.useEffect(() => {
+    if (state !== "playing") return;
+    const timer = window.setTimeout(() => setState("done"), 400);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  if (state === "idle" && !active) return {};
+  return {
+    className: "motion-stagger",
+    "data-stagger-done": state === "done" ? "" : undefined,
+  };
+}
+
+/**
  * `DataList<T>` — a generic, typed data table with row selection, sortable
  * columns, a skeleton loading state, and an empty state. Built on
  * {@link Table} plus the shared `data-table-parts` chrome it has in common with
@@ -1649,6 +1755,7 @@ export function DataList<T>({
   onSortChange,
   loading = false,
   loadingRows = 5,
+  stagger = false,
   empty,
   emptyState,
   onRowClick: onRowClickProp,
@@ -1680,6 +1787,8 @@ export function DataList<T>({
   onCursorChange,
   rowActions,
   rowActionsLabel,
+  trailing,
+  variant = "default",
   view,
   density = "comfortable",
   onDensityChange,
@@ -1710,6 +1819,9 @@ export function DataList<T>({
   ...tableProps
 }: DataListProps<T>) {
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const staggerProps = useStaggerOnce(
+    stagger && !loading && rawData.length > 0,
+  );
   // Compact density is ONE line per row: merged values join the primary value's line.
   const compactLine = density === "compact";
   const lineLayout = compactLine ? "line" : mergedLayout;
@@ -1725,18 +1837,28 @@ export function DataList<T>({
   // The standard row-actions column, always last.
   const allColumns = React.useMemo(
     () =>
-      rowActions
+      trailing
         ? [
             ...columns,
-            rowActionsColumn<T>({
+            trailingColumn<T>({
+              trailing,
               getRowLabel: (row) => getRowLabel?.(row) ?? "row",
               actions: rowActions,
               actionsLabel: rowActionsLabel,
-              key: "__row-actions",
             }),
           ]
-        : columns,
-    [columns, rowActions, rowActionsLabel, getRowLabel],
+        : rowActions
+          ? [
+              ...columns,
+              rowActionsColumn<T>({
+                getRowLabel: (row) => getRowLabel?.(row) ?? "row",
+                actions: rowActions,
+                actionsLabel: rowActionsLabel,
+                key: "__row-actions",
+              }),
+            ]
+          : columns,
+    [columns, rowActions, rowActionsLabel, getRowLabel, trailing],
   );
 
   const [measureRef, containerWidth] = useContainerWidth();
@@ -2241,6 +2363,7 @@ export function DataList<T>({
             : undefined
         }
         className={cn(
+          "group/data-list-row [content-visibility:auto] [contain-intrinsic-size:auto_2.75rem]",
           // Hover is a faint wash only (the row-state ladder in `data-table-parts`): `TableRow`
           // already carries its `row-fill` (`ROW_HOVER_CLASS`), so the row does not repeat it.
           clickable &&
@@ -2248,7 +2371,7 @@ export function DataList<T>({
           // A highlighted row (`rowProps` → `highlighted`) eases into the selected wash: the cells'
           // `row-fill` shapes transition their colour; reduced motion drops the ease (global reset).
           highlighted &&
-            "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-slow",
+            "[--row-fill-color:var(--state-selected)] *:before:transition-colors *:before:duration-layout",
           // Keyboard focus anywhere in the row (FOC-13: a background tint, never a ring or a
           // bar): the row takes the soft focus tint in place of its hover wash.
           FOCUS_ROW_CLASS,
@@ -2462,7 +2585,7 @@ export function DataList<T>({
                       // shrinking block (`py-px` keeps its 16px line centred in its 20px box), so
                       // a tight line reads "Suspen…", never a hard cut. A status takes the meta
                       // line's size (its small face: 12px words, the 14px glyph), not the cell's.
-                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=status-icon]]:size-3.5">
+                      <span className="flex min-w-0 items-center [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap [&>[data-slot=badge]]:block [&>[data-slot=badge]]:shrink [&>[data-slot=badge]]:py-px [&>[data-slot=status-chip]]:gap-1 [&>[data-slot=status-chip]]:text-xs [&>[data-slot=status-chip]_[data-slot=workflow-icon]]:size-3.5">
                         {node}
                       </span>
                     ) : (
@@ -2984,7 +3107,10 @@ export function DataList<T>({
         <Table
           ref={tableRef}
           data-slot="data-list"
+          data-variant={variant}
           className={cn(
+            variant === "sections" &&
+              "[&_[data-slot=section-row]]:[--row-fill-color:transparent]",
             // The list density scale (`LIST_ROW_HEIGHT_CLASS`; DataGrid's medium row): rows are at
             // least 40px (comfortable, the header's height) or 32px (compact: 4px cell padding on
             // the block axis and a 32px header row). Content that needs more grows the row.
@@ -3007,8 +3133,13 @@ export function DataList<T>({
             // on the same 20px line, level with the title's icon.
             density !== "compact" &&
               "[&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>:is([data-slot=table-cell],[data-slot=data-table-selection-cell])]:align-top [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=table-cell]>svg]:mt-0.5 [&_[data-slot=data-list-row]:has([data-slot=data-list-secondary],[data-slot=data-list-merged])>[data-slot=data-table-selection-cell]>[data-slot=checkbox]]:mt-0.5",
-            // Folded to one column it reads as a list: rows part by space, not hairlines (L1).
-            singleColumn && "[&_[data-slot=data-list-row]]:border-b-0",
+            // Folded to one column it reads as a list: rows part by space, not hairlines (L1). The
+            // plain sections list (Tasks) has no hairlines either. Without hairlines the row fill
+            // is inset with the item corner (`ROW_FILL_INSET_CLASS`).
+            (singleColumn || variant === "sections") && [
+              "[&_[data-slot=data-list-row]]:border-b-0",
+              ROW_FILL_INSET_CLASS,
+            ],
             selectable && selected.size === 0 && PHONE_BOXES_CLASS,
             // A long press selects: no text selection or link callout under the finger.
             selectable &&
@@ -3062,9 +3193,9 @@ export function DataList<T>({
             <TableBody>
               <EmptyRow colSpan={colSpan} slot="data-list-empty-row">
                 {noResults ? (
-                  <NoResultsEmpty {...(noResults === true ? {} : noResults)} />
+                  <ListNoResults {...(noResults === true ? {} : noResults)} />
                 ) : (
-                  (emptyState ?? <DataListEmptyState {...empty} />)
+                  (emptyState ?? <ListEmpty {...empty} />)
                 )}
               </EmptyRow>
             </TableBody>
@@ -3074,6 +3205,7 @@ export function DataList<T>({
               return (
                 <TableBody
                   key={group.id}
+                  {...staggerProps}
                   data-slot="data-list-section"
                   data-section={group.id}
                   data-collapsed={expanded ? undefined : ""}
@@ -3092,6 +3224,7 @@ export function DataList<T>({
                         })
                       }
                       countLabel={sectionCountLabel}
+                      look={variant === "sections" ? "plain" : "band"}
                     />
                   ) : null}
                   {expanded
@@ -3103,7 +3236,7 @@ export function DataList<T>({
               );
             })
           ) : (
-            <TableBody>
+            <TableBody {...staggerProps}>
               {withNested(data.map((_, index) => index)).map((index) =>
                 renderRow(data[index]!, index),
               )}
@@ -3331,9 +3464,9 @@ export function DataList<T>({
     </div>
   );
   const emptyContent = noResults ? (
-    <NoResultsEmpty {...(noResults === true ? {} : noResults)} />
+    <ListNoResults {...(noResults === true ? {} : noResults)} />
   ) : (
-    (emptyState ?? <DataListEmptyState {...empty} />)
+    (emptyState ?? <ListEmpty {...empty} />)
   );
   const allIndexes = () => data.map((_, index) => index);
   const renderGrid = () => (

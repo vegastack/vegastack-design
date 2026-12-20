@@ -9,6 +9,9 @@
 //   • never overwrite an existing file without --force (it reports what would change instead)
 //   • never write THROUGH a symlink at the destination — refuse it, do not follow it
 //   • --dry-run performs every check and writes nothing
+//   • it removes only skill directories THIS package used to ship under an older name
+//     (RETIRED_SKILLS), and only when they are real directories whose SKILL.md names that skill —
+//     never a consumer's own skill, never through a symlink
 import {
   readFileSync,
   readdirSync,
@@ -16,12 +19,25 @@ import {
   mkdirSync,
   existsSync,
   lstatSync,
+  rmSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS_DIR = join(PKG_ROOT, "skills");
+
+/**
+ * Skills this package shipped under names it no longer uses. An install removes them so a project
+ * never carries two versions of the same guidance. Kept for good: a name is never taken off.
+ */
+export const RETIRED_SKILLS = [
+  "vegastack-brand",
+  "vegastack-design-system",
+  "vegastack-design-audit",
+  "vegastack-consume",
+];
 
 const SURFACES = {
   claude: ".claude/skills",
@@ -42,7 +58,9 @@ Options:
   --dry-run       Report what would change; write nothing
   -h, --help      Show this help
 
-With neither --claude nor --codex, both surfaces are installed.`;
+With neither --claude nor --codex, both surfaces are installed. An install also removes the
+skills this package used to ship under older names (${RETIRED_SKILLS.join(", ")});
+it never removes a skill it did not ship.`;
 
 /** Skill directory names bundled in this package. */
 function bundledSkills() {
@@ -79,6 +97,130 @@ function describe(skill) {
   return desc.length > 100 ? `${desc.slice(0, 99)}…` : desc;
 }
 
+/** True when `path` or any parent up to `stop` is a symlink. */
+function throughSymlink(path, stop) {
+  for (let probe = path; probe.startsWith(stop); probe = dirname(probe)) {
+    try {
+      if (lstatSync(probe).isSymbolicLink()) return true;
+    } catch {
+      /* does not exist — fine */
+    }
+    if (probe === stop) break;
+  }
+  return false;
+}
+
+/**
+ * Every file each retired skill ever shipped, as relative path → sha256 list (retired-skills.json,
+ * frozen from the history that published them). A directory is ours only if every file in it is
+ * one of these, byte for byte.
+ */
+let retiredManifest;
+function shippedFiles(skill) {
+  retiredManifest ??= JSON.parse(
+    readFileSync(join(PKG_ROOT, "bin", "retired-skills.json"), "utf8"),
+  ).skills;
+  return retiredManifest[skill] ?? {};
+}
+
+/** The `name` in SKILL.md's OPENING frontmatter block only, or null. */
+function frontmatterName(src) {
+  const block = /^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/.exec(src);
+  if (!block) return null;
+  return /^name:\s*(\S+)\s*$/m.exec(block[1])?.[1] ?? null;
+}
+
+/**
+ * Walk a candidate directory without following links. Returns the files as
+ * [{ rel, abs }], or null if anything in it is a link or not a plain file or directory.
+ */
+function plainFiles(dir) {
+  const out = [];
+  const walk = (abs) => {
+    for (const entry of readdirSync(abs, { withFileTypes: true })) {
+      const child = join(abs, entry.name);
+      const stat = lstatSync(child);
+      if (stat.isSymbolicLink()) return false;
+      if (stat.isDirectory()) {
+        if (!walk(child)) return false;
+      } else if (stat.isFile()) {
+        out.push({
+          rel: relative(dir, child).split(sep).join("/"),
+          abs: child,
+        });
+      } else return false;
+    }
+    return true;
+  };
+  return walk(dir) ? out : null;
+}
+
+/** Is this directory, file for file, a copy this package shipped? */
+function isShippedCopy(dir, skill) {
+  const files = plainFiles(dir);
+  if (!files || files.length === 0) return false;
+  const skillMd = files.find((f) => f.rel === "SKILL.md");
+  if (!skillMd) return false;
+  if (frontmatterName(readFileSync(skillMd.abs, "utf8")) !== skill)
+    return false;
+  const shipped = shippedFiles(skill);
+  return files.every(({ rel, abs }) =>
+    (shipped[rel] ?? []).includes(
+      createHash("sha256").update(readFileSync(abs)).digest("hex"),
+    ),
+  );
+}
+
+/** Identity of a path for the re-check before removal: dev + inode, never through a link. */
+function identity(path) {
+  const stat = lstatSync(path);
+  if (stat.isSymbolicLink() || !stat.isDirectory()) return null;
+  return `${stat.dev}:${stat.ino}`;
+}
+
+/**
+ * Retired package-owned skill directories present in the target: [{ dir, skill, id, parentId }].
+ * A directory qualifies only if it is real (not reached through a symlink) and every file in it
+ * matches a file this package once shipped under that name. Anything else is kept.
+ */
+function retiredInstalls(opts) {
+  const found = [];
+  const skipped = [];
+  const bundled = new Set(bundledSkills());
+  for (const surface of opts.surfaces) {
+    const root = join(opts.dir, SURFACES[surface]);
+    // A name this build still bundles is not retired here, whatever the list says.
+    for (const skill of RETIRED_SKILLS.filter((s) => !bundled.has(s))) {
+      const dir = join(root, skill);
+      try {
+        lstatSync(dir);
+      } catch {
+        continue; // not installed
+      }
+      let ours = false;
+      let id = null;
+      let parentId = null;
+      try {
+        id = identity(dir);
+        parentId = identity(root);
+        ours =
+          id !== null &&
+          parentId !== null &&
+          !throughSymlink(dir, opts.dir) &&
+          isShippedCopy(dir, skill);
+      } catch {
+        ours = false;
+      }
+      if (!ours) {
+        skipped.push(relative(opts.dir, dir));
+        continue;
+      }
+      found.push({ dir, skill, id, parentId });
+    }
+  }
+  return { found, skipped };
+}
+
 function parseArgs(argv) {
   const opts = {
     dir: process.cwd(),
@@ -99,6 +241,7 @@ function parseArgs(argv) {
     else throw new Error(`unknown option: ${arg}`);
   }
   if (opts.surfaces.length === 0) opts.surfaces = ["claude", "codex"];
+  opts.surfaces = [...new Set(opts.surfaces)];
   return opts;
 }
 
@@ -196,15 +339,24 @@ function install(argv) {
     return 1;
   }
 
-  if (planned.length === 0) {
+  const retired = retiredInstalls(opts);
+  for (const path of retired.skipped) {
+    console.error(`kept: modified or not ours — ${path}`);
+  }
+
+  if (planned.length === 0 && retired.found.length === 0) {
     console.log(`✓ skills already up to date in ${opts.dir}`);
     return 0;
   }
 
   if (opts.dryRun) {
-    console.log(`Would write ${planned.length} file(s) into ${opts.dir}:\n`);
+    console.log(
+      `Would write ${planned.length} file(s) and remove ${retired.found.length} retired skill(s) in ${opts.dir}:\n`,
+    );
     for (const { to, action } of planned)
       console.log(`  ${action}  ${relative(opts.dir, to)}`);
+    for (const { dir } of retired.found)
+      console.log(`  remove  ${relative(opts.dir, dir)}/`);
     console.log("\n(dry run — nothing was written)");
     return 0;
   }
@@ -235,9 +387,40 @@ function install(argv) {
     }
   }
 
+  const removed = [];
+  for (const { dir, id, parentId } of retired.found) {
+    // Re-check right before removal: the directory and its parent must still be the very same
+    // real directories, so a swap for a link between the check and here removes nothing.
+    let same = false;
+    try {
+      same = identity(dir) === id && identity(dirname(dir)) === parentId;
+    } catch {
+      same = false;
+    }
+    if (!same) {
+      console.error(
+        `kept: modified or not ours — ${relative(opts.dir, dir)} changed during the install`,
+      );
+      continue;
+    }
+    try {
+      rmSync(dir, { recursive: true, force: true });
+      removed.push(dir);
+    } catch (error) {
+      console.error(
+        `failed to remove retired skill ${relative(opts.dir, dir)}: ${error.code ?? ""} ${error.message}`,
+      );
+      return 1;
+    }
+  }
+
   const surfaceLabel = opts.surfaces.map((s) => SURFACES[s]).join(" and ");
   console.log(`✓ installed ${skills.length} skill(s) into ${surfaceLabel}`);
   for (const skill of skills) console.log(`  ${skill}`);
+  if (removed.length) {
+    console.log("\nRemoved retired skills this package used to ship:");
+    for (const dir of removed) console.log(`  ${relative(opts.dir, dir)}`);
+  }
   console.log(
     "\nRestart your agent if it was already running, so it picks up the new directory.",
   );

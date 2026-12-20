@@ -3,7 +3,11 @@
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/status-glyph` (dogfoods the registry) → auto-scanned.
-import { StatusGlyph, type ChatStatus } from "@/components/ui/status-glyph";
+import {
+  StatusGlyph,
+  type ChatStatus,
+  type StatusGlyphState,
+} from "@/components/ui/status-glyph";
 
 const STATES: { status: ChatStatus; words: string }[] = [
   { status: "done", words: "Found 12 makers" },
@@ -36,6 +40,30 @@ export function statusGlyphSizes(): ReactNode {
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <StatusGlyph status="done" size={14} /> 14 · a meta line
       </span>
+    </Wrapper>
+  );
+}
+
+const ROW_STATES: { state: StatusGlyphState; words: string }[] = [
+  { state: "working", words: "Drafting the Halo quote" },
+  { state: "needs", words: "Approve sending to Priya" },
+  { state: "suggested", words: "Chase the unpaid invoices" },
+  { state: "done", words: "Booked the site visit" },
+  { state: "queued", words: "Reads at its next step" },
+  { state: "failed", words: "Couldn't open the sheet" },
+  { state: "unread", words: "New reply from Arjun" },
+];
+
+/** A row's state at its leading edge: the refresh's seven glyphs. */
+export function statusGlyphStates(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-start">
+      {ROW_STATES.map(({ state, words }) => (
+        <span key={state} className="flex items-center gap-3 text-sm">
+          <StatusGlyph state={state} size={18} label={null} />
+          {words}
+        </span>
+      ))}
     </Wrapper>
   );
 }

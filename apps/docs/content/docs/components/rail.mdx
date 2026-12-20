@@ -42,7 +42,7 @@ import { Rail, RailBottom, RailItem } from "@/components/ui/rail";
 ```
 
 The rail holds the app's modules and nothing else, about seven of them, with Settings in the
-bottom group, with the workspace's tile and the person's avatar as its two ends. Search and Help live in the [global bar](/docs/components/global-bar).
+bottom group, with the workspace's tile and the person's avatar as its two ends. Search and Help live in the [global bar](/docs/components/top-bar).
 There is no More menu: a rail that needs one has too many modules.
 
 <ComponentPreview name="rail" file="components/preview/rail.tsx" />
@@ -52,6 +52,15 @@ There is no More menu: a rail that needs one has too many modules.
 <Anatomy name="rail" />
 
 ## Examples
+
+### Create and the Inbox dot
+
+`RailTop`'s `primary` holds the rail's one primary action under the workspace tile: Create, a filled
+circle that opens the one Create menu. Inbox shows a blue `dot` (decision 12), never a red count;
+`dot` takes `true` or the words it means. Labels are 11px. The current module keeps its accent fill
+and ink on hover in every accent theme (slop 7): hover lays a translucent layer over it.
+
+<ComponentPreview name="railCreate" file="components/preview/rail.tsx" />
 
 ### Counts and dots
 
@@ -88,8 +97,9 @@ export const HomeIconLazy = lazyAnimatedIcon(() =>
 The rail's fixed ends (LAY-26) are the workspace and the person. `RailTop` holds the workspace's
 36px logo tile, with a short rule under it, above the modules; the tile is the workspace menu's
 trigger. Under Settings in `RailBottom`, `RailTile shape="avatar"` is the person's round 32px
-avatar, the account menu's trigger. Both sit on the rail's centre line, with a ring in the canvas
-and a hairline that darkens on hover.
+avatar, the account menu's trigger. Both sit on the rail's centre line. The tile is drawn, not
+filled: transparent, in the foreground ink, with an inner hairline that darkens on hover. The
+avatar keeps a ring in the canvas, then a hairline. The current module's label turns semibold.
 
 ```tsx
 <Rail>

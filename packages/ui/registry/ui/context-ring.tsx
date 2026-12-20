@@ -1,4 +1,4 @@
-// @vegastack context-ring@0.182.1 sha256-VvGdDfT0LPrdfxhtml3cU77N+y/K4poH+i76gDgtRYU=
+// @vegastack context-ring@0.182.1 sha256-/HftPH9zl1eNMf5lw9eyoBBkL6AUw6Zj277fXvCETxA=
 
 "use client";
 
@@ -43,7 +43,7 @@ export interface ContextRingProps extends Omit<
   threshold?: number;
   /** What fills the window, for the panel. @default [] */
   parts?: readonly ContextPart[];
-  /** The panel's Continue in a new chat; without it, no button. @default undefined */
+  /** The panel's Continue in a new thread; without it, no button. @default undefined */
   onSummarize?: () => void | Promise<unknown>;
   /** The panel's action is under way. @default false */
   summarizing?: boolean;
@@ -216,7 +216,7 @@ export function ContextRing({
           size="md"
           data-slot="context-ring-panel"
           // Hover and focus show the panel without taking focus; Enter or a click on the ring moves
-          // into it, so Continue in a new chat is a Tab away.
+          // into it, so Continue in a new thread is a Tab away.
           initialFocus={(type) => type === "keyboard"}
         >
           <ContextPanel

@@ -1,4 +1,4 @@
-// @vegastack icon-glyph@0.182.1 sha256-HbRQS/FyMTlILXQkc7u5b9GauBaFTI1/zk3UKJpMNys=
+// @vegastack icon-glyph@0.182.1 sha256-ITPI/+86PmrrSGRNzvzzsycPRKEhNcSpPa5rBnaAYV4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -40,6 +40,8 @@ export interface IconGlyphProps extends React.ComponentPropsWithRef<"span"> {
   fallback?: React.ReactNode;
 }
 /** Render an icon, emoji or fallback without loading interactive picker code.
+ * @deprecated Use `<PlaceIcon variant="glyph" kind=… icon=… hue=… />`, which never draws an emoji
+ * (ICO-12). Retired in R2 (DS-2.25).
  * @example <IconGlyph value={{ kind: "icon", name: "briefcase-business" }} hue="blue" />
  */
 export function IconGlyph({

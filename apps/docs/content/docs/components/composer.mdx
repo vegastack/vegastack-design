@@ -1,0 +1,589 @@
+---
+title: Composer
+description: The box a person talks to an agent in — a capsule at rest that grows into a card of tiles, text, +, the mic and Send, with agent and model quietly under it.
+audience: public
+registry: composer
+status: stable
+since: 0.43.0
+a11y: named textbox, +, the mic, Send and Stop; named tiles
+preview: composer
+---
+
+## Install
+
+<InstallSteps name="composer" />
+
+## Usage
+
+```tsx
+import {
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerActionsStart,
+  ComposerAddButton,
+  ComposerAttachments,
+  ComposerInput,
+  ComposerMeta,
+  ComposerMetaButton,
+  ComposerMic,
+  ComposerSubmit,
+} from "@/components/ui/composer";
+
+<Composer
+  rest
+  target={agent}
+  state={state}
+  onSubmit={send}
+  onStop={stop}
+  attachments={files}
+  onFiles={upload}
+  onRemoveAttachment={remove}
+  onRetryAttachment={retry}
+>
+  <ComposerAttachments />
+  <ComposerInput
+    placeholder="Ask Quote check anything…"
+    restPlaceholder="Reply to Quote check"
+    workingPlaceholder="Add to this while it works"
+    mentions={mentions}
+  />
+  <ComposerActions>
+    <ComposerActionsStart>
+      <ComposerAddButton menu={addItems} />
+      {plan ? (
+        <ComposerChip data-composer-hold pressed onPressedChange={setPlan}>
+          Plan
+        </ComposerChip>
+      ) : null}
+    </ComposerActionsStart>
+    <ComposerActionsEnd>
+      <ComposerMic {...mic} />
+      <ComposerSubmit />
+    </ComposerActionsEnd>
+  </ComposerActions>
+  {canChange ? (
+    <ComposerMeta
+      agent={
+        <DropdownMenu density="compact">
+          <DropdownMenuTrigger
+            render={<ComposerMetaButton>{agent.name}</ComposerMetaButton>}
+          />
+          <DropdownMenuContent side="top" align="end">
+            {agents}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+      model={<ModelEffortMenu {...model} className="h-6 px-1.5" />}
+    />
+  ) : null}
+</Composer>;
+```
+
+`Composer` is the card, and it owns the turn: the text, the send, Stop, the files and the drop.
+The parts only lay the card out, top to bottom: a `ComposerNotice` on the top edge, the files
+(`ComposerAttachments`), the text (`ComposerInput`) and the actions row
+(`ComposerActions`): + first, then a mode that is on (Plan), the mic and Send at the end. The card
+carries no agent tag: the thread's agent is `target`, first among the agents in the `@` list, and
+agent, model and scope sit in a quiet row under the card (`ComposerMeta`), shown only to people who
+can change them. Leave out what a surface doesn't need.
+
+The card has one radius, `rounded-overlay` (24px, the grown composer), and one `border` edge
+(its fill, placeholder and controls identify it at rest, FOC-17) that steps up on hover and again while the text has focus. Everything inside is concentric with it: the actions row sits
+6px in with pill and circle 32px controls (the card sets `corner-scope`, so its buttons take
+`rounded-capsule`), and the attachment tiles sit 10px in with `--corner-composer-inner` (24 − 10 =
+14), so their corners nest in the card's. The
+text is [`TextEdit`](/docs/components/text-edit), so a mention is the same chip a comment has. For a
+comment on a record use [`CommentComposer`](/docs/components/comments): this box is for a
+conversation, where Enter sends.
+
+<ComponentPreview name="composer" file="components/preview/composer.tsx" />
+
+## Anatomy
+
+<Anatomy name="composer" />
+
+## Examples
+
+### One composer, three places
+
+`Composer` is the one composer (API-50): a thread, an agent's page, the desktop's quick ask
+(`variant="chat"`), the point of the screen — Home's ask, a new thread (`hero`: three lines, never at
+rest) — and a task's or record's comments (`comment`: it rests at one line and opens to the same
+card on focus). At rest the card is `bg-surface` inside its `border` edge; while anything in it has
+focus it rises to `bg-raised` with the grain (`surface-grain`) and the agent presence glow
+(`glow-presence`), on `duration-quick`. The same surface is exported as `composerSurfaceVariants`,
+which `CommentComposer` uses too.
+
+<ComponentPreview
+  name="composerVariants"
+  file="components/preview/composer.tsx"
+/>
+
+### Send hand-off
+
+`onSent({ text, rect })` fires once per send, as the box empties, with the card's rect. Render the
+new bubble with `motion-send` (an 8px rise with opacity on `duration-state`, `ease-enter`) so the
+message reads as lifting out of the composer into the thread; under reduced motion it simply
+appears. Never animate bubbles loaded from history.
+
+<ComponentPreview
+  name="composerSendMotion"
+  file="components/preview/composer.tsx"
+/>
+
+### At rest
+
+With `rest`, a card that nothing in it has focus and that holds nothing to keep in view rests at
+one 48px capsule: +, the hint, the mic and Send. 1px border + 7px + a 32px control + 7px + 1px makes
+48, so the 24px corner draws a capsule and the circles inside sit 8px in, concentric. Focus, a click
+anywhere on it or a key the host sends to the box grows it back into the card (MOT-13): its height
+eases between the two on `duration-layout ease-enter`, at once under reduced motion. `ComposerMeta`
+stays under it either way.
+
+- **Empty:** `restPlaceholder` ("Reply to William…"), else `placeholder`.
+- **A draft:** its first line, an ellipsis where it runs out and a dot before it; Send is filled, so
+  it can go without opening the card.
+- **While the agent works:** Stop stays; say "Add to this while it works" in `restPlaceholder` and
+  `workingPlaceholder`. No strip and no second Stop.
+- **It stays open** while it has files or chips, a notice, steers, an error, a menu open from one of
+  its controls, or anything marked `data-composer-hold` (a mode that is on), and with `holdOpen`.
+  The card reads these from its parts before it renders, so a server-rendered card starts in the right
+  shape; a notice drawn inside your own component is hidden from it, so pass `holdOpen` with it.
+
+Leave `rest` off where the box is the point of the screen and takes focus as it opens: a new thread,
+a home page's ask box. It is one textbox the whole time — never a stand-in button — so focus, the
+caret and the draft never move.
+
+<ComponentPreview name="composerRest" file="components/preview/composer.tsx" />
+
+### Who it goes to
+
+There is no agent tag in the card. Pass the thread's agent as `target`: typing `@` (or
+`ComposerMentionButton`) lists it first among the agents, whenever the query is empty or in its
+name. Agent, model and scope sit in `ComposerMeta`, a quiet 24px row of muted 12px words under the
+card at its end, apart by a middle dot: `agent` (a picker's trigger, a `ComposerMetaButton`, which
+opens the agents with the current one checked; the `target`'s name as text when none is given),
+`model` (a `ModelEffortMenu` with `className="h-6 px-1.5"`) and `scope` (what the thread is about).
+Give it as a direct part of `Composer` (the root can't see into your own component); it draws under the card, at rest too. Show it only to
+people who can change the agent or the model, and leave it out otherwise.
+
+`ComposerAgent` (the old agent tag after +) is deprecated and stays until R2 as a picker's trigger
+and menu item; new code names the agent in `ComposerMeta`.
+
+<ComponentPreview
+  name="composerThreadPicker"
+  file="components/preview/composer.tsx"
+/>
+
+A long name truncates in the row; the menu says it whole.
+
+<ComponentPreview
+  name="composerAgentName"
+  file="components/preview/composer.tsx"
+/>
+
+### Quick ask
+
+Without an agent to pick, the card is the text and the actions row (two lines open, + at the start,
+the mic and Send at the end) and there is no row under it.
+
+<ComponentPreview
+  name="composerQuickAsk"
+  file="components/preview/composer.tsx"
+/>
+
+### Typed placeholder
+
+`typePlaceholder={{ examples }}` types the person's own example asks one after another while the box
+is empty and unfocused ([`TypingPlaceholder`](/docs/components/typing-placeholder)): each types in,
+holds, then clears for the next. It starts on the first example whole; under reduced motion that one
+stays, still; focus holds it on the whole current ask. Home's Ask is this capsule with a + beside it
+that opens Create (no quick-actions row):
+
+<ComponentPreview name="composerAsk" file="components/preview/composer.tsx" />
+
+A string (deprecated, kept until R2) names a surface (`"home"`) whose `placeholder` types itself out
+once, on that surface's first view in a browser session, then holds still. Use either for the
+prompt on a start page, never a thread's reply box.
+
+<ComponentPreview
+  name="composerTypedPlaceholder"
+  file="components/preview/composer.tsx"
+/>
+
+### Send, Stop and the states between
+
+`state` drives `ComposerSubmit`, a circle (`capsule-scope`) the size of +. `idle` with text
+is a primary ↑; an empty box is a quiet outline. `sending` shows the bolt
+[`TextSpinner`](/docs/components/text-spinner) inside the same button — keep it for at most ~300ms,
+then move to `running` — and Send becomes Stop ■ with a crossfade and a small scale (with the
+root's `onStop`). `stopping` holds Stop while the agent winds down; say "Stopping…" in a notice. A
+double click on Send never lands on the Stop that replaces it. Under reduced motion the faces swap at
+once and the spinner is a still `…`.
+
+<ComponentPreview
+  name="composerStates"
+  file="components/preview/composer.tsx"
+/>
+
+### Files, chips and drag-over
+
+The root's `attachments` draw in `ComposerAttachments`, one row above the text at one height: every
+attachment is a 56px tile, 8px apart, its corner nested in the card's (`--corner-composer-inner`).
+A picture or a video with a `thumbUrl` fills its tile (a video adds a play mark and its `duration`);
+any other file is a neutral [`FileTile mono`](/docs/components/file-tile), no type colour in the
+composer. Hovering or focusing a tile shows its name and `size` in a tooltip and a ✕ in its corner
+(`onRemoveAttachment`; always shown on a touch screen); Backspace or Delete on a focused tile, or
+Backspace in the empty box, takes one off. While it uploads (`progress`, 0–1) the tile dims under a
+filling ring; one that didn't upload (`error`) shows Try again in its centre
+(`onRetryAttachment`). Many scroll sideways and fade at the edge that has more (`scroll-edge-x`).
+The row's children follow the files: the page's chip, a skill for this turn. Files dragged over the
+card show "Drop to add to chat" across it and go to `onFiles`, as pasted files do; `dropTypes` and
+`onDropData` take other things dragged in.
+
+<ComponentPreview
+  name="composerAttachments"
+  file="components/preview/composer.tsx"
+/>
+
+Uploading and didn't upload, then many in a row:
+
+<ComponentPreview
+  name="composerAttachmentStates"
+  file="components/preview/composer.tsx"
+/>
+
+<ComponentPreview
+  name="composerAttachmentsMany"
+  file="components/preview/composer.tsx"
+/>
+
+Sent, the same tiles sit above the bubble on its side ([`ThreadMessage`](/docs/components/thread-message)'s
+`files`), each opening the viewer:
+
+<ComponentPreview name="composerSent" file="components/preview/composer.tsx" />
+
+### While the agent works: steers and a notice
+
+While `running` the person can keep typing. With `queues`, Enter sends it and the host shows it in
+`steers` above the card — `↳ "…" · read after this step ×` — until the agent reads it (`state:
+"read"`); × (`onCancelSteer`) takes a queued one back. With text in the box a small Send stands
+beside Stop, for a phone with no Enter. A `ComposerNotice` with `tone="progress"` leads with the
+pulsing bolt ("Reconnecting — your agent kept working [Reload]"): waiting, not working. The card never turns red.
+
+<ComponentPreview
+  name="composerRunning"
+  file="components/preview/composer.tsx"
+/>
+
+### Notices
+
+`ComposerNotice`, the card's first child, carries a lead by `tone` (`info` ⓘ, `warning` ⚠ in
+the warning ink, `progress` the pulsing bolt, the one moving thing), the words, one optional
+action (a ghost xs button) and an optional ✕ through `onDismiss`. It is silent by default; pass
+`live` when it appears because of what the person just did.
+
+<ComponentPreview
+  name="composerNotice"
+  file="components/preview/composer.tsx"
+/>
+
+### Offline
+
+There is no offline prop: hold Send with `submitDisabled` and say why in a live warning notice. The
+text stays editable, so nothing the person writes is lost.
+
+<ComponentPreview
+  name="composerOffline"
+  file="components/preview/composer.tsx"
+/>
+
+### A failed send
+
+The box clears as soon as the person sends. If `onSubmit` rejects, the text comes back, ahead of
+anything typed since, with `labels.sendFailed` under the card; pass `error` to say more. Resolving
+`false` puts the text back with no error, for a question first: "Send without the skill?".
+
+<ComponentPreview name="composerError" file="components/preview/composer.tsx" />
+
+### Turned off
+
+`disabled` turns off the text and every control in the card, for an agent that is paused; the
+placeholder or a notice says why. A `ComposerMeta` is the host's to leave out or turn off.
+
+<ComponentPreview
+  name="composerDisabled"
+  file="components/preview/composer.tsx"
+/>
+
+### A long placeholder
+
+A placeholder that names where the person is and how to hand work to an agent can run long. On a
+narrow card it wraps to two lines, then ends with an ellipsis, inside the text box: it never reaches
+the + and @ row.
+
+<ComponentPreview
+  name="composerLongPlaceholder"
+  file="components/preview/composer.tsx"
+/>
+
+### Long text
+
+The text grows line by line from `minRows` (2) to `maxRows` (8, in the text's own line height, so a
+phone's larger type grows the same number of lines), then scrolls inside. The actions row never
+moves off the card.
+
+<ComponentPreview
+  name="composerLongText"
+  file="components/preview/composer.tsx"
+/>
+
+### A long paste
+
+With `longPasteOver` and `onLongPaste`, a paste that would take the message past that many
+characters — counting the selected text it replaces as gone — is not typed in: `onLongPaste`
+receives its text, and the host attaches it as a file. Pasted files keep their own path.
+
+```tsx
+<Composer longPasteOver={4000} onLongPaste={(text) => attachAsFile(text)} />
+```
+
+### Narrow and right to left
+
+At 320px +, Plan, the mic and Send keep their size; the row under the card truncates the agent's
+name. Every inset is logical, so right to left mirrors the card: + at the right, Send at the left.
+
+<ComponentPreview
+  name="composerNarrow"
+  file="components/preview/composer.tsx"
+/>
+
+<ComponentPreview name="composerRtl" file="components/preview/composer.tsx" />
+
+### Filling it from outside
+
+`handleRef` gives `setValue`, for a starter prompt that fills the box without sending, `focus`, and
+`openMentionMenu` (an add menu's "Mention a page or task"). `setValue(draft, { focus: false })`
+applies a draft that arrived after the box mounted. The text is Markdown both ways: `onSubmit`,
+`onValueChange`, `defaultValue` and `setValue` all carry it.
+
+```tsx
+const composer = useRef<ComposerHandle>(null);
+
+<Button onClick={() => composer.current?.setValue("Plan my day")}>
+  Plan my day
+</Button>;
+<Composer handleRef={composer} onSubmit={send}>
+  …
+</Composer>;
+```
+
+### Dictation
+
+`ComposerMic` is the small mic, in `ComposerActionsEnd` just before `ComposerSubmit`. It
+draws and never captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`,
+`stopping`) and passes the latest sound `level` (0 to 1). While it listens it is a stop square on the
+destructive colour with two soft rings at 11% and 23% of the button, spread by the level and gone at
+silence; it never draws bars. The rings follow the level through a short transition, never a loop,
+so with reduced motion they change without it. A listening mic stays in reach when the card rests.
+An error is the host's toast; the mic goes back to `idle`.
+
+The words go in through `handleRef`:
+
+- `setInterim(text)` shows words not yet settled at the caret, muted italic. They are drawn over the
+  text and are never part of it: Send sends only what is settled, and undo never sees them. Each
+  call replaces them; `null` removes them.
+- `commitInterim(text)` settles them: `text` goes in where they stood, as one undo step, with a
+  space before it when needed, and the caret after it.
+- `clearInterim()` removes them and inserts nothing (stopped or failed).
+
+```tsx
+const composer = useRef<ComposerHandle>(null);
+
+<Composer handleRef={composer} onSubmit={send}>
+  <ComposerInput placeholder="Ask William anything…" />
+  <ComposerActions>
+    <ComposerActionsEnd>
+      <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+      <ComposerSubmit />
+    </ComposerActionsEnd>
+  </ComposerActions>
+</Composer>;
+
+// As the speech service answers:
+composer.current?.setInterim(partial); // words not yet settled
+composer.current?.commitInterim(final); // settled
+composer.current?.clearInterim(); // stopped or failed
+```
+
+<ComponentPreview
+  name="composerDictation"
+  file="components/preview/composer.tsx"
+/>
+
+Every state of the mic: idle, connecting, listening at a level and at silence, stopping, and turned
+off.
+
+<ComponentPreview
+  name="composerMicStates"
+  file="components/preview/composer.tsx"
+/>
+
+### Migrating from the old meta props
+
+`ComposerMeta` is now the quiet row under the card (agent, model, scope). The old meta line and the props `placeholder`, `mentions`, `addMenu`, `onAttach`, `chips`, `notice`,
+`meta` and `maxHeightRatio` on `Composer` are gone. Move each into its part: `placeholder`,
+`mentions` and the `mention*` props to `ComposerInput` (`maxHeightRatio` becomes `maxRows`);
+`addMenu` or `onAttach` to `ComposerAddButton`'s `menu` or `onClick`; `chips` to
+`ComposerAttachments`' children; `notice` to a `ComposerNotice` child; the model to
+`ComposerMeta` and the memory ring to `ComposerActionsEnd`; Plan to a `ComposerChip` in `ComposerActionsStart`. A
+privacy note has no place in the card: say who can read the chat in a quiet line under it.
+
+### Migrating from the context strip
+
+`ChatComposerHeader` and `ChatComposerHeaderTrigger` are gone: the card has no strip on its top. Who
+the message goes to is `target` and `ComposerMeta`'s `agent` under the card (`ComposerAgent` after +
+is deprecated). Plan moves from the strip to the + menu as a selectable row, and shows as a pressed
+`ComposerChip` after + while it is on.
+
+### In a thread
+
+The thread's composer as designed: resting, focused with a chip, and working (Send is Stop, the
+hint invites adding to the work).
+
+<ComponentPreview
+  name="composerThreadRest"
+  file="components/preview/composer.tsx"
+/>
+
+<ComponentPreview
+  name="composerThreadFocus"
+  file="components/preview/composer.tsx"
+/>
+
+<ComponentPreview
+  name="composerThreadWorking"
+  file="components/preview/composer.tsx"
+/>
+
+<ComponentPreview
+  name="composerAttachmentRow"
+  file="components/preview/composer.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerAgentProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerMetaProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerMetaButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerInputProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerAttachmentsProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerIconButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerAddButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerMentionButtonProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerAttachment"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerSteer"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerNoticeProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerHandle"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerMicProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerLabels"
+/>
+
+## Accessibility
+
+- The text is a textbox named by `labels.message`, described by the error.
+- `ComposerMeta`'s agent is a named button opening the agents; its focus cue is the system's
+  background tint, never a ring (FOC-13).
+- At rest the text stays the same textbox (only the controls it hides leave the Tab order); Tab
+  into the card opens it.
+- A failed send is `role="alert"`. It appears because of what the person did.
+- Send, Stop and + are named buttons in the Tab order with a tooltip each; Send's name follows its
+  face ("Send", "Sending", "Stop", "Stopping"), and Sending is `aria-busy`.
+- The mic is a button named "Speak", then "Stop" while it listens (`aria-pressed`); connecting and
+  stopping are `aria-busy`. Words not yet settled are drawn, not text: a screen reader reads what
+  is settled.
+- Each attachment tile is in the Tab order, named by its file ("Q-212 revised.pdf", with "62%" while
+  it uploads or its error); its ✕ is named "Remove Q-212 revised.pdf" and Try again "Try Q-212
+  revised.pdf again".
+- Steers are a list named "Waiting to be read"; each × is named with its words.
+- Every part is a named child of the root; using one outside `Composer` throws.
+
+| Key                                               | Action                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| <kbd>Enter</kbd>                                  | Send (a steer while it runs); on a phone, a new line         |
+| <kbd>Shift</kbd> + <kbd>Enter</kbd>               | A new line                                                   |
+| <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Send, from anywhere in the text                              |
+| <kbd>@</kbd>                                      | Open the mention list (`ComposerInput`'s `mentions`)         |
+| <kbd>↑</kbd>                                      | In the empty box, bring back the last message (`onEditLast`) |
+| <kbd>Backspace</kbd>                              | In the empty box, take the last attachment off               |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd>          | On a focused tile, take it off                               |
+| <kbd>Esc</kbd>                                    | Leave the box; the text stays                                |
+
+<StatesTested name="composer" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the card to its parts: the tiles, the text, then + and a mode that is on at the start, the mic and Send at the end; agent and model in the row under it; let a reply box rest as a capsule."
+  dont="Put a stand-in button where the resting text should be, rest a box that just took focus, turn the card red, or lose the person's text when anything fails."
+/>

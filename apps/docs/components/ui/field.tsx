@@ -1,4 +1,4 @@
-// @vegastack field@0.182.1 sha256-jb8dfRyt10/vQm8tKpuoZkf9hjQXx9l7FQV+SI+AjTA=
+// @vegastack field@0.182.1 sha256-YH0/OrKGjuBjcC8Qujypt6EBJHCt83/AaqDu4br3dyU=
 
 "use client";
 
@@ -294,7 +294,9 @@ function FieldCounter({
     "data-slot": "field-counter",
     "data-state": band,
     className: cn(
-      "ms-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums data-[state=limit]:text-destructive-text",
+      // LAY-34 (DS-2.31): under a control in a column it ends at the field's end (`self-end`); on
+      // the label row it keeps the row's alignment.
+      "ms-auto shrink-0 self-end text-xs font-normal text-muted-foreground tabular-nums data-[state=limit]:text-destructive-text [[data-slot=field-header]>&]:self-auto",
       className,
     ),
   };

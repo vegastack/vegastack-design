@@ -1,4 +1,4 @@
-// @vegastack agent-question-form@0.182.1 sha256-8XJ804dMSGJxOXy9CoCm6WYwHraBFsc4gpbvOsbJoLs=
+// @vegastack agent-question-form@0.182.1 sha256-GrK5fhngQQMjJFMkkYIC3tktxHa5a/5CJ0of2fQezjU=
 
 "use client";
 
@@ -32,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
  * sends it. Anything else is the FULL form, one question at a time over `Questionnaire`: header
  * chips as steps, radio or checkbox choices with number-key shortcuts, an option's `preview` in a
  * monospace panel (below the choices in a narrow container, beside them from 42rem), Back and Next,
- * and a review step that lists every answer before "Submit answers".
+ * and a review step that lists every answer before "Send all".
  * ----------------------------------------------------------------------------------------------*/
 
 /** One option an agent offers. */
@@ -94,7 +94,7 @@ export type AgentQuestionFormLabels = Record<
 
 const DEFAULT_LABELS: AgentQuestionFormLabels = {
   recommended: "Recommended",
-  other: "Other",
+  other: "Something else",
   otherPlaceholder: "Type your own answer…",
   addNote: "Add a note",
   notesPlaceholder: "Anything else the agent should know…",
@@ -102,14 +102,14 @@ const DEFAULT_LABELS: AgentQuestionFormLabels = {
   next: "Next",
   review: "Review",
   reviewTitle: "Review your answers",
-  submit: "Submit answers",
+  submit: "Send all",
   send: "Send",
   chooseAny: "Choose any",
   steps: "Questions",
   preview: "Preview",
   noPreview: "No preview for this option.",
   notes: "Note",
-  noAnswer: "No answer",
+  noAnswer: "Skipped",
 };
 
 const DEFAULT_LIMITS = { other: 4000, notes: 1000 };
@@ -246,7 +246,7 @@ function FormError({ children }: { children: string | null }) {
     <p
       role="alert"
       data-slot="agent-question-form-error"
-      className="text-sm text-pretty wrap-anywhere text-destructive-text"
+      className="text-sm wrap-anywhere text-destructive-text"
     >
       {children}
     </p>
@@ -353,7 +353,7 @@ function CompactForm({
         <p
           id={`${id}-question`}
           data-slot="agent-question-form-question"
-          className="text-sm font-medium text-pretty wrap-anywhere"
+          className="text-sm font-medium wrap-anywhere"
         >
           {question.question}
         </p>

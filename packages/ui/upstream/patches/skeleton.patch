@@ -1,9 +1,10 @@
 # component: skeleton
-# decisions: API-36, BRD-12, COL-24, MOT-19, DOC-2
+# decisions: API-36, BRD-12, COL-24, MOT-19, DOC-2, API-67
 # hunks:
-#   COL-24 (polish #1193): the placeholder fill is `bg-state-tile`, not `bg-muted` — translucent ink,
-#     so it stays one gated step (ΔL ≥ 0.03) off canvas, surface and raised alike; opaque `muted`
-#     (0.97) melts into the 0.982 `surface` a card or panel is (BRD-14).
+#   API-67 (DS-2.31): `SkeletonText` takes `size` (xs · sm · base · title: the bar is the text's cap height, the gap its leading) and defaults to one line.
+#   COL-24 (polish #1193; DS-2.14): the placeholder fill is the `skeleton` token (foreground 7% light,
+#     9% dark), set by `skeleton-sweep`, not `bg-muted` — translucent ink, so it stays one gated step
+#     off canvas, surface and raised alike; opaque `muted` (0.97) melts into the 0.982 `surface`.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-sweep` — one barely-there band
@@ -14,10 +15,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/skeleton.tsx b/skeleton.tsx
-index b7f61b3..5b7c04e 100644
+index b7f61b3..5bc3c68 100644
 --- a/skeleton.tsx
 +++ b/skeleton.tsx
-@@ -1,13 +1,61 @@
+@@ -1,13 +1,86 @@
 -import { cn } from "cn"
 +import { cn } from "@vegastack/design";
  
@@ -26,7 +27,7 @@ index b7f61b3..5b7c04e 100644
      <div
        data-slot="skeleton"
 -      className={cn("animate-pulse rounded-md bg-muted", className)}
-+      className={cn("skeleton-sweep rounded-inline bg-state-tile", className)}
++      className={cn("skeleton-sweep rounded-inline", className)}
        {...props}
      />
 -  )
@@ -38,32 +39,52 @@ index b7f61b3..5b7c04e 100644
 +const TEXT_WIDTHS = ["w-48", "w-full", "w-3/4"];
 +
 +/**
-+ * `SkeletonText` — placeholder lines while text loads: `text`, 16px bars of varied widths 12px
-+ * apart (a few lines of a panel); `rows`, full-width 20px bars 8px apart (a list's rows). Hidden
++ * API-67 (DS-2.31): a bar's height and the gap between bars follow the line they stand for — the
++ * cap height of the text size inside its line box — so a placeholder sits where its text will.
++ */
++const TEXT_SIZES = {
++  xs: { bar: "h-3", gap: "gap-1" },
++  sm: { bar: "h-3.5", gap: "gap-1.5" },
++  base: { bar: "h-4", gap: "gap-2" },
++  title: { bar: "h-7", gap: "gap-1" },
++} as const;
++
++/**
++ * `SkeletonText` — placeholder lines while text loads: `text`, bars of varied widths sized from
++ * the text they stand for (`size`); `rows`, full-width 20px bars 8px apart (a list's rows). Hidden
 + * from assistive technology; name the loading region around it.
 + *
 + * @example
 + * <SkeletonText lines={3} />
++ * <SkeletonText size="title" />
 + */
 +function SkeletonText({
-+  lines = 3,
++  lines = 1,
++  size = "sm",
 +  variant = "text",
 +  className,
 +  ...props
 +}: React.ComponentProps<"div"> & {
-+  /** How many lines. @default 3 */
++  /** How many lines. @default 1 */
 +  lines?: number;
++  /**
++   * The text the lines stand for: `xs` 12px, `sm` 13px body, `base` 15px, `title` a page title.
++   * `rows` ignores it. @default "sm"
++   */
++  size?: keyof typeof TEXT_SIZES;
 +  /** `text` lines of varied width, or full-width `rows`. @default "text" */
 +  variant?: "text" | "rows";
 +}) {
++  const text = TEXT_SIZES[size] ?? TEXT_SIZES.sm;
 +  return (
 +    <div
 +      aria-hidden
 +      data-slot="skeleton-text"
 +      data-variant={variant}
++      data-size={variant === "text" ? size : undefined}
 +      className={cn(
 +        "flex flex-col",
-+        variant === "text" ? "gap-3" : "gap-2",
++        variant === "text" ? text.gap : "gap-2",
 +        className,
 +      )}
 +      {...props}
@@ -73,7 +94,12 @@ index b7f61b3..5b7c04e 100644
 +          key={index}
 +          className={
 +            variant === "text"
-+              ? cn("h-4", TEXT_WIDTHS[index % TEXT_WIDTHS.length])
++              ? cn(
++                  text.bar,
++                  lines === 1
++                    ? "w-48 max-w-full"
++                    : TEXT_WIDTHS[index % TEXT_WIDTHS.length],
++                )
 +              : "h-5 w-full rounded-item"
 +          }
 +        />

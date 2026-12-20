@@ -1,0 +1,76 @@
+---
+title: Icon Tile
+description: The one tinted rounded square — a glyph or a letter on a tag hue, a file's type colour, neutral or the accent, at eight sizes with a corner that grows with it.
+audience: public
+registry: icon-tile
+status: preview
+since: 0.183.0
+a11y: decorative, or an image named by `label`
+preview: iconTile
+---
+
+## Install
+
+<InstallSteps name="icon-tile" />
+
+## Usage
+
+```tsx
+import { IconTile } from "@/components/ui/icon-tile";
+
+<IconTile icon={<ListChecksIcon />} tone="green" size={28} />;
+```
+
+`IconTile` is every tinted square in the system: a record type's mark in a list, a file's kind,
+a setting's glyph, a company's monogram. The glyph is half the tile; the corner is `corner-tile`
+(28% of the size), so tiles of every size in one row look like one family. `FileTile` and
+`Logo`'s monogram are built on it.
+
+<ComponentPreview name="iconTile" file="components/preview/icon-tile.tsx" />
+
+## Examples
+
+### Hues
+
+A tag hue says what kind of thing it is; it never says status.
+
+<ComponentPreview name="iconTileHues" file="components/preview/icon-tile.tsx" />
+
+### Sizes
+
+18, 20, 24, 28, 32, 36, 40 and 44 px. 28 and 32 are list rows, 40 a Library card.
+
+<ComponentPreview
+  name="iconTileSizes"
+  file="components/preview/icon-tile.tsx"
+/>
+
+### Monogram
+
+A short text in place of the glyph, sized to the tile.
+
+<ComponentPreview
+  name="iconTileMonogram"
+  file="components/preview/icon-tile.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/icon-tile.tsx"
+  name="IconTileProps"
+/>
+
+## Accessibility
+
+- A tile beside its name is decorative (no `label`): it is hidden from assistive technology.
+- A tile standing alone takes `label`, and is an image named by it.
+
+<StatesTested name="icon-tile" />
+
+## Do / Don't
+
+<DoDont
+  do="Use IconTile for any tinted square glyph, so every tile shares one corner and one glyph ratio."
+  dont="Hand-build a `rounded-tile bg-muted` square in a component or a page."
+/>

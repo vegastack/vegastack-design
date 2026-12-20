@@ -1,0 +1,96 @@
+---
+title: Hero Surface
+description: A screen's one highlighted ground — aurora, conic or a still warm grain — moving slowly, with no edge, pausing off screen.
+audience: public
+registry: hero-surface
+status: stable
+since: 0.177.0
+a11y: decorative ground; the content keeps its own roles
+preview: heroSurface
+---
+
+## Install
+
+<InstallSteps name="hero-surface" />
+
+## Usage
+
+```tsx
+import { HeroSurface } from "@/components/ui/hero-surface";
+
+<HeroSurface className="rounded-card p-5">
+  <p className="font-serif text-xl">How does today look, with Kestrel at 11?</p>
+  <Button shape="pill" size="lg">
+    Start check-in
+  </Button>
+</HeroSurface>;
+```
+
+The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the
+download page. It has **no edge** (decision 63): the ground is the shape. Content on it wears
+`text-hero-ink` and `text-hero-ink-muted`, which keep 4.5:1 on every stop of the ground.
+
+<ComponentPreview
+  name="heroSurface"
+  file="components/preview/hero-surface.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="hero-surface" />
+
+## Examples
+
+### Variants
+
+`aurora` (the default, decision 26) drifts three soft colour fields over the surface with a faint
+grain. `conic` turns a slow ring of light around a calm centre. `grain-soft` is a still, warm
+two-tone wash under the same grain. All three sit on the `surface-*` utilities and the `hero-*`
+tokens.
+
+<ComponentPreview
+  name="heroSurfaceVariants"
+  file="components/preview/hero-surface.tsx"
+/>
+
+### Tones
+
+`tone` recolours the aurora's fields: `accent` (the `hero-a/b/c` tokens), `lilac` or `warm`.
+`conic` and `grain-soft` keep their own colours.
+
+<ComponentPreview
+  name="heroSurfaceTones"
+  file="components/preview/hero-surface.tsx"
+/>
+
+### Still
+
+`moving={false}` holds a still frame. The ground also stops on its own while it is off screen,
+under reduced motion and in print.
+
+<ComponentPreview
+  name="heroSurfaceStill"
+  file="components/preview/hero-surface.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/hero-surface.tsx"
+  name="HeroSurfaceProps"
+/>
+
+## Accessibility
+
+- The ground is decorative: it adds no role, and its content keeps its own headings and controls.
+- Text on it uses `hero-ink` and `hero-ink-muted`, gated at 4.5:1 on every composed stop.
+- Movement pauses under `prefers-reduced-motion`, in print and while the surface is off screen.
+
+<StatesTested name="hero-surface" />
+
+## Do / Don't
+
+<DoDont
+  do="Use one HeroSurface per screen, for the moment that matters most."
+  dont="Put two moving grounds on one screen, or draw an edge around one."
+/>

@@ -11,7 +11,7 @@ import {
   MessageGroup,
   MessageHeader,
 } from "@/components/ui/message";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { ToolCallChip } from "@/components/ui/tool-call-chip";
 import {
   TraceInputLayers,
@@ -203,7 +203,7 @@ function ComponentAndPatternLayers({ trace }: { trace: Trace }) {
                   All required checks are complete.
                 </p>
               </div>
-              <StatusIcon group="completed" label="Ready to deploy" />
+              <WorkflowIcon group="completed" label="Ready to deploy" />
             </div>
             <Button className="mt-5 w-full">Deploy release</Button>
           </div>

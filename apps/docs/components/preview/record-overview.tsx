@@ -45,10 +45,7 @@ import {
 } from "@/components/ui/record-overview";
 import { ScopeTabs } from "@/components/ui/scope-tabs";
 import { ShellTopBar, ShellTopBarTitle } from "@/components/ui/shell";
-import {
-  TouchpointItem,
-  TouchpointName,
-} from "@/components/ui/touchpoint-item";
+import { ActivityItem, ActivityName } from "@/components/ui/activity-item";
 import { UpNext, type UpNextItem } from "@/components/ui/up-next";
 
 /** One fixed clock, Tuesday 15 Dec 2026, 10:00 in Pune, so every relative date reads the same. */
@@ -413,29 +410,29 @@ function CompanyOverview({
         emptyLabel="No activity yet"
       >
         <div className="-mx-2 flex flex-col">
-          <TouchpointItem
+          <ActivityItem
             kind="call"
             now={NOW}
             at={at(-2, 16)}
             title={
               <>
-                Call · with <TouchpointName>Vikram Rao</TouchpointName>
+                Call · with <ActivityName>Vikram Rao</ActivityName>
               </>
             }
             secondary="Wants a revised quote before the visit"
           />
-          <TouchpointItem
+          <ActivityItem
             kind="email"
             now={NOW}
             at={at(-4, 12)}
             title={
               <>
-                Email · to <TouchpointName>Vikram Rao</TouchpointName>
+                Email · to <ActivityName>Vikram Rao</ActivityName>
               </>
             }
             secondary="Re: Façade lighting, sample timeline"
           />
-          <TouchpointItem
+          <ActivityItem
             kind="site-visit"
             now={NOW}
             at={at(-7, 15)}

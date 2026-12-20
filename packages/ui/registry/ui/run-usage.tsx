@@ -1,4 +1,4 @@
-// @vegastack run-usage@0.182.1 sha256-obyAT6N+8DOdxGQZhi59yG4cOaqKovjpfEBqzCx4Z9A=
+// @vegastack run-usage@0.182.1 sha256-ldhvJPyZHroU61PY29COK9huY8W+fP55W/7POnZMH/k=
 
 "use client";
 
@@ -213,9 +213,9 @@ const DEFAULT_LABELS: RunUsageLabels = {
   activity: "Activity",
   searches: "Searches",
   scripts: "Scripts",
-  subagents: "Subagents",
+  subagents: "Helpers",
   retries: "Retries",
-  tree: "With Subagents",
+  tree: "With helpers",
   cacheHeading: "Cache by step",
   cacheSummary: (read, total) =>
     `${read} of ${total} ${total === 1 ? "step" : "steps"} read from the cache`,

@@ -1,25 +1,44 @@
-// @vegastack plan-card@0.182.1 sha256-sc280k96wItfqrQMsjtpQwNdDc7tHrt6oMjIkrA9Gjc=
+// @vegastack plan-card@0.182.1 sha256-nT0DW33pBuIaS3ayXm01gq3k+oFZEssDTySblS/29Fk=
 
 "use client";
 
 import * as React from "react";
 import {
   ChevronDown,
+  ChevronRight,
   CircleCheck,
   CircleX,
   ClipboardList,
   Clock,
+  CreditCard,
+  Eye,
   MessageSquare,
+  Pencil,
   PencilLine,
   Replace,
+  Send,
+  Trash2,
   TriangleAlert,
 } from "lucide-react";
 import { cn } from "@vegastack/design";
 
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EffectPill, type PlanEffect } from "@/components/ui/effect-pill";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
+import { StatusGlyph } from "@/components/ui/status-glyph";
 import { Textarea } from "@/components/ui/textarea";
 import { useAnnouncer } from "@/components/ui/use-announcer";
 
@@ -34,7 +53,78 @@ import { useAnnouncer } from "@/components/ui/use-announcer";
  * It shares `AskCard`'s shell (the bordered card, the agent's face, the answers row that
  * stacks in a narrow column, the settled line that is announced when it changes), since a plan is
  * one more question an agent asks before it acts. Every string is the caller's or overridable.
+ *
+ * Two modes (contract r2-4): `mode="permission"` is the card above, the default while R1's callers
+ * move; `mode="thread"` is the plan inside an agent's turn (it was `ChatPlanCard`): a hairline
+ * checklist and the pills Approve and run · Approve, ask before changes · Keep planning ▾.
  * ----------------------------------------------------------------------------------------------*/
+
+/* ------------------------------------------------------------------------------------ effects */
+
+/** What a step does: only looks, writes a draft, changes records, sends outside, deletes, spends money. */
+export type PlanEffect =
+  "read" | "draft" | "change" | "send" | "remove" | "spend";
+
+/** Every effect, least reach first. */
+export const PLAN_EFFECTS: readonly PlanEffect[] = [
+  "read",
+  "draft",
+  "change",
+  "send",
+  "remove",
+  "spend",
+];
+
+const EFFECT_ICONS: Record<PlanEffect, typeof Eye> = {
+  read: Eye,
+  draft: PencilLine,
+  change: Pencil,
+  send: Send,
+  remove: Trash2,
+  spend: CreditCard,
+};
+
+// The hue rises with the reach: reading and drafting are quiet, a change is informational, sending
+// and spending warn, removing is destructive. The word always carries the meaning.
+const EFFECT_VARIANT: Record<PlanEffect, BadgeVariant> = {
+  read: "outline",
+  draft: "outline",
+  change: "info",
+  send: "warning",
+  remove: "destructive",
+  spend: "warning",
+};
+
+/** One step's effect as a small pill: an icon and a word, hued by reach (was `EffectPill`). */
+function StepEffect({
+  effect,
+  iconOnly = false,
+  className,
+}: {
+  effect: PlanEffect;
+  iconOnly?: boolean;
+  className?: string;
+}) {
+  const Icon = EFFECT_ICONS[effect];
+  return (
+    <Badge
+      variant={EFFECT_VARIANT[effect]}
+      data-slot="plan-card-effect"
+      data-effect={effect}
+      data-icon-only={iconOnly ? "" : undefined}
+      className={cn(
+        effect === "read" || effect === "draft"
+          ? "text-muted-foreground"
+          : undefined,
+        iconOnly && "size-5 px-0",
+        className,
+      )}
+    >
+      <Icon aria-hidden data-icon={iconOnly ? undefined : "inline-start"} />
+      <span className={iconOnly ? "sr-only" : undefined}>{effect}</span>
+    </Badge>
+  );
+}
 
 /** The agent that proposes the plan. */
 export interface PlanAgent {
@@ -210,11 +300,13 @@ const VISIBLE_STEPS = 6;
 
 type Pressed = "accept" | "allow" | "changes" | "reject" | null;
 
-/** Props for `PlanCard`. */
-export interface PlanCardProps extends Omit<
+/** Props for `PlanCard mode="permission"`: today's plan request, kept for good (contract r2-4). */
+export interface PlanCardPermissionProps extends Omit<
   React.ComponentPropsWithRef<"section">,
   "children"
 > {
+  /** The permission plan card; a call without `mode` is this one until R2, then `mode` is required. @default "permission" */
+  mode?: "permission";
   /** The plan, in words. */
   plan: PlanSpec;
   /** Where it stands. @default "pending" */
@@ -304,7 +396,7 @@ function NoteLine({
 }
 
 /**
- * `PlanCard` — an agent's plan before it acts: the goal, the steps with their effects, what it
+ * The permission plan card — an agent's plan before it acts: the goal, the steps with their effects, what it
  * assumes and won't do, what it will still ask, the risk, and Accept · Accept and allow these in
  * this chat · Request changes · Reject. Accept is the one primary answer: the card shows the whole
  * plan, so the click is informed. Request changes opens a note in place, and each step can take
@@ -323,7 +415,8 @@ function NoteLine({
  *   onReject={() => answer({ kind: "reject" })}
  * />
  */
-export function PlanCard({
+function PermissionPlanCard({
+  mode: _mode,
   plan,
   state = "pending",
   answeredBy = null,
@@ -340,7 +433,7 @@ export function PlanCard({
   labels,
   className,
   ...props
-}: PlanCardProps) {
+}: PlanCardPermissionProps) {
   const words = { ...LABELS, ...labels } as PlanCardLabels;
   const titleId = React.useId();
   const noteId = React.useId();
@@ -513,11 +606,11 @@ export function PlanCard({
                 </p>
                 <div className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                   {/* Wide: the pill with its word. Narrow: the icon, its word for screen readers. */}
-                  <EffectPill
+                  <StepEffect
                     effect={step.effect}
                     className="hidden @md/plan-card:inline-flex"
                   />
-                  <EffectPill
+                  <StepEffect
                     effect={step.effect}
                     iconOnly
                     className="@md/plan-card:hidden"
@@ -859,4 +952,623 @@ export function PlanCard({
       <Announcer />
     </section>
   );
+}
+
+/* ------------------------------------------------------------------------------------ thread */
+
+/** A plan as the thread contract carries it (the `data-plan` part); `mode="thread"` draws it. */
+export type PlanData = {
+  /** The plan's id. */
+  id: string;
+  /** Its version, from 1; "Plan · v2" from the second. */
+  version: number;
+  /** Where it stands. */
+  state:
+    | "waiting"
+    | "approved"
+    | "rejected"
+    | "superseded"
+    | "changes_requested"
+    | "expired";
+  /** One line: what the plan does. */
+  title: string;
+  /** A short goal under the title. */
+  goal: string;
+  /**
+   * Numbered steps; the first 8 show and the rest open. A step may say what it does to the world
+   * (`effect`) and what it touches ("12 tasks", "#ops").
+   */
+  steps: {
+    n: number;
+    text: string;
+    detail?: string;
+    subagents?: number;
+    effect?: PlanEffect;
+    touches?: string;
+  }[];
+  /** What the run will change ("a new Google Doc", "1 email"). */
+  willChange: string[];
+  /** What it won't touch ("create tasks", "post in Slack"). */
+  wont: string[];
+  /** Steps that will still ask, from the permission engine at plan time. */
+  needsOk: { step: number; words: string }[];
+  /** What changed since the previous version. */
+  changedFrom?: {
+    version: number;
+    added: number[];
+    removed: string[];
+    edited: number[];
+  };
+  /** Who answered and how. */
+  answer?: { by: string; at: string; mode: "run" | "ask_before_changes" };
+};
+
+/** Props for `PlanCard mode="thread"`: a plan inside an agent's turn (was `ChatPlanCard`). */
+export interface PlanCardThreadProps extends Omit<
+  React.ComponentProps<"div">,
+  "children" | "title"
+> {
+  /** The plan inside an agent's turn. */
+  mode: "thread";
+  /** The plan, as the thread contract carries it. */
+  data: PlanData;
+  /**
+   * Approves: run it, or run it asking before anything that changes something. Leave all three
+   * handlers out for a reader who can't decide: the plan shows read-only, "Waiting for approval".
+   * @default undefined
+   */
+  onApprove?: (mode: "run" | "ask_before_changes") => void | Promise<void>;
+  /** Asks for another version, with an optional note (Keep planning…). @default undefined */
+  onKeepPlanning?: (note?: string) => void | Promise<void>;
+  /** Turns the plan down, with an optional note (Reject…, inside Keep planning ▾). @default undefined */
+  onReject?: (note?: string) => void | Promise<void>;
+}
+
+/** Props accepted by `PlanCard`: one shape per `mode`. */
+export type PlanCardProps = PlanCardPermissionProps | PlanCardThreadProps;
+
+const SHOWN_STEPS = 8;
+const SETTLE = "animate-in fade-in-0 duration-state ease-enter";
+
+/** A sentence's end: . ! or ?, then only closing quotes, brackets, spaces or emoji (whole sequences). */
+const SENTENCE_END =
+  /[.!?](?:[\s"'”’)\]\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}‍️]|[0-9#*]️?⃣)*$/u;
+
+/**
+ * A row's items in one line: short phrases as a list ("create tasks, post in Slack and email
+ * anyone"); items a model wrote as sentences (one ends with . ! or ?) as sentences, each closed.
+ */
+function inWords(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  const trimmed = items.map((item) => item.trim());
+  if (trimmed.some((item) => SENTENCE_END.test(item)))
+    return trimmed
+      .map((item) => (SENTENCE_END.test(item) ? item : `${item}.`))
+      .join(" ");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** A step still to run: the dashed ring of the design's checklist. */
+function StepMark() {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="plan-card-step-mark"
+      className="mt-0.5 grid size-4 shrink-0 place-items-center self-start"
+    >
+      <span className="size-3.5 rounded-full border border-dashed border-foreground/30" />
+    </span>
+  );
+}
+
+function ThreadStepRow({
+  step,
+  change,
+  asks,
+}: {
+  step: PlanData["steps"][number];
+  change?: "new" | "edited";
+  asks: boolean;
+}) {
+  const meta = [
+    step.touches ?? null,
+    step.subagents
+      ? `${step.subagents} Subagent${step.subagents === 1 ? "" : "s"}`
+      : null,
+    asks ? "asks first" : null,
+    change ?? null,
+  ].filter(Boolean);
+  const line = (
+    <>
+      <StepMark />
+      <span className="min-w-0 flex-1 text-start text-foreground">
+        <span className="sr-only">Step {step.n}: </span>
+        {step.text}
+      </span>
+      {step.effect || meta.length > 0 ? (
+        <span
+          data-slot="plan-step-meta"
+          className="flex shrink-0 items-center gap-1.5 self-start text-xs text-muted-foreground"
+        >
+          {step.effect ? <StepEffect effect={step.effect} /> : null}
+          {meta.length > 0 ? <span>{meta.join(" · ")}</span> : null}
+        </span>
+      ) : null}
+    </>
+  );
+  if (!step.detail)
+    return (
+      <li
+        data-slot="plan-step"
+        data-change={change}
+        data-effect={step.effect}
+        className="flex min-w-0 items-start gap-2.5 py-1.25"
+      >
+        {line}
+      </li>
+    );
+  return (
+    <li
+      data-slot="plan-step"
+      data-change={change}
+      data-effect={step.effect}
+      className="min-w-0"
+    >
+      <Collapsible>
+        <CollapsibleTrigger
+          data-disclosure=""
+          className="group/plan-step state-layer flex w-full min-w-0 items-start gap-2.5 rounded-item py-1.25 text-sm"
+        >
+          {line}
+          <ChevronRight
+            aria-hidden="true"
+            strokeWidth={1.5}
+            className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform duration-state ease-enter group-data-panel-open/plan-step:rotate-90 rtl:rotate-180 rtl:group-data-panel-open/plan-step:rotate-90"
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="ps-6.5 pb-1 text-xs text-muted-foreground">
+          {step.detail}
+        </CollapsibleContent>
+      </Collapsible>
+    </li>
+  );
+}
+
+/**
+ * The plan inside the turn: a transparent card with a hairline (never a slab), its title and
+ * version, the goal, the steps as a checklist, then Will change / Won't / Needs your OK as quiet
+ * rows.
+ */
+function ThreadPlan({
+  data,
+  meta,
+  aside,
+  showChanges,
+  className,
+}: {
+  data: PlanData;
+  meta: string;
+  aside?: React.ReactNode;
+  showChanges: boolean;
+  className?: string;
+}) {
+  const [all, setAll] = React.useState(false);
+  const steps = all ? data.steps : data.steps.slice(0, SHOWN_STEPS);
+  const hidden = data.steps.length - steps.length;
+  const changeOf = (n: number): "new" | "edited" | undefined => {
+    if (!showChanges || !data.changedFrom) return undefined;
+    if (data.changedFrom.added.includes(n)) return "new";
+    if (data.changedFrom.edited.includes(n)) return "edited";
+    return undefined;
+  };
+  const asks = new Set(data.needsOk.map((item) => item.step));
+  const facts: [string, string][] = [];
+  if (data.willChange.length)
+    facts.push(["Will change", inWords(data.willChange)]);
+  if (data.wont.length) facts.push(["Won't", inWords(data.wont)]);
+  if (data.needsOk.length)
+    facts.push([
+      "Needs your OK",
+      data.needsOk
+        .map((item) => `step ${item.step} (${item.words})`)
+        .join(", "),
+    ]);
+  return (
+    <section
+      data-slot="plan-card-plan"
+      aria-label={data.title}
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-card border border-chat-hairline px-3.5 py-2.5 text-sm",
+        className,
+      )}
+    >
+      <div
+        data-slot="plan-card-header"
+        className="flex min-w-0 items-start gap-2"
+      >
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p data-slot="plan-card-title" className="font-medium wrap-anywhere">
+            {data.title}
+          </p>
+          <p data-slot="plan-goal" className="text-muted-foreground">
+            {data.goal}
+          </p>
+        </div>
+        <span
+          data-slot="plan-card-meta"
+          className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
+        >
+          <span className="py-0.5">{meta}</span>
+          {aside}
+        </span>
+      </div>
+      <ol data-slot="plan-steps" className="flex min-w-0 flex-col">
+        {steps.map((step) => (
+          <ThreadStepRow
+            key={step.n}
+            step={step}
+            change={changeOf(step.n)}
+            asks={asks.has(step.n)}
+          />
+        ))}
+      </ol>
+      {hidden > 0 || all ? (
+        <Button
+          size="xs"
+          variant="ghost"
+          className="-ms-2 w-fit text-muted-foreground"
+          onClick={() => setAll((open) => !open)}
+        >
+          {all ? "Show fewer steps" : `Show ${hidden} more`}
+        </Button>
+      ) : null}
+      {showChanges && data.changedFrom?.removed.length ? (
+        <p data-slot="plan-removed" className="text-xs text-muted-foreground">
+          Removed since v{data.changedFrom.version}:{" "}
+          {inWords(data.changedFrom.removed)}
+        </p>
+      ) : null}
+      {facts.length > 0 ? (
+        <dl
+          data-slot="plan-facts"
+          className="grid min-w-0 grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs"
+        >
+          {facts.map(([label, words]) => (
+            <React.Fragment key={label}>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 text-foreground">{words}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      ) : null}
+    </section>
+  );
+}
+
+/** The words a settled plan reads as. */
+function planWords(data: PlanData): string {
+  const count = `${data.steps.length} step${data.steps.length === 1 ? "" : "s"}`;
+  if (data.state === "rejected") return "You didn't approve this plan";
+  if (data.state === "superseded")
+    return `Replaced by a newer plan · v${data.version}`;
+  // Keep planning was asked and no new version has come yet; or no one answered in time.
+  if (data.state === "changes_requested")
+    return `Changes asked for · v${data.version}`;
+  if (data.state === "expired") return `Plan expired · v${data.version}`;
+  if (data.state === "waiting") return `Plan waiting for approval · ${count}`;
+  const by = data.answer?.by ?? "you";
+  // With nothing that needed an OK there was one Approve, and nothing to ask about.
+  const mode =
+    data.answer?.mode === "ask_before_changes" && data.needsOk.length
+      ? " · asks before changes"
+      : "";
+  return `Plan approved by ${by} · ${count}${mode}`;
+}
+
+function ThreadPlanCard(props: PlanCardThreadProps) {
+  // A new plan or version starts with its actions free.
+  return (
+    <ThreadPlanCardBody
+      key={`${props.data.id}:${props.data.version}`}
+      {...props}
+    />
+  );
+}
+
+function ThreadPlanCardBody({
+  mode: _mode,
+  data,
+  onApprove,
+  onKeepPlanning,
+  onReject,
+  className,
+  ...props
+}: PlanCardThreadProps) {
+  const [changes, setChanges] = React.useState(false);
+  const [decided, setDecided] = React.useState(false);
+  const deciding = React.useRef(false);
+  const [noting, setNoting] = React.useState<"keep" | "reject" | null>(null);
+  const [note, setNote] = React.useState("");
+  const [shown, setShown] = React.useState(false);
+
+  if (data.state !== "waiting")
+    return (
+      <div
+        data-slot="plan-card"
+        data-mode="thread"
+        data-state={data.state}
+        className={cn("flex min-w-0 flex-col gap-1", SETTLE, className)}
+        {...props}
+      >
+        <div
+          data-slot="plan-line"
+          data-state={data.state}
+          className="-mx-2 flex min-h-7 min-w-0 items-center gap-2 px-2 text-sm text-muted-foreground"
+        >
+          {data.state === "approved" ? (
+            <StatusGlyph status="done" label={null} />
+          ) : null}
+          <span className="min-w-0 flex-1 truncate">{planWords(data)}</span>
+          <Button
+            size="xs"
+            variant="ghost"
+            aria-expanded={shown}
+            className="shrink-0 text-muted-foreground"
+            onClick={() => setShown((open) => !open)}
+          >
+            {shown ? "Hide" : "Show"}
+            <ChevronRight
+              aria-hidden="true"
+              data-icon="inline-end"
+              strokeWidth={1.5}
+              className={cn(
+                "transition-transform duration-state ease-enter rtl:rotate-180",
+                shown && "rotate-90 rtl:rotate-90",
+              )}
+            />
+          </Button>
+        </div>
+        {shown ? (
+          <ThreadPlan
+            className={SETTLE}
+            data={data}
+            meta={`Plan · v${data.version}`}
+            showChanges={false}
+          />
+        ) : null}
+      </div>
+    );
+
+  /**
+   * One decision per version: the actions hold from the press until the plan's new state (or a new
+   * version) replaces the card; a returned promise that rejects lets the person decide again.
+   */
+  const decide = (run: () => void | Promise<void>) => {
+    if (deciding.current) return;
+    deciding.current = true;
+    setDecided(true);
+    void Promise.resolve()
+      .then(run)
+      .catch(() => {
+        deciding.current = false;
+        setDecided(false);
+      });
+  };
+  const readOnly = !onApprove && !onKeepPlanning && !onReject;
+  const send = () => {
+    const text = note.trim() || undefined;
+    const kind = noting;
+    decide(() =>
+      kind === "reject" ? onReject?.(text) : onKeepPlanning?.(text),
+    );
+    setNoting(null);
+    setNote("");
+  };
+  // A note belongs to the decision it was written for: leaving it drops it.
+  const cancelNote = () => {
+    setNoting(null);
+    setNote("");
+  };
+  const pill = { size: "sm", shape: "pill" } as const;
+  return (
+    <div
+      data-slot="plan-card"
+      data-mode="thread"
+      data-state={data.state}
+      aria-busy={decided || undefined}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+      {...props}
+    >
+      <ThreadPlan
+        data={data}
+        meta={
+          readOnly
+            ? `Plan · v${data.version} · Waiting for approval`
+            : `Plan · v${data.version}`
+        }
+        aside={
+          data.changedFrom ? (
+            <Button
+              size="xs"
+              variant="ghost"
+              aria-expanded={changes}
+              className="text-muted-foreground"
+              onClick={() => setChanges((open) => !open)}
+            >
+              Changed
+              <ChevronRight
+                aria-hidden="true"
+                data-icon="inline-end"
+                strokeWidth={1.5}
+                className={cn(
+                  "transition-transform duration-state ease-enter rtl:rotate-180",
+                  changes && "rotate-90 rtl:rotate-90",
+                )}
+              />
+            </Button>
+          ) : undefined
+        }
+        showChanges={changes}
+      />
+      {readOnly ? null : noting ? (
+        <div
+          data-slot="plan-note"
+          className="flex w-full min-w-0 flex-col gap-2"
+        >
+          <Textarea
+            autoFocus
+            aria-label={
+              noting === "reject"
+                ? "Why you're turning it down (optional)"
+                : "What to change (optional)"
+            }
+            placeholder={
+              noting === "reject"
+                ? "Why you're turning it down (optional)"
+                : "What should change? (optional)"
+            }
+            value={note}
+            onChange={(event) => setNote(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                // An input method's Enter confirms its candidate, not the note.
+                !event.nativeEvent.isComposing &&
+                event.keyCode !== 229
+              ) {
+                event.preventDefault();
+                send();
+              }
+              if (event.key === "Escape") cancelNote();
+            }}
+          />
+          <div className="flex items-center gap-2">
+            <Button
+              {...pill}
+              variant="outline"
+              disabled={decided}
+              onClick={send}
+            >
+              {noting === "reject" ? "Reject plan" : "Keep planning"}
+            </Button>
+            <Button {...pill} variant="ghost" onClick={cancelNote}>
+              Back
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div
+          data-slot="plan-card-actions"
+          className="flex min-w-0 flex-wrap items-center gap-2"
+        >
+          {!onApprove ? null : data.needsOk.length ? (
+            <>
+              <Button
+                {...pill}
+                data-answer="run"
+                disabled={decided}
+                onClick={() => decide(() => onApprove("run"))}
+              >
+                Approve and run
+              </Button>
+              <Button
+                {...pill}
+                variant="outline"
+                data-answer="ask-before-changes"
+                disabled={decided}
+                onClick={() => decide(() => onApprove("ask_before_changes"))}
+              >
+                Approve, ask before changes
+              </Button>
+            </>
+          ) : (
+            // Nothing still asks, so there is nothing to allow: one Approve.
+            <Button
+              {...pill}
+              data-answer="approve"
+              disabled={decided}
+              onClick={() => decide(() => onApprove("ask_before_changes"))}
+            >
+              Approve
+            </Button>
+          )}
+          {onKeepPlanning || onReject ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    {...pill}
+                    variant="ghost"
+                    data-answer="keep-planning"
+                    disabled={decided}
+                  />
+                }
+              >
+                {onKeepPlanning ? "Keep planning" : "Reject"}
+                <ChevronDown
+                  aria-hidden="true"
+                  data-icon="inline-end"
+                  strokeWidth={1.5}
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                {onKeepPlanning ? (
+                  <DropdownMenuItem onClick={() => setNoting("keep")}>
+                    <ItemContent className="gap-0">
+                      <ItemTitle className="font-normal">
+                        Keep planning…
+                      </ItemTitle>
+                      <ItemDescription className="text-xs">
+                        Tell the agent what to change
+                      </ItemDescription>
+                    </ItemContent>
+                  </DropdownMenuItem>
+                ) : null}
+                {onReject ? (
+                  <DropdownMenuItem onClick={() => setNoting("reject")}>
+                    <ItemContent className="gap-0">
+                      <ItemTitle className="font-normal">Reject…</ItemTitle>
+                      <ItemDescription className="text-xs">
+                        Nothing runs
+                      </ItemDescription>
+                    </ItemContent>
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------------------ PlanCard */
+
+/**
+ * `PlanCard` — an agent's plan, put to the person before it acts, in one of two modes.
+ *
+ * `mode="permission"` (the default until R2): the goal, the steps with their effects, what it
+ * assumes and won't do, what it will still ask, the risk, and Accept · Accept and allow these in
+ * this conversation · Request changes (overall and per step) · Reject; a reader who can't answer
+ * (`canAnswer={false}`) sees "Waiting for {waitingFor}'s answer"; answered, it closes to one line
+ * that is announced.
+ *
+ * `mode="thread"` (was `ChatPlanCard`): the plan inside the turn as a hairline checklist, then the
+ * pills Approve and run · Approve, ask before changes (only when a step needs an OK; else one
+ * Approve) · Keep planning ▾ (Keep planning…, Reject…). One decision per version; without
+ * handlers it is read-only ("Waiting for approval"). Settled, it becomes one line that can show the
+ * plan again.
+ *
+ * @example
+ * <PlanCard plan={plan} state={state} busy={pending} canAnswer={canAnswer} waitingFor="Manoj"
+ *   onAccept={accept} onAcceptAndAllow={acceptAndAllow} onRequestChanges={changes} onReject={reject} />
+ *
+ * @example
+ * <PlanCard mode="thread" data={plan} onApprove={approve} onKeepPlanning={revise} onReject={reject} />
+ */
+export function PlanCard(props: PlanCardProps) {
+  if (props.mode === "thread") return <ThreadPlanCard {...props} />;
+  return <PermissionPlanCard {...props} />;
 }

@@ -21,13 +21,13 @@ preview: helpMenu
 import Link from "next/link";
 import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GlobalBarTrailing } from "@/components/ui/global-bar";
+import { TopBarTrailing } from "@/components/ui/top-bar";
 import { HelpMenu } from "@/components/ui/help-menu";
 import { NotificationDot } from "@/components/ui/notification-dot";
 
 export function BarEnd({ unread, openShortcuts }: Props) {
   return (
-    <GlobalBarTrailing>
+    <TopBarTrailing>
       <HelpMenu
         trigger={
           <Button
@@ -52,7 +52,7 @@ export function BarEnd({ unread, openShortcuts }: Props) {
           support: { href: "mailto:support@example.com", external: true },
         }}
       />
-    </GlobalBarTrailing>
+    </TopBarTrailing>
   );
 }
 ```
@@ -69,7 +69,7 @@ read.
 - Does not own: the trigger — the global bar's Help button you pass, with its icon, name and dot — routing
   (link entries render through `linkRender`), the unread state, which the host computes, or the
   shortcuts overlay, which an action entry opens (`ShortcutOverlay`).
-- Compose with: [`GlobalBar`](/docs/components/global-bar)'s `GlobalBarTrailing`; extra `DropdownMenuItem`s go
+- Compose with: [`TopBar`](/docs/components/top-bar)'s `TopBarTrailing`; extra `DropdownMenuItem`s go
   in as children, after Contact support.
 
 ## Examples

@@ -1,5 +1,5 @@
 # component: chart
-# decisions: API-43, DOC-1, DOC-2, FOC-1, FOC-9, BRD-12
+# decisions: API-43, DOC-1, DOC-2, FOC-13, FOC-9, BRD-12
 # hunks:
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
@@ -7,7 +7,7 @@
 #     grid with a gap, the label truncates, the value is right-aligned `tabular-nums`; `valueFormatter`;
 #     `max-w-80`; the legend wraps and truncates. Amended 16-12-2026 (operator, Round 1 D20): the value
 #     drops upstream's `font-mono` and reads in Geist with `tabular-nums` — normal type, even digits.
-#   FOC-1: `[&_.recharts-surface]:outline-hidden` becomes
+#   FOC-13: `[&_.recharts-surface]:outline-hidden` becomes
 #     `[&_.recharts-surface:not(:focus-visible)]:outline-hidden`. MEASURED, not assumed:
 #     recharts' `accessibilityLayer` (default `true` since 3.9.2) renders the ROOT `<svg>` — the
 #     element carrying `.recharts-surface` — with `role="application"` and `tabIndex={0}`, so the
@@ -23,7 +23,7 @@
 #     the one permitted local deviation, and it moves the offset ONLY.
 #   Nothing else. `ChartTooltipContent`'s `shadow-xl`, `border-border/50` and `rounded-lg`, and
 #     the `#ccc`/`#fff` attribute selectors that retarget recharts' hard-coded defaults, are
-#     upstream's verbatim — BRD-1, BRD-4 and DOC-10 all resolve as **shadcn**, and the two hex
+#     upstream's verbatim (base-nova, no row), and the two hex
 #     literals are recharts' own values being MATCHED in a selector, not colours being authored,
 #     which is why `design-lint`'s `hex-color` rule reads them in an attribute-selector position
 #     and upstream's own file is what defines them. `--chart-1…8` and `--chart-single` are

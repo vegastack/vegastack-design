@@ -19,7 +19,7 @@ preview: messageParts
 import { Message, MessageContent } from "@/components/ui/message";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
-  MessageActions,
+  ReplyRow,
   MessageActivity,
   MessageActivityNote,
   MessageActivityResults,
@@ -46,7 +46,14 @@ import { SourceList } from "@/components/ui/source-list";
     <MarkdownView typeScale="reading" citation={cite}>{answer}</MarkdownView>
     <SourceList sources={sources} />
     <div className="flex items-center gap-2">
-      <MessageActions>{/* Copy, Try again, 👍, 👎 */}</MessageActions>
+      <ReplyRow
+        text={answer.text}
+        onRetry={retry}
+        rating={rating}
+        onRate={rate}
+        onQuote={quote}
+        model="Answered by Sonnet 5.5 · Medium"
+      />
       <MessageTime date={answer.createdAt} reveal="hover" />
     </div>
   </MessageContent>
@@ -56,7 +63,7 @@ import { SourceList } from "@/components/ui/source-list";
 Compose these inside [`MessageContent`](/docs/components/message), next to the text. The answer's
 text is [`MarkdownView`](/docs/components/markdown-view) at `typeScale="reading"`; a person's
 message is `MessageBubble`, which reads at the same size and leading. The AI disclaimer belongs once
-near the composer (a [`ChatComposerNotice`](/docs/components/chat-composer) or the chat's header), not on every answer.
+near the composer (a [`ChatComposerNotice`](/docs/components/composer) or the chat's header), not on every answer.
 
 A site icon (`MessageSource.icon`) comes from the host: serve favicons through the app's own origin
 so the reader's browser never calls the cited site. The pages an answer cites are
@@ -85,6 +92,66 @@ through the one `useAnnouncer` region.
 
 <ComponentPreview
   name="messageParts"
+  file="components/preview/message-parts.tsx"
+/>
+
+### One action row per reply: ReplyRow
+
+`ReplyRow` is a reply's one action row, on its last message, 6 under the content: Copy · Try again ·
+👍 · 👎 · ⋯ (Quote, React, Add to page, and who answered). The buttons' inset is pulled back, so the
+first glyph lines up with the text. The latest answer's row stays in view (`reveal="always"`, the
+default); an older reply's shows on hover or focus inside the turn gap (`reveal="hover"`), so no row
+is reserved. The reply's root (`Message`, or anything carrying `group/thread-reply`) is `relative`.
+
+An action without its handler is not shown: a reader who may not act gets Copy alone, and a host
+with its own rating flow (a "What went wrong?" step under 👎) leaves out `onRate` and passes its
+toggles as children, in the ratings' place. `pending` holds Try again, 👍 and 👎 while a write is
+in flight. `MessageActions` (a container for the host's own buttons) and `ThreadReplyActions` stay
+until R2.
+
+<ComponentPreview
+  name="messagePartsReplyRow"
+  file="components/preview/message-parts.tsx"
+/>
+
+### A whole turn: MessageParts
+
+```tsx
+import { MessageParts } from "@/components/ui/message-parts";
+
+<MessageParts
+  message={message}
+  detail={readerSetting}
+  live={turnRunning}
+  renderData={{
+    "data-plan": (part) => <ChatPlanCard data={part.data as PlanData} />,
+  }}
+  onOpenSubagent={openBeside}
+/>;
+```
+
+`message` is an AI SDK `UIMessage` (typed structurally, so the registry needs no `ai` dependency).
+From the top: the task list when there is one (it **is** the turn's progress); the work line —
+`LiveLine` while the turn runs, the only moving thing, then `WorkSummary`, the same 28px so the
+swap never reflows — over the work log (a turn whose only work was Subagents settles into the
+Subagents line alone, which then carries the turn's summary); then the Subagents block, the answer's text (never folded,
+new prose fading in while it streams), files and the cards the app draws for data parts; last, an
+error row. Every sentence comes from the server (`providerMetadata.vegastack`, `metadata.turn`).
+
+The reader setting decides how much work shows: **Summary** (the default) keeps the log closed;
+**Normal** opens it while the turn runs and folds it when the answer starts; **Verbose** also opens
+the thinking notes and each call's input. A person's own toggle wins until the setting changes.
+
+Pass `toolIcon` to lead each work-log step that used a connected app with that app's logo
+(`ConnectionIcon` from the tool's connector key); return `null` for VegaStack's own tools, which
+read as words. It is `WorkLog`'s own `toolIcon`, passed through.
+
+Pass `renderResult` to draw what a step produced under its work-log row: `MessageMedia` for
+images, video and frames, a `RecordCard` for a record it made, a few source chips; return `null`
+for none. It is `WorkLog`'s own `renderResult`, passed through.
+
+<ComponentPreview
+  name="messagePartsTurn"
   file="components/preview/message-parts.tsx"
 />
 
@@ -252,6 +319,53 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
   file="components/preview/message-parts.tsx"
 />
 
+### A whole turn: MessageParts
+
+#### Settled
+
+The turn settled into one muted sentence over a closed log, the Subagents into one line, and the answer below — never clipped.
+
+<ComponentPreview
+  name="messagePartsTurnSettled"
+  file="components/preview/message-parts.tsx"
+/>
+
+#### Summary while live
+
+The default reader setting: one live line, the log closed.
+
+<ComponentPreview
+  name="messagePartsTurnSummary"
+  file="components/preview/message-parts.tsx"
+/>
+
+#### Verbose
+
+Thinking notes open in full and each call shows its input.
+
+<ComponentPreview
+  name="messagePartsTurnVerbose"
+  file="components/preview/message-parts.tsx"
+/>
+
+#### With a task list
+
+The task list leads; its header is a count and a time, never a second spinner.
+
+<ComponentPreview
+  name="messagePartsTurnTaskList"
+  file="components/preview/message-parts.tsx"
+/>
+
+#### Didn't finish
+
+A quiet row with the amber glyph, what was and wasn't changed, and one action.
+
+<ComponentPreview
+  name="messagePartsTurnError"
+  file="components/preview/message-parts.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -321,7 +435,7 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
 
 <ApiTable
   path="../../packages/ui/registry/ui/message-parts.tsx"
-  name="MessageActionsProps"
+  name="ReplyRowProps"
 />
 
 <ApiTable
@@ -333,17 +447,23 @@ for a single version. `formatPosition` can say more: `Previous answer (1 of 2)`.
 `MessageBubble` takes [`Bubble`](/docs/components/bubble)'s props except `variant`: it is always the
 muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`'s props.
 
+### A whole turn: MessageParts
+
+<ApiTable
+  path="../../packages/ui/registry/ui/message-parts.tsx"
+  name="MessagePartsProps"
+/>
+
 ## Accessibility
 
 - No part is a live region unless you pass `live`. A conversation is `role="log"`, so a part that
   also announced itself would be read twice.
 - A step's status and a plan item's state are read out from `statusLabels` and `stateLabels`, since
   the icon alone shows them.
-- `MessageActions` keeps its buttons in the Tab order while hidden: focus reveals them. It makes
-  every button in it one 24px square with a 14px icon, the size of the answer's text (28px and 16px
-  with a coarse pointer or below `sm`, where that text is 16px), whatever size it was given and whether or not a `TooltipTrigger` or `PopoverTrigger` wraps it, so Copy, Try again, 👍
-  and 👎 are always one style. Put only icon buttons in the row. `MessageTime reveal="hover"`
-  reveals the same way.
+- `ReplyRow` is a group named "Reply actions". An older reply's row keeps its buttons in the Tab
+  order while hidden: focus reveals them, and so does an open ⋯. 👍 and 👎 are toggles
+  (`aria-pressed`); `pending` sets `aria-busy` on the row. `MessageTime reveal="hover"` reveals the
+  same way.
 - `MessageActivity` and each step with children are disclosures: buttons with
   `aria-expanded`, opened by Enter or Space, nested ones included. A step's status is read before it
   ("Failed: Opened ies.org"). The live timer is hidden from screen readers while it ticks; the
@@ -360,9 +480,22 @@ muted filled bubble, `align="end"` by default. `MessageSystemNote` takes a `<p>`
 
 <StatesTested name="message-parts" />
 
+### A whole turn: MessageParts
+
+- The live words are a polite status for screen readers; the ticking timer is hidden from them.
+- The work line is a disclosure button (`aria-expanded`) for the log.
+- A message renders at most one `TextSpinner`, whatever its parts (a tested invariant).
+
 ## Do / Don't
 
 <DoDont
   do="Name the agent and the action in the words you pass: 'Created task SR-41'."
   dont="Show a prompt, a token count or a price in a step's meta."
+/>
+
+### A whole turn: MessageParts
+
+<DoDont
+  do="Let the server write the sentences; pass the reader setting through."
+  dont="Fold the agent's answer behind Show more, or add a spinner per row."
 />

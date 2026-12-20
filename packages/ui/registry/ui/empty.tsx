@@ -1,4 +1,4 @@
-// @vegastack empty@0.182.1 sha256-z504s4pjxgiVUIpDvGpuWDpW8OBiF7dlAkCWnqrBmh4=
+// @vegastack empty@0.182.1 sha256-6ovuWOmxxO7FQfU1njesT/ixSM/lIUg1W/2rVpe2cl4=
 
 "use client";
 
@@ -7,17 +7,165 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Inbox } from "lucide-react";
 import { cn } from "@vegastack/design";
+import {
+  Illustration,
+  type IllustrationName,
+} from "@/components/ui/illustration";
+
+/** How much room the empty state takes, from a whole view down to one line in a card. */
+type EmptyTier = "hero" | "page" | "section" | "inline";
+
+const EMPTY_TIER: Record<
+  EmptyTier,
+  { root: string; art: number; title: string; description: string }
+> = {
+  hero: {
+    root: "px-6 py-16",
+    art: 150,
+    title: "mt-5 text-lg font-semibold",
+    description: "mt-1.5 text-sm/6",
+  },
+  page: {
+    root: "px-6 py-10",
+    art: 150,
+    title: "mt-5 text-lg font-semibold",
+    description: "mt-1.5 text-sm/6",
+  },
+  section: {
+    root: "px-4 py-8",
+    art: 120,
+    title: "mt-4 text-base font-semibold",
+    description: "mt-1 text-sm/6",
+  },
+  // One muted line where the list would be, read from the start like the rows it stands in
+  // for (the design's "No related tasks"): no box, no art.
+  inline: {
+    root: "items-start text-start text-sm",
+    art: 0,
+    title: "text-muted-foreground",
+    description: "mt-0.5",
+  },
+};
+
+/** The two empties every list shares: nothing matched, and nothing loaded. */
+const EMPTY_PRESET = {
+  "no-results": {
+    art: "sketch-search" as IllustrationName,
+    title: "No results",
+  },
+  error: {
+    art: "sketch-connect" as IllustrationName,
+    title: "Couldn’t load this",
+  },
+} as const;
+
+/** The one-part empty state (DS-2.24): art, a title, a line, one action. */
+interface EmptyStateProps {
+  /**
+   * `hero` a whole view with nothing yet, `page` a page's list, `section` a section or panel,
+   * `inline` one line in a card (no art). @default "section"
+   */
+  tier?: EmptyTier;
+  /** A drawing of the set by name, or your own node. Not drawn at `inline`. @default the preset's */
+  art?: IllustrationName | React.ReactNode;
+  /** `no-results` (search art, "No results") or `error` ("Couldn't load this"). @default undefined */
+  preset?: keyof typeof EMPTY_PRESET;
+  /** What's empty, in the words of copy.md › Empty states. @default the preset's */
+  title?: React.ReactNode;
+  /** One line: why, or what to do. @default undefined */
+  description?: React.ReactNode;
+  /** One action: a Button. @default undefined */
+  action?: React.ReactNode;
+}
 
 function Empty({
   className,
   icon,
   size = "default",
+  tier,
+  art,
+  preset,
+  title,
+  description,
+  action,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
-  icon?: React.ReactNode;
-  size?: "default" | "sm";
-}) {
+}: Omit<React.ComponentProps<"div">, "title"> &
+  EmptyStateProps & {
+    icon?: React.ReactNode;
+    /** The composed empty's size; kept until R2. Prefer `tier`. @default "default" */
+    size?: "default" | "sm";
+  }) {
+  if (
+    title !== undefined ||
+    description !== undefined ||
+    action !== undefined ||
+    tier ||
+    art !== undefined ||
+    preset
+  ) {
+    const t = EMPTY_TIER[tier ?? "section"];
+    const p = preset ? EMPTY_PRESET[preset] : undefined;
+    const drawing = art !== undefined ? art : p?.art;
+    const heading = title ?? p?.title;
+    return (
+      <div
+        data-slot="empty"
+        data-tier={tier ?? "section"}
+        data-preset={preset}
+        role={preset === "error" ? "alert" : undefined}
+        className={cn(
+          "flex w-full min-w-0 flex-col text-balance",
+          tier !== "inline" && "items-center justify-center text-center",
+          t.root,
+          className,
+        )}
+        {...props}
+      >
+        {tier !== "inline" && drawing != null ? (
+          typeof drawing === "string" ? (
+            <Illustration name={drawing as IllustrationName} size={t.art} />
+          ) : (
+            drawing
+          )
+        ) : null}
+        {heading != null ? (
+          <div
+            data-slot="empty-title"
+            className={cn(
+              "wrap-anywhere",
+              t.title,
+              (tier === "inline" || drawing == null) && "mt-0",
+            )}
+          >
+            {heading}
+          </div>
+        ) : null}
+        {description ? (
+          <p
+            data-slot="empty-description"
+            className={cn(
+              "max-w-[38ch] text-muted-foreground wrap-anywhere",
+              t.description,
+              // A line with no title above it keeps the title's distance from the art.
+              heading == null && drawing != null && tier !== "inline" && "mt-4",
+            )}
+          >
+            {description}
+          </p>
+        ) : null}
+        {action ? (
+          <div
+            data-slot="empty-content"
+            className={tier === "inline" ? "mt-2" : "mt-5"}
+          >
+            {action}
+          </div>
+        ) : null}
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       data-slot="empty"
@@ -57,10 +205,11 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        // A 48px bordered tile with a 24px muted icon; the tile sizes ANY icon passed in, so a
-        // consumer's own `size-*` on the svg cannot shrink it (the compact `sm` Empty takes
-        // 40px / 20px).
-        icon: "flex size-12 shrink-0 items-center justify-center rounded-tile bg-muted text-muted-foreground [&_svg]:size-6",
+        // A 48px neutral tile (IconTile's `neutral` tone and `corner-tile`) with a 24px muted
+        // icon; the tile sizes ANY icon passed in, so a consumer's own `size-*` on the svg cannot
+        // shrink it (the compact `sm` Empty takes 40px / 20px). Kept for the composed empty
+        // until R2; the one `Empty` draws art or nothing.
+        icon: "flex size-12 shrink-0 items-center justify-center corner-tile bg-state-tile text-muted-foreground [&_svg]:size-6",
       },
     },
     defaultVariants: {
@@ -132,6 +281,8 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
     />
   );
 }
+
+export type { EmptyTier, EmptyStateProps };
 
 export {
   Empty,

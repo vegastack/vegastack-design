@@ -1,6 +1,7 @@
 # component: tabs
-# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-1, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16, BRD-14
+# decisions: A11Y-20, API-5, API-25, API-29, DOC-1, DOC-2, FOC-13, FOC-6, FRM-4, LAY-14, A11Y-24, COL-24, INT-4, BRD-12, MOT-16, BRD-14, LAY-34
 # hunks:
+#   LAY-34 (DS-2.31): `TabsContent` is a flex column 16px apart with a `gap` prop.
 #   LAY-14 (polish Phase A, 2026-12-15, L17): `overflow` defaults to `scroll` for the segmented list
 #     too (it was `visible`), so a list wider than its column scrolls with an edge fade.
 #   BRD-14 (Regent operator 2026-12-15, polish L1): the dark segmented thumb is tone only — the
@@ -68,11 +69,11 @@
 #     `bottom-[-5px]` — is gated on `group-not-data-vertical/tabs:` instead of
 #     `group-data-horizontal/tabs:`, so a nav that carries no orientation draws as the horizontal
 #     tabs it is. A vertical root still selects upstream's vertical geometry.
-#   FOC-1, FOC-6: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
+#   FOC-13, FOC-6: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
 #     focus-visible:outline-1 focus-visible:outline-ring` goes from `TabsTrigger`, and
 #     `outline-none` goes from `TabsContent` — Base UI gives the panel a tab stop, so suppressing
 #     the outline would leave a focusable element with no affordance at all.
-#   FOC-1: `TabsContent` marks a pointer-focused panel `data-pointer-focus` (set when a press focuses it,
+#   FOC-13: `TabsContent` marks a pointer-focused panel `data-pointer-focus` (set when a press focuses it,
 #     cleared when focus moves into the content or leaves the panel) and drops the base.css tint
 #     there with `data-pointer-focus:bg-none`. The panel stays a keyboard tab stop that tints; a
 #     click on its empty space followed by any key (⌘ alone) no longer tints the whole region.
@@ -93,7 +94,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/tabs.tsx b/tabs.tsx
-index c3262d3..feb992a 100644
+index c3262d3..50829d2 100644
 --- a/tabs.tsx
 +++ b/tabs.tsx
 @@ -1,8 +1,19 @@
@@ -116,11 +117,11 @@ index c3262d3..feb992a 100644
 +  DropdownMenuRadioItem,
 +  DropdownMenuTrigger,
 +} from "@/components/ui/dropdown-menu";
-+import { useOverflowFold } from "@/components/ui/use-overflow-fold";
++import { useOverflow } from "@/components/ui/use-overflow";
  
  function Tabs({
    className,
-@@ -13,69 +24,406 @@ function Tabs({
+@@ -13,69 +24,426 @@ function Tabs({
      <TabsPrimitive.Root
        data-slot="tabs"
        data-orientation={orientation}
@@ -320,8 +321,11 @@ index c3262d3..feb992a 100644
 +}
 +
 +/**
++ * @deprecated `overflow="menu"` — a page's scope or view row is `ScopeTabs`, the one switcher, which
++ * folds the same way (DS-2.29); this mode stays until R2.
++ *
 + * LAY-14 `overflow="menu"` (widened MK 2026-10-29, list-toolbar T4): the list folds into one
-+ * dropdown when it does not fit the room it is given — measured by `useOverflowFold`, not set by a
++ * dropdown when it does not fit the room it is given — measured by `useOverflow`, not set by a
 + * breakpoint. Folded, the list stays mounted out of flow and hidden (so it is still measured and
 + * Base UI still owns the value), and the dropdown's trigger shows the active tab; picking an item
 + * activates that tab.
@@ -334,10 +338,10 @@ index c3262d3..feb992a 100644
 +  children,
 +  ...props
 +}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-+  const { rootRef, contentRef, folded } = useOverflowFold<
++  const { rootRef, contentRef, folded } = useOverflow<
 +    HTMLDivElement,
 +    HTMLDivElement
-+  >();
++  >({ fold: true });
 +  const [list, setList] = React.useState<HTMLDivElement | null>(null);
 +  const mergedRef = React.useMemo(
 +    () => mergeRefs(setList, contentRef, ref),
@@ -494,20 +498,37 @@ index c3262d3..feb992a 100644
 + * focus moves into the panel's content or leaves the panel, so the next keyboard arrival tints it
 + * again.
 + */
++/** LAY-34 (DS-2.31): the body stacks in a column, 16px apart unless `gap` says otherwise. */
++const BODY_GAP = {
++  0: "gap-0",
++  2: "gap-2",
++  3: "gap-3",
++  4: "gap-4",
++  6: "gap-6",
++} as const;
++
 +function TabsContent({
 +  className,
++  gap = 4,
 +  onPointerDown,
 +  onFocus,
 +  onBlur,
 +  ...props
-+}: TabsPrimitive.Panel.Props) {
++}: TabsPrimitive.Panel.Props & {
++  /** The space between the children, in spacing steps. @default 4 */
++  gap?: keyof typeof BODY_GAP;
++}) {
 +  // Set by a press and read by the focus it causes (pointerdown → mousedown → focus, one task).
 +  const pressed = React.useRef(false);
    return (
      <TabsPrimitive.Panel
        data-slot="tabs-content"
 -      className={cn("flex-1 text-sm outline-none", className)}
-+      className={cn("flex-1 text-sm data-pointer-focus:bg-none", className)}
++      className={cn(
++        "flex flex-1 flex-col text-sm data-pointer-focus:bg-none",
++        BODY_GAP[gap] ?? BODY_GAP[4],
++        className,
++      )}
 +      onPointerDown={(event) => {
 +        pressed.current = true;
 +        setTimeout(() => {

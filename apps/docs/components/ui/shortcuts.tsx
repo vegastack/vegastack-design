@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.182.1 sha256-V4P71Io44SNRzOrgX86Vd26FffCw2tdA3INli1RNI2k=
+// @vegastack shortcuts@0.182.1 sha256-D0xG3usD8vatQvJFn0WjU9o6eSvWCXdhoNjxV4tFo5c=
 
 "use client";
 
@@ -16,6 +16,10 @@ import {
   type RegisteredShortcut,
 } from "@/components/ui/shortcut-keys";
 
+/**
+ * @deprecated Import these from `shortcut-keys`, where they live now. Kept here so existing
+ * imports through `shortcuts` still compile; removed in R2 (DS-3.11).
+ */
 export {
   ShortcutKeys,
   shortcutTokens,

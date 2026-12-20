@@ -1,4 +1,4 @@
-// @vegastack accent@0.182.1 sha256-M46wlK3mYVMReeRg88E7bPjmVhemSHUjzQIhx+mKa18=
+// @vegastack accent-scope@0.182.0 sha256-H7zljFcXgrc9YtNJMne6p3HK1fSRsX+N+JbFwGxF8oE=
 
 import * as React from "react";
 import { Inbox, ListTodo } from "lucide-react";
@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { NotificationDot } from "@/components/ui/notification-dot";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { StatusIcon } from "@/components/ui/status-icon";
+import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { Switch } from "@/components/ui/switch";
 
 /** The words in `AccentPreview`, for translation. */
@@ -162,11 +162,11 @@ export function AccentPreview({
           <div className={cn(ROW, "flex-wrap gap-x-3")}>
             <span className="text-destructive-text">{words.overdue}</span>
             <span className="flex items-center gap-1.5">
-              <StatusIcon group="started" label="" />
+              <WorkflowIcon group="started" label="" />
               {words.inProgress}
             </span>
             <span className="flex items-center gap-1.5">
-              <StatusIcon group="completed" label="" />
+              <WorkflowIcon group="completed" label="" />
               {words.done}
             </span>
           </div>

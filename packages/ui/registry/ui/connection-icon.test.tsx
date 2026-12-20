@@ -4,9 +4,7 @@ import "../../test/geometry.css";
 import { ConnectionIcon } from "./connection-icon";
 
 const tileOf = (c: HTMLElement) =>
-  c.querySelector<HTMLElement>(
-    '[data-slot="connection-icon"], [data-slot="brand-logo"]',
-  )!;
+  c.querySelector<HTMLElement>('[data-slot="connection-icon"]')!;
 
 test("a custom connection's site is checked before it reaches the route; iconUrl points elsewhere", async () => {
   const screen = await render(
@@ -28,7 +26,6 @@ test("a custom MCP server with no usable site shows MCP's logo, never the site; 
     <ConnectionIcon connectionKey="outside:x" site="not a site/path" />,
   );
   const logo = tileOf(mcp.container);
-  expect(logo.dataset.slot).toBe("brand-logo");
   expect(logo.dataset.brand).toBe("mcp");
   for (const img of mcp.container.querySelectorAll("img"))
     expect(img.getAttribute("src")).not.toContain("not");

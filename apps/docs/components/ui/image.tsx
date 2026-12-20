@@ -1,4 +1,4 @@
-// @vegastack image@0.182.1 sha256-oY+W6PRVxrkWJzoIDJoMTfSFMw5mBligmBIBjpcXmYY=
+// @vegastack image@0.182.1 sha256-6KwVlwvPJ6vasITxneloZcaHRCrtPFc/8NSqolXQ2xI=
 
 "use client";
 
@@ -221,7 +221,7 @@ export function Image({
           data-slot="image-placeholder"
           style={{ backgroundImage: `url("${placeholder}")` }}
           className={cn(
-            "absolute inset-0 scale-110 bg-cover bg-center blur-lg transition-opacity duration-fast ease-standard",
+            "absolute inset-0 scale-110 bg-cover bg-center blur-lg transition-opacity duration-quick ease-standard",
             status === "loaded" ? "opacity-0" : "opacity-100",
           )}
         />
@@ -248,14 +248,14 @@ export function Image({
           }}
           className={cn(
             "relative size-full object-cover",
-            fade && "transition-opacity duration-fast ease-standard",
+            fade && "transition-opacity duration-quick ease-standard",
             fade && status !== "loaded" && "opacity-0",
           )}
         />
       ) : null}
 
       {/* Skeleton placeholder — sweeps under the image until it has decoded (MOT-19).
-          It spells `Skeleton`'s recipe (`skeleton-sweep bg-state-tile`) rather than composing
+          It spells `Skeleton`'s recipe (`skeleton-sweep`) rather than composing
           `Skeleton` itself, and the reason is the root element: `Image`'s frame is a `<span>`
           so a framed image stays phrasing content and is legal inside a paragraph or a label,
           while `skeleton.tsx` renders a hard-coded `<div>`. A `<div>` inside a `<span>` is
@@ -266,7 +266,7 @@ export function Image({
         <span
           aria-hidden="true"
           data-slot="image-skeleton"
-          className="absolute inset-0 skeleton-sweep bg-state-tile"
+          className="absolute inset-0 skeleton-sweep"
         />
       ) : null}
 

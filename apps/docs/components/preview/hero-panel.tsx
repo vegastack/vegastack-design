@@ -36,3 +36,19 @@ export function heroPanelInk(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `variant="aurora"`: the panel on a `HeroSurface` ground. */
+export function heroPanelAurora(): ReactNode {
+  return (
+    <Wrapper className="block bg-background p-4 sm:p-6">
+      <HeroPanel
+        variant="aurora"
+        titleAs="h2"
+        title="Make something that works for you"
+        artifacts={makeArtifacts()}
+      >
+        <MakePrompt />
+      </HeroPanel>
+    </Wrapper>
+  );
+}

@@ -1,0 +1,72 @@
+---
+title: Day Line
+description: The one line a thread draws per day, and New since you left, which takes that day's place when it lands on it.
+audience: public
+registry: day-line
+status: stable
+since: 0.183.0
+a11y: Both lines are separators named by their day
+preview: dayLine
+---
+
+## Install
+
+<InstallSteps name="day-line" />
+
+## Usage
+
+```tsx
+import { DayLine, NewLine } from "@/components/ui/day-line";
+
+<div className="thread-rhythm">
+  <DayLine date={yesterday} />
+  <ThreadMessage text={ask.text} />
+  <NewLine date={today} />
+  <ThreadMessage text={latest.text} />
+</div>;
+```
+
+`DayLine` heads a day's first message: "Today", "Yesterday", then the date, in the reader's zone,
+in quiet 12 px text with no rules. A thread draws one per day, the first day included. `NewLine`
+marks where the messages new since the reader left begin: an accent hairline either side of a dot
+and "New". When it falls on a day's first message, give it the `date` and leave out that day's
+`DayLine`: it reads "New · Today", so two dividers never stack. Both carry `data-turn="day"`, so a
+`thread-rhythm` list puts 40 above them and 16 below.
+
+<ComponentPreview name="dayLine" file="components/preview/day-line.tsx" />
+
+## Anatomy
+
+<Anatomy name="day-line" />
+
+## Examples
+
+### New since you left
+
+<ComponentPreview name="dayLineNew" file="components/preview/day-line.tsx" />
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/day-line.tsx"
+  name="DayLineProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/day-line.tsx"
+  name="NewLineProps"
+/>
+
+## Accessibility
+
+- Both lines are a `separator` named by what they mark: "Yesterday", "New since you left, Today".
+- The visible words are hidden from assistive technology, so the name is read once.
+
+<StatesTested name="day-line" />
+
+## Do / Don't
+
+<DoDont
+  do="Give New the day and leave out that day's line when it lands on the day's first message."
+  dont="Stack a day line and New on top of each other."
+/>

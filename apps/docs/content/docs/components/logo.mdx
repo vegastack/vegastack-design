@@ -1,0 +1,69 @@
+---
+title: Logo
+description: A company's or a provider's logo on a logo plate — the official mark, else the site's own icon, else the name's monogram — at ten sizes, as a tile or a circle.
+audience: public
+registry: logo
+status: preview
+since: 0.183.0
+a11y: an image named by `name`; `aria-hidden` beside the name
+preview: logo
+---
+
+## Install
+
+<InstallSteps name="logo" />
+
+## Usage
+
+```tsx
+import { Logo } from "@/components/ui/logo";
+
+<Logo
+  domain={company.domain}
+  src={company.logoUrl}
+  name={company.name}
+  size={32}
+/>;
+<Logo provider="slack" name="Slack" size={28} aria-hidden />;
+```
+
+`Logo` names a company or a provider by its own logo. A `provider` draws its official mark where
+its brand kit allows it (see [`BrandLogo`](/docs/components/brand-logo) › Provenance), else its site
+icon. A company draws its stored logo (`src`), else its site's icon through the host app's favicon
+route (`/api/favicon?site=<domain>`). Logos sit on a white plate with a hairline inset ring, so a
+transparent icon reads on any surface; in dark the plate is dimmed a little and ringed in light.
+
+Until the image has loaded, and when there is none or it fails, the name's monogram shows: its first
+letter on a tag hue that stays the same for the name. There is never a grey box.
+
+<ComponentPreview name="logo" file="components/preview/logo.tsx" />
+
+## Examples
+
+### Monogram
+
+<ComponentPreview name="logoMonogram" file="components/preview/logo.tsx" />
+
+### Sizes
+
+14 to 56 px; `shape="circle"` for a row of people-like records.
+
+<ComponentPreview name="logoSizes" file="components/preview/logo.tsx" />
+
+## API Reference
+
+<ApiTable path="../../packages/ui/registry/ui/logo.tsx" name="LogoProps" />
+
+## Accessibility
+
+- A logo is an image named by `name`. Beside the name in text, pass `aria-hidden` so it is not read
+  twice.
+
+<StatesTested name="logo" />
+
+## Do / Don't
+
+<DoDont
+  do="Store a company's logo URL and pass it as `src`; the favicon route is the fallback."
+  dont="Recolour or crop a provider's mark: the plate keeps its clear space."
+/>

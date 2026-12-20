@@ -1,6 +1,7 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-1, FOC-12, FOC-3, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34
 # hunks:
+#   LAY-34 (DS-2.31): `FieldCounter` is `self-end` under a control and keeps the label row's alignment in a `FieldHeader`.
 #   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
 #     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
 #     the `legend` variant keeps upstream's `mb-1.5`.
@@ -11,10 +12,10 @@
 #   COL-27: a link in the description is `primary-text` under the pointer, and with a colour chosen it is `link` at rest.
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
-#   FOC-1, FOC-3, FOC-6, FOC-12: the choice card's
+#   FOC-13, FOC-16, FOC-6, FOC-12: the choice card's
 #     `has-[>[data-slot=field]]:has-[:focus-visible]:border-ring` plus `ring-3 ring-ring/50` is
 #     removed outright, and Field restates no focus chrome of its own — a text control inside it
-#     owns the `:focus` border tint (FOC-3) and a checkbox, radio or switch inside it wears the
+#     owns the `:focus` border tint (FOC-16) and a checkbox, radio or switch inside it wears the
 #     global `:focus-visible` outline (FOC-12). This is the card half of the same hunk the three
 #     choice controls carry.
 #   A11Y-8: `FieldError` gains a leading `CircleAlertIcon` (aria-hidden) and a flex row, so a field
@@ -51,7 +52,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..bcd64d8 100644
+index 8bb6199..d38b1a5 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -215,7 +216,7 @@ index 8bb6199..bcd64d8 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +134,234 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +134,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -383,7 +384,9 @@ index 8bb6199..bcd64d8 100644
 +    "data-slot": "field-counter",
 +    "data-state": band,
 +    className: cn(
-+      "ms-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums data-[state=limit]:text-destructive-text",
++      // LAY-34 (DS-2.31): under a control in a column it ends at the field's end (`self-end`); on
++      // the label row it keeps the row's alignment.
++      "ms-auto shrink-0 self-end text-xs font-normal text-muted-foreground tabular-nums data-[state=limit]:text-destructive-text [[data-slot=field-header]>&]:self-auto",
 +      className,
 +    ),
 +  };
@@ -464,7 +467,7 @@ index 8bb6199..bcd64d8 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +369,7 @@ function FieldSeparator({
+@@ -148,7 +371,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -473,7 +476,7 @@ index 8bb6199..bcd64d8 100644
  }) {
    return (
      <div
-@@ -156,7 +377,7 @@ function FieldSeparator({
+@@ -156,7 +379,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -482,7 +485,7 @@ index 8bb6199..bcd64d8 100644
        )}
        {...props}
      >
-@@ -170,7 +391,7 @@ function FieldSeparator({
+@@ -170,7 +393,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -491,7 +494,7 @@ index 8bb6199..bcd64d8 100644
  }
  
  function FieldError({
-@@ -179,49 +400,54 @@ function FieldError({
+@@ -179,49 +402,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -561,7 +564,7 @@ index 8bb6199..bcd64d8 100644
  }
  
  export {
-@@ -235,4 +461,9 @@ export {
+@@ -235,4 +463,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

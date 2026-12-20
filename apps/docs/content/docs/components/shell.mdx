@@ -16,7 +16,7 @@ preview: shell
 ## Usage
 
 ```tsx
-import { GlobalBar, GlobalBarLeading } from "@/components/ui/global-bar";
+import { TopBar, TopBarLeading } from "@/components/ui/top-bar";
 import { NavTree, NavTreeItem, NavTreeSection } from "@/components/ui/nav-tree";
 import { Rail, RailItem } from "@/components/ui/rail";
 import {
@@ -35,12 +35,12 @@ import {
 
 <Shell
   globalBar={
-    <GlobalBar>
-      <GlobalBarLeading>
+    <TopBar>
+      <TopBarLeading>
         <ShellColumnToggle />
-      </GlobalBarLeading>
+      </TopBarLeading>
       …
-    </GlobalBar>
+    </TopBar>
   }
   rail={
     <Rail>
@@ -139,7 +139,7 @@ the shell shows no card; a phone puts the assistant's parts in a bottom sheet.
 
 ### The global bar
 
-`globalBar` takes a [`GlobalBar`](/docs/components/global-bar): 44px across the whole window,
+`globalBar` takes a [`TopBar`](/docs/components/top-bar): 44px across the whole window,
 above the rail, the column and the page. It holds the app's own controls: ▤
 (`ShellColumnToggle`, ⌘\\, hidden on a screen with no column), back and forward in the desktop app,
 the workspace switcher, search (⌘K), Ask (⌘J), Help and the account. In the desktop app it is the

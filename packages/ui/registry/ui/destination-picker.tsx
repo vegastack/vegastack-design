@@ -1,4 +1,4 @@
-// @vegastack destination-picker@0.182.1 sha256-24K78J1fbFCNY4rVBBwGbrQE7/g8/LbrX6bzkkksE2s=
+// @vegastack destination-picker@0.182.1 sha256-vChEi418lBWFk3/SNgzdS0zG3VPHmMsUdqAWiRI3rD4=
 
 "use client";
 
@@ -123,6 +123,10 @@ function destinationOf(id: string): Destination {
 }
 
 /**
+ * @deprecated Use `RecordPicker` (or `RecordPickerDialog`) with `browse` and `onPickFolder`: spaces
+ * and folders as folder rows, "Move here" picks the open folder, `folderDisabledReason` refuses one
+ * — DS-2.29. Retires in R2.
+ *
  * `DestinationPicker` — choose where something goes. The spaces are the top of a folders-only
  * tree; each opens to its folders (loaded once, through `loadFolders`), and picking a space means
  * its top level. `recents` sit above the tree, `search` finds a folder anywhere, and

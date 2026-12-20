@@ -2,8 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { ReceiptText, Wrench, X } from "lucide-react";
 import {
   DraftBlock,
+  type DraftPlaceholder,
   type DraftState,
   type EmailDraft,
   type EventDraft,
@@ -12,6 +14,7 @@ import {
 } from "@/components/ui/draft-block";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Pick, PickChoice, PickScale } from "@/components/ui/pick";
 
 const scout = {
   id: null,
@@ -23,8 +26,8 @@ const noop = () => {};
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
- * An email the agent drafted, edited in place: Send, Save as draft, Don't send; Edit focuses the
- * body; Copy and ⋯ at the header's end; the files going with it. Send runs the bolt, then the card
+ * An email the agent drafted, edited in place: Send, Save as draft, ⋯ › Don't send; Copy at the
+ * header's end; the files going with it. Send runs the bolt, then the card
  * folds into its line with "View in Gmail".
  */
 export function draftBlock(): ReactNode {
@@ -225,6 +228,236 @@ export function draftBlockStates(): ReactNode {
         {...common}
         value={{ to: "sales", text: "The bot's weekly post." }}
         editNotice="You're editing a send from the workspace's app: your edits are logged."
+      />
+    </Wrapper>
+  );
+}
+
+/* ----------------------------------------------------------------- the design's thread states */
+
+const HALO: EmailDraft = {
+  to: ["rohit.jain@halohotels.in", "projects@halohotels.in"],
+  cc: [],
+  bcc: [],
+  from: "mk@aster.in",
+  subject: "Re: Revised quote Q-212 for Halo Pune",
+  body: "Hi Rohit,\n\nThanks for the call yesterday. Attached is the revised quote for the Pune lobby and rooms, with 12% off the full order if we confirm by 31 Dec.\n\nBest,\nManoj",
+};
+const HALO_FILE = [
+  {
+    name: "Q-212 Halo Pune revised.pdf",
+    size: 253_952,
+    mimeType: "application/pdf",
+  },
+];
+const ACCOUNTS = [{ value: "mk@aster.in", label: "mk@aster.in" }];
+
+/** Thread › Draft to send: the email draft, transparent, every field in place. */
+export function draftBlockEmail(): ReactNode {
+  const [value, setValue] = useState<EmailDraft>(HALO);
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        kind="email"
+        value={value}
+        onChange={setValue}
+        accounts={ACCOUNTS}
+        attachments={HALO_FILE}
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** Thread › the Slack message draft, the channel as its title; and the settled line. */
+export function draftBlockSlack(): ReactNode {
+  const [value, setValue] = useState<SlackDraft>({
+    to: "sales-quotes",
+    text: "Halo Q-212 checked against Price list v7: no differences. With 12% off, margin is 21.4%, above the 18% floor. Draft to Rohit is ready for Manoj.",
+  });
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        kind="slack"
+        value={value}
+        onChange={setValue}
+        destinations={[{ value: "sales-quotes", label: "#sales-quotes" }]}
+        actions={["send", "save"]}
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
+      />
+      <DraftBlock
+        kind="email"
+        value={HALO}
+        onChange={noop}
+        state="sent"
+        settledLine={
+          <>
+            Sent to <b className="font-medium">projects@halohotels.in</b> ·
+            09:31
+          </>
+        }
+        settledLink={{
+          href: "https://mail.google.com/mail/#sent",
+          label: "Open",
+        }}
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}
+
+const GAPS_BODY =
+  "Hi Rohit,\n\nThanks for the call yesterday. Attached is the revised quote for the Pune lobby and rooms, with 12% off the fixtures. It holds for {{ph:hold}}, and installation is {{ph:install}}.\n\nBest,\nManoj";
+const HOLD_STOPS = [
+  { value: 7, label: "7 days" },
+  { value: 15, label: "15 days" },
+  { value: 30, label: "30 days" },
+  { value: 45, label: "45 days" },
+];
+const INSTALL = [
+  { id: "Included", label: "Included", icon: <Wrench /> },
+  {
+    id: "quoted separately",
+    label: "Quoted separately",
+    icon: <ReceiptText />,
+  },
+  { id: "not needed", label: "Not needed", icon: <X /> },
+];
+
+/** Smart › Placeholders in a draft: the body's gaps, their pickers and the check on Send. */
+function PlaceholderDraft({
+  hold = null,
+  install = null,
+  picking = null,
+}: {
+  hold?: string | null;
+  install?: string | null;
+  picking?: string | null;
+}) {
+  const [value, setValue] = useState<EmailDraft>({ ...HALO, body: GAPS_BODY });
+  const [open, setOpen] = useState<string | null>(picking);
+  const [gaps, setGaps] = useState<DraftPlaceholder[]>([
+    { id: "hold", field: "body", label: "how long", value: hold },
+    { id: "install", field: "body", label: "in or out", value: install },
+  ]);
+  const set = (id: string, next: string | null) =>
+    setGaps((all) => all.map((g) => (g.id === id ? { ...g, value: next } : g)));
+  const holdDays = Number.parseInt(gaps[0]!.value ?? "15", 10) || 15;
+  return (
+    <DraftBlock
+      kind="email"
+      value={value}
+      onChange={setValue}
+      accounts={ACCOUNTS}
+      attachments={HALO_FILE}
+      placeholders={gaps}
+      onFill={setOpen}
+      onPlaceholderChange={set}
+      renderPick={(id, trigger) => (
+        <Pick
+          trigger={trigger}
+          open={open === id}
+          onOpenChange={(next) => setOpen(next ? id : null)}
+          question={
+            id === "hold"
+              ? "How long should the quote hold?"
+              : "Is installation in the quote?"
+          }
+          current={gaps.find((g) => g.id === id)?.value ?? undefined}
+          size={id === "hold" ? "md" : "default"}
+        >
+          {id === "hold" ? (
+            <PickScale
+              stops={HOLD_STOPS}
+              value={holdDays}
+              onValueChange={(days) => set("hold", `${days} days`)}
+            />
+          ) : (
+            <PickChoice
+              options={INSTALL}
+              value={gaps[1]!.value}
+              onValueChange={(choice) => set("install", choice as string)}
+            />
+          )}
+        </Pick>
+      )}
+      onSend={noop}
+      onSaveDraft={noop}
+      onDiscard={noop}
+    />
+  );
+}
+
+/** Two placeholders: Send waits, and the check names the first with Fill it. */
+export function draftBlockPlaceholders(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <PlaceholderDraft />
+    </Wrapper>
+  );
+}
+
+/** "How long" open: Fill it, or pressing the placeholder, opens its picker. */
+export function draftBlockPlaceholderPicking(): ReactNode {
+  return (
+    <Wrapper className="min-h-140 flex-col flex-nowrap items-stretch justify-start">
+      <PlaceholderDraft picking="hold" />
+    </Wrapper>
+  );
+}
+
+/** One left: the check on Send ("1 placeholder left · in or out · Fill it"). */
+export function draftBlockPlaceholderLeft(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <PlaceholderDraft hold="15 days" />
+    </Wrapper>
+  );
+}
+
+/** Filled: both read as ink with a faint solid line, still changeable; Send goes. */
+export function draftBlockPlaceholdersFilled(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <PlaceholderDraft hold="15 days" install="quoted separately" />
+    </Wrapper>
+  );
+}
+
+/**
+ * The host's gates: recipients and From read-only while the words are open (`editableFields`),
+ * and only Send offered (`actions`); a draft kept here and opened again (`reopened`).
+ */
+export function draftBlockHostGates(): ReactNode {
+  const [value, setValue] = useState<EmailDraft>(HALO);
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        kind="email"
+        value={value}
+        onChange={setValue}
+        accounts={ACCOUNTS}
+        editableFields={["subject", "body"]}
+        actions={["send"]}
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
+      />
+      <DraftBlock
+        kind="email"
+        value={value}
+        onChange={setValue}
+        accounts={ACCOUNTS}
+        reopened
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
       />
     </Wrapper>
   );

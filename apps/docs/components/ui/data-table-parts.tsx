@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.182.1 sha256-csj0OIX0rhxPOkpyYJ5OdlWHb1c6LEbVK1Uyp6UNNTQ=
+// @vegastack data-table-parts@0.182.1 sha256-fhzQHDzHmRNGrJT5LUBSZs8XEHj3oxZUSMfpPxvyDGU=
 
 "use client";
 
@@ -12,7 +12,6 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Ellipsis,
-  Inbox,
   Sigma,
   X,
 } from "lucide-react";
@@ -41,7 +40,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Empty } from "@/components/ui/empty";
 import { PanelActions } from "@/components/ui/panel-search";
 import {
   Select,
@@ -323,7 +322,7 @@ export function columnCellClass(
     alignClass(columnAlignOf(column)),
     // Both directions are spelled out, not just the nowrap one. Batch 5 of the shadcn reset put
     // `Table` back on upstream's file, whose `TableCell` is `whitespace-nowrap` by default
-    // (LAY-6 resolves as **shadcn**), so a column that wants to wrap has to say so or `cn`'s
+    // (base-nova), so a column that wants to wrap has to say so or `cn`'s
     // merge leaves upstream's class standing.
     fill
       ? cn(
@@ -425,6 +424,17 @@ export const LIST_ROW_HEIGHT_CLASS = {
  *   cursor take the soft focus tint with no bar, and the pointer never draws it.
  */
 export const ROW_HOVER_CLASS = "row-fill";
+
+/**
+ * A list with no hairlines between its rows (DataList `variant="sections"`, or folded to one
+ * column) insets the same fill by `--row-inset` on both sides and rounds it with the item corner,
+ * as menus and nav trees do (BRD-12's divider-less case; the design's Tasks list, DS-2.33). The
+ * first and last cells' `row-fill` slices move in, and their content keeps 12px inside the fill (the
+ * row's start and end padding, the header's too); a bordered table keeps the square band. Worn by
+ * the table (it reaches every body row).
+ */
+export const ROW_FILL_INSET_CLASS =
+  "[&_tr>:first-child]:ps-5 [&_tr>:last-child]:pe-5 [&_tbody>tr>:first-child]:before:start-(--row-inset) [&_tbody>tr>:first-child]:before:rounded-s-item [&_tbody>tr>:last-child]:before:end-(--row-inset) [&_tbody>tr>:last-child]:before:rounded-e-item";
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries
@@ -747,7 +757,7 @@ export function SortHeaderButton({
             ? "text-foreground"
             : // Inactive: reserved but invisible; a fine-pointer hover on the header (or the
               // button) or keyboard focus fades it in muted. Touch never hovers, so it stays hidden.
-              "text-muted-foreground opacity-0 transition-opacity duration-fast ease-standard pointer-fine:group-hover/sort:opacity-100 pointer-fine:group-hover/sort-head:opacity-100 group-focus-visible/sort:opacity-100",
+              "text-muted-foreground opacity-0 transition-opacity duration-quick ease-standard pointer-fine:group-hover/sort:opacity-100 pointer-fine:group-hover/sort-head:opacity-100 group-focus-visible/sort:opacity-100",
         )}
       >
         {direction ? (
@@ -1249,8 +1259,9 @@ export interface EmptyRowProps {
 
 /**
  * `EmptyRow` — the "no records" state, rendered as a real full-width row so the
- * table keeps valid semantics instead of collapsing to a bare div.
+ * table keeps valid semantics instead of collapsing to a bare div. Its default is the one `Empty`.
  *
+ * @deprecated As a public export: put an `Empty` in the list's `emptyState`. Retired in R2.
  * @example
  * <TableBody><EmptyRow colSpan={columns.length + 1} /></TableBody>
  */
@@ -1260,13 +1271,7 @@ export function EmptyRow({
   slot = "data-table-empty-row",
   viewportWidth,
 }: EmptyRowProps) {
-  const content = children ?? (
-    <Empty icon={<Inbox aria-hidden />}>
-      <EmptyHeader>
-        <EmptyTitle>Nothing here</EmptyTitle>
-      </EmptyHeader>
-    </Empty>
-  );
+  const content = children ?? <Empty tier="section" title="Nothing here" />;
   return (
     <TableRow data-slot={slot} data-row-static="">
       {/* `p-2`: a custom empty node never touches the header row above it. */}
@@ -1498,6 +1503,13 @@ export interface SectionToggleProps {
    * @default undefined
    */
   ref?: React.Ref<HTMLButtonElement>;
+  /**
+   * `band`: a small muted group label, chevron first, on the section row's band. `plain`: the
+   * label at body size and weight with "· count" muted and the chevron after it, no band (the
+   * Tasks list's group labels; DataList `variant="sections"`).
+   * @default "band"
+   */
+  look?: "band" | "plain";
 }
 
 const defaultCountLabel = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
@@ -1530,7 +1542,14 @@ export function SectionToggle({
   countLabel = defaultCountLabel,
   tabIndex,
   ref,
+  look = "band",
 }: SectionToggleProps) {
+  const plain = look === "plain";
+  const chevron = expanded ? (
+    <ChevronDown />
+  ) : (
+    <ChevronRight className="rtl:rotate-180" />
+  );
   return (
     <Button
       data-disclosure=""
@@ -1544,28 +1563,35 @@ export function SectionToggle({
       // `aria-expanded` here means "this SECTION is expanded", not "a popup is open":
       // `disclosureTriggerClasses` clears the ghost fill, `data-disclosure` keeps the hover layer,
       // and the header keeps its muted ink.
+      data-look={look}
       className={cn(
-        // design.md "Headings": a table section row is a group label.
-        "-mx-2 min-w-0 justify-start text-xs font-medium text-muted-foreground",
+        "-mx-2 min-w-0 justify-start font-medium",
         disclosureTriggerClasses,
-        "aria-expanded:text-muted-foreground",
-        "[&_svg:not([class*='size-'])]:size-3",
+        plain
+          ? // The Tasks list's group label: body size, foreground, "· 2" muted, chevron last.
+            "gap-1 text-sm text-foreground aria-expanded:text-foreground [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
+          : // design.md "Headings": a table section row is a group label.
+            "text-xs text-muted-foreground aria-expanded:text-muted-foreground [&_svg:not([class*='size-'])]:size-3",
       )}
     >
-      {expanded ? <ChevronDown /> : <ChevronRight className="rtl:rotate-180" />}
+      {plain ? null : chevron}
       <span className="min-w-0 truncate">{label}</span>
       {count != null ? (
         <>
           <span
             aria-hidden="true"
             data-slot="section-row-count"
-            className="text-muted-foreground tabular-nums"
+            className={cn(
+              "text-muted-foreground tabular-nums",
+              plain && "font-normal",
+            )}
           >
-            {displayCount(count)}
+            {plain ? `· ${displayCount(count)}` : displayCount(count)}
           </span>
           <span className="sr-only">, {countLabel(count)}</span>
         </>
       ) : null}
+      {plain ? chevron : null}
     </Button>
   );
 }
@@ -1590,13 +1616,26 @@ export interface SectionRowProps extends SectionToggleProps {
  * </TableBody>
  */
 export function SectionRow({ id, colSpan, ...toggle }: SectionRowProps) {
+  const plain = toggle.look === "plain";
   return (
     <TableRow
       data-slot="section-row"
       data-section={id}
-      className="[--row-fill-color:var(--muted)]"
+      className={
+        plain
+          ? // No band and no rule: the label stands on the page, 20px above (4px for the first).
+            "border-b-0 [--row-fill-color:transparent]"
+          : "[--row-fill-color:var(--muted)]"
+      }
     >
-      <TableHead scope="rowgroup" colSpan={colSpan} className="h-auto py-1">
+      <TableHead
+        scope="rowgroup"
+        colSpan={colSpan}
+        className={cn(
+          "h-auto",
+          plain ? "pt-5 pb-1 [tbody:first-of-type>tr>&]:pt-1" : "py-1",
+        )}
+      >
         <SectionToggle {...toggle} />
       </TableHead>
     </TableRow>

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "underline",
+  "title": "Underline",
+  "description": "The look of a word smart input will interpret or a value it decided: dotted when sure, amber to check, plain when you set it.",
+  "dependencies": [
+    "@vegastack/design@^0.43.0",
+    "@vegastack/design-tokens@^0.43.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/ui/underline.tsx",
+      "content": "// @vegastack underline@0.183.0 sha256-IEmD7YQ+XB5YB30fFQ4JR7s2CPnSROp1/OUgP8E8EsU=\n\nimport * as React from \"react\";\nimport { cn } from \"@vegastack/design\";\n\n/* ---\n`Underline` is the look of a word smart input will interpret, or of a value it decided (smart-input.md\n› Underline): dotted in the text's own ink when it is sure, amber when it wants you to check, plain\nwhen you set it by hand (and then never changed again). `open` marks the word whose picker is\nshowing: a soft wash drawn with a spread shadow, so the text never moves.\n--- */\n\n/** Who decided a value: smart input and sure (dotted), unsure (amber), or you (plain). */\nexport type UnderlineMark = \"sure\" | \"check\" | \"set\";\n\n/**\n * The classes of an underlined word, for a part that draws its own element (a picker's trigger).\n *\n * @example\n * <button className={underlineClass(\"check\", open)}>Rohit</button>\n */\nexport function underlineClass(mark: UnderlineMark = \"sure\", open = false) {\n  return cn(\n    \"rounded-mark transition-[background-color,box-shadow,text-decoration-color] duration-quick\",\n    mark !== \"set\" &&\n      \"underline decoration-dotted decoration-[1.5px] underline-offset-[0.3em] [text-decoration-skip-ink:none]\",\n    mark === \"sure\" &&\n      \"decoration-foreground/45 hover:decoration-foreground/75\",\n    mark === \"check\" && \"text-tag-orange-text decoration-tag-orange\",\n    open &&\n      \"bg-foreground/7 shadow-[0_0_0_3px_color-mix(in_oklch,var(--foreground)_7%,transparent)] decoration-foreground/70\",\n  );\n}\n\n/** Props accepted by `Underline`. */\nexport interface UnderlineProps extends React.ComponentProps<\"span\"> {\n  /** Who decided it. @default \"sure\" */\n  mark?: UnderlineMark;\n  /** Its picker is open: a wash that never shifts the text. @default false */\n  open?: boolean;\n}\n\n/**\n * `Underline` — a word smart input will interpret, or a value it decided.\n *\n * @example\n * Remind <Underline>Rohit</Underline> about the quote <Underline mark=\"check\">next week</Underline>\n */\nexport function Underline({\n  mark = \"sure\",\n  open = false,\n  className,\n  ...props\n}: UnderlineProps) {\n  return (\n    <span\n      data-slot=\"underline\"\n      data-mark={mark}\n      data-open={open || undefined}\n      {...props}\n      className={cn(underlineClass(mark, open), className)}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/underline.tsx"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A decided value or an interpreted word in smart input.",
+    "whenNotToUse": "A link (AppLink) or a placeholder in a draft (Placeholder).",
+    "version": "0.183.0",
+    "integrity": "sha256-IEmD7YQ+XB5YB30fFQ4JR7s2CPnSROp1/OUgP8E8EsU="
+  },
+  "categories": [
+    "data"
+  ],
+  "type": "registry:ui"
+}

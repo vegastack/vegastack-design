@@ -1,4 +1,4 @@
-// @vegastack rail@0.182.1 sha256-CGVZywbRjpAAkfrYqvEtSaa5HTqwI9obMw+eweYJ8BQ=
+// @vegastack rail@0.182.1 sha256-uiI80yhNRCNJJx0ZVH8DOdH4nzvd2ECzoAyB26bC128=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -120,11 +120,12 @@ export interface RailItemProps extends Omit<
   /** A count on the icon (`RailBadge`: "99+" past 99). @default undefined */
   badge?: number | string;
   /**
-   * A dot on the icon for something new that has no count. Pass the words it means ("new
-   * updates"); they are read after the label.
-   * @default undefined
+   * A dot on the icon for something new that has no count (Inbox's unread, decision 12: a blue
+   * dot, never a red count). `true` reads "new" after the label; a string names what it means
+   * ("unread messages").
+   * @default false
    */
-  dot?: string;
+  dot?: boolean | string;
   /** Whether this is the current module. @default false */
   active?: boolean;
   /** The app's own link or button element (`<Link href="/tasks" />`); its props win. @default undefined */
@@ -163,7 +164,11 @@ export function RailItem({
   const name =
     ariaLabel ??
     own["aria-label"] ??
-    (count ? `${label}, ${count}` : dot ? `${label} (${dot})` : undefined);
+    (count
+      ? `${label}, ${count}`
+      : dot
+        ? `${label} (${dot === true ? "new" : dot})`
+        : undefined);
   const element = render ?? (href ? <a href={href} /> : <ButtonPrimitive />);
   const ownProps = element.props as ElementProps;
   return React.cloneElement(element, {
@@ -174,7 +179,7 @@ export function RailItem({
     "aria-current": active ? "page" : undefined,
     "aria-label": name,
     className: cn(
-      "group/rail-item flex w-full flex-none flex-col items-center gap-0.5 pt-1 pb-1.5 text-xs font-medium text-muted-foreground no-underline outline-none data-active:text-nav-selected-foreground",
+      "group/rail-item flex w-full flex-none flex-col items-center gap-0.5 pt-1 pb-1.5 text-2xs font-medium text-muted-foreground no-underline outline-none data-active:font-semibold data-active:text-nav-selected-foreground",
       className,
       ownProps.className,
     ),
@@ -182,7 +187,14 @@ export function RailItem({
       <>
         <span
           aria-hidden="true"
-          className="grid h-7 w-9 place-items-center rounded-item transition-colors duration-instant group-hover/rail-item:bg-state-hover group-hover/rail-item:text-foreground group-focus-visible/rail-item:bg-state-hover group-data-active/rail-item:bg-nav-selected"
+          className={cn(
+            "relative grid h-7 w-9 place-items-center rounded-item transition-colors duration-instant",
+            // Slop 7: the current module keeps its accent fill and ink on hover in every accent;
+            // hover is a translucent layer over it, never a swap to the neutral hover fill.
+            "group-data-active/rail-item:bg-nav-selected",
+            "group-not-data-active/rail-item:group-hover/rail-item:bg-state-hover group-not-data-active/rail-item:group-hover/rail-item:text-foreground group-not-data-active/rail-item:group-focus-visible/rail-item:bg-state-hover",
+            "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:transition-colors before:duration-instant before:content-[''] group-data-active/rail-item:group-hover/rail-item:before:bg-state-hover group-data-active/rail-item:group-focus-visible/rail-item:before:bg-state-hover",
+          )}
         >
           <span className="relative grid size-4.5 place-items-center [&_svg:not([class*='size-'])]:size-4.5">
             {animatedIcon ? (
@@ -206,6 +218,16 @@ export function RailItem({
   } as ElementProps);
 }
 
+/** Props accepted by `RailTop`. */
+export interface RailTopProps extends React.ComponentProps<"div"> {
+  /**
+   * The rail's one primary action under the workspace tile: Create, a filled circle that opens
+   * the one Create menu (the app's own button).
+   * @default undefined
+   */
+  primary?: React.ReactNode;
+}
+
 /**
  * `RailTop` — the rail's head (LAY-26): the workspace's 36px logo tile above the modules, with a
  * short rule under it. The tile is the app's own workspace menu trigger; the rail itself still
@@ -213,15 +235,16 @@ export function RailItem({
  *
  * @example
  * <Rail>
- *   <RailTop><WorkspaceMenu trigger={<RailTile label="Workspace: Acme">A</RailTile>} /></RailTop>
+ *   <RailTop primary={<CreateButton />}><WorkspaceMenu trigger={<RailTile label="Workspace: Acme">A</RailTile>} /></RailTop>
  *   <RailItem icon={<Home />} label="Home" href="/" active />
  * </Rail>
  */
 export function RailTop({
+  primary,
   className,
   children,
   ...props
-}: React.ComponentProps<"div">) {
+}: RailTopProps) {
   return (
     <div
       data-slot="rail-top"
@@ -232,6 +255,11 @@ export function RailTop({
       {...props}
     >
       {children}
+      {primary ? (
+        <span data-slot="rail-primary" className="grid place-items-center">
+          {primary}
+        </span>
+      ) : null}
       <span aria-hidden="true" className="h-px w-7 bg-border" />
     </div>
   );
@@ -259,7 +287,8 @@ export interface RailTileProps extends Omit<
 /**
  * `RailTile` — a button at the rail's ends: the workspace's 36px logo tile in `RailTop`, or the
  * person's round 32px avatar under Settings (`shape="avatar"`). Pass a logo `<img>`, an initial
- * or an avatar as its children; a ring in the canvas, then a hairline, marks it as pressable.
+ * or an avatar as its children. The tile is transparent with an inner hairline; the avatar has a
+ * ring in the canvas, then a hairline. Either reads as pressable without a filled ground.
  *
  * @example
  * <RailTile label="Workspace: Acme — switch workspace"><img src={logo} alt="" /></RailTile>
@@ -289,10 +318,10 @@ export function RailTile({
       // The focus tint (FOC-13) paints over the logo or the avatar, which would hide it beneath.
       "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:after:bg-state-focus",
       shape === "avatar"
-        ? "mt-2.5 size-8 rounded-capsule text-xs [&_[data-slot=avatar]]:size-full"
-        : "size-9 rounded-tile bg-ink text-base text-ink-foreground",
-      // A ring in the canvas, then a hairline: the tile reads as pressable without a border of its own.
-      "shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--border)] hover:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-hover)] data-popup-open:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-focus)]",
+        ? // A ring in the canvas, then a hairline: the avatar reads as pressable without a border of its own.
+          "mt-2.5 size-8 rounded-capsule text-xs [&_[data-slot=avatar]]:size-full shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--border)] hover:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-hover)] data-popup-open:shadow-[0_0_0_2px_var(--sidebar),0_0_0_3.5px_var(--input-focus)]"
+        : // The workspace tile is drawn, not filled: transparent, the foreground ink, an inner hairline.
+          "size-9 rounded-tile bg-transparent text-base text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:shadow-[inset_0_0_0_1px_var(--input-hover)] data-popup-open:shadow-[inset_0_0_0_1px_var(--input-focus)]",
       className,
       ownProps.className,
     ),

@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 import {
   PlanCard,
   type PlanCardState,
+  type PlanData,
   type PlanSpec,
 } from "@/components/ui/plan-card";
 
@@ -187,5 +188,106 @@ export function planCardNarrow(): ReactNode {
       <PlanCard plan={REVISED} {...answers} />
       <PlanCard plan={PLAN} state="accepted" answeredBy="Priya" />
     </Column>
+  );
+}
+
+/* ---------------------------------------------------------------- mode="thread" */
+
+const THREAD_COLUMN = "flex-col flex-nowrap items-stretch gap-3 bg-background";
+
+/** The design's plan card (agent-thread-asks › Plan card): three steps still to run, three pills. */
+const THREAD_PLAN: PlanData = {
+  id: "plan-q212",
+  version: 1,
+  state: "waiting",
+  title: "Check Halo's quote Q-212",
+  goal: "Post the margin at 12% off in #sales-quotes.",
+  steps: [
+    { n: 1, text: "Read Q-212 and Price list v7", effect: "read" },
+    { n: 2, text: "Work out the margin at 12%" },
+    {
+      n: 3,
+      text: "Post the result in #sales-quotes",
+      effect: "send",
+      touches: "#sales-quotes",
+    },
+  ],
+  willChange: ["1 Slack post"],
+  wont: ["change the quote", "email Halo"],
+  needsOk: [{ step: 3, words: "posting in #sales-quotes" }],
+};
+
+const threadAnswers = {
+  onApprove: noop,
+  onKeepPlanning: noop,
+  onReject: noop,
+};
+
+export function planCardThread(): ReactNode {
+  return (
+    <Wrapper className={THREAD_COLUMN}>
+      <PlanCard mode="thread" data={THREAD_PLAN} {...threadAnswers} />
+    </Wrapper>
+  );
+}
+
+export function planCardThreadApprove(): ReactNode {
+  return (
+    <Wrapper className={THREAD_COLUMN}>
+      <PlanCard
+        mode="thread"
+        data={{
+          ...THREAD_PLAN,
+          steps: THREAD_PLAN.steps.slice(0, 2),
+          willChange: [],
+          needsOk: [],
+        }}
+        {...threadAnswers}
+      />
+    </Wrapper>
+  );
+}
+
+export function planCardThreadStates(): ReactNode {
+  return (
+    <Wrapper className={THREAD_COLUMN}>
+      <PlanCard
+        mode="thread"
+        data={{
+          ...THREAD_PLAN,
+          version: 2,
+          steps: [
+            ...THREAD_PLAN.steps.slice(0, 2),
+            {
+              ...THREAD_PLAN.steps[2]!,
+              detail: "One post, in the channel's thread.",
+            },
+          ],
+          changedFrom: {
+            version: 1,
+            added: [2],
+            removed: ["Email Rohit"],
+            edited: [],
+          },
+        }}
+        {...threadAnswers}
+      />
+      <PlanCard mode="thread" data={THREAD_PLAN} />
+      <PlanCard
+        mode="thread"
+        data={{
+          ...THREAD_PLAN,
+          state: "approved",
+          answer: { by: "you", at: "09:20", mode: "run" },
+        }}
+      />
+      <PlanCard mode="thread" data={{ ...THREAD_PLAN, state: "rejected" }} />
+      <PlanCard mode="thread" data={{ ...THREAD_PLAN, state: "superseded" }} />
+      <PlanCard
+        mode="thread"
+        data={{ ...THREAD_PLAN, state: "changes_requested" }}
+      />
+      <PlanCard mode="thread" data={{ ...THREAD_PLAN, state: "expired" }} />
+    </Wrapper>
   );
 }

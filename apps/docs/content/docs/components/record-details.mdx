@@ -1,0 +1,155 @@
+---
+title: Record Details
+description: The cards of a record page's right rail — titled sections of inline properties, people, linked records and full-width action rows.
+audience: public
+registry: record-details
+status: stable
+since: 0.23.19
+a11y: labelled regions, lists, tooltip-named icon actions
+preview: recordDetails
+---
+
+## Install
+
+<InstallSteps name="record-details" />
+
+## Usage
+
+```tsx
+import { PropertyList, PropertySection } from "@/components/ui/property-list";
+import {
+  ActionList,
+  ActionListItem,
+  RecordDetailsAction,
+  RecordDetails,
+  RecordDetailsSection,
+} from "@/components/ui/record-details";
+
+<RecordDetails>
+  <RecordDetailsSection title="Details">
+    <PropertyList variant="inline">…</PropertyList>
+    <PropertySection title="Participants">…</PropertySection>
+  </RecordDetailsSection>
+</RecordDetails>;
+```
+
+Record Aside is the block for a record's facts outside its page's side panel — a public share
+page's card, a peek's body. (A record page's own side panel is
+[`RecordLayout`](/docs/components/record-layout)'s `RecordPanel`, whose sections replace these
+cards.) A `RecordDetails` holds
+`RecordDetailsSection`s; each has a small header — the title, a muted count, and an icon action with a
+tooltip (`RecordDetailsAction`) or a small Button — above its content:
+
+- an inline [`PropertyList`](/docs/components/property-list) (a fixed label column, values
+  left-aligned at one x; quiet pickers; a row with no value is left out, never "—"), with `PropertyPerson` for an
+  avatar value;
+- `PropertySection`s for values too big for a row: a [`MembersStack`](/docs/components/members-stack)
+  of people (names on hover, the rest behind "+N"), linked-record chips stacked,
+  `PropertyClamp` for long text (three lines, then "Show more");
+- an `ActionList` of full-width rows that run to the card's edges like the Inbox's: a hover tint, no
+  underline; `ActionListChips` holds a row's small picker chips, and `ActionListEmpty` is the
+  compact one-line empty state.
+
+<ComponentPreview
+  name="recordDetails"
+  file="components/preview/record-details.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="record-details" />
+
+## Examples
+
+### Actions
+
+The record's work under their own headers: the tasks, with a ↗ icon action (tooltip "View in all
+tasks"), then the AI's suggestions with "Create N tasks". Rows run to the card's edges.
+
+<ComponentPreview
+  name="recordDetailsActions"
+  file="components/preview/record-details.tsx"
+/>
+
+### Loading
+
+`PropertyListSkeleton` (icon, label and value bars on the same tracks), `PropertySectionSkeleton`
+(a title bar and chip bars), `ActionListSkeleton` (status circle, title and meta bars) and
+`RecordDetailsSectionSkeleton` (the header bar) draw the rail's layout while the record loads.
+
+<ComponentPreview
+  name="recordDetailsSkeleton"
+  file="components/preview/record-details.tsx"
+/>
+
+### Empty sections
+
+A section with nothing in it (`count={0}`) is one quiet line: its title, muted, and its action — no
+"0", no empty-state line under a heading, no icon, no box (R4).
+
+<ComponentPreview
+  name="recordDetailsEmpty"
+  file="components/preview/record-details.tsx"
+/>
+
+### Folding sections
+
+`collapsible` turns the title (with its count) into a disclosure that folds the section — the way
+a peek's Related and Attachments sections fold. A collapsible section whose `count` is 0 is its
+header alone, with its `action` still there, and `notice` shows a line under the header (a drop
+target, a load error) whether the section is open or not. Inside a peek, whose title is an `h2`,
+pass `headingLevel="h3"`.
+
+<ComponentPreview
+  name="recordDetailsCollapsible"
+  file="components/preview/record-details.tsx"
+/>
+
+## API Reference
+
+### RecordDetailsSection
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-details.tsx"
+  name="RecordDetailsSectionProps"
+/>
+
+### RecordDetailsAction
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-details.tsx"
+  name="RecordDetailsActionProps"
+/>
+
+### PropertyClamp
+
+<ApiTable
+  path="../../packages/ui/registry/ui/record-details.tsx"
+  name="PropertyClampProps"
+/>
+
+`RecordDetails`, `ActionList`, `ActionListItem` (Item's props, less `size` and `variant`),
+`ActionListChips`, `ActionListEmpty` and `PropertyPerson` take their element's native props; the
+skeletons take a row or chip count.
+
+## Accessibility
+
+- Each section is a region named by its title; an `ActionList` is a list of rows.
+- `RecordDetailsAction` is an icon button named by its `label`, which is also its tooltip.
+- A row that opens something is a link or a button (`render`); controls inside it (a status menu,
+  a checkbox) stay separate tab stops beside it, not inside it.
+- "Show more" is a button that reports `aria-expanded`; skeletons are `aria-hidden`.
+
+| Key                                 | Action                               |
+| ----------------------------------- | ------------------------------------ |
+| <kbd>Tab</kbd>                      | Move between rows and their controls |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open a row, show more, show everyone |
+
+<StatesTested name="record-details" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the facts first (Details), then the record's work (tasks, suggestions), each under its own section header."
+  dont="Underline rows on hover or give them their own borders — the tint is the hover, the card is the frame."
+/>

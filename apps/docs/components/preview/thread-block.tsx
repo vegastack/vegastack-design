@@ -44,6 +44,35 @@ export function threadBlock(): ReactNode {
   );
 }
 
+/** Transparent with a hairline by default; `surface="tonal"` (one tonal step, no hairline) only over a busy ground. */
+export function threadBlockSurfaces(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-3 bg-background">
+      <ThreadBlock
+        className="w-full max-w-160"
+        icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
+        title="Pune site BOQ"
+        kindLabel="Spreadsheet"
+        meta="Default · transparent"
+        actions={<Button size="sm">Open</Button>}
+      >
+        Read 12 pages, wrote 24 rows.
+      </ThreadBlock>
+      <ThreadBlock
+        surface="tonal"
+        className="w-full max-w-160"
+        icon={<FileText aria-hidden="true" strokeWidth={1.5} />}
+        title="Pune site BOQ"
+        kindLabel="Spreadsheet"
+        meta="Tonal"
+        actions={<Button size="sm">Open</Button>}
+      >
+        Read 12 pages, wrote 24 rows.
+      </ThreadBlock>
+    </Wrapper>
+  );
+}
+
 /** Settled: the block folds into one muted line, with ✓ or ✗. */
 export function threadBlockSettled(): ReactNode {
   return (
@@ -352,6 +381,51 @@ export function threadLineRtl(): ReactNode {
             words: "لم يكتمل · الجدول يحتوي على صفّي عناوين",
           }}
           onRetry={noop}
+        />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** `variant="compact"` (DS-2.43): the threads a reply links to — the status glyph, the title, the status word and its reason, the time and Open; no buttons. */
+export function threadLineCompact(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch bg-background p-4 sm:p-6">
+      <div className="flex w-full max-w-2xl flex-col gap-2 self-center">
+        <ThreadLine
+          variant="compact"
+          href="#q-212"
+          title="Check Halo quote Q-212"
+          time="12m"
+          state={{
+            kind: "needs-you",
+            words: "Post the result in #sales-quotes?",
+          }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#q-219"
+          title="Check quote Q-219 for Orchid"
+          time="now"
+          state={{ kind: "working", words: "Reading Price list v7" }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#q-207"
+          title="Check quote Q-207"
+          time="08:52"
+          summary="No differences from v7"
+          state={{ kind: "idle" }}
+        />
+        <ThreadLine
+          variant="compact"
+          href="#monday"
+          title="Monday price-list check"
+          time="Mon"
+          state={{
+            kind: "failed",
+            words: "Didn't finish · Couldn't reach the AI model",
+          }}
         />
       </div>
     </Wrapper>

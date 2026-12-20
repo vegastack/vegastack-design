@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /** Fail closed on public component/props documentation declared by the component contract. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -79,6 +79,73 @@ function declarations(sourceFile, name) {
   return found;
 }
 
+/** Where a registry import specifier points, as a repo path (tsconfig paths of packages/ui). */
+const ALIASES = [
+  ["@/components/ui/", "packages/ui/registry/ui/"],
+  ["@/components/", "packages/ui/registry/"],
+  ["@/lib/", "packages/ui/registry/lib/"],
+  ["@/hooks/", "packages/ui/registry/hooks/"],
+];
+function resolveModule(fromPath, specifier) {
+  let base = null;
+  if (specifier.startsWith(".")) base = join(dirname(fromPath), specifier);
+  else
+    for (const [alias, dir] of ALIASES)
+      if (specifier.startsWith(alias)) {
+        base = dir + specifier.slice(alias.length);
+        break;
+      }
+  if (base === null) return null;
+  return (
+    [base, `${base}.tsx`, `${base}.ts`].find(
+      (path) => /\.tsx?$/.test(path) && existsSync(join(root, path)),
+    ) ?? null
+  );
+}
+
+/** Every record's own declarations, `source path → names`, across components, hooks and blocks
+ * (upstream-exempt ones included: their exemption is the vendored file, not this re-export). */
+const declaredBy = new Map();
+for (const record of [
+  ...contracts.components,
+  ...contracts.hooks,
+  ...contracts.blocks,
+])
+  for (const symbol of record.publicSymbols ?? [])
+    if (symbol.source)
+      declaredBy.set(`${symbol.source}#${symbol.name}`, record.name);
+
+/**
+ * `export { name } from "…"`: a part kept beside its successor (P43) re-exports a symbol another
+ * item declares, and that item's record checks its docs. The re-export passes only when it
+ * resolves to a file and a declared name (aliases followed) that ANOTHER record lists as its own
+ * public symbol (R1 Codex tooling #11); a re-export of an undocumented helper fails. Returns
+ * null when the file has no such re-export, else the problem or "" when covered.
+ */
+function reexportProblem(record, file, name) {
+  for (const statement of file.sourceFile.statements) {
+    if (
+      !ts.isExportDeclaration(statement) ||
+      !statement.moduleSpecifier ||
+      !statement.exportClause ||
+      !ts.isNamedExports(statement.exportClause)
+    )
+      continue;
+    const element = statement.exportClause.elements.find(
+      (e) => e.name.text === name,
+    );
+    if (!element) continue;
+    const specifier = statement.moduleSpecifier.text;
+    const target = resolveModule(file.path, specifier);
+    const original = (element.propertyName ?? element.name).text;
+    const owner = target && declaredBy.get(`${target}#${original}`);
+    if (!owner || owner === record.name)
+      return `${record.name}/${name}: re-exported from "${specifier}" as ${original}, which no other contract record declares (${target ?? "unresolved"}); its docs are checked nowhere`;
+    return "";
+  }
+  return null;
+}
+
 for (const record of records) {
   const parsed = record.sourceFiles
     .filter((path) => /\.tsx?$/.test(path))
@@ -105,6 +172,16 @@ for (const record of records) {
         ...match,
       })),
     );
+    if (matches.length === 0) {
+      const reexport = parsed
+        .map((file) => reexportProblem(record, file, symbol.name))
+        .find((problem) => problem !== null);
+      if (reexport === "") continue;
+      if (reexport) {
+        problems.push(reexport);
+        continue;
+      }
+    }
     if (matches.length !== 1) {
       problems.push(
         `${record.name}/${symbol.name}: expected one source declaration, found ${matches.length}`,

@@ -1,13 +1,13 @@
 ---
 title: Typography
-description: Type with a voice — Geist Sans does the work, Geist Serif is for Library documents, Geist Mono carries code, Geist Pixel draws the machine.
+description: Geist Sans does the work, Geist Serif marks a few display moments, Geist Mono carries code; one ramp with 13, 15 and display steps.
 audience: public
 ---
 
 The type system is **Geist** (sans UI and prose) and **Geist Mono** (code and identifiers),
-on **Tailwind's stock size scale**, with two voices rationed to named moments: **Geist Serif** for
-Library documents only, **Geist Pixel** for the machine (TYP-22, amended by R3). Hierarchy comes from size, weight and colour, and the utilities
-mean exactly what they mean everywhere else: `text-sm` is 14px, `text-base` is 16px.
+on **Tailwind's stock size scale** plus a few named steps (TYP-21), with **Geist Serif** rationed to
+display moments (TYP-22, decisions 30, 60, 61). Hierarchy comes from size, weight and colour, and
+the utilities mean exactly what they mean everywhere else: `text-sm` is 14px, `text-base` is 16px.
 
 Sizes are stock; **the metrics on top of them are ours and are declared once**. Letter-spacing,
 line-height above the copy tier, the default body size and text rendering all live in the theme,
@@ -61,8 +61,33 @@ sizes, which clips Geist's descenders once negative tracking pulls the glyphs to
 `letter-spacing: var(--tw-tracking, …)`, so a local utility silently wins and that one component
 quietly stops following the ramp — `design-lint` rejects it. The single exception is
 `tracking-widest` on a keyboard-shortcut hint, where the spacing separates glyph keys. And never
-write an arbitrary size like `text-[13px]`: it bypasses the `--text-*` namespace and receives
-neither half of the ramp.
+write an arbitrary size like `text-[13px]`: 13 and 15 px are tokens (`text-small`, `text-chat`,
+TYP-18), and an arbitrary size bypasses the `--text-*` namespace and receives neither half of the
+ramp.
+
+## Named steps
+
+The stock ladder covers controls and lists. These steps name the sizes the product needs between
+and above it (TYP-18, TYP-20, TYP-21); each carries its line-height, and the serif ones their face.
+The phone reads the same tokens (`DesignType.<name>` in Dart); where a phone value differs it is
+listed.
+
+| Token              | Web                 | Phone             | Use                                                                    |
+| ------------------ | ------------------- | ----------------- | ---------------------------------------------------------------------- |
+| `text-2xs`         | 11/14, 500          | 11/14, 500        | rail labels                                                            |
+| `text-small`       | 13/20               | 13/20             | small text: a secondary line that is still read, not a meta line       |
+| `text-chat`        | 15/24               | 16/24             | thread messages and answers, 12px between paragraphs (TYP-20)          |
+| `text-document`    | 16/28               | 17/28             | a Library page's body (decision 33)                                    |
+| `text-page-title`  | 26/32, 600          | 26/32, 600        | a page's one title                                                     |
+| `text-quote`       | serif 17/28 muted   | serif 17/28 muted | the end-of-Home quote, the thought of the day                          |
+| `text-display-sm`  | serif 28/34         | serif 30/36       | the greeting line (decision 60)                                        |
+| `text-display-md`  | serif 30/36         | serif 30/36       | the check-in question, a hero band's title, a sheet's title on the web |
+| `text-display-lg`  | serif 34/42         | serif 30/36       | a first-run or hero title, a Library document's title                  |
+| `text-display-xl`  | serif 46/52         | serif 34/42       | the download hero only                                                 |
+| `text-sheet-title` | = `text-display-md` | serif 26/32       | a phone sheet's title                                                  |
+
+`text-reading-title` (32/40) is replaced by `text-display-lg`. A Library page's reading view is on
+[Reading](#reading) below.
 
 ## Rendering and the default size
 
@@ -136,70 +161,77 @@ A group label inside a list or a menu is `text-xs font-medium text-muted-foregro
 
 ## Voices: the four faces and their roles
 
-| Face        | Role                                                                                          | Never                                         |
-| ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                             | —                                             |
-| Geist Serif | Library documents only: a page's title in its reading view, a generated report's title        | AI text, greetings, empty states, controls    |
-| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                  | Section labels, sentences, counts and amounts |
-| Geist Pixel | The machine: an agent working or thinking, dot-matrix and ASCII marks, streaming placeholders | Body copy, controls, navigation, settings     |
+| Face        | Role                                                                                                                                 | Never                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Geist Sans  | Every control, label, row, table and paragraph; the T1 ramp below                                                                    | —                                                            |
+| Geist Serif | The moments a page pauses: the Home greeting, the check-in question, the end-of-Home quote, sheet titles, a Library document's title | Controls, nav, tables, tabs, badges, settings, record titles |
+| Geist Mono  | Code, keys, ids (`SYS-1042`), tabular columns of identifiers                                                                         | Section labels, sentences, counts and amounts                |
+| Geist Pixel | The machine only: an agent working or thinking, beside the bolt loader                                                               | Body copy, controls, empty states, the work log              |
 
 ### The serif
 
-**Amended 15-12-2026 (Regent operator, polish Amendment 5 R3):** "AI briefs, summaries and AI
-lines use Geist Sans at body size, normal tone. Serif is only for Library documents (titles and
-reading view) — not for AI text, greetings or empty states."
+**Design refresh, 20-12-2026 (decisions 60, 61, 74):** Geist Serif speaks where the page pauses:
+the Home greeting (never the day's sentence after it), the check-in question, the quote at the end
+of Home, sheet titles and a Library document's title. It ships one weight, 400, and each step
+carries the family itself:
 
-Geist Serif ships one weight, 400, and has one step, which carries the family itself:
+| Step               | Web (size / line) | Phone | Its use                                               |
+| ------------------ | ----------------- | ----- | ----------------------------------------------------- |
+| `text-quote`       | 17/28, muted ink  | 17/28 | The end-of-Home quote, the thought of the day         |
+| `text-display-sm`  | 28/34             | 30/36 | The greeting line                                     |
+| `text-display-md`  | 30/36             | 30/36 | The check-in question, a HeroBand title, sheet titles |
+| `text-display-lg`  | 34/42             | 30/36 | First-run and hero titles, a Library document's title |
+| `text-display-xl`  | 46/52             | 34/42 | The /download hero only                               |
+| `text-sheet-title` | = `display-md`    | 26/32 | A sheet's title                                       |
 
-| Step                 | Size / line | Tracking | Its use                                                                |
-| -------------------- | ----------- | -------- | ---------------------------------------------------------------------- |
-| `text-reading-title` | 32/40       | −0.02em  | A Library page's title in its reading view, a generated report's title |
+The display steps track at −0.02em. `text-reading-title` (32/40) ships until R2 for apps not yet
+moved; new code uses `text-display-lg`.
 
-Everything that used to wear the serif now speaks in Geist Sans:
+### The sans steps the refresh adds
 
-| Moment                        | Now                                                       |
-| ----------------------------- | --------------------------------------------------------- |
-| A record's AI brief           | `text-sm`, body ink (`RecordBrief`)                       |
-| Home's opening (AI-written)   | `text-base`, body ink, the airy body size (`HomeOpening`) |
-| A thought for the day         | `text-lg`                                                 |
-| A tier-1 empty headline       | `font-heading text-lg font-semibold` (`EmptyHero`)        |
-| A creation or onboarding hero | the page title or `SectionHeader size="lg"`               |
+| Step            | Web   | Phone | Its use                                            |
+| --------------- | ----- | ----- | -------------------------------------------------- |
+| `text-2xs`      | 11/14 | 11/14 | Rail labels (500)                                  |
+| `text-small`    | 13/20 | 13/20 | Small text (13 px is a token, decision 74)         |
+| `text-chat`     | 15/24 | 16/24 | Thread messages and answers, 12 between paragraphs |
+| `text-document` | 16/28 | 17/28 | A Library page's body (decision 33)                |
 
-`text-hero`, `text-opening` and `text-quote` are retired.
+All of them come from one file, `tokens/type-platforms.json`, which also writes the phone's
+`DesignType`.
 
 <div className="not-prose flex flex-col gap-4 rounded-card bg-card p-6">
-  <div className="text-reading-title text-foreground">
-    Site survey checklist
-  </div>
+  <div className="text-display-sm text-foreground">Morning, MK.</div>
+  <div className="text-display-lg text-foreground">Site survey checklist</div>
+  <div className="text-quote">The best way out is always through.</div>
   <div className="text-base text-foreground">
-    Good morning. Three things need you today.
+    Three things need you today, and the Halo review is at 11.
   </div>
   <div className="font-heading text-lg font-semibold text-foreground">
-    No projects yet
-  </div>
-  <div className="font-pixel text-sm text-muted-foreground">
-    Reading 3 files…
+    Start your first project
   </div>
 </div>
 
 ### Pixel
 
-`font-pixel` (Geist Pixel Square) is the machine's face. It labels an agent's working and thinking
-states beside the bolt loader, draws dot-matrix and ASCII marks in empty and blocked states, and
-stands in for streaming content. It is display type: never below `text-xs`, never a paragraph.
+Geist Pixel is the machine's face, and only that: an agent working or thinking, beside the bolt
+loader ([`TextSpinner`](/docs/components/text-spinner)). It is display type, never below `text-xs`,
+never a paragraph. Empty states are hand-drawn ([Illustrations](/docs/foundations/illustrations),
+decision 27), and the work log's live step is plain sans ("Updating Q-212", decision 65, P29).
 
 ### Reading
 
 Long-form prose — a Library page's body, a generated report — reads in
 `prose-reading`: Geist Sans **16/1.65** in the **720px** measure (`max-w-reading`, LAY-27). UI text
-stays 14/1.45. A reading view centres the column; its title is `text-reading-title`.
+stays 14/1.45. A reading view centres the column; its title is `text-display-lg`. In R2,
+`prose-document` (DS-3.3) succeeds it for a Library page: the body in `text-document` (16/28, phone
+17/28) at the 680px measure, with headings at 22/30, 18/26 and 16/24.
 
 ## Font tokens
 
 - `--font-family-sans` → Geist (UI + prose)
 - `--font-family-mono` → Geist Mono (code and identifiers; numbers use `tabular-nums` in Geist)
-- `--font-family-serif` → **Geist Serif** (Library documents only; never UI, AI text, greetings or empty states)
-- `--font-family-pixel` → **Geist Pixel** (the machine; TYP-22)
+- `--font-family-serif` → **Geist Serif** (display moments only; never a UI label)
+- `--font-family-pixel` → **Geist Pixel** (the machine: an agent working or thinking; TYP-22)
 - `--font-family-display` → Geist display tier (a split token so a display face can be retuned independently)
 
 Use the `font-sans`, `font-mono`, `font-serif`, `font-pixel`, `font-heading` (bridged from
@@ -233,9 +265,9 @@ the runtime font tokens in your global stylesheet (with system fallbacks):
 }
 ```
 
-An app that shows the serif or the pixel face loads them from the `geist` package (≥1.10:
-Geist Serif, and Geist Pixel Square) and binds them to `--font-family-serif` and
-`--font-family-pixel` the same way.
+An app that shows the serif or the pixel face loads them from the `geist` package (≥1.10: Geist
+Serif, and Geist Pixel Square) and binds them to `--font-family-serif` and `--font-family-pixel`
+the same way.
 
 <Callout type="info">
   This is the **one-file override** point: a consuming app supplies its own
@@ -245,6 +277,6 @@ Geist Serif, and Geist Pixel Square) and binds them to `--font-family-serif` and
 </Callout>
 
 <DoDont
-  do="Use the stock steps and let the ramp supply tracking and leading — text-sm product body, text-base prose, text-sm font-medium labels, tabular-nums for numbers, font-mono for code and identifiers, sentence case throughout."
-  dont="Write your own tracking-*, an arbitrary text-[13px], an uppercase transform, or mono for running prose."
+  do="Use the stock steps and the named ones — text-sm product body, text-small for 13px, text-chat for a thread, text-sm font-medium labels, tabular-nums for numbers, the serif only for a display moment."
+  dont="Write your own tracking-*, an arbitrary text-[13px], an uppercase transform, mono for running prose, or a serif label or button."
 />
