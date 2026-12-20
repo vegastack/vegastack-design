@@ -1138,10 +1138,16 @@ test("in a grid: typing on a cell of any type opens its editor holding every typ
   // The test browser's locale (en-US) writes the month first.
   await userEvent.keyboard("2/5/2026{Enter}");
   await vi.waitFor(() => expect(commits.at(-1)).toEqual(["due", "2026-12-05"]));
+  // The committed editor closes (and hands focus back) after the commit: wait for that before the
+  // next cell takes keys, as the sections above do, or a key lands in the closing editor.
+  await vi.waitFor(() => expect(editing()).toBeNull());
 
   // A date that isn't one stays open, marked invalid; Escape leaves the value as it was.
   cell("due").focus();
-  await userEvent.keyboard("q{Enter}");
+  await userEvent.keyboard("q");
+  await vi.waitFor(() => expect(dateField()?.value).toBe("q"));
+  await expect.element(dateField()!).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
   await vi.waitFor(() =>
     expect(dateField()?.getAttribute("aria-invalid")).toBe("true"),
   );
