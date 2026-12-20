@@ -48,6 +48,23 @@ stroke in the agent's colour (`--agent`, else the unread blue), never three colo
   file="components/preview/illustration.tsx"
 />
 
+### Drawing on
+
+`animate="draw"` draws the strokes on in path order, then fades the accent in, once, over
+`duration-draw` (800ms). `animate="erase"` runs it back as the drawing leaves, accent first, over
+`duration-draw-exit` (400ms); unmount it in `onAnimateEnd`. A re-render never replays it: only a
+remount does, so put it on an empty state's first view or a check-in moment, never on a list that
+re-renders. Under reduced motion the drawing only fades.
+
+```tsx
+<Illustration name="sketch-inbox" animate="draw" />
+```
+
+<ComponentPreview
+  name="illustrationDraw"
+  file="components/preview/illustration.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -59,7 +76,9 @@ stroke in the agent's colour (`--agent`, else the unread blue), never three colo
 
 - Every drawing is decorative (`aria-hidden`): the empty state's title and description, or the
   message, say what it shows.
-- Nothing moves; the sketch's wobble is a still filter.
+- Still by default; the sketch's wobble is a still filter. `animate` draws it on or erases it once,
+  never loops, keeps its size (no layout shift) and stays `aria-hidden`; under reduced motion it
+  only fades.
 
 <StatesTested name="illustration" />
 

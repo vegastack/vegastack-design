@@ -88,6 +88,26 @@ Keep the accent to about 15% of the drawing's area: one object, not the scene.
 - An illustration is decoration: the words beside it carry the meaning, so it stays
   `aria-hidden`. One illustration per view.
 
+## Motion
+
+Still by default. `animate="draw"` draws a drawing on once: the strokes in path order on the
+generated stroke timeline, then the accent fades in (`duration-draw`, 800ms). `animate="erase"`
+runs it back as it leaves, accent first (`duration-draw-exit`, 400ms); unmount it in `onAnimateEnd`.
+
+- **When:** an empty state's first view, a check-in moment arriving. **Never** on a list's
+  re-render, a tab switch back, a hover, or two drawings at once in one view.
+- **Rules:** once, never looping (MOT-18 keeps the one sanctioned loop for the empty composer); no
+  bounce or scale; no layout shift; the drawing stays `aria-hidden`. Timing comes only from the
+  timeline and the tokens: never hand-tune a delay per drawing. A new or redrawn drawing gets its
+  timeline from `pnpm gen`; the lint fails a timeline that drifted from its source.
+- **Dotted lines** (`stroke-dasharray`) keep their dots and fade in over their slot; the wobble
+  filter is untouched (it moves pixels, never a path's length).
+- **Reduced motion:** no stroke travels; the whole drawing fades in (`duration-quick`) or out
+  (`duration-quick-exit`), as MOT-5 keeps fades.
+- **Phone:** `AppIllustration` reads the same timeline (one entry per contour, the order `Path.computeMetrics` walks) from `illustrations.g.dart`
+  (`IllustrationName.strokes`) and draws each path with `PathMetric.extractPath`, timed by
+  `DesignMotion.drawMs`; reduced motion fades.
+
 ## Adding or changing one
 
 1. Start from the reference in its family: same viewBox, layers, stroke width.
@@ -112,7 +132,7 @@ Pass every line; a drawing that fails one is redrawn, not patched with a style.
 - **Honest subject:** it shows the module or moment the words name; no decorative sparkle without a
   job, no faces or people, no brand marks.
 - **Both themes:** the ink holds contrast on the page in light and dark; the dark accent is quiet.
-- **Calm:** nothing animates by default; under reduced motion nothing moves.
+- **Calm:** nothing animates by default; a draw-on runs once and under reduced motion only fades.
 
 ## On the phone
 

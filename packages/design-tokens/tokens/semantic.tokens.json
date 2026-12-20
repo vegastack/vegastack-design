@@ -2778,6 +2778,22 @@
     },
     "$description": "DS-2.6: a done row holds this long before it collapses."
   },
+  "duration-draw": {
+    "$type": "duration",
+    "$value": {
+      "value": 800,
+      "unit": "ms"
+    },
+    "$description": "R2: a hand-drawn illustration drawing itself on, once (`Illustration animate=draw`): its strokes in path order on the generated stroke timeline, then the accent fades in. Pairs with `ease-standard`."
+  },
+  "duration-draw-exit": {
+    "$type": "duration",
+    "$value": {
+      "value": 400,
+      "unit": "ms"
+    },
+    "$description": "R2: the same drawing erasing itself (`animate=erase`), accent first, strokes in reverse; an exit is never slower than its enter. Pairs with `ease-exit`."
+  },
   "duration-stagger-step": {
     "$type": "duration",
     "$value": {

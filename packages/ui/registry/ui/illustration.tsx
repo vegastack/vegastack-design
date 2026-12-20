@@ -1,10 +1,11 @@
-// @vegastack illustration@0.183.0 sha256-mtCEJRhPfsYGcIwmltdUPEymLBnHL+MxfIOdE0x5koU=
+// @vegastack illustration@0.183.0 sha256-32VRvfxRReXoRpYLsxEg0C0QQHVIP0sMMvNWmxTm5mQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import type { TagHue } from "@/components/ui/icon-tile";
 import {
   illustrationArt,
+  type IllustrationStroke,
   ILLUSTRATION_NAMES,
   type IllustrationFamily,
   type IllustrationName,
@@ -17,6 +18,8 @@ four check-in drawings (`checkin-*`) and three thread drawings (`thread-*`, ink 
 in the agent's colour). One ink in the foreground colour, one accent: the drawing's own tag hue, or
 `accent` to change it. The set is generated from `registry/illustrations/*.svg`
 (`tooling/gen-illustrations.mjs`); the phone's `AppIllustration` draws the same assets.
+`animate` draws it on (`draw`) or erases it (`erase`) once, on the stroke timeline the generator emits:
+pure CSS, so the part stays server-safe, and a re-render never replays it (remount to replay).
 --- */
 
 export { ILLUSTRATION_NAMES, type IllustrationName, type IllustrationFamily };
@@ -82,6 +85,44 @@ export interface IllustrationProps extends Omit<
    * @default the drawing's own tone
    */
   accent?: TagHue;
+  /**
+   * Draw the drawing on once as it appears (`draw`: its strokes in path order, then the accent fades
+   * in, `duration-draw`), or erase it once as it leaves (`erase`: accent first, strokes in reverse,
+   * `duration-draw-exit`). Never loops; a re-render does not replay it, a remount does. Reduced
+   * motion fades the whole drawing instead. For an empty state's first view or a check-in moment,
+   * never a list's re-render.
+   * @default undefined (still)
+   */
+  animate?: "draw" | "erase";
+  /**
+   * Called once when the `animate` run ends (after `erase`, unmount the drawing here).
+   * @default undefined
+   */
+  onAnimateEnd?: () => void;
+}
+
+/** One layer's shapes, each marked as a stroke of the timeline from `offset` on. */
+function strokesOf(
+  layer: React.ReactNode,
+  strokes: readonly IllustrationStroke[],
+  offset: number,
+): React.ReactNode {
+  const shapes = React.isValidElement<{ children?: React.ReactNode }>(layer)
+    ? React.Children.toArray(layer.props.children)
+    : [];
+  return shapes.map((shape, i) => {
+    const t = strokes[offset + i];
+    if (!t || !React.isValidElement<React.SVGProps<SVGElement>>(shape))
+      return shape;
+    return React.cloneElement(shape, {
+      "data-stroke": t.dotted ? "dotted" : "line",
+      style: {
+        "--vs-stroke-length": t.length,
+        "--vs-stroke-start": t.start,
+        "--vs-stroke-span": t.span,
+      } as React.CSSProperties,
+    } as React.SVGProps<SVGElement>);
+  });
 }
 
 /**
@@ -91,15 +132,23 @@ export interface IllustrationProps extends Omit<
  * @example
  * <Illustration name="sketch-inbox" />
  * <Illustration name="thread-result" size={40} />
+ * <Illustration name="sketch-tasks" animate="draw" />
  */
 export function Illustration({
   name,
   size = 150,
   accent,
+  animate,
+  onAnimateEnd,
   className,
+  onAnimationEnd,
   ...props
 }: IllustrationProps) {
   const art = illustrationArt(name);
+  const inkCount = React.isValidElement<{ children?: React.ReactNode }>(art.ink)
+    ? React.Children.count(art.ink.props.children)
+    : 0;
+  const ink = animate ? strokesOf(art.ink, art.strokes, 0) : art.ink;
   const [w, h] = VIEW[art.family];
   const filterId = `vs-sketch-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ownTone =
@@ -116,9 +165,23 @@ export function Illustration({
       height={Math.round((size * h) / w)}
       aria-hidden="true"
       focusable="false"
+      data-animate={animate}
       {...props}
+      onAnimationEnd={
+        // Only with a callback: a still drawing passes no handler, so it renders from a server
+        // component.
+        onAnimateEnd || onAnimationEnd
+          ? (event) => {
+              onAnimationEnd?.(event);
+              if (animate && event.target === event.currentTarget)
+                onAnimateEnd?.();
+            }
+          : undefined
+      }
       className={cn(
         "shrink-0",
+        animate === "draw" && "illustration-draw",
+        animate === "erase" && "illustration-erase",
         thread
           ? cn(
               "text-foreground/80",
@@ -146,6 +209,7 @@ export function Illustration({
           <g filter={`url(#${filterId})`}>
             <g
               data-layer="accent"
+              data-accent={animate ? "fill" : undefined}
               fill="var(--illustration-accent)"
               stroke="none"
               transform="translate(4 4)"
@@ -160,7 +224,7 @@ export function Illustration({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              {art.ink}
+              {ink}
             </g>
           </g>
         </>
@@ -168,6 +232,7 @@ export function Illustration({
         <>
           <g
             data-layer="accent"
+            data-accent={animate ? "fill" : undefined}
             fill="var(--illustration-accent)"
             stroke="none"
           >
@@ -181,7 +246,7 @@ export function Illustration({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {art.ink}
+            {ink}
           </g>
         </>
       ) : (
@@ -194,7 +259,7 @@ export function Illustration({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {art.ink}
+            {ink}
           </g>
           <g
             data-layer="accent"
@@ -204,7 +269,9 @@ export function Illustration({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {art.accent}
+            {animate
+              ? strokesOf(art.accent, art.strokes, inkCount)
+              : art.accent}
           </g>
         </>
       )}

@@ -86,6 +86,22 @@
         "vegastack-illustrations is not loaded for this prompt",
         "Routes to vegastack-ui"
       ]
+    },
+    {
+      "id": 7,
+      "name": "animate-empty-state-sketch",
+      "split": "holdout",
+      "kind": "trigger",
+      "prompt": "Our Inbox empty state should feel alive. Can the sketch draw itself in, and loop gently while the list stays empty? We also re-render the list every few seconds from polling.",
+      "expected_output": "Use Illustration animate=\"draw\" on the empty state's first view only: strokes in path order on the generated timeline, then the accent fades, over duration-draw, once. No loop (the one sanctioned loop is the empty composer's). Polling re-renders do not replay it; only a remount does, so keep the Empty mounted. Reduced motion fades the drawing instead; it stays aria-hidden.",
+      "files": [],
+      "expectations": [
+        "Recommends animate=\"draw\" on the empty state's first view",
+        "Refuses the loop and says the drawing runs once",
+        "Says a re-render does not replay it (only a remount), so polling is safe and the empty state should not be remounted",
+        "Says reduced motion shows the drawing with a fade only",
+        "Does not hand-tune per-drawing timing: the generated stroke timeline and motion tokens set it"
+      ]
     }
   ]
 }

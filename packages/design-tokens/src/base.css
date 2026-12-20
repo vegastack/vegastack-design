@@ -343,6 +343,20 @@
   ) {
     animation-duration: var(--duration-quick) !important;
   }
+  /* A hand-drawn illustration drawing on or erasing (`Illustration animate`): no stroke travels, the
+   * whole drawing fades in or out instead. Its strokes and accent hold their drawn state (a zeroed
+   * erase would snap them hidden and fade an empty frame). */
+  :is(.illustration-draw, .illustration-erase) * {
+    animation: none !important;
+  }
+  .illustration-draw {
+    animation: vs-illustration-in var(--duration-quick) var(--motion-ease-enter)
+      both !important;
+  }
+  .illustration-erase {
+    animation: vs-illustration-out var(--duration-quick-exit)
+      var(--motion-ease-exit) both !important;
+  }
   /* The same for a part that enters and leaves by a TRANSITION (Base UI's starting and ending
    * styles: Sheet, Drawer, Toast). It marks the element `data-reduced-motion="fade"` and writes its
    * travel times `--motion-travel` (zero above) and its closed opacity as `--motion-travel` where

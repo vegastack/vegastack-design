@@ -1715,6 +1715,103 @@
   animation: vs-flash var(--duration-layout) var(--motion-ease-standard);
 }
 
+/* illustration-draw / illustration-erase — a hand-drawn illustration drawing itself on, or erasing
+ * itself, once (R2; `Illustration animate`). The part puts one of them on the <svg>, marks each stroke
+ * `data-stroke` ("line", or "dotted" for a stroke-dasharray dot line) with its generated timeline
+ * (`--vs-stroke-length`, `--vs-stroke-start`, `--vs-stroke-span`; tooling/gen-illustrations.mjs) and
+ * a fill accent `data-accent="fill"`. A line draws by its dash offset; the dash is 2 units longer
+ * than the measured length and the gap 8, so a round cap never peeks out before its turn. The <svg>
+ * itself holds still for the whole window (its `animationend` is the run's end); under reduced
+ * motion base.css turns that hold into a plain fade (MOT-5) and every stroke lands at once.
+ * ------------------------------------------------------------------------- */
+@keyframes vs-draw-stroke {
+  from {
+    stroke-dashoffset: calc(var(--vs-stroke-length) + 6);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vs-erase-stroke {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: calc(var(--vs-stroke-length) + 6);
+  }
+}
+/* Two names for one hold: switching draw → erase on a mounted drawing must start a NEW root
+ * animation, or its `animationend` (the run's end) never comes. */
+@keyframes vs-illustration-hold-draw {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vs-illustration-hold-erase {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vs-illustration-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vs-illustration-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility illustration-draw {
+  animation: vs-illustration-hold-draw var(--duration-draw) linear both;
+  & [data-stroke] {
+    animation: vs-draw-stroke calc(var(--duration-draw) * var(--vs-stroke-span))
+      var(--motion-ease-standard)
+      calc(var(--duration-draw) * var(--vs-stroke-start)) both;
+  }
+  & [data-stroke="line"] {
+    stroke-dasharray: calc(var(--vs-stroke-length) + 2)
+      calc(var(--vs-stroke-length) + 8);
+  }
+  & [data-stroke="dotted"] {
+    animation-name: vs-illustration-in;
+  }
+  /* The accent fades in over the window's last `duration-state`, as the last strokes land. */
+  & [data-accent="fill"] {
+    animation: vs-illustration-in var(--duration-state) var(--motion-ease-enter)
+      calc(var(--duration-draw) - var(--duration-state)) both;
+  }
+}
+
+@utility illustration-erase {
+  animation: vs-illustration-hold-erase var(--duration-draw-exit) linear both;
+  /* Reverse path order: the last stroke drawn leaves first, each running back to its start. */
+  & [data-stroke] {
+    animation: vs-erase-stroke
+      calc(var(--duration-draw-exit) * var(--vs-stroke-span))
+      var(--motion-ease-exit)
+      calc(
+        var(--duration-draw-exit) *
+          (1 - var(--vs-stroke-start) - var(--vs-stroke-span))
+      )
+      both;
+  }
+  & [data-stroke="line"] {
+    stroke-dasharray: calc(var(--vs-stroke-length) + 2)
+      calc(var(--vs-stroke-length) + 8);
+  }
+  & [data-stroke="dotted"] {
+    animation-name: vs-illustration-out;
+  }
+  & [data-accent="fill"] {
+    animation: vs-illustration-out var(--duration-quick-exit)
+      var(--motion-ease-exit) both;
+  }
+}
+
 /* motion-stagger — a list arriving (MOT-16, DS-2.13): put it on the PARENT; each direct child
  * plays `vs-enter-up` `duration-stagger-step` (20 ms) after the one before, capped at `stagger-max`
  * (8): the ninth and later share the eighth's delay. It runs once: set `data-stagger-done` on the

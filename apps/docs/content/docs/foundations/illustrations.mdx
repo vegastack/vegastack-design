@@ -12,6 +12,15 @@ same on the web and the phone.
 <Illustration name="sketch-inbox" size={150} />
 ```
 
+## The set
+
+Every drawing at its size in use. Replay draws them on again; Erase runs the exit.
+
+<ComponentPreview
+  name="illustrationGallery"
+  file="components/preview/illustration.tsx"
+/>
+
 ## Three families
 
 | Family       | Names                                                                                                                    | Grid      | Stroke            | Where                                 |
@@ -49,11 +58,28 @@ hand wobble through one shared displacement filter.
   dont="Draw a new illustration inline, scale a Lucide icon up as art, or colour both layers."
 />
 
+## How the system works
+
+1. **Families.** A drawing belongs to one family (sketch, check-in, thread), which fixes its grid,
+   stroke weight and how its accent is painted. Its name carries the family.
+2. **Rules.** Each asset is clean geometry in two layers, ink and one accent, drawn to the
+   `vegastack-illustrations` skill's spec and review rubric.
+3. **Generator.** `tooling/gen-illustrations.mjs` reads the 17 sources and writes what each platform
+   draws: the web's `illustration-art.tsx`, the phone's assets with the wobble baked in, and every
+   drawing's stroke timeline. Same sources, fixed seed: every build draws and animates the same.
+4. **Lint.** `illustration-lint` fails a drawing off its family's spec, and a stroke timeline that
+   drifted from its source.
+5. **Motion.** Still by default. `animate="draw"` draws the strokes on in path order on that
+   timeline (`duration-draw`, 800ms), then fades the accent in; `animate="erase"` runs it back
+   (`duration-draw-exit`, 400ms). Once, never looping: an empty state's first view or a check-in
+   moment. Reduced motion fades the drawing instead.
+
 ## Phone
 
 `AppIllustration` draws the same 17 assets as two layers, ink and accent, so Flutter can colour the
 accent with the agent's colour. Flutter ignores SVG filters, so the generator bakes the sketch
-wobble into the phone's paths.
+wobble into the phone's paths. The same stroke timeline ships in `illustrations.g.dart`, so the
+phone's draw-on runs on the same numbers.
 
 ## Related
 

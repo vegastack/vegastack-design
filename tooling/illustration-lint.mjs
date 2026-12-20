@@ -24,6 +24,12 @@
 //   node tooling/illustration-lint.mjs                 the registry set and the skill's references
 //   node tooling/illustration-lint.mjs <file.svg>…     the given files
 //
+// Motion (R2): every drawing's stroke timeline in the generated web art (`illustration-art.tsx`)
+// equals the one recomputed from its source (tooling/gen-illustrations.mjs `strokeTimeline`), so the
+// draw-on runs the same in every build; each drawing has one entry per stroke, every stroke has a
+// length, the starts run in path order and every stroke ends inside the window. Checked when the
+// lint runs over the registry set (no file arguments).
+//
 // It runs inside `pnpm lint`. Zero files found fails: an empty inventory means the layout moved.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
@@ -32,6 +38,7 @@ import {
   SVG_SHAPES,
   walkSvg as walk,
 } from "./lib/svg-parse.mjs";
+import { strokeLiteral, strokeTimelines } from "./gen-illustrations.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 const DEFAULT_DIRS = [
@@ -423,6 +430,42 @@ if (!files.length) {
 const problems = files.flatMap((f) =>
   lint(f).map((p) => `${relative(ROOT, f) || f}: ${p}`),
 );
+if (!args.length) problems.push(...timelineProblems());
+
+/** The generated web art's stroke timelines against the ones the sources give. */
+function timelineProblems() {
+  const out = [];
+  const artFile = "packages/ui/registry/ui/illustration-art.tsx";
+  const art = readFileSync(join(ROOT, artFile), "utf8");
+  for (const [id, want] of Object.entries(strokeTimelines())) {
+    const block = new RegExp(
+      `"${id}": \\{[\\s\\S]*?strokes: \\[([\\s\\S]*?)\\],\\n  \\}`,
+    ).exec(art);
+    if (!block) {
+      out.push(`${artFile}: ${id} has no stroke timeline (run pnpm gen)`);
+      continue;
+    }
+    // The whole block, whitespace aside, must be exactly the generated literal: an extra, missing or
+    // reshaped entry fails (no per-entry pattern to silently skip one).
+    const squash = (x) => x.replace(/\s+/g, "");
+    const literal = want.map((t) => `${strokeLiteral(t)},`).join("");
+    if (squash(block[1]) !== squash(literal))
+      out.push(
+        `${artFile}: ${id} stroke timeline drifted from its source (run pnpm gen)`,
+      );
+    let last = 0;
+    want.forEach((t, i) => {
+      if (!(t.length > 0)) out.push(`${id}: stroke ${i + 1} has no length`);
+      if (t.start < last)
+        out.push(`${id}: stroke ${i + 1} starts before the one before it`);
+      if (t.start + t.span > 1.0005)
+        out.push(`${id}: stroke ${i + 1} ends after the draw window`);
+      last = t.start;
+    });
+  }
+  return out;
+}
+
 if (problems.length) {
   console.error(
     `✗ illustration-lint: ${problems.length} problem${problems.length === 1 ? "" : "s"}`,

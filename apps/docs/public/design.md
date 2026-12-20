@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 100426
-      sha256: "2a0aed2755b4cabf183aae3c2acc8ecf3e29440a922542aebc51d37812606534"
+      bytes: 101053
+      sha256: "29fabf0c84df283e976032b55ca81302817d9b5595609e8741b75cb38827fb11"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44792
@@ -331,6 +331,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "R2: a hand-drawn illustration drawing itself on, once (`Illustration animate=draw`): its strokes in path order on the generated stroke timeline, then the accent fades in. Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "R2: the same drawing erasing itself (`animate=erase`), accent first, strokes in reverse; an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -1784,6 +1792,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "R2: a hand-drawn illustration drawing itself on, once (`Illustration animate=draw`): its strokes in path order on the generated stroke timeline, then the accent fades in. Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "R2: the same drawing erasing itself (`animate=erase`), accent first, strokes in reverse; an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
