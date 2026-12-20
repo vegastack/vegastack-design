@@ -1,4 +1,4 @@
-// @vegastack select@0.176.0 sha256-kuYQ3RM8mCqos2CspEfufPFjQx+cpjkSoUs7nROHOhs=
+// @vegastack select@0.176.0 sha256-ErkIS8efWcLBBJz52rLcyjYghxq0AO3kPQN7M8Z0rog=
 
 "use client";
 
@@ -15,8 +15,54 @@ import {
   ItemDescriptionContext,
   useItemDescriptionId,
 } from "@/components/ui/item";
+import {
+  PersonOption,
+  SearchableSelect,
+  type PersonOptionProps,
+  type SearchableSelectProps,
+} from "@/components/ui/searchable-select";
 
-const Select = SelectPrimitive.Root;
+/** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
+export type SelectSearchProps<
+  Item,
+  Multiple extends boolean | undefined = false,
+> = SearchableSelectProps<Item, Multiple> & {
+  /** A search field in the popup, over a data-fed list (`items`, `itemToStringLabel`, `itemToKey`). */
+  search: true;
+};
+
+/**
+ * `Select` — the root of a select (Base UI's `Select.Root`, composed with `SelectTrigger`,
+ * `SelectContent` and `SelectItem`). With `search` it is the data-fed picker instead: one full-width
+ * trigger that reads like a select, a search field inside the popup, a check on the selected row,
+ * optional clear, create, groups, remote search and load more (absorbs `SearchableSelect`, DS-2.29).
+ *
+ * @example
+ * <Select search items={people} itemToStringLabel={(p) => p.name} itemToKey={(p) => p.id}
+ *   value={owner} onValueChange={setOwner} placeholder="Choose an owner" />
+ */
+// The search overload comes first, so `React.ComponentProps<typeof Select>` (the last overload)
+// stays the root's props.
+function Select<Item, Multiple extends boolean | undefined = false>(
+  props: SelectSearchProps<Item, Multiple>,
+): React.JSX.Element;
+function Select<Value, Multiple extends boolean | undefined = false>(
+  props: SelectPrimitive.Root.Props<Value, Multiple> & { search?: false },
+): React.JSX.Element;
+function Select(
+  props:
+    | (SelectPrimitive.Root.Props<unknown, boolean | undefined> & {
+        search?: false;
+      })
+    | SelectSearchProps<unknown, boolean | undefined>,
+): React.JSX.Element {
+  if (props.search) {
+    const { search: _search, ...rest } = props;
+    return <SearchableSelect {...rest} />;
+  }
+  const { search: _search, ...rest } = props;
+  return <SelectPrimitive.Root {...rest} />;
+}
 
 // API-24: the default (outline) trigger takes its width from its parent like every form control;
 // `ghost` is the inline tier — content width, no border at rest and the border on hover; focus
@@ -321,3 +367,7 @@ export {
   SelectTrigger,
   SelectValue,
 };
+
+// The person row `Select search` draws from `itemToSecondaryLabel`/`itemToAvatar`, for a list of
+// your own (DS-2.29: it moves here with the searchable picker in R2).
+export { PersonOption, type PersonOptionProps };

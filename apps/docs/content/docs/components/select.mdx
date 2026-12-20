@@ -167,6 +167,17 @@ never looks like an empty list.
 </SelectContent>
 ```
 
+### Search
+
+`search` turns the select into the data-fed picker for a long list: pass `items`,
+`itemToStringLabel` and `itemToKey` instead of children, and the popup gets a search field over a
+filtered list, a check on the selected row and an optional clear. It takes `multiple`, groups
+(`groupBy`), people rows (`itemToAvatar`, `itemToSecondaryLabel`), Add option (`onCreateOption`),
+remote search (`remote`, `onSearchChange`) and load more. It replaces `SearchableSelect`, which
+stays for one release and retires in R2. On a phone, prefer `search` over the native select.
+
+<ComponentPreview name="selectSearch" file="components/preview/select.tsx" />
+
 ### States
 
 The trigger's rest, invalid and disabled chrome, closed.

@@ -81,10 +81,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..5586375 100644
+index e8a22e1..bb72503 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,20 +1,52 @@
+@@ -1,20 +1,98 @@
 -"use client"
 +"use client";
  
@@ -106,8 +106,54 @@ index e8a22e1..5586375 100644
 +  ItemDescriptionContext,
 +  useItemDescriptionId,
 +} from "@/components/ui/item";
++import {
++  PersonOption,
++  SearchableSelect,
++  type PersonOptionProps,
++  type SearchableSelectProps,
++} from "@/components/ui/searchable-select";
 +
-+const Select = SelectPrimitive.Root;
++/** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
++export type SelectSearchProps<
++  Item,
++  Multiple extends boolean | undefined = false,
++> = SearchableSelectProps<Item, Multiple> & {
++  /** A search field in the popup, over a data-fed list (`items`, `itemToStringLabel`, `itemToKey`). */
++  search: true;
++};
++
++/**
++ * `Select` — the root of a select (Base UI's `Select.Root`, composed with `SelectTrigger`,
++ * `SelectContent` and `SelectItem`). With `search` it is the data-fed picker instead: one full-width
++ * trigger that reads like a select, a search field inside the popup, a check on the selected row,
++ * optional clear, create, groups, remote search and load more (absorbs `SearchableSelect`, DS-2.29).
++ *
++ * @example
++ * <Select search items={people} itemToStringLabel={(p) => p.name} itemToKey={(p) => p.id}
++ *   value={owner} onValueChange={setOwner} placeholder="Choose an owner" />
++ */
++// The search overload comes first, so `React.ComponentProps<typeof Select>` (the last overload)
++// stays the root's props.
++function Select<Item, Multiple extends boolean | undefined = false>(
++  props: SelectSearchProps<Item, Multiple>,
++): React.JSX.Element;
++function Select<Value, Multiple extends boolean | undefined = false>(
++  props: SelectPrimitive.Root.Props<Value, Multiple> & { search?: false },
++): React.JSX.Element;
++function Select(
++  props:
++    | (SelectPrimitive.Root.Props<unknown, boolean | undefined> & {
++        search?: false;
++      })
++    | SelectSearchProps<unknown, boolean | undefined>,
++): React.JSX.Element {
++  if (props.search) {
++    const { search: _search, ...rest } = props;
++    return <SearchableSelect {...rest} />;
++  }
++  const { search: _search, ...rest } = props;
++  return <SelectPrimitive.Root {...rest} />;
++}
 +
 +// API-24: the default (outline) trigger takes its width from its parent like every form control;
 +// `ghost` is the inline tier — content width, no border at rest and the border on hover; focus
@@ -145,7 +191,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-@@ -24,24 +56,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+@@ -24,24 +102,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
        className={cn("flex flex-1 text-start", className)}
        {...props}
      />
@@ -187,7 +233,7 @@ index e8a22e1..5586375 100644
        )}
        {...props}
      >
-@@ -52,7 +97,7 @@ function SelectTrigger({
+@@ -52,7 +143,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -196,7 +242,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectContent({
-@@ -63,12 +108,43 @@ function SelectContent({
+@@ -63,12 +154,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -241,7 +287,7 @@ index e8a22e1..5586375 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +153,61 @@ function SelectContent({
+@@ -77,21 +199,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -309,7 +355,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectLabel({
-@@ -101,10 +217,10 @@ function SelectLabel({
+@@ -101,10 +263,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -322,7 +368,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectItem({
-@@ -112,27 +228,31 @@ function SelectItem({
+@@ -112,27 +274,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -373,7 +419,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +262,13 @@ function SelectSeparator({
+@@ -142,10 +308,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -389,7 +435,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +280,13 @@ function SelectScrollUpButton({
+@@ -157,14 +326,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -407,7 +453,7 @@ index e8a22e1..5586375 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +298,13 @@ function SelectScrollDownButton({
+@@ -176,14 +344,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -425,9 +471,13 @@ index e8a22e1..5586375 100644
  }
  
  export {
-@@ -197,4 +318,4 @@ export {
+@@ -197,4 +364,8 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,
 -}
 +};
++
++// The person row `Select search` draws from `itemToSecondaryLabel`/`itemToAvatar`, for a list of
++// your own (DS-2.29: it moves here with the searchable picker in R2).
++export { PersonOption, type PersonOptionProps };

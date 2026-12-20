@@ -1,4 +1,4 @@
-// @vegastack filter-bar-managed@0.176.0 sha256-hKzV+hpAVnDLBooYZcZUg9YknfS18cy205A90FRCqGU=
+// @vegastack filter-bar-managed@0.176.0 sha256-MtIz4fxBkw83Dz8ppOXzcpUYP3Lx+m1UMpqJ20b4d20=
 
 "use client";
 
@@ -21,15 +21,12 @@ import {
 } from "@/components/ui/use-async-search";
 import { parseCalendarDay, toCalendarDay } from "@/lib/date-time";
 import {
-  SearchableSelect,
-  type SearchableSelectProps,
-} from "@/components/ui/searchable-select";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  type SelectSearchProps,
 } from "@/components/ui/select";
 
 /* ---
@@ -225,7 +222,7 @@ export interface FilterBuilderProps<V = unknown> {
    */
   labels?: Partial<FilterBuilderLabels>;
   /**
-   * The condition row's field picker: a `Select`, or a `SearchableSelect` for a long vocabulary.
+   * The condition row's field picker: a `Select`, or a `Select search` for a long vocabulary.
    * @default "select"
    */
   fieldPicker?: "select" | "searchable";
@@ -236,7 +233,7 @@ export interface FilterBuilderProps<V = unknown> {
    */
   fieldPickerProps?: Partial<
     Omit<
-      SearchableSelectProps<FilterField<V>>,
+      Omit<SelectSearchProps<FilterField<V>>, "search">,
       "value" | "onValueChange" | "multiple" | "id" | "aria-label"
     >
   >;
@@ -630,7 +627,7 @@ type FilterOption = { value: string; label: string };
 /** Above this many options, one-option picking gets a search field. */
 const SEARCHABLE_OPTIONS = 7;
 
-/** The `SearchableSelect` face both option editors share: an inline `sm` trigger. */
+/** The `Select search` face both option editors share: an inline `sm` trigger. */
 const optionPicker = {
   itemToKey: (o: FilterOption) => o.value,
   itemToStringLabel: (o: FilterOption) => o.label,
@@ -642,7 +639,7 @@ const optionPicker = {
 } as const;
 
 /**
- * One option from the field's `options`: a `Select` up to seven options, a `SearchableSelect`
+ * One option from the field's `options`: a `Select` up to seven options, a `Select search`
  * above seven.
  *
  * @example
@@ -663,7 +660,8 @@ export function OptionValueEditor<V>({
   const options = field.options ?? [];
   if (options.length > SEARCHABLE_OPTIONS)
     return (
-      <SearchableSelect<FilterOption>
+      <Select<FilterOption>
+        search
         {...optionPicker}
         items={options}
         value={options.find((o) => o.value === value) ?? null}
@@ -709,7 +707,7 @@ export function OptionValueEditor<V>({
 
 /**
  * Several options from the field's `options` (a `list` operator — "is any of"), on a
- * `SearchableSelect multiple`. Commits the chosen values in option order, or `undefined` when
+ * `Select search multiple`. Commits the chosen values in option order, or `undefined` when
  * none.
  *
  * @example
@@ -730,7 +728,8 @@ export function OptionsValueEditor<V>({
   const options = field.options ?? [];
   const selected = Array.isArray(value) ? (value as string[]) : [];
   return (
-    <SearchableSelect<FilterOption, true>
+    <Select<FilterOption, true>
+      search
       {...optionPicker}
       multiple
       items={options}
@@ -1090,7 +1089,8 @@ export function FilterBuilder<V = unknown>({
               className="flex min-w-0 flex-wrap items-center gap-2"
             >
               {fieldPicker === "searchable" ? (
-                <SearchableSelect<FilterField<V>>
+                <Select<FilterField<V>>
+                  search
                   items={vocabulary}
                   itemToKey={(f) => f.key}
                   itemToStringLabel={(f) => f.label}
@@ -1667,7 +1667,8 @@ export function LinkValueEditor<V>({
     ? { value: chosen.id, label: chosen.label }
     : null;
   return (
-    <SearchableSelect<FilterRecordOption>
+    <Select<FilterRecordOption>
+      search
       {...optionPicker}
       remote
       items={search.items}
