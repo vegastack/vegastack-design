@@ -56,11 +56,16 @@ test("Escape closes it and focus goes back to what opened it", async () => {
   await expect
     .element(screen.getByRole("dialog", { name: "Side thread" }))
     .toBeInTheDocument();
-  // Focus inside the panel (the composer's editor loads lazily here), then Escape.
+  // The composer's editor loads lazily and takes focus (autoFocus) a frame after it mounts; an
+  // Escape sent before that lands in the editor, which keeps it. Wait for its focus, then move
+  // focus to ✕ and press Escape there.
+  await expect.element(screen.getByRole("textbox")).toHaveFocus();
   screen.container
     .querySelector<HTMLElement>('[aria-label="Close side thread"]')!
     .focus();
   await userEvent.keyboard("{Escape}");
-  expect(screen.container.querySelector('[data-slot="side-chat"]')).toBeNull();
+  await expect
+    .poll(() => screen.container.querySelector('[data-slot="side-chat"]'))
+    .toBeNull();
   await expect.element(opener).toHaveFocus();
 });
