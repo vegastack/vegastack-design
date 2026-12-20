@@ -339,3 +339,22 @@ export function collapsibleRtl(): ReactNode {
     </DirectionProvider>
   );
 }
+
+export function collapsibleDisclosure(): ReactNode {
+  return (
+    <Wrapper>
+      <Collapsible className="w-full max-w-sm">
+        <p className="text-sm">
+          Quote 2281 for the Harbour Street retrofit, 46 fixtures.
+        </p>
+        <CollapsibleTrigger variant="disclosure">
+          Show line items
+        </CollapsibleTrigger>
+        <CollapsibleContent gap={2}>
+          <p className="text-sm">24 x Linear 120 cm, 4000 K</p>
+          <p className="text-sm">22 x Downlight 90 mm, 3000 K</p>
+        </CollapsibleContent>
+      </Collapsible>
+    </Wrapper>
+  );
+}

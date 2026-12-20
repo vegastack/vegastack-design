@@ -7,6 +7,7 @@ import { Wrapper } from "./wrapper";
 import {
   Card,
   CardAction,
+  CardSkeleton,
   CardContent,
   CardDescription,
   CardFooter,
@@ -336,7 +337,11 @@ export function cardPattern(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 items-start gap-6 bg-background md:grid-cols-2">
       {(["grain", "dots", "iso", "mesh"] as const).map((pattern) => (
-        <Card key={pattern} pattern={pattern} className="py-5 [--card-spacing:--spacing(5)]">
+        <Card
+          key={pattern}
+          pattern={pattern}
+          className="py-5 [--card-spacing:--spacing(5)]"
+        >
           <RecordCardBody />
         </Card>
       ))}
@@ -351,11 +356,19 @@ export function cardLink(): ReactNode {
       <Card
         href="#halo"
         lift
-        media={<img src={COVER} alt="" className="aspect-video w-full object-cover" />}
+        media={
+          <img
+            src={COVER}
+            alt=""
+            className="aspect-video w-full object-cover"
+          />
+        }
       >
         <CardHeader>
           <CardTitle>Halo Hotels</CardTitle>
-          <CardDescription>Lobby rollout · 3 scenes, 14 fixtures</CardDescription>
+          <CardDescription>
+            Lobby rollout · 3 scenes, 14 fixtures
+          </CardDescription>
         </CardHeader>
       </Card>
       <Card href="#kestrel" surface="plain" lift>
@@ -366,6 +379,35 @@ export function cardLink(): ReactNode {
           </CardDescription>
         </CardHeader>
       </Card>
+    </Wrapper>
+  );
+}
+
+export function cardBodyGap(): ReactNode {
+  return (
+    <Wrapper>
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Stairwell B</CardTitle>
+          <CardDescription>Emergency lighting, level 2</CardDescription>
+        </CardHeader>
+        <CardContent gap={2}>
+          <p className="text-sm">12 fixtures, all on the 3-hour battery.</p>
+          <p className="text-sm text-muted-foreground">
+            Last tested 14 Nov, next test due 14 Feb.
+          </p>
+        </CardContent>
+      </Card>
+    </Wrapper>
+  );
+}
+
+export function cardSkeleton(): ReactNode {
+  return (
+    <Wrapper>
+      <div aria-busy className="w-full max-w-sm">
+        <CardSkeleton description lines={3} />
+      </div>
     </Wrapper>
   );
 }

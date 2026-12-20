@@ -6,6 +6,7 @@ import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/settings-row` (dogfoods the registry) → auto-scanned.
 import {
   SettingsCard,
+  SettingsCardContent,
   SettingsMatrix,
   SettingsRow,
   SettingsSection,
@@ -402,6 +403,25 @@ export function settingsRowMeta(): ReactNode {
             </Button>
           </SettingsRow>
         ))}
+      </SettingsCard>
+    </Wrapper>
+  );
+}
+
+export function settingsCardContent(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsCard className="mx-auto w-full max-w-md">
+        <SettingsCardContent>
+          These alerts are always on for the Harbour Street site: a fixture that
+          fails its monthly test notifies the facilities team.
+        </SettingsCardContent>
+        <SettingsRow
+          label="Weekend digest"
+          description="One summary email on Monday."
+        >
+          <Switch defaultChecked aria-label="Weekend digest" />
+        </SettingsRow>
       </SettingsCard>
     </Wrapper>
   );

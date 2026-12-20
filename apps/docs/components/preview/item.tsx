@@ -26,6 +26,7 @@ import {
   ItemDescription,
   ItemFooter,
   ItemGroup,
+  ItemSkeleton,
   ItemGroupLabel,
   ItemHeader,
   ItemMedia,
@@ -841,6 +842,49 @@ export function itemGroupEntries(): ReactNode {
             </Button>
           </ItemActions>
         </Item>
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+export function itemTitleLines(): ReactNode {
+  const rows = [
+    {
+      title:
+        "Replace the emergency lighting in stairwell B before the fire inspection on Friday",
+      lines: 2 as const,
+      description: "Facilities · due 14 Dec",
+    },
+    {
+      title:
+        "Replace the emergency lighting in stairwell B before the fire inspection on Friday",
+      lines: 1 as const,
+      description: "Facilities · due 14 Dec",
+    },
+  ];
+  return (
+    <Wrapper className="block max-w-sm">
+      <ItemGroup aria-label="Tasks">
+        {rows.map((row) => (
+          <Item key={row.lines}>
+            <ItemContent>
+              <ItemTitle lines={row.lines}>{row.title}</ItemTitle>
+              <ItemDescription>{`${row.description} · lines={${row.lines}}`}</ItemDescription>
+            </ItemContent>
+          </Item>
+        ))}
+      </ItemGroup>
+    </Wrapper>
+  );
+}
+
+export function itemSkeleton(): ReactNode {
+  return (
+    <Wrapper className="block max-w-sm">
+      <ItemGroup aria-busy>
+        {[0, 1, 2].map((i) => (
+          <ItemSkeleton key={i} media description trailing />
+        ))}
       </ItemGroup>
     </Wrapper>
   );

@@ -24,6 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 
 /*
@@ -495,6 +496,46 @@ export function shapeRows(): ReactNode {
           </TableBody>
         </Table>
       </figure>
+    </Wrapper>
+  );
+}
+
+export function tableNumeric(): ReactNode {
+  const rows = [
+    ["Linear 120 cm, 4000 K", "240", "$38.50"],
+    ["Downlight 90 mm, 3000 K", "96", "$21.00"],
+    ["Track spot 12 W, 2700 K", "1,150", "$17.25"],
+  ];
+  return (
+    <Wrapper>
+      <Table className="max-w-md">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Fixture</TableHead>
+            <TableHead numeric>In stock</TableHead>
+            <TableHead numeric>Unit price</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(([name, stock, price]) => (
+            <TableRow key={name}>
+              <TableCell>{name}</TableCell>
+              <TableCell numeric>{stock}</TableCell>
+              <TableCell numeric>{price}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Wrapper>
+  );
+}
+
+export function tableSkeleton(): ReactNode {
+  return (
+    <Wrapper>
+      <div aria-busy className="w-full max-w-md">
+        <TableSkeleton rows={4} columns={3} />
+      </div>
     </Wrapper>
   );
 }

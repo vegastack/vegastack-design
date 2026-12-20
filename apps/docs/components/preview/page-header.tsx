@@ -5,7 +5,11 @@ import { MoreVertical } from "lucide-react";
 // Copied INTO apps/docs via `shadcn add @vegastack/page-header` (dogfoods the registry) → auto-scanned.
 import { FilterRow, ListFacet } from "@/components/ui/filter-row";
 import { ListToolbar } from "@/components/ui/list-toolbar";
-import { PageHeader } from "@/components/ui/page-header";
+import {
+  PageHeader,
+  PageHeaderSkeleton,
+  RowPageSkeleton,
+} from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -246,6 +250,46 @@ export function pageHeaderTabs(): ReactNode {
           onValueChange: (next) => setView(next as "list" | "board"),
         }}
       />
+    </Wrapper>
+  );
+}
+
+export function pageHeaderToolbar(): ReactNode {
+  const [query, setQuery] = useState("");
+  return (
+    <Wrapper className="block">
+      <PageHeader
+        title="Fixtures"
+        description="Every luminaire on the Harbour Street retrofit."
+        toolbar={{
+          search: {
+            value: query,
+            onValueChange: setQuery,
+            placeholder: "Search fixtures",
+          },
+          primary: <Button>New fixture</Button>,
+        }}
+      />
+    </Wrapper>
+  );
+}
+
+export function pageHeaderSkeleton(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div aria-busy>
+        <PageHeaderSkeleton description toolbar />
+      </div>
+    </Wrapper>
+  );
+}
+
+export function rowPageSkeleton(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <div aria-busy>
+        <RowPageSkeleton rows={4} />
+      </div>
     </Wrapper>
   );
 }

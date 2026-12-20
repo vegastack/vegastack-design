@@ -36,3 +36,23 @@ function LinkProviderDemo() {
     </Wrapper>
   );
 }
+
+export function linkProviderQuiet(): ReactNode {
+  return (
+    <Wrapper>
+      <LinkProvider navigate={() => {}} origin={ORIGIN}>
+        <p className="text-sm">
+          Quote for{" "}
+          <AppLink href="/companies/12" variant="quiet">
+            Northlight Electrical
+          </AppLink>
+          , owned by{" "}
+          <AppLink href="/people/4" variant="quiet">
+            Priya Raman
+          </AppLink>
+          .
+        </p>
+      </LinkProvider>
+    </Wrapper>
+  );
+}

@@ -103,6 +103,22 @@ aligned with the card inset. When that content sits above a footer, add `-mb-(--
 
 <ComponentPreview name="cardSpacing" file="components/preview/card.tsx" />
 
+### Body gap
+
+`CardContent` (LAY-34) stacks its children in a column 16px apart, so the app never re-stacks it
+with `flex flex-col gap-4`. `gap` (`0`, `2`, `3`, `4` or `6`; default `4`) picks another step. The
+same holds for `SheetBody`, `ResponsiveDialogBody`, `CollapsibleContent` and `TabsContent`.
+
+<ComponentPreview name="cardBodyGap" file="components/preview/card.tsx" />
+
+### Loading
+
+`CardSkeleton` (API-67) is a card's placeholder on the card's own surface and padding: a title bar,
+a description bar with `description`, and `lines` (2) lines of body. `size` is the card's, as
+`Card`'s. Name the loading region with `aria-busy`.
+
+<ComponentPreview name="cardSkeleton" file="components/preview/card.tsx" />
+
 ### Image
 
 Add an image before the card header to create a card with an image. The root drops its top padding

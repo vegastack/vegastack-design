@@ -168,6 +168,23 @@ first line by the same rule, in every row. Rows in a group are separated by spac
 
 <ComponentPreview name="itemLines" file="components/preview/item.tsx" />
 
+### Title lines
+
+`ItemTitle` takes one line and ends in an ellipsis; `lines={2}` (LAY-34) lets a title that is plain
+text take two before it clips, for names that carry the meaning ("Replace the emergency lighting
+in stairwell B"). `ItemContent` is `min-w-0`, so a long title truncates instead of pushing the
+trailing parts out of the row.
+
+<ComponentPreview name="itemTitleLines" file="components/preview/item.tsx" />
+
+### Loading
+
+`ItemSkeleton` (API-67) is a row's placeholder at the row's own `size`: a media box when `media`
+is set, a title bar, a description bar with `description` and a trailing fact with `trailing`.
+Inside an `ItemGroup` it is a list item, as a row is; name the loading region with `aria-busy`.
+
+<ComponentPreview name="itemSkeleton" file="components/preview/item.tsx" />
+
 ### Link rows in a group
 
 An `Item` rendered as a link or a button inside an `ItemGroup` keeps its own role: the `listitem`

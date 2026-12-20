@@ -83,6 +83,18 @@ element with a forwarded ref and a `data-slot` for styling and targeting:
 
 All three are flat named exports — there is no dotted namespace.
 
+### Content that is not a row
+
+`SettingsCard` has one look (DS-2.31): a tonal card on the surface, with no edge, and `variant` is
+ignored until R2. Its rows have no dividers; they part by their own spacing. Content that is not a
+row — a paragraph, a list, a preview — goes in `SettingsCardContent`, padded as a row is so it
+lines up with the rows around it.
+
+<ComponentPreview
+  name="settingsCardContent"
+  file="components/preview/settings-row.tsx"
+/>
+
 ### Settings layouts
 
 A card grouping a mix of rows — a `Switch`, a `Select`, and another `Switch`:
@@ -219,6 +231,13 @@ Each row of `rows`:
 <ApiTable
   path="../../packages/ui/registry/ui/settings-row.tsx"
   name="SettingsCardProps"
+/>
+
+### SettingsCardContent
+
+<ApiTable
+  path="../../packages/ui/registry/ui/settings-row.tsx"
+  name="SettingsCardContentProps"
 />
 
 ### SettingsSection

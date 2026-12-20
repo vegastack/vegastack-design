@@ -378,3 +378,17 @@ export function shapeInPage(): ReactNode {
     </Wrapper>
   );
 }
+
+export function buttonInline(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <Input aria-label="Fixture name" defaultValue="Linear 120 cm" />
+        <div className="flex items-center justify-between text-xs">
+          <Button variant="inline">Add a note</Button>
+          <Button variant="inline">Clear</Button>
+        </div>
+      </div>
+    </Wrapper>
+  );
+}

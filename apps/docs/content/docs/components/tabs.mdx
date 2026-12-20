@@ -145,6 +145,11 @@ tab in either direction without a second rule.
 
 <ComponentPreview name="tabsRtl" file="components/preview/tabs.tsx" />
 
+### Panel gap
+
+`TabsContent` is a column 16px apart (LAY-34); `gap` (`0`, `2`, `3`, `4` or `6`) picks another step,
+so a panel's blocks are never re-stacked with `flex flex-col gap-N`.
+
 ### With counts
 
 A count goes inside the trigger, after the label, so it is part of the tab's accessible name. Show
