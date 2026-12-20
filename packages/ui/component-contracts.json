@@ -27770,7 +27770,7 @@
       "registryType": "registry:ui",
       "title": "Entry List",
       "summary": "A short, compact list of plain entries in a sheet, dialog or popover: a line of text, its muted details and small actions at its end.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.25.64",
       "family": "display",
       "wave": "Data display",
@@ -28684,7 +28684,6 @@
         "@vegastack/popover",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
@@ -28700,7 +28699,8 @@
         "@vegastack/contact-value",
         "@vegastack/email-input",
         "@vegastack/phone-input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/select"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -30108,7 +30108,6 @@
         "@vegastack/input",
         "@vegastack/number-field",
         "@vegastack/people-picker",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search"
@@ -30580,7 +30579,6 @@
         "@vegastack/input",
         "@vegastack/number-field",
         "@vegastack/people-picker",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search"
@@ -30976,10 +30974,10 @@
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu"
+        "@vegastack/add-filter-menu",
+        "@vegastack/select"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -36810,6 +36808,10 @@
       "dataAttributes": {
         "ItemGroup": {
           "attributes": [
+            {
+              "name": "data-size",
+              "values": []
+            },
             {
               "name": "data-slot",
               "values": ["item-group"]
@@ -46145,11 +46147,11 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/popover",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/use-async-search",
         "@vegastack/icon-tile",
-        "@vegastack/members-stack"
+        "@vegastack/members-stack",
+        "@vegastack/select"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.43.0",
@@ -55222,7 +55224,7 @@
       "registryType": "registry:ui",
       "title": "Searchable Select",
       "summary": "The Select-shaped Combobox preset: a full-width trigger, an in-panel search field, a tick on the selected row (matched by key, so async options tick too), a standard person option (name plus muted email, both searched) and an optional clear control. Single or multiple, controlled through value/onValueChange.",
-      "status": "stable",
+      "status": "deprecated",
       "since": "0.7.0",
       "family": "form",
       "wave": "Forms/editing",
@@ -55543,6 +55545,33 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "PersonOption",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PersonOptionProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SelectSearchProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/select.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -55612,7 +55641,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/item",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/searchable-select"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",

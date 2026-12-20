@@ -1,8 +1,9 @@
-// @vegastack filter-row@0.176.0 sha256-GHdbzT+QP5D5wdbyp4vrj7qnWygyLpKyep02VXCFc/c=
+// @vegastack filter-row@0.176.0 sha256-+pDyzngqcaNyu3sC/VTsyBHYw91Hrd68BhYfAE5Qm5w=
 
 "use client";
 
 import * as React from "react";
+import { Select, type SelectSearchProps } from "@/components/ui/select";
 import {
   Check,
   ChevronDown,
@@ -20,10 +21,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  SearchableSelect,
-  type SearchableSelectProps,
-} from "@/components/ui/searchable-select";
 import {
   PeoplePickerContent,
   type PeoplePickerListProps,
@@ -827,7 +824,7 @@ function FacetAiMark({ inline = false }: { inline?: boolean }) {
  * ListFacet
  * ----------------------------------------------------------------------------------------------*/
 
-/** `ListFacet`'s own props, on top of the `SearchableSelect` props it passes through. */
+/** `ListFacet`'s own props, on top of the `Select search` props it passes through. */
 export interface ListFacetOwnProps<Item> {
   /**
    * The facet's name, in sentence case ("Status", "Due date"). An unset facet reads just this;
@@ -879,12 +876,12 @@ export interface ListFacetOwnProps<Item> {
 /** Options at or below this count show no search box on a `ListFacet` (unless `searchable` says otherwise). */
 const FACET_SEARCH_THRESHOLD = 7;
 
-/** Props accepted by `ListFacet`: `SearchableSelect`'s, minus the trigger face it owns. */
+/** Props accepted by `ListFacet`: `Select search`'s, minus the trigger face it owns. */
 export type ListFacetProps<
   Item,
   Multiple extends boolean | undefined = false,
 > = Omit<
-  SearchableSelectProps<Item, Multiple>,
+  Omit<SelectSearchProps<Item, Multiple>, "search">,
   | "renderItem"
   | "renderValue"
   | "renderTriggerValue"
@@ -901,7 +898,7 @@ export type ListFacetProps<
   ListFacetOwnProps<Item>;
 
 /**
- * `ListFacet` — one filter on `SearchableSelect`, as a pill chip (`rounded-capsule`) at the row's height. Unset,
+ * `ListFacet` — one filter on `Select search`, as a pill chip (`rounded-capsule`) at the row's height. Unset,
  * it is quiet and reads its label ("Status ▾"). Set, the same chip is tinted: "Status: Open", then
  * "Status: 2" from two values (the values on hover and ticked in the popover), still with its ▾ —
  * no ×: the dropdown clears it (untick the values, or its "Clear Status" option under the list).
@@ -1002,7 +999,8 @@ export function ListFacet<Item, Multiple extends boolean | undefined = false>({
       className="inline-flex min-w-0 shrink-0 items-center gap-0.5"
     >
       <span className="relative inline-flex min-w-0">
-        <SearchableSelect<Item, Multiple>
+        <Select<Item, Multiple>
+          search
           {...select}
           onValueChange={onValueChange}
           ref={ref}

@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.176.0 sha256-MyECRc05mfkN3QlT8ht7kdSVXyGIredm0bROozUM/1c=
+// @vegastack searchable-select@0.176.0 sha256-CbZBG2OT+FHDRmIhQkyA+APFLoH2ui9gHQYTMDmthao=
 
 "use client";
 
@@ -484,6 +484,8 @@ function OptionSkeletons({
 }
 
 /**
+ * @deprecated Use `<Select search …>` with the same props (DS-2.29). Retires in R2.
+ *
  * `SearchableSelect` — a searchable, single-select picker that looks like a `Select` and behaves
  * like a `Combobox`: a full-width trigger showing the current selection, a panel with a search
  * field at its head, filtered rows with a check on the selected one, and an optional clear control.

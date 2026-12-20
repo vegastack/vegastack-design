@@ -1,8 +1,9 @@
-// @vegastack field-cell@0.178.0 sha256-m3fvjL6USMip199EeClBQxv7soyRFZe+/ZoTpDf84zY=
+// @vegastack field-cell@0.178.0 sha256-iuVJRwYW/bRii5TGdoH2cxIU53mk7vO9xleWteBs28A=
 
 "use client";
 
 import * as React from "react";
+import { Select } from "@/components/ui/select";
 import { cn } from "@vegastack/design";
 import { FieldCounter } from "@/components/ui/field";
 import {
@@ -55,7 +56,6 @@ import {
 } from "@/components/ui/people-picker";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { NoNameCards, PersonName } from "@/components/ui/person-hover-card";
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import { plainName } from "@/lib/person-name";
 import {
   PropertyLabel,
@@ -1595,7 +1595,8 @@ function RecordLinkEditor({
   );
   const search = useAsyncSearch(loader);
   return (
-    <SearchableSelect<FieldLinkTarget, true>
+    <Select<FieldLinkTarget, true>
+      search
       multiple
       remote
       defaultSearch={defaultSearch}
@@ -1668,7 +1669,7 @@ function DateTimeEditor({
  * `FieldInput` — a field's editor as a plain form control, for a row panel, a record's Fields
  * group or a form: text and long text (the `TextEdit` editor), numbers through `NumberField`
  * (locale-aware, so "1,5" is 1.5 where the comma is the decimal), dates and date-times, choices on
- * `SearchableSelect` (with Add option when `onCreateOption`), a checkbox, people on `PeoplePicker`,
+ * `Select search` (with Add option when `onCreateOption`), a checkbox, people on `PeoplePicker`,
  * records on an async search, and URLs, emails and phones checked as typed. Read-only types render
  * their display.
  *
@@ -1897,7 +1898,8 @@ export function FieldInput({
       if (type === "multi_choice") {
         const ids = Array.isArray(value) ? (value as string[]) : [];
         return (
-          <SearchableSelect<FieldChoiceOption, true>
+          <Select<FieldChoiceOption, true>
+            search
             {...common}
             multiple
             value={options.filter((option) => ids.includes(option.id))}
@@ -1906,7 +1908,8 @@ export function FieldInput({
         );
       }
       return (
-        <SearchableSelect<FieldChoiceOption>
+        <Select<FieldChoiceOption>
+          search
           {...common}
           // Cleared like a date: a control on the field while an option is chosen.
           clearable
@@ -2114,7 +2117,8 @@ function ChoiceCellEditor({
   };
   if (multiple)
     return (
-      <SearchableSelect<FieldChoiceOption, true>
+      <Select<FieldChoiceOption, true>
+        search
         {...common}
         multiple
         value={chosen}
@@ -2122,7 +2126,8 @@ function ChoiceCellEditor({
       />
     );
   return (
-    <SearchableSelect<FieldChoiceOption>
+    <Select<FieldChoiceOption>
+      search
       {...common}
       // A single choice is cleared from its own list: the cell is the trigger, so there is no
       // clear control to put on it.

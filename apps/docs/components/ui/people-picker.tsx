@@ -1,4 +1,4 @@
-// @vegastack people-picker@0.176.0 sha256-sS8FOlrbRrNbxmh8hZ+bLFZiQendrgYIsitXNJwJ9y0=
+// @vegastack people-picker@0.176.0 sha256-pwR3mIqsn/Nb5RGLAQjcNTV6+oc4s+eWyiG2Vk+cLoQ=
 
 "use client";
 
@@ -33,7 +33,7 @@ import {
   AgentName,
   PersonName,
 } from "@/components/ui/person-hover-card";
-import { PersonOption } from "@/components/ui/searchable-select";
+import { PersonOption } from "@/components/ui/select";
 import { plainAgentName, plainName } from "@/lib/person-name";
 import {
   Popover,

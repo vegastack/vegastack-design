@@ -1,4 +1,4 @@
-// @vegastack item@0.176.0 sha256-D+K9KjEpYgTFquF3QuqD+ZrpCnvaVDUQZ1P0H4UkhkU=
+// @vegastack item@0.176.0 sha256-IUJIs7+ZIPaQgtB/OlPZXs2FD4dtHN/+tVF69hHPp4A=
 
 "use client";
 
@@ -21,13 +21,26 @@ import { TruncationFocusProvider } from "@/components/ui/truncated-text";
  */
 const ItemGroupContext = React.createContext(false);
 
+/** DS-2.29: the size a group gives its rows (`ItemGroup size`); an `Item`'s own `size` wins. */
+const ItemGroupSizeContext = React.createContext<
+  "default" | "sm" | "xs" | undefined
+>(undefined);
+
 function ItemGroup({
   className,
   children,
   ref,
   variant = "default",
+  size,
   ...props
 }: React.ComponentProps<"div"> & {
+  /**
+   * The size of the rows inside (an `Item`'s own `size` wins). `xs` (DS-2.29, absorbs `EntryList`):
+   * a short list of plain entries in a sheet, a dialog or a popover — 14px text, muted details and
+   * small actions at the end of each line, rows flush with the container and 4px apart.
+   * @default undefined (each row's own size)
+   */
+  size?: "default" | "sm" | "xs";
   /**
    * `flush` (API-37, LAY-20): rows bled 8px into the enclosing card's padding (`-mx-2`, each row
    * `px-2`), so a row's text lines up with the card's own content while its hover fill stops 8px
@@ -65,17 +78,22 @@ function ItemGroup({
       role="list"
       data-slot="item-group"
       data-variant={variant}
+      data-size={size}
       className={cn(
         "group/item-group flex flex-col",
         variant === "flush"
           ? "-mx-2 w-auto gap-px"
-          : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+          : size === "xs"
+            ? "w-full min-w-0 gap-1 [&_[data-slot=item]]:px-0 [&_[data-slot=item]]:py-0.5"
+            : "w-full gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
         className,
       )}
       {...props}
     >
       <ItemGroupContext.Provider value={true}>
-        {children}
+        <ItemGroupSizeContext.Provider value={size}>
+          {children}
+        </ItemGroupSizeContext.Provider>
       </ItemGroupContext.Provider>
     </div>
   );
@@ -126,7 +144,7 @@ const itemVariants = cva(
 function Item({
   className,
   variant = "default",
-  size = "default",
+  size: sizeProp,
   render,
   children,
   highlighted = false,
@@ -142,6 +160,8 @@ function Item({
     media?: React.ReactNode;
   }) {
   const inGroup = React.useContext(ItemGroupContext);
+  const groupSize = React.useContext(ItemGroupSizeContext);
+  const size = sizeProp ?? groupSize ?? "default";
   // A11Y-7 (amended): a row rendered as anything but a `div` — a link, a button — owns a role
   // of its own, and `listitem` would overwrite it. Such a row keeps its role and the `listitem`
   // moves to a wrapper instead. Its truncated cells (`TruncatedText`, `RelativeTime`) are not

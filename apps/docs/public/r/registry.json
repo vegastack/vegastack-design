@@ -2490,10 +2490,10 @@
         "@vegastack/people-picker",
         "@vegastack/popover",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/toast",
         "@vegastack/use-media-query",
-        "@vegastack/add-filter-menu"
+        "@vegastack/add-filter-menu",
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -2506,7 +2506,7 @@
         "whenToUse": "The filters a ListToolbar's Filter tool opens: facets, applied chips, the AI note.",
         "whenNotToUse": "A single search box, or a condition builder (FilterBuilder in a dialog).",
         "version": "0.176.0",
-        "integrity": "sha256-GHdbzT+QP5D5wdbyp4vrj7qnWygyLpKyep02VXCFc/c="
+        "integrity": "sha256-+pDyzngqcaNyu3sC/VTsyBHYw91Hrd68BhYfAE5Qm5w="
       }
     },
     {
@@ -3822,7 +3822,6 @@
         "@vegastack/popover",
         "@vegastack/property-list",
         "@vegastack/relative-time",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
         "@vegastack/spinner",
         "@vegastack/text-edit",
@@ -3838,7 +3837,8 @@
         "@vegastack/contact-value",
         "@vegastack/email-input",
         "@vegastack/phone-input",
-        "@vegastack/contact-values"
+        "@vegastack/contact-values",
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -3856,7 +3856,7 @@
         "whenToUse": "Showing or editing a typed field value — a table's cells, a row panel, a record page's custom fields — so every surface shows and edits a type the same way.",
         "whenNotToUse": "A single untyped inline edit (EditableCell), or a form field with its own validation and layout (Field + the control).",
         "version": "0.178.0",
-        "integrity": "sha256-m3fvjL6USMip199EeClBQxv7soyRFZe+/ZoTpDf84zY="
+        "integrity": "sha256-iuVJRwYW/bRii5TGdoH2cxIU53mk7vO9xleWteBs28A="
       }
     },
     {
@@ -4069,7 +4069,6 @@
         "@vegastack/input",
         "@vegastack/number-field",
         "@vegastack/people-picker",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search"
@@ -4085,7 +4084,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.176.0",
-        "integrity": "sha256-hKzV+hpAVnDLBooYZcZUg9YknfS18cy205A90FRCqGU="
+        "integrity": "sha256-MtIz4fxBkw83Dz8ppOXzcpUYP3Lx+m1UMpqJ20b4d20="
       }
     },
     {
@@ -4109,7 +4108,6 @@
         "@vegastack/input",
         "@vegastack/number-field",
         "@vegastack/people-picker",
-        "@vegastack/searchable-select",
         "@vegastack/select",
         "@vegastack/sortable-list",
         "@vegastack/use-async-search"
@@ -4125,7 +4123,7 @@
         "whenToUse": "Editing a filter or a rule as data: nested and/or groups, or flat condition rules (allowGroups={false}) with a sentence summary, host-injected fields and typed value editors.",
         "whenNotToUse": "A presentational chip row over host-owned filter state (filter-bar), or free-text search (Input in a toolbar).",
         "version": "0.182.0",
-        "integrity": "sha256-8KU9IAaLU3D3eyFJC3j+ZYZRH3dt+K61sX+zoroIk/U="
+        "integrity": "sha256-+5UKK+q4bsCfb6MxZxDxC7hS83Ly7e+Q0QmIwlxwbdY="
       }
     },
     {
@@ -17602,10 +17600,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group.",
+        "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.176.0",
-        "integrity": "sha256-D+K9KjEpYgTFquF3QuqD+ZrpCnvaVDUQZ1P0H4UkhkU="
+        "integrity": "sha256-IUJIs7+ZIPaQgtB/OlPZXs2FD4dtHN/+tVF69hHPp4A="
       }
     },
     {
@@ -18052,9 +18050,9 @@
       ],
       "meta": {
         "whenToUse": "A handful of plain lines inside a panel — what changed, who was asked, the edits since a date — with their details and small actions.",
-        "whenNotToUse": "Rows that are targets themselves (Item), records with columns (DataList), facts under a title (MetaLine).",
+        "whenNotToUse": "Deprecated (DS-2.29): use ItemGroup size=\"xs\" with Items; retires in R2. Rows that are targets themselves (Item), records with columns (DataList), facts under a title (MetaLine).",
         "version": "0.176.0",
-        "integrity": "sha256-p7y7fmQpM2yIezB/6URmN8jaj/aP8B5PTm8Pz8fJK2c="
+        "integrity": "sha256-RYs48xAa7fNQdrBtTUd8U8G+hexMzK/I2Zz5UBMipdI="
       }
     },
     {
@@ -18856,9 +18854,9 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/popover",
-        "@vegastack/searchable-select",
         "@vegastack/skeleton",
-        "@vegastack/use-async-search"
+        "@vegastack/use-async-search",
+        "@vegastack/select"
       ],
       "files": [
         {
@@ -18871,7 +18869,7 @@
         "whenToUse": "Choose a person (assignee, owner, manager), an agent, or several people and groups (members of a group or space, a share invite), or filter by person — every people picker.",
         "whenNotToUse": "Type free-form tokens such as emails (ChipInput), or pick non-person records (SearchableSelect).",
         "version": "0.176.0",
-        "integrity": "sha256-sS8FOlrbRrNbxmh8hZ+bLFZiQendrgYIsitXNJwJ9y0="
+        "integrity": "sha256-pwR3mIqsn/Nb5RGLAQjcNTV6+oc4s+eWyiG2Vk+cLoQ="
       }
     },
     {
@@ -19798,9 +19796,9 @@
       ],
       "meta": {
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
-        "whenNotToUse": "A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
+        "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.176.0",
-        "integrity": "sha256-MyECRc05mfkN3QlT8ht7kdSVXyGIredm0bROozUM/1c="
+        "integrity": "sha256-CbZBG2OT+FHDRmIhQkyA+APFLoH2ui9gHQYTMDmthao="
       }
     },
     {
@@ -19882,7 +19880,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/item",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/searchable-select"
       ],
       "files": [
         {
@@ -19892,10 +19891,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description.",
+        "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.176.0",
-        "integrity": "sha256-kuYQ3RM8mCqos2CspEfufPFjQx+cpjkSoUs7nROHOhs="
+        "integrity": "sha256-ErkIS8efWcLBBJz52rLcyjYghxq0AO3kPQN7M8Z0rog="
       }
     },
     {
