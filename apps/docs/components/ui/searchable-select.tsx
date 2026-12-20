@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.176.0 sha256-QYCJBIv1ZLafek15W/TGV7PARsQN2KY1LmOBkCSQpUg=
+// @vegastack searchable-select@0.176.0 sha256-Vyd10/wESIO/3PC+Aopww57niwMVBDMbDzFk+hiIvVI=
 
 "use client";
 
@@ -43,7 +43,7 @@ import { Spinner } from "@/components/ui/spinner";
  * is its context. Select search and RecordPicker draw the same row.
  */
 const PICKER_SEARCH =
-  "mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
+  "m-1.5 mb-1 flex h-9 shrink-0 items-center gap-2 rounded-item px-2.5 text-small text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0";
 const PICKER_SEARCH_INPUT =
   "min-h-6 min-w-0 flex-1 bg-transparent text-small text-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 

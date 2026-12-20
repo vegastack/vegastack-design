@@ -761,12 +761,30 @@ export function itemLines(): ReactNode {
   );
 }
 
-/** API-65 and API-66: a mark in the `media` slot; the time gives way to ⋯ on hover or focus. */
+/**
+ * API-65 and API-66: a mark in the `media` slot; the time gives way to ⋯ on hover or focus, and on
+ * touch a long press on the row opens the same menu.
+ */
 export function itemMediaTrailing(): ReactNode {
   const more = (name: string) => (
-    <Button variant="ghost" size="icon-xs" aria-label={`More for ${name}`}>
-      <MoreHorizontalIcon />
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`More for ${name}`}
+          />
+        }
+      >
+        <MoreHorizontalIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem>Open</DropdownMenuItem>
+        <DropdownMenuItem>Copy link</DropdownMenuItem>
+        <DropdownMenuItem>Add to favourites</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
   return (
     <Wrapper className="block">
@@ -774,7 +792,6 @@ export function itemMediaTrailing(): ReactNode {
         <Item
           size="sm"
           media={<FileTile name="Q3 forecast.xlsx" aria-hidden />}
-          render={<a href="#forecast" />}
         >
           <ItemContent>
             <ItemTitle>Q3 forecast.xlsx</ItemTitle>
@@ -783,11 +800,7 @@ export function itemMediaTrailing(): ReactNode {
             2h
           </ItemTrailing>
         </Item>
-        <Item
-          size="sm"
-          media={<Logo name="Halo Hotels" aria-hidden />}
-          render={<a href="#halo" />}
-        >
+        <Item size="sm" media={<Logo name="Halo Hotels" aria-hidden />}>
           <ItemContent>
             <ItemTitle>Halo Hotels</ItemTitle>
           </ItemContent>
@@ -795,11 +808,7 @@ export function itemMediaTrailing(): ReactNode {
             Mon
           </ItemTrailing>
         </Item>
-        <Item
-          size="sm"
-          media={<IconTile icon={<FlagIcon />} tone="green" />}
-          render={<a href="#task" />}
-        >
+        <Item size="sm" media={<IconTile icon={<FlagIcon />} tone="green" />}>
           <ItemContent>
             <ItemTitle>Send Halo the lobby fixture schedule</ItemTitle>
           </ItemContent>
