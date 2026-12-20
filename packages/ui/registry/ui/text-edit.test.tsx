@@ -6931,11 +6931,17 @@ test("a restricted mention — by its id or by the provider — is never named o
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
   // Make task on the line with a restricted mention: its name and the title handed over.
-  await userEvent.hover(items[2]!.querySelector("p")!);
+  const line = items[2]!.querySelector("p")!;
+  await userEvent.hover(line);
+  // A change to the document hides the hover controls until the pointer moves again (by design),
+  // and the keystrokes above can still be landing a transaction under load: keep moving over the
+  // line until Make task shows, as a real pointer would.
   const make = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-make-task"]',
     );
+    if (!found)
+      line.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
     expect(found).not.toBeNull();
     return found!;
   });
