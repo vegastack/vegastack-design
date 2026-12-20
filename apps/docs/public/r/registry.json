@@ -29978,7 +29978,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-Opy56H1y6EtyS43FdVpiYQE7o/f7jkHvbulz1uXv6fM="
+        "integrity": "sha256-BpKV7m19ERn9cIDiiTtwB3mWm7hkT5ZzfGsDcP7Ix6A="
       }
     },
     {
@@ -30152,7 +30152,7 @@
         "whenToUse": "Any search or filter box.",
         "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-XaKTvs0zFUeAJrtJFggdH7HUfjOLOtLjUwaNm4MkG7Q="
+        "integrity": "sha256-P12t36ECQcu+92QsdQ7HyllAGd8n3FhjzlQe3Y+ljj0="
       }
     }
   ]

@@ -23,9 +23,19 @@ const trigger = (value: ReactNode, fill: "sure" | "check" = "sure") => (
 );
 
 const PEOPLE = [
-  { id: "priya", label: "Priya Nair", meta: "Owns Halo Hotels", section: "Likely" },
+  {
+    id: "priya",
+    label: "Priya Nair",
+    meta: "Owns Halo Hotels",
+    section: "Likely",
+  },
   { id: "me", label: "Me", meta: "You, if it's yours", section: "Likely" },
-  { id: "rohit", label: "Rohit Shah", meta: "Sales · Pune", section: "Everyone" },
+  {
+    id: "rohit",
+    label: "Rohit Shah",
+    meta: "Sales · Pune",
+    section: "Everyone",
+  },
   { id: "meera", label: "Meera Iyer", meta: "Purchase", section: "Everyone" },
 ].map((p) => ({
   ...p,
@@ -69,6 +79,7 @@ function PickBodiesExample() {
   const [channel, setChannel] = useState("email");
   const [due, setDue] = useState<Date | { from: Date; to: Date }>(day(2));
   const [amount, setAmount] = useState<number | null>(250000);
+  const [discount, setDiscount] = useState<number | null>(12);
   const [length, setLength] = useState(2);
   const [tone, setTone] = useState({ x: 0.7, y: 0.3 });
   const [colour, setColour] = useState("brand");
@@ -107,6 +118,20 @@ function PickBodiesExample() {
           presets={[150000, 250000, 400000]}
           value={amount}
           onValueChange={setAmount}
+        />
+      </Pick>
+      <Pick
+        trigger={trigger("12%", "check")}
+        question="Which discount?"
+        current="12%"
+        onSomethingElse={() => {}}
+      >
+        <PickAmount
+          unit="percent"
+          presets={[10, 12, 15]}
+          value={discount}
+          onValueChange={setDiscount}
+          note="12% on Halo's last two quotes (Q-205, Q-212), 10% on Q-198."
         />
       </Pick>
       <Pick trigger={trigger("Medium")} question="How long?">

@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-Opy56H1y6EtyS43FdVpiYQE7o/f7jkHvbulz1uXv6fM=
+// @vegastack pick@0.183.0 sha256-BpKV7m19ERn9cIDiiTtwB3mWm7hkT5ZzfGsDcP7Ix6A=
 
 "use client";
 
@@ -753,26 +753,35 @@ export function PickDate({
 export interface PickAmountProps {
   /** From this company's and this kind of deal's history. */
   presets: readonly number[];
-  /** An ISO 4217 code: the field's symbol and the grouping. @default "INR" */
+  /** An ISO 4217 code: the field's symbol and the grouping, for `unit="currency"`. @default "INR" */
   currency?: string;
-  /** The amount, in whole units. */
+  /** Money (the currency's symbol before the figure) or a percentage (`%` after it). @default "currency" */
+  unit?: "currency" | "percent";
+  /** The line under the field: where the presets came from ("12% on Halo's last two quotes"). */
+  note?: React.ReactNode;
+  /** The amount, in whole units (or whole percent). */
   value: number | null;
   /** Called with the picked or typed amount. */
   onValueChange: (value: number) => void;
 }
 
 /**
- * `PickAmount` — presets, then a field (₹, Indian grouping).
+ * `PickAmount` — presets, then a field (₹, Indian grouping; or a `%` after the figure with
+ * `unit="percent"`), then an optional `note` saying where the presets came from.
  *
  * @example
  * <PickAmount presets={[150000, 250000]} value={amount} onValueChange={setAmount} />
+ * <PickAmount unit="percent" presets={[10, 12, 15]} note="From Halo's last quotes." value={discount} onValueChange={setDiscount} />
  */
 export function PickAmount({
   presets,
   currency = "INR",
+  unit = "currency",
+  note,
   value,
   onValueChange,
 }: PickAmountProps) {
+  const percent = unit === "percent";
   const { close, sheet } = usePickContext();
   const locale = currency === "INR" ? "en-IN" : undefined;
   const format = React.useMemo(
@@ -788,12 +797,28 @@ export function PickAmount({
     format.formatToParts(0).find((part) => part.type === "currency")?.value ??
     currency;
   const [text, setText] = React.useState(value == null ? "" : String(value));
+  const input = (layout: string) => (
+    <input
+      inputMode="numeric"
+      aria-label="Amount"
+      value={text}
+      onChange={(e) => setText(e.target.value.replace(/[^\d]/g, ""))}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && text) {
+          e.preventDefault();
+          onValueChange(Number(text));
+          close();
+        }
+      }}
+      className={cn("min-w-0 bg-transparent outline-none", layout)}
+    />
+  );
   return (
     <>
       <PickChips
         items={presets.map((amount) => ({
           id: String(amount),
-          label: format.format(amount),
+          label: percent ? `${amount}%` : format.format(amount),
           on: value === amount,
         }))}
         onPick={(id) => {
@@ -809,22 +834,38 @@ export function PickAmount({
             : "h-9 rounded-item px-2.5 text-sm",
         )}
       >
-        <span className="text-muted-foreground">{symbol}</span>
-        <input
-          inputMode="numeric"
-          aria-label="Amount"
-          value={text}
-          onChange={(e) => setText(e.target.value.replace(/[^\d]/g, ""))}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && text) {
-              e.preventDefault();
-              onValueChange(Number(text));
-              close();
-            }
-          }}
-          className="min-w-0 flex-1 bg-transparent outline-none"
-        />
+        {percent ? null : (
+          <span className="text-muted-foreground">{symbol}</span>
+        )}
+        {percent ? (
+          // A percentage's `%` follows the figure as typed: the field sits over an invisible
+          // copy of its digits, so it is exactly as wide as them, and the label's gap is taken back.
+          <span className="-me-2 grid min-w-0">
+            <span
+              aria-hidden
+              className="invisible col-start-1 row-start-1 whitespace-pre"
+            >
+              {text || " "}
+            </span>
+            {input("col-start-1 row-start-1 w-0 min-w-full")}
+          </span>
+        ) : (
+          input("flex-1")
+        )}
+        {percent ? (
+          <span className="flex-1 text-muted-foreground">%</span>
+        ) : null}
       </label>
+      {note ? (
+        <p
+          className={cn(
+            "px-2 pt-1.5 text-muted-foreground",
+            sheet ? "text-sm" : "text-xs",
+          )}
+        >
+          {note}
+        </p>
+      ) : null}
     </>
   );
 }
