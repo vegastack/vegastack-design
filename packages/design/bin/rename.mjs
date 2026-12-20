@@ -109,19 +109,42 @@ export function compileMap(map) {
     exportsMap.set(`${fm}#${fe}`, [tm, te]);
   }
   const jsx = new Map(Object.entries(map.jsx ?? {}));
+  // `module#export` → why it has no mechanical replacement: the import stays on the old module
+  // (which ships until the next release) and the run lists it for a hand edit.
+  const manual = new Map(Object.entries(map.manual ?? {}));
   const touched = new Set([
     ...modules.keys(),
     ...[...exportsMap.keys()].map((k) => k.split("#")[0]),
   ]);
-  return { modules, exports: exportsMap, jsx, touched, map };
+  return { modules, exports: exportsMap, jsx, manual, touched, map };
 }
 
 /** Where `old#name` goes: [module, export], or null when it stays. */
 export function target(compiled, mod, name) {
+  if (compiled.manual?.has(`${mod}#${name}`)) return null;
   const hit = compiled.exports.get(`${mod}#${name}`);
   if (hit) return hit;
   const m = compiled.modules.get(mod);
   return m ? [m, name] : null;
+}
+
+/**
+ * The old module's names that do not simply follow it to its new path: renamed or moved elsewhere
+ * ([old, module, export]), or kept on the old module for a hand edit ([old, old module, old]).
+ */
+export function divergent(compiled, mod) {
+  const whole = compiled.modules.get(mod);
+  const out = [];
+  for (const [key, [m, n]] of compiled.exports) {
+    const [fm, fe] = key.split("#");
+    if (fm !== mod || compiled.manual.has(key)) continue;
+    if (m !== whole || n !== fe) out.push([fe, m, n]);
+  }
+  for (const key of compiled.manual.keys()) {
+    const [fm, fe] = key.split("#");
+    if (fm === mod) out.push([fe, mod, fe]);
+  }
+  return out;
 }
 
 function readJson(file) {
@@ -307,7 +330,75 @@ function attrValue(v) {
 }
 
 /**
+ * A checker over this one file (no lib, no module resolution): it binds the file's own scopes, so
+ * a reference resolves to the declaration it means and a same-named local elsewhere never matches.
+ */
+function fileChecker(ts, sf) {
+  const host = {
+    getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
+    getDefaultLibFileName: () => "lib.d.ts",
+    writeFile() {},
+    getCurrentDirectory: () => dirname(sf.fileName),
+    getDirectories: () => [],
+    fileExists: (name) => name === sf.fileName,
+    readFile: () => undefined,
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n",
+  };
+  return ts
+    .createProgram(
+      [sf.fileName],
+      {
+        noResolve: true,
+        noLib: true,
+        allowJs: true,
+        noEmit: true,
+        types: [],
+        jsx: ts.JsxEmit.Preserve,
+      },
+      host,
+    )
+    .getTypeChecker();
+}
+
+const MOCK_CALLS = new Set(["mock", "doMock"]);
+const PATH_CALLS = new Set([
+  "unmock",
+  "doUnmock",
+  "importActual",
+  "importMock",
+  "requireActual",
+  "requireMock",
+]);
+
+/** What a call does with its module string: "import" (binds the module), "mock", "path", or null. */
+function callKind(ts, call) {
+  const e = call.expression;
+  if (e.kind === ts.SyntaxKind.ImportKeyword) return "import";
+  if (ts.isIdentifier(e) && e.text === "require") return "import";
+  if (ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression)) {
+    const obj = e.expression.text;
+    const fn = e.name.text;
+    if ((obj === "vi" || obj === "jest") && MOCK_CALLS.has(fn)) return "mock";
+    if ((obj === "vi" || obj === "jest") && PATH_CALLS.has(fn)) return "path";
+    if (obj === "require" && fn === "resolve") return "path";
+  }
+  return null;
+}
+
+const isFunctionLike = (ts, n) =>
+  n && (ts.isArrowFunction(n) || ts.isFunctionExpression(n));
+
+/**
  * Rewrite one source text. Returns { text, changes, warnings } (text === input when nothing moved).
+ *
+ * Module paths change only in module syntax: import and export declarations, `import()`,
+ * `require()`, `import("…")` types and vi/jest module calls. A module object (a namespace import,
+ * a dynamic import's result) is followed through the file's own scopes: its members are renamed
+ * with the path only when every use is a plain member read, and every member lands in one module;
+ * anything else is listed for a hand edit and left as it was (the old module ships until the next
+ * release, so untouched code keeps compiling).
  */
 export function rewriteCode(ts, text, file, compiled, ui) {
   const kind = /\.tsx$|\.jsx$/u.test(file)
@@ -327,12 +418,32 @@ export function rewriteCode(ts, text, file, compiled, ui) {
   const imported = importedNames(ts, sf);
   const bound = (n) => declared.has(n) || imported.has(n);
   const renames = new Map(); // local name → new local name
-  const jsxLocals = new Map(); // local name → props to add
-  const namespaces = new Map(); // namespace local → old module
+  const jsxBySymbol = new Map(); // binding symbol → props the map adds where it renders
+  const bindings = []; // module objects: namespace imports and dynamic imports
+  let checker;
+  const symbolOf = (id) =>
+    (checker ??= fileChecker(ts, sf)).getSymbolAtLocation(id);
 
   const edit = (start, end, replacement) =>
     edits.push({ start, end, replacement });
   const quote = (lit) => text[lit.getStart(sf)];
+  const at = (node) =>
+    `${file}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`;
+  const editPath = (lit, mod, to) => {
+    const q = quote(lit);
+    edit(
+      lit.getStart(sf),
+      lit.getEnd(),
+      `${q}${respec(lit.text, mod, to)}${q}`,
+    );
+  };
+  const manualNote = (node, mod, name) => {
+    const why = compiled.manual.get(`${mod}#${name}`);
+    if (why)
+      warnings.push(
+        `${at(node)}: ${name} stays on ${mod} (${why}); move it by hand before the old part is retired`,
+      );
+  };
 
   for (const st of sf.statements) {
     const isImport = ts.isImportDeclaration(st);
@@ -355,10 +466,27 @@ export function rewriteCode(ts, text, file, compiled, ui) {
         c?.namedBindings && ts.isNamespaceImport(c.namedBindings)
           ? c.namedBindings
           : null;
-      if (!c || (!named && !c.name)) {
-        // side-effect import or namespace import: the module moves whole
+      if (c?.name) {
+        warnings.push(`${at(st)}: default import from ${mod}; edit by hand`);
+        continue;
+      }
+      if (ns) {
+        // decided with its uses, below
+        bindings.push({
+          mod,
+          path: st.moduleSpecifier,
+          what: "namespace import",
+          node: st,
+          decl: ns.name,
+          symbol: symbolOf(ns.name),
+          selections: [],
+          opaque: false,
+        });
+        continue;
+      }
+      if (!named) {
+        // side-effect import: the module moves whole
         const to = compiled.modules.get(mod);
-        if (ns) namespaces.set(ns.name.text, mod);
         if (to) {
           edit(
             st.moduleSpecifier.getStart(sf),
@@ -366,14 +494,7 @@ export function rewriteCode(ts, text, file, compiled, ui) {
             specFor(to),
           );
           changes.push(`import ${mod} → ${to}`);
-        } else if (ns)
-          warnings.push(
-            `${file}: namespace import of ${mod} whose exports move; edit by hand`,
-          );
-        continue;
-      }
-      if (c.name) {
-        warnings.push(`${file}: default import from ${mod}; edit by hand`);
+        }
         continue;
       }
       const groups = new Map(); // module → [specifier text]
@@ -382,6 +503,7 @@ export function rewriteCode(ts, text, file, compiled, ui) {
         const importedName = (el.propertyName ?? el.name).text;
         const local = el.name.text;
         const hasAlias = Boolean(el.propertyName);
+        manualNote(el, mod, importedName);
         const t = target(compiled, mod, importedName) ?? [mod, importedName];
         const [toMod, toName] = t;
         if (toMod !== mod || toName !== importedName) moved = true;
@@ -400,7 +522,8 @@ export function rewriteCode(ts, text, file, compiled, ui) {
           renames.set(local, toName);
         }
         const jsxProps = compiled.jsx.get(`${mod}#${importedName}`);
-        if (jsxProps) jsxLocals.set(renames.get(local) ?? local, jsxProps);
+        const s = jsxProps && symbolOf(el.name);
+        if (s) jsxBySymbol.set(s, jsxProps);
         if (!groups.has(toMod)) groups.set(toMod, []);
         groups.get(toMod).push(piece);
       }
@@ -419,23 +542,47 @@ export function rewriteCode(ts, text, file, compiled, ui) {
 
     // re-export: `export { X } from "old"` keeps the exported name; `export *` moves whole
     const clause = st.exportClause;
+    const typeOnly = st.isTypeOnly ? "type " : "";
     if (!clause) {
       const to = compiled.modules.get(mod);
-      if (to) {
+      const odd = divergent(compiled, mod);
+      if (to && !odd.length) {
         edit(
           st.moduleSpecifier.getStart(sf),
           st.moduleSpecifier.getEnd(),
           specFor(to),
         );
         changes.push(`export * from ${mod} → ${to}`);
+      } else if (to) {
+        // the new module lacks the old names: the barrel keeps exporting them, as aliases
+        const groups = new Map();
+        for (const [old, m, n] of odd) {
+          if (!groups.has(m)) groups.set(m, []);
+          groups.get(m).push(n === old ? n : `${n} as ${old}`);
+        }
+        edit(
+          st.getStart(sf),
+          st.getEnd(),
+          [
+            `export ${typeOnly}* from ${specFor(to)};`,
+            ...[...groups].map(
+              ([m, p]) =>
+                `export ${typeOnly}{ ${p.join(", ")} } from ${specFor(m)};`,
+            ),
+          ].join("\n"),
+        );
+        changes.push(
+          `export * from ${mod} → ${to} (old names kept as aliases)`,
+        );
+        for (const [old, m] of odd) if (m === mod) manualNote(st, mod, old);
       } else
         warnings.push(
-          `${file}: export * from ${mod} whose exports move; edit by hand`,
+          `${at(st)}: export * from ${mod} whose exports move; edit by hand`,
         );
       continue;
     }
     if (!ts.isNamedExports(clause)) {
-      warnings.push(`${file}: export * as … from ${mod}; edit by hand`);
+      warnings.push(`${at(st)}: export * as … from ${mod}; edit by hand`);
       continue;
     }
     const groups = new Map();
@@ -443,6 +590,7 @@ export function rewriteCode(ts, text, file, compiled, ui) {
     for (const el of clause.elements) {
       const importedName = (el.propertyName ?? el.name).text;
       const exported = el.name.text;
+      manualNote(el, mod, importedName);
       const [toMod, toName] = target(compiled, mod, importedName) ?? [
         mod,
         importedName,
@@ -457,7 +605,6 @@ export function rewriteCode(ts, text, file, compiled, ui) {
       groups.get(toMod).push(piece);
     }
     if (!moved) continue;
-    const typeOnly = st.isTypeOnly ? "type " : "";
     edit(
       st.getStart(sf),
       st.getEnd(),
@@ -471,100 +618,312 @@ export function rewriteCode(ts, text, file, compiled, ui) {
     changes.push(`re-export from ${mod} → ${[...groups.keys()].join(", ")}`);
   }
 
-  // Dynamic imports, vi.mock/jest.mock paths and other module strings; `m.Old` after a dynamic import.
-  const dynamicLocals = new Map(); // identifier bound to a dynamic import's module object → old module
-  const renameMember = (nameNode, mod) => {
-    const t = target(compiled, mod, nameNode.text);
-    if (t && t[1] !== nameNode.text) {
-      edit(nameNode.getStart(sf), nameNode.getEnd(), t[1]);
-      changes.push(`${mod}.${nameNode.text} → ${t[1]}`);
+  // Module syntax in the body: import()/require() (bound to a module object), vi/jest calls,
+  // `import("…")` types. Any other string is data and is never touched.
+  const moduleLiteral = (n) =>
+    n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
+      ? n
+      : null;
+  const touchedModule = (lit) => {
+    const mod = lit && moduleOf(lit.text, file, ui);
+    return mod && compiled.touched.has(mod) ? mod : null;
+  };
+  const destructure = (b, pattern) => {
+    for (const el of pattern.elements) {
+      const key = el.propertyName ?? el.name;
+      if (el.dotDotDotToken || !ts.isIdentifier(key)) b.opaque = true;
+      else b.selections.push({ key, element: el });
     }
   };
-  const visit = (node) => {
+  const trackDynamic = (call, lit, mod) => {
+    const b = {
+      mod,
+      path: lit,
+      what: "dynamic import",
+      node: call,
+      selections: [],
+      opaque: false,
+    };
+    bindings.push(b);
+    let v = call;
+    while (ts.isParenthesizedExpression(v.parent)) v = v.parent;
+    const p = v.parent;
+    // import(x).then((m) => m.Old) · import(x).then(({ Old }) => …)
     if (
-      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
-      !ts.isImportDeclaration(node.parent) &&
-      !ts.isExportDeclaration(node.parent)
+      ts.isPropertyAccessExpression(p) &&
+      p.expression === v &&
+      p.name.text === "then" &&
+      ts.isCallExpression(p.parent) &&
+      p.parent.expression === p
     ) {
-      const mod = moduleOf(node.text, file, ui);
-      const to = mod && compiled.modules.get(mod);
-      if (
-        to &&
-        (node.text.startsWith(`${ui.alias}/`) || node.text.startsWith("."))
-      ) {
-        const q = quote(node);
-        edit(
-          node.getStart(sf),
-          node.getEnd(),
-          `${q}${respec(node.text, mod, to)}${q}`,
+      const cb = p.parent.arguments[0];
+      if (!isFunctionLike(ts, cb)) b.opaque = true;
+      else {
+        const param = cb.parameters[0];
+        if (!param) return;
+        if (ts.isIdentifier(param.name)) {
+          b.decl = param.name;
+          b.symbol = symbolOf(param.name);
+        } else if (ts.isObjectBindingPattern(param.name))
+          destructure(b, param.name);
+        else b.opaque = true;
+      }
+      return;
+    }
+    // const m = await import(x) · const { Old } = await import(x) · (await import(x)).Old · require
+    if (ts.isAwaitExpression(p) && p.expression === v) {
+      v = p;
+      while (ts.isParenthesizedExpression(v.parent)) v = v.parent;
+    }
+    const host = v.parent;
+    if (
+      ts.isPropertyAccessExpression(host) &&
+      host.expression === v &&
+      host.name.text !== "then"
+    ) {
+      b.selections.push({ key: host.name, member: host });
+      return;
+    }
+    if (ts.isVariableDeclaration(host) && host.initializer === v) {
+      if (ts.isIdentifier(host.name)) {
+        b.decl = host.name;
+        b.symbol = symbolOf(host.name);
+      } else if (ts.isObjectBindingPattern(host.name))
+        destructure(b, host.name);
+      else b.opaque = true;
+      return;
+    }
+    if (ts.isExpressionStatement(host)) return; // loaded for its side effects
+    b.opaque = true;
+  };
+  const objectOf = (fn) => {
+    // () => ({ … }) · async () => ({ … }) · () => { return { … } }
+    let body = fn.body;
+    if (ts.isBlock(body)) {
+      const ret = body.statements.find(ts.isReturnStatement);
+      if (body.statements.length !== 1 || !ret?.expression) return null;
+      body = ret.expression;
+    }
+    while (ts.isParenthesizedExpression(body)) body = body.expression;
+    return ts.isObjectLiteralExpression(body) ? body : null;
+  };
+  const mockCall = (call, lit, mod) => {
+    const whole = compiled.modules.get(mod);
+    const dest = whole ?? mod;
+    const factory = call.arguments[1];
+    const obj =
+      factory && isFunctionLike(ts, factory) ? objectOf(factory) : null;
+    if (factory && !obj) {
+      if (divergent(compiled, mod).length)
+        warnings.push(
+          `${at(call)}: mock of ${mod} with a factory the codemod can't read; edit by hand`,
         );
-        changes.push(`"${node.text}" → ${to}`);
+      else if (whole) {
+        editPath(lit, mod, whole);
+        changes.push(`mock ${mod} → ${whole}`);
       }
-      if (
-        mod &&
-        compiled.touched.has(mod) &&
-        ts.isCallExpression(node.parent) &&
-        node.parent.expression.kind === ts.SyntaxKind.ImportKeyword
-      ) {
-        trackDynamic(node.parent, mod);
+      return;
+    }
+    const keys = [];
+    for (const prop of obj?.properties ?? []) {
+      if (ts.isSpreadAssignment(prop)) continue;
+      const name = prop.name;
+      if (!name || !(ts.isIdentifier(name) || ts.isStringLiteral(name))) {
+        if (divergent(compiled, mod).length) {
+          warnings.push(
+            `${at(prop)}: mock of ${mod} with a computed key; edit by hand`,
+          );
+          return;
+        }
+        continue;
+      }
+      const t = target(compiled, mod, name.text) ?? [mod, name.text];
+      if (t[0] !== dest) {
+        warnings.push(
+          `${at(prop)}: mock of ${mod} provides ${name.text}, which ${
+            t[0] === mod ? "stays on" : "moves to"
+          } ${t[0]}; split the mock by hand`,
+        );
+        return;
+      }
+      keys.push([prop, name, t[1]]);
+    }
+    if (whole) {
+      editPath(lit, mod, whole);
+      changes.push(`mock ${mod} → ${whole}`);
+    }
+    for (const [prop, name, to] of keys) {
+      if (to === name.text) continue;
+      if (ts.isShorthandPropertyAssignment(prop))
+        edit(name.getStart(sf), name.getEnd(), `${to}: ${name.text}`);
+      else
+        edit(
+          name.getStart(sf),
+          name.getEnd(),
+          ts.isStringLiteral(name) ? `${quote(name)}${to}${quote(name)}` : to,
+        );
+      changes.push(`mock ${mod}.${name.text} → ${to}`);
+    }
+  };
+  const importType = (node, lit, mod) => {
+    // import("x").Name · typeof import("x").name · import("x").Name.Member
+    let q = node.qualifier;
+    while (q && ts.isQualifiedName(q)) q = q.left;
+    if (!q) {
+      bindings.push({
+        mod,
+        path: lit,
+        what: "import type",
+        node,
+        selections: [],
+        opaque: true,
+      });
+      return;
+    }
+    bindings.push({
+      mod,
+      path: lit,
+      what: "import type",
+      node,
+      selections: [{ key: q }],
+      opaque: false,
+    });
+  };
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      const how = callKind(ts, node);
+      const lit = how && moduleLiteral(node.arguments[0]);
+      const mod = touchedModule(lit);
+      if (mod && how === "import") trackDynamic(node, lit, mod);
+      else if (mod && how === "mock") mockCall(node, lit, mod);
+      else if (mod && how === "path") {
+        const to = compiled.modules.get(mod);
+        if (to) {
+          editPath(lit, mod, to);
+          changes.push(`"${lit.text}" → ${to}`);
+        }
       }
     }
     if (
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression)
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteral(node.argument.literal)
     ) {
-      const ns =
-        namespaces.get(node.expression.text) ??
-        dynamicLocals.get(node.expression.text);
-      if (ns) renameMember(node.name, ns);
-    }
-    if (ts.isQualifiedName(node) && ts.isIdentifier(node.left)) {
-      const ns = namespaces.get(node.left.text);
-      if (ns) renameMember(node.right, ns);
+      const lit = node.argument.literal;
+      const mod = touchedModule(lit);
+      if (mod) importType(node, lit, mod);
     }
     ts.forEachChild(node, visit);
   };
-  const trackDynamic = (call, mod) => {
-    // import(x).then((m) => m.Old) · import(x).then(({ Old }) => …)
-    const p = call.parent;
-    if (
-      ts.isPropertyAccessExpression(p) &&
-      p.name.text === "then" &&
-      ts.isCallExpression(p.parent)
-    ) {
-      const cb = p.parent.arguments[0];
-      const param =
-        cb && (ts.isArrowFunction(cb) || ts.isFunctionExpression(cb))
-          ? cb.parameters[0]
-          : null;
-      if (param && ts.isIdentifier(param.name))
-        dynamicLocals.set(param.name.text, mod);
-      if (param && ts.isObjectBindingPattern(param.name))
-        renameBinding(param.name, mod);
-    }
-    // const m = await import(x) · const { Old } = await import(x)
-    const aw = ts.isAwaitExpression(p) ? p : null;
-    const decl = aw && ts.isVariableDeclaration(aw.parent) ? aw.parent : null;
-    if (decl && ts.isIdentifier(decl.name))
-      dynamicLocals.set(decl.name.text, mod);
-    if (decl && ts.isObjectBindingPattern(decl.name))
-      renameBinding(decl.name, mod);
-  };
-  const renameBinding = (pattern, mod) => {
-    for (const el of pattern.elements) {
-      const key = el.propertyName ?? el.name;
-      if (!ts.isIdentifier(key)) continue;
-      const t = target(compiled, mod, key.text);
-      if (!t || t[1] === key.text) continue;
-      if (el.propertyName) edit(key.getStart(sf), key.getEnd(), t[1]);
-      else edit(key.getStart(sf), key.getEnd(), `${t[1]}: ${key.text}`);
-      changes.push(`${mod}.${key.text} → ${t[1]}`);
-    }
-  };
   visit(sf);
 
-  // References to renamed import bindings, and JSX props the map adds.
-  if (renames.size || jsxLocals.size) {
+  // Every use of a module object, resolved through the file's scopes: `m.Name` / `NS.Type` select
+  // a member; anything else (spread, passed on, `m[k]`) hands the module on unseen.
+  const bySymbol = new Map();
+  for (const b of bindings) if (b.symbol) bySymbol.set(b.symbol, b);
+  if (bySymbol.size) {
+    const names = new Set(
+      bindings.filter((b) => b.decl).map((b) => b.decl.text),
+    );
+    const uses = (node) => {
+      if (ts.isIdentifier(node) && names.has(node.text)) {
+        const b = bySymbol.get(symbolOf(node));
+        const p = node.parent;
+        if (b && node !== b.decl) {
+          if (ts.isPropertyAccessExpression(p) && p.expression === node)
+            b.selections.push({ key: p.name, member: p });
+          else if (ts.isQualifiedName(p) && p.left === node)
+            b.selections.push({ key: p.right });
+          else b.opaque = true;
+        }
+      }
+      ts.forEachChild(node, uses);
+    };
+    uses(sf);
+  }
+
+  for (const b of bindings) {
+    const whole = compiled.modules.get(b.mod);
+    const plan = [];
+    const dests = new Set();
+    for (const s of b.selections) {
+      const name = s.key.text;
+      manualNote(s.key, b.mod, name);
+      const [m, n] = target(compiled, b.mod, name) ?? [b.mod, name];
+      dests.add(m);
+      plan.push({ ...s, from: name, to: n });
+    }
+    const changed = plan.some((s) => s.to !== s.from);
+    if (b.opaque) {
+      // the module object escapes: only a pure path move is safe
+      const odd = divergent(compiled, b.mod);
+      if (whole && !odd.length) {
+        editPath(b.path, b.mod, whole);
+        changes.push(`${b.what} ${b.mod} → ${whole}`);
+      } else if (whole || changed)
+        warnings.push(
+          `${at(b.node)}: ${b.what} of ${b.mod} is used in a way the codemod can't follow, and some of its exports move; edit by hand`,
+        );
+      continue;
+    }
+    if (dests.size > 1) {
+      warnings.push(
+        `${at(b.node)}: ${b.what} of ${b.mod} reads exports that now live in different modules (${[...dests].join(", ")}); edit by hand`,
+      );
+      continue;
+    }
+    const dest = dests.size ? [...dests][0] : (whole ?? b.mod);
+    if (dest !== b.mod) {
+      editPath(b.path, b.mod, dest);
+      changes.push(`${b.what} ${b.mod} → ${dest}`);
+    }
+    for (const s of plan) {
+      const props = compiled.jsx.get(`${b.mod}#${s.from}`);
+      if (s.to !== s.from) {
+        if (s.element && !s.element.propertyName)
+          edit(s.key.getStart(sf), s.key.getEnd(), `${s.to}: ${s.from}`);
+        else edit(s.key.getStart(sf), s.key.getEnd(), s.to);
+        changes.push(`${b.mod}.${s.from} → ${s.to}`);
+      }
+      if (!props) continue;
+      if (s.element) {
+        const sym = symbolOf(s.element.name);
+        if (sym) jsxBySymbol.set(sym, props);
+        continue;
+      }
+      const tag = s.member?.parent;
+      if (
+        tag &&
+        (ts.isJsxOpeningElement(tag) || ts.isJsxSelfClosingElement(tag)) &&
+        tag.tagName === s.member
+      )
+        addProps(tag, props);
+      else if (!tag || !ts.isJsxClosingElement(tag))
+        warnings.push(
+          `${at(s.key)}: ${s.from} becomes ${s.to}, which needs ${Object.keys(props).join(", ")} where it renders; add them by hand`,
+        );
+    }
+  }
+
+  function addProps(node, props) {
+    const have = new Set(
+      node.attributes.properties
+        .filter((a) => ts.isJsxAttribute(a))
+        .map((a) => a.name.getText(sf)),
+    );
+    const add = Object.entries(props)
+      .filter(([k]) => !have.has(k))
+      .map(([k, v]) => ` ${k}${attrValue(v)}`)
+      .join("");
+    if (!add) return;
+    edit(node.tagName.getEnd(), node.tagName.getEnd(), add);
+    changes.push(
+      `<${node.tagName.getText(sf)}> +${Object.keys(props).join(", ")}`,
+    );
+  }
+
+  // References to renamed import bindings, and JSX props the map adds (by resolved binding).
+  if (renames.size || jsxBySymbol.size) {
     const refs = (node) => {
       if (ts.isIdentifier(node) && renames.has(node.text)) {
         const p = node.parent;
@@ -591,32 +950,12 @@ export function rewriteCode(ts, text, file, compiled, ui) {
         }
       }
       if (
+        jsxBySymbol.size &&
         (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
         ts.isIdentifier(node.tagName)
       ) {
-        const original =
-          [...renames].find(([, v]) => v === node.tagName.text)?.[0] ??
-          node.tagName.text;
-        const props =
-          jsxLocals.get(renames.get(node.tagName.text) ?? node.tagName.text) ??
-          jsxLocals.get(original);
-        if (props) {
-          const have = new Set(
-            node.attributes.properties
-              .filter((a) => ts.isJsxAttribute(a))
-              .map((a) => a.name.getText(sf)),
-          );
-          const add = Object.entries(props)
-            .filter(([k]) => !have.has(k))
-            .map(([k, v]) => ` ${k}${attrValue(v)}`)
-            .join("");
-          if (add) {
-            edit(node.tagName.getEnd(), node.tagName.getEnd(), add);
-            changes.push(
-              `<${node.tagName.text}> +${Object.keys(props).join(", ")}`,
-            );
-          }
-        }
+        const props = jsxBySymbol.get(symbolOf(node.tagName));
+        if (props) addProps(node, props);
       }
       ts.forEachChild(node, refs);
     };

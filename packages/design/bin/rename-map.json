@@ -86,21 +86,14 @@
         "chat-work-log#ChatToolPart": "work-log#ChatToolPart",
         "chat-work-log#ChatReasoningPart": "work-log#ChatReasoningPart",
         "chat-work-log#ChatClockProps": "work-log#WorkTimerProps",
-        "chat-work-log#LiveLineProps": "work-log#LiveLineProps",
-        "chat-work-log#WorkSummaryProps": "work-log#WorkSummaryProps",
         "chat-work-log#WorkLogProps": "work-log#WorkLogProps",
         "chat-work-log#ChatNoticeRowProps": "work-log#ChatNoticeRowProps",
         "chat-work-log#ChatClock": "work-log#WorkTimer",
-        "chat-work-log#LiveLine": "work-log#LiveLine",
-        "chat-work-log#WorkSummary": "work-log#WorkSummary",
         "chat-work-log#WorkLog": "work-log#WorkLog",
         "chat-work-log#ErrorRow": "work-log#ErrorRow",
-        "chat-work-log#StuckRow": "work-log#StuckRow",
-        "chat-work-log#formatClock": "work-log#formatClock",
         "chat-work-log#isSubagentPart": "work-log#isSubagentPart",
         "chat-work-log#isToolPart": "work-log#isToolPart",
         "chat-work-log#isToolRunning": "work-log#isToolRunning",
-        "chat-work-log#isTrivialWork": "work-log#isTrivialWork",
         "chat-work-log#isWorkPart": "work-log#isWorkPart",
         "chat-work-log#toolNameOf": "work-log#toolNameOf",
         "chat-work-log#wordsOf": "work-log#wordsOf",
@@ -353,6 +346,15 @@
         "global-bar#GlobalBarSearchAsk": "top-bar#TopBarSearchAsk",
         "agent-question-form#AgentQuestionAnswers": "question-card#QuestionAnswers",
         "agent-question-form#AgentQuestionAnswersProps": "question-card#QuestionAnswersProps"
+      },
+      "manual": {
+        "chat-work-log#LiveLine": "WorkLog draws the live line itself; pass the parts to WorkLog",
+        "chat-work-log#LiveLineProps": "WorkLog draws the live line itself; pass the parts to WorkLog",
+        "chat-work-log#WorkSummary": "WorkLog's folded header replaces it; pass the parts to WorkLog",
+        "chat-work-log#WorkSummaryProps": "WorkLog's folded header replaces it; pass the parts to WorkLog",
+        "chat-work-log#StuckRow": "WorkLog shows a stuck step as a StepRow with StepError",
+        "chat-work-log#formatClock": "formatElapsed is the new format (\"12s\", \"1m 04s\", null under 5 s), not a drop-in",
+        "chat-work-log#isTrivialWork": "WorkLog decides itself whether a turn's work is worth showing"
       },
       "jsx": {
         "agent-name-lazy#LazyAgentName": {
