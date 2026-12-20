@@ -23466,6 +23466,7 @@
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/hero-surface",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",

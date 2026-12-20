@@ -70860,7 +70860,8 @@
         "@vegastack/skeleton",
         "@vegastack/snooze-menu",
         "@vegastack/meta-line",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/hero-surface"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -71028,26 +71029,13 @@
         "CheckInCard": {
           "attributes": [
             {
-              "name": "data-evening",
-              "values": [""]
-            },
-            {
-              "name": "data-moment",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
               "values": [
-                "check-in-card",
                 "check-in-card-last",
                 "check-in-card-purpose",
                 "check-in-card-start",
                 "check-in-card-streak"
               ]
-            },
-            {
-              "name": "data-tone",
-              "values": []
             }
           ],
           "cssVariables": []

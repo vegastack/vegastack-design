@@ -28205,6 +28205,7 @@
         "@vegastack/collapsible",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/hero-surface",
         "@vegastack/link-chip",
         "@vegastack/link-provider",
         "@vegastack/list-error",
@@ -28224,7 +28225,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.179.0",
-        "integrity": "sha256-BLF8KbC0SjwIEjBIxot+4FX+L01dlUT725L1LS6VNx4="
+        "integrity": "sha256-C8hM007b/twJkZ5eaLqXVH/vreFM1U5WX9s2cRjwB4I="
       }
     },
     {

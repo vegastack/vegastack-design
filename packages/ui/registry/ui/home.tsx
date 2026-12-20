@@ -1,4 +1,4 @@
-// @vegastack home@0.179.0 sha256-BLF8KbC0SjwIEjBIxot+4FX+L01dlUT725L1LS6VNx4=
+// @vegastack home@0.179.0 sha256-C8hM007b/twJkZ5eaLqXVH/vreFM1U5WX9s2cRjwB4I=
 
 "use client";
 
@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Empty } from "@/components/ui/empty";
+import { HeroSurface } from "@/components/ui/hero-surface";
 import { AppLink } from "@/components/ui/link-provider";
 import { LinkChip } from "@/components/ui/link-chip";
 import { ListError } from "@/components/ui/list-error";
@@ -1458,22 +1459,21 @@ export function CheckInCard({
   const hero = tone === "hero";
   const TimeIcon = evening ? Sunset : Sun;
   const start = onStart ?? onSpeak ?? onType;
-  return (
-    <div
-      data-slot="check-in-card"
-      data-tone={tone}
-      data-evening={evening ? "" : undefined}
-      data-moment={moment ? "" : undefined}
-      aria-busy={pending || loading || undefined}
-      className={cn(
-        "flex min-w-0 flex-col rounded-card p-5",
-        // The hero's ground (decision 26): the aurora on the hero tokens, its ink `hero-ink`
-        // (`HeroSurface variant="aurora"` takes it over once DS-2.27 lands).
-        hero ? "surface-aurora text-hero-ink" : "bg-state-tile text-foreground",
-        className,
-      )}
-      {...props}
-    >
+  const rootProps = {
+    "data-slot": "check-in-card",
+    "data-tone": tone,
+    "data-evening": evening ? "" : undefined,
+    "data-moment": moment ? "" : undefined,
+    "aria-busy": pending || loading || undefined,
+    ...props,
+  };
+  const rootClass = cn(
+    "flex min-w-0 flex-col rounded-card p-5",
+    hero ? "text-hero-ink" : "bg-state-tile text-foreground",
+    className,
+  );
+  const content = (
+    <>
       <div
         className={cn(
           "flex min-h-5 items-center gap-1.5 text-xs font-medium",
@@ -1541,7 +1541,7 @@ export function CheckInCard({
               data-slot="check-in-card-last"
               className={cn(
                 "mt-3 text-xs",
-                hero ? "text-foreground/60" : "text-muted-foreground",
+                hero ? "text-hero-ink-muted" : "text-muted-foreground",
               )}
             >
               Last check-in {lastCheckIn}
@@ -1549,6 +1549,17 @@ export function CheckInCard({
           ) : null}
         </>
       )}
+    </>
+  );
+  // The hero's ground is the one HeroSurface (DS-2.27; decision 26): the aurora on the hero
+  // tokens, no edge (63), its ink `hero-ink`.
+  return hero ? (
+    <HeroSurface variant="aurora" {...rootProps} className={rootClass}>
+      {content}
+    </HeroSurface>
+  ) : (
+    <div {...rootProps} className={rootClass}>
+      {content}
     </div>
   );
 }
