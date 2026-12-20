@@ -610,7 +610,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/accent",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/accent-scope"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -626,17 +626,7 @@
         "vrt": "required"
       },
       "previewModule": "accent",
-      "dataAttributes": {
-        "AccentScope": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["accent-scope-script"]
-            }
-          ],
-          "cssVariables": []
-        }
-      }
+      "dataAttributes": {}
     },
     {
       "name": "accent-scope",
@@ -34217,7 +34207,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/change-line",
-      "registryDependencies": ["@vegastack/stat"],
+      "registryDependencies": ["@vegastack/number-format"],
       "npmDependencies": ["@vegastack/design@^0.43.0"],
       "coverage": {
         "source": "required",
@@ -34333,7 +34323,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/period-summary",
-      "registryDependencies": ["@vegastack/stat"],
+      "registryDependencies": ["@vegastack/number-format"],
       "npmDependencies": ["@vegastack/design@^0.43.0"],
       "coverage": {
         "source": "required",
@@ -54841,6 +54831,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "TimeZoneScript",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/relative-time.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -61407,6 +61406,69 @@
             "status": "not-applicable",
             "rationale": "This exported helper is not a rendered component root."
           }
+        },
+        {
+          "name": "RegisteredShortcut",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RegisteredShortcutGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutKeys",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ShortcutKeysProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "shortcutTokens",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "toShortcutGroups",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "useShortcutList",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/shortcuts.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -62878,7 +62940,8 @@
         "@vegastack/skeleton",
         "@vegastack/link-provider",
         "@vegastack/chart-tones",
-        "@vegastack/empty"
+        "@vegastack/empty",
+        "@vegastack/number-format"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -97979,6 +98042,33 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "deltaTone",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatDeltaTone",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "StatGoodDirection",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/number-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],

@@ -3426,7 +3426,7 @@
       "name": "number-format",
       "type": "registry:lib",
       "title": "Number Format",
-      "description": "Numbers and amounts in a workspace's number style (intl, indian, european): formatNumber, resolveNumberStyle, and formatAmount, the one formatter for an amount of the workspace's money (a currency Intl refuses reads as the number and the code).",
+      "description": "Numbers and amounts in a workspace's number style (intl, indian, european): formatNumber, resolveNumberStyle, and formatAmount, the one formatter for an amount of the workspace's money (a currency Intl refuses reads as the number and the code), and deltaTone, whether a change in a metric reads good, bad or neither (server-safe, so a server-rendered summary can call it).",
       "categories": [
         "data"
       ],
@@ -3443,7 +3443,7 @@
         "whenToUse": "Any number or amount of the workspace's money shown to people.",
         "whenNotToUse": "AI usage in US dollars or a table column's own currency, which are not the workspace's money.",
         "version": "0.172.0",
-        "integrity": "sha256-dKJvyH+4aqz2Qo1yyjUh1b7MiYPrHqZ+MQ9MtM12NLE="
+        "integrity": "sha256-o4aFzHq3KtvpovzI2ULbNmBQeGQP7pSINgi+Wc9ecL4="
       }
     },
     {
@@ -19703,7 +19703,7 @@
         "whenToUse": "Any date, time, duration, due label or day grouping shown in UI — pick the function per the Dates & times page's where-to-use table.",
         "whenNotToUse": "API/JSON output — keep ISO strings there.",
         "version": "0.176.0",
-        "integrity": "sha256-jRvpqWxWbdZKLFgIjYwVSJqQoZdY2b7v6WpNGKGj5CM="
+        "integrity": "sha256-0sk1duExriKEe0XcvyV6vhLD/KQTPv7nX+fu1lB32ms="
       }
     },
     {
@@ -20306,7 +20306,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.176.0",
-        "integrity": "sha256-DbCo3Y8wkvby5y4UA4sRiAuHtnKcW8v5b4e01sFZavY="
+        "integrity": "sha256-iEZaftttj0mPsL45AT7yl6lH2HGQz6Rl/TlrBg6iNbM="
       }
     },
     {
@@ -20452,12 +20452,13 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.176.0",
-        "integrity": "sha256-zC7FjX0gsfJClP1WkfW782eiyQqN0pvGS+yMuvImRsk="
+        "integrity": "sha256-b5mceJ2bGonMMV8jRhP8CIYv8y7DmaTphZrNeQm3KFI="
       },
       "registryDependencies": [
         "@vegastack/chart-tones",
         "@vegastack/empty",
         "@vegastack/link-provider",
+        "@vegastack/number-format",
         "@vegastack/skeleton"
       ]
     },
@@ -20741,7 +20742,7 @@
         "@vegastack/design@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/stat"
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -20754,7 +20755,7 @@
         "version": "0.176.0",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-IznDPz1TmdRdT+txGgiJfbK8U8GbfeM96LtrhRkqMMY="
+        "integrity": "sha256-ATvR4kepCig2kXrMLAcdZXYicHxPjr9B708QK5OU4HA="
       }
     },
     {
@@ -20769,7 +20770,7 @@
         "@vegastack/design@^0.43.0"
       ],
       "registryDependencies": [
-        "@vegastack/stat"
+        "@vegastack/number-format"
       ],
       "files": [
         {
@@ -20782,7 +20783,7 @@
         "version": "0.182.0",
         "whenToUse": "A period's headline figures above a dashboard's tiles (This week: 9 people active ↓ 2 …).",
         "whenNotToUse": "A single number (a KPI card) or prose a model wrote.",
-        "integrity": "sha256-QrQJZL5DuJI4wkDjRnojzwMqZa1ucITkc/aR5wkBcbc="
+        "integrity": "sha256-/n7LdYkkLMnzXffLuN1Zv6ZNDBgz7FQaAkTFPMDsr34="
       }
     },
     {
@@ -23114,7 +23115,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.178.0",
-        "integrity": "sha256-F90bf011fRE3rEz7+cT3hOJ0GHI82ZcI3B4bjPT1IxM="
+        "integrity": "sha256-wyAfk5J3SUm6sbB+cPSlhFx8t+EuTkvdiqVH5dHJYmI="
       }
     },
     {
@@ -28063,7 +28064,9 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/accent-scope"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/accent.tsx",
@@ -28075,7 +28078,7 @@
         "whenToUse": "A settings page where a person or a workspace picks its colour, the root layout that paints it first, and a public page in its workspace's colour.",
         "whenNotToUse": "Colouring data (chart tokens), labels (tags) or status; or an arbitrary brand colour (override the tokens).",
         "version": "0.178.0",
-        "integrity": "sha256-Ur1e4J3LHu+q/XCW7lla3Lk/ZpOTF74IT8yA+O0WXKY="
+        "integrity": "sha256-euB0guuQ0E8pqsbvJOECWpnkZfL56JxE0AwsZjVA46c="
       }
     },
     {

@@ -1,4 +1,4 @@
-// @vegastack number-format@0.172.0 sha256-dKJvyH+4aqz2Qo1yyjUh1b7MiYPrHqZ+MQ9MtM12NLE=
+// @vegastack number-format@0.172.0 sha256-o4aFzHq3KtvpovzI2ULbNmBQeGQP7pSINgi+Wc9ecL4=
 
 /**
  * How numbers are grouped and separated (P2.5 W1.1b; R2-16): International 1,234,567.89, Indian
@@ -131,4 +131,25 @@ export function formatShortAmount(
   } catch {
     return formatAmount(amount, { currency, style, language });
   }
+}
+
+/** Which way a metric is better: up (people, tasks done), down (failures, cost), or neither. */
+export type StatGoodDirection = "up" | "down" | "none";
+
+/** How a change reads: good, bad, or neither. */
+export type StatDeltaTone = "positive" | "negative" | "neutral";
+
+/**
+ * The tone of a change, from which way it went and which way the metric is better. No change is
+ * neutral, and so is any move of a metric with no better direction: direction alone is never a
+ * judgement (polish micro-craft 11).
+ *
+ * @example deltaTone("down", "down") // "positive": fewer failures
+ */
+export function deltaTone(
+  direction: "up" | "down" | "flat",
+  goodDirection: StatGoodDirection = "none",
+): StatDeltaTone {
+  if (direction === "flat" || goodDirection === "none") return "neutral";
+  return direction === goodDirection ? "positive" : "negative";
 }

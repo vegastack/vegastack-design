@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.178.0 sha256-F90bf011fRE3rEz7+cT3hOJ0GHI82ZcI3B4bjPT1IxM=
+// @vegastack thread-message@0.178.0 sha256-wyAfk5J3SUm6sbB+cPSlhFx8t+EuTkvdiqVH5dHJYmI=
 
 "use client";
 
@@ -136,6 +136,11 @@ export interface ThreadMessageProps {
   typeScale?: "default" | "chat";
   /** Lines shown before the message fades, in its own tint, into "Show more". @default 9 */
   clampLines?: number;
+  /**
+   * @deprecated Use `clampLines`; read when `clampLines` is not set. Removed in R2 (DS-3.11).
+   * @default undefined
+   */
+  maxLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
@@ -176,7 +181,8 @@ function ThreadMessage({
   files,
   onOpenFile,
   typeScale = "chat",
-  clampLines = 9,
+  clampLines: clampLinesProp,
+  maxLines,
   onEdit,
   time,
   queued = false,
@@ -184,6 +190,7 @@ function ThreadMessage({
   mentionHref,
   className,
 }: ThreadMessageProps) {
+  const clampLines = clampLinesProp ?? maxLines ?? 9;
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = React.useState(false);
   const [open, setOpen] = React.useState(false);

@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.176.0 sha256-DbCo3Y8wkvby5y4UA4sRiAuHtnKcW8v5b4e01sFZavY=
+// @vegastack shortcuts@0.176.0 sha256-iEZaftttj0mPsL45AT7yl6lH2HGQz6Rl/TlrBg6iNbM=
 
 "use client";
 
@@ -14,6 +14,20 @@ import {
   ShortcutSourceContext,
   type Chord,
   type RegisteredShortcut,
+} from "@/components/ui/shortcut-keys";
+
+/**
+ * @deprecated Import these from `shortcut-keys`, where they live now. Kept here so existing
+ * imports through `shortcuts` still compile; removed in R2 (DS-3.11).
+ */
+export {
+  ShortcutKeys,
+  shortcutTokens,
+  toShortcutGroups,
+  useShortcutList,
+  type RegisteredShortcut,
+  type RegisteredShortcutGroup,
+  type ShortcutKeysProps,
 } from "@/components/ui/shortcut-keys";
 
 /* ---

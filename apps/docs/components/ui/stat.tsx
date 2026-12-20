@@ -1,4 +1,4 @@
-// @vegastack stat@0.176.0 sha256-zC7FjX0gsfJClP1WkfW782eiyQqN0pvGS+yMuvImRsk=
+// @vegastack stat@0.176.0 sha256-b5mceJ2bGonMMV8jRhP8CIYv8y7DmaTphZrNeQm3KFI=
 
 "use client";
 
@@ -9,6 +9,15 @@ import { cn } from "@vegastack/design";
 import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { metricSlot } from "@/lib/chart-tones";
+import {
+  deltaTone,
+  type StatDeltaTone,
+  type StatGoodDirection,
+} from "@/lib/number-format";
+
+// Server-safe in number-format (a server-rendered PeriodSummary or ChangeLine calls it); stat keeps
+// exporting them for its own callers.
+export { deltaTone, type StatDeltaTone, type StatGoodDirection };
 
 /* ------------------------------------------------------------------------------------------------
  * Stat — a labelled value block (Wave 2c, from the app-teardown record-highlights pattern):
@@ -180,27 +189,6 @@ export function StatEmpty({ className, children, ...props }: StatEmptyProps) {
       {...props}
     />
   );
-}
-
-/** Which way a metric is better: up (people, tasks done), down (failures, cost), or neither. */
-export type StatGoodDirection = "up" | "down" | "none";
-
-/** How a change reads: good, bad, or neither. */
-export type StatDeltaTone = "positive" | "negative" | "neutral";
-
-/**
- * The tone of a change, from which way it went and which way the metric is better. No change is
- * neutral, and so is any move of a metric with no better direction: direction alone is never a
- * judgement (polish micro-craft 11).
- *
- * @example deltaTone("down", "down") // "positive": fewer failures
- */
-export function deltaTone(
-  direction: "up" | "down" | "flat",
-  goodDirection: StatGoodDirection = "none",
-): StatDeltaTone {
-  if (direction === "flat" || goodDirection === "none") return "neutral";
-  return direction === goodDirection ? "positive" : "negative";
 }
 
 /** Props for a directional change line beneath a statistic. */

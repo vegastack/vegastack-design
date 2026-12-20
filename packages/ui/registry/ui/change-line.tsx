@@ -1,4 +1,4 @@
-// @vegastack change-line@0.176.0 sha256-IznDPz1TmdRdT+txGgiJfbK8U8GbfeM96LtrhRkqMMY=
+// @vegastack change-line@0.176.0 sha256-ATvR4kepCig2kXrMLAcdZXYicHxPjr9B708QK5OU4HA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,7 +6,7 @@ import {
   deltaTone,
   type StatDeltaTone,
   type StatGoodDirection,
-} from "@/components/ui/stat";
+} from "@/lib/number-format";
 
 /* ------------------------------------------------------------------------------------------------
  * ChangeLine — one plain line that says what changed in a period, worked out from the numbers

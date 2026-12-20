@@ -1,4 +1,4 @@
-// @vegastack period-summary@0.182.0 sha256-QrQJZL5DuJI4wkDjRnojzwMqZa1ucITkc/aR5wkBcbc=
+// @vegastack period-summary@0.182.0 sha256-/n7LdYkkLMnzXffLuN1Zv6ZNDBgz7FQaAkTFPMDsr34=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -6,7 +6,7 @@ import {
   deltaTone,
   type StatDeltaTone,
   type StatGoodDirection,
-} from "@/components/ui/stat";
+} from "@/lib/number-format";
 
 /* ------------------------------------------------------------------------------------------------
  * PeriodSummary — one plain line that says what changed in a period, worked out from the numbers
