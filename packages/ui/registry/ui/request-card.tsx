@@ -1,4 +1,4 @@
-// @vegastack request-card@0.183.0 sha256-cu5uYWn2bRqgxVdPHlMDF8lhvbg4Dt1/dqqJrndU+YI=
+// @vegastack request-card@0.183.0 sha256-gE+a7ujoIvalAZFhH48EF1Jk+xfmpgPh+Cus1PC2R+4=
 
 "use client";
 
@@ -267,7 +267,7 @@ function RequestCard({
                     data-slot="request-card-result"
                     className="animate-pulse"
                   >
-                    Running
+                    Working
                   </span>
                 ) : result === "done" ? (
                   <span data-slot="request-card-result">

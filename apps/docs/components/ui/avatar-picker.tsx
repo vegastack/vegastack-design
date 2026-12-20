@@ -1,4 +1,4 @@
-// @vegastack avatar-picker@0.176.0 sha256-6zArkiB+7xlGEweXab7R3GInrDLwZkcNaPbFUaza5V8=
+// @vegastack avatar-picker@0.176.0 sha256-kKXU0fIWQ78BnQXg7iYPa2N+7Zy/xf/7PQxOrE2Zx4I=
 
 "use client";
 
@@ -338,7 +338,7 @@ export function AvatarPicker({
       say(
         error instanceof Error && error.message
           ? error.message
-          : "Something went wrong. Try again.",
+          : "Couldn't do that. Try again.",
       );
     } finally {
       setPending(null);

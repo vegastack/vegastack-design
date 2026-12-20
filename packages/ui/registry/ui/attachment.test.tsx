@@ -263,7 +263,7 @@ test("API-60: a part that now shows another file leaves the open viewer with the
   expect(list()).toContain("last.zip");
 });
 
-test("API-60 + OVL-34: the scope's \"In this chat\" rail lists the scope's files, and a file whose part leaves the page leaves the list", async () => {
+test("API-60 + OVL-34: the scope's \"In this thread\" rail lists the scope's files, and a file whose part leaves the page leaves the list", async () => {
   function Chat({ shared }: { shared: boolean }) {
     return (
       <AttachmentPreview

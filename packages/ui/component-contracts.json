@@ -2115,7 +2115,7 @@
       "copy": {
         "draft": "Draft",
         "paused": "Paused",
-        "chat": "Chat"
+        "newThread": "New thread"
       },
       "registryType": "registry:ui",
       "title": "Agent Directory Card",
@@ -2517,7 +2517,7 @@
         "writing": "Writing",
         "needsYou": "Needs you",
         "replied": "Replied",
-        "failed": "Couldn't finish",
+        "failed": "Didn't finish",
         "scheduled": "Scheduled",
         "paused": "Paused"
       },
@@ -2722,8 +2722,8 @@
         "review": "Review",
         "resume": "Resume",
         "giveAccess": "Give access",
-        "approve": "Approve",
-        "decline": "Decline",
+        "approve": "Allow",
+        "decline": "Deny",
         "retry": "Try again",
         "reconnect": "Sign in again",
         "markDone": "Mark task done",
@@ -3316,7 +3316,7 @@
       "phone": "n/a",
       "copy": {
         "recommended": "Recommended",
-        "other": "Other",
+        "other": "Something else",
         "otherPlaceholder": "Type your own answer…",
         "addNote": "Add a note",
         "notesPlaceholder": "Anything else the agent should know…",
@@ -3324,14 +3324,14 @@
         "next": "Next",
         "review": "Review",
         "reviewTitle": "Review your answers",
-        "submit": "Submit answers",
+        "submit": "Send all",
         "send": "Send",
         "chooseAny": "Choose any",
         "steps": "Questions",
         "preview": "Preview",
         "noPreview": "No preview for this option.",
         "notes": "Note",
-        "noAnswer": "No answer"
+        "noAnswer": "Skipped"
       },
       "registryType": "registry:ui",
       "title": "Agent Question Form",
@@ -6186,7 +6186,7 @@
       "name": "block-view",
       "phone": "n/a",
       "copy": {
-        "somethingWentWrong": "Something went wrong",
+        "couldntDoThat": "Couldn't do that",
         "copySource": "Copy source",
         "zoomableView": "zoomable view",
         "zoom": "Zoom",
@@ -11595,7 +11595,7 @@
       "copy": {
         "previousQuestion": "Previous question",
         "nextQuestion": "Next question",
-        "other": "Other",
+        "other": "Something else",
         "yourAnswer": "Your answer",
         "typeYourAnswer": "Type your answer",
         "next": "Next",
@@ -13826,7 +13826,7 @@
       "name": "request-card",
       "phone": "AppRequestCard",
       "copy": {
-        "running": "Running",
+        "working": "Working",
         "done": "Done",
         "tryAgain": "Try again",
         "agentPermissions": "Agent permissions"
@@ -14044,11 +14044,11 @@
         "notesPlaceholder": "Anything else the agent should know",
         "preview": "Preview",
         "notes": "Note",
-        "noAnswer": "No answer",
+        "noAnswer": "Skipped",
         "skip": "Skip",
         "youSkipped": "You skipped",
         "youAnswered": "You answered:",
-        "other2": "Other"
+        "other2": "Something else"
       },
       "registryType": "registry:ui",
       "title": "Question Card",
@@ -14769,7 +14769,7 @@
       "phone": "n/a",
       "copy": {
         "agentPermissions": "Agent permissions",
-        "running": "Running",
+        "working": "Working",
         "done": "Done",
         "tryAgain": "Try again",
         "alwaysAllow": "Always allow",
@@ -15003,8 +15003,8 @@
         "sideThread": "Side thread",
         "closeSideThread": "Close side thread",
         "askAnythingAboutThisThread": "Ask anything about this thread. The work carries on.",
-        "addedToTheMainChat": "Added to the main chat",
-        "addToMainChat": "Add to main chat",
+        "addedToTheMainThread": "Added to the main thread",
+        "addToMainThread": "Add to main thread",
         "messageActions": "Message actions",
         "askAboutThisThread": "Ask about this thread…",
         "sideThread2": "Side thread ·",
@@ -15232,7 +15232,7 @@
       "name": "chat-skeleton",
       "phone": "n/a",
       "copy": {
-        "loadingTheChat": "Loading the chat"
+        "loadingTheThread": "Loading the thread"
       },
       "registryType": "registry:ui",
       "title": "Chat Skeleton",
@@ -15370,7 +15370,7 @@
       "name": "thread-skeleton",
       "phone": "n/a",
       "copy": {
-        "loadingTheChat": "Loading the chat"
+        "loadingTheThread": "Loading the thread"
       },
       "registryType": "registry:ui",
       "title": "Thread Skeleton",
@@ -15508,7 +15508,7 @@
       "name": "chat-subagents",
       "phone": "n/a",
       "copy": {
-        "waitingOnYou": "waiting on you",
+        "needsYou": "needs you",
         "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
@@ -15703,7 +15703,7 @@
       "name": "helpers",
       "phone": "n/a",
       "copy": {
-        "waitingOnYou": "waiting on you",
+        "needsYou": "needs you",
         "tryAgain": "Try again"
       },
       "registryType": "registry:ui",
@@ -16368,8 +16368,8 @@
       "copy": {
         "stop": "Stop",
         "keepWaiting": "Keep waiting",
-        "running": "Running",
-        "waitingOnYou": "Waiting on you"
+        "working": "Working",
+        "needsYou": "Needs you"
       },
       "registryType": "registry:ui",
       "title": "Chat Work Log",
@@ -19600,7 +19600,7 @@
       "name": "comment-margin",
       "phone": "n/a",
       "copy": {
-        "commentThread": "Comment thread"
+        "comment": "Comment"
       },
       "registryType": "registry:ui",
       "title": "Comment Margin",
@@ -19795,9 +19795,9 @@
         "inTheWorkspace": "In the workspace?",
         "signInToComment": "Sign in to comment",
         "asYourself": "as yourself.",
-        "threadResolved": "Thread resolved ·",
+        "resolved": "Resolved ·",
         "reopen": "Reopen",
-        "thread": "Thread",
+        "comment": "Comment",
         "originalTextWasRemoved": "Original text was removed",
         "showLess": "Show less",
         "comments": "Comments"
@@ -30280,7 +30280,7 @@
         "page": "Page",
         "zoomIn": "Zoom in",
         "fitToWidth": "Fit to width",
-        "files": "In this chat",
+        "files": "In this thread",
         "details": "Details",
         "comments": "Comments",
         "activity": "Activity",
@@ -42824,9 +42824,9 @@
       "phone": "n/a",
       "copy": {
         "pending": "Not started",
-        "running": "Running",
+        "running": "Working",
         "done": "Done",
-        "failed": "Failed",
+        "failed": "Didn't finish",
         "stopped": "Stopped",
         "todo": "To do",
         "doing": "In progress",
@@ -56106,7 +56106,7 @@
         "skipped": "Skipped",
         "stopped": "Stopped",
         "deliveryUnknownCheckingBeforeAny": "Delivery unknown · checking before any retry",
-        "couldntFinish": "Couldn't finish",
+        "didntFinish": "Didn't finish",
         "why": "Why?",
         "undoneBy": "Undone by",
         "undo": "Undo",
@@ -56306,9 +56306,9 @@
         "activity": "Activity",
         "searches": "Searches",
         "scripts": "Scripts",
-        "subagents": "Subagents",
+        "subagents": "Helpers",
         "retries": "Retries",
-        "tree": "With Subagents",
+        "tree": "With helpers",
         "cacheHeading": "Cache by step",
         "hit": "Hit",
         "partial": "Partly",
@@ -63078,10 +63078,10 @@
       "phone": "AppStatusGlyph",
       "copy": {
         "pending": "Not started",
-        "running": "Running",
+        "running": "Working",
         "done": "Done",
         "skipped": "Skipped",
-        "failed": "Failed",
+        "failed": "Didn't finish",
         "needsYou": "Needs you",
         "working": "Working",
         "suggested": "Suggested",
@@ -66824,7 +66824,7 @@
         "working": "Working",
         "needsYou": "Needs you",
         "done": "Done",
-        "failed": "Couldn't finish"
+        "failed": "Didn't finish"
       },
       "registryType": "registry:ui",
       "title": "Agent Activity",
@@ -72364,7 +72364,7 @@
         "yourWork": "Your work",
         "nothingNeedsYouRightNow": "Nothing needs you right now.",
         "snooze": "Snooze",
-        "discussWithYourAssistant": "Discuss with your Assistant",
+        "askAboutThis": "Ask about this",
         "notUseful": "Not useful",
         "dontShowThisKind": "Don’t show this kind",
         "couldntDoThatTryAgain": "Couldn’t do that. Try again.",
@@ -72377,7 +72377,6 @@
         "tryAgain": "Try again",
         "noMeetingsAndNothingDue": "No meetings and nothing due.",
         "forYouToday": "For you today",
-        "chosenByYourAssistant": "Chosen by your Assistant",
         "aWin": "A win",
         "goal": "Goal",
         "tipForYou": "Tip for you",

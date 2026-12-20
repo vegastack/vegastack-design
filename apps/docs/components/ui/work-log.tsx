@@ -1,4 +1,4 @@
-// @vegastack work-log@0.182.0 sha256-oPHmP3QV9P9oX3em73UvLaT3R9qZp0yLANcWHX48vBI=
+// @vegastack work-log@0.182.0 sha256-ikvIQlN8dqDTrwrCQWk7KRBRF7vihIH6OaQA5bKM9oE=
 
 "use client";
 
@@ -992,7 +992,7 @@ function WorkLog({
   let words: React.ReactNode;
   if (!live) words = summary ?? plural(steps.length, "step");
   else if (label != null) words = label;
-  else if (waiting) words = "Waiting on you";
+  else if (waiting) words = "Needs you";
   else if (current) {
     const w = current.part ? wordsOf(current.part) : {};
     words =

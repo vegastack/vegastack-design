@@ -1,4 +1,4 @@
-// @vegastack block-view@0.176.0 sha256-khQpG70bzRbXoWzPQLV/gvNdeSSF7Ng8skIhRhH+CHY=
+// @vegastack block-view@0.176.0 sha256-mVXyh/7EY2BYaKQONwlyA2F3YMI088FlMlCw49OmeWI=
 
 "use client";
 
@@ -66,7 +66,7 @@ export interface BlockViewAction {
   icon?: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   /**
    * Runs when picked. A returned string is shown as a toast ("SVG copied"); a rejection shows
-   * "Something went wrong".
+   * "Couldn't do that".
    */
   onSelect: (
     target: BlockViewActionTarget,
@@ -208,7 +208,7 @@ export function BlockViewFrame({
       });
       if (message) toast.add({ title: message });
     } catch {
-      toast.add({ title: "Something went wrong" });
+      toast.add({ title: "Couldn't do that" });
     }
   };
 

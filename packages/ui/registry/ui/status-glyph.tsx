@@ -1,4 +1,4 @@
-// @vegastack status-glyph@0.176.0 sha256-qf9ucUc7uvSzt0dVr0vCYDDyJcYRZJxRaxRGx/e6NRA=
+// @vegastack status-glyph@0.176.0 sha256-DqUPyndFm+NkFlIwsqiqgi6arF1thu/bshrVimgo6NY=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -41,10 +41,10 @@ const INK: Record<ChatStatus, string> = {
 
 const LABEL: Record<ChatStatus, string> = {
   pending: "Not started",
-  running: "Running",
+  running: "Working",
   done: "Done",
   skipped: "Skipped",
-  failed: "Failed",
+  failed: "Didn't finish",
   "needs-you": "Needs you",
 };
 

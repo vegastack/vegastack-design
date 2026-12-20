@@ -1,4 +1,4 @@
-// @vegastack chat-subagents@0.178.0 sha256-ubQ/RMbTQsrz7opWgFTWCcpdFEgAjRceIkJz3/0Qalc=
+// @vegastack chat-subagents@0.178.0 sha256-mCcVUFZpqpvSx9OzcCkrbNKWSjZCiFw3IBljiAFDbtg=
 
 "use client";
 
@@ -24,7 +24,7 @@ import {
  *
  * While the turn runs the rows show at once (the turn's live line already carries its one spinner,
  * so the block has none): a status word, the short title the engine gave the Subagent, and quiet
- * meta — "3 steps · 0:41", "waiting on you", "ran out of steps · Try again". Settled, the block is one
+ * meta — "3 steps · 0:41", "needs you", "ran out of steps · Try again". Settled, the block is one
  * muted sentence that opens the same rows. Failures are words with a Retry, never a red ✕.
  * A Subagent that finished says how its part went: Done (the only row with a check), Partially done
  * or Couldn't finish with its reason, or Finished with "No outcome reported" when its answer didn't say.
@@ -116,18 +116,18 @@ function subagentOf(part: ChatToolPart): SubagentView {
 }
 
 const STATUS_WORD: Record<SubagentStatus, string> = {
-  running: "Running",
+  running: "Working",
   waiting: "Waiting",
   done: "Finished",
   stopped: "Stopped",
-  failed: "Couldn't finish",
+  failed: "Didn't finish",
 };
 
 /** A finished row's word for what it said of its part; "Finished" when it didn't say. */
 const OUTCOME_WORD: Record<SubagentOutcome, string> = {
   done: "Done",
   partial: "Partially done",
-  couldnt: "Couldn't finish",
+  couldnt: "Didn't finish",
   unknown: "Finished",
 };
 
@@ -298,7 +298,7 @@ function SubagentRow({
           disabled={!onOpenRequest}
           className="shrink-0"
         >
-          waiting on you
+          needs you
         </Button>
       ) : null}
       {ended && onRetry ? (
@@ -317,7 +317,7 @@ function SubagentRow({
 
 /**
  * A turn's Subagents as one block. Live, the rows show at once — status word, title, quiet meta,
- * "waiting on you" linking to the one bundled request, "ran out of steps · Try again" — and each opens
+ * "needs you" linking to the one bundled request, "ran out of steps · Try again" — and each opens
  * its steps beside the chat. Settled, one muted sentence ("Finished 4 Subagents · 1 stopped (ran
  * out of steps) · $0.006") opens the same rows. The block never spins: the turn's live line does.
  *

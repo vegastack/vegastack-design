@@ -26,7 +26,7 @@ decision disagree, the decision wins and the source is fixed.
 ## Voice
 
 1. Professional SaaS with a young AI company's voice: simple words.
-2. One word per concept, everywhere. Sentence case.
+2. One word per concept, everywhere. Sentence case, except the macOS menu bar and its icon menu, which use Title Case as macOS does ("Start Recording").
 3. No jargon, no internal names, no raw field keys.
 4. Empty states are short and a little fun, and offer one action. No ASCII art.
 5. A one-line helper sits under a settings group where needed. Nothing personal is hard-coded: check-in options, suggestions and quick replies come from the agent and the person's data.
@@ -59,6 +59,7 @@ be right. This skill, its evals and its negative examples quote these words on p
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | **Needs you** (amber word in the meta line: "Needs you · reason")                                                                                                              | Needs input, Needs review, To review, Waiting on you, Waiting for an answer, a status badge | Home Your work, Inbox, Tasks, Agents, Recordings, Spaces, Settings callouts |
 | **Working** (accent word, with a leading ring)                                                                                                                                 | Running (on rows), a status badge                                                           | Lists, task rows                                                            |
+| **Queued** (dashed ring: an agent's work that hasn't started; "Atlas is queued")                                                                                               | Queued for a message sent while an agent works (that's **Read at its next step**)           | Agent rows, task contributors                                               |
 | **Suggested** (bulb icon, small **Start** pill)                                                                                                                                | Ideas, recommendations, "Suggested setup" (for threads)                                     | Home, agent panel, Tasks, All threads                                       |
 | **Didn't finish**                                                                                                                                                              | Failed, Couldn't finish                                                                     | Agent Activity, recordings                                                  |
 | **Stopped by you** (· after step 2 of 4)                                                                                                                                       | Stopped (bare)                                                                              | Thread status line                                                          |

@@ -1,4 +1,4 @@
-// @vegastack question-card@0.183.0 sha256-3GXZJYf+0QzH9hb/pPGSJBK/pXDaspIfVcONX5FP7J0=
+// @vegastack question-card@0.183.0 sha256-qDIarfmBNQE4+E29E+Fhyrp99plTXqApUk5kJgn0EaE=
 
 "use client";
 
@@ -110,7 +110,7 @@ const DEFAULT_LABELS: QuestionFormLabels = {
   notesPlaceholder: "Anything else the agent should know",
   preview: "Preview",
   notes: "Note",
-  noAnswer: "No answer",
+  noAnswer: "Skipped",
 };
 
 const DEFAULT_LIMITS = { other: 4000, notes: 1000 };
@@ -997,7 +997,7 @@ function QuestionAnswers({
   labels,
   className,
 }: QuestionAnswersProps) {
-  const words = { ...DEFAULT_LABELS, other: "Other", ...labels };
+  const words = { ...DEFAULT_LABELS, other: "Something else", ...labels };
   return (
     <dl
       data-slot="question-answers"

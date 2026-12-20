@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.180.0 sha256-hcEsvSJ93M/JumQEbRXTh0P4JigXolH1MX7751WQiNU=
+// @vegastack file-viewer@0.180.0 sha256-nOvzmkjK6L37RYWm7U3eo9L/3URDDIMZjFmgJKEyWXg=
 
 "use client";
 
@@ -84,7 +84,7 @@ a .pptx itself: the host reads the slides (their words, or pictures of rendered 
 
 On a phone the overlay can be a bottom drawer with detents (`phoneLayout="drawer"`): drag its
 grab handle between them or down to close; the stage still swipes sideways to page. The rail's
-`files` tab is the built-in "In this chat" list of every item, the open one marked. `className`
+`files` tab is the built-in "In this thread" list of every item, the open one marked. `className`
 and `ref` reach the popup itself, for a host's View Transition from a tile into the viewer.
 
 Deliberately NOT done here: signing URLs (the caller passes resolved `src`/`pdfSrc`/
@@ -288,7 +288,7 @@ export interface FileViewerProps {
    */
   railLabels?: Partial<Record<FileViewerRailTab | "rail" | "toggle", string>>;
   /**
-   * Which side of the stage the rail sits on: `start` for a list to pick from ("In this chat"),
+   * Which side of the stage the rail sits on: `start` for a list to pick from ("In this thread"),
    * `end` for a file's own details.
    * @default "end"
    */
@@ -361,7 +361,7 @@ export type FileViewerRailTab = "files" | "details" | "comments" | "activity";
 /** The rail's content: a tab appears only for a slot that is given. */
 export interface FileViewerRail {
   /**
-   * The built-in "In this chat" list: every item in order, with its picture or type and "2 of 6",
+   * The built-in "In this thread" list: every item in order, with its picture or type and "2 of 6",
    * the open one marked; picking one pages to it. Relabel it with `railLabels.files`.
    * @default false
    */
@@ -391,7 +391,7 @@ const RAIL_TABS: readonly FileViewerRailTab[] = [
 ];
 
 const RAIL_LABELS: Record<FileViewerRailTab | "rail" | "toggle", string> = {
-  files: "In this chat",
+  files: "In this thread",
   details: "Details",
   comments: "Comments",
   activity: "Activity",
@@ -1696,7 +1696,7 @@ function DeckStage({
   );
 }
 
-/** The rail's "In this chat": every item in order, the open one marked; picking one pages to it. */
+/** The rail's "In this thread": every item in order, the open one marked; picking one pages to it. */
 function FileList({
   items,
   index,
