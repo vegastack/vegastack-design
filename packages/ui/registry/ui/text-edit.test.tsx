@@ -4602,6 +4602,11 @@ test("paste: an app link becomes its mention, Link turns it back, ⌘Z right aft
     expect(lastValue(onValueChange)).toBe(`[${APP}](${APP})`),
   );
   expect(pastePopover()).toBeNull();
+  // The pick hands focus back to the editor through Tiptap's focus, a frame later: wait for it
+  // before typing, or the space goes nowhere.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(true),
+  );
 
   // A fresh paste: ⌘Z right after takes back the mention, not the paste — the URL stays as text.
   await userEvent.keyboard(" ");
