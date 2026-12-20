@@ -1527,7 +1527,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.176.0",
-        "integrity": "sha256-VWU+Jrv0xFC79iw4pVDqggpFfiDQzRUXvEQ2xCOgfNE="
+        "integrity": "sha256-0jwcdRBn7wuc/MxGBeFbgI8S5/HiMJoNuOjKH8QNmIg="
       }
     },
     {
@@ -2315,7 +2315,8 @@
         "@base-ui/react@^1.6.0"
       ],
       "registryDependencies": [
-        "@vegastack/thumbnail"
+        "@vegastack/thumbnail",
+        "@vegastack/card"
       ],
       "files": [
         {
@@ -2328,7 +2329,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.176.0",
-        "integrity": "sha256-cHLNsAHWKck0oTsEw5nZhPkMzkmRfBSZLHLWUcbYs74="
+        "integrity": "sha256-L/X+Z/SVxF8G7k700Wxfx1r5iRHcxOZbGBZkBqHC2FM="
       }
     },
     {
@@ -19886,7 +19887,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces, stages).",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": [
         "display"
       ],
@@ -19903,8 +19904,8 @@
         "@vegastack/workflow-icon",
         "@vegastack/agent-activity",
         "@vegastack/chart-tones",
-        "@vegastack/stage-color",
-        "@vegastack/text-edit-grammar"
+        "@vegastack/text-edit-grammar",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {
@@ -19946,7 +19947,31 @@
           "path": "packages/ui/registry/ui/mini-faces.tsx",
           "type": "registry:ui",
           "target": "@ui/mini-faces.tsx"
-        },
+        }
+      ],
+      "meta": {
+        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
+        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "version": "0.176.0",
+        "integrity": "sha256-3f0sqTPJor7xc7YnUkvzCODoZ+jZxKR/iWoDyUYaoMg="
+      }
+    },
+    {
+      "name": "mini-stages",
+      "type": "registry:ui",
+      "title": "Mini Stages",
+      "description": "A deal's stages as one compact track: the passed stages filled in their stage colours, the current one marked, the rest empty. Split from preview-card (DS-2.27).",
+      "categories": [
+        "display"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/stage-color"
+      ],
+      "files": [
         {
           "path": "packages/ui/registry/ui/mini-stages.tsx",
           "type": "registry:ui",
@@ -19954,10 +19979,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
-        "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
+        "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
+        "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.176.0",
-        "integrity": "sha256-yoTGZAhPWqwXTsCzVfUBnl2x7GN7cKEheC400mReXq0="
+        "integrity": "sha256-34nkMEJAqNFZV3HkWU0s1k/n3elDkK3nvuxC2Wlutj8="
       }
     },
     {
@@ -29209,7 +29234,9 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/card"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/template-card.tsx",
@@ -29221,14 +29248,43 @@
         "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
         "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
         "version": "0.176.0",
-        "integrity": "sha256-ffsoG/xV5nY76gEyBfdG4UlIB2GVCnvtmedKNGj1C2s="
+        "integrity": "sha256-UDty6Xk3SsijSvpRbRuGng7K7xoqIIpyCh30QOhYgCE="
+      }
+    },
+    {
+      "name": "hero-surface",
+      "type": "registry:ui",
+      "title": "Hero Surface",
+      "description": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "categories": [
+        "layout",
+        "marketing"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "@vegastack/design@^0.43.0",
+        "@vegastack/design-tokens@^0.43.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-surface.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-surface.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
+        "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
+        "version": "0.176.0",
+        "integrity": "sha256-Czl2wPAZYGDZLc6wGYWJru/rYClt6nE6Q7AcLIpi9A0="
       }
     },
     {
       "name": "hero-panel",
       "type": "registry:ui",
       "title": "Hero Panel",
-      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain) or ink (a faint brand light from below), never violet. HeroArtifact is the card one artifact is drawn on.",
+      "description": "The top of a start page: a headline, the prompt, and real artifacts at one scale rising from the bottom edge; neutral (surface with grain), ink (a faint brand light from below) or a HeroSurface ground (aurora, conic, grain-soft). HeroArtifact is the card one artifact is drawn on.",
       "categories": [
         "marketing",
         "layout"
@@ -29238,7 +29294,9 @@
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/hero-surface"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/hero-panel.tsx",
@@ -29250,7 +29308,7 @@
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.176.0",
-        "integrity": "sha256-DPu3lMacZYewn7Pzcq8WaGHoz9HCkcmWtgF0+da+bfw="
+        "integrity": "sha256-tSb1TUCG0HBXxnXWX44oqB9LggZvDDg95YFUAE6JOI0="
       }
     },
     {
@@ -29275,7 +29333,8 @@
         "@vegastack/input-group",
         "@vegastack/preview-card",
         "@vegastack/template-card",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {
@@ -29303,7 +29362,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.176.0",
-        "integrity": "sha256-dfcMnmhU8wG68r9dXhCjCm3uWm0md8+fJJvECseDH8Y="
+        "integrity": "sha256-lT8oQQtV9FjlZTohM23ZNhghNul5tLiTq0BcU0Mu/tY="
       }
     },
     {
@@ -29328,7 +29387,8 @@
         "@vegastack/input-group",
         "@vegastack/preview-card",
         "@vegastack/template-card",
-        "@vegastack/file-kind"
+        "@vegastack/file-kind",
+        "@vegastack/mini-stages"
       ],
       "files": [
         {
@@ -29356,7 +29416,7 @@
         "whenToUse": "A start page where people make something new from a prompt or a template.",
         "whenNotToUse": "A record page or a list (list-page-01).",
         "version": "0.182.0",
-        "integrity": "sha256-AS0FBUuBl1NVaW4EpOeCVPHEKEeEu/MEs1hAuuOHl1o="
+        "integrity": "sha256-o9TQYBfhF/DD07aRMlbNSNIid9DO1mxO4iCMbDrHUFA="
       }
     },
     {
