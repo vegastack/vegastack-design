@@ -1,4 +1,4 @@
-// @vegastack file-card@0.183.0 sha256-b2hbmE2qO39LqmzYq10bJ3AVs9BpqWg6YacEZXtEFl4=
+// @vegastack file-card@0.183.1 sha256-idbYgjOLwiJXR6U2E//uM06oG5VPT9cXmBOTk555c4Y=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -27,10 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { FileViewerItem } from "@/components/ui/file-viewer";
-import {
-  FilePreview,
-  type FilePreviewProps,
-} from "@/components/ui/file-preview";
+import type { FilePreviewProps } from "@/components/ui/file-preview";
 import { FileTile } from "@/components/ui/file-tile";
 import { Image } from "@/components/ui/image";
 import {
@@ -38,7 +35,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { FILE_KIND_FILL, FileTypeIcon, fileKindOf } from "@/lib/file-kind";
+import {
+  FILE_KIND_FILL,
+  FileTypeIcon,
+  fileKindOf,
+  fileNameOf,
+} from "@/lib/file-kind";
 
 /** An error says what to do next, so its line wraps instead of ending in an ellipsis. */
 const ERROR_WRAPS = "group-data-[state=error]/attachment:whitespace-normal";
@@ -62,6 +64,14 @@ export type FileCardThumb = {
 const AgentNameLoader = /* @__PURE__ */ React.lazy(() =>
   import("@/components/ui/person-hover-card").then((m) => ({
     default: m.AgentName,
+  })),
+);
+
+// The previewed card (`size="lg"`) loads the first time one shows: a row or a tile never carries
+// the preview's frame and readers. Until it arrives, its frame and three lines hold the space.
+const LazyFilePreview = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/file-preview").then((m) => ({
+    default: m.FilePreview,
   })),
 );
 
@@ -236,6 +246,36 @@ export interface FileCardLabels {
   open?: (name: string) => string;
 }
 
+/** The lg card while its preview loads: the preview's frame, its name and three lines. */
+function FilePreviewFallback({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
+  return (
+    <div
+      data-slot="file-preview"
+      data-state="loading"
+      aria-busy="true"
+      className={cn(
+        "flex max-w-2xl min-w-0 flex-col gap-3 rounded-card border border-thread-hairline p-4 text-sm max-sm:p-3",
+        className,
+      )}
+    >
+      <span className="flex min-h-5 min-w-0 items-center text-sm font-semibold text-foreground">
+        <span className="truncate">{name}</span>
+      </span>
+      <div aria-hidden="true" className="flex flex-col gap-2 py-1">
+        <span className="h-3 w-11/12 rounded-mark bg-muted" />
+        <span className="h-3 w-3/4 rounded-mark bg-muted" />
+        <span className="h-3 w-3/5 rounded-mark bg-muted" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * `FileCard` — one file as a card: its thumbnail (or type icon), name, description lines ("Made by
  * <agent>" last when an agent made it) and a ⋯ menu of `actions`. Give it a `file` and the whole card opens the viewer; give it an `href` and
@@ -269,7 +309,18 @@ export interface FileCardLabels {
 export function FileCard(props: FileCardProps) {
   if (props.size === "lg") {
     const { size: _lg, bytes, ...preview } = props;
-    return <FilePreview {...preview} size={bytes} />;
+    return (
+      <React.Suspense
+        fallback={
+          <FilePreviewFallback
+            name={fileNameOf(preview)}
+            className={preview.className}
+          />
+        }
+      >
+        <LazyFilePreview {...preview} size={bytes} />
+      </React.Suspense>
+    );
   }
   return <FileCardTile {...props} />;
 }

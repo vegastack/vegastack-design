@@ -22,6 +22,10 @@ test("the preview is a picture of the file: inert, and a click on it opens the v
     />,
   );
   await expect.poll(() => card().dataset.state).toBe("text");
+  // The Markdown renderer loads the first time a Markdown preview shows.
+  await expect
+    .poll(() => card().querySelector('[data-slot="markdown-view"] a'))
+    .not.toBeNull();
   const link = card().querySelector<HTMLAnchorElement>(
     '[data-slot="markdown-view"] a',
   )!;

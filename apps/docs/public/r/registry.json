@@ -18117,8 +18117,8 @@
       "meta": {
         "whenToUse": "A record's or task's files as a list or grid of cards (put them in AttachmentGroup layout=\"cards\" or list): a thumbnail or type icon, name, size and who/when, a ⋯ menu, opening the viewer or linking to a download or page; UploadCard for the files still uploading.",
         "whenNotToUse": "A square tile grid or a scrolling strip (compose Attachment with orientation=\"vertical\"), or a single inline chip in chat.",
-        "version": "0.183.0",
-        "integrity": "sha256-b2hbmE2qO39LqmzYq10bJ3AVs9BpqWg6YacEZXtEFl4="
+        "version": "0.183.1",
+        "integrity": "sha256-idbYgjOLwiJXR6U2E//uM06oG5VPT9cXmBOTk555c4Y="
       }
     },
     {
@@ -18569,8 +18569,8 @@
       "meta": {
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
-        "version": "0.183.0",
-        "integrity": "sha256-X+SksdUlGTuX5nIOF6VgPqKROXIOkWbssVPsUMhpaiQ="
+        "version": "0.183.1",
+        "integrity": "sha256-YsMSHM9FGVYT70uR4MqpRl0XeSBaoTe9KsqURA59lck="
       }
     },
     {
@@ -22488,8 +22488,8 @@
       "meta": {
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
-        "version": "0.183.0",
-        "integrity": "sha256-jjTPev1EGv4bDuAbV9SKbz8I0vfmw/Xr/+i/j2w0Qxk="
+        "version": "0.183.1",
+        "integrity": "sha256-Jyp6oWire7MdGjOo9VWg0NLc+6VawVMV9rZSeiXqO6k="
       }
     },
     {
