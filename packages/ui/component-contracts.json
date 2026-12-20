@@ -75983,7 +75983,7 @@
             },
             {
               "name": "data-variant",
-              "values": ["default"]
+              "values": []
             }
           ],
           "cssVariables": []

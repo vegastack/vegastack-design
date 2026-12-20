@@ -1,4 +1,4 @@
-// @vegastack scope-tabs@0.178.0 sha256-X9MAZIqGIUZ/QHwTpn824aP1NvxwMZc+YMtjwpIzpKE=
+// @vegastack scope-tabs@0.178.0 sha256-7VEeD3nmiVJy5P6OQaras8FPa/yuQrqo/shuy1S9XtE=
 
 "use client";
 
@@ -224,9 +224,11 @@ export interface ScopeTabsProps<K extends string = string> {
   /**
    * `capsule`: each tab a pill, the current one a soft fill (the Search page's scope, a hero's
    * switcher). `default`: the list switcher — a soft 8px tile under the current tab, no track.
+   * `line`: underlined tabs on a hairline — a settings page's sub-pages (Fields · Statuses ·
+   * General), the secondary level under a page's own tabs.
    * @default "default"
    */
-  variant?: "default" | "capsule";
+  variant?: "default" | "capsule" | "line";
   /**
    * Extra classes on the root.
    * @default undefined
@@ -252,6 +254,8 @@ const LOOK = {
     "[&_[data-slot=tabs-trigger]]:rounded-capsule [&_[data-slot=tabs-trigger]]:px-3.5 [&_[data-slot=tabs-trigger][data-active]]:font-medium",
     "[&_[data-slot=scope-tabs-tab]]:rounded-capsule [&_[data-slot=scope-tabs-tab]]:px-3.5 [&_[data-slot=scope-tabs-tab][data-active]]:font-medium",
   ].join(" "),
+  // The `tabs` primitive's own line look: underlined, on a full-width hairline.
+  line: "[&_[data-slot=tabs-trigger]]:px-3 [&_[data-slot=scope-tabs-tab]]:px-3",
 } as const;
 
 const defaultFormat = (n: number) => n.toLocaleString("en");
@@ -796,6 +800,7 @@ export function ScopeTabs<K extends string = string>({
   const hiddenRow = folded
     ? "pointer-events-none invisible absolute start-0 top-0 max-w-none"
     : undefined;
+  const listVariant = variant === "line" ? "line" : "default";
   const rowClass = cn(
     "relative flex w-full min-w-0 items-center gap-1",
     folded && "overflow-x-clip",
@@ -819,24 +824,24 @@ export function ScopeTabs<K extends string = string>({
           ref={stripRef}
           data-slot="tabs-list"
           data-orientation="horizontal"
-          data-variant="default"
+          data-variant={listVariant}
           data-overflow="visible"
           data-fold-content=""
           aria-hidden={folded || undefined}
           inert={folded || undefined}
           className={cn(
-            tabsListVariants({ variant: "default", overflow: "visible" }),
+            tabsListVariants({ variant: listVariant, overflow: "visible" }),
             hiddenRow,
           )}
         >
           <span
             aria-hidden
             data-slot="tabs-indicator"
-            data-variant="default"
+            data-variant={listVariant}
             data-orientation="horizontal"
             hidden={indicatorBox === null}
             style={indicatorBox ?? undefined}
-            className={tabsIndicatorVariants({ variant: "default" })}
+            className={tabsIndicatorVariants({ variant: listVariant })}
           />
           {items.map((item, index) => {
             const isCurrent = item.href === link.current;
@@ -892,6 +897,7 @@ export function ScopeTabs<K extends string = string>({
       >
         <TabsList
           ref={stripRef}
+          variant={listVariant}
           overflow="visible"
           aria-label={label}
           data-fold-content=""
