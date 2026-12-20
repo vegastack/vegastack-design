@@ -27766,7 +27766,7 @@
     },
     {
       "name": "empty",
-      "phone": "planned",
+      "phone": "AppEmpty",
       "registryType": "registry:ui",
       "title": "Empty",
       "summary": "A zero-data placeholder — always an icon (the icon prop, Inbox by default), title, description and a content slot, with a compact sm size for inline empties. The one empty-state markup: DataList's emptyState and noResults (SearchX, \"No matches\", Clear filters) are built on it.",
