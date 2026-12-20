@@ -33,8 +33,6 @@ function Reveal() {
 
 const slot = (name: string) =>
   document.querySelector<HTMLElement>(`[data-slot='${name}']`);
-const frames = () =>
-  new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
 function Record({
   width,
@@ -151,8 +149,9 @@ test("below 69rem it starts closed even when remembered open, ▥ floats it over
   const screen = await render(
     <Record width={1000} open onOpenChange={(o) => changes.push(o)} />,
   );
-  await frames();
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("none");
   const toggle = screen.getByRole("button", { name: "Show details" });
   await toggle.click();
   const panel = slot("record-panel")!;
@@ -168,11 +167,13 @@ test("below 69rem it starts closed even when remembered open, ▥ floats it over
   ).toBe(1000);
   expect(document.activeElement).toBe(panel);
   await userEvent.keyboard("{Escape}");
-  await frames();
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
-  expect(document.activeElement?.getAttribute("data-slot")).toBe(
-    "record-panel-toggle",
-  );
+  // The mode change (a measured width) and the focus hand-back each land a frame or more later.
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("none");
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-slot"))
+    .toBe("record-panel-toggle");
   // A floating panel is never remembered.
   expect(changes).toEqual([]);
 });
@@ -273,12 +274,13 @@ test("focus in a floating panel goes back to ▥ when the record grows wide enou
     "record-panel",
   );
   await screen.rerender(<Record width={1300} defaultOpen={false} />);
-  await frames();
-  await frames();
-  expect(getComputedStyle(slot("record-panel")!).display).toBe("none");
-  expect(document.activeElement?.getAttribute("data-slot")).toBe(
-    "record-panel-toggle",
-  );
+  // The mode change (a measured width) and the focus hand-back each land a frame or more later.
+  await expect
+    .poll(() => getComputedStyle(slot("record-panel")!).display)
+    .toBe("none");
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-slot"))
+    .toBe("record-panel-toggle");
 });
 
 test("a reveal asked before the record is measured opens where it ends up: floating on a narrow record", async () => {
@@ -309,10 +311,8 @@ test("a reveal asked before the record is measured opens where it ends up: float
       </div>
     </RecordPanelProvider>,
   );
-  await frames();
-  await frames();
   const panel = slot("record-panel")!;
-  expect(getComputedStyle(panel).display).toBe("flex");
+  await expect.poll(() => getComputedStyle(panel).display).toBe("flex");
   expect(panel.getAttribute("data-surface")).toBe("overlay");
   expect(screen.getByText("rollout-plan.pdf").element()).toBeVisible();
 });
