@@ -79767,7 +79767,7 @@
         "vrt": "required"
       },
       "previewModule": "fill-value",
-      "phone": "planned",
+      "phone": "AppFillValue",
       "dataAttributes": {}
     },
     {
@@ -79866,7 +79866,7 @@
         "vrt": "required"
       },
       "previewModule": "decision-line",
-      "phone": "planned",
+      "phone": "AppDecisionLine",
       "dataAttributes": {
         "DecisionLine": {
           "attributes": [
@@ -80411,7 +80411,7 @@
         "vrt": "required"
       },
       "previewModule": "pick-sheet",
-      "phone": "planned",
+      "phone": "AppPickSheet",
       "dataAttributes": {}
     },
     {
