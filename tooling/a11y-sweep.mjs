@@ -1044,9 +1044,17 @@ async function sweepRoute(context, base, route, opts, record) {
  */
 const PAGE_COST = join(ROOT, "tooling/a11y-page-cost.json");
 function readPageCost() {
-  return existsSync(PAGE_COST)
+  const seconds = existsSync(PAGE_COST)
     ? JSON.parse(readFileSync(PAGE_COST, "utf8")).seconds
-    : {};
+    : null;
+  if (!seconds || !Object.keys(seconds).length) {
+    // Without it every page costs the same and the split falls back to page counts.
+    console.error(
+      `a11y-sweep: ${relative(process.cwd(), PAGE_COST)} is missing or empty; shards need measured costs`,
+    );
+    process.exit(1);
+  }
+  return seconds;
 }
 
 /**
@@ -1412,8 +1420,13 @@ async function main() {
   // A shard is a fixed slice of the sorted routes (every n-th from the i-th), so shards never
   // overlap, together cover every page, and each reports in the same order run after run.
   const swept = all.filter((route) => inventory.get(route)?.size);
+  const cost = opts.shard ? readPageCost() : {};
+  // A shard runs its costliest pages first, so a long page never starts last and sets the
+  // shard's length on its own; the report is sorted by route either way.
   const routes = opts.shard
-    ? shardRoutes(swept, opts.shard.total, readPageCost())[opts.shard.index - 1]
+    ? shardRoutes(swept, opts.shard.total, cost)[opts.shard.index - 1].sort(
+        (a, b) => (cost[b] ?? 0) - (cost[a] ?? 0) || a.localeCompare(b),
+      )
     : swept;
   opts.expected = inventory;
   if (all.length > routes.length)
