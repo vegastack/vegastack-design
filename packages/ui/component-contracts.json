@@ -53022,7 +53022,12 @@
           "rationale": "No component-owned motion mechanism observed."
         }
       },
-      "engines": [],
+      "engines": [
+        {
+          "package": "cmdk",
+          "role": "The picker search row is cmdk's Command.Input drawn borderless (the design's PopSearch), so typing drives the list the Command root filters and navigates."
+        }
+      ],
       "docsSlug": "/docs/components/record-picker",
       "registryDependencies": [
         "@vegastack/breadcrumb",
