@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.183.1] — December 20, 2026
+
+<!-- assembled from 1 changeset: 2045e243cc2f -->
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.45.1`** (was `0.45.0`).
+- The design-system registry (`@vegastack/ui`) bumps 0.183.0 → 0.183.1.
+
+### 🐛 Fixed
+
+- **FileCard**, **FilePreview** and **PageHeader** load what they draw only when they draw it. A row or tile `FileCard` no longer carries the previewed card: `size="lg"` loads `FilePreview` the first time one shows, and keeps the preview frame, its name and three lines in place until then. `FilePreview` loads the file viewer's readers (file head, CSV, PDF thumbnail) the first time it reads a file, and the Markdown renderer the first time a Markdown or Word preview shows. Before, a page with any file card shipped the whole viewer up front, including the audio and video players, the deck and `marked` (about 200 KB gzip on a product page). `PageHeader` loads `ListToolbar` (its search, filters, menus and sheets) only for a header with `toolbar`: a section heading or a record page header no longer carries it (about 45 KB gzip). Server rendering draws the toolbar in place, and until its code arrives the row keeps its height. Behaviour and accessibility are unchanged.
+  [`4134094`](https://github.com/VegaStack/vegastack-design/commit/4134094)
+
 ## [0.183.0] — December 20, 2026
 
 <!-- assembled from 108 changesets: 132209c4783f -->
