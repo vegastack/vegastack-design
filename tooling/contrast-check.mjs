@@ -187,15 +187,41 @@ const TAG_HUES = [
 // orange–red 0.070) and the olive/khaki band a tag base may not sit in at low chroma.
 const TAG_DELTA_E_MIN = 0.065;
 const OLIVE_BAND = [90, 125];
-// DS-2.4: the file tile kinds (contract §1.5) and DS-2.5: the hero stops as laid.
-const FILE_KINDS = ["sheet", "pdf", "doc", "slides", "image", "audio", "video", "archive", "code", "other", "page", "table", "link", "folder", "skill"];
+// DS-2.4: the file tile kinds (contract §1.5).
+const FILE_KINDS = [
+  "sheet",
+  "pdf",
+  "doc",
+  "slides",
+  "image",
+  "audio",
+  "video",
+  "archive",
+  "code",
+  "other",
+  "page",
+  "table",
+  "link",
+  "folder",
+  "skill",
+];
+// Every hero ground text sits on, as each surface lays it (R1 Codex tooling #12): HeroSurface's
+// aurora takes the accent, lilac or warm fields (hero-surface.tsx TONE re-points hero-a/b/c) at
+// 55/45/40% (utilities.css surface-aurora); grain-soft lays warm-a 30% and warm-b 26%; mesh lays
+// hero-a 30% and hero-b 24%. Each stop is measured at its alpha over `surface`.
+const AURORA_ALPHAS = [0.55, 0.45, 0.4];
 const HERO_STOPS = [
-  ["hero-a", 0.55],
-  ["hero-b", 0.45],
-  ["hero-c", 0.4],
-  ["hero-warm-a", 0.3],
-  ["hero-warm-b", 0.26],
-  ["hero-warm-c", 0.26],
+  ...["hero", "hero-lilac", "hero-warm"].flatMap((tone) =>
+    ["a", "b", "c"].map((field, i) => [
+      `${tone}-${field}`,
+      AURORA_ALPHAS[i],
+      "aurora",
+    ]),
+  ),
+  ["hero-warm-a", 0.3, "grain-soft"],
+  ["hero-warm-b", 0.26, "grain-soft"],
+  ["hero-a", 0.3, "mesh"],
+  ["hero-b", 0.24, "mesh"],
 ];
 const OLIVE_MIN_CHROMA = 0.16;
 
@@ -1013,28 +1039,47 @@ export function checkTheme(css) {
 
     // 7a. DS-2.4 file tiles: each kind's ink is a non-text mark on its own subtle fill (3:1) and its
     // text reads on that fill (4.5:1). DS-2.5 hero grounds: hero-ink and hero-ink-muted read 4.5:1 on
-    // every aurora and warm stop as laid (the stop at its alpha over surface).
+    // every hero ground stop as its surface lays it (HERO_STOPS: the stop at its alpha over surface).
     for (const kind of FILE_KINDS) {
       const ink = need(theme, vars, `file-${kind}`, "a file tile ink");
-      const subtle = need(theme, vars, `file-${kind}-subtle`, "a file tile fill");
+      const subtle = need(
+        theme,
+        vars,
+        `file-${kind}-subtle`,
+        "a file tile fill",
+      );
       const text = need(theme, vars, `file-${kind}-text`, "a file tile text");
       if (!ink || !subtle || !text) continue;
-      gate(theme, ink, subtle, AA_NONTEXT, `file-${kind} on file-${kind}-subtle`);
-      gate(theme, text, subtle, AA_NORMAL, `file-${kind}-text on file-${kind}-subtle`);
+      gate(
+        theme,
+        ink,
+        subtle,
+        AA_NONTEXT,
+        `file-${kind} on file-${kind}-subtle`,
+      );
+      gate(
+        theme,
+        text,
+        subtle,
+        AA_NORMAL,
+        `file-${kind}-text on file-${kind}-subtle`,
+      );
     }
     {
       const surface = need(theme, vars, "surface", "the hero ground");
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
-        for (const [stop, alpha] of HERO_STOPS) {
+        for (const [stop, alpha, recipe] of HERO_STOPS) {
           const color = need(theme, vars, stop, "a hero stop");
           if (!color) continue;
           checked++;
           const ground = compositeLinear(color, alpha, surface);
           const ratio = contrastCompositeBg(ink, ground);
           if (ratio < AA_NORMAL)
-            fail(`${theme}: ${inkName} on ${stop} at ${alpha * 100}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`);
+            fail(
+              `${theme}: ${inkName} on ${recipe} ${stop} at ${Math.round(alpha * 100)}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
         }
       }
     }

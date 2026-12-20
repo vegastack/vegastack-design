@@ -111,10 +111,6 @@ const RUNTIME_VARIABLES = new Set([
   // `DocumentLayout` declares its sticky offset on its root (`[--document-layout-sticky-top:…]`);
   // its contents rail reads it inside that root. Layout geometry the layout owns, not a theme value.
   "--document-layout-sticky-top",
-  // `ThreadMessage`'s agent scope (COL-35) sets `--agent` from the agent's face; a thread drawing
-  // (`Illustration`, DS-2.23) inherits it for its accent stroke, falling back to `--unread` outside
-  // a thread. A per-agent runtime value set by a scope, not a theme value.
-  "--agent",
   // Its decision bar's sticky offset likewise (`[--document-layout-bar-top:0px]` on the root; a
   // host whose scroll container runs under a fixed top bar sets that bar's height on the layout),
   // read by `DocumentLayoutDecisionBar` in `document-layout-tools`.
@@ -136,6 +132,22 @@ const RUNTIME_VARIABLES = new Set([
   // above the footer. It is the consumer's to declare, not a theme token.
   "--toaster-offset-bottom",
 ]);
+
+// Variables a SCOPE sets at run time, read outside it too: a file may read one only with a fallback
+// (`var(--agent, var(--unread))`), never bare, since outside the scope a bare read is dropped
+// (R1 Codex tooling #13). `ThreadMessage`'s agent scope (COL-35) sets `--agent` from the agent's
+// face; a thread drawing (`Illustration`, DS-2.23) reads it with `--unread` as the fallback.
+const SCOPED_VARIABLES = new Set(["--agent"]);
+
+/** The scoped variables a file reads with no fallback: `var(--x)` or the shorthand `(--x)`. */
+function bareScopedReads(rawSource) {
+  const source = withoutComments(rawSource);
+  const bare = new Map();
+  for (const match of source.matchAll(/\((?:\s*)(--[a-z0-9-]+)\s*\)/g))
+    if (SCOPED_VARIABLES.has(match[1]) && !bare.has(match[1]))
+      bare.set(match[1], source.slice(0, match.index).split("\n").length);
+  return bare;
+}
 
 // Chart series colours are CONSUMER data: `chart.tsx` writes `--color-<seriesKey>` from the
 // `ChartConfig` the application passes, and the fixtures that demonstrate it name their own series
@@ -245,6 +257,16 @@ function fileProblems(relative, source, contract, siblings = new Set()) {
     if (local.has(token)) continue;
     if (siblings.has(token)) continue;
     if (RUNTIME_VARIABLES.has(token)) continue;
+    if (SCOPED_VARIABLES.has(token)) {
+      const bareLine = bareScopedReads(source).get(token);
+      if (bareLine)
+        problems.push(
+          `${relative}:${bareLine} reads ${token} with no fallback. It is set only inside its scope ` +
+            `(an agent's thread); outside it the declaration is dropped. Read it as ` +
+            `var(${token}, <fallback>) or declare it in this file.`,
+        );
+      continue;
+    }
     if (CHART_SERIES_FILES.test(relative) && CHART_SERIES.test(token)) continue;
     problems.push(
       `${relative}:${line} references ${token}, which is not in the built token contract ` +

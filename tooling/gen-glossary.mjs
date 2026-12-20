@@ -121,9 +121,21 @@ let examples;
 let voice;
 try {
   glossary = sections(copy, "Glossary");
-  for (const added of sections(copy, "Added 18-12 (consistency review)"))
+  // copy.md's own Glossary is checked before anything merges into it (R1 Codex tooling #14): an
+  // import whose Glossary lost its tables must fail, not pass on the additions alone.
+  if (!glossary.length || glossary.some((s) => !s.rows.length))
+    throw new Error("copy.md's Glossary has no word tables");
+  const added18 = sections(copy, "Added 18-12 (consistency review)");
+  if (!added18.length || added18.some((s) => !s.rows.length))
+    throw new Error(
+      'copy.md\'s "Added 18-12 (consistency review)" has no word tables',
+    );
+  const additionRows = sections(additions, "Glossary additions");
+  if (!additionRows.length || additionRows.some((s) => !s.rows.length))
+    throw new Error('additions.md\'s "Glossary additions" has no word tables');
+  for (const added of added18)
     glossary.push({ ...added, title: "Added 18-12" });
-  for (const added of sections(additions, "Glossary additions")) {
+  for (const added of additionRows) {
     const into = glossary.find((section) => section.title === added.title);
     if (into) {
       if (into.head.length !== added.head.length)
