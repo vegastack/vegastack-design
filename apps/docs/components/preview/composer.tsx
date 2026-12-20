@@ -86,10 +86,10 @@ const scene = (ground: string, wall: string, light: string): string =>
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112"><rect width="112" height="112" fill="${wall}"/><rect y="74" width="112" height="38" fill="${ground}"/><circle cx="56" cy="40" r="22" fill="${light}" opacity="0.55"/><circle cx="56" cy="40" r="7" fill="${light}"/></svg>`,
   );
-const THUMB = scene("#9A9186", "#EAF1F6", "#FFE2B0");
-const PENDANT = scene("#3A2E26", "#1F1F21", "#FFF1D6");
-const CORRIDOR = scene("#1B1715", "#2A2421", "#FFE0B3");
-const LOBBY = scene("#A98D6F", "#F6F0E7", "#FFD9A0");
+const THUMB = scene("rgb(154 145 134)", "rgb(234 241 246)", "rgb(255 226 176)");
+const PENDANT = scene("rgb(58 46 38)", "rgb(31 31 33)", "rgb(255 241 214)");
+const CORRIDOR = scene("rgb(27 23 21)", "rgb(42 36 33)", "rgb(255 224 179)");
+const LOBBY = scene("rgb(169 141 111)", "rgb(246 240 231)", "rgb(255 217 160)");
 
 /** The thread's agent: first in the `@` list, named under the card. */
 const QUOTE_CHECK: AgentRecord = {

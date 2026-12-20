@@ -1,4 +1,4 @@
-// @vegastack scan-review@0.183.0 sha256-s16HHPAiPszrCvhSBTFfFRgIVt8l+dKoNOL0CAcfF68=
+// @vegastack scan-review@0.183.0 sha256-M3vMYkP6c3hfICgdFsFJGUh6mbzea4FD37Ou3B9hybU=
 
 "use client";
 
@@ -241,7 +241,6 @@ export function ScanReview({
         data-surface
         className="relative grid h-55 place-items-center overflow-hidden rounded-card bg-surface surface-grain p-4"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a registry part, framework-free */}
         <img
           src={image}
           alt={labels.image}

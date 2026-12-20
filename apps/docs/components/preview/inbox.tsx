@@ -670,7 +670,7 @@ const PAGE_TODAY: PageRow[] = [
     value: "disc",
     lead: person("Priya Nair"),
     title: "Approve 12% discount on the Halo quote",
-    status: needs("Priya asks for it · #158 due today"),
+    status: needs(`Priya asks for it · #${158} due today`),
     at: NOW - 55 * MIN,
     unread: true,
     actions: pill("Approve"),
@@ -900,9 +900,7 @@ function TaskBody() {
         ]}
         onAnswer={() => {}}
       />
-      <h2 className="text-2xl font-semibold tracking-tight">
-        Collect signed NDA from Halo
-      </h2>
+      <h2 className="text-2xl font-semibold">Collect signed NDA from Halo</h2>
       <dl className="grid gap-y-2 text-sm">
         {[
           ["Status", "In progress"],
@@ -946,7 +944,7 @@ export function inboxPage(): ReactNode {
               </>,
               "Tasks",
               <span key="n" className="tabular-nums">
-                #139
+                {`#${139}`}
               </span>,
             ]}
             {...header}
@@ -992,7 +990,7 @@ export function inboxPageNothingOpen(): ReactNode {
 const SCAN_IMAGE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300"><rect width="520" height="300" rx="16" fill="#fbfaf7"/><text x="36" y="58" font-family="sans-serif" font-size="20" font-weight="700" fill="#6b21a8">ORCHID RESORTS</text><text x="36" y="200" font-family="serif" font-size="30" fill="#1f2937">Sara D'Souza</text><text x="36" y="226" font-family="sans-serif" font-size="16" fill="#6b7280">Procurement · Goa</text><text x="36" y="262" font-family="monospace" font-size="15" fill="#374151">sara.dsouza@orchidresorts.com · +91 98220 41617</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300"><rect width="520" height="300" rx="16" fill="rgb(251 250 247)"/><text x="36" y="58" font-family="sans-serif" font-size="20" font-weight="700" fill="rgb(107 33 168)">ORCHID RESORTS</text><text x="36" y="200" font-family="serif" font-size="30" fill="rgb(31 41 55)">Sara D'Souza</text><text x="36" y="226" font-family="sans-serif" font-size="16" fill="rgb(107 114 128)">Procurement · Goa</text><text x="36" y="262" font-family="monospace" font-size="15" fill="rgb(55 65 81)">sara.dsouza@orchidresorts.com · +91 98220 41617</text></svg>`,
   );
 
 /** "2 cards to finish", opened: each scan's review in place (decision 47). */
@@ -1054,7 +1052,7 @@ export function inboxPageCards({
                   Card {match ? 1 : 2} of 2 · Scanned Mon 7 Dec at the Orchid
                   site walk
                 </p>
-                <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">
+                <h2 className="mt-1.5 text-2xl font-semibold">
                   {fields[0]!.value}
                 </h2>
               </div>
@@ -1127,7 +1125,7 @@ export function inboxPageSnooze(): ReactNode {
                 Halo Hotels
               </>,
               "Tasks",
-              "#139",
+              `#${139}`,
             ]}
             {...header}
           >

@@ -39,9 +39,16 @@ import { Empty } from "@/components/ui/empty";
   art="sketch-inbox"
   title="Nothing needs you right now."
   description="New asks land here as they come in. Updates has what changed meanwhile."
-  action={<Button variant="secondary" shape="pill">See updates</Button>}
+  action={
+    <Button variant="secondary" shape="pill">
+      See updates
+    </Button>
+  }
 />;
-<Empty preset="no-results" description="Try another word or clear the filters." />;
+<Empty
+  preset="no-results"
+  description="Try another word or clear the filters."
+/>;
 <Empty tier="inline" title="No files yet" />;
 ```
 

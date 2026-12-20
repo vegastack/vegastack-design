@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.176.0 sha256-Czl2wPAZYGDZLc6wGYWJru/rYClt6nE6Q7AcLIpi9A0=
+// @vegastack hero-surface@0.176.0 sha256-PAlut/Nx5eoBtwsePnWmLE5T1TPpfqER2iQmIUoNJM0=
 
 "use client";
 
@@ -83,7 +83,8 @@ export function HeroSurface({
     if (!animated || element == null) return;
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry) element.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      if (entry)
+        element.toggleAttribute("data-offscreen", !entry.isIntersecting);
     });
     observer.observe(element);
     return () => {

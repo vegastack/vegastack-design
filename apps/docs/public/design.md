@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 106434
-      sha256: "d57198b9386200288d112fb9c853420e8df8ca8ac2830a1ebb40c5bd530382c1"
+      bytes: 100426
+      sha256: "2a0aed2755b4cabf183aae3c2acc8ecf3e29440a922542aebc51d37812606534"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 50391
-      sha256: "54e652a19a3acf376d33ae48f51b66903aafb83211ba43c5e6d2129cd9a93d68"
+      bytes: 44792
+      sha256: "ad6908d9e413bbd6c8396f35ed6cb627985b14008339f71093cfe1ceb37a1afe"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742

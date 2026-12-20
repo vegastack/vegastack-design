@@ -11,7 +11,7 @@ import {
 const IMAGE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300"><rect width="520" height="300" rx="16" fill="#fbfaf7"/><text x="36" y="58" font-family="sans-serif" font-size="20" font-weight="700" fill="#6b21a8">ORCHID RESORTS</text><text x="36" y="200" font-family="serif" font-size="30" fill="#1f2937">Sara D'Souza</text><text x="36" y="226" font-family="sans-serif" font-size="16" fill="#6b7280">Procurement · Goa</text><text x="36" y="262" font-family="monospace" font-size="15" fill="#374151">sara.dsouza@orchidresorts.com · +91 98220 41617</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300"><rect width="520" height="300" rx="16" fill="rgb(251 250 247)"/><text x="36" y="58" font-family="sans-serif" font-size="20" font-weight="700" fill="rgb(107 33 168)">ORCHID RESORTS</text><text x="36" y="200" font-family="serif" font-size="30" fill="rgb(31 41 55)">Sara D'Souza</text><text x="36" y="226" font-family="sans-serif" font-size="16" fill="rgb(107 114 128)">Procurement · Goa</text><text x="36" y="262" font-family="monospace" font-size="15" fill="rgb(55 65 81)">sara.dsouza@orchidresorts.com · +91 98220 41617</text></svg>`,
   );
 
 const FIELDS: ScanReviewField[] = [

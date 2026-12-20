@@ -354,7 +354,7 @@ export function threadRowAgent(): ReactNode {
           variant="compact"
           data-demo="suggested"
           title="Re-check Q-212 after approval"
-          summary="#158 is waiting on your approval"
+          summary={`#${158} is waiting on your approval`}
           time={null}
           state={{ kind: "suggested", onStart: noop, onDismiss: noop }}
         />

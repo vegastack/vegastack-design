@@ -5,7 +5,13 @@
 // names an artifact ahead of it. Files that live outside this package's build (the chart
 // contract, the agent face spec, the retired names) are copied into `dist/phone/` so the release
 // pins them too.
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 
 const TOKENS = "@vegastack/design-tokens";
 const DESIGN = "@vegastack/design";
@@ -30,11 +36,31 @@ const DART = [
 
 // Copied from elsewhere in the repo into dist/phone/ (source in the repo → dist path → app path).
 const COPIED = [
-  ["../../apps/docs/public/schemas/chart-spec.v1.json", "phone/chart-spec.v1.json", "test/fixtures/chart/chart-spec.v1.json"],
-  ["../../apps/docs/public/schemas/chart-payload.v1.json", "phone/chart-payload.v1.json", "test/fixtures/chart/chart-payload.v1.json"],
-  ["../../apps/docs/public/schemas/chart-fixtures.v1.json", "phone/chart-fixtures.v1.json", "test/fixtures/chart/chart-fixtures.v1.json"],
-  ["../../apps/docs/public/agent-face-spec.json", "phone/agent-face-spec.json", "assets/agent_face_spec.json"],
-  ["../../tooling/retired-names.json", "phone/retired-names.json", "scripts/retired_names.json"],
+  [
+    "../../apps/docs/public/schemas/chart-spec.v1.json",
+    "phone/chart-spec.v1.json",
+    "test/fixtures/chart/chart-spec.v1.json",
+  ],
+  [
+    "../../apps/docs/public/schemas/chart-payload.v1.json",
+    "phone/chart-payload.v1.json",
+    "test/fixtures/chart/chart-payload.v1.json",
+  ],
+  [
+    "../../apps/docs/public/schemas/chart-fixtures.v1.json",
+    "phone/chart-fixtures.v1.json",
+    "test/fixtures/chart/chart-fixtures.v1.json",
+  ],
+  [
+    "../../apps/docs/public/agent-face-spec.json",
+    "phone/agent-face-spec.json",
+    "assets/agent_face_spec.json",
+  ],
+  [
+    "../../tooling/retired-names.json",
+    "phone/retired-names.json",
+    "scripts/retired_names.json",
+  ],
 ];
 
 // How the app takes each copied file: the retired names merge into its own list, the face spec
@@ -51,19 +77,26 @@ const KIND = {
  * @param {string} version this package's version
  */
 export function writePhoneManifest(version) {
-  const designVersion = JSON.parse(readFileSync("../design/package.json", "utf8")).version;
+  const designVersion = JSON.parse(
+    readFileSync("../design/package.json", "utf8"),
+  ).version;
   const artifacts = [];
   const add = (kind, source, dest, pkg = TOKENS, pkgVersion = version) =>
     artifacts.push({ kind, package: pkg, version: pkgVersion, source, dest });
 
   for (const name of DART)
-    if (existsSync(`dist/${name}.dart`)) add("dart", `dist/${name}.dart`, `lib/theme/design_${name}.dart`);
+    if (existsSync(`dist/${name}.dart`))
+      add("dart", `dist/${name}.dart`, `lib/theme/design_${name}.dart`);
   // DS-2.19 and DS-2.21: the phone contract and the file-kind table, generated into dist.
-  if (existsSync("dist/contract.g.dart")) add("dart", "dist/contract.g.dart", "lib/ds/contract.g.dart");
-  if (existsSync("dist/file_kinds.g.dart")) add("dart", "dist/file_kinds.g.dart", "lib/ds/file_kinds.g.dart");
+  if (existsSync("dist/contract.g.dart"))
+    add("dart", "dist/contract.g.dart", "lib/ds/contract.g.dart");
+  if (existsSync("dist/file_kinds.g.dart"))
+    add("dart", "dist/file_kinds.g.dart", "lib/ds/file_kinds.g.dart");
   // DS-2.23: the illustration set with the sketch displacement baked into the paths.
-  if (existsSync("dist/illustrations")) add("dir", "dist/illustrations", "assets/illustrations");
-  if (existsSync("dist/illustrations.g.dart")) add("dart", "dist/illustrations.g.dart", "lib/ds/illustrations.g.dart");
+  if (existsSync("dist/illustrations"))
+    add("dir", "dist/illustrations", "assets/illustrations");
+  if (existsSync("dist/illustrations.g.dart"))
+    add("dart", "dist/illustrations.g.dart", "lib/ds/illustrations.g.dart");
 
   mkdirSync("dist/phone", { recursive: true });
   for (const [from, to, dest] of COPIED) {
@@ -73,7 +106,13 @@ export function writePhoneManifest(version) {
   }
   // DS-5.9: the phone skill ships in @vegastack/design (independently versioned).
   if (existsSync("../design/skills/vegastack-phone/SKILL.md"))
-    add("dir", "skills/vegastack-phone", ".claude/skills/vegastack-phone", DESIGN, designVersion);
+    add(
+      "dir",
+      "skills/vegastack-phone",
+      ".claude/skills/vegastack-phone",
+      DESIGN,
+      designVersion,
+    );
 
   writeFileSync(
     "dist/phone-manifest.json",

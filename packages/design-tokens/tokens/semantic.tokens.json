@@ -18,11 +18,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.982,
-        0,
-        0
-      ],
+      "components": [0.982, 0, 0],
       "alpha": 1
     },
     "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): one tonal step off the canvas, the ground of a resting card, panel, list container or section box. It carries no border: depth comes from tone and space. Light about #F9F9F9, dark about #111111. `card` takes the same value."
@@ -31,11 +27,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.06
     },
     "$description": "BRD-14 (amended 2026-12-15, Regent operator: “when you're going for borderless … the foreground and background colour, it shouldn't just get mixed”): the resting surface's own edge, the foreground at a low alpha (6% light, 4% dark). Light's page-to-surface step (ΔL 0.018) cannot reach the 0.03 a surface needs to read by tone alone without dropping status text under AA, so every `data-surface` part draws this 1px edge inside its box (base.css, an outline, so it costs no layout and never stacks with a shadow). contrast-check gates its line at ΔL 0.025 or more from both the parent and the surface, and lighter than the `border` hairline. Never read it directly: set `data-surface`."
@@ -49,11 +41,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.982,
-        0,
-        0
-      ],
+      "components": [0.982, 0, 0],
       "alpha": 1
     },
     "$description": "BRD-14 (ours, Regent operator 2026-12-15, polish program L1): a resting card is the `surface` step with no border. Was white in light and neutral-900 in dark, behind a 1px border (BRD-1)."
@@ -92,11 +80,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.205,
-        0,
-        0
-      ],
+      "components": [0.205, 0, 0],
       "alpha": 0.8
     },
     "$description": "COL-27: the hover fill of a primary control. Black: `primary` at 80%, exactly the `hover:bg-primary/80` it replaces. An accent: a real darker shade."
@@ -105,11 +89,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.205,
-        0,
-        0
-      ],
+      "components": [0.205, 0, 0],
       "alpha": 0.7
     },
     "$description": "COL-27: the pressed fill of a primary control. Black: `primary` at 70%. An accent: one further darker step."
@@ -118,11 +98,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.516,
-        0,
-        0
-      ],
+      "components": [0.516, 0, 0],
       "alpha": 1
     },
     "$description": "FOC-13 (MK 2026-12-13, no ring): the keyboard focus fill of a solid primary control, one clear step from `primary` (3:1 or more against the resting fill) that keeps `primary-foreground` at AA. It replaces the focus tint on that fill, which cannot show on a solid colour. Black: a lighter grey in light, a darker grey in dark. An accent: a deep shade of its own hue."
@@ -141,11 +117,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.456,
-        0.156,
-        256
-      ],
+      "components": [0.456, 0.156, 256],
       "alpha": 0.88
     },
     "$description": "COL-27: a text link under the pointer. Black: `link` at 88%, as before. An accent: `primary-hover` in light, `primary-text` in dark, so it never falls under AA."
@@ -154,11 +126,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.56,
-        0.095,
-        276
-      ],
+      "components": [0.56, 0.095, 276],
       "alpha": 1
     },
     "$description": "COL-32 (ours; R14, Regent operator 2026-12-15, picked B, periwinkle): agent presence, one muted blue-violet, the same in every accent. Only for small signals: the 6px working dot, the thin ring or pulse on an agent face, the agent alert mark. Never a fill, button, heading, body text or sparkle tint; at most one per row; none when idle. 3:1 non-text on every tone."
@@ -167,11 +135,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.62,
-        0.105,
-        276
-      ],
+      "components": [0.62, 0.105, 276],
       "alpha": 0.16
     },
     "$description": "COL-32 (R12/R14): the composer's faint focus glow and a working face's halo — the presence hue at low alpha, with the grain. Never a fill a person reads text on."
@@ -205,11 +169,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.205,
-        0,
-        0
-      ],
+      "components": [0.205, 0, 0],
       "alpha": 0.15
     },
     "$description": "COL-27: the highlight behind a found or marked phrase. `primary` at 15% as it was before accents; no accent ever changes it."
@@ -256,11 +216,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.88,
-        0,
-        0
-      ],
+      "components": [0.88, 0, 0],
       "alpha": 1
     },
     "$description": "The fill of `bg-input/*` washes (a disabled field, dark mode's field tint) and ButtonGroup separators. A field's resting edge is `border` (FOC-17 amended 2026-12-15), stepping to `input-hover` and `input-focus`."
@@ -269,11 +225,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.46
     },
     "$description": "FOC-17 (ours, Regent coordinator 2026-12-15, amended the same day; WCAG 1.4.11): the boundary of a control whose edge is its sole cue — the unchecked checkbox and radio (and the checkbox look in searchable-select and questionnaire), the off switch track. At least 3:1 on canvas, surface, raised and muted (3.21–3.26:1). Fields rest on `border`: their fill, content and chevron identify them."
@@ -287,11 +239,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.577,
-        0.245,
-        27.325
-      ],
+      "components": [0.577, 0.245, 27.325],
       "alpha": 1
     },
     "$description": "shadcn base-nova's value, verbatim."
@@ -304,11 +252,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.446,
-        0.182,
-        27.325
-      ],
+      "components": [0.446, 0.182, 27.325],
       "alpha": 1
     },
     "$description": "COL-12 (ours), the page-readable half of the family. A status FILL is tuned to carry its own `-foreground` on top of it; used AS TEXT on the page or on the family's own 10-20% tint it lands between 3.98 and 4.35:1, which is a live WCAG 1.4.3 failure (measured by the rendered axe lane, 2026-09-18, on Alert, Badge, Toast and the soft Button). This is the ink those surfaces read through, AA-gated by contrast-check on background, card, popover and on the /10, /20 and /30 composites over each. Upstream has no tinted status surface at all, so this token is an addition to shadcn rather than a deviation from it."
@@ -317,11 +261,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.53,
-        0.15,
-        150
-      ],
+      "components": [0.53, 0.15, 150],
       "alpha": 1
     },
     "$description": "COL-12 (ours): written in shadcn's destructive shape — one fill, one on-fill foreground. AA-gated as page text and as a fill under its foreground, in both themes."
@@ -334,11 +274,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.44,
-        0.121,
-        150
-      ],
+      "components": [0.44, 0.121, 150],
       "alpha": 1
     }
   },
@@ -346,11 +282,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.55,
-        0.12,
-        70
-      ],
+      "components": [0.55, 0.12, 70],
       "alpha": 1
     },
     "$description": "COL-12 (ours): written in shadcn's destructive shape — one fill, one on-fill foreground. AA-gated as page text and as a fill under its foreground, in both themes."
@@ -363,11 +295,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.462,
-        0.1,
-        70
-      ],
+      "components": [0.462, 0.1, 70],
       "alpha": 1
     }
   },
@@ -375,11 +303,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.55,
-        0.19,
-        256
-      ],
+      "components": [0.55, 0.19, 256],
       "alpha": 1
     },
     "$description": "COL-12 (ours): written in shadcn's destructive shape — one fill, one on-fill foreground. AA-gated as page text and as a fill under its foreground, in both themes."
@@ -392,11 +316,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.456,
-        0.156,
-        256
-      ],
+      "components": [0.456, 0.156, 256],
       "alpha": 1
     }
   },
@@ -404,11 +324,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.13,
-        0.002,
-        75
-      ],
+      "components": [0.13, 0.002, 75],
       "alpha": 0.6
     },
     "$description": "THEME-INVARIANT media chrome scrim (B4-01): the gradient/backdrop behind controls laid over video or imagery. Always a warm-black alpha, never a theme token, so the chrome reads dark-scrim + light-ink in both themes (`primary` flips with the theme and inverted the chrome in dark). TEXT IS PERMITTED on this scrim: media-foreground clears 5.2:1 on it over a white worst-case backdrop, and tooling/contrast-check.mjs gates the pair at the AA TEXT floor (4.5:1), not the 3:1 non-text floor — so a retune that thins this scrim under AA fails the build rather than silently demoting its labels."
@@ -417,11 +333,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.13,
-        0.002,
-        75
-      ],
+      "components": [0.13, 0.002, 75],
       "alpha": 0.8
     },
     "$description": "Theme-invariant strong scrim for opaque media pills (volume popover, time badge) — 11:1 for media-foreground over a white worst case. Use it for any block of media text that needs headroom beyond the soft scrim's ~5.2:1, and for text over unusually bright or busy frames."
@@ -445,11 +357,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.05
     },
     "$description": "COL-24 (ours, operator 2026-10-31): the ONE hover fill — the foreground at a low alpha, laid over whatever is underneath (page, card, popover, sidebar, muted, a filled button), so the step reads the same on every ground: ΔL ≈ 0.035–0.045 in both themes. Read it through the `state-layer` utility or `bg-state-hover`; never an opaque `muted`/`accent` hover."
@@ -458,11 +366,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.2
     },
     "$description": "BRD-SCR (ours, operator 2026-11-19): the ONE scrollbar thumb — the foreground at low strength on a clear track, on every native scroller (base.css) and ScrollArea's overlay bar. Read it as `--scrollbar-thumb`."
@@ -471,11 +375,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.36
     },
     "$description": "BRD-SCR: the thumb while the pointer is over its scroller, or over the thumb itself."
@@ -484,11 +384,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.08
     },
     "$description": "COL-24: selected / current / open fill (a row that is the current page, an open menu trigger, a chosen option). One step above hover; pairs with weight 500. A selected row holds its fill through hover (the state-layer stands down on it), so secondary text keeps AA."
@@ -497,11 +393,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.1
     },
     "$description": "COL-24 + INT-4: the pressed (pointer-down) fill, one step above selected. Applied by `state-layer` on `:active`."
@@ -510,11 +402,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.06
     },
     "$description": "COL-24: inner tiles (an icon tile in a row, a count chip, a quick-action card) and quiet fills (a slider or progress track, a loading skeleton) — translucent, so it stays one step above whatever it sits on (canvas, surface, raised, any row state) and never inverts on hover."
@@ -523,11 +411,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.22
     },
     "$description": "R16 (operator 15-12-2026): the empty bars of StrengthBars — the foreground at 22%, so the scale reads as n of 4 on every surface (gated at 1.5:1 as decoration). Read it as `bg-strength-track`."
@@ -536,11 +420,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.38,
-        0,
-        0
-      ],
+      "components": [0.38, 0, 0],
       "alpha": 1
     },
     "$description": "MOT-19 (ours, operator 16-12-2026): the brightest point of the live-words sweep (`shimmer-live`) that passes over muted ink while an agent thinks or works. A step from `muted-foreground` toward the body ink, so the words stay AA at every point of the sweep on every tone (light `muted-foreground` sits at the AA floor on `muted`, so a lighter band would fail there). Never periwinkle."
@@ -549,11 +429,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.025
     },
     "$description": "MOT-19 (ours, operator 16-12-2026): the low-contrast band that sweeps across a loading skeleton (`skeleton-sweep`) — one step lighter than `state-tile` in light, one step brighter in dark; barely there."
@@ -562,11 +438,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.24
     },
     "$description": "OVL-33 (Regent coordinator, 16-12-2026, polish #1193 A.2): the drawer's grab handle — the foreground at 24%, so the handle reads on the drawer surface in both themes (gated at 1.5:1 as non-text decoration on `popover` and `popover-raised`). Read it as `bg-drawer-handle`."
@@ -575,11 +447,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.03
     },
     "$description": "Chat surface rule (COL-25, operator 2026-11-13, agent chat ground up, Round 1): the ONE card surface in agent UI, for the things a person acts on or opens (a waiting request, question or plan, the task list, a file preview). The foreground at 3% over whatever is underneath, the same formula in both themes, so a card sits exactly one faint step off the page in light and in dark (light ≈ #f7f7f7 on white). Paired with `chat-hairline` and `rounded-chat-card`; no shadow inside a thread. Read it as `bg-chat-card`."
@@ -588,11 +456,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.1
     },
     "$description": "COL-25: the chat card's hairline, guide lines inside a fold and dividers inside a card — the foreground at 10%, the same formula in both themes. Read it as `border-chat-hairline` / `bg-chat-hairline`."
@@ -601,11 +465,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.07
     },
     "$description": "Glass edge (DS-2.2, was 12%): a 0.5 px hairline, black 7% light and white 7% dark. On the desktop app's floating windows it sits on a native OS glass backing; on the phone it edges the glass chrome."
@@ -624,11 +484,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.35
     },
     "$description": "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. RESERVED: the HIG dimming layer for the clear glass style over bright content. VegaStack uses the regular style, so nothing reads it yet. Theme-invariant."
@@ -637,11 +493,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.55,
-        0.19,
-        256
-      ],
+      "components": [0.55, 0.19, 256],
       "alpha": 0.13
     },
     "$description": "FOC-15 (ours, operator 2026-10-31): the keyboard focus cue — a soft info-hue tint, the one cue distinguishable by hue from the neutral hover/selected/pressed fills (no ring, FOC-13). Painted by base.css as a background image over any fill; it replaces the hover layer while focused. BRD-14 amended (2026-12-15): 13% light, 18% dark (from 18% and 24%), the strongest wash at which every ink (secondary, status, accent and presence text) still holds AA and the control boundary 3:1 on it over every surface tone; it still steps ΔL 0.059 or more from each tone, more than the selected fill, and differs by hue."
@@ -650,11 +502,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.31
     },
     "$description": "FOC-16 (ours, operator 2026-10-31): text entry's hover border — the middle step between `border` at rest and `input-focus` (2.10:1 on the page; FOC-17 amended 2026-12-15 returns it here from 0.52)."
@@ -663,11 +511,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.46
     },
     "$description": "FOC-14 (ours, 2026-11-17; FOC-17 amended 2026-12-15): text entry's focus border, the top of its three steps (rest `border`, hover 2.10:1, focus 3.21–3.26:1 on the page; at least 3:1 on every neutral surface, FOC-10). Text entry only; every other control keeps its border on focus."
@@ -676,11 +520,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.03
     },
     "$description": "FOC-16: a read-only field's faint fill (with a transparent border), so read-only never looks editable."
@@ -689,11 +529,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.546,
-        0.245,
-        262.88
-      ],
+      "components": [0.546, 0.245, 262.88],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -702,11 +538,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.581,
-        0.118,
-        184.7
-      ],
+      "components": [0.581, 0.118, 184.7],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -715,11 +547,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.62,
-        0.13,
-        235
-      ],
+      "components": [0.62, 0.13, 235],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -728,11 +556,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.623,
-        0.222,
-        41.12
-      ],
+      "components": [0.623, 0.222, 41.12],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -741,11 +565,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.632,
-        0.246,
-        16.44
-      ],
+      "components": [0.632, 0.246, 16.44],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -754,11 +574,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.505,
-        0.213,
-        27.52
-      ],
+      "components": [0.505, 0.213, 27.52],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -767,11 +583,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.56,
-        0.2,
-        315
-      ],
+      "components": [0.56, 0.2, 315],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -780,11 +592,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.5,
-        0.19,
-        350
-      ],
+      "components": [0.5, 0.19, 350],
       "alpha": 1
     },
     "$description": "Categorical chart hue (MK 2026-09-18: our 8-hue palette is kept — shadcn's `neutral` base ships a greyscale chart ramp, which cannot carry multi-series data). Light halves retuned for the pure-white page and the 0.97 `muted` ground; every hue clears the WCAG 1.4.11 3:1 floor on background, card and muted in both themes."
@@ -798,11 +606,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.65,
-        0.16,
-        55
-      ],
+      "components": [0.65, 0.16, 55],
       "alpha": 1
     },
     "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
@@ -816,11 +620,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.55,
-        0.22,
-        314
-      ],
+      "components": [0.55, 0.22, 314],
       "alpha": 1
     },
     "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
@@ -829,11 +629,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.62,
-        0.125,
-        100
-      ],
+      "components": [0.62, 0.125, 100],
       "alpha": 1
     },
     "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
@@ -842,11 +638,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.56,
-        0.21,
-        347
-      ],
+      "components": [0.56, 0.21, 347],
       "alpha": 1
     },
     "$description": "Pipeline stage hue (R17; coordinator 16-12-2026, polish final read: stage colours clearly distinct, decoupled from the chart series). Its own ordered list, stage 1 first: blue, orange, teal, purple, gold, pink, so neighbours sit 113°+ apart and no two share a family; none is green (won, `stage-won`), red (destructive), neutral (lost) or the presence blue-violet. Stages 1 and 3 reuse chart-1 and chart-2. Every hue clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes."
@@ -855,11 +647,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.52,
-        0.16,
-        142
-      ],
+      "components": [0.52, 0.16, 142],
       "alpha": 1
     },
     "$description": "Won stage hue (R17, COL-30; coordinator 16-12-2026: Won takes the success green; COL-27's ink stays for check marks): a won stage's dot, track segments and glyph. The success/tag-green family nudged to hue 142, so it sits 43° and ΔE_ok 0.124 or more from teal stage-3 in both themes. Clears the WCAG 1.4.11 3:1 floor on background, card, surface and muted in both themes. Check marks keep `check`."
@@ -873,11 +661,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.64,
-        0,
-        0
-      ],
+      "components": [0.64, 0, 0],
       "alpha": 1
     },
     "$description": "Comparison ink (web app workspace-analytics plan §18.2): the previous period, drawn as a dashed line in a quiet grey, never a hue. Clears the WCAG 1.4.11 3:1 floor on background, card and muted."
@@ -886,11 +670,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.08,
-        86
-      ],
+      "components": [0.6, 0.08, 86],
       "alpha": 1
     },
     "$description": "A value with no basis (an unpriced unit, a day not counted): a dull ochre, distinct from every categorical hue and from the comparison grey, so Unknown is never read as zero or as a series. Clears 3:1 on background, card and muted."
@@ -899,11 +679,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.905,
-        0.041,
-        252.82
-      ],
+      "components": [0.905, 0.041, 252.82],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -912,11 +688,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.812,
-        0.079,
-        253.4
-      ],
+      "components": [0.812, 0.079, 253.4],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -925,11 +697,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.717,
-        0.118,
-        253.58
-      ],
+      "components": [0.717, 0.118, 253.58],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -938,11 +706,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.622,
-        0.161,
-        255.05
-      ],
+      "components": [0.622, 0.161, 255.05],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -951,11 +715,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.527,
-        0.15,
-        255.86
-      ],
+      "components": [0.527, 0.15, 255.86],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -964,11 +724,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.433,
-        0.128,
-        256.54
-      ],
+      "components": [0.433, 0.128, 256.54],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -977,11 +733,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.338,
-        0.103,
-        256.88
-      ],
+      "components": [0.338, 0.103, 256.88],
       "alpha": 1
     },
     "$description": "Sequential scale, one blue from faint to strong (heatmaps, cohort grids): step 1 is the least. Dark mode has its own steps, not a flip. Cells carry their value in a tooltip and the table view; the faint steps are not text grounds."
@@ -990,11 +742,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.575,
-        0.163,
-        255.53
-      ],
+      "components": [0.575, 0.163, 255.53],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1003,11 +751,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.717,
-        0.118,
-        253.58
-      ],
+      "components": [0.717, 0.118, 253.58],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1016,11 +760,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.858,
-        0.057,
-        254.14
-      ],
+      "components": [0.858, 0.057, 254.14],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1029,11 +769,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.952,
-        0.004,
-        91.45
-      ],
+      "components": [0.952, 0.004, 91.45],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1042,11 +778,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.861,
-        0.057,
-        19.67
-      ],
+      "components": [0.861, 0.057, 19.67],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1055,11 +787,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.728,
-        0.127,
-        21.22
-      ],
+      "components": [0.728, 0.127, 21.22],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1068,11 +796,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.623,
-        0.191,
-        24.91
-      ],
+      "components": [0.623, 0.191, 24.91],
       "alpha": 1
     },
     "$description": "Diverging scale for change maps only: 1–3 blue (down), 4 the neutral middle, 5–7 red (up). Never for a plain amount; the sign is always written beside the colour."
@@ -1081,11 +805,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.17,
-        148
-      ],
+      "components": [0.6, 0.17, 148],
       "alpha": 1
     },
     "$description": "The phosphor-green brand accent, LIGHT half (theme-split): MARKER roles only — a live/AI-state dot, a sparkline endpoint, an eyebrow highlight, a terminal prompt glyph. 3.5:1 on card/background, so a meaningful glyph passes WCAG 1.4.11, and it is NOT a text ink: brand LABELS take `brand-text`. Never a headline colour, never a functional state colour, never a full-strength surface."
@@ -1094,11 +814,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.46,
-        0.17,
-        148
-      ],
+      "components": [0.46, 0.17, 148],
       "alpha": 1
     },
     "$description": "The PAGE-READABLE brand ink, LIGHT half — the same role every chromatic family ships as `<family>-text`. `brand` itself is a 3.5:1 MARKER value (a live dot, a sparkline endpoint, a terminal prompt glyph) and fails WCAG 1.4.3 as a label, so any brand-coloured TEXT reads through this token instead. Gated at 4.5:1 by contrast-check over background, card, popover, muted, accent, secondary and sidebar."
@@ -1107,11 +823,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        256
-      ],
+      "components": [0.6, 0.16, 256],
       "alpha": 1
     },
     "$description": "Tag palette (Attio-teardown Wave 1): 10 chromatic hues x base/subtle/text mirroring the family/family-subtle/family-text shape. base = dots/accents (>=3:1 non-text vs background), subtle = chip fill, text = chip text (>=4.5:1 on subtle AND page). Neutral tags use muted/muted-foreground. AA-validated fail-closed in contrast-check.mjs."
@@ -1120,11 +832,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.02,
-        256
-      ],
+      "components": [0.955, 0.02, 256],
       "alpha": 1
     }
   },
@@ -1132,11 +840,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.15,
-        256
-      ],
+      "components": [0.51, 0.15, 256],
       "alpha": 1
     }
   },
@@ -1144,11 +848,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.11,
-        226
-      ],
+      "components": [0.6, 0.11, 226],
       "alpha": 1
     }
   },
@@ -1156,11 +856,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.028,
-        226
-      ],
+      "components": [0.955, 0.028, 226],
       "alpha": 1
     }
   },
@@ -1168,11 +864,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.09,
-        226
-      ],
+      "components": [0.51, 0.09, 226],
       "alpha": 1
     }
   },
@@ -1180,11 +872,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        150
-      ],
+      "components": [0.6, 0.16, 150],
       "alpha": 1
     }
   },
@@ -1192,11 +880,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.028,
-        150
-      ],
+      "components": [0.955, 0.028, 150],
       "alpha": 1
     }
   },
@@ -1204,11 +888,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.14,
-        150
-      ],
+      "components": [0.51, 0.14, 150],
       "alpha": 1
     }
   },
@@ -1216,11 +896,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.63,
-        0.16,
-        128
-      ],
+      "components": [0.63, 0.16, 128],
       "alpha": 1
     }
   },
@@ -1228,11 +904,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.035,
-        128
-      ],
+      "components": [0.955, 0.035, 128],
       "alpha": 1
     }
   },
@@ -1240,11 +912,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.13,
-        128
-      ],
+      "components": [0.51, 0.13, 128],
       "alpha": 1
     }
   },
@@ -1252,11 +920,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.12,
-        86
-      ],
+      "components": [0.6, 0.12, 86],
       "alpha": 1
     }
   },
@@ -1264,11 +928,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.028,
-        86
-      ],
+      "components": [0.955, 0.028, 86],
       "alpha": 1
     }
   },
@@ -1276,11 +936,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.1,
-        86
-      ],
+      "components": [0.51, 0.1, 86],
       "alpha": 1
     }
   },
@@ -1288,11 +944,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.15,
-        52
-      ],
+      "components": [0.6, 0.15, 52],
       "alpha": 1
     }
   },
@@ -1300,11 +952,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.02,
-        52
-      ],
+      "components": [0.955, 0.02, 52],
       "alpha": 1
     }
   },
@@ -1312,11 +960,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.13,
-        52
-      ],
+      "components": [0.51, 0.13, 52],
       "alpha": 1
     }
   },
@@ -1324,11 +968,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        25
-      ],
+      "components": [0.6, 0.16, 25],
       "alpha": 1
     }
   },
@@ -1336,11 +976,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.02,
-        25
-      ],
+      "components": [0.955, 0.02, 25],
       "alpha": 1
     }
   },
@@ -1348,11 +984,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.15,
-        25
-      ],
+      "components": [0.51, 0.15, 25],
       "alpha": 1
     }
   },
@@ -1360,11 +992,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        356
-      ],
+      "components": [0.6, 0.16, 356],
       "alpha": 1
     }
   },
@@ -1372,11 +1000,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.02,
-        356
-      ],
+      "components": [0.955, 0.02, 356],
       "alpha": 1
     }
   },
@@ -1384,11 +1008,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.15,
-        356
-      ],
+      "components": [0.51, 0.15, 356],
       "alpha": 1
     }
   },
@@ -1396,11 +1016,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        323
-      ],
+      "components": [0.6, 0.16, 323],
       "alpha": 1
     }
   },
@@ -1408,11 +1024,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.028,
-        323
-      ],
+      "components": [0.955, 0.028, 323],
       "alpha": 1
     }
   },
@@ -1420,11 +1032,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.15,
-        323
-      ],
+      "components": [0.51, 0.15, 323],
       "alpha": 1
     }
   },
@@ -1432,11 +1040,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.16,
-        295
-      ],
+      "components": [0.6, 0.16, 295],
       "alpha": 1
     }
   },
@@ -1444,11 +1048,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0.02,
-        295
-      ],
+      "components": [0.955, 0.02, 295],
       "alpha": 1
     }
   },
@@ -1456,11 +1056,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.15,
-        295
-      ],
+      "components": [0.51, 0.15, 295],
       "alpha": 1
     }
   },
@@ -1468,11 +1064,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0,
-        0
-      ],
+      "components": [0.6, 0, 0],
       "alpha": 1
     }
   },
@@ -1480,11 +1072,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.955,
-        0,
-        0
-      ],
+      "components": [0.955, 0, 0],
       "alpha": 1
     }
   },
@@ -1492,11 +1080,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0,
-        0
-      ],
+      "components": [0.51, 0, 0],
       "alpha": 1
     }
   },
@@ -1536,11 +1120,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.964,
-        0,
-        0
-      ],
+      "components": [0.964, 0, 0],
       "alpha": 1
     },
     "$description": "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the window's ground around the frame's card. The global bar and the rail sit on it: the outermost step (light about #F3F3F3, a step under `muted`; dark oklch(0.205 0 0), about #171717, the value of `card` and `sidebar`). The frame's rule: the page is the extreme (white in light, near-black in dark) and each step out from the work moves one notch toward the middle: page, then the module column (`shell-column`), then the canvas. Read it as `bg-shell-canvas`."
@@ -1549,11 +1129,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        1,
-        0,
-        0
-      ],
+      "components": [1, 0, 0],
       "alpha": 1
     },
     "$description": "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the page card's ground, and the docked assistant's card: the extreme of the frame (light white; dark oklch(0.145 0 0), about #0A0A0A, the value of `background`), so cards and menus (`card`, `popover`, 0.205 in dark; a popup's `popover-raised` 0.225) sit lifted on it. The frame's rule: the page is the extreme (white in light, near-black in dark) and each step out from the work moves one notch toward the middle: page, then the module column (`shell-column`), then the canvas. The shell sets `--background` to it inside the card, so every page surface follows. Read it as `bg-shell-card`."
@@ -1562,11 +1138,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.985,
-        0,
-        0
-      ],
+      "components": [0.985, 0, 0],
       "alpha": 1
     },
     "$description": "LAY-26 (ours, Regent operator 2026-11-18, rounded-card frame signed off): the module column inside the card: one notch from the page toward the canvas (light 0.985, the value of `sidebar`; dark oklch(0.165 0 0), about #0E0E0E). The shell sets `--sidebar` to it inside the column. Read it as `bg-shell-column`."
@@ -1581,41 +1153,25 @@
   },
   "font-family-sans": {
     "$type": "fontFamily",
-    "$value": [
-      "Geist",
-      "sans-serif"
-    ]
+    "$value": ["Geist", "sans-serif"]
   },
   "font-family-mono": {
     "$type": "fontFamily",
-    "$value": [
-      "Geist Mono",
-      "monospace"
-    ]
+    "$value": ["Geist Mono", "monospace"]
   },
   "font-family-serif": {
     "$type": "fontFamily",
-    "$value": [
-      "Geist Serif",
-      "serif"
-    ],
+    "$value": ["Geist Serif", "serif"],
     "$description": "Serif accent for Library documents only: a page's title and its reading view (R3), never running UI text, AI text, greetings or empty states."
   },
   "font-family-display": {
     "$type": "fontFamily",
-    "$value": [
-      "Geist",
-      "sans-serif"
-    ],
+    "$value": ["Geist", "sans-serif"],
     "$description": "Display tier face — the same family as sans today, split as a token so a consumer can retune large type without moving body copy."
   },
   "font-family-pixel": {
     "$type": "fontFamily",
-    "$value": [
-      "Geist Pixel",
-      "ui-monospace",
-      "monospace"
-    ],
+    "$value": ["Geist Pixel", "ui-monospace", "monospace"],
     "$description": "TYP-22 (ours, Regent operator 2026-12-15, polish program L3): Geist Pixel (Square) draws the machine: an agent working or thinking, dot-matrix and ASCII marks in empty and blocked states, streaming placeholders. Never body copy, controls or navigation."
   },
   "duration-fast": {
@@ -1649,30 +1205,15 @@
   },
   "motion-ease-standard": {
     "$type": "cubicBezier",
-    "$value": [
-      0.2,
-      0,
-      0,
-      1
-    ]
+    "$value": [0.2, 0, 0, 1]
   },
   "motion-ease-emphasized": {
     "$type": "cubicBezier",
-    "$value": [
-      0.3,
-      0,
-      0,
-      1
-    ]
+    "$value": [0.3, 0, 0, 1]
   },
   "motion-ease-exit": {
     "$type": "cubicBezier",
-    "$value": [
-      0.4,
-      0,
-      1,
-      1
-    ]
+    "$value": [0.4, 0, 1, 1]
   },
   "motion-ease-spring": {
     "$type": "easing",
@@ -1761,12 +1302,7 @@
   },
   "motion-ease-enter": {
     "$type": "cubicBezier",
-    "$value": [
-      0.16,
-      1,
-      0.3,
-      1
-    ],
+    "$value": [0.16, 1, 0.3, 1],
     "$description": "MOT-14: the chat's entrance curve (a fast start that settles softly) for quick, state and layout arrivals; every exit uses `motion-ease-exit`."
   },
   "corner-control": {
@@ -1973,11 +1509,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.912,
-        0.04,
-        260.1
-      ],
+      "components": [0.912, 0.04, 260.1],
       "alpha": 1
     },
     "$description": "Agent faces (operator 27-11-2026): nine palettes built from the accent theme colours. a = light tone, b = the theme colour's dark-mode text value, deep = its light fill, mark = the cue colour, ink = the eyes. Values mirror tooling/agent-face-spec.mjs PALETTES (the phone reads that file); change both together."
@@ -1986,11 +1518,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.695,
-        0.149,
-        257.9
-      ],
+      "components": [0.695, 0.149, 257.9],
       "alpha": 1
     }
   },
@@ -1998,11 +1526,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.531,
-        0.196,
-        258
-      ],
+      "components": [0.531, 0.196, 258],
       "alpha": 1
     }
   },
@@ -2010,11 +1534,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.531,
-        0.196,
-        258
-      ],
+      "components": [0.531, 0.196, 258],
       "alpha": 1
     }
   },
@@ -2022,11 +1542,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2034,11 +1550,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.906,
-        0.049,
-        295.6
-      ],
+      "components": [0.906, 0.049, 295.6],
       "alpha": 1
     }
   },
@@ -2046,11 +1558,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.71,
-        0.158,
-        292.8
-      ],
+      "components": [0.71, 0.158, 292.8],
       "alpha": 1
     }
   },
@@ -2058,11 +1566,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.545,
-        0.21,
-        293.2
-      ],
+      "components": [0.545, 0.21, 293.2],
       "alpha": 1
     }
   },
@@ -2070,11 +1574,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.545,
-        0.21,
-        293.2
-      ],
+      "components": [0.545, 0.21, 293.2],
       "alpha": 1
     }
   },
@@ -2082,11 +1582,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2094,11 +1590,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.923,
-        0.037,
-        351.7
-      ],
+      "components": [0.923, 0.037, 351.7],
       "alpha": 1
     }
   },
@@ -2106,11 +1598,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.715,
-        0.151,
-        357.8
-      ],
+      "components": [0.715, 0.151, 357.8],
       "alpha": 1
     }
   },
@@ -2118,11 +1606,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.546,
-        0.2,
-        357.9
-      ],
+      "components": [0.546, 0.2, 357.9],
       "alpha": 1
     }
   },
@@ -2130,11 +1614,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.546,
-        0.2,
-        357.9
-      ],
+      "components": [0.546, 0.2, 357.9],
       "alpha": 1
     }
   },
@@ -2142,11 +1622,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2154,11 +1630,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.92,
-        0.031,
-        48.4
-      ],
+      "components": [0.92, 0.031, 48.4],
       "alpha": 1
     }
   },
@@ -2166,11 +1638,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.704,
-        0.12,
-        44.5
-      ],
+      "components": [0.704, 0.12, 44.5],
       "alpha": 1
     }
   },
@@ -2178,11 +1646,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.534,
-        0.152,
-        44.9
-      ],
+      "components": [0.534, 0.152, 44.9],
       "alpha": 1
     }
   },
@@ -2190,11 +1654,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.534,
-        0.152,
-        44.9
-      ],
+      "components": [0.534, 0.152, 44.9],
       "alpha": 1
     }
   },
@@ -2202,11 +1662,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2214,11 +1670,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.918,
-        0.03,
-        148.4
-      ],
+      "components": [0.918, 0.03, 148.4],
       "alpha": 1
     }
   },
@@ -2226,11 +1678,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.685,
-        0.104,
-        150
-      ],
+      "components": [0.685, 0.104, 150],
       "alpha": 1
     }
   },
@@ -2238,11 +1686,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.504,
-        0.138,
-        150
-      ],
+      "components": [0.504, 0.138, 150],
       "alpha": 1
     }
   },
@@ -2250,11 +1694,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.504,
-        0.138,
-        150
-      ],
+      "components": [0.504, 0.138, 150],
       "alpha": 1
     }
   },
@@ -2262,11 +1702,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2274,11 +1710,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.92,
-        0.023,
-        190.1
-      ],
+      "components": [0.92, 0.023, 190.1],
       "alpha": 1
     }
   },
@@ -2286,11 +1718,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.685,
-        0.075,
-        190
-      ],
+      "components": [0.685, 0.075, 190],
       "alpha": 1
     }
   },
@@ -2298,11 +1726,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.088,
-        189.6
-      ],
+      "components": [0.51, 0.088, 189.6],
       "alpha": 1
     }
   },
@@ -2310,11 +1734,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.51,
-        0.088,
-        189.6
-      ],
+      "components": [0.51, 0.088, 189.6],
       "alpha": 1
     }
   },
@@ -2322,11 +1742,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2334,11 +1750,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.413,
-        0.018,
-        285.6
-      ],
+      "components": [0.413, 0.018, 285.6],
       "alpha": 1
     }
   },
@@ -2346,11 +1758,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.229,
-        0.012,
-        285.5
-      ],
+      "components": [0.229, 0.012, 285.5],
       "alpha": 1
     }
   },
@@ -2358,11 +1766,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.141,
-        0.007,
-        285.5
-      ],
+      "components": [0.141, 0.007, 285.5],
       "alpha": 1
     }
   },
@@ -2370,11 +1774,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.545,
-        0.21,
-        293.2
-      ],
+      "components": [0.545, 0.21, 293.2],
       "alpha": 1
     }
   },
@@ -2382,11 +1782,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        1,
-        0,
-        0
-      ],
+      "components": [1, 0, 0],
       "alpha": 1
     }
   },
@@ -2394,11 +1790,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.977,
-        0.004,
-        286.3
-      ],
+      "components": [0.977, 0.004, 286.3],
       "alpha": 1
     }
   },
@@ -2406,11 +1798,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.87,
-        0.012,
-        286.1
-      ],
+      "components": [0.87, 0.012, 286.1],
       "alpha": 1
     }
   },
@@ -2418,11 +1806,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.691,
-        0.02,
-        285.9
-      ],
+      "components": [0.691, 0.02, 285.9],
       "alpha": 1
     }
   },
@@ -2430,11 +1814,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.545,
-        0.21,
-        293.2
-      ],
+      "components": [0.545, 0.21, 293.2],
       "alpha": 1
     }
   },
@@ -2442,11 +1822,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2454,11 +1830,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.972,
-        0.007,
-        295.5
-      ],
+      "components": [0.972, 0.007, 295.5],
       "alpha": 1
     }
   },
@@ -2466,11 +1838,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.915,
-        0.022,
-        265.8
-      ],
+      "components": [0.915, 0.022, 265.8],
       "alpha": 1
     }
   },
@@ -2478,11 +1846,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.728,
-        0.038,
-        273.5
-      ],
+      "components": [0.728, 0.038, 273.5],
       "alpha": 1
     }
   },
@@ -2490,11 +1854,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.545,
-        0.21,
-        293.2
-      ],
+      "components": [0.545, 0.21, 293.2],
       "alpha": 1
     }
   },
@@ -2502,11 +1862,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.252,
-        0.05,
-        292.6
-      ],
+      "components": [0.252, 0.05, 292.6],
       "alpha": 1
     }
   },
@@ -2514,11 +1870,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.839,
-        0.1,
-        345.8
-      ],
+      "components": [0.839, 0.1, 345.8],
       "alpha": 1
     }
   },
@@ -2526,11 +1878,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.806,
-        0.092,
-        268
-      ],
+      "components": [0.806, 0.092, 268],
       "alpha": 1
     }
   },
@@ -2538,11 +1886,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.857,
-        0.081,
-        175.9
-      ],
+      "components": [0.857, 0.081, 175.9],
       "alpha": 1
     }
   },
@@ -2550,11 +1894,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.835,
-        0.091,
-        293.5
-      ],
+      "components": [0.835, 0.091, 293.5],
       "alpha": 1
     },
     "$description": "Agent faces: the ring of Orbit and Moon box (a to b across it), and the floating shadow under an Ink face."
@@ -2563,11 +1903,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.719,
-        0.146,
-        274.8
-      ],
+      "components": [0.719, 0.146, 274.8],
       "alpha": 1
     }
   },
@@ -2575,11 +1911,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.295,
-        0.076,
-        287.2
-      ],
+      "components": [0.295, 0.076, 287.2],
       "alpha": 1
     }
   },
@@ -2587,11 +1919,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.923,
-        0.007,
-        277.2
-      ],
+      "components": [0.923, 0.007, 277.2],
       "alpha": 1
     },
     "$description": "Agent faces: the grey a face fades to when it can't act (paused, failed, scheduled); `-ink-` for the Ink palette; the highlight."
@@ -2600,11 +1928,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.72,
-        0.015,
-        277
-      ],
+      "components": [0.72, 0.015, 277],
       "alpha": 1
     }
   },
@@ -2612,11 +1936,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.556,
-        0.016,
-        272.5
-      ],
+      "components": [0.556, 0.016, 272.5],
       "alpha": 1
     }
   },
@@ -2624,11 +1944,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.644,
-        0.018,
-        285.9
-      ],
+      "components": [0.644, 0.018, 285.9],
       "alpha": 1
     }
   },
@@ -2636,11 +1952,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.472,
-        0.019,
-        285.6
-      ],
+      "components": [0.472, 0.019, 285.6],
       "alpha": 1
     }
   },
@@ -2648,11 +1960,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.328,
-        0.014,
-        285.6
-      ],
+      "components": [0.328, 0.014, 285.6],
       "alpha": 1
     }
   },
@@ -2660,11 +1968,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        1,
-        0,
-        0
-      ],
+      "components": [1, 0, 0],
       "alpha": 1
     }
   },
@@ -2776,11 +2080,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.2
     },
     "$description": "DS-2.2: the dim under a phone menu (kit/phone.tsx:357). Theme-invariant."
@@ -2789,11 +2089,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.15
     },
     "$description": "DS-2.2 (contract r2-9): the dim over the screen a phone drawer pushes aside — 15% light, 40% dark."
@@ -2802,11 +2098,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.35
     },
     "$description": "DS-2.2: the dim under a sheet (kit/phone.tsx:325). Theme-invariant."
@@ -2815,11 +2107,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.4
     },
     "$description": "DS-2.2: the dim under command search. Theme-invariant."
@@ -2828,11 +2116,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        1,
-        0,
-        0
-      ],
+      "components": [1, 0, 0],
       "alpha": 0.7
     },
     "$description": "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 60% dark; blur 24, saturate 1.8."
@@ -2841,11 +2125,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        1,
-        0,
-        0
-      ],
+      "components": [1, 0, 0],
       "alpha": 0.9
     },
     "$description": "DS-2.2: glass chrome's inset top highlight (0.5 px): white 90% light, white 12% dark."
@@ -2854,11 +2134,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0,
-        0,
-        0
-      ],
+      "components": [0, 0, 0],
       "alpha": 0.16
     },
     "$description": "DS-2.2: glass chrome's shadow colour (0 8 24 -8): black 16% light, 60% dark."
@@ -2867,11 +2143,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.1
     },
     "$description": "DS-2.2 (renamed from chat-hairline, which ships until R2): a thread card's hairline, guide lines inside a fold and dividers inside a card — the foreground at 10% in both themes."
@@ -2984,11 +2256,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.62,
-        0.16,
-        128
-      ],
+      "components": [0.62, 0.16, 128],
       "alpha": 1
     },
     "$description": "DS-2.4: a code file's ink — lime one step deeper than tag-lime in light (tag-lime is 2.96:1 on its fill); tag-lime in dark."
@@ -3083,11 +2351,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.05
     },
     "$description": "DS-2.4: the neutral file tile on thread surfaces (`FileTile mono`): foreground 5% light, 8% dark; its glyph is file-mono-ink."
@@ -3125,11 +2389,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.96,
-        0.022,
-        297.4
-      ],
+      "components": [0.96, 0.022, 297.4],
       "alpha": 1
     },
     "$description": "DS-2.5: the lilac hero (`tone=lilac`)."
@@ -3138,11 +2398,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.906,
-        0.049,
-        295.6
-      ],
+      "components": [0.906, 0.049, 295.6],
       "alpha": 1
     }
   },
@@ -3150,11 +2406,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.843,
-        0.084,
-        295.2
-      ],
+      "components": [0.843, 0.084, 295.2],
       "alpha": 1
     }
   },
@@ -3175,11 +2427,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.14
     },
     "$description": "DS-2.5: the dot pattern's ink — foreground 14%; 1 px dots on a 14 px grid, masked 135° to 70%."
@@ -3188,11 +2436,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.08
     },
     "$description": "DS-2.5: the iso pattern's ink — foreground 8%; 1 px lines at 30°/150° every 18 px, masked 225° to 65%."
@@ -3201,11 +2445,7 @@
     "$type": "color",
     "$value": {
       "colorSpace": "oklch",
-      "components": [
-        0.145,
-        0,
-        0
-      ],
+      "components": [0.145, 0, 0],
       "alpha": 0.07
     },
     "$description": "DS-2.5: a skeleton's fill — foreground 7% light, 9% dark; the band (skeleton-highlight) sweeps over it."
