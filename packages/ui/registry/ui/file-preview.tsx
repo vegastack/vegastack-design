@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.183.0 sha256-jjTPev1EGv4bDuAbV9SKbz8I0vfmw/Xr/+i/j2w0Qxk=
+// @vegastack file-preview@0.183.0 sha256-09Yruta65ALnfKnMvj4R7wvGnX0OBHEW9Pgszau2NFQ=
 
 "use client";
 
@@ -12,16 +12,11 @@ import {
 } from "@/components/ui/attachment";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ThreadBlock } from "@/components/ui/thread-block";
-import {
-  loadPdfThumbnail,
-  parseCsv,
-  previewFailureReason,
-  readFileHead,
-  type FileViewerItem,
-  type FileViewerPreview,
+import type {
+  FileViewerItem,
+  FileViewerPreview,
 } from "@/components/ui/file-viewer";
 import type { OfficeSheet } from "@/components/ui/file-viewer-office";
-import { MarkdownView } from "@/components/ui/markdown-view";
 import type { Agent } from "@/components/ui/person-hover-card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOverflow } from "@/components/ui/use-overflow";
@@ -86,6 +81,18 @@ const LazyAudioPlayer = /* @__PURE__ */ React.lazy(() =>
 
 // The capped Office readers (and, inside them, SheetJS or mammoth) load only when one shows.
 const loadOffice = () => import("@/components/ui/file-viewer-office");
+
+// The viewer's readers (the file's head, CSV, the PDF thumbnail) load the first time a preview reads
+// a file: the viewer module carries the players and the deck, which a card never draws itself.
+const loadViewer = () => import("@/components/ui/file-viewer");
+
+// The Markdown renderer (and `marked`) loads the first time a Markdown or Word preview shows; its
+// lines hold the space until then.
+const LazyMarkdownView = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/markdown-view").then((m) => ({
+    default: m.MarkdownView,
+  })),
+);
 
 type PreviewKind =
   | "markdown"
@@ -323,8 +330,10 @@ function FilePreviewCard({
     const { signal } = controller;
     setLoaded({ state: "loading" });
     const fail = (error: unknown) => {
-      const reason = previewFailureReason(error);
-      if (reason && !signal.aborted) setLoaded({ state: "failed", reason });
+      void loadViewer().then(({ previewFailureReason }) => {
+        const reason = previewFailureReason(error);
+        if (reason && !signal.aborted) setLoaded({ state: "failed", reason });
+      });
     };
     if (kind === "sheet" || kind === "doc") {
       // A damaged file, or one over a cap, is the header alone; one that didn't arrive, Retry.
@@ -355,7 +364,8 @@ function FilePreviewCard({
           );
       read.then(settle, officeFail);
     } else if (kind === "pdf") {
-      void loadPdfThumbnail()
+      void loadViewer()
+        .then(({ loadPdfThumbnail }) => loadPdfThumbnail())
         .then((renderPdfFirstPage) => {
           const canvas = canvasRef.current;
           if (!canvas || signal.aborted) return;
@@ -368,8 +378,13 @@ function FilePreviewCard({
         })
         .catch(fail);
     } else {
-      readFileHead(url, { bytes: HEAD_BYTES, size, signal })
-        .then(({ text, truncated }) => {
+      loadViewer()
+        .then(({ readFileHead, parseCsv }) =>
+          readFileHead(url, { bytes: HEAD_BYTES, size, signal }).then(
+            (head) => ({ ...head, parseCsv }),
+          ),
+        )
+        .then(({ text, truncated, parseCsv }) => {
           if (signal.aborted) return;
           if (kind === "table") {
             const parsed = parseCsv(text, {
@@ -589,9 +604,11 @@ function FilePreviewCard({
               {sheet ? (
                 <PreviewTable rows={sheet.rows} />
               ) : loaded.state === "doc" ? (
-                <MarkdownView format="html" untrusted typeScale="compact">
-                  {loaded.html}
-                </MarkdownView>
+                <React.Suspense fallback={<PreviewLines />}>
+                  <LazyMarkdownView format="html" untrusted typeScale="compact">
+                    {loaded.html}
+                  </LazyMarkdownView>
+                </React.Suspense>
               ) : null}
             </div>
           </div>
@@ -657,9 +674,11 @@ function FilePreviewCard({
               {loaded.state === "table" ? (
                 <PreviewTable rows={loaded.rows} />
               ) : loaded.state === "text" && kind === "markdown" ? (
-                <MarkdownView untrusted typeScale="compact">
-                  {loaded.text}
-                </MarkdownView>
+                <React.Suspense fallback={<PreviewLines />}>
+                  <LazyMarkdownView untrusted typeScale="compact">
+                    {loaded.text}
+                  </LazyMarkdownView>
+                </React.Suspense>
               ) : loaded.state === "text" ? (
                 <pre className="font-mono text-xs leading-5 whitespace-pre-wrap wrap-anywhere text-foreground">
                   {loaded.text}
