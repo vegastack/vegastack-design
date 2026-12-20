@@ -9791,7 +9791,7 @@
     },
     {
       "name": "composer",
-      "phone": "planned",
+      "phone": "AppComposer",
       "registryType": "registry:ui",
       "title": "Composer",
       "summary": "The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.",
@@ -10451,7 +10451,7 @@
     },
     {
       "name": "typing-placeholder",
-      "phone": "planned",
+      "phone": "AppTypingPlaceholder",
       "registryType": "registry:ui",
       "title": "Typing Placeholder",
       "summary": "A prompt's hint that types the person's own example asks one after another (each types in, holds, then clears), starting on the first whole; under reduced motion the first example stays, still. useTypingPlaceholder gives the same text for a field's own placeholder (ComposerInput, InputGroupInput typePlaceholder).",
