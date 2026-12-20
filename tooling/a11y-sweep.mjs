@@ -584,10 +584,11 @@ function applicable(trigger) {
  * run for seconds on a slow CI runner after the network is idle. Waits for 300ms with no DOM
  * change and an idle main thread, at most 10s.
  */
-async function loaded(page) {
-  await page
-    .waitForLoadState("networkidle", { timeout: 15_000 })
-    .catch(() => {});
+async function loaded(page, { network = true } = {}) {
+  if (network)
+    await page
+      .waitForLoadState("networkidle", { timeout: 15_000 })
+      .catch(() => {});
   await page.evaluate(
     () =>
       new Promise((done) => {
@@ -649,6 +650,19 @@ async function setTheme(page, theme) {
   await settle(page);
 }
 
+/**
+ * How long one trigger's scroll, hit test, click or focus may take. Measured at a load matching
+ * CI's (shards 1, 4, 6, 7 and 8 at once on vdev, 519-542 s each; CI's took 410-901 s), timing each
+ * step of 1,514 landed clicks: p99 4.3 s, the slowest single step 8.9 s (activity-feed's "Priya",
+ * a hit test). That time is the page's main thread, not the sweep's waiting: the step overlapped
+ * one 8.3 s long task, and home's slowest click (8.2 s) two of 3.4 and 4.3 s. Alone on a quiet
+ * machine the same pages' longest task is 0.16-0.36 s, so the long tasks are ordinary work on open
+ * stretched by CPU contention. CI is about 1.24x slower than vdev (8.9 s -> 11 s); 17 s is 1.5x that.
+ * A covered trigger never waits on this (it goes to the keyboard at once), so only a trigger slow to
+ * answer, or one replaced under the pointer (a lazily armed row menu), pays it.
+ */
+const ACT_MS = 17_000;
+
 const THEMES = ["light", "dark"];
 
 /**
@@ -656,7 +670,7 @@ const THEMES = ["light", "dark"];
  * disclosure — is scanned in the theme it is in and then in the other, so each trigger is clicked
  * once, not once per theme with a reload between (half the clicks and waits of a pass per theme).
  */
-async function sweepPage(page, route, opts, record) {
+async function sweepPage(page, route, opts, record, release = null) {
   let theme = "light";
   await setTheme(page, theme);
   await ensureAxe(page);
@@ -702,7 +716,32 @@ async function sweepPage(page, route, opts, record) {
   // live flip leaves lazily rendered content (a timeline's rows, a scroller's messages) painted in
   // the old theme until it re-renders, which axe reads as failing contrast (measured: 93 false
   // findings). Opened states are scanned by flipping, which they survive.
-  await scan([FRAME], "rest", null, ["light"]);
+  if (release) {
+    await scan([FRAME], "rest", null, ["light"]);
+    // Then with every part loaded, in the frames that changed (the rest were scanned as they are).
+    const before = await page
+      .locator(FRAME)
+      .evaluateAll((els) => els.map((el) => el.innerHTML));
+    await release();
+    await loaded(page);
+    // By name: hydration can replace a frame's element, so a mark on it would not last.
+    const changed = await page
+      .locator(FRAME)
+      .evaluateAll(
+        (els, before) =>
+          els
+            .filter((el, i) => el.innerHTML !== before[i])
+            .map((el) => el.getAttribute("data-vrt-preview")),
+        before,
+      );
+    if (changed.length)
+      await scan(
+        changed.map((name) => `[data-vrt-preview="${name}"]`),
+        "rest",
+        null,
+        ["light"],
+      );
+  } else await scan([FRAME], "rest", null, ["light"]);
 
   if (opts.maxOpen === 0) {
     await setTheme(page, (theme = "dark"));
@@ -765,17 +804,37 @@ async function sweepPage(page, route, opts, record) {
     let reached = false;
     let why = "";
     try {
-      await trigger.scrollIntoViewIfNeeded({ timeout: 2_000 });
-      await trigger.click({ timeout: 2_000 });
+      await trigger.scrollIntoViewIfNeeded({ timeout: ACT_MS });
+      // Something over the trigger (another name's card left open under the resting pointer, a
+      // row's stretched link, a modal's backdrop) keeps a click retrying for its whole timeout and
+      // never lands: go straight to the keyboard instead.
+      const covered = await trigger.evaluate(
+        (el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return !hit || !(el === hit || el.contains(hit));
+        },
+        undefined,
+        { timeout: ACT_MS },
+      );
+      if (covered) throw new Error("covered");
+      await trigger.click({ timeout: ACT_MS });
       reached = true;
     } catch (error) {
-      why = /intercepts pointer events/.test(String(error))
-        ? "covered"
-        : String(error?.message ?? error)
-            .split("\n")[0]
-            .slice(0, 60);
+      why =
+        String(error?.message) === "covered" ||
+        /intercepts pointer events/.test(String(error))
+          ? "covered"
+          : String(error?.message ?? error)
+              .split("\n")[0]
+              .slice(0, 60);
       try {
-        await trigger.focus({ timeout: 1_000 });
+        // Replaced under the pointer (a lazily armed menu): no longer this trigger, and not reached.
+        if ((await trigger.count()) === 0) throw new Error("detached");
+        await trigger.focus({ timeout: ACT_MS });
         reached = await trigger.evaluate(
           (el) =>
             el === document.activeElement ||
@@ -895,17 +954,82 @@ async function sweepPage(page, route, opts, record) {
   return { frames, opened, expanded, capped: i < triggers, unreached };
 }
 
+/**
+ * The first load holds back every script chunk the page's HTML does not name: the ones a part
+ * loads on demand (`React.lazy`, a block view's renderer). The page hydrates; the first scan in
+ * light then reads each on-demand part in its loading state, which a slow connection shows for
+ * real. Whether that state was still on screen at the scan used to depend on the machine: a slow
+ * CI runner scanned a block view's fallback that a fast one never saw. `release` lets them through;
+ * every later load (the reloads) is unheld.
+ */
+async function holdLazyChunks(page, url) {
+  const html = await (await page.request.get(url)).text();
+  let release;
+  const released = new Promise((r) => (release = r));
+  let holding = true;
+  const chunks = "**/_next/static/**/*.js";
+  const hold = async (r) => {
+    if (holding && !html.includes(new URL(r.request().url()).pathname))
+      await released;
+    await r.fallback();
+  };
+  await page.route(chunks, hold);
+  // The scripts the HTML loads, for the caller to wait on: a held chunk requested before the
+  // load event would hold that event too, and held chunks keep the network from going idle.
+  const named = new Set(
+    [...html.matchAll(/<script\b[^>]*>/g)]
+      .map((m) => m[0])
+      // A `nomodule` script (the legacy polyfills) is never fetched by a modern browser.
+      .filter((tag) => !/\bnomodule\b/i.test(tag))
+      .map((tag) => /\bsrc="([^"]+\.js)"/.exec(tag)?.[1])
+      .filter(Boolean)
+      .map((src) => new URL(src, url).pathname),
+  );
+  const done = new Set();
+  const settled = (req) => done.add(new URL(req.url()).pathname);
+  page.on("requestfinished", settled);
+  page.on("requestfailed", settled);
+  const ready = async () => {
+    const until = Date.now() + 60_000;
+    while ([...named].some((p) => !done.has(p))) {
+      if (Date.now() > until)
+        throw new Error("the page's scripts never loaded");
+      await page.waitForTimeout(50);
+    }
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('link[rel="stylesheet"]')].every(
+          (l) => l.sheet,
+        ),
+      undefined,
+      { timeout: 60_000 },
+    );
+  };
+  return {
+    ready,
+    // Unrouted too, so every later load is the plain one the rest of the sweep was measured on.
+    release: async () => {
+      holding = false;
+      release();
+      await page.unroute(chunks, hold);
+    },
+  };
+}
+
 async function sweepRoute(context, base, route, opts, record) {
   const page = await context.newPage();
   try {
+    const { ready, release } = await holdLazyChunks(page, `${base}${route}`);
     const response = await page.goto(`${base}${route}`, {
-      waitUntil: "load",
+      waitUntil: "domcontentloaded",
       timeout: 60_000,
     });
     if (!response || response.status() >= 400)
       throw new Error(`HTTP ${response?.status() ?? "no response"}`);
-    await loaded(page);
-    return { route, ...(await sweepPage(page, route, opts, record)) };
+    // The network never goes idle while chunks are held: wait for the page's own files, then itself.
+    await ready();
+    await loaded(page, { network: false });
+    return { route, ...(await sweepPage(page, route, opts, record, release)) };
   } finally {
     await page.close();
   }

@@ -1,4 +1,4 @@
-// @vegastack markdown-view@0.182.1 sha256-j5oI4TbZzlhZsmv3lDBENRQ83FONpKhSTnr7fRwMaxo=
+// @vegastack markdown-view@0.182.1 sha256-JwitLln5bASdLE4E0jdsVsV778zHAIOnh/kfWFLS0JQ=
 
 "use client";
 
@@ -2197,7 +2197,9 @@ export function MarkdownBlockView({
         data-slot="block-view-fallback"
         // Inline: the prose recipe's `pre` margins (a root rule) would beat a class and pad the box.
         style={{ margin: 0 }}
-        className="relative min-h-48 overflow-x-auto px-4 py-3 font-mono text-xs text-muted-foreground"
+        // Wrapped, not scrolled: a scroller here would hold no focusable element, so a keyboard
+        // could not reach its overflow while the view loads.
+        className="relative min-h-48 px-4 py-3 font-mono text-xs whitespace-pre-wrap break-words text-muted-foreground"
       >
         <code>{source}</code>
       </pre>

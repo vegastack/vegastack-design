@@ -1,4 +1,4 @@
-// @vegastack agent-name-lazy@0.182.1 sha256-uyoAae2r94mkE9eEM6TS7n2kjKWBoNzJlOQMOr7CH3M=
+// @vegastack agent-name-lazy@0.182.1 sha256-uNsEhhz+RKUjOYCRXphq10bvF7LtZNHWcX4YeaNoOcs=
 
 "use client";
 
@@ -55,21 +55,7 @@ function LazyAgentName({
   className,
 }: LazyAgentNameProps) {
   const [wanted, setWanted] = React.useState(agent.status !== "active");
-  const hadFocus = React.useRef(false);
-  const boxRef = React.useRef<HTMLSpanElement>(null);
-  const loaded = React.useRef(false);
-
-  // Once the card's name is in, focus that was on the text moves to it.
-  const onLoaded = React.useCallback(() => {
-    if (loaded.current) return;
-    loaded.current = true;
-    if (!hadFocus.current) return;
-    boxRef.current
-      ?.querySelector<HTMLElement>(
-        "a[href], button, [tabindex]:not([tabindex='-1'])",
-      )
-      ?.focus();
-  }, []);
+  const { hadFocus, boxRef, holdFocus, onLoaded } = useFocusHandoff();
 
   if (agent.id == null)
     return (
@@ -78,10 +64,13 @@ function LazyAgentName({
       </span>
     );
 
-  const text = (focusable: boolean) => (
+  // The loading copy stays focusable and takes back the focus the swap dropped, so a keyboard
+  // user is never left on the page body while the card loads.
+  const text = (loading: boolean) => (
     <span
+      ref={loading ? holdFocus : undefined}
       data-slot="agent-name-lazy"
-      tabIndex={focusable ? 0 : undefined}
+      tabIndex={0}
       className={cn("outline-none focus-visible:underline", className)}
       onPointerEnter={() => setWanted(true)}
       onFocus={() => {
@@ -94,10 +83,10 @@ function LazyAgentName({
     </span>
   );
 
-  if (!wanted) return text(true);
+  if (!wanted) return text(false);
   return (
     <span ref={boxRef} data-slot="agent-name-lazy-box" className="contents">
-      <React.Suspense fallback={text(false)}>
+      <React.Suspense fallback={text(true)}>
         <Loaded onLoaded={onLoaded}>
           <AgentName agent={agent} variant={variant} className={className} />
         </Loaded>
@@ -106,12 +95,57 @@ function LazyAgentName({
   );
 }
 
+const FOCUSABLE = "a[href], button, [tabindex]:not([tabindex='-1'])";
+
+/** Whether focus was dropped to the page (its element was removed), not moved on by the user. */
+const focusDropped = () =>
+  document.activeElement == null || document.activeElement === document.body;
+
+/**
+ * Keeps focus on a lazy name while its card loads, then hands it to the card's first focusable
+ * element as soon as that exists. Swapping the text for the loading copy, and the copy for the
+ * card, each removes the focused element; focus is taken back only when it fell to the page, so a
+ * user who tabbed on meanwhile keeps their place.
+ */
+function useFocusHandoff() {
+  const hadFocus = React.useRef(false);
+  const boxRef = React.useRef<HTMLSpanElement>(null);
+  const holdFocus = React.useCallback((el: HTMLElement | null) => {
+    if (el && hadFocus.current && focusDropped()) el.focus();
+  }, []);
+  const onLoaded = React.useCallback(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const handOff = () => {
+      if (!hadFocus.current) return true;
+      const target = box.querySelector<HTMLElement>(FOCUSABLE);
+      if (!target) return false;
+      hadFocus.current = false;
+      if (focusDropped()) target.focus();
+      return true;
+    };
+    if (handOff()) return;
+    // The card has no focusable element yet (its trigger mounts later): hand off when it appears.
+    const observer = new MutationObserver(() => {
+      if (handOff()) observer.disconnect();
+    });
+    observer.observe(box, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["href", "tabindex"],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return { hadFocus, boxRef, holdFocus, onLoaded };
+}
+
 /** Calls `onLoaded` once its children have mounted (the lazy module has arrived). */
 function Loaded({
   onLoaded,
   children,
 }: {
-  onLoaded: () => void;
+  onLoaded: () => void | (() => void);
   children: React.ReactNode;
 }) {
   React.useEffect(onLoaded, [onLoaded]);
@@ -141,19 +175,7 @@ function LazyPersonName({
   className,
 }: LazyPersonNameProps) {
   const [wanted, setWanted] = React.useState(person?.status === "inactive");
-  const hadFocus = React.useRef(false);
-  const boxRef = React.useRef<HTMLSpanElement>(null);
-  const loaded = React.useRef(false);
-  const onLoaded = React.useCallback(() => {
-    if (loaded.current) return;
-    loaded.current = true;
-    if (!hadFocus.current) return;
-    boxRef.current
-      ?.querySelector<HTMLElement>(
-        "a[href], button, [tabindex]:not([tabindex='-1'])",
-      )
-      ?.focus();
-  }, []);
+  const { hadFocus, boxRef, holdFocus, onLoaded } = useFocusHandoff();
 
   if (!person || person.id == null)
     return (
@@ -165,10 +187,13 @@ function LazyPersonName({
       </span>
     );
 
-  const text = (focusable: boolean) => (
+  // The loading copy stays focusable and takes back the focus the swap dropped, so a keyboard
+  // user is never left on the page body while the card loads.
+  const text = (loading: boolean) => (
     <span
+      ref={loading ? holdFocus : undefined}
       data-slot="person-name-lazy"
-      tabIndex={focusable ? 0 : undefined}
+      tabIndex={0}
       className={cn("outline-none focus-visible:underline", className)}
       onPointerEnter={() => setWanted(true)}
       onFocus={() => {
@@ -180,10 +205,10 @@ function LazyPersonName({
     </span>
   );
 
-  if (!wanted) return text(true);
+  if (!wanted) return text(false);
   return (
     <span ref={boxRef} data-slot="person-name-lazy-box" className="contents">
-      <React.Suspense fallback={text(false)}>
+      <React.Suspense fallback={text(true)}>
         <Loaded onLoaded={onLoaded}>
           <PersonName person={person} variant={variant} className={className} />
         </Loaded>
