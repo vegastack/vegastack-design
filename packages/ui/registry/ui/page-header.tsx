@@ -1,4 +1,4 @@
-// @vegastack page-header@0.183.0 sha256-X+SksdUlGTuX5nIOF6VgPqKROXIOkWbssVPsUMhpaiQ=
+// @vegastack page-header@0.183.0 sha256-59QkaeHV9t4OyhWcQIV+UECD2tz8G6KFTlKJmq/Hbo4=
 
 "use client";
 
@@ -9,12 +9,18 @@ import { ChevronLeft } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ItemGroup, ItemSkeleton } from "@/components/ui/item";
-import {
-  ListToolbar,
-  type ListToolbarProps,
-} from "@/components/ui/list-toolbar";
+import type { ListToolbarProps } from "@/components/ui/list-toolbar";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { TruncatedText } from "@/components/ui/truncated-text";
+
+// A list page's toolbar (its search, filters, menus and sheets) loads with the first header that
+// has one: a header without `toolbar` (a section heading, a record page) never carries it. Server
+// rendering draws it in place, and until its code arrives the row keeps its height.
+const LazyListToolbar = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/list-toolbar").then((m) => ({
+    default: m.ListToolbar,
+  })),
+);
 
 /** Props accepted by `PageHeader`. */
 export interface PageHeaderProps extends Omit<
@@ -310,7 +316,11 @@ export function PageHeader({
           // The list page rhythm: 24px under the title block (16px on a phone).
           className="mt-4 w-full min-w-0 max-md:mt-2"
         >
-          <ListToolbar {...toolbar} tabs={tabs} />
+          <React.Suspense
+            fallback={<div aria-hidden="true" className="h-8 w-full" />}
+          >
+            <LazyListToolbar {...toolbar} tabs={tabs} />
+          </React.Suspense>
         </div>
       ) : tabs != null ? (
         <div
