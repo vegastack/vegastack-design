@@ -1,4 +1,4 @@
-// @vegastack work-log@0.182.0 sha256-ikvIQlN8dqDTrwrCQWk7KRBRF7vihIH6OaQA5bKM9oE=
+// @vegastack work-log@0.182.0 sha256-Tjk6lHDq5GNBw6Cql6/n+tnomXgJOjA4Axc7vvp2vkA=
 
 "use client";
 
@@ -504,7 +504,14 @@ function StepRow({
       data-kind={step.kind}
       className={cn("relative flex min-w-0 gap-2.5", className)}
     >
-      <span className="relative flex w-4 shrink-0 justify-center pt-0.75">
+      {/* A queued step fades its glyph only: its words stay at muted-foreground, the faintest text
+          that keeps 4.5:1 (faded, they measured 2.6:1). */}
+      <span
+        className={cn(
+          "relative flex w-4 shrink-0 justify-center pt-0.75",
+          queued && "opacity-60",
+        )}
+      >
         {failed ? (
           <Circle
             role="img"
@@ -541,7 +548,6 @@ function StepRow({
         <div
           className={cn(
             "flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-muted-foreground",
-            queued && "opacity-60",
           )}
         >
           {failed ? (

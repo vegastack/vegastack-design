@@ -1,4 +1,4 @@
-// @vegastack place-tree@0.183.0 sha256-CIpgFGGu0FP1zHBOtfpD7P8R7aqr3lB3FQGFYqEsBx4=
+// @vegastack place-tree@0.183.0 sha256-/xDEtxV9UdkKqXh2wZmLaEQ5h2omp/uWLbRHhUmkOHs=
 
 "use client";
 
@@ -138,7 +138,11 @@ export function PlaceTree({
   return (
     <div
       data-slot="place-tree"
-      role={picker ? "listbox" : "tree"}
+      // A labelled group, not a listbox or tree: the rows sit beside their fold buttons and the
+      // search field, which neither role may hold (axe aria-required-children). A picker row is a
+      // button (Pick moves between them with ↑ and ↓), a navigation row a link; the current one
+      // is `aria-current`.
+      role="group"
       aria-label="Spaces and projects"
       {...props}
       className={cn("flex min-w-0 flex-col text-sm", className)}
@@ -337,8 +341,7 @@ function PlaceRow({
       {onSelect ? (
         <button
           type="button"
-          role="option"
-          aria-selected={picked}
+          aria-current={picked || undefined}
           data-pick-option=""
           onClick={onSelect}
           className={rowClass}
@@ -346,11 +349,15 @@ function PlaceRow({
           {body}
         </button>
       ) : href ? (
-        <a href={href} role="treeitem" className={rowClass}>
+        <a
+          href={href}
+          aria-current={picked ? "page" : undefined}
+          className={rowClass}
+        >
           {body}
         </a>
       ) : (
-        <div role="treeitem" aria-selected={picked} className={rowClass}>
+        <div aria-current={picked || undefined} className={rowClass}>
           {body}
         </div>
       )}

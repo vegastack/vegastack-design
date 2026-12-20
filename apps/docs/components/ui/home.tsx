@@ -1,4 +1,4 @@
-// @vegastack home@0.182.1 sha256-eJOZFOlHF3CURFyaQBun3tNZlfDJN+1C/FaZ9QkJKZg=
+// @vegastack home@0.182.1 sha256-UA8X1l/kx6IVTzs3SSFQuQx3dKd6nYKdtNX3mWdaffc=
 
 "use client";
 
@@ -2291,7 +2291,7 @@ export function EndQuote({
       {...props}
     >
       <blockquote className="text-quote text-balance">“{quote}”</blockquote>
-      <figcaption className="text-xs text-muted-foreground/70">
+      <figcaption className="text-xs text-muted-foreground">
         <span className="relative inline-block">
           {author}
           {actions != null ? (

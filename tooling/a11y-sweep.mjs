@@ -95,9 +95,12 @@ const SKIP_NODES = {
   // text caret: moving it scrolls the box. axe counts an editable root as focusable only when it is
   // the scroller itself, never as focusable content inside it (axe 4.13 `focusable-content` tests
   // tab order alone). Read-only, the same scroller holds no editable root, is still checked, and
-  // must be a tab stop (A11Y-6).
+  // must be a tab stop (A11Y-6). A menu's scroller (DropdownMenu's `max-h` list) is reached the
+  // way a menu is: focus is on the menu and ↑/↓ move it item to item (roving `tabindex=-1`),
+  // scrolling the item into view; a tab stop of its own would break the menu pattern, and axe reads
+  // the roving items as unfocusable.
   "scrollable-region-focusable": {
-    within: '[contenteditable="true"]',
+    within: '[contenteditable="true"], [role="menu"]',
     containing: '[contenteditable="true"]',
   },
 };
@@ -456,18 +459,74 @@ async function settle(page) {
   });
 }
 
-/** Visible layers right now, as stable indices into document.querySelectorAll(LAYER). */
-async function visibleLayers(page) {
-  return page.evaluate((sel) => {
-    const out = [];
-    document.querySelectorAll(sel).forEach((el, i) => {
+/**
+ * Before a trigger is tried, every layer already visible is tagged `data-a11y-sweep-before`, so a
+ * layer it opens is told apart by the element itself — never by its index in the document, which
+ * shifts when a layer mounts, re-mounts or closes between finding it and scanning it (the composer's
+ * menus did: the old index named no element).
+ */
+async function tagLayersBefore(page) {
+  await page.evaluate((sel) => {
+    for (const el of document.querySelectorAll("[data-a11y-sweep-before]"))
+      el.removeAttribute("data-a11y-sweep-before");
+    for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      if (r.width > 0 && r.height > 0 && style.visibility !== "hidden")
-        out.push(i);
-    });
-    return out;
+      if (
+        r.width > 0 &&
+        r.height > 0 &&
+        getComputedStyle(el).visibility !== "hidden"
+      )
+        el.setAttribute("data-a11y-sweep-before", "");
+    }
   }, LAYER);
+}
+
+/**
+ * How many layers are visible now that were not before the trigger; with `mark`, they are also
+ * tagged `data-a11y-sweep-layer` for the scan, in the same pass that finds them.
+ */
+async function freshLayers(page, mark = false) {
+  return page.evaluate(
+    ({ sel, mark }) => {
+      let n = 0;
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.hasAttribute("data-a11y-sweep-before")) continue;
+        const r = el.getBoundingClientRect();
+        if (
+          r.width > 0 &&
+          r.height > 0 &&
+          getComputedStyle(el).visibility !== "hidden"
+        ) {
+          n++;
+          if (mark) el.setAttribute("data-a11y-sweep-layer", "");
+        }
+      }
+      return n;
+    },
+    { sel: LAYER, mark },
+  );
+}
+
+/**
+ * Ends every running entrance, exit and transition at its end state. Reduced motion keeps opacity
+ * fades at their duration (MOT-5, DS-2.11), so a layer found the frame it appears is still
+ * part-transparent, and axe blends its colours with the page behind — a false contrast failure on
+ * nearly every opened popup. Finishing the fades is what a user sees a moment later, without a
+ * wait per layer. A looping animation (a spinner) cannot finish and is left as it is.
+ */
+async function finishMotion(page) {
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      if (a.playState === "finished") continue;
+      const iterations = a.effect?.getComputedTiming().iterations;
+      if (iterations === Infinity) continue;
+      try {
+        a.finish();
+      } catch {
+        // A zero-rate or otherwise unfinishable animation keeps playing.
+      }
+    }
+  });
 }
 
 /** A trigger's name and frame, for the report; never waits on a trigger that has gone. */
@@ -611,6 +670,7 @@ async function sweepPage(page, route, opts, record) {
       }
       // A layer the theme flip re-rendered away (a diagram redrawn in the new palette) is gone.
       if ((await page.locator(include.join(",")).count()) === 0) continue;
+      await finishMotion(page);
       for (const v of await axeRun(page, include))
         for (const node of v.nodes) {
           const key = `${theme}\u0000${v.id}\u0000${node.target}`;
@@ -698,7 +758,7 @@ async function sweepPage(page, route, opts, record) {
     });
     // A trigger an earlier one hid (an accordion item's content, a replaced row) no longer applies.
     if (!(await applicable(trigger))) continue;
-    const before = new Set(await visibleLayers(page));
+    await tagLayersBefore(page);
     // A pointer first; where something covers the trigger (a row's stretched link, a video's
     // poster), the keyboard path a keyboard user takes — focus it and press Enter. Only a trigger
     // neither reaches is reported as uncovered.
@@ -740,12 +800,12 @@ async function sweepPage(page, route, opts, record) {
       }
       continue;
     }
-    let fresh = [];
+    let fresh = 0;
     let inline = false;
     const started = Date.now();
     while (Date.now() < started + 1_500) {
-      fresh = (await visibleLayers(page)).filter((i) => !before.has(i));
-      if (fresh.length) break;
+      fresh = await freshLayers(page);
+      if (fresh) break;
       // Expanded with no popup declared, and still no layer after a moment: inline content.
       inline =
         Date.now() - started >= 150 &&
@@ -761,7 +821,7 @@ async function sweepPage(page, route, opts, record) {
       if (inline) break;
       await page.waitForTimeout(50);
     }
-    if (!fresh.length) {
+    if (!fresh) {
       if (!inline) continue;
       // Scan its frame now: a later trigger (the next item of a single-select accordion) may close it.
       expanded++;
@@ -795,18 +855,13 @@ async function sweepPage(page, route, opts, record) {
     // The trigger can unmount once its layer opens (a menu that replaces it): name it if it is
     // still there, and never wait on it.
     const { name, frame } = await describe(trigger);
-    await page.evaluate(
-      ({ sel, idx }) => {
-        const all = document.querySelectorAll(sel);
-        for (const i of idx) all[i].setAttribute("data-a11y-sweep-layer", "");
-      },
-      { sel: LAYER, idx: fresh },
-    );
-    await scan(
-      ["[data-a11y-sweep-layer]"],
-      `open: ${name || `trigger ${i}`}`,
-      frame,
-    );
+    // Found and marked in one pass: a layer that closed on its own since (a tooltip) is not scanned.
+    if (await freshLayers(page, true))
+      await scan(
+        ["[data-a11y-sweep-layer]"],
+        `open: ${name || `trigger ${i}`}`,
+        frame,
+      );
     await page.evaluate(() =>
       document
         .querySelectorAll("[data-a11y-sweep-layer]")
@@ -818,8 +873,7 @@ async function sweepPage(page, route, opts, record) {
     let stuck = true;
     for (let attempt = 0; attempt < 3; attempt++) {
       await page.waitForTimeout(100);
-      const still = (await visibleLayers(page)).filter((i) => !before.has(i));
-      if (!still.length) {
+      if (!(await freshLayers(page))) {
         stuck = false;
         break;
       }

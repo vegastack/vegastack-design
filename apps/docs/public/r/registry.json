@@ -22790,7 +22790,7 @@
         "whenToUse": "The work log of an agent turn drawn from AI SDK parts (its task list as steps), the streamed answer, a turn-level error row.",
         "whenNotToUse": "Answers (MarkdownView) or cards a person acts on (ChatCard).",
         "version": "0.182.0",
-        "integrity": "sha256-ikvIQlN8dqDTrwrCQWk7KRBRF7vihIH6OaQA5bKM9oE="
+        "integrity": "sha256-Tjk6lHDq5GNBw6Cql6/n+tnomXgJOjA4Axc7vvp2vkA="
       }
     },
     {
@@ -28229,7 +28229,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.182.1",
-        "integrity": "sha256-eJOZFOlHF3CURFyaQBun3tNZlfDJN+1C/FaZ9QkJKZg="
+        "integrity": "sha256-UA8X1l/kx6IVTzs3SSFQuQx3dKd6nYKdtNX3mWdaffc="
       }
     },
     {
@@ -29797,7 +29797,7 @@
         "whenToUse": "Picking where an item lives, or the Spaces column's tree.",
         "whenNotToUse": "A generic file or page tree (NavTree, FolderTree).",
         "version": "0.183.0",
-        "integrity": "sha256-CIpgFGGu0FP1zHBOtfpD7P8R7aqr3lB3FQGFYqEsBx4="
+        "integrity": "sha256-/xDEtxV9UdkKqXh2wZmLaEQ5h2omp/uWLbRHhUmkOHs="
       }
     },
     {
@@ -29978,7 +29978,7 @@
         "whenToUse": "Changing one value smart input decided, or filling one field.",
         "whenNotToUse": "A full form (Field) or a searchable select (Select search).",
         "version": "0.183.0",
-        "integrity": "sha256-s+TH0OSgCY2qjIkYDRy1Uq5M7MKjHn4nInw0w8a//7M="
+        "integrity": "sha256-U/ZUf3olqX4Q83MwzN+msaOwTyDffeFCYRpAtre/PLU="
       }
     },
     {
@@ -30092,7 +30092,7 @@
         "whenToUse": "Under a sent message.",
         "whenNotToUse": "Before sending (DecisionLine).",
         "version": "0.183.0",
-        "integrity": "sha256-8Z6N0sYAIIikfAx2GHaJV0XjdBhBReM24aHy1EXU7bA="
+        "integrity": "sha256-HTlXB5DYMyY2/eErWfEbSFO3WUIkbq3fVXxy3WWkjWo="
       }
     },
     {

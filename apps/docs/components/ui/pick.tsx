@@ -1,4 +1,4 @@
-// @vegastack pick@0.183.0 sha256-s+TH0OSgCY2qjIkYDRy1Uq5M7MKjHn4nInw0w8a//7M=
+// @vegastack pick@0.183.0 sha256-U/ZUf3olqX4Q83MwzN+msaOwTyDffeFCYRpAtre/PLU=
 
 "use client";
 
@@ -598,7 +598,7 @@ const sameDay = (a: Date, b: Date) =>
 
 /**
  * The picker's month, as drawn: the title at the start and the arrows at the end, one-letter
- * weekdays, no days of the next or last month, today in blue, past days faded, the pick a filled
+ * weekdays, no days of the next or last month, today in blue, past days muted (AA), the pick a filled
  * foreground circle (not the accent). 28px rows on the web, 40px in the sheet.
  */
 function monthProps(sheet: boolean) {
@@ -616,7 +616,7 @@ function monthProps(sheet: boolean) {
         date.toLocaleDateString(undefined, { weekday: "narrow" }),
     },
     modifiers: { past: { before: today } },
-    modifiersClassNames: { past: "text-muted-foreground/50" },
+    modifiersClassNames: { past: "text-muted-foreground" },
     classNames: {
       root: "w-full",
       months: "relative flex flex-col",

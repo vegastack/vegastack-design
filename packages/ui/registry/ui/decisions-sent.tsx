@@ -1,4 +1,4 @@
-// @vegastack decisions-sent@0.183.0 sha256-8Z6N0sYAIIikfAx2GHaJV0XjdBhBReM24aHy1EXU7bA=
+// @vegastack decisions-sent@0.183.0 sha256-HTlXB5DYMyY2/eErWfEbSFO3WUIkbq3fVXxy3WWkjWo=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -56,7 +56,7 @@ export function DecisionsSent({
           <span className="min-w-0 [&_b]:font-medium [&_b]:text-foreground [&_strong]:font-medium [&_strong]:text-foreground">
             {d.sentence}
             {d.fill === "set" ? (
-              <span className="text-muted-foreground/80"> · you chose</span>
+              <span className="text-muted-foreground"> · you chose</span>
             ) : null}
           </span>
         </li>
