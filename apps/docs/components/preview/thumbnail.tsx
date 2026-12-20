@@ -4,10 +4,7 @@ import type { ReactNode } from "react";
 import { Lamp } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Thumbnail } from "@/components/ui/thumbnail";
-import {
-  FILE_KIND_LABEL,
-  type FileKind,
-} from "@/lib/file-kind";
+import { FILE_KIND_LABEL, type FileKind } from "@/lib/file-kind";
 
 const IMG =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='%23d6d3d1'/><circle cx='2' cy='1.5' r='0.8' fill='%23a8a29e'/></svg>";
@@ -81,10 +78,7 @@ export function thumbnailTypeColour(): ReactNode {
     <Wrapper className="flex-wrap gap-4">
       {KINDS.map((kind) => (
         <figure key={kind} className="flex flex-col items-center gap-1.5">
-          <Thumbnail
-            alt=""
-            kind={kind}
-          />
+          <Thumbnail alt="" kind={kind} />
           <figcaption className="text-xs text-muted-foreground">
             {FILE_KIND_LABEL[kind]}
           </figcaption>

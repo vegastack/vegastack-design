@@ -1,4 +1,4 @@
-// @vegastack feature-intro-01@0.179.0 sha256-NAzIF9SpefOLZBBQwcXtzUVsxfOwZk/pQF4aaqlZG58=
+// @vegastack feature-intro-01@0.179.0 sha256-jnOgpa5WTyOXuPeRR4b1otb9ZqJM3xopxjwIVYHlm6Y=
 
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { FileTypeIcon, type FileKind } from "@/lib/file-kind";
@@ -44,12 +44,7 @@ export function LibraryPreview() {
         </p>
         <div className="flex items-center gap-2">
           {SOURCES.map((source) => (
-            <Thumbnail
-              key={source.name}
-              alt=""
-              size="sm"
-              kind={source.kind}
-            />
+            <Thumbnail key={source.name} alt="" size="sm" kind={source.kind} />
           ))}
           <span className="text-xs text-muted-foreground">+4 files</span>
         </div>

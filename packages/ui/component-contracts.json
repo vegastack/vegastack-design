@@ -64648,7 +64648,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/thumbnail",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/file-kind", "@vegastack/file-tile"],
       "npmDependencies": [
         "@vegastack/design@^0.43.0",
         "@vegastack/design-tokens@^0.43.0",
@@ -64672,6 +64672,10 @@
             },
             {
               "name": "data-hue",
+              "values": []
+            },
+            {
+              "name": "data-kind",
               "values": []
             },
             {

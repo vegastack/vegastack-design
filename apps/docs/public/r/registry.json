@@ -2344,7 +2344,10 @@
         "@vegastack/design-tokens@^0.43.0",
         "lucide-react@^1.47.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "@vegastack/file-kind",
+        "@vegastack/file-tile"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/thumbnail.tsx",
@@ -2356,7 +2359,7 @@
         "whenToUse": "A record image in a list row (32px) or a card (48px), with the app mark as the fallback.",
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.178.0",
-        "integrity": "sha256-oHHDhhxA75Y3LdjaWbQVwcnevXcgZXKkkI5/EicpNNg="
+        "integrity": "sha256-7DdlCs9B9Jznz/VY8DvyINPB4on8AJLv6OK8cT0eIT4="
       }
     },
     {
@@ -29392,7 +29395,7 @@
         "whenToUse": "The first visit to a newly shipped module or feature, shown once.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.179.0",
-        "integrity": "sha256-NAzIF9SpefOLZBBQwcXtzUVsxfOwZk/pQF4aaqlZG58="
+        "integrity": "sha256-jnOgpa5WTyOXuPeRR4b1otb9ZqJM3xopxjwIVYHlm6Y="
       }
     },
     {
