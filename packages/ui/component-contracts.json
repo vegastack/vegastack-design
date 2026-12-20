@@ -81124,7 +81124,13 @@
       ],
       "variants": {
         "status": "observed",
-        "dimensions": ["variant"]
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "capsule", "command"],
+            "evidence": "packages/ui/registry/ui/search-field.tsx: VARIANT map"
+          }
+        ]
       },
       "sizes": {
         "status": "observed",
@@ -81182,7 +81188,7 @@
         "vrt": "required"
       },
       "previewModule": "search-field",
-      "phone": "planned",
+      "phone": "AppSearchInput",
       "dataAttributes": {
         "SearchField": {
           "attributes": [
