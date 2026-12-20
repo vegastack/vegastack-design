@@ -1,4 +1,4 @@
-// @vegastack use-mobile@0.26.4 sha256-AblgQcr2G2i4NX+WPDG4COKLUWevjmJ6bKH7Hsud6xA=
+// @vegastack use-mobile@0.26.4 sha256-snptDT3BxE814aJfoypE6u7dTKVlZwANdsHb+FO+82Y=
 
 "use client";
 
@@ -18,6 +18,9 @@ export interface UseIsMobileOptions {
 }
 
 /**
+ * @deprecated Use `useMediaQuery("phone")` (below 40rem), or `useMediaQuery("(max-width: …px)")`
+ * for another width — DS-2.29. Retires in R2.
+ *
  * `useIsMobile` — tracks whether the viewport is narrower than `breakpoint`, live (resizes,
  * device rotation, and devtools viewport changes all re-fire it).
  *

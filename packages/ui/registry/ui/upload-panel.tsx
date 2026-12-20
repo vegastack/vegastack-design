@@ -1,4 +1,4 @@
-// @vegastack upload-panel@0.178.0 sha256-fo9yHqf71KDt8K4/MrUYwbIKrcc/+fiAGQMHBjIsKXE=
+// @vegastack upload-panel@0.178.0 sha256-MEosMmgOEqhZDbESnYU/I42ZxnO4/QweFEB3stJtDWA=
 
 "use client";
 
@@ -37,7 +37,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { FileTypeIcon, formatBytes } from "@/lib/file-kind";
 import { formatBytesProgress, formatTimeLeft } from "@/lib/upload-progress";
 import { FileTile } from "@/components/ui/file-tile";
@@ -878,7 +878,7 @@ export function UploadPanel({
     () => ({ ...DEFAULT_LABELS, ...labelOverrides }),
     [labelOverrides],
   );
-  const viewportMobile = useIsMobile();
+  const viewportMobile = useMediaQuery("(max-width: 767px)");
   const mobile = compact ?? viewportMobile;
   const { announce, Announcer } = useAnnouncer();
   const [root, setRoot] = React.useState<HTMLElement | null>(null);

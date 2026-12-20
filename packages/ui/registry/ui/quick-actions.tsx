@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.176.0 sha256-d3QvuK/BG0jbdEnLip/6Ix2/xUmScfQQsRxtUgvSa6k=
+// @vegastack quick-actions@0.176.0 sha256-sDZxi/ge9s+9XGRTnGshk60oonmNNTvQMl6K7Gn6Du8=
 
 "use client";
 
@@ -22,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
 import { useRovingFocus } from "@/components/ui/use-roving-focus";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import type { DragReorderMove } from "@/components/ui/use-drag-reorder";
 import { IconTile } from "@/components/ui/icon-tile";
 
@@ -368,7 +368,7 @@ export function QuickActionsEditor({
   labels: labelsProp,
 }: QuickActionsEditorProps) {
   const labels = { ...EDITOR_LABELS, ...labelsProp };
-  const phone = useIsMobile();
+  const phone = useMediaQuery("(max-width: 767px)");
   const byKey = React.useMemo(
     () => new Map(actions.map((action) => [action.key, action])),
     [actions],

@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.176.0 sha256-b4Bu+dpWWZUjIjgViISeHGqt+q6KMvBHKqrzXpH+jsk=
+// @vegastack responsive-dialog@0.176.0 sha256-+e7zN6aCobvNEQsKafBOVhnxRyg5U4xp8lCFwZBeC18=
 
 "use client";
 
@@ -38,7 +38,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,7 +51,7 @@ import {
  * ResponsiveDialog — THE dialog (API-50: one component per job): a centred `Dialog` from `sm`
  * (640px) up and a bottom `Sheet` below it: the same header, body and footer, a drag handle, a footer that stays at the bottom and
  * clears the home indicator (safe-area inset). The consumer writes no layout code and no
- * `useIsMobile` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
+ * `useMediaQuery` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
  * the focus trap, Escape and focus return are the same in either. Reach for a plain `Dialog` only
  * where a phone must never get a sheet (there is no such case in the apps today).
  *
@@ -115,7 +115,7 @@ export function ResponsiveDialog({
   onOpenChange,
   ...props
 }: ResponsiveDialogProps) {
-  const viewportMobile = useIsMobile(breakpoint);
+  const viewportMobile = useMediaQuery(`(max-width: ${breakpoint - 1}px)`);
   // The open state lives here, not in the swapped root, so it survives a swap.
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = openProp ?? openState;

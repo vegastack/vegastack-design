@@ -1,4 +1,4 @@
-// @vegastack snooze-menu@0.176.0 sha256-FtNr+oBDuIEDL3ZwKqPLvRKjHWHREljeAEwU/YsFM28=
+// @vegastack snooze-menu@0.176.0 sha256-Z8fkGbd0j5hXHB8urtW3EkCgvM178vBkAchkZR0cJ0o=
 
 "use client";
 
@@ -27,7 +27,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
 import { TimeField } from "@/components/ui/time-field";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 import {
   formatDate,
   formatTimeOfDay,
@@ -180,7 +180,7 @@ export function SnoozeMenu({
   children,
   defaultOpen = false,
 }: SnoozeMenuProps) {
-  const phoneNow = useIsMobile(PHONE_BREAKPOINT);
+  const phoneNow = useMediaQuery("phone");
   const [open, setOpen] = React.useState(defaultOpen);
   const [picking, setPicking] = React.useState(false);
   // The form chosen on opening stays until it closes, so a resize across 640px keeps a draft.

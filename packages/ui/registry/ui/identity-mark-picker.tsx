@@ -1,4 +1,4 @@
-// @vegastack identity-mark-picker@0.176.0 sha256-6TBTaLIKj1oV+4npHQecYOU+UBn2AWe54983bgmWvDA=
+// @vegastack identity-mark-picker@0.176.0 sha256-XFPSXQNm5hym9T8fsQ7U3GtlXqKcH/AX08BGq+6N++w=
 
 "use client";
 import * as React from "react";
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { HUE_COLORS } from "@/components/ui/color-picker";
 import type { AvatarHue } from "@/components/ui/avatar";
-import { IconGlyph } from "@/components/ui/icon-glyph";
+import { PlaceIcon } from "@/components/ui/place-icon";
 import {
   IdentityMark,
   identityMarkOf,
@@ -198,8 +198,11 @@ export function IdentityMarkPicker({
         category: entry.category,
         keywords: [entry.name, ...entry.tags, ...entry.aliases],
         glyph: (
-          <IconGlyph
-            value={{ kind: "icon", name: entry.name }}
+          <PlaceIcon
+            kind={"space"}
+            variant="glyph"
+            size="2xs"
+            icon={{ kind: "icon", name: entry.name }}
             hue={effectiveHue}
           />
         ),
@@ -316,10 +319,13 @@ export function IdentityMarkPicker({
               )!;
               return [
                 category,
-                <IconGlyph
+                <PlaceIcon
                   key={category}
+                  kind={"space"}
+                  variant="glyph"
+                  size="2xs"
                   className="text-muted-foreground"
-                  value={{ kind: "icon", name: entry.name }}
+                  icon={{ kind: "icon", name: entry.name }}
                 />,
               ];
             }),

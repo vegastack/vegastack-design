@@ -1119,7 +1119,6 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/use-mobile",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -3212,7 +3211,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/use-modal-inert"
       ],
       "files": [
@@ -3302,7 +3301,7 @@
         "@vegastack/responsive-dialog",
         "@vegastack/upload-progress",
         "@vegastack/use-announcer",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/file-tile"
       ],
       "files": [
@@ -15540,7 +15539,7 @@
         "@vegastack/dialog",
         "@vegastack/drawer",
         "@vegastack/sheet",
-        "@vegastack/use-mobile"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -17513,7 +17512,7 @@
         "@vegastack/alert-dialog",
         "@vegastack/button",
         "@vegastack/stepper",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/tooltip"
       ],
       "files": [
@@ -23184,7 +23183,7 @@
         "@vegastack/sortable-list",
         "@vegastack/switch",
         "@vegastack/use-roving-focus",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/use-drag-reorder",
         "@vegastack/icon-tile"
       ],
@@ -23514,7 +23513,7 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -23556,7 +23555,7 @@
         "@vegastack/spinner",
         "@vegastack/textarea",
         "@vegastack/tooltip",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -23591,7 +23590,7 @@
         "@vegastack/relative-time",
         "@vegastack/responsive-dialog",
         "@vegastack/time-field",
-        "@vegastack/use-mobile",
+        "@vegastack/use-media-query",
         "@vegastack/date-time"
       ],
       "files": [
@@ -24431,8 +24430,8 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/identity-mark",
+        "@vegastack/place-icon",
         "@vegastack/picker-panel",
         "@vegastack/picker-preferences",
         "@vegastack/popover",
@@ -24467,7 +24466,6 @@
         "@vegastack/button",
         "@vegastack/color-picker",
         "@vegastack/icon-data",
-        "@vegastack/icon-glyph",
         "@vegastack/place-icon",
         "@vegastack/picker-row",
         "@vegastack/picker-preferences",

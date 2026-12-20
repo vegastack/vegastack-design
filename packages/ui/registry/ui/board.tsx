@@ -1,4 +1,4 @@
-// @vegastack board@0.176.0 sha256-x21zO6IhADY+xKhHqrCaHWsIgKicuJ/wRikzgjdw2vY=
+// @vegastack board@0.176.0 sha256-YoEjbYDyByAKstEj0Ns9Y6XuodcCTTRJuROi85qRKd8=
 
 "use client";
 
@@ -40,8 +40,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { TruncationFocusProvider } from "@/components/ui/truncated-text";
 import { useAnnouncer } from "@/components/ui/use-announcer";
-import { usePrefersReducedMotion } from "@/components/ui/use-media-query";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import {
+  useMediaQuery,
+  usePrefersReducedMotion,
+} from "@/components/ui/use-media-query";
 import {
   edgeScroll,
   usePointerDrag,
@@ -687,7 +689,7 @@ export function Board<T>({
     if (!control) lane.setAttribute("tabindex", "-1");
     (control ?? lane).focus({ preventScroll: true });
   };
-  const isMobile = useIsMobile();
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const reducedMotion = usePrefersReducedMotion();
   const { announce, Announcer } = useAnnouncer();
   const resolvedHeight = height ?? (columnMaxHeight ? "auto" : "fill");

@@ -1,4 +1,4 @@
-// @vegastack drawer@0.176.0 sha256-esHZJApJPGrylt9y+Vw4W5u5NLbMVGamdUPja6JJsP8=
+// @vegastack drawer@0.176.0 sha256-9jPLf00bAVtMVmXjsZk2wB/ZQhtorX9nxy73K3HHq7o=
 
 "use client";
 
@@ -7,7 +7,7 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { cn, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { useModalInert } from "@/components/ui/use-modal-inert";
-import { useIsMobile } from "@/components/ui/use-mobile";
+import { useMediaQuery } from "@/components/ui/use-media-query";
 
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
@@ -23,9 +23,6 @@ type DrawerContextProps = {
   showSwipeHandle: boolean;
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>;
 };
-
-/** OVL-33: below this viewport width (Tailwind's `sm`), a side drawer is a bottom drawer. */
-const PANEL_PHONE_BREAKPOINT = 640;
 
 /** No store to watch: `useSyncExternalStore` only tells the hydration render from the ones after. */
 const subscribeNothing = () => () => {};
@@ -76,9 +73,9 @@ function Drawer({
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const panel = swipeDirection === "left" || swipeDirection === "right";
-  // OVL-33: a side drawer's phone form is a bottom drawer. The form is LOCKED while open, as
-  // ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
-  const viewportPhone = useIsMobile(PANEL_PHONE_BREAKPOINT);
+  // OVL-33: a side drawer's phone form (below 40rem) is a bottom drawer. The form is LOCKED while
+  // open, as ResponsiveDialog's is: swapping the swipe direction mid-gesture would drop the panel.
+  const viewportPhone = useMediaQuery("phone");
   // The server render and the hydration render only assume the viewport (desktop): a drawer open
   // from the first paint locks its form on the first render that has read the real one.
   const measured = React.useSyncExternalStore(
