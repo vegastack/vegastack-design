@@ -153,12 +153,6 @@ const HEADING_HINT = {
   "text-h3": "text-lg font-semibold",
   "text-h4": "text-base font-medium (card / dialog title)",
 };
-const DISPLAY_HINT = {
-  sm: "text-4xl",
-  md: "text-5xl",
-  lg: "text-6xl",
-  xl: "text-7xl",
-};
 // The literal each deleted `--alpha-*` token carried. Derived from the token HISTORY, not only the
 // last pre-reset snapshot: every name ever declared in packages/design-tokens (git log -S over
 // src/tokens.ts and tokens/*.tokens.json) is here. Nineteen are the migration guide's section 4.2
@@ -253,13 +247,6 @@ export const RETIRED_VOCABULARY = [
     declared: (m) => `--${m}`,
   },
   {
-    id: "text-display-*",
-    re: new RegExp(`${B}text-display-(?:sm|md|lg|xl)${E}`, "g"),
-    hint: (m) =>
-      `${DISPLAY_HINT[m.slice(13)]} — the ramp supplies tracking; write no tracking-*`,
-    declared: (m) => `--${m}`,
-  },
-  {
     // The four STATUS families lost their -subtle step — and only those four ever had one, so the
     // hint's `text-<family>-text` always names a real token.
     id: "*-subtle",
@@ -304,8 +291,9 @@ export const RETIRED_VOCABULARY = [
     declared: (m) => m,
   },
   {
-    id: "shadow-overlay",
-    re: new RegExp(`${B}(?:--)?shadow-overlay${E}`, "g"),
+    // The variable only: `shadow-overlay` the utility came back as the overlay elevation (R1).
+    id: "--shadow-overlay",
+    re: new RegExp(`${B}--shadow-overlay${E}`, "g"),
     hint: () => "shadow-md (a popover) or shadow-lg (a modal)",
     declared: () => "--shadow-overlay",
   },
