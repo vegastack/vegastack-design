@@ -1,4 +1,4 @@
-// @vegastack shortcuts@0.183.0 sha256-W6fBt/+vTotqxhNDEJUOMhUKPv0uPGdvxEGNK5LDWQo=
+// @vegastack shortcuts@0.183.0 sha256-EQc5s+LILVS/eQfCsp0qCl57M9PtMUirvld1yILo58I=
 
 "use client";
 
@@ -126,7 +126,7 @@ function matches(chord: Chord, event: KeyboardEvent, mac: boolean): boolean {
   return false;
 }
 
-// The DS's modal popups (Dialog, Sheet, Drawer, AlertDialog, ConfirmDialog, FileViewer) carry
+// The DS's modal popups (Dialog, Drawer, AlertDialog, ConfirmDialog, FileViewer) carry
 // `aria-modal="true"` while open (`useModalInert`); a native `<dialog>` opened with `showModal()`
 // matches `:modal`.
 const MODAL_SELECTOR =
@@ -378,11 +378,11 @@ export interface ShortcutLayerProps {
  * the page's bindings stand down until it closes.
  *
  * @example
- * <SheetContent>
+ * <DrawerContent>
  *   <ShortcutLayer>
  *     <TaskSheetShortcuts />
  *   </ShortcutLayer>
- * </SheetContent>
+ * </DrawerContent>
  */
 export function ShortcutLayer({ active = true, children }: ShortcutLayerProps) {
   const store = useStore();

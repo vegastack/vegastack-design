@@ -44,7 +44,7 @@ their own because there is nothing to choose: you get them by adding the compone
   `suggestionMenuOptionId(listId, index)`. The pointer moves the same active row by MOVING over
   it, so a keyboard scroll under a resting pointer never steals it. `size="lg"` is the roomy block
   menu (320px, up to `min(60vh, 440px)`, the description a second line under the label);
-  `presentation="auto"` opens a bottom `Sheet` with its own search field (`query`,
+  `presentation="auto"` opens a bottom `Drawer` with its own search field (`query`,
   `onQueryChange`, `onClose`) on a coarse pointer or a window under 640px, and
   `useSuggestionMenuSheet(presentation)` tells the editor when it does; an option's
   `descriptionShown: "active"` shows its description on the highlighted row only. It arrives with

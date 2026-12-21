@@ -466,14 +466,14 @@
     "crossCuttingTests": [
       {
         "file": "packages/ui/test/overlay-portal.browser.test.tsx",
-        "owners": ["dialog", "popover", "sheet"],
+        "owners": ["dialog", "drawer", "popover"],
         "globalInputGroups": ["shared-runtime"]
       },
       {
         "file": "packages/ui/test/stacking.browser.test.tsx",
         "owners": [
           "dialog",
-          "sheet",
+          "drawer",
           "select",
           "popover",
           "tooltip",
@@ -27096,13 +27096,13 @@
     },
     {
       "name": "drawer",
-      "phone": "n/a",
+      "phone": "AppFormDrawer",
       "copy": {
         "closeLabel": "Close"
       },
       "registryType": "registry:ui",
       "title": "Drawer",
-      "summary": "A swipeable panel — the inset side drawer for every side panel over a page (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
+      "summary": "The one overlay for forms and record editing: from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll, sm/md/lg/xl widths and a guard for unsaved changes. Also four directions, snap points, nesting and a non-modal mode.",
       "status": "stable",
       "since": "0.10.0",
       "family": "overlay",
@@ -27228,6 +27228,60 @@
             "target": "element",
             "rationale": "Upstream forwards the ref to its own render target."
           }
+        },
+        {
+          "name": "DrawerAction",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerDiscard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSection",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionDescription",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionLabel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DrawerSectionProps",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/drawer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -27245,7 +27299,7 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["sm", "md", "lg"],
+            "values": ["sm", "md", "lg", "xl"],
             "evidence": "packages/ui/registry/ui/drawer.tsx: DrawerContent size prop (side drawers, OVL-33)"
           }
         ]
@@ -27261,7 +27315,9 @@
             "swiping",
             "nested",
             "modal",
-            "non-modal"
+            "non-modal",
+            "dirty",
+            "discard-question"
           ],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
@@ -27279,7 +27335,7 @@
       "responsive": {
         "status": "modeled",
         "risks": [],
-        "rationale": "OVL-33: below 640px a left or right drawer opens as a bottom drawer with the swipe handle and the phone sheet's footer; the form is held while open."
+        "rationale": "OVL-33: below 640px a left or right drawer opens as a bottom drawer; every bottom drawer on a phone has the swipe handle, the stacked footer and the safe area, and sits on the keyboard. The form is held while open."
       },
       "motion": {
         "status": "observed",
@@ -27296,7 +27352,10 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/use-modal-inert",
-        "@vegastack/use-media-query"
+        "@vegastack/use-media-query",
+        "@vegastack/confirm-dialog",
+        "@vegastack/section-header",
+        "@vegastack/use-overflow"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -27306,6 +27365,9 @@
       ],
       "invariants": [
         "Escape closes the drawer and returns focus to the trigger",
+        "With dirty, Escape, an outside press, a swipe, the close button and DrawerClose ask before closing, and Discard closes it once",
+        "A close the host makes never asks",
+        "Resizing across 640px while open keeps the drawer open and what was typed",
         "A controlled snap point is respected and closing reports the reset through onSnapPointChange",
         "A modal drawer makes the background inert and restores it; non-modal modes never do"
       ],
@@ -27434,6 +27496,15 @@
           ],
           "cssVariables": []
         },
+        "DrawerAction": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-action"]
+            }
+          ],
+          "cssVariables": []
+        },
         "DrawerBody": {
           "attributes": [
             {
@@ -27466,6 +27537,33 @@
             {
               "name": "data-slot",
               "values": ["drawer-description"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSection": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSectionLabel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section-label"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "DrawerSectionDescription": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["drawer-section-description"]
             }
           ],
           "cssVariables": []
@@ -31072,7 +31170,6 @@
         "@vegastack/file-kind",
         "@vegastack/image",
         "@vegastack/markdown-view",
-        "@vegastack/sheet",
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
@@ -39494,7 +39591,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/popover",
         "@vegastack/search-input",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
@@ -56146,7 +56243,6 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/sheet",
         "@vegastack/use-media-query"
       ],
       "npmDependencies": [
@@ -56173,10 +56269,6 @@
             {
               "name": "data-responsive-dialog",
               "values": [""]
-            },
-            {
-              "name": "data-slot",
-              "values": ["responsive-dialog-handle"]
             }
           ],
           "cssVariables": []
@@ -60038,13 +60130,10 @@
     {
       "name": "sheet",
       "phone": "n/a",
-      "copy": {
-        "closeLabel": "Close"
-      },
       "registryType": "registry:ui",
       "title": "Sheet",
-      "summary": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
-      "status": "stable",
+      "summary": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
+      "status": "deprecated",
       "since": "0.1.0",
       "family": "overlay",
       "wave": "Overlays",
@@ -60206,7 +60295,7 @@
           {
             "name": "size",
             "values": ["sm", "default", "lg", "xl"],
-            "evidence": "packages/ui/registry/ui/sheet.tsx: size prop (OVL-16, side sheets only)"
+            "evidence": "packages/ui/registry/ui/sheet.tsx: size prop, mapped to the nearest Drawer width"
           }
         ]
       },
@@ -60230,13 +60319,11 @@
       "responsive": {
         "status": "modeled",
         "risks": [],
-        "rationale": "Below sm a side sheet is full width; from sm up upstream w-3/4 under the OVL-16 size cap. Measured by the sheet-390 and sheet-sizes-1280 geometry tests."
+        "rationale": "Drawer's: below 640px a side sheet opens as a bottom drawer."
       },
       "motion": {
         "status": "observed",
-        "mechanisms": [
-          "transition on the popup, keyed by data-starting-style/data-ending-style"
-        ],
+        "mechanisms": ["Drawer's"],
         "reducedMotion": {
           "status": "covered",
           "rationale": "The global reduced-motion reset in base.css neutralises it (MOT-5)."
@@ -60244,22 +60331,16 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/sheet",
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/section-header",
-        "@vegastack/use-modal-inert",
-        "@vegastack/use-overflow"
-      ],
+      "registryDependencies": ["@vegastack/drawer"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
       "invariants": [
         "A modal sheet makes the background inert and restores it; modal={false} keeps it interactive",
-        "Focus is trapped in the sheet and returns to the trigger on Escape",
-        "SheetClose and Escape close the panel"
+        "side reaches the drawer underneath as its swipe direction",
+        "SheetClose and Escape close the panel and return focus to the trigger"
       ],
       "testFiles": ["packages/ui/registry/ui/sheet.test.tsx"],
       "coverage": {
@@ -60272,131 +60353,15 @@
       },
       "previewModule": "sheet",
       "dataAttributes": {
-        "Sheet": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetTrigger": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-trigger"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetClose": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-close"]
-            }
-          ],
-          "cssVariables": []
-        },
         "SheetContent": {
           "attributes": [
-            {
-              "name": "data-reduced-motion",
-              "values": ["fade"]
-            },
             {
               "name": "data-side",
               "values": []
             },
             {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": ["sheet-close", "sheet-content"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetHeader": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-header"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetAction": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-action"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetBody": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-body"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetFooter": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-footer"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetTitle": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-title"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetDescription": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-description"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSection": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionLabel": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-label"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "SheetSectionDescription": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["sheet-section-description"]
+              "values": ["sheet-content"]
             }
           ],
           "cssVariables": []
@@ -64666,7 +64631,7 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/panel-search",
-        "@vegastack/sheet"
+        "@vegastack/drawer"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -65257,7 +65222,7 @@
       "docsSlug": "/docs/components/table-of-contents",
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
@@ -67206,7 +67171,7 @@
         "@vegastack/text-edit-markdown",
         "@vegastack/avatar",
         "@vegastack/embed-providers",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -72369,7 +72334,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
@@ -89088,7 +89053,7 @@
         "@vegastack/diff-view",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/table-of-contents",
         "@vegastack/text-edit",
         "@vegastack/use-media-query",
@@ -89584,7 +89549,7 @@
         "@vegastack/page-header",
         "@vegastack/relative-time",
         "@vegastack/resizable",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/list-toolbar"
       ],
       "npmDependencies": [
@@ -89877,7 +89842,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/inbox",
         "@vegastack/page-header",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/shell",

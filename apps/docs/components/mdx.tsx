@@ -46,7 +46,6 @@ import { RelativeTimePlayground } from "@/components/relative-time-playground";
 import { ResizablePlayground } from "@/components/resizable-playground";
 import { ScrollAreaPlayground } from "@/components/scroll-area-playground";
 import { SelectPlayground } from "@/components/select-playground";
-import { SheetPlayground } from "@/components/sheet-playground";
 import { StatusIconPlayground } from "@/components/status-icon-playground";
 import { SwitchPlayground } from "@/components/switch-playground";
 import { TabsPlayground } from "@/components/tabs-playground";
@@ -150,7 +149,6 @@ export function getMDXComponents(components?: MDXComponents) {
     ResizablePlayground,
     ScrollAreaPlayground,
     SelectPlayground,
-    SheetPlayground,
     StatusIconPlayground,
     SwitchPlayground,
     TabsPlayground,

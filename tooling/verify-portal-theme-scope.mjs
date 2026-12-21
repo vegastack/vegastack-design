@@ -30,7 +30,7 @@ const EXPECTED_HOSTS = new Map([
     ["NavigationMenuPrimitive.Portal"],
   ],
   // Modal surfaces own their own portal — they position themselves rather than an anchor, so they
-  // never went through the floating composer. Batch 4 of the shadcn reset put all four on
+  // never went through the floating composer. Batch 4 of the shadcn reset put them on
   // upstream's files: each one's exported pass-through `*Portal` reads `useInternalThemeScope()`
   // and wraps its children in a `display: contents` element carrying the class. A `contents`
   // wrapper generates no box, so it cannot become a containing block for the fixed-positioned
@@ -38,9 +38,7 @@ const EXPECTED_HOSTS = new Map([
   // `<body>`, for the exported escape hatch as well as for `*Content`.
   ["packages/ui/registry/ui/alert-dialog.tsx", ["AlertDialogPrimitive.Portal"]],
   ["packages/ui/registry/ui/dialog.tsx", ["DialogPrimitive.Portal"]],
-  ["packages/ui/registry/ui/sheet.tsx", ["SheetPrimitive.Portal"]],
-  // Drawer is NEW in Batch 4 — Base UI's Drawer, which upstream ships beside the Dialog-based
-  // Sheet. Same shape as the three above.
+  // Base UI's Drawer, the same shape. `sheet.tsx` is a layer over it and hosts no portal (OVL-33).
   ["packages/ui/registry/ui/drawer.tsx", ["DrawerPrimitive.Portal"]],
   ["packages/ui/registry/ui/toast.tsx", ["ToastPrimitive.Portal"]],
   // The anchored overlays Batch 4 moved off `floating-surface.tsx`, the same way Tooltip left it

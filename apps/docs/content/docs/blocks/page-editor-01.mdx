@@ -16,7 +16,7 @@ below `lg` an "Outline" header button opens it in a sheet. Choosing a heading ca
 `scrollToHeading`. The page is a `TextEdit variant="document"` with comment
 highlights (`annotations`); selecting text offers **Comment**. On wide screens the threads sit
 beside the text in a `CommentMargin`; below that the active thread opens in a `CommentPopover`.
-The history button opens a `Sheet` with a `VersionList`, a `DiffView` against the page as it is
+The history button opens a `Drawer` with a `VersionList`, a `DiffView` against the page as it is
 now, and "Restore this version". It is a **block**: you pull it once with `shadcn add`, and then
 you own it. Sample state only.
 
@@ -28,7 +28,7 @@ npx shadcn@latest add @vegastack/page-editor-01
 
 <RegistryInstallCallout />
 
-This installs the block's own files plus the components it composes: `avatar`, `breadcrumb`, `button`, `comment-margin`, `comments`, `diff-view`, `dropdown-menu`, `person-avatar`, `sheet`, `shell`, `table-of-contents`, `text-edit`, `use-media-query`, `version-list`.
+This installs the block's own files plus the components it composes: `avatar`, `breadcrumb`, `button`, `comment-margin`, `comments`, `diff-view`, `dropdown-menu`, `person-avatar`, `drawer`, `shell`, `table-of-contents`, `text-edit`, `use-media-query`, `version-list`.
 
 ## Preview
 
@@ -45,7 +45,7 @@ This installs the block's own files plus the components it composes: `avatar`, `
   `onCreateAnnotation`, `onAnnotationsLayout`, `autosave`.
 - **Comments**: `CommentMargin` of `CommentThread`s at `min-width: 80rem`, else `CommentPopover`,
   with a count pill after each highlight (`annotationCounts`) to show where the threads are.
-- **History**: `Sheet` › `VersionList` + `DiffView`, "Restore this version" in the footer.
+- **History**: `Drawer` › `VersionList` + `DiffView`, "Restore this version" in the footer.
 
 ## Files
 

@@ -88,7 +88,7 @@ function ListItem({
  * row: its list does not wrap, and its panel is as wide as its content, clipped at the available
  * width. Upstream already hides "Components" below `md`; "With Icon" is hidden below `sm` too, so
  * the row fits a 320px screen, and the first panel is `w-64` until `sm` instead of a fixed `w-96`,
- * so its text is never cut off. Below `sm`, a real app puts this navigation in a Sheet.
+ * so its text is never cut off. Below `sm`, a real app puts this navigation in a Drawer.
  */
 export function navigationMenu(): ReactNode {
   return (

@@ -218,7 +218,7 @@ test("resizing out of the phone form closes the sheet, so the done card is not h
   await expect.element(screen.getByRole("dialog")).toBeVisible();
   await page.viewport(1280, 900);
   await expect
-    .poll(() => document.querySelector('[data-slot="sheet-content"]'))
+    .poll(() => document.querySelector('[data-slot="drawer-popup"]'))
     .toBeNull();
   (document.activeElement as HTMLElement | null)?.blur();
   await expect.poll(() => onDismiss.mock.calls.length).toBeGreaterThan(0);

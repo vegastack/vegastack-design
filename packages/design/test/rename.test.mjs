@@ -352,90 +352,158 @@ test("export * aliases re-export types with export type, and compile under isola
   }
 });
 
+test("r2 moves Sheet to Drawer: the side goes to the root, the size to the nearest width", () => {
+  const root = project({
+    "src/edit.tsx": [
+      'import { Sheet, SheetContent, SheetFooter } from "@/components/ui/sheet";',
+      "export const Edit = () => (",
+      "  <Sheet open>",
+      '    <SheetContent side="left" size="lg"><SheetFooter /><Button data-slot="sheet-cancel" /></SheetContent>',
+      "  </Sheet>",
+      ");",
+      "export const Pick = ({ phone }) => (",
+      "  <>",
+      '    <Sheet><SheetContent side={phone ? "bottom" : "right"} size="default" /></Sheet>',
+      '    <Sheet><SheetContent side="bottom" /></Sheet>',
+      "  </>",
+      ");",
+      "",
+    ].join("\n"),
+    // a form opens in the Drawer now: a short one keeps its dialog, the rest are listed
+    "src/forms.tsx": [
+      'import { FormDialog } from "@/components/ui/responsive-dialog";',
+      'export const Rename = () => <FormDialog size="sm" title="Rename" />;',
+      'export const New = () => <FormDialog title="New company" />;',
+      'export const Edit = () => <FormDialog layout="drawer" title="Edit" />;',
+      "",
+    ].join("\n"),
+    // the root is in another file, so only a hand can move this side
+    "src/frame.tsx": [
+      'import { SheetContent } from "@/components/ui/sheet";',
+      'export const Frame = ({ side }) => <><SheetContent side="top" /><SheetContent side={side} /></>;',
+      "",
+    ].join("\n"),
+  });
+  try {
+    const report = run({ root, map: "r2" });
+    const edit = readFileSync(join(root, "src/edit.tsx"), "utf8");
+    assert.match(edit, /from "@\/components\/ui\/drawer"/);
+    assert.doesNotMatch(edit, /Sheet|side=/);
+    assert.match(edit, /<Drawer swipeDirection="left" open>/);
+    assert.match(
+      edit,
+      /<DrawerContent size="lg"><DrawerFooter \/><Button \/><\/DrawerContent>/,
+    );
+    // a side drawer already opens from the bottom on a phone
+    assert.match(
+      edit,
+      /<Drawer swipeDirection="right"><DrawerContent size="sm" \/>/,
+    );
+    assert.match(
+      edit,
+      /<Drawer swipeDirection="down"><DrawerContent showCloseButton \/>/,
+    );
+    const forms = readFileSync(join(root, "src/forms.tsx"), "utf8");
+    assert.match(forms, /<FormDialog layout="dialog" size="sm"/);
+    assert.match(forms, /<FormDialog title="New company"/);
+    assert.match(forms, /<FormDialog layout="drawer" title="Edit"/);
+    assert.equal(report.warnings.length, 4);
+    assert.match(report.warnings.join("\n"), /phone was only for side/);
+    assert.match(report.warnings.join("\n"), /forms\.tsx:3.*side Drawer now/);
+    assert.match(report.warnings.join("\n"), /swipeDirection="up"/);
+    assert.match(report.warnings.join("\n"), /side has a value/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 // Every mapping lands on an export that exists: a map entry naming a missing export writes an
 // import that cannot compile, in every consumer at once.
-test("every r1 destination exists in the registry sources", async () => {
-  const { createRequire } = await import("node:module");
-  const { existsSync, readdirSync: ls } = await import("node:fs");
-  const ts = createRequire(join(PKG, "package.json"))("typescript");
-  const { compileMap, loadMap, target } = await import(
-    join(PKG, "bin/rename.mjs")
-  );
-  const REG = join(PKG, "../ui/registry");
-  const files = new Map();
-  const scan = (dir) => {
-    for (const e of ls(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
-      if (e.isDirectory()) scan(p);
-      else if (/\.tsx?$/.test(e.name) && !/\.test\./.test(e.name)) {
-        const name = e.name.replace(/\.tsx?$/, "");
-        if (!files.has(name)) files.set(name, p);
-      }
-    }
-  };
-  scan(join(REG, "ui"));
-  const exportsOf = (mod) => {
-    const file = files.get(mod);
-    if (!file || !existsSync(file)) return null;
-    const sf = ts.createSourceFile(
-      file,
-      readFileSync(file, "utf8"),
-      ts.ScriptTarget.Latest,
-      true,
+for (const map of ["r1", "r2"])
+  test(`every ${map} destination exists in the registry sources`, async () => {
+    const { createRequire } = await import("node:module");
+    const { existsSync, readdirSync: ls } = await import("node:fs");
+    const ts = createRequire(join(PKG, "package.json"))("typescript");
+    const { compileMap, loadMap, target } = await import(
+      join(PKG, "bin/rename.mjs")
     );
-    const names = new Set();
-    for (const st of sf.statements) {
-      if (
-        ts.isExportDeclaration(st) &&
-        !st.exportClause &&
-        st.moduleSpecifier
-      ) {
-        const from = st.moduleSpecifier.text.replace(
-          /^@\/components\/ui\//,
-          "",
-        );
-        for (const n of exportsOf(from) ?? []) names.add(n);
-      } else if (
-        ts.isExportDeclaration(st) &&
-        st.exportClause &&
-        ts.isNamedExports(st.exportClause)
-      )
-        for (const el of st.exportClause.elements) names.add(el.name.text);
-      else if (
-        ts.canHaveModifiers(st) &&
-        ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
-      ) {
-        if (ts.isVariableStatement(st))
-          for (const d of st.declarationList.declarations)
-            names.add(d.name.getText(sf));
-        else if (st.name) names.add(st.name.text);
+    const REG = join(PKG, "../ui/registry");
+    const files = new Map();
+    const scan = (dir) => {
+      for (const e of ls(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) scan(p);
+        else if (/\.tsx?$/.test(e.name) && !/\.test\./.test(e.name)) {
+          const name = e.name.replace(/\.tsx?$/, "");
+          if (!files.has(name)) files.set(name, p);
+        }
+      }
+    };
+    scan(join(REG, "ui"));
+    const exportsOf = (mod) => {
+      const file = files.get(mod);
+      if (!file || !existsSync(file)) return null;
+      const sf = ts.createSourceFile(
+        file,
+        readFileSync(file, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const names = new Set();
+      for (const st of sf.statements) {
+        if (
+          ts.isExportDeclaration(st) &&
+          !st.exportClause &&
+          st.moduleSpecifier
+        ) {
+          const from = st.moduleSpecifier.text.replace(
+            /^@\/components\/ui\//,
+            "",
+          );
+          for (const n of exportsOf(from) ?? []) names.add(n);
+        } else if (
+          ts.isExportDeclaration(st) &&
+          st.exportClause &&
+          ts.isNamedExports(st.exportClause)
+        )
+          for (const el of st.exportClause.elements) names.add(el.name.text);
+        else if (
+          ts.canHaveModifiers(st) &&
+          ts
+            .getModifiers(st)
+            ?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+        ) {
+          if (ts.isVariableStatement(st))
+            for (const d of st.declarationList.declarations)
+              names.add(d.name.getText(sf));
+          else if (st.name) names.add(st.name.text);
+        }
+      }
+      return names;
+    };
+    const compiled = compileMap(loadMap(map).map);
+    const problems = [];
+    const has = (mod, name, why) => {
+      const names = exportsOf(mod);
+      if (names && !names.has(name))
+        problems.push(`${why}: ${mod} has no export ${name}`);
+    };
+    for (const [from] of compiled.modules) {
+      const names = exportsOf(from);
+      if (!names) continue; // a block or a file outside registry/ui
+      for (const name of names) {
+        const t = target(compiled, from, name);
+        if (t) has(t[0], t[1], `${from}#${name}`);
       }
     }
-    return names;
-  };
-  const compiled = compileMap(loadMap("r1").map);
-  const problems = [];
-  const has = (mod, name, why) => {
-    const names = exportsOf(mod);
-    if (names && !names.has(name))
-      problems.push(`${why}: ${mod} has no export ${name}`);
-  };
-  for (const [from] of compiled.modules) {
-    const names = exportsOf(from);
-    if (!names) continue; // a block or a file outside registry/ui
-    for (const name of names) {
-      const t = target(compiled, from, name);
-      if (t) has(t[0], t[1], `${from}#${name}`);
+    for (const [key, [m, n]] of compiled.exports) {
+      const [fm, fe] = key.split("#");
+      has(fm, fe, `${key} (source)`);
+      has(m, n, key);
     }
-  }
-  for (const [key, [m, n]] of compiled.exports) {
-    const [fm, fe] = key.split("#");
-    has(fm, fe, `${key} (source)`);
-    has(m, n, key);
-  }
-  for (const key of compiled.manual.keys()) {
-    const [fm, fe] = key.split("#");
-    has(fm, fe, `${key} (manual)`);
-  }
-  assert.deepEqual(problems, []);
-});
+    for (const key of compiled.manual.keys()) {
+      const [fm, fe] = key.split("#");
+      has(fm, fe, `${key} (manual)`);
+    }
+    assert.deepEqual(problems, []);
+  });

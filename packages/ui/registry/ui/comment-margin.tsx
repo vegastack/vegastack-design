@@ -1,4 +1,4 @@
-// @vegastack comment-margin@0.183.0 sha256-95FBz4z0VBFZ4JFnqZS2UwW23x9bQleCDBTxstz9ZTo=
+// @vegastack comment-margin@0.183.0 sha256-MGuWI9CzG0z62VSJfzXR99jfztq3mLZVpWUraeeAq9Q=
 
 "use client";
 
@@ -247,7 +247,7 @@ export interface CommentPopoverProps {
 /**
  * `CommentPopover` — a comment thread in a popover anchored to its highlight, for widths where no
  * margin fits beside the text — or to a moment on a media scrubber (`side="top"`, `align="center"`):
- * a composer or a thread about that moment, right where it is. On touch-sized screens use `Sheet side="bottom"` instead. It draws
+ * a composer or a thread about that moment, right where it is. On touch-sized screens use a bottom `Drawer` instead. It draws
  * the floating surface every popover has, so a `CommentThread` in it gives up its own border, fill
  * and shadow; a `CommentComposer` keeps its border, its focus cue, and the popup draws none. Closing
  * may drop `anchorRect` and `children` with `open`: it keeps the last of each for its exit.

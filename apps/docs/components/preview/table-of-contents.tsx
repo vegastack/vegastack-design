@@ -180,7 +180,7 @@ export function tableOfContentsLevels(): ReactNode {
 }
 
 /**
- * Narrow screens: with `trigger`, the outline opens in a left `Sheet` from a header button, and
+ * Narrow screens: with `trigger`, the outline opens in a left `Drawer` from a header button, and
  * choosing a heading closes it, then navigates.
  */
 export function tableOfContentsSheet(): ReactNode {

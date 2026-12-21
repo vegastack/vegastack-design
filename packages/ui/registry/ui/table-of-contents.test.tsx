@@ -1,13 +1,17 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { afterEach, expect, test, vi } from "vitest";
 import { Button } from "./button";
 import {
   TableOfContents,
   type TableOfContentsItem,
   useActiveHeading,
 } from "./table-of-contents";
+
+afterEach(async () => {
+  await page.viewport(414, 896);
+});
 
 const ITEMS: TableOfContentsItem[] = [
   { id: "wiring", level: 1, text: "Wiring" },
@@ -347,6 +351,7 @@ test("rail: a tap opens it and a press elsewhere closes it", async () => {
 });
 
 test("trigger: opens a left sheet titled with the label; choosing an item closes it, then navigates", async () => {
+  await page.viewport(1024, 768); // below 640px it is a bottom drawer
   const onNavigate = vi.fn();
   const screen = await render(
     <TableOfContents
@@ -362,8 +367,8 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
   await expect.element(dialog).toBeVisible();
   expect(
     document
-      .querySelector('[data-slot="sheet-content"]')
-      ?.getAttribute("data-side"),
+      .querySelector('[data-slot="drawer-popup"]')
+      ?.getAttribute("data-swipe-direction"),
   ).toBe("left");
   await expect
     .element(
@@ -376,7 +381,7 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
   link("sign-off").click();
   await vi.waitFor(() => expect(onNavigate).toHaveBeenCalledWith("sign-off"));
   await vi.waitFor(() =>
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull(),
+    expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull(),
   );
 });
 
@@ -397,7 +402,7 @@ test("open: the sheet opens and closes under the host's control, with no trigger
     );
   }
   const screen = await render(<Host />);
-  expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
+  expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull();
   await screen.getByRole("button", { name: "Menu item" }).click();
   await expect
     .element(screen.getByRole("dialog", { name: "On this page" }))
@@ -405,6 +410,6 @@ test("open: the sheet opens and closes under the host's control, with no trigger
   link("wiring").click();
   await vi.waitFor(() => expect(onNavigate).toHaveBeenCalledWith("wiring"));
   await vi.waitFor(() =>
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull(),
+    expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull(),
   );
 });

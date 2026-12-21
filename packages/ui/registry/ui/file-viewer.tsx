@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk=
+// @vegastack file-viewer@0.183.0 sha256-r9RJHDrbDo869++Rmx4NFgtOIXbmGon6LbW1D//SY8c=
 
 "use client";
 
@@ -23,7 +23,13 @@ import {
   DeckSlideFace,
   type DeckSlide,
 } from "@/components/ui/deck-preview";
-import { Drawer, DrawerContent } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Image } from "@/components/ui/image";
 import { MediaDock } from "@/components/ui/media-dock";
 import { Spinner } from "@/components/ui/spinner";
@@ -34,13 +40,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Thumbnail } from "@/components/ui/thumbnail";
 import { useAnnouncer } from "@/components/ui/use-announcer";
@@ -2286,7 +2285,8 @@ export function FileViewer({
   // Below 768px the rail is a bottom sheet over the stage, in the viewer's own theme.
   const railSheet =
     hasRail && phone ? (
-      <Sheet
+      <Drawer
+        showSwipeHandle
         open={sheetOpen}
         onOpenChange={(next) => {
           if (!next) {
@@ -2295,21 +2295,18 @@ export function FileViewer({
           }
         }}
       >
-        <SheetContent
-          side="bottom"
+        <DrawerContent
+          showCloseButton
           data-slot="file-viewer-rail-sheet"
-          className={cn(
-            "gap-0 p-0 data-[side=bottom]:h-[70dvh]",
-            mode === "overlay" && "dark",
-          )}
+          className={cn("h-[70dvh]", mode === "overlay" && "dark")}
         >
-          <SheetHeader className="sr-only">
-            <SheetTitle>{labels.rail}</SheetTitle>
-            <SheetDescription>{item.name}</SheetDescription>
-          </SheetHeader>
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>{labels.rail}</DrawerTitle>
+            <DrawerDescription>{item.name}</DrawerDescription>
+          </DrawerHeader>
           {railBody}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     ) : null;
 
   const frame = (
@@ -2628,27 +2625,32 @@ export function FileViewer({
       </section>
     );
 
-  // A side sheet for reading; an image still opens in the lightbox below.
+  // A side drawer for reading; an image still opens in the lightbox below.
   if (side && baseKind !== "image")
     return (
-      <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <SheetContent
+      <Drawer
+        swipeDirection="right"
+        open={open}
+        onOpenChange={(next) => onOpenChange?.(next)}
+      >
+        <DrawerContent
           ref={sideRef}
-          side="right"
+          size="xl"
           showCloseButton={false}
           initialFocus={sideNode}
           data-slot="file-viewer"
           data-mode="side"
           data-kind={kind}
           onKeyDown={onKeyDown}
+          // Half the window beside the page, the whole of it below `lg`, and nearly all of a phone.
           className={cn(
-            "gap-0 bg-background p-0 text-foreground duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit data-[side=right]:w-full data-[side=right]:sm:w-full data-[side=right]:sm:max-w-none data-[side=right]:lg:w-[min(44rem,50vw)]",
+            "bg-background text-foreground data-[size=xl]:[--drawer-size:100vw] data-[size=xl]:lg:[--drawer-size:min(44rem,50vw)] data-[swipe-axis=y]:[--drawer-content-height:100dvh]",
             className,
           )}
         >
           {framed}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     );
 
   // On a phone, a bottom drawer with detents: dragged by its grab handle, down past the lowest to close.
@@ -2691,7 +2693,7 @@ export function FileViewer({
       <DialogPortal>
         <DialogPrimitive.Backdrop
           data-slot="file-viewer-backdrop"
-          // The one modal backdrop: dim + blur, as Dialog, AlertDialog, Sheet and Drawer draw it.
+          // The one modal backdrop: dim + blur, as Dialog, AlertDialog and Drawer draw it.
           className="fixed inset-0 z-50 bg-black/10 data-open:duration-quick data-open:ease-enter data-closed:duration-quick-exit data-closed:ease-exit supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
         />
         <DialogPrimitive.Popup

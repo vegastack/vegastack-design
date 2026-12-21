@@ -1029,6 +1029,7 @@ export function Good({ done }: { done: boolean }) {
         <PeoplePicker />
         <PermissionMenu />
       </Dialog>
+      <Sheet />
     </div>
   );
 }
@@ -1057,6 +1058,7 @@ export function Good({ done }: { done: boolean }) {
     ["polish-avatar-group", "polish-forks.tsx"],
     ["polish-confirm-fork", "polish-forks.tsx"],
     ["polish-share-fork", "polish-forks.tsx"],
+    ["polish-sheet", "polish-forks.tsx"],
   ];
   const polishWarn = run(polishDir);
   const polishFound = polishWarn.output

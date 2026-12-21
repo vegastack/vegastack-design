@@ -352,7 +352,7 @@ the keyboard. A table's handle is its corner grip (see Tables).
 `dragHandles=false` turns the handle and all the table's hover controls off.
 
 The handle is a 16px grip 4px before the text, never closer than 6px to the edge of its frame (a
-Dialog, Sheet, Popover or Card). Where the frame's padding is too narrow for that — a Dialog's 16px —
+Dialog, Drawer, Popover or Card). Where the frame's padding is too narrow for that — a Dialog's 16px —
 the content takes just enough start padding (measured, so it follows the frame) for the grip to
 sit clear of the text and the caret; the read view the editor replaces carries the same padding, so
 the swap never moves the text. On a page with room the text keeps its column, and a `boxed` editor
@@ -707,7 +707,7 @@ then each record kind under its `plural`, the nearest match first. A person's de
 email) shows only on the highlighted row, unless two people in the menu share the name; an
 option's `descriptionShown: "always"` keeps a note in view ("Can't see this page").
 
-`menuPresentation="auto"` turns both menus into a bottom `Sheet` on a coarse pointer or a window
+`menuPresentation="auto"` turns both menus into a bottom `Drawer` on a coarse pointer or a window
 under 640px: a search field takes the keyboard (<kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd>
 
 <kbd>Esc</kbd>) over 44px rows, and a pick lands at the caret the `/` or `@` was

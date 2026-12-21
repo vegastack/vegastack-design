@@ -1,12 +1,9 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
-import { Button } from "./button";
 import {
   Sheet,
-  SheetAction,
-  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -58,16 +55,26 @@ function inertOwner(start: Element | null): HTMLElement | null {
   return null;
 }
 
-test("a SheetClose in the footer closes the panel (Composition)", async () => {
+test("the old names draw a Drawer: a side at the root, SheetClose and Escape close it", async () => {
+  await page.viewport(1024, 768);
   const screen = await render(
-    <Subject contentProps={{ showCloseButton: false }} />,
+    <Subject contentProps={{ side: "left", showCloseButton: false }} />,
   );
-  await screen.getByRole("button", { name: "Open sheet" }).click();
+  const trigger = screen.getByRole("button", { name: "Open sheet" });
+  await trigger.click();
   await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
-  const close = bySlot("sheet-close")!;
-  expect(bySlot("sheet-footer")!.contains(close)).toBe(true);
-  close.click();
+  const panel = bySlot("sheet-content")!;
+  await expect
+    .poll(() => panel.getAttribute("data-swipe-direction"))
+    .toBe("left");
+  expect(panel.dataset.side).toBe("left");
+  bySlot("drawer-close")!.click();
   await waitForClosed();
+  await trigger.click();
+  await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await waitForClosed();
+  await expect.poll(() => document.activeElement).toBe(trigger.element());
 });
 
 test("A11Y-9: a modal sheet makes the background natively inert and restores it", async () => {
@@ -79,7 +86,7 @@ test("A11Y-9: a modal sheet makes the background natively inert and restores it"
     await screen.getByRole("button", { name: "Open sheet" }).click();
     await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
     await expect.poll(() => inertOwner(outside) !== null).toBe(true);
-    bySlot("sheet-close")!.click();
+    bySlot("drawer-dismiss")!.click();
     await waitForClosed();
     await expect.poll(() => inertOwner(outside)).toBeNull();
   } finally {
@@ -111,7 +118,7 @@ test("A11Y-9: modal={false} keeps the background interactive", async () => {
 
     await screen.getByRole("button", { name: "Open sheet" }).click();
     await expect.poll(() => inertOwner(outside) !== null).toBe(true);
-    bySlot("sheet-close")!.click();
+    bySlot("drawer-dismiss")!.click();
     await waitForClosed();
     await expect.poll(() => inertOwner(outside)).toBeNull();
 
@@ -122,69 +129,3 @@ test("A11Y-9: modal={false} keeps the background interactive", async () => {
     outside.remove();
   }
 });
-
-test("Escape closes the panel (Usage)", async () => {
-  const screen = await render(<Subject />);
-  await screen.getByRole("button", { name: "Open sheet" }).click();
-  await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
-  await userEvent.keyboard("{Escape}");
-  await waitForClosed();
-});
-
-/** A long sheet: header with an action seat, a scrolling body, a footer. */
-function LongSubject({
-  contentProps,
-}: {
-  contentProps?: React.ComponentProps<typeof SheetContent>;
-}) {
-  return (
-    <Sheet>
-      <SheetTrigger>Open sheet</SheetTrigger>
-      <SheetContent {...contentProps}>
-        <SheetHeader>
-          <SheetTitle>Edit record</SheetTitle>
-          <SheetDescription>Ten fields and a footer.</SheetDescription>
-          <SheetAction>
-            <Button size="sm" variant="outline">
-              Duplicate
-            </Button>
-          </SheetAction>
-        </SheetHeader>
-        <SheetBody>
-          {Array.from({ length: 10 }, (_, index) => (
-            <label key={index} className="block">
-              Field {index + 1}
-              <input />
-            </label>
-          ))}
-        </SheetBody>
-        <SheetFooter>
-          <Button>Save</Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-// Four test files share one Chromium page in CI (`maxWorkers: 4`); a neighbour moving focus between
-// two Tabs here moves this frame's focus with it. A retry separates that from a real trap failure,
-// which fails every attempt.
-test(
-  "focus is trapped in a long sheet and returns to the trigger on Escape",
-  { retry: 2 },
-  async () => {
-    const screen = await render(<LongSubject />);
-    const trigger = screen.getByRole("button", { name: "Open sheet" });
-    await trigger.click();
-    await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
-    const panel = bySlot("sheet-content")!;
-    await expect.poll(() => panel.contains(document.activeElement)).toBe(true);
-    for (let step = 0; step < 16; step += 1) {
-      await userEvent.keyboard("{Tab}");
-      expect(panel.contains(document.activeElement)).toBe(true);
-    }
-    await userEvent.keyboard("{Escape}");
-    await waitForClosed();
-    await expect.poll(() => document.activeElement).toBe(trigger.element());
-  },
-);

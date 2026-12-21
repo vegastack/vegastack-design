@@ -509,7 +509,7 @@ test("rail on a phone, controlled: railOpen opens the sheet outright and dismiss
   const sheet = slotOf("file-viewer-rail-sheet")!;
   (
     sheet.querySelector(
-      '[data-slot="sheet-close"], button[aria-label="Close"]',
+      '[data-slot="drawer-dismiss"], button[aria-label="Close"]',
     ) as HTMLElement | null
   )?.click();
   await expect.poll(() => onRailOpenChange.mock.calls.at(-1)?.[0]).toBe(false);

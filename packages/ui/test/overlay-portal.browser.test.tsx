@@ -13,11 +13,11 @@ import {
   PopoverContent,
 } from "../registry/ui/popover";
 import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-} from "../registry/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+} from "../registry/ui/drawer";
 
 /**
  * Base UI portal contract (Codex R4 MED): overlay popups MUST portal out of their local DOM (to
@@ -79,21 +79,21 @@ test("Popover content portals out of the app root and carries the overlay band",
   assertPortaled(document.querySelector('[data-slot="popover-content"]'));
 });
 
-test("Sheet content portals out of the app root and carries the overlay band", async () => {
+test("Drawer content portals out of the app root and carries the overlay band", async () => {
   await render(
     <AppRoot>
-      <Sheet defaultOpen>
-        <SheetContent>
-          <SheetTitle>Sheet</SheetTitle>
-          <SheetDescription>Sheet body</SheetDescription>
-        </SheetContent>
-      </Sheet>
+      <Drawer swipeDirection="right" defaultOpen>
+        <DrawerContent>
+          <DrawerTitle>Drawer</DrawerTitle>
+          <DrawerDescription>Drawer body</DrawerDescription>
+        </DrawerContent>
+      </Drawer>
     </AppRoot>,
   );
   await expect
     .element(
-      document.body.querySelector<HTMLElement>('[data-slot="sheet-content"]')!,
+      document.body.querySelector<HTMLElement>('[data-slot="drawer-popup"]')!,
     )
     .toBeInTheDocument();
-  assertPortaled(document.querySelector('[data-slot="sheet-content"]'));
+  assertPortaled(document.querySelector('[data-slot="drawer-popup"]'));
 });

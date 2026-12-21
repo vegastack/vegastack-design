@@ -1,84 +1,19 @@
 # component: sheet
-# decisions: A11Y-9, API-21, DOC-1, DOC-2, FOC-13, OVL-13, OVL-16, OVL-18, VOI-1, LAY-17, LAY-10, API-36, OVL-22, OVL-25, LAY-24, MOT-16, BRD-1, OVL-33, LAY-34, MOT-5
+# decisions: OVL-33, DOC-1, DOC-2
 # hunks:
-#   LAY-34 (DS-2.31): `SheetBody` is a flex column 16px apart with a `gap` prop.
-#   OVL-16 (DS-2.15, T11): the body keeps its scroll to itself (`overscroll-contain`).
-#   OVL-33 (Regent operator 15-12-2026, polish L26 "Drawers, not sheets"): a JSDoc on `Sheet` says
-#     a side panel over a page is a `Drawer` with `swipeDirection="right"` and maps the Sheet parts
-#     onto the Drawer's. No API changes.
-#   BRD-1 (polish Phase A, 2026-12-15): the sheet is a floating surface — `surface-popup` (the raised
-#     popup fill) and the popup edge `border-popover-border`, so in dark it lifts off the scrimmed
-#     page (1.14:1 → 1.19:1 fill, 1.5:1 edge) like every other popup.
-#   MOT-5 + §1.7 (DS-2.15, R1 motion gate B/C): the popup springs in from its edge (a full 100%
-#     travel times `--motion-travel`, on `duration-panel` with `ease-spring-sheet`) and leaves on
-#     `duration-panel-exit` with `exit`; the backdrop fades on the same pair. Upstream's 2.5rem
-#     slide and its `rtl:` flips go: a side is physical (`left-0`/`right-0`), so the panel enters
-#     from that edge in either direction. Popup and backdrop carry `data-reduced-motion="fade"`, so
-#     under reduced motion base.css keeps their fade at its duration with no travel.
-#   MOT-16 (Regent operator 2026-12-15, polish L6): every timing is a token (the pair is now
-#     `panel`/`panel-exit`, MOT-5 above), transitioning only `opacity` and `translate` (upstream's
-#     `transition duration-200 ease-in-out`); the backdrop fades on the same pair (upstream's
-#     `duration-150`).
-#   LAY-24 (operator, 2026-11-19, "go ahead with the robust fix for both mac and windows"): with
-#     `data-desktop-titlebar` on `<html>` (the desktop app), a left, right or top sheet starts at
-#     `--shell-globalbar-height` (left and right ones `h-auto` between that and the bottom), so its
-#     header never sits under the macOS traffic lights or the Windows caption buttons; a desktop
-#     top sheet fades without its 2.5rem slide, so its motion never crosses the row.
-#   OVL-25 (operator, 2026-11-13, agent chat ground up §4.1 "no blur behind dialogs"): the backdrop
-#     is `bg-black/20`, `dark:bg-black/50`, with upstream's `supports-backdrop-filter:backdrop-blur-xs`
-#     removed, so the page behind a modal stays legible and still and dark mode no longer smears.
-#   OVL-22 (MK 2026-10-26, Regent product-cohesion W1-DS2): below the `tablet` tier (40rem, `sm`)
-#     a side sheet is the whole screen — full width (already, OVL-16), no side border, its panel
-#     padded by the top and bottom safe-area insets, and its corner close moved below the top inset.
-#   API-36: section parts for a sheet's body — `SheetSection` (its `title`, `count` and `action`
-#     draw the shared `SectionHeader` title row, 2026-12-15, which replaced `SheetSectionHeader`
-#     and `SheetSectionTitle`), `SheetSectionLabel`, `SheetSectionDescription`.
-#   LAY-10: a bottom sheet pads its panel by `env(safe-area-inset-bottom)`, so its footer and last
-#     row clear a phone's home indicator (zero where there is none).
-#   FOC-13: `SheetContent` passes `initialFocus` (overridable), which picks the first field or
-#     control in the content and never the close ×, else the popup itself, so opening a sheet does
-#     not land focus on the × (MK, 2026-09-25). The popup ref is merged with a local one for it.
-#   OVL-13: `SheetPortal` reads `useInternalThemeScope()` and wraps its children in a
-#     `display: contents` element carrying that class.
-#   A11Y-9: `SheetContent` mirrors Base UI's `data-base-ui-inert` markers onto native `inert`
-#     through `useModalInert`, gated on the root's `modal` prop published through a context —
-#     the same pair `dialog` carries, because upstream's Sheet IS Base UI's Dialog.
-#   OVL-16 (widened by MK 2026-09-24, Regent #138): `SheetContent` takes
-#     `size?: "sm" | "default" | "lg" | "xl"` (default `"default"`) and reflects it as `data-size`.
-#     A left or right sheet steps Dialog's exact scale — `sm:max-w-xs` · `sm:max-w-sm` (upstream's,
-#     unchanged) · `sm:max-w-2xl` · `sm:max-w-5xl` — through `data-[side=…]:data-[size=…]` classes,
-#     so top and bottom sheets ignore the axis. Below `sm` a side sheet is full width
-#     (`data-[side=…]:w-full`), keeping upstream's `w-3/4` from `sm` up.
-#   API-21 (Codex review of #1193, 2026-12-16): `SheetBody` is a tab stop (`tabIndex=0`, an inset
-#     focus outline) only while it overflows and holds nothing focusable (`useScrollTabStop`), so a
-#     text-only body a keyboard could not scroll is reachable (A11Y-6) and a form body gains no stop.
-#   API-21: `SheetBody` (`min-h-0 flex-1 overflow-y-auto px-4`) scrolls between the header and the
-#     `mt-auto` footer inside the panel's flex column, fading at the edge it runs past
-#     (`scroll-fade-y`, as `DialogBody`); the panel has no padding of its own, so the
-#     body takes none of Dialog's `-mx-4`. `SheetAction` is an end seat in `SheetHeader`
-#     (CardAction's grid placement, `me-8` to clear the corner close); the header becomes a
-#     two-column grid only while it holds one. `closeLabel` renames the corner close control.
-#     A top or bottom sheet stops at `max-h-[85dvh]` (Regent, 30-09-2026), so a long body scrolls
-#     inside `SheetBody` on a phone instead of running past the screen.
-#   VOI-1: the corner close's built-in string is the overridable `closeLabel` (default "Close").
-#   OVL-18 (MK 2026-09-25): `SheetFooter` is a right-aligned wrapping row
-#     (`flex flex-wrap items-center justify-end`) at every width instead of upstream's full-width
-#     `flex-col` stack, keeping upstream's `p-4` (the header's). A direct child with
-#     `data-slot="sheet-cancel"` takes `me-auto`, so a Cancel may sit at the start edge.
-#   LAY-17 (MK 2026-10-13, Regent long-names review): `SheetContent` sets `wrap-break-word`, so
-#     a long unbroken word breaks inside the panel rather than running past its edge. While the
-#     corner × is rendered (`showCloseButton`), a `SheetHeader` with no `SheetAction` (which
-#     clears the × already, API-21) takes `pe-12`, so a long title wraps 8px before the ×. With a
-#     `SheetAction`, the header's text track is `minmax(0,1fr)` (upstream's API-21 grid was
-#     `1fr auto`), so an unbroken title wraps instead of pushing the action off the panel.
-#   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).
-#   formatting: prettier reflow plus the `registry-stamp.mjs` provenance header (DOC-1); no
-#               decision of their own.
+#   OVL-33 (Regent operator, 2026-12-22, MANDATE Overlays: "Forms and record editing open in a Drawer
+#     (from the side on desktop, from the bottom on phone and narrow web), replacing sheets"): the
+#     whole file. Upstream's Dialog-based panel is replaced by a deprecated layer over `Drawer` with
+#     the same exports (P43): every part re-exports the drawer's, `side` on the content sets the
+#     root's `swipeDirection`, `size` maps to the nearest drawer width, `showOverlay` is ignored
+#     (the backdrop follows `modal`), and the panel keeps `data-slot="sheet-content"` and
+#     `data-side`, which apps select. It goes when no app imports it.
+#   DOC-1, DOC-2: `@deprecated` JSDoc naming each replacement; `cn` comes from `@vegastack/design`.
 diff --git a/sheet.tsx b/sheet.tsx
-index 1972cc1..d7cb8d6 100644
+index 1972cc1..e8f2b2b 100644
 --- a/sheet.tsx
 +++ b/sheet.tsx
-@@ -1,60 +1,129 @@
+@@ -1,138 +1,130 @@
 -"use client"
 +"use client";
  
@@ -86,376 +21,235 @@ index 1972cc1..d7cb8d6 100644
 -import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 -import { cn } from "cn"
 +import * as React from "react";
-+import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-+import { cn, mergeRefs } from "@vegastack/design";
-+import { useInternalThemeScope } from "@vegastack/design/theme-scope";
-+import { useModalInert } from "@/components/ui/use-modal-inert";
-+import { useScrollTabStop } from "@/components/ui/use-overflow";
++import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
++import { cn } from "@vegastack/design";
++import {
++  Drawer,
++  DrawerAction,
++  DrawerBody,
++  DrawerClose,
++  DrawerContent,
++  DrawerDescription,
++  DrawerFooter,
++  DrawerHeader,
++  DrawerSection,
++  type DrawerSectionProps,
++  DrawerSectionDescription,
++  DrawerSectionLabel,
++  DrawerTitle,
++  DrawerTrigger,
++} from "@/components/ui/drawer";
  
 -import { Button } from "@/components/ui/button"
 -import { XIcon } from "lucide-react"
-+import { Button } from "@/components/ui/button";
-+import { SectionHeader } from "@/components/ui/section-header";
-+import { XIcon } from "lucide-react";
++type SheetSide = "top" | "right" | "bottom" | "left";
  
 -function Sheet({ ...props }: SheetPrimitive.Root.Props) {
 -  return <SheetPrimitive.Root data-slot="sheet" {...props} />
-+const SheetModalContext =
-+  React.createContext<SheetPrimitive.Root.Props["modal"]>(true);
-+
-+/**
-+ * `Sheet` — the edge panel primitive under ResponsiveDialog's phone form and a non-modal panel
-+ * docked beside the page. A side panel that opens over a page (a form, a record peek, a detail or
-+ * research view) is a `Drawer` with `swipeDirection="right"` (L26, OVL-33): `DrawerContent size`
-+ * for `SheetContent size`, `DrawerHeader`, `DrawerBody` and `DrawerFooter` for their Sheet parts.
-+ */
-+function Sheet({ modal = true, ...props }: SheetPrimitive.Root.Props) {
-+  return (
-+    <SheetModalContext.Provider value={modal}>
-+      <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
-+    </SheetModalContext.Provider>
-+  );
- }
+-}
++/** The drawer's swipe direction for each edge. */
++const DIRECTION = {
++  top: "up",
++  right: "right",
++  bottom: "down",
++  left: "left",
++} as const;
  
- function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
+-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
 -  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
-+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
- }
+-}
++/** The drawer width nearest to each sheet width. */
++const SIZE = { sm: "sm", default: "sm", lg: "lg", xl: "xl" } as const;
  
- function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
+-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
 -  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
-+  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
- }
+-}
++/** The side is a prop of the content here, and of the root on a `Drawer`: the content reports it. */
++const SheetSideContext = React.createContext<(side: SheetSide) => void>(
++  () => {},
++);
  
 -function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
 -  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
-+function SheetPortal({ children, ...props }: SheetPrimitive.Portal.Props) {
-+  const themeScope = useInternalThemeScope();
-+
-+  return (
-+    <SheetPrimitive.Portal data-slot="sheet-portal" {...props}>
-+      <div className={cn("contents", themeScope)}>{children}</div>
-+    </SheetPrimitive.Portal>
-+  );
- }
- 
- function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+-}
+-
+-function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
++/**
++ * `Sheet` — the old name of `Drawer`, kept while apps move: the same parts, drawn and driven by
++ * `Drawer` (OVL-33). `npx vegastack-design rename --map r2` moves a project over.
++ *
++ * @deprecated Use `Drawer` with `swipeDirection="right"`.
++ */
++function Sheet({
++  onOpenChange,
++  ...props
++}: Omit<DialogPrimitive.Root.Props, "handle">) {
++  const [side, setSide] = React.useState<SheetSide>("right");
    return (
-     <SheetPrimitive.Backdrop
-       data-slot="sheet-overlay"
-+      data-reduced-motion="fade"
-       className={cn(
+-    <SheetPrimitive.Backdrop
+-      data-slot="sheet-overlay"
+-      className={cn(
 -        "fixed inset-0 z-50 bg-black/10 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
 -        className
-+        "fixed inset-0 z-50 bg-black/20 transition-opacity duration-panel ease-enter data-ending-style:duration-panel-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/50",
-+        className,
-       )}
-       {...props}
-     />
+-      )}
+-      {...props}
+-    />
 -  )
++    <SheetSideContext.Provider value={setSide}>
++      <Drawer
++        swipeDirection={DIRECTION[side]}
++        onOpenChange={onOpenChange as never}
++        {...props}
++      />
++    </SheetSideContext.Provider>
 +  );
-+}
-+
-+/**
-+ * Where focus lands when the popup opens: the first field or control in the content, never the
-+ * close ×, else the popup itself — so opening it never lights up the × (FOC-13).
-+ */
-+function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
-+  if (!popup) return true;
-+  const first = Array.from(
-+    popup.querySelectorAll<HTMLElement>(
-+      'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-+    ),
-+  ).find((el) => !el.closest('[data-slot$="-close"]'));
-+  return first ?? popup;
  }
  
++/** @deprecated Use `DrawerContent`; its `side` is `swipeDirection` on `Drawer`. */
  function SheetContent({
-   className,
-   children,
-+  ref,
+-  className,
+-  children,
    side = "right",
-   showCloseButton = true,
 +  size = "default",
-+  closeLabel = "Close",
-+  showOverlay = true,
+   showCloseButton = true,
++  showOverlay: _showOverlay,
    ...props
- }: SheetPrimitive.Popup.Props & {
+-}: SheetPrimitive.Popup.Props & {
 -  side?: "top" | "right" | "bottom" | "left"
 -  showCloseButton?: boolean
-+  side?: "top" | "right" | "bottom" | "left";
++}: DialogPrimitive.Popup.Props & {
++  side?: SheetSide;
 +  showCloseButton?: boolean;
-+  size?: "sm" | "default" | "lg" | "xl";
++  size?: keyof typeof SIZE;
 +  closeLabel?: string;
-+  /** `false` drops the dimmed backdrop — for a non-modal panel docked beside the page. */
++  /** Ignored: a modal drawer has its backdrop and a non-modal one has none. */
 +  showOverlay?: boolean;
  }) {
-+  const modal = React.useContext(SheetModalContext);
-+  const popupRef = useModalInert<HTMLDivElement>({
-+    ref,
-+    enabled: modal === true,
-+  });
-+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
-+  const mergedRef = React.useMemo(
-+    () => mergeRefs(popupRef, nodeRef),
-+    [popupRef],
-+  );
-+
++  const report = React.useContext(SheetSideContext);
++  React.useLayoutEffect(() => report(side), [report, side]);
    return (
-     <SheetPortal>
+-    <SheetPortal>
 -      <SheetOverlay />
-+      {showOverlay ? <SheetOverlay /> : null}
-       <SheetPrimitive.Popup
-+        ref={mergedRef}
-+        initialFocus={() => initialFocusTarget(nodeRef.current)}
-         data-slot="sheet-content"
-+        data-reduced-motion="fade"
-         data-side={side}
-+        data-size={size}
-         className={cn(
+-      <SheetPrimitive.Popup
+-        data-slot="sheet-content"
+-        data-side={side}
+-        className={cn(
 -          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-e data-[side=left]:data-ending-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-ending-style:-translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] rtl:data-[side=left]:data-starting-style:-translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-s data-[side=right]:data-ending-style:translate-x-[2.5rem] rtl:data-[side=right]:data-ending-style:-translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] rtl:data-[side=right]:data-starting-style:-translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
 -          className
-+          "fixed z-50 flex flex-col gap-4 surface-popup border-popover-border bg-popover bg-clip-padding text-sm wrap-break-word text-popover-foreground shadow-lg outline-none transition-[opacity,translate] duration-panel ease-spring-sheet data-ending-style:duration-panel-exit data-ending-style:ease-exit data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:pb-[env(safe-area-inset-bottom)] data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[calc(100%*var(--motion-travel,1))] data-[side=bottom]:data-starting-style:translate-y-[calc(100%*var(--motion-travel,1))] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:sm:w-3/4 data-[side=left]:border-e data-[side=left]:data-ending-style:translate-x-[calc(-100%*var(--motion-travel,1))] data-[side=left]:data-starting-style:translate-x-[calc(-100%*var(--motion-travel,1))] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:sm:w-3/4 data-[side=right]:border-s data-[side=right]:data-ending-style:translate-x-[calc(100%*var(--motion-travel,1))] data-[side=right]:data-starting-style:translate-x-[calc(100%*var(--motion-travel,1))] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-[85dvh] data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[calc(-100%*var(--motion-travel,1))] data-[side=top]:data-starting-style:translate-y-[calc(-100%*var(--motion-travel,1))] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-[side=left]:data-[size=sm]:sm:max-w-xs data-[side=right]:data-[size=sm]:sm:max-w-xs data-[side=left]:data-[size=lg]:sm:max-w-2xl data-[side=right]:data-[size=lg]:sm:max-w-2xl data-[side=left]:data-[size=xl]:sm:max-w-5xl data-[side=right]:data-[size=xl]:sm:max-w-5xl data-[side=left]:max-sm:border-e-0 data-[side=right]:max-sm:border-s-0 data-[side=left]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)] data-[side=right]:max-sm:py-[env(safe-area-inset-top)_env(safe-area-inset-bottom)]",
-+          // LAY-17: the corner × sits over the header's end; a header with no `SheetAction` (which
-+          // clears it already) keeps clear of it, so a long title wraps before the ×.
-+          showCloseButton &&
-+            "**:data-[slot=sheet-header]:not-has-data-[slot=sheet-action]:pe-12",
-+          // LAY-24: in the desktop app a sheet on the left, right or top edge starts below the
-+          // window's title row, so its header never sits under the traffic lights or caption buttons;
-+          // a top sheet there fades without sliding, so its motion never crosses the row either.
-+          "in-data-desktop-titlebar:data-[side=left]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[side=left]:h-auto in-data-desktop-titlebar:data-[side=right]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[side=right]:h-auto in-data-desktop-titlebar:data-[side=top]:top-(--shell-globalbar-height) in-data-desktop-titlebar:data-[side=top]:data-starting-style:translate-y-0 in-data-desktop-titlebar:data-[side=top]:data-ending-style:translate-y-0",
-+          className,
-         )}
-         {...props}
-       >
-@@ -65,39 +134,98 @@ function SheetContent({
-             render={
-               <Button
-                 variant="ghost"
+-        )}
+-        {...props}
+-      >
+-        {children}
+-        {showCloseButton && (
+-          <SheetPrimitive.Close
+-            data-slot="sheet-close"
+-            render={
+-              <Button
+-                variant="ghost"
 -                className="absolute top-3 end-3"
-+                className="absolute top-3 end-3 active:not-aria-[haspopup]:translate-y-0 in-data-[side=left]:max-sm:top-[calc(--spacing(3)+env(safe-area-inset-top))] in-data-[side=right]:max-sm:top-[calc(--spacing(3)+env(safe-area-inset-top))]"
-                 size="icon-sm"
-               />
-             }
-           >
+-                size="icon-sm"
+-              />
+-            }
+-          >
 -            <XIcon
 -            />
 -            <span className="sr-only">Close</span>
-+            <XIcon />
-+            <span className="sr-only">{closeLabel}</span>
-           </SheetPrimitive.Close>
-         )}
-       </SheetPrimitive.Popup>
-     </SheetPortal>
+-          </SheetPrimitive.Close>
+-        )}
+-      </SheetPrimitive.Popup>
+-    </SheetPortal>
 -  )
-+  );
- }
- 
- function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-   return (
-     <div
-       data-slot="sheet-header"
+-}
+-
+-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+-  return (
+-    <div
+-      data-slot="sheet-header"
 -      className={cn("flex flex-col gap-0.5 p-4", className)}
-+      className={cn(
-+        "flex flex-col gap-0.5 p-4 has-data-[slot=sheet-action]:grid has-data-[slot=sheet-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=sheet-action]:gap-x-4",
-+        className,
-+      )}
-+      {...props}
-+    />
-+  );
-+}
-+
-+function SheetAction({ className, ...props }: React.ComponentProps<"div">) {
-+  return (
-+    <div
-+      data-slot="sheet-action"
-+      className={cn(
-+        "col-start-2 row-span-2 row-start-1 self-start justify-self-end me-8",
-+        className,
-+      )}
-+      {...props}
-+    />
-+  );
-+}
-+
-+/** LAY-34 (DS-2.31): the body stacks in a column, 16px apart unless `gap` says otherwise. */
-+const BODY_GAP = {
-+  0: "gap-0",
-+  2: "gap-2",
-+  3: "gap-3",
-+  4: "gap-4",
-+  6: "gap-6",
-+} as const;
-+
-+function SheetBody({
-+  className,
-+  ref,
-+  tabIndex,
-+  gap = 4,
-+  ...props
-+}: React.ComponentProps<"div"> & {
-+  /** The space between the children, in spacing steps. @default 4 */
-+  gap?: keyof typeof BODY_GAP;
-+}) {
-+  // A11Y-6 (API-21): a body of text that overflows is a tab stop, so a keyboard can scroll it; a
-+  // body holding fields or controls is reached through them and gains no stop.
-+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
-+  const tabStop = useScrollTabStop(node);
-+  const mergedRef = React.useMemo(() => mergeRefs(ref, setNode), [ref]);
-+  return (
-+    <div
-+      ref={mergedRef}
-+      tabIndex={tabIndex ?? (tabStop ? 0 : undefined)}
-+      data-slot="sheet-body"
-+      className={cn(
-+        // It fades at the edge it runs past (the global `scroll-fade-y`), as `DialogBody` does,
-+        // so content cut by the footer reads as "more", not a hard cut.
-+        "relative flex min-h-0 flex-1 scroll-fade-y flex-col overflow-y-auto overscroll-contain px-4 focus-visible:-outline-offset-2",
-+        BODY_GAP[gap] ?? BODY_GAP[4],
-+        className,
-+      )}
-       {...props}
-     />
+-      {...props}
+-    />
 -  )
-+  );
- }
- 
- function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-   return (
-     <div
-       data-slot="sheet-footer"
+-}
+-
+-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+-  return (
+-    <div
+-      data-slot="sheet-footer"
 -      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-+      className={cn(
-+        "mt-auto flex flex-wrap items-center justify-end gap-2 p-4 *:data-[slot=sheet-cancel]:me-auto",
-+        className,
-+      )}
-       {...props}
+-      {...props}
++    <DrawerContent
++      data-slot="sheet-content"
++      data-side={side}
++      size={SIZE[size]}
++      showCloseButton={showCloseButton}
++      {...(props as React.ComponentProps<typeof DrawerContent>)}
      />
 -  )
 +  );
  }
  
- function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-@@ -106,11 +234,11 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-       data-slot="sheet-title"
-       className={cn(
-         "font-heading text-base font-medium text-foreground",
+-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+-  return (
+-    <SheetPrimitive.Title
+-      data-slot="sheet-title"
+-      className={cn(
+-        "font-heading text-base font-medium text-foreground",
 -        className
-+        className,
-       )}
+-      )}
+-      {...props}
+-    />
+-  )
+-}
+-
+-function SheetDescription({
++/** @deprecated Use `DrawerFooter`. */
++function SheetFooter({
+   className,
+   ...props
+-}: SheetPrimitive.Description.Props) {
++}: React.ComponentProps<typeof DrawerFooter>) {
+   return (
+-    <SheetPrimitive.Description
+-      data-slot="sheet-description"
+-      className={cn("text-sm text-muted-foreground", className)}
++    <DrawerFooter
++      className={cn("sm:*:data-[slot=sheet-cancel]:me-auto", className)}
        {...props}
      />
 -  )
-+  );
- }
- 
- function SheetDescription({
-@@ -123,7 +251,92 @@ function SheetDescription({
-       className={cn("text-sm text-muted-foreground", className)}
-       {...props}
-     />
--  )
-+  );
-+}
-+
-+/** Props accepted by `SheetSection`. */
-+interface SheetSectionProps extends Omit<
-+  React.ComponentProps<"section">,
-+  "title"
-+> {
-+  /** The section's title; with it, the shared `SectionHeader` (`sm`, an `h3`) names the section. */
-+  title?: React.ReactNode;
-+  /** How many the section holds, after the title in the muted ink. */
-+  count?: React.ReactNode;
-+  /** The section's action at the end of its title row. */
-+  action?: React.ReactNode;
-+}
-+
-+/**
-+ * `SheetSection` — one part of a sheet's body: with a `title`, its title row is the shared
-+ * `SectionHeader` (title, `count`, `action` at the end) over its content, 8px apart. Space a
-+ * body's sections with the body's own gap.
-+ *
-+ * @example
-+ * <SheetSection title="Open comments" action={<Button variant="ghost" size="xs">Resolve all</Button>}>
-+ *   <SheetSectionDescription>No open comments.</SheetSectionDescription>
-+ * </SheetSection>
-+ */
-+function SheetSection({
-+  title,
-+  count,
-+  action,
-+  className,
-+  children,
-+  ...props
-+}: SheetSectionProps) {
-+  const id = React.useId();
-+  return (
-+    <section
-+      data-slot="sheet-section"
-+      aria-labelledby={title == null ? undefined : id}
-+      className={cn("flex min-w-0 flex-col gap-2", className)}
-+      {...props}
-+    >
-+      {title == null ? null : (
-+        <SectionHeader
-+          size="sm"
-+          headingLevel="h3"
-+          titleId={id}
-+          title={title}
-+          count={count}
-+          action={action}
-+        />
-+      )}
-+      {children}
-+    </section>
-+  );
-+}
-+
-+/**
-+ * `SheetSectionLabel` — a quiet group label over a list ("Earlier"): 12px medium, muted — a
-+ * heading for a run of cards rather than a section of its own.
-+ */
-+function SheetSectionLabel({
-+  className,
-+  ...props
-+}: React.ComponentProps<"h3">) {
-+  return (
-+    <h3
-+      data-slot="sheet-section-label"
-+      className={cn("text-xs font-medium text-muted-foreground", className)}
-+      {...props}
-+    />
-+  );
-+}
-+
-+/** `SheetSectionDescription` — a section's line of muted text: its state, an empty note. */
-+function SheetSectionDescription({
-+  className,
-+  ...props
-+}: React.ComponentProps<"p">) {
-+  return (
-+    <p
-+      data-slot="sheet-section-description"
-+      className={cn("text-sm text-muted-foreground", className)}
-+      {...props}
-+    />
 +  );
  }
  
  export {
-@@ -132,7 +345,13 @@ export {
-   SheetClose,
+   Sheet,
+-  SheetTrigger,
+-  SheetClose,
    SheetContent,
-   SheetHeader,
-+  SheetAction,
-+  SheetBody,
+-  SheetHeader,
    SheetFooter,
-   SheetTitle,
-   SheetDescription,
+-  SheetTitle,
+-  SheetDescription,
 -}
-+  SheetSection,
-+  type SheetSectionProps,
-+  SheetSectionLabel,
-+  SheetSectionDescription,
++  /** @deprecated Use `DrawerTrigger`. */
++  DrawerTrigger as SheetTrigger,
++  /** @deprecated Use `DrawerClose`. */
++  DrawerClose as SheetClose,
++  /** @deprecated Use `DrawerHeader`. */
++  DrawerHeader as SheetHeader,
++  /** @deprecated Use `DrawerAction`. */
++  DrawerAction as SheetAction,
++  /** @deprecated Use `DrawerBody`. */
++  DrawerBody as SheetBody,
++  /** @deprecated Use `DrawerTitle`. */
++  DrawerTitle as SheetTitle,
++  /** @deprecated Use `DrawerDescription`. */
++  DrawerDescription as SheetDescription,
++  /** @deprecated Use `DrawerSection`. */
++  DrawerSection as SheetSection,
++  /** @deprecated Use `DrawerSectionProps`. */
++  type DrawerSectionProps as SheetSectionProps,
++  /** @deprecated Use `DrawerSectionLabel`. */
++  DrawerSectionLabel as SheetSectionLabel,
++  /** @deprecated Use `DrawerSectionDescription`. */
++  DrawerSectionDescription as SheetSectionDescription,
 +};

@@ -1,20 +1,35 @@
 ---
 title: Sheet
-description: The edge panel primitive under phone forms and docked panels — Dialog semantics with a side, a header and a footer. A side panel over a page is a Drawer.
+description: The old name of Drawer, kept while apps move — the same exports, drawn by Drawer.
 audience: public
 registry: sheet
-status: stable
+status: deprecated
 since: 0.1.0
 a11y: APG dialog (modal)
 preview: sheet
 ---
 
-A side panel that opens over a page — a form, a record peek, a detail, research or filter view — is a
-[Drawer](/docs/components/drawer#side-drawer) with `swipeDirection="right"` (L26, OVL-33): inset,
-raised, with a sticky header and footer, its own scroll and a bottom drawer on phones. `SheetContent
-size` maps to `DrawerContent size`, and `SheetHeader`, `SheetBody` and `SheetFooter` to `DrawerHeader`,
-`DrawerBody` and `DrawerFooter`. Sheet stays the primitive under Responsive Dialog's phone form and
-for a non-modal panel docked beside the page (`showOverlay={false}`).
+`Sheet` is deprecated. Use [Drawer](/docs/components/drawer#side-drawer) with `swipeDirection="right"`:
+one overlay for forms and record editing, with one motion, one header and footer and a guard for
+unsaved changes (OVL-33). `Sheet` still works, and is `Drawer` underneath: the same look, focus,
+keyboard and phone form.
+
+Move a project in one command, then read its list of what it left for you:
+
+```bash
+npx vegastack-design rename --map r2
+```
+
+| Sheet                                                    | Drawer                                                            |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `Sheet`                                                  | `Drawer swipeDirection="right"`                                   |
+| `SheetContent side="right"`                              | `swipeDirection="right"` on `Drawer`                              |
+| `SheetContent side="bottom"`                             | `swipeDirection="down"`, and `showCloseButton` on `DrawerContent` |
+| `side={phone ? "bottom" : "right"}`                      | `swipeDirection="right"`, a bottom drawer on a phone by itself    |
+| `size="default"` (24rem), `sm`                           | `size="sm"` (24rem)                                               |
+| `size="lg"`, `size="xl"`                                 | `size="lg"` (40rem), `size="xl"` (64rem)                          |
+| `SheetHeader`, `SheetBody`, `SheetFooter` and the others | the `Drawer` part of the same name                                |
+| `showOverlay={false}` with `modal={false}`               | `modal={false}`, which draws no backdrop                          |
 
 ## Install
 
@@ -55,21 +70,7 @@ import {
 
 ### Composition
 
-A Sheet is Base UI's Dialog with edge-anchored positioning, so the tree is the Dialog tree.
-`SheetContent` is a flex column and `SheetFooter` carries `mt-auto`, which is what pins the footer
-to the bottom of the panel however little content sits above it. The footer is as plain as the
-header and its actions are right-aligned at every width, primary last; secondary actions use
-`variant="secondary"`. To seat a Cancel at the start edge instead, give it
-`data-slot="sheet-cancel"` — `SheetFooter` pushes that child left with `me-auto` (OVL-18):
-
-```tsx
-<SheetFooter>
-  <SheetClose data-slot="sheet-cancel" render={<Button variant="secondary" />}>
-    Cancel
-  </SheetClose>
-  <Button>Save</Button>
-</SheetFooter>
-```
+The tree is the Drawer tree under the old names.
 
 ```text
 Sheet
@@ -78,6 +79,7 @@ Sheet
     ├── SheetHeader
     │   ├── SheetTitle
     │   └── SheetDescription
+    ├── SheetBody
     └── SheetFooter
 ```
 
@@ -85,11 +87,8 @@ Sheet
 
 ### Side
 
-`side` on `SheetContent` — `top`, `right` (the default), `bottom` or `left` — picks the edge. It is
-published as `data-side` and every inset, border, width cap and slide offset is a
-`data-[side=…]` branch on that one attribute, so there is no second class list to keep in step. The
-left and right panels cap at `sm:max-w-sm`; top and bottom size to their content unless you cap
-them.
+`side` on `SheetContent` — `top`, `right` (the default), `bottom` or `left` — picks the edge, and is
+published as `data-side`. On a `Drawer` it is `swipeDirection` on the root.
 
 <ComponentPreview name="sheetSide" file="components/preview/sheet.tsx" />
 
@@ -105,89 +104,11 @@ it, so give the panel its own way out — a `SheetClose` in the footer.
 
 ### RTL
 
-The panel's borders and its close button are written in logical properties, and each slide offset
-carries an explicit `rtl:` counterpart, so a right-to-left document mirrors the motion as well as
-the layout. Mirror the anchor too: a panel that opens from `right` in a left-to-right document opens
-from `left` in a right-to-left one. And hand `dir` to `SheetContent` — the panel portals to
-`<body>`, so a `dir` on an ancestor of the trigger never reaches it.
+A panel that opens from `right` in a left-to-right document opens from `left` in a right-to-left one.
+Hand `dir` to `SheetContent`: the panel portals to `<body>`, so a `dir` on an ancestor of the trigger
+never reaches it.
 
 <ComponentPreview name="sheetRtl" file="components/preview/sheet.tsx" />
-
-### Sizes
-
-`size` on `SheetContent` steps a left or right sheet through Dialog's own width scale (OVL-16), so
-`size="lg"` is the same cap on either overlay: `sm` (`max-w-xs`), `default` (`max-w-sm`, upstream's
-width), `lg` (`max-w-2xl`) and `xl` (`max-w-5xl`), from the `sm` breakpoint up. The value is
-published as `data-size`. Below `sm` a side sheet is full width whatever its size, and from `sm` up
-it is three quarters of the viewport under that cap, so a quarter of the page always shows beside
-it and `xl` reaches its full 64rem only from a 1366px viewport (960px at 1280px). Top and bottom
-sheets ignore the axis.
-
-<ComponentPreview name="sheetSizes" file="components/preview/sheet.tsx" />
-
-### Scrolling body
-
-Put long content in `SheetBody`. It is the one scroller in the panel's flex column
-(`min-h-0 flex-1 overflow-y-auto`), so the header stays at the top and the footer's actions stay on
-screen however many fields sit between them. It carries the panel's `px-4` inset itself.
-
-<ComponentPreview
-  name="sheetScrollingBody"
-  file="components/preview/sheet.tsx"
-/>
-
-A top or bottom sheet is as tall as its content up to `85dvh`, then stops: a long thread on a
-phone scrolls inside `SheetBody` rather than running past the screen, and the footer stays in view.
-
-<ComponentPreview
-  name="sheetBottomHeights"
-  file="components/preview/sheet.tsx"
-/>
-
-### Header action
-
-`SheetAction` seats one control at the end of `SheetHeader`, beside the title and description, and
-reserves the corner close button's width so the two never meet. `closeLabel` on `SheetContent`
-renames that close button — here "Close invoice" instead of the default "Close". Without an action the
-header keeps clear of the close button itself, so a long title wraps before the × (LAY-17).
-
-<ComponentPreview
-  name="sheetHeaderAction"
-  file="components/preview/sheet.tsx"
-/>
-
-Opening any sheet puts focus on its first field or control — never the close × — or on the panel
-itself.
-
-## Playground
-
-Pick the edge the panel pins to and whether it carries a close button, then copy the generated JSX.
-
-<SheetPlayground />
-
-### Sections
-
-A sheet's body is usually a few sections. `SheetSection` takes a `title`, a `count` and an
-`action`: its title row is the shared [Section Header](/docs/components/section-header) (`sm`, an
-`h3` that names the section) over its content, 8px apart. `SheetSectionDescription` is a section's
-muted line (its state, an empty note) and `SheetSectionLabel` a quiet 12px label over a run of
-cards ("Earlier"). `SheetBody` is a column 16px apart (LAY-34); give it `gap` (`0`, `2`, `3`, `4` or `6`) to space the
-sections another step.
-
-```tsx
-<SheetBody gap={6}>
-  <SheetSection
-    title="Edits since you verified"
-    action={
-      <Button variant="ghost" size="xs">
-        Compare
-      </Button>
-    }
-  >
-    <SheetSectionDescription>No edits since.</SheetSectionDescription>
-  </SheetSection>
-</SheetBody>
-```
 
 ## API Reference
 
@@ -195,77 +116,29 @@ sections another step.
 
 <ApiTable path="lib/api-props.ts" name="SheetContentProps" />
 
-`SheetContent` adds `size` (`"sm" | "default" | "lg" | "xl"`, default `"default"`; side sheets
-only), `closeLabel` (the corner close button's name, default `"Close"`) and `showOverlay`
-(default `true`; `false` drops the dimmed backdrop for a non-modal panel docked beside the page).
-
-`SheetTrigger`, `SheetClose`, `SheetHeader`, `SheetAction`, `SheetBody`, `SheetFooter`,
-`SheetTitle` and `SheetDescription` add no props of their own — each accepts everything its Base UI part or its `div` accepts. The portal
-and the backdrop are internal to `SheetContent` and are not exported.
+`SheetContent` takes `side`, `size`, `showCloseButton` and `closeLabel`; `showOverlay` is accepted and
+ignored, since a drawer's backdrop follows `modal`. Every other part is the `Drawer` part of the same
+name.
 
 ## Accessibility
 
-- Renders Base UI's Dialog: the panel is `role="dialog"` with `aria-modal`, named by `SheetTitle`
-  through `aria-labelledby` and described by `SheetDescription` through `aria-describedby`.
-  <kbd>Esc</kbd> closes, focus is trapped in the panel and returned to the
-  trigger.
-- Give every sheet a `SheetTitle`. Without one the panel has no accessible name; if it must not be
-  seen, keep it and add `className="sr-only"`.
-- The background is made natively inert while the panel is open (A11Y-9). With `modal={false}` on
-  the root nothing is made inert, so the page behind stays interactive — that is the mode's point.
-- The panel portals to `<body>`, so `SheetPortal` re-applies the enclosing theme scope on a
-  `display: contents` host inside the portal (OVL-13).
-- The corner close button is an icon-only `Button` carrying a `sr-only` label, "Close" unless
-  `closeLabel` names it.
+As [Drawer](/docs/components/drawer#accessibility): a modal `role="dialog"` named by `SheetTitle`,
+focus trapped inside and returned to the trigger, <kbd>Esc</kbd> to close.
 
 <StatesTested name="sheet" />
 
 ## Do / Don't
 
 <DoDont
-  do="Use a Sheet as the primitive under a phone form or for a non-modal panel docked beside the page."
-  dont="Open a side Sheet over a page for a form, a peek or a detail view — that is a side Drawer (L26) — or open one from inside another."
+  do="Move a Sheet to Drawer with the codemod when you next touch it."
+  dont="Use Sheet in new code: the design system's own lint refuses it."
 />
 
 ## Deviations
 
-Upstream's file plus `packages/ui/upstream/patches/sheet.patch`. Every hunk:
+Upstream's Dialog-based file is replaced by a thin layer over Drawer; the whole difference is one
+decision, recorded in `packages/ui/upstream/patches/sheet.patch`:
 
-- **OVL-33** — a JSDoc on `Sheet` points a side panel over a page at the side Drawer and maps the
-  Sheet parts onto the Drawer's; no API change.
-- **FOC-13** — `SheetContent` passes an overridable `initialFocus` that picks the first field or
-  control, never the close ×, else the panel itself.
-- **OVL-13** — `SheetPortal` reads `useInternalThemeScope()` and wraps its children in a
-  `display: contents` element carrying that class.
-- **A11Y-9** — `SheetContent` mirrors Base UI's `data-base-ui-inert` markers onto native `inert`
-  through `useModalInert`, gated on the root's `modal` prop published through a context — the same
-  pair `dialog` carries, because upstream's Sheet is Base UI's Dialog.
-- **OVL-16** — `SheetContent` takes `size?: "sm" | "default" | "lg" | "xl"` and reflects it as
-  `data-size`; a left or right sheet steps Dialog's scale (`sm:max-w-xs` · `sm:max-w-sm` ·
-  `sm:max-w-2xl` · `sm:max-w-5xl`), top and bottom ignore it, and below `sm` a side sheet is full
-  width. Widened from Dialog by MK 2026-09-24.
-- **API-21** — `SheetBody` scrolls between the header and the footer, and a top or bottom sheet
-  stops at `max-h-[85dvh]` so it can; `SheetAction` is an end seat in `SheetHeader` that clears the
-  close button; `closeLabel` renames the corner close control.
-- **OVL-18** — `SheetFooter` is a right-aligned wrapping row (`flex flex-wrap items-center
-justify-end`) at every width, not upstream's full-width `flex-col` stack; a direct child with
-  `data-slot="sheet-cancel"` takes `me-auto` to sit at the start edge. MK, 2026-09-25.
-- **VOI-1** — the corner close's built-in string is the overridable `closeLabel`, default "Close".
-- **LAY-17** — `SheetContent` sets `wrap-break-word`, so a long unbroken word breaks inside the panel
-  rather than running past its edge. While the corner × renders, a `SheetHeader` with no
-  `SheetAction` takes `pe-12`, so a long title wraps before the × instead of running under it. With
-  a `SheetAction` the header's text track is `minmax(0, 1fr)`, so a long title wraps instead of
-  pushing the action off the panel.
-  MK, 2026-10-13.
-- **LAY-10** — a bottom sheet pads its panel by `env(safe-area-inset-bottom)`, so its footer and
-  last row clear a phone's home indicator (zero where there is none).
-- **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.
-- **DOC-1** — prettier reflow plus the `registry-stamp.mjs` provenance header; no decision of their
-  own.
-- **OVL-22** — below the `tablet` tier (40rem) a side sheet is the whole screen: full width, no
-  side border, and padded by the top and bottom safe-area insets. MK, 2026-10-26.
-- **LAY-24** — in the desktop app (`data-desktop-titlebar` on `<html>`) a left, right or top sheet
-  starts below the window's title row (`--shell-globalbar-height`), so its header never sits under
-  the traffic lights or the Windows caption buttons; there a top sheet fades without sliding, and
-  the backdrop still covers the whole window.
-  Regent operator, 2026-11-19.
+- **OVL-33** — the design system has one side panel. Every part re-exports Drawer's, `side` becomes
+  the root's `swipeDirection`, and the sizes map to the nearest drawer width. It goes once no app
+  imports it (P43).

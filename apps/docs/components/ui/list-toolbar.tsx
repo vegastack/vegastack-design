@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.183.0 sha256-t7pnmwW5X2PJsaU4DpqhvULLewk2UsnXIcvYlffBjr8=
+// @vegastack list-toolbar@0.183.0 sha256-URhy0cVY7bm7Fhuu5w3NdlED7bivxL93vxXQzVlpgVo=
 
 "use client";
 
@@ -34,13 +34,13 @@ import {
   suggestionMenuOptionId,
 } from "@/components/ui/suggestion-menu";
 import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import {
   Tooltip,
   TooltipContent,
@@ -545,29 +545,25 @@ export function ListToolbarPopover({
   const phone = toolbar?.phone ?? phoneWindow;
   if (phone)
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetTrigger render={trigger} />
-        <SheetContent side="bottom" data-slot={dataSlot} className="gap-0">
-          <SheetHeader
-            data-slot="list-toolbar-sheet-header"
-            // Its own slot loses SheetContent's header guard: keep clear of the corner ×.
-            className="pe-12 pb-2"
-          >
-            <SheetTitle>{title}</SheetTitle>
-          </SheetHeader>
+      <Drawer showSwipeHandle open={open} onOpenChange={onOpenChange}>
+        <DrawerTrigger render={trigger} />
+        <DrawerContent showCloseButton data-slot={dataSlot}>
+          <DrawerHeader data-slot="list-toolbar-sheet-header" className="pb-2">
+            <DrawerTitle>{title}</DrawerTitle>
+          </DrawerHeader>
           {/* 10px + a row's 6px inset puts every row's text on the title's 16px edge; hairlines
               reach the sheet's edges as they reach the popover's. */}
-          <SheetBody
+          <DrawerBody
             data-slot="list-toolbar-sheet-body"
             className={cn(
-              "flex flex-col px-2.5 pb-4 [&_[data-slot$=-divider]]:-mx-2.5",
+              "gap-0 px-2.5 pb-4 [&_[data-slot$=-divider]]:-mx-2.5",
               className,
             )}
           >
             {children}
-          </SheetBody>
-        </SheetContent>
-      </Sheet>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
     );
   return (
     <Popover open={open} onOpenChange={onOpenChange}>

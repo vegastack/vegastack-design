@@ -1,4 +1,4 @@
-// @vegastack share-dialog@0.183.0 sha256-rwTBX4x6b1oqgMqbq0nvOUs5JpnzxVgyh+C5LYx0no8=
+// @vegastack share-dialog@0.183.0 sha256-/WsCEFtFXesuAs3801XQyoC2e7SAMGE9/wGQSsIhTos=
 
 "use client";
 
@@ -1419,7 +1419,7 @@ export function ShareDialog({
             <TabsList
               variant="line"
               overflow="visible"
-              className="-mt-1 justify-start gap-4 px-0 in-data-[slot=sheet-content]:mx-4 in-data-[slot=sheet-content]:max-w-[calc(100%-2rem)]"
+              className="-mt-1 justify-start gap-4 px-0 in-data-[slot=drawer-popup]:mx-4 in-data-[slot=drawer-popup]:max-w-[calc(100%-2rem)]"
             >
               <TabsTrigger value="share" className={LINE_TAB}>
                 {labels.shareTab}

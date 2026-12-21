@@ -73,7 +73,6 @@ export const PLAYGROUND_COMPONENTS = new Set([
   "ResizablePlayground",
   "ScrollAreaPlayground",
   "SelectPlayground",
-  "SheetPlayground",
   "StatusIconPlayground",
   "SwitchPlayground",
   "TabsPlayground",

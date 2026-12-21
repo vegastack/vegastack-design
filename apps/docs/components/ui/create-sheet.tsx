@@ -1,4 +1,4 @@
-// @vegastack create-sheet@0.183.0 sha256-VHfnxBaO+0x0yONcfU8HAMa1X8dzSbjEVFYRbFMBH38=
+// @vegastack create-sheet@0.183.0 sha256-qpXTWIm6JdsXMlWCqfct+s9y+RzfcN/cXwjKsJ6y6rw=
 
 "use client";
 
@@ -237,7 +237,7 @@ export function CreateSheet({
         data-create-sheet=""
         className="gap-0 p-0"
       >
-        <ResponsiveDialogHeader className="px-5 pt-5 pb-3 in-data-[slot=sheet-content]:px-6 in-data-[slot=sheet-content]:pt-8">
+        <ResponsiveDialogHeader className="px-5 pt-5 pb-3 in-data-[slot=drawer-popup]:px-6 in-data-[slot=drawer-popup]:pt-4">
           <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
             {description}

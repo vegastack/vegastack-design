@@ -42,7 +42,7 @@ heading is in range, so an empty page shows no outline.
 
 **Wide and narrow are two instances.** Show the `rail` from a breakpoint — in
 `DocumentLayoutContents` it sits in the gutter before the text (`side="start"`) — and below
-it the sheet: a `trigger` instance (a header button that opens the outline in a left `Sheet`), or
+it the sheet: a `trigger` instance (a header button that opens the outline in a left `Drawer`), or
 an `open` one a menu item opens:
 
 ```tsx
@@ -120,7 +120,7 @@ level shown.
 
 ### Sheet for narrow screens
 
-With `trigger`, the outline opens in a left `Sheet` titled with the `label`; choosing a heading
+With `trigger`, the outline opens in a left `Drawer` titled with the `label`; choosing a heading
 closes the sheet, then calls `onNavigate`, so the page's scroll is unlocked by the time it moves.
 With `open` and `onOpenChange` instead, the host opens it — from an "On this page" menu item.
 

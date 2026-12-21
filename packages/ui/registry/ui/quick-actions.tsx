@@ -1,4 +1,4 @@
-// @vegastack quick-actions@0.183.0 sha256-XxE4FIsrDuYR1mIQzzLFH2QeHBAnVBpib9Yal7zTlX8=
+// @vegastack quick-actions@0.183.0 sha256-rvm+lUmmnEOxhL3vKBuBAY042fv3twCwkxIq/k4p+B0=
 
 "use client";
 
@@ -9,15 +9,15 @@ import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppLink } from "@/components/ui/link-provider";
 import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetSection,
-  SheetSectionLabel,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerSection,
+  DrawerSectionLabel,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Switch } from "@/components/ui/switch";
@@ -461,19 +461,19 @@ export function QuickActionsEditor({
   );
 
   return (
-    <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <SheetContent
-        data-slot="quick-actions-editor"
-        side={phone ? "bottom" : "right"}
-        className={cn(phone && "rounded-t-overlay")}
-      >
-        <SheetHeader>
-          <SheetTitle>{labels.title}</SheetTitle>
-        </SheetHeader>
-        <SheetBody className="flex flex-col gap-4">
+    <Drawer
+      swipeDirection="right"
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
+    >
+      <DrawerContent size="sm" data-slot="quick-actions-editor">
+        <DrawerHeader>
+          <DrawerTitle>{labels.title}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
           {onHome.length > 0 ? (
-            <SheetSection data-slot="quick-actions-editor-on-home">
-              <SheetSectionLabel>{labels.onHome}</SheetSectionLabel>
+            <DrawerSection data-slot="quick-actions-editor-on-home">
+              <DrawerSectionLabel>{labels.onHome}</DrawerSectionLabel>
               <SortableList
                 aria-label={labels.onHome}
                 items={onHome.map((action) => ({
@@ -487,11 +487,11 @@ export function QuickActionsEditor({
                 renderItem={(item) => row(byKey.get(item.id)!)}
                 renderActions={(item) => switchFor(byKey.get(item.id)!, true)}
               />
-            </SheetSection>
+            </DrawerSection>
           ) : null}
           {more.length > 0 ? (
-            <SheetSection data-slot="quick-actions-editor-more">
-              <SheetSectionLabel>{labels.more}</SheetSectionLabel>
+            <DrawerSection data-slot="quick-actions-editor-more">
+              <DrawerSectionLabel>{labels.more}</DrawerSectionLabel>
               {/* Locked rows keep the handle column, so both groups line up. */}
               <SortableList
                 aria-label={labels.more}
@@ -504,10 +504,10 @@ export function QuickActionsEditor({
                 renderItem={(item) => row(byKey.get(item.id)!)}
                 renderActions={(item) => switchFor(byKey.get(item.id)!, false)}
               />
-            </SheetSection>
+            </DrawerSection>
           ) : null}
-        </SheetBody>
-        <SheetFooter className="flex-col items-stretch">
+        </DrawerBody>
+        <DrawerFooter className="flex-col items-stretch">
           {error ? (
             <p
               role="alert"
@@ -520,8 +520,8 @@ export function QuickActionsEditor({
           <Button loading={pending} onClick={done}>
             {labels.done}
           </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   );
 }

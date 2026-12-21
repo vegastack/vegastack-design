@@ -45,8 +45,8 @@ starts at its first comment; the record page's Comment threads panel keeps the q
 
 - Owns: the stacking of cards beside their text, and the popover for narrow screens.
 - Does not own: the cards (compose `CommentThread`), the highlights or their positions (`TextEdit`).
-- Compose with: `TextEdit`'s `annotations` and `onAnnotationsLayout`, `CommentThread`, and `Sheet
-side="bottom"` on touch-sized screens.
+- Compose with: `TextEdit`'s `annotations` and `onAnnotationsLayout`, `CommentThread`, and a bottom `Drawer`
+  on touch-sized screens.
 
 ## Anatomy
 
@@ -58,7 +58,7 @@ side="bottom"` on touch-sized screens.
 
 Where no margin fits, open the thread in a `CommentPopover` anchored to the highlight's box — read
 it with `getBoundingClientRect()` on the `[data-annotation]` element. On touch-sized screens use
-`Sheet side="bottom"` instead.
+a bottom `Drawer` instead.
 
 The popover draws the same floating surface as [`Popover`](/docs/components/popover), so the page
 never reads through it. A `CommentThread` or `CommentThreadSkeleton` inside gives up its own border,

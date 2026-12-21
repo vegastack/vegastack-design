@@ -2273,6 +2273,8 @@ for (const root of tokenCssRoots) {
         //                        ConfirmDialog is a hand-made confirm.
         //   polish-share-fork  — API-50: a dialog with a people picker and an access level or
         //                        member list, outside the ShareDialog family, is a share fork.
+        //   polish-sheet       — OVL-33: `Sheet` is a deprecated layer over `Drawer`; only its own
+        //                        file renders it.
         {
           const polishTag = (node) =>
             (ts.isJsxElement(node)
@@ -2333,6 +2335,10 @@ for (const root of tokenCssRoots) {
             polish(
               `${file}:${lineOf(tags.get("AvatarGroup"))} [polish-avatar-group] AvatarGroup outside the avatar and MembersStack (M1, API-50): a stack of faces is the one MembersStack`,
             );
+          if (tags.has("Sheet") && tail !== "ui/sheet.tsx")
+            polish(
+              `${file}:${lineOf(tags.get("Sheet"))} [polish-sheet] Sheet is Drawer's old name (OVL-33, P43): a form, a record editor or a side panel is a Drawer with swipeDirection="right"`,
+            );
           if (tags.has("AlertDialog") && !POLISH_CONFIRM_HOME.has(tail))
             polish(
               `${file}:${lineOf(tags.get("AlertDialog"))} [polish-confirm-fork] an AlertDialog composed by hand (API-50): a confirmation is ConfirmDialog`,
@@ -2340,7 +2346,7 @@ for (const root of tokenCssRoots) {
           const dialog = [
             "Dialog",
             "ResponsiveDialog",
-            "Sheet",
+            "Drawer",
             "Popover",
           ].find((t) => tags.has(t));
           if (

@@ -3389,20 +3389,22 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   (OVL-14). `DialogContent` takes a `size` prop — `sm`, `default` (upstream's `sm:max-w-sm`), `md`, `lg`,
   `xl`, `page` (a large sheet at most 1200px wide, the viewport less a 32px inset, fullscreen on a
   phone), `fullscreen` — reflected as `data-size`, the axis `AlertDialogContent` already carries; `CommandDialog`
-  and a side `SheetContent` take the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"`; a Sheet's Cancel may take the start edge with `data-slot="sheet-cancel"` (OVL-18). A panel's search is a sticky header row with no nested bordered
+  takes the `sm`, `default`, `lg` and `xl` steps of it (OVL-16). Overlay footers are as plain as their headers — no muted band, no top border — with actions right-aligned and secondary actions (Cancel, Back, Keep editing) on `variant="secondary"` (OVL-18). A panel's search is a sticky header row with no nested bordered
   input, and it has exactly one owner, the `panel-search` shared-internal item (OVL-11). A searchable
   list's static actions ("Assign to me", "Unassign", "Clear") are a sticky footer of real options
   below the results, behind a hairline — `CommandActions` in a cmdk list, `PanelActions` under a
   `PanelList` in a menu — never filtered and never counted as results; give each a leading icon
   (OVL-20). A drawer floats inset by default — `--spacing(2)` off every viewport edge, every corner
-  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Every
-  side panel that opens over a page is a side Drawer (`swipeDirection="right"`, L26), not a side
-  Sheet: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`, a sticky
-  header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky Cancel-then-action
-  footer, and a bottom drawer with the handle below 640px; `FormDialog layout="drawer"` puts a form
-  in it (OVL-33). The
-  modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog,
-  Sheet and Drawer alike (OVL-25). Every portal
+  rounded, a full border — and `<Drawer flush>` restores upstream's edge-to-edge sheet (OVL-21). Forms
+  and record editing open in a side Drawer (`swipeDirection="right"`), and so does every side panel
+  over a page: 12px off the frame, raised with the overlay shadow and edge, `size` `sm`/`md`/`lg`/`xl`,
+  a sticky header with the close ×, one scrolling `DrawerBody` with its edge fade, a sticky
+  Cancel-then-action footer, and a bottom drawer with the handle below 640px that sits on the phone
+  keyboard. `dirty` makes every way out but the host's own ask before unsaved changes are lost.
+  `FormDialog` writes one for a plain form. A Dialog is for a short confirmation or choice, a menu or
+  Popover for a quick pick. `Sheet` is Drawer's deprecated old name (OVL-33). The
+  modal backdrop is quiet — `bg-black/20`, `dark:bg-black/50`, never a blur — on Dialog, AlertDialog
+  and Drawer alike (OVL-25). Every portal
   re-applies the theme scope so a popup opened from inside a scoped subtree paints in that scope
   (OVL-13); `verify-portal-theme-scope` discovers every Base UI portal host and requires its owner to
   attach the scope, so an added, missing or unscoped portal fails.

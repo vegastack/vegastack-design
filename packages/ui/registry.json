@@ -2235,7 +2235,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/popover",
         "@vegastack/search-input",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
@@ -3264,7 +3264,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A swipeable panel — the inset side drawer (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
+      "description": "The one overlay for forms and record editing: from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll, sm/md/lg/xl widths and a guard for unsaved changes. Also four directions, snap points, nesting and a non-modal mode.",
       "categories": ["overlay"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -3274,8 +3274,11 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/confirm-dialog",
+        "@vegastack/section-header",
         "@vegastack/use-media-query",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -3285,8 +3288,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
-        "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
+        "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
+        "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.183.0"
       }
     },
@@ -3555,7 +3558,7 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/panel-search",
-        "@vegastack/sheet"
+        "@vegastack/drawer"
       ],
       "files": [
         {
@@ -14064,7 +14067,6 @@
         "@vegastack/image",
         "@vegastack/markdown-view",
         "@vegastack/media-dock",
-        "@vegastack/sheet",
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
@@ -14198,7 +14200,7 @@
       "name": "table-of-contents",
       "type": "registry:ui",
       "title": "Table of Contents",
-      "description": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Sheet from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
+      "description": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Drawer from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
       "categories": ["navigation"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -14207,7 +14209,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
@@ -15589,7 +15591,7 @@
       "name": "responsive-dialog",
       "type": "registry:ui",
       "title": "Responsive Dialog",
-      "description": "One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.",
+      "description": "One overlay API that is a centred Dialog from 640px up and a bottom Drawer with a drag handle and a safe-area footer below it, with the same header, body and footer in both; FormDialog puts a form in the side Drawer.",
       "categories": ["overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -15602,7 +15604,6 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/sheet",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -16666,20 +16667,14 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
+      "description": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
       "categories": ["overlay"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/section-header",
-        "@vegastack/use-modal-inert",
-        "@vegastack/use-overflow"
-      ],
+      "registryDependencies": ["@vegastack/drawer"],
       "files": [
         {
           "path": "packages/ui/registry/ui/sheet.tsx",
@@ -16688,8 +16683,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "The primitive under ResponsiveDialog's phone form and a non-modal panel docked beside the page (`showOverlay={false}`). A side panel over a page is a Drawer (L26, OVL-33).",
-        "whenNotToUse": "A side panel over a page — a form, a record peek, a detail or filter view (Drawer, side layout); a decision (AlertDialog); a centred form (Dialog).",
+        "whenToUse": "Never in new code. Existing code moves with `npx vegastack-design rename --map r2`.",
+        "whenNotToUse": "Everything: use Drawer with `swipeDirection=\"right\"` (OVL-33).",
         "version": "0.183.0"
       }
     },
@@ -17819,7 +17814,7 @@
         "@vegastack/text-edit-markdown",
         "@vegastack/avatar",
         "@vegastack/embed-providers",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -20485,7 +20480,7 @@
         "@vegastack/diff-view",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/shell",
         "@vegastack/table-of-contents",
         "@vegastack/text-edit",
@@ -20548,7 +20543,7 @@
       "name": "share-dialog",
       "type": "registry:ui",
       "title": "Share Dialog",
-      "description": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Sheet on phones.",
+      "description": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Drawer on phones.",
       "categories": ["sharing", "access", "overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -20628,7 +20623,7 @@
       "name": "share-01",
       "type": "registry:block",
       "title": "Share 01",
-      "description": "A Share dialog for one item — invite people and teams with one access level, people with access and why, general access in the item's space, and a view-only public link; a Dialog on wide screens, a bottom Sheet on phones.",
+      "description": "A Share dialog for one item — invite people and teams with one access level, people with access and why, general access in the item's space, and a view-only public link; a Dialog on wide screens, a bottom Drawer on phones.",
       "categories": ["sharing", "access"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22634,7 +22629,7 @@
         "@vegastack/page-header",
         "@vegastack/relative-time",
         "@vegastack/resizable",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/list-toolbar"
       ],
       "files": [
@@ -22678,7 +22673,7 @@
         "@vegastack/list-error",
         "@vegastack/page-header",
         "@vegastack/rail",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/shell",
         "@vegastack/tooltip",
         "@vegastack/use-announcer"
@@ -23246,7 +23241,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
