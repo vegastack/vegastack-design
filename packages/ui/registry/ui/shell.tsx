@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-MAqG3EsyWq3iGifAvu7/oayBMJHgylEhYF9zIewydqA=
+// @vegastack shell@0.183.0 sha256-alNjcX9g85z9g0OPHhq5V5rblpCela+r+GgHnx+gQwk=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -156,6 +156,14 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
 /* The page's one vertical scroller, and the containing block of everything in it: an absolute
    descendant (a screen-reader-only label) can't reach past it to the document (BRD-SCR). */
 [data-slot="shell-content"] { min-height: 0; position: relative; }
+
+/* A page change on a phone snapshots the whole page: the bars fixed over it are layers of their own,
+   above it and still (base.css \`.vs-frame\`). */
+@media (width < 40rem) {
+  ${S}[data-fill="viewport"] > [data-slot="global-bar"] { view-transition-name: vs-frame-top; view-transition-class: vs-frame; }
+  ${S}[data-fill="viewport"] [data-slot="shell-floating-area"] { view-transition-name: vs-frame-floating; view-transition-class: vs-frame; }
+  ${S}[data-fill="viewport"] [data-slot="shell-bottombar"] { view-transition-name: vs-frame-bottom; view-transition-class: vs-frame; }
+}
 
 /* Phone (under 40rem): no rail, no column in the flow, the page scrolls the document so the
    browser's own toolbars can compact, the bar sits at the bottom. */

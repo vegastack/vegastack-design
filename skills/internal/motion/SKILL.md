@@ -21,30 +21,30 @@ them running. This skill is the decision guide.
 
 ## Pick the token
 
-| Interaction                        | Token or utility                                                                                               |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Hover and press fills, icon colour | `duration-instant` (100 ms), `ease-standard`; a pressable surface wears `press` (scale .97)                    |
-| Switch knob                        | knob `translate` on `instant`                                                                                  |
-| Check glyph appearing              | `motion-check`                                                                                                 |
-| Menu, popover, dialog              | `quick` (180) in on `enter`, `quick-exit` (120) out; scale .98→1                                               |
-| Tooltip                            | `quick`; in a group the first waits, its neighbours show at once (Base UI `data-instant` → `duration-0`)       |
-| Sheet                              | `spring-sheet`                                                                                                 |
-| Drawer (phone)                     | `spring-drawer`: the page behind scales to 0.92 with a 28 corner, the push-and-scale MOT-13 allows             |
-| Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete` |
-| Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                             |
-| Copy → check, Send ↔ Stop          | `motion-swap` (2 px blur and crossfade)                                                                        |
-| Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                    |
-| Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                               |
-| Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast          |
-| Skeleton → content                 | crossfade in place on the one skeleton clock; never a height jump                                              |
-| Toast                              | `layout` (280) in on `enter`, `quick-exit` out; swipe follows the finger                                       |
-| Drag                               | lift on `instant`; settle on `spring`                                                                          |
-| Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
-| Sent message                       | `motion-send`                                                                                                  |
-| Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
-| Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                       |
-| Route change                       | `<ViewTransition>` on the shell's main area only: `page` (200 ms) with a 4 px lift; the shell never moves      |
-| Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
+| Interaction                        | Token or utility                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Hover and press fills, icon colour | `duration-instant` (100 ms), `ease-standard`; a pressable surface wears `press` (scale .97)                        |
+| Switch knob                        | knob `translate` on `instant`                                                                                      |
+| Check glyph appearing              | `motion-check`                                                                                                     |
+| Menu, popover, dialog              | `quick` (180) in on `enter`, `quick-exit` (120) out; scale .98→1                                                   |
+| Tooltip                            | `quick`; in a group the first waits, its neighbours show at once (Base UI `data-instant` → `duration-0`)           |
+| Sheet                              | `spring-sheet`                                                                                                     |
+| Drawer (phone)                     | `spring-drawer`: the page behind scales to 0.92 with a 28 corner, the push-and-scale MOT-13 allows                 |
+| Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete`     |
+| Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                                 |
+| Copy → check, Send ↔ Stop          | `motion-swap` (2 px blur and crossfade)                                                                            |
+| Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                        |
+| Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                                   |
+| Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast              |
+| Skeleton → content                 | crossfade in place on the one skeleton clock; never a height jump                                                  |
+| Toast                              | `layout` (280) in on `enter`, `quick-exit` out; swipe follows the finger                                           |
+| Drag                               | lift on `instant`; settle on `spring`                                                                              |
+| Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                                |
+| Sent message                       | `motion-send`                                                                                                      |
+| Streamed prose word                | `--duration-stream-word` fade, prose only                                                                          |
+| Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                           |
+| Route change                       | `<ViewTransition>` on the shell's main area only: `page` (200 ms) with a 4 px lift; the shell never moves or fades |
+| Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it     |
 
 ## Loops (MOT-8)
 
@@ -53,7 +53,7 @@ Only loaders, live agent states (MOT-19) and hero surfaces loop. Periods are tok
 `hero-period` 18 s and `hero-conic-period` 14 s. A hero surface (`surface-aurora`,
 `surface-conic`, `surface-grain-soft`) pauses off-screen (`data-offscreen`), under reduced motion and
 in print; its moving parts are layers moved by `transform` only, over a solid tinted base, never an
-animated gradient, filter or blend. One skeleton band runs on one clock for the whole page, never one per box.
+animated gradient, filter or blend. A skeleton band is a layer moved by `transform`: no clock on the root and no fixed background, which repaint the whole page.
 
 ## Never animate
 

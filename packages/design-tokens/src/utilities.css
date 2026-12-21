@@ -1476,13 +1476,11 @@
  *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
  *                   readable at every point. Remove the class the moment the state ends: the
  *                   words settle to plain muted ink. Never on headings or body text, one per row.
- *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
- *                   `skeleton-highlight` band. The band is laid in viewport space
- *                   (`background-attachment: fixed`) and its position is one clock on the root
- *                   (`--vs-sweep-x`), so every skeleton on the page shows one light crossing the
- *                   page together, however late it mounted.
+ *   skeleton-sweep  a loading skeleton: the `skeleton` fill with a barely-there band crossing it.
+ *                   Skeletons that mount together sweep together.
  *
- * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
+ * `shimmer-live` is paint-only (`background-position` on the words' own background);
+ * `skeleton-sweep` moves a layer by `transform`, so it never repaints the page. No layout, no JS. Reduced
  * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
  * and the band is dropped outright).
  * ------------------------------------------------------------------------- */
@@ -1495,39 +1493,15 @@
   }
 }
 
-/* The skeletons' one clock: a registered position animated on the root while any skeleton is on
- * the page. Every skeleton reads it, so one mounted 700ms after the rest sweeps in phase with them;
- * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
- * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
-@property --vs-sweep-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-:where(:has(.skeleton-sweep), .skeleton-sweep) {
-  --vs-sweep-x: inherit;
-}
-
-/* DS-2.14 (the design's one shimmer): the band moves 0 → 100vw over skeleton-period. */
-@keyframes vs-sweep-clock {
+/* DS-2.14 (the design's one shimmer): the band crosses the window, 0 → 100vw, over skeleton-period.
+ * `transform` only: a clock on the root and a fixed background repainted the whole page on every
+ * frame while one skeleton showed (0.45.2). */
+@keyframes vs-skeleton-sweep {
   from {
-    --vs-sweep-x: 0px;
+    transform: translateX(calc(var(--vs-sweep-sign) * -14vw));
   }
   to {
-    --vs-sweep-x: 100vw;
-  }
-}
-
-/* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
- * style work. Reduced motion keeps no timer at all. */
-:root:has(.skeleton-sweep) {
-  animation: vs-sweep-clock var(--skeleton-period) linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root:has(.skeleton-sweep) {
-    animation: none;
+    transform: translateX(calc(var(--vs-sweep-sign) * 100vw));
   }
 }
 
@@ -1559,26 +1533,50 @@
   }
 }
 
-/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark) with one viewport-wide band — 100°,
-   stops 44/50/56%, 100vw, fixed to the viewport — so every bar shows a slice of the same light. */
+/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark), laid twice as the design's rest fill
+   is, and one narrow band (100°, 14vw) over it. The band travels the window's width from the bar's
+   start, so bars that share an edge show one light, whatever their lengths. */
 @utility skeleton-sweep {
+  --vs-sweep-sign: 1;
+  --vs-sweep-band: color-mix(in oklab, var(--surface) 31%, transparent);
+  contain: paint;
   background-color: var(--skeleton);
-  background-image: linear-gradient(
-    100deg,
-    var(--skeleton) 44%,
-    var(--skeleton-highlight) 50%,
-    var(--skeleton) 56%
-  );
-  background-size: 100vw 100%;
-  background-attachment: fixed;
-  background-position-x: var(--vs-sweep-x);
+  background-image: linear-gradient(var(--skeleton), var(--skeleton));
+
+  @variant dark {
+    --vs-sweep-band: color-mix(
+      in oklab,
+      var(--skeleton-highlight) 52%,
+      transparent
+    );
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 14vw;
+    pointer-events: none;
+    background-image: linear-gradient(
+      100deg,
+      transparent,
+      var(--vs-sweep-band),
+      transparent
+    );
+    animation: vs-skeleton-sweep var(--skeleton-period) linear infinite;
+  }
 
   &:where([dir="rtl"], [dir="rtl"] *) {
-    background-position-x: calc(100vw - var(--vs-sweep-x));
+    --vs-sweep-sign: -1;
   }
 
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     background-image: none;
+
+    &::after {
+      content: none;
+    }
   }
 }
 

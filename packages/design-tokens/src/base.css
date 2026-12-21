@@ -267,12 +267,39 @@
 /* DS-2.15 (slop 9): a route change moves the page content only. `Shell` names it `.vs-page` (React's
  * <ViewTransition>) in the commit where its `routeKey` changes, never on a refresh or a reveal; it rises `page-lift` and fades in over `duration-page` on the standard ease (the design's "200 ms
  * standard ease"), the old page fades out
- * on `duration-quick-exit`. The frame sits in the root snapshot, identical before and after. */
+ * on `duration-quick-exit` first, where it was, so two pages never show at once.
+ *
+ * The frame never moves or fades: the root snapshot swaps at once (the browser's default cross-fades
+ * the whole window), and the phone's fixed bars are layers of their own (`.vs-frame`, named by
+ * `Shell`), so a page never passes over them. `startViewTransition` (use-view-transition), whose
+ * whole point is that cross-fade, asks for it with `data-view-transition` on the root. */
+::view-transition {
+  pointer-events: none;
+}
+:root:not([data-view-transition])::view-transition-group(root),
+::view-transition-group(.vs-frame) {
+  animation: none;
+}
+:root:not([data-view-transition])::view-transition-old(root),
+::view-transition-old(.vs-frame) {
+  display: none;
+}
+:root:not([data-view-transition])::view-transition-new(root),
+::view-transition-new(.vs-frame) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Holds the old page where it was (its scroll included) until it has gone. */
+::view-transition-group(.vs-page) {
+  animation-duration: var(--duration-quick-exit);
+  animation-timing-function: step-end;
+}
 ::view-transition-old(.vs-page) {
   animation: vs-page-out var(--duration-quick-exit) var(--motion-ease-exit) both;
 }
 ::view-transition-new(.vs-page) {
-  animation: vs-page-in var(--duration-page) var(--motion-ease-standard) both;
+  animation: vs-page-in var(--duration-page) var(--motion-ease-standard)
+    var(--duration-quick-exit) both;
 }
 @keyframes vs-page-in {
   from {
@@ -355,15 +382,15 @@
 
   /* View Transitions: the universal selector above never reaches the ::view-transition-* pseudo
    * element tree (it lives on the root's snapshot layer, outside normal element matching), so
-   * route-change cross-fades and morphs need their own switch: no morph, and the page (`.vs-page`)
-   * only fades. */
+   * route-change cross-fades and morphs need their own switch: no morph, and the new page
+   * (`.vs-page`) only fades in; with no group to hold it, the old one just goes. */
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
   }
   ::view-transition-old(.vs-page) {
-    animation: vs-page-out var(--duration-quick-exit) linear both !important;
+    display: none;
   }
   ::view-transition-new(.vs-page) {
     animation: vs-page-in var(--duration-page) linear both !important;

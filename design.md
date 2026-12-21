@@ -3785,7 +3785,7 @@ the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
 ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
-barely-there band in viewport space so a page's skeletons sweep together — both paint-only `background-position`,
+barely-there band moved by `transform` only, so a loading page never repaints, both
 still under reduced motion (MOT-19, operator 16-12-2026); route changes use React's `<ViewTransition>` with Link
 `transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout

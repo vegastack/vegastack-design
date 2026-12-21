@@ -1,3 +1,5 @@
+// The shipped rules: the page's animation and the frame that stays still.
+import baseCss from "../../../design-tokens/src/base.css?inline";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -10,21 +12,18 @@ import { Shell } from "./shell";
  * and slid it back in.
  */
 
-const KEYFRAMES = `
-@keyframes vs-page-out { to { opacity: 0 } }
-@keyframes vs-page-in { from { opacity: 0 } }
-::view-transition-old(.vs-page) { animation: vs-page-out 120ms both }
-::view-transition-new(.vs-page) { animation: vs-page-in 120ms both }`;
-
 /** The page animations each view transition started, one entry per transition. */
 let started: string[][] = [];
+/** What animated on the root snapshot or the frame's own layers. */
+let frame: string[] = [];
 const original = document.startViewTransition;
 let style: HTMLStyleElement;
 
 beforeEach(() => {
   started = [];
+  frame = [];
   style = document.createElement("style");
-  style.textContent = KEYFRAMES;
+  style.textContent = `:root { --duration-page: 120ms; --duration-quick-exit: 60ms; --page-lift: 4px; --motion-ease-standard: ease; --motion-ease-exit: ease }\n${baseCss.slice(baseCss.indexOf("::view-transition {"), baseCss.indexOf("}", baseCss.indexOf("@keyframes vs-page-out")) + 3)}`;
   document.head.append(style);
   document.startViewTransition = function (this: Document, arg: never) {
     const transition = original.call(document, arg);
@@ -32,9 +31,13 @@ beforeEach(() => {
     started.push(names);
     transition.ready
       .then(() => {
-        for (const a of document.getAnimations())
+        for (const a of document.getAnimations()) {
+          const layer = (a.effect as KeyframeEffect).pseudoElement ?? "";
+          if (/^::view-transition.*\((root|vs-frame)/.test(layer))
+            frame.push(layer);
           if ((a as CSSAnimation).animationName?.startsWith("vs-page"))
             names.push((a as CSSAnimation).animationName);
+        }
       })
       .catch(() => {});
     return transition;
@@ -135,6 +138,8 @@ test("a page that opens on its skeleton animates once; its data then just appear
     .toEqual(["vs-page-in", "vs-page-out"]);
   await idle();
   expect(started).toHaveLength(1);
+  // The rail, the column and the bars swap at once; only the page fades (0.45.2).
+  expect(frame).toEqual([]);
   started = [];
   loadTasks();
   await expect.element(screen.getByText("Tasks loaded")).toBeVisible();
