@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6422b4976ee9137e14316252a9b35b8b5520ef1e17cf527d1a87d3f6b7c90400",
+  "contractSha256": "280c921930e9aabd78741e8dc8680c73c95373712466e66a798720583309a338",
   "inventory": {
-    "expected": 982,
-    "actual": 982,
-    "unique": 982
+    "expected": 984,
+    "actual": 984,
+    "unique": 984
   },
   "classes": {
-    "components": 370,
+    "components": 372,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -17,8 +17,8 @@
   },
   "waves": {
     "Core controls": {
-      "expected": 27,
-      "actual": 27,
+      "expected": 28,
+      "actual": 28,
       "members": [
         "avatar",
         "badge",
@@ -34,6 +34,7 @@
         "priority-icon",
         "progress",
         "radio-group",
+        "reference-chip",
         "relative-time",
         "separator",
         "skeleton",
@@ -157,12 +158,13 @@
       ]
     },
     "Overlays": {
-      "expected": 33,
-      "actual": 33,
+      "expected": 34,
+      "actual": 34,
       "members": [
         "action-bar",
         "alert-dialog",
         "answer-menu",
+        "change-review",
         "command-search",
         "confirm-dialog",
         "context-menu",
@@ -1024,7 +1026,7 @@
       ]
     }
   },
-  "componentRoutes": 361,
+  "componentRoutes": 363,
   "blockRoutes": 26,
   "modeledExemptions": 3
 }

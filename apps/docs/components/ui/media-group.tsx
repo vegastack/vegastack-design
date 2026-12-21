@@ -1,4 +1,4 @@
-// @vegastack media-group@0.183.0 sha256-Mc/ujFoseFqhVE4ybxgylxQj1MmYHtx6CfM1QP2MI4U=
+// @vegastack media-group@0.183.0 sha256-FHjYebOWiKV8VcaS3Ged4oPg7Dj36GqED9C/tQDOLMo=
 
 "use client";
 
@@ -53,6 +53,10 @@ export interface MediaGroupItem extends FileViewerItem {
   width?: number;
   /** Its pixel height. @default undefined */
   height?: number;
+  /** A video's length, already formatted ("1:24"), on its tile. @default undefined */
+  duration?: string;
+  /** A video's title, under its tile when it is the only one shown. @default undefined */
+  title?: string;
 }
 
 /** The words a `MediaGroup` says. */
@@ -76,7 +80,10 @@ export interface MediaGroupLabels {
 }
 
 const DEFAULT_LABELS: MediaGroupLabels = {
-  open: (item) => `${isVideo(item) ? "Play" : "Open"} ${item.name}`,
+  open: (item) =>
+    isVideo(item)
+      ? `Play ${item.name}${item.duration ? `, ${item.duration}` : ""}`
+      : `Open ${item.name}`,
   group: (count) => `${count} images`,
   previous: "Previous image",
   next: "Next image",
@@ -115,6 +122,14 @@ export interface MediaGroupProps extends Omit<
   useInOpen?: boolean;
   /** Called when the Use in… menu opens or closes. @default undefined */
   onUseInOpenChange?: (open: boolean) => void;
+  /**
+   * Actions for the picture open in the viewer, in its top bar: Save to Library, Use in… for that one
+   * picture. The group's own viewer shows them; inside an `AttachmentPreview`, whose viewer pages every
+   * file of the chat, pass the same function as its `viewer={{ actions }}`. Give each a ghost `Button`
+   * with an icon, a `<span>` label and an `aria-label` (`FileViewer`'s `actions`).
+   * @default undefined
+   */
+  viewerActions?: (item: MediaGroupItem) => React.ReactNode;
   /** Make variations, a quiet icon at the row's end. Omit it and it doesn't show. @default undefined */
   onVariations?: () => void;
 }
@@ -150,6 +165,7 @@ export function MediaGroup({
   useInOpen,
   onUseInOpenChange,
   onVariations,
+  viewerActions,
   className,
   ...props
 }: MediaGroupProps) {
@@ -178,6 +194,14 @@ export function MediaGroup({
             labels={labels}
             onSave={onSave}
           />
+          {items[0]!.title ? (
+            <p
+              data-slot="media-group-title"
+              className="mt-1.5 truncate text-small text-muted-foreground"
+            >
+              {items[0]!.title}
+            </p>
+          ) : null}
         </div>
       ) : layout === "grid" ? (
         <div
@@ -272,7 +296,15 @@ export function MediaGroup({
     </div>
   );
   // No scope around it: the group pages through its own tiles.
-  return scoped ? group : <AttachmentPreview>{group}</AttachmentPreview>;
+  return scoped ? (
+    group
+  ) : (
+    <AttachmentPreview
+      viewer={viewerActions ? { actions: viewerActions } : undefined}
+    >
+      {group}
+    </AttachmentPreview>
+  );
 }
 
 /** Props accepted by `MediaTile`. */
@@ -371,6 +403,16 @@ export function MediaTile({
             )}
           >
             <Play />
+          </span>
+        ) : null}
+        {video && item.duration ? (
+          // The tile's name says it too, so the chip is only drawn.
+          <span
+            aria-hidden
+            data-slot="media-tile-duration"
+            className="absolute end-2 bottom-2 rounded-capsule bg-scrim/60 px-1.5 py-0.5 text-xs font-medium text-scrim-foreground tabular-nums"
+          >
+            {item.duration}
           </span>
         ) : null}
       </Button>

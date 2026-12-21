@@ -1,4 +1,4 @@
-// @vegastack multi-step-form@0.183.0 sha256-vHee1Ml7TIMBySVaCqf+e5Kn8sjqiezNQIgp5ZYSHQ4=
+// @vegastack multi-step-form@0.183.0 sha256-O6qag44kq3gb5kiOajYyirqIieL5ofhcG2f+Q7fyNGk=
 
 "use client";
 
@@ -1019,10 +1019,131 @@ export interface MultiStepFormNavProps extends Omit<
    */
   "aria-label"?: string;
   /**
-   * Passed through to `Stepper`. `auto` reads the step count.
+   * `horizontal` is the `Stepper` rail above the step. `vertical` is a numbered list down the side
+   * of a long form: 36px rows, a check on a finished step, the current one filled. It shows from
+   * 1024px; below that the same nav is the rail, which folds to the step's name and "Step 2 of 6".
+   * `auto` leaves the choice to `Stepper`, which reads the step count.
    * @default 'auto'
    */
   orientation?: "horizontal" | "vertical" | "auto";
+  /**
+   * Off, a `vertical` list drops its numbers and checks: the in-page nav of a record being edited,
+   * where every section is open and none comes first.
+   * @default true
+   */
+  numbered?: boolean;
+}
+
+/** What a row's number or check says, for a reader who can't see it. */
+const NAV_STATE_TEXT: Partial<Record<StepperStep["state"], string>> = {
+  complete: "Completed",
+  loading: "Checking",
+  warning: "Needs review",
+  error: "Needs attention",
+  skipped: "Skipped",
+};
+
+/** `orientation="vertical"`: the numbered list down the side of a form. */
+function NavList({
+  label,
+  numbered,
+  className,
+}: {
+  label: string;
+  numbered: boolean;
+  className?: string;
+}) {
+  const {
+    stepperSteps,
+    currentIndex,
+    goTo,
+    navigable,
+    reachable,
+    sealedIndex,
+  } = useMultiStepFormContext("MultiStepFormNav");
+  // Focus follows the process, as in `Stepper`: a live move only, never the first render. Hidden
+  // below 1024px, the row takes no focus and the rail's own move does the job.
+  const currentRef = React.useRef<HTMLSpanElement | null>(null);
+  const currentId = stepperSteps[currentIndex]?.id;
+  const previous = React.useRef(currentId);
+  React.useEffect(() => {
+    if (previous.current !== undefined && previous.current !== currentId)
+      currentRef.current?.focus();
+    previous.current = currentId;
+  }, [currentId]);
+  return (
+    <ol
+      aria-label={label}
+      data-slot="multi-step-form-list"
+      className={cn("list-none flex-col gap-0.5", className)}
+    >
+      {stepperSteps.map((step, index) => {
+        const current = index === currentIndex;
+        const openable =
+          navigable &&
+          index > sealedIndex &&
+          reachable(index) &&
+          !step.disabled;
+        const row =
+          "flex h-auto min-h-9 w-full min-w-0 items-center justify-start gap-3 rounded-item border-0 px-2.5 py-1.5 text-start text-sm whitespace-normal";
+        const content = (
+          <>
+            {numbered ? (
+              <StepperNode state={step.state} index={index + 1} size="sm" />
+            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate">{step.label}</span>
+              {step.description ? (
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {step.description}
+                </span>
+              ) : null}
+            </span>
+            {step.optional ? (
+              <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                Optional
+              </span>
+            ) : null}
+            {NAV_STATE_TEXT[step.state] ? (
+              <span className="sr-only">{NAV_STATE_TEXT[step.state]}</span>
+            ) : null}
+          </>
+        );
+        return (
+          <li
+            key={step.id}
+            data-slot="multi-step-form-list-step"
+            data-state={step.state}
+            aria-current={current ? "step" : undefined}
+            className="relative min-w-0"
+          >
+            {current ? (
+              <span
+                ref={currentRef}
+                tabIndex={-1}
+                className={cn(row, "bg-state-selected font-medium")}
+              >
+                {content}
+              </span>
+            ) : (
+              <Button
+                variant="ghost"
+                disabled={!openable}
+                data-slot="multi-step-form-list-trigger"
+                onClick={() => goTo(step.id)}
+                className={cn(
+                  row,
+                  "font-normal text-muted-foreground active:not-aria-[haspopup]:translate-y-0",
+                )}
+              >
+                {content}
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /**
@@ -1031,14 +1152,22 @@ export interface MultiStepFormNavProps extends Omit<
  * it becomes a section list instead: full-width rows that open a step, because rows promise
  * tapping and there it is a promise the flow can keep. On a phone whose steps are not
  * reachable it stays the `Stepper`, which collapses itself to a line and a bar.
+ * `orientation="vertical"` is the numbered list beside a long form, from 1024px.
  *
  * @example
  * <MultiStepFormNav aria-label="Signup" />
+ *
+ * @example
+ * <div className="grid gap-6 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+ *   <MultiStepFormNav aria-label="New product" orientation="vertical" />
+ *   <div>{steps}</div>
+ * </div>
  */
 export function MultiStepFormNav({
   className,
   "aria-label": ariaLabel = "Progress",
   orientation = "auto",
+  numbered = true,
   ref,
   ...props
 }: MultiStepFormNavProps) {
@@ -1173,6 +1302,32 @@ export function MultiStepFormNav({
       </div>
     );
   }
+
+  if (orientation === "vertical")
+    return (
+      <div
+        ref={ref}
+        data-slot="multi-step-form-nav"
+        data-variant="list"
+        className={cn("min-w-0", hold, className)}
+        {...props}
+      >
+        <NavList
+          label={ariaLabel}
+          numbered={numbered}
+          className="hidden lg:flex"
+        />
+        {/* Both are in the server's HTML and CSS shows one, so the first paint is already right. */}
+        <Stepper
+          aria-label={ariaLabel}
+          orientation="horizontal"
+          steps={stepperSteps}
+          navigable={navigable}
+          onStepSelect={goTo}
+          className="lg:hidden"
+        />
+      </div>
+    );
 
   return (
     <div

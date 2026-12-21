@@ -218,6 +218,19 @@ button) right after Back at the start of the action row.
   file="components/preview/multi-step-form.tsx"
 />
 
+### A numbered list down the side
+
+`<MultiStepFormNav orientation="vertical" />` is the nav of a long form: a 200px column of 36px rows,
+each with its number, a check once it is done, and the current one filled. A step that can't be opened
+yet is dimmed. Give the page a two-column grid from `lg`; below 1024px the same nav is the rail above
+the step, which folds to the step's name and "Step 2 of 6". `numbered={false}` drops the numbers for
+a record being edited, where the list is an in-page nav.
+
+<ComponentPreview
+  name="multiStepFormFullPage"
+  file="components/preview/multi-step-form.tsx"
+/>
+
 ### Saving as you go
 
 For a record that already exists, save each change instead of asking for Save: `useAutoSave`

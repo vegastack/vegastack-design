@@ -1,11 +1,11 @@
 ---
 title: Made Card
-description: A page or table the agent made, in the thread as a compact card — the title, its place, Open, and the first lines or rows fading at the foot.
+description: A page, table, deck or file the agent made, in the thread as a compact card — the title, its place, Open, and its start fading at the foot.
 audience: public
 registry: made-card
 status: stable
 since: 0.183.0
-a11y: an article named by its title; its link is "Open {title}"
+a11y: an article named by its title; Open is named "Open {title}"
 preview: madeCard
 ---
 
@@ -27,10 +27,10 @@ import { MadeCard } from "@/components/ui/made-card";
 />;
 ```
 
-A page or table the agent made shows in the answer as itself: a compact, transparent card with a
+A page, table, deck or file the agent made shows in the answer as itself: a compact, transparent card with a
 neutral kind tile, the title, a quiet line (kind and place in Library) and Open, then the first
 lines of a page or the first three rows of a table, fading at the foot. Never a full preview in
-the thread: Open goes to the page or table. A real file the agent made (a PDF, a spreadsheet) is a
+the thread: Open goes to the page or table. A file somebody sent is a
 `FileCard size="lg"`, not a `MadeCard`.
 
 <ComponentPreview name="madeCard" file="components/preview/made-card.tsx" />
@@ -40,7 +40,7 @@ the thread: Open goes to the page or table. A real file the agent made (a PDF, a
 - Owns: the card, the kind tile, the title and quiet line, Open, and the fade over the preview.
 - Does not own: the preview's content (the host passes the first lines or rows), the page or table
   itself.
-- Compose with: a reply in a thread, under the answer's text; `FileCard size="lg"` for real files.
+- Compose with: a reply in a thread, under the answer's text; `FileCard size="lg"` for files people send.
 
 ## Examples
 
@@ -48,6 +48,17 @@ the thread: Open goes to the page or table. A real file the agent made (a PDF, a
 
 <ComponentPreview
   name="madeCardKinds"
+  file="components/preview/made-card.tsx"
+/>
+
+### A deck and a file
+
+A deck shows its first slide and a file its first page. Their Open shows them in the viewer beside the
+thread (`onOpen`), since they have no page of their own; with `href` as well, Open stays a link, so it
+can go to a new tab. The tile comes from the file's name, or `contentType` when the name doesn't say.
+
+<ComponentPreview
+  name="madeCardFiles"
   file="components/preview/made-card.tsx"
 />
 
@@ -61,11 +72,11 @@ the thread: Open goes to the page or table. A real file the agent made (a PDF, a
 ## Accessibility
 
 - The card is an article named by its title; the kind tile is decorative.
-- Open is a link named "Open `<title>`".
+- Open is a link (`href`) or a button (`onOpen`) named "Open `<title>`".
 
-| Key              | Action                 |
-| ---------------- | ---------------------- |
-| <kbd>Enter</kbd> | Open the page or table |
+| Key              | Action  |
+| ---------------- | ------- |
+| <kbd>Enter</kbd> | Open it |
 
 <StatesTested name="made-card" />
 
@@ -73,5 +84,5 @@ the thread: Open goes to the page or table. A real file the agent made (a PDF, a
 
 <DoDont
   do="Show what the agent made as a compact card with its first lines and Open."
-  dont="Render the whole page or table in the thread, or use it for a real file."
+  dont="Render the whole page or table in the thread, or use it for a file somebody sent."
 />

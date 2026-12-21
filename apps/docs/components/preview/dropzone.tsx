@@ -769,3 +769,18 @@ export function dropzoneFolders(): ReactNode {
     </Wrapper>
   );
 }
+
+/** With no children: one dashed line, two with a hint, and what is wrong under it. */
+export function dropzoneTarget(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-4 bg-background">
+      <Dropzone multiple={false} label="Drop the 12 W file here, or browse" />
+      <Dropzone
+        accept={{ "image/*": [".jpg", ".png", ".webp"] }}
+        maxFiles={10}
+        hint="1 to 10 images · JPEG, PNG or WebP"
+      />
+      <Dropzone label="Drop the photo here, or browse" error="Add a photo" />
+    </Wrapper>
+  );
+}

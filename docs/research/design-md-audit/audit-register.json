@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "6422b4976ee9137e14316252a9b35b8b5520ef1e17cf527d1a87d3f6b7c90400",
+  "contractSha256": "280c921930e9aabd78741e8dc8680c73c95373712466e66a798720583309a338",
   "expectedCounts": {
-    "totalRegistryItems": 982,
-    "components": 370,
+    "totalRegistryItems": 984,
+    "components": 372,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -69,6 +69,28 @@
         "packages/ui/registry/ui/selection-bar.tsx"
       ],
       "docsSlug": "/docs/components/selection-bar",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "change-review",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/change-review.tsx"
+      ],
+      "docsSlug": "/docs/components/change-review",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "reference-chip",
+      "inventoryClass": "component",
+      "wave": "Core controls",
+      "family": "actions",
+      "sourceFiles": [
+        "packages/ui/registry/ui/reference-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/reference-chip",
       "contractStatus": "reconciled"
     },
     {

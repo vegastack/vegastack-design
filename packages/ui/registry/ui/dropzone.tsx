@@ -1,9 +1,10 @@
-// @vegastack dropzone@0.183.0 sha256-L03zZnwqR4+PJhV3sL0num0Z1RsaQkVlSIaE3NKurSA=
+// @vegastack dropzone@0.183.0 sha256-LvLUn4DOUCRPBSzSXdw5cgYcW8UPbbeyKQkHiRmrqOI=
 
 "use client";
 
 import * as React from "react";
 import { cn, mergeRefs } from "@vegastack/design";
+import { ImageUpIcon } from "lucide-react";
 import {
   useFileDrop,
   type FileDropRejection,
@@ -31,8 +32,9 @@ to a native input, and no VegaStack control can substitute for the file-picker b
 Deliberately NOT done here:
 - No `attachments` prop and no internal `Attachment` rendering — the host owns the
   staged-file list and its lifecycle.
-- No dashed-border re-implementation. Consumers compose upstream's `Empty`, whose root already
-  carries `border-dashed` (add `border` to draw it), or any content as children.
+- No second drawing of an empty page. With no children the surface draws its own compact target: a
+  dashed line of `label` (and `hint`), for a form's step or a dialog. A page's empty state composes
+  `Empty` as children, whose root already carries `border-dashed` (add `border` to draw it).
 --- */
 
 /** What `Dropzone`'s `actionsRef` exposes. */
@@ -65,11 +67,37 @@ export interface DropzoneProps extends Omit<
   onFilesRejected?: (rejections: FileDropRejection[]) => void;
   /**
    * Accessible name for the drop surface (the focusable control).
-   * @default "Upload files"
+   * @default `label` and `hint`, or "Upload files" with children
    */
   "aria-label"?: string;
-  /** The idle affordance — typically an `Empty className="border"` block. */
-  children: React.ReactNode;
+  /**
+   * The words of the built-in target ("Drop the 12 W file here, or browse"). Not shown with children.
+   * @default "Drag files here, or browse" ("Drag a file here, or browse" without `multiple`)
+   */
+  label?: string;
+  /**
+   * A second line of the built-in target: what it accepts ("1 to 10 images · JPEG, PNG or WebP").
+   * The target grows to make room for it.
+   * @default undefined
+   */
+  hint?: string;
+  /**
+   * The built-in target's icon.
+   * @default <ImageUpIcon />
+   */
+  icon?: React.ReactNode;
+  /**
+   * What is wrong ("Add at least one image"): the target's line turns destructive and this shows
+   * under it, said aloud.
+   * @default undefined
+   */
+  error?: React.ReactNode;
+  /**
+   * An idle affordance of your own, in place of the built-in target — a page's
+   * `Empty className="border"`, a card, an image.
+   * @default undefined
+   */
+  children?: React.ReactNode;
   /**
    * Force the drag-over presentation without a real drag. A drag-over state can only be produced
    * by a live `DataTransfer`, which a static documentation example and the behaviour-contract lane
@@ -106,6 +134,12 @@ export interface DropzoneProps extends Omit<
  * follow the drag state — an `Empty className="border"`, say, tinting its border
  * in step with the stroke.
  *
+ * With no children it draws its own dashed target: one line, or two with a `hint`.
+ *
+ * @example
+ * <Dropzone hint="1 to 10 images · JPEG, PNG or WebP" error={errors.images}
+ *   accept={{ "image/*": [".jpg", ".png", ".webp"] }} maxFiles={10} onFilesAccepted={add} />
+ *
  * @example
  * <Dropzone
  *   accept={{ "image/*": [".png", ".jpg"] }}
@@ -129,7 +163,11 @@ export interface DropzoneProps extends Omit<
 export function Dropzone({
   onFilesAccepted,
   onFilesRejected,
-  "aria-label": ariaLabel = "Upload files",
+  "aria-label": ariaLabelProp,
+  label: labelProp,
+  hint,
+  icon,
+  error,
   children,
   dragState,
   className,
@@ -137,6 +175,16 @@ export function Dropzone({
   ref,
   ...options
 }: DropzoneProps) {
+  const label =
+    labelProp ??
+    (options.multiple === false
+      ? "Drag a file here, or browse"
+      : "Drag files here, or browse");
+  const builtIn = children === undefined;
+  const ariaLabel =
+    ariaLabelProp ??
+    (builtIn ? [label, hint].filter(Boolean).join(". ") : "Upload files");
+  const errorId = React.useId();
   const drop = useFileDrop({ onFilesAccepted, onFilesRejected, ...options });
   const dropRef = React.useRef(drop);
   dropRef.current = drop;
@@ -171,10 +219,16 @@ export function Dropzone({
         role="button"
         aria-label={ariaLabel}
         aria-disabled={options.disabled ? true : undefined}
+        aria-describedby={error != null ? errorId : undefined}
         data-slot="dropzone"
+        data-invalid={error != null ? "" : undefined}
         data-disabled={options.disabled ? "" : undefined}
         className={cn(
-          "group/dropzone relative w-full min-w-0 cursor-pointer rounded-card",
+          "group/dropzone relative w-full min-w-0 cursor-pointer",
+          // The built-in target is a block; a page's own content keeps the card corner.
+          builtIn
+            ? "rounded-block after:rounded-item"
+            : "rounded-card after:rounded-block",
           // The SURFACE reflects the drag, not one privileged descendant: an inset
           // stroke 2px inside its `rounded-card` edge (on `rounded-block`, the nearest role
           // below, so the two curves stay close to parallel), primary while a valid payload
@@ -185,7 +239,7 @@ export function Dropzone({
           // own stroke width: WebKit counts even an `inset-0` pseudo-element's two border edges in
           // scrollable overflow. Moving both edges one spacing step inward keeps the paint inside
           // without clipping arbitrary children; the host's real focus outline stays independent.
-          "outline-offset-0 after:pointer-events-none after:absolute after:inset-0.5 after:box-border after:rounded-block after:content-['']",
+          "outline-offset-0 after:pointer-events-none after:absolute after:inset-0.5 after:box-border after:content-['']",
           "data-dragging:after:border-2 data-dragging:after:border-primary/50",
           "data-drag-invalid:after:border-2 data-drag-invalid:after:border-destructive/50",
           options.disabled && "pointer-events-none opacity-50",
@@ -196,8 +250,37 @@ export function Dropzone({
           dragInvalid ?? (dragState === "drag-invalid" ? "" : undefined)
         }
       >
-        {children}
+        {builtIn ? (
+          <div
+            data-slot="dropzone-target"
+            className={cn(
+              "flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-block border border-dashed px-4 text-center text-small text-muted-foreground state-layer",
+              hint ? "min-h-24 py-3" : "min-h-14 py-2",
+              error != null && "border-destructive",
+            )}
+          >
+            <span className="flex max-w-full min-w-0 items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+              <span aria-hidden className="flex">
+                {icon ?? <ImageUpIcon />}
+              </span>
+              <span className="min-w-0">{label}</span>
+            </span>
+            {hint ? <span className="text-xs">{hint}</span> : null}
+          </div>
+        ) : (
+          children
+        )}
       </div>
+      {error != null ? (
+        <p
+          id={errorId}
+          role="alert"
+          data-slot="dropzone-error"
+          className="mt-1.5 text-small text-destructive-text"
+        >
+          {error}
+        </p>
+      ) : null}
       {/* The form/picker bridge — display:none, never a tab stop, and a
           SIBLING of the surface: an interactive control may not contain
           another (axe nested-interactive). The engine reaches it by ref. */}

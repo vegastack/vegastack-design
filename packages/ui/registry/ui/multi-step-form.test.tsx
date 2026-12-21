@@ -837,3 +837,36 @@ test("URL synchronization follows real browser Back and Forward", async () => {
     expect(screen.container.textContent).toContain("Billing body"),
   );
 });
+
+test("vertical: only reachable steps open, and focus follows the process to the new row", async () => {
+  const screen = await render(
+    <MultiStepForm steps={BASIC} navigable>
+      <MultiStepFormNav aria-label="Signup" orientation="vertical" />
+      {BASIC.map((s) => (
+        <MultiStepFormStep key={s.id} id={s.id}>
+          <p>{s.label} body</p>
+        </MultiStepFormStep>
+      ))}
+      <MultiStepFormActions />
+    </MultiStepForm>,
+  );
+  const list = slot(screen.container, "multi-step-form-list")!;
+  const row = (label: string) =>
+    slots(list, "multi-step-form-list-step").find((el) =>
+      el.textContent?.includes(label),
+    )!;
+  expect(row("Review").querySelector("button")!.ariaDisabled).toBe("true");
+  // The mount moves no focus.
+  expect(list.contains(document.activeElement)).toBe(false);
+  await screen.getByRole("button", { name: "Next" }).click();
+  // The list's current row takes focus; below 1024px CSS hides the list and the rail's own move
+  // wins (this harness loads no CSS, so both are shown and the rail, later, keeps it).
+  const nav = slot(screen.container, "multi-step-form-nav")!;
+  await expect.poll(() => nav.contains(document.activeElement)).toBe(true);
+  expect(row("Billing").getAttribute("aria-current")).toBe("step");
+  expect(row("Billing").querySelector("[tabindex='-1']")).not.toBeNull();
+  await userEvent.click(row("Account").querySelector("button")!);
+  await expect
+    .poll(() => row("Account").getAttribute("aria-current"))
+    .toBe("step");
+});

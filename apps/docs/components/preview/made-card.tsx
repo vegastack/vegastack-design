@@ -87,3 +87,29 @@ export function madeCardKinds(): ReactNode {
     </Wrapper>
   );
 }
+
+/** A deck and a file: Open shows them in the viewer beside the thread. */
+export function madeCardFiles(): ReactNode {
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch gap-2 bg-background">
+      <MadeCard
+        kind="deck"
+        title="Lobby relight pitch.pptx"
+        meta="Deck · 12 slides · Library › Halo Hotels"
+        onOpen={() => {}}
+        preview={
+          <div className="flex aspect-video flex-col justify-end gap-1 surface-grain stage-tone p-6">
+            <p className="text-lg font-medium">A calmer lobby after dark</p>
+            <p className="text-muted-foreground">Halo Hotels, Pune</p>
+          </div>
+        }
+      />
+      <MadeCard
+        kind="file"
+        title="Q4 dealer orders.xlsx"
+        meta="Spreadsheet · 86 KB"
+        onOpen={() => {}}
+      />
+    </Wrapper>
+  );
+}

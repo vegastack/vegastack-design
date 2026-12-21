@@ -1,11 +1,14 @@
-// @vegastack media-card@0.183.0 sha256-6Wh683p5b6QTCNKYk58zZcRcXbWUuXJfhniCUi9DGmc=
+// @vegastack media-card@0.183.0 sha256-qpN27XHlvi+9iIkZPnuHcOObFjv7XxHWg8UcIE0Zk/0=
 
 "use client";
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@vegastack/design";
+import type { FileShownKind } from "@/lib/file-kind";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Thumbnail, type ThumbnailHue } from "@/components/ui/thumbnail";
 
 /** Props accepted by `MediaCard`. */
@@ -23,7 +26,7 @@ export interface MediaCardProps extends Omit<
   /**
    * A badge beside the title — a status, or a warning pill (`<Badge variant="warning">`). It sits
    * where `DataList`'s list view puts it, after the title on the same line; a long title
-   * truncates before it, and the badge never shrinks.
+   * truncates before it, and the badge never shrinks. A `variant="thumbnail"` has no badge.
    * @default undefined
    */
   badge?: React.ReactNode;
@@ -89,6 +92,32 @@ export interface MediaCardProps extends Omit<
    * @default <a />
    */
   linkRender?: React.ReactElement;
+  /**
+   * `card` is the record tile. `thumbnail` is the look of a thing that has one (a page, a photo, a
+   * product family): a cover on a toned, grained ground with the title and one quiet line under it,
+   * and no card around them. The line reads "Type · Opened 40 min ago" (`meta`, then `timestamp`),
+   * and the ⋯ takes the time's place on hover or focus, so nothing moves and no room is kept for
+   * it. `badge`, `size` and `surface` do not apply.
+   * @default "card"
+   */
+  variant?: "card" | "thumbnail";
+  /**
+   * The cover's shape in `variant="thumbnail"`.
+   * @default "4/3"
+   */
+  ratio?: "4/3" | "16/9" | "1/1";
+  /**
+   * Opens the thing in place (the file viewer) where it has no page of its own: the title is a
+   * button over the whole thumbnail. `href` wins. `variant="thumbnail"` only.
+   * @default undefined
+   */
+  onOpen?: () => void;
+  /**
+   * What file the cover shows, so a missing or loading picture is the file's own tile
+   * (`Thumbnail`'s `kind`). `variant="thumbnail"` only.
+   * @default undefined
+   */
+  kind?: FileShownKind;
   /**
    * `default` puts a 48px thumbnail on the left; `lg` puts a 16:9 image on top.
    * @default "default"
@@ -161,8 +190,223 @@ function CardLink({
  *   imageBadge={<><PlayIcon aria-hidden />1:24</>}
  *   actions={<RowActionsMenu label={f.name} actions={actions} />}
  * />
+ *
+ * @example
+ * <MediaCard variant="thumbnail" href={page.url} image={page.cover} kind="page" title={page.title}
+ *   meta="Page" timestamp="Opened 40 min ago" actions={<RowActionsMenu label={page.title} actions={actions} />} />
  */
 export function MediaCard({
+  variant = "card",
+  ratio,
+  onOpen,
+  kind,
+  ...props
+}: MediaCardProps) {
+  if (variant === "thumbnail")
+    return (
+      <ThumbnailCard ratio={ratio} onOpen={onOpen} kind={kind} {...props} />
+    );
+  return <RecordCard {...props} />;
+}
+
+const RATIO = {
+  "4/3": "aspect-4/3",
+  "16/9": "aspect-video",
+  "1/1": "aspect-square",
+} as const;
+
+/** The cover, the title and one line whose time gives way to the ⋯; the box never changes size. */
+function ThumbnailCard({
+  title,
+  meta,
+  timestamp,
+  actions,
+  image,
+  imagePlaceholder,
+  imageSrcSet,
+  imageSizes,
+  imageBadge,
+  fallback,
+  hue,
+  href,
+  linkRender,
+  kind,
+  ratio = "4/3",
+  onOpen,
+  className,
+  badge: _badge,
+  size: _size,
+  surface: _surface,
+  ...props
+}: Omit<MediaCardProps, "variant">) {
+  const hasTime = timestamp != null;
+  // The time alone gives way to the ⋯; a line with no time gives way whole.
+  const fact = hasTime ? timestamp : meta;
+  return (
+    <div
+      data-slot="media-card"
+      data-variant="thumbnail"
+      className={cn(
+        "group/media-card relative flex min-w-0 flex-col gap-2 text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <div
+        data-slot="media-card-media"
+        // MOT-20: hover is a fill over the cover; nothing lifts, grows or casts a shadow.
+        className={cn(
+          "surface-grain relative w-full overflow-hidden rounded-block stage-tone",
+          "after:pointer-events-none after:absolute after:inset-0 after:transition-colors after:duration-instant after:content-[''] pointer-fine:group-hover/media-card:after:layer-hover group-has-[[data-slot=media-card-link]:focus-visible]/media-card:after:layer-focus",
+          RATIO[ratio],
+        )}
+      >
+        <Thumbnail
+          src={image}
+          srcSet={imageSrcSet}
+          sizes={imageSizes}
+          placeholder={imagePlaceholder}
+          alt=""
+          fallback={fallback}
+          kind={kind}
+          hue={hue}
+          className={cn(
+            "size-full rounded-none [&_svg]:size-8",
+            !hue && "bg-transparent",
+            imageBadge != null && "*:data-[slot=thumbnail-fallback]:pb-6",
+          )}
+        />
+        {imageBadge != null ? <ImageBadge>{imageBadge}</ImageBadge> : null}
+      </div>
+      <div className="flex min-w-0 flex-col">
+        {href ? (
+          <CardLink href={href} render={linkRender}>
+            {title}
+          </CardLink>
+        ) : onOpen ? (
+          <Button
+            variant="ghost"
+            data-slot="media-card-link"
+            onClick={onOpen}
+            className={cn(
+              RECORD_TITLE_CLASS,
+              // `static`, and no press scale: the target is the card, so its `after` box must resolve to it.
+              "static h-6 max-w-full min-w-6 justify-start rounded-none bg-transparent bg-none p-0 text-inherit after:absolute after:inset-0 after:content-[''] hover:bg-transparent hover:bg-none active:not-aria-[haspopup]:not-data-disabled:scale-100 pointer-coarse:after:inset-0",
+            )}
+          >
+            <span className="min-w-0 truncate">{title}</span>
+          </Button>
+        ) : (
+          <span
+            data-slot="media-card-title"
+            className={cn(
+              "min-w-0 truncate text-sm leading-6",
+              RECORD_TITLE_CLASS,
+            )}
+          >
+            {title}
+          </span>
+        )}
+        {meta != null || hasTime || actions != null ? (
+          <div
+            data-slot="media-card-meta"
+            className="flex h-5 min-w-0 items-center text-small text-muted-foreground tabular-nums"
+          >
+            {hasTime && meta != null ? (
+              <>
+                <span className="min-w-0 truncate">{meta}</span>
+                <span aria-hidden className="shrink-0 whitespace-pre">
+                  {" · "}
+                </span>
+              </>
+            ) : null}
+            {/* One box for the fact and the ⋯: they swap by opacity alone, so nothing moves. On touch
+                there is no hover: they stand side by side. */}
+            <div
+              className={cn(
+                "grid min-w-0 flex-1 items-center *:col-start-1 *:row-start-1 pointer-coarse:flex",
+                actions != null && "min-w-7",
+              )}
+            >
+              <span
+                data-slot="media-card-fact"
+                className={cn(
+                  "min-w-0 truncate pointer-coarse:flex-1",
+                  actions != null &&
+                    "transition-opacity duration-instant pointer-fine:group-focus-within/media-card:opacity-0 pointer-fine:group-hover/media-card:opacity-0 pointer-fine:group-has-data-popup-open/media-card:opacity-0",
+                )}
+              >
+                {fact}
+              </span>
+              {actions != null ? (
+                <span
+                  data-slot="media-card-actions"
+                  className="relative z-10 -my-1 flex w-fit opacity-0 transition-opacity duration-instant group-focus-within/media-card:opacity-100 group-hover/media-card:opacity-100 group-has-data-popup-open/media-card:opacity-100 pointer-coarse:opacity-100"
+                >
+                  {actions}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ImageBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      data-slot="media-card-image-badge"
+      // `scrim/60`, not the tile scrim's `/40`: small text on `/40` over a light frame
+      // measures under 3:1.
+      className="pointer-events-none absolute end-2 bottom-2 flex items-center gap-1 rounded-capsule bg-scrim/60 px-1.5 py-0.5 text-xs font-medium text-scrim-foreground tabular-nums [&_svg]:size-3"
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Props accepted by `MediaCardSkeleton`. */
+export interface MediaCardSkeletonProps extends React.ComponentPropsWithRef<"div"> {
+  /** The cover's shape, as the card's. @default "4/3" */
+  ratio?: "4/3" | "16/9" | "1/1";
+}
+
+/**
+ * `MediaCardSkeleton` — a `variant="thumbnail"` card while its list loads: the cover, the title and
+ * the line under it, at their own sizes.
+ *
+ * @example
+ * <MediaCardSkeleton ratio="4/3" />
+ */
+export function MediaCardSkeleton({
+  ratio = "4/3",
+  className,
+  ...props
+}: MediaCardSkeletonProps) {
+  return (
+    <div
+      data-slot="media-card-skeleton"
+      aria-hidden
+      className={cn("flex min-w-0 flex-col gap-2", className)}
+      {...props}
+    >
+      <Skeleton className={cn("w-full rounded-block", RATIO[ratio])} />
+      <div className="flex min-w-0 flex-col">
+        <div className="flex h-6 items-center">
+          <Skeleton className="h-3.5 w-2/3" />
+        </div>
+        <div className="flex h-5 items-center">
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The record tile (`variant="card"`). */
+function RecordCard({
   title,
   meta,
   badge,
@@ -181,7 +425,7 @@ export function MediaCard({
   surface = true,
   className,
   ...props
-}: MediaCardProps) {
+}: Omit<MediaCardProps, "variant" | "ratio" | "onOpen" | "kind">) {
   const lg = size === "lg";
   const hasMedia = image !== undefined || fallback !== undefined;
   const heading = href ? (
@@ -273,14 +517,7 @@ export function MediaCard({
             className={cn("relative flex shrink-0", lg && "w-full")}
           >
             {thumbnail}
-            <span
-              data-slot="media-card-image-badge"
-              // `scrim/60`, not the tile scrim's `/40`: small text on `/40` over a light frame
-              // measures under 3:1.
-              className="pointer-events-none absolute end-2 bottom-2 flex items-center gap-1 rounded-capsule bg-scrim/60 px-1.5 py-0.5 text-xs font-medium text-scrim-foreground tabular-nums [&_svg]:size-3"
-            >
-              {imageBadge}
-            </span>
+            <ImageBadge>{imageBadge}</ImageBadge>
           </div>
         ) : (
           thumbnail

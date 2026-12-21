@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 982,
-    "components": 370,
+    "totalRegistryItems": 984,
+    "components": 372,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -21,10 +21,10 @@
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
-    "Core controls": 27,
+    "Core controls": 28,
     "Forms/editing": 64,
     "Navigation/layout": 31,
-    "Overlays": 33,
+    "Overlays": 34,
     "Data display": 104,
     "Content/marketing": 17,
     "Shared internals": 9,
@@ -61,7 +61,8 @@
       "stage-dot",
       "new-button",
       "strength-bars",
-      "workflow-icon"
+      "workflow-icon",
+      "reference-chip"
     ],
     "Forms/editing": [
       "auto-save-input",
@@ -166,6 +167,7 @@
       "action-bar",
       "alert-dialog",
       "answer-menu",
+      "change-review",
       "command-search",
       "confirm-dialog",
       "context-menu",
@@ -1380,6 +1382,415 @@
                 "selection-bar-select-all",
                 "selection-bar-status"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "change-review",
+      "phone": "n/a",
+      "copy": {
+        "tabs": "Changes",
+        "isNew": "New",
+        "choose": "Choose",
+        "notANumber": "Enter a number",
+        "newTab": "opens in a new tab",
+        "checking": "Checking your answers…",
+        "checkFailed": "Couldn't check your answers.",
+        "retryLabel": "Try again"
+      },
+      "registryType": "registry:ui",
+      "title": "Change Review",
+      "summary": "What a change to many records will do, in tabs with counts, with the decisions it needs: an answer, a value, or a value per version, for each row. Drawn from data; the host keeps the answers and owns the buttons, beside ChangeReviewStatus.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "feedback",
+      "wave": "Overlays",
+      "sourceFiles": ["packages/ui/registry/ui/change-review.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChangeReview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewStatus",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "ChangeReviewAnswer",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewField",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewGroup",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewTab",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewNotice",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChangeReviewStatusProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/change-review.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "tone",
+            "values": ["muted", "warning", "danger"]
+          },
+          {
+            "name": "state",
+            "values": ["ready", "checking", "blocked", "error"]
+          }
+        ],
+        "rationale": "A notice's tone, and the footer status's state; a row's look follows its data."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "loading",
+            "empty-tab",
+            "answered",
+            "unanswered",
+            "new-row",
+            "missing",
+            "invalid",
+            "disabled",
+            "held",
+            "paged",
+            "checking",
+            "blocked",
+            "check-failed"
+          ],
+          "evidence": "packages/ui/registry/ui/change-review.tsx + packages/ui/registry/ui/change-review.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "labeled",
+            "keyboard",
+            "focus-management",
+            "status-announcement"
+          ],
+          "evidence": "packages/ui/registry/ui/change-review.tsx + packages/ui/registry/ui/change-review.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "warning", "danger", "new-row", "dark"],
+          "evidence": "packages/ui/registry/ui/change-review.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "A row's controls wrap under its title when they don't fit; the tab strip scrolls."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "Only the composed controls move; the global reduced-motion reset collapses them."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/change-review",
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/link-provider",
+        "@vegastack/load-more",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/spinner",
+        "@vegastack/tabs",
+        "@vegastack/toggle-group",
+        "@vegastack/use-announcer",
+        "@vegastack/value-change"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "An answer names its row and value; a new row shows none picked; a held review ignores both and keeps focus",
+        "A typed value commits once, on blur or Enter, and never when it is not a number",
+        "It opens on the first tab with rows, and an answer that moves its row keeps focus in the review",
+        "Hundreds of rows mount a page at a time, and an answer re-renders its own row only"
+      ],
+      "testFiles": ["packages/ui/registry/ui/change-review.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "change-review",
+      "dataAttributes": {
+        "ChangeReview": {
+          "attributes": [
+            {
+              "name": "data-held",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["change-review"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChangeReviewSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["change-review-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ChangeReviewStatus": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["change-review-status"]
+            },
+            {
+              "name": "data-state",
+              "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "reference-chip",
+      "phone": "n/a",
+      "copy": {
+        "copied": "Reference copied",
+        "failed": "Couldn't copy the reference"
+      },
+      "registryType": "registry:ui",
+      "title": "Reference Chip",
+      "summary": "A record's system reference, shown short and copied whole on a click, with a toast.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "actions",
+      "wave": "Core controls",
+      "sourceFiles": ["packages/ui/registry/ui/reference-chip.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ReferenceChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The composed Button takes ref through its props."
+          }
+        },
+        {
+          "name": "ReferenceChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ReferenceChipLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "shortReference",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/reference-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A function, not a component."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["idle", "copied", "refused"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx + packages/ui/registry/ui/reference-chip.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard", "status-announcement"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx + packages/ui/registry/ui/reference-chip.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "dark"],
+          "evidence": "packages/ui/registry/ui/reference-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The short form truncates in a narrow place; the target grows on a coarse pointer."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "Button's and the toast's own transitions."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/reference-chip",
+      "registryDependencies": ["@vegastack/button", "@vegastack/toast"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Shows the short reference; its name and what it copies are the full one; the copy is announced",
+        "A refused clipboard never says copied; the full reference shows instead"
+      ],
+      "testFiles": ["packages/ui/registry/ui/reference-chip.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "reference-chip",
+      "dataAttributes": {
+        "ReferenceChip": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["reference-chip"]
             }
           ],
           "cssVariables": []
@@ -28305,7 +28716,9 @@
             "drag-invalid",
             "accepted",
             "rejected",
-            "disabled"
+            "disabled",
+            "built-in-target",
+            "error"
           ],
           "evidence": "use-file-drop owns the behaviour; the shell reflects it as data flags and dims + inerts pointer interaction when disabled."
         },
@@ -28321,8 +28734,15 @@
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "dragging", "drag-invalid", "disabled"],
-          "evidence": "Primary border tint while a valid payload hovers, destructive tint when refused, opacity dim when disabled; the dashed idle look is composed Empty bordered."
+          "values": [
+            "default",
+            "dragging",
+            "drag-invalid",
+            "disabled",
+            "target",
+            "error"
+          ],
+          "evidence": "Primary border tint while a valid payload hovers, destructive tint when refused, opacity dim when disabled; the built-in dashed target (one line, or two with a hint), or a composed Empty."
         }
       },
       "responsive": {
@@ -28342,6 +28762,7 @@
       "docsSlug": "/docs/components/dropzone",
       "registryDependencies": ["@vegastack/use-file-drop"],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -28349,7 +28770,8 @@
         "Enter and Space open the file browser; drops and browses accept files and announce",
         "Rejections carry typed reasons; disabled ignores drops and open() is a no-op",
         "Drag state survives crossing children; the window drop guard is payload-scoped and ref-counted",
-        "Opting out of window drop cancellation actually opts out"
+        "Opting out of window drop cancellation actually opts out",
+        "The built-in target is named by its words, and its error is described and said"
       ],
       "testFiles": ["packages/ui/registry/ui/dropzone.test.tsx"],
       "coverage": {
@@ -28377,8 +28799,12 @@
               "values": [""]
             },
             {
+              "name": "data-invalid",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["dropzone"]
+              "values": ["dropzone", "dropzone-error", "dropzone-target"]
             }
           ],
           "cssVariables": []
@@ -41005,7 +41431,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Media Card",
-      "summary": "A record as a card — an image, the title with its badge beside it, a meta line and a ⋯ menu — where the whole card is one link.",
+      "summary": "A record as a card — an image, the title with its badge beside it, a meta line and a ⋯ menu, the whole card one link — or, as a thumbnail, a cover with its title and one quiet line whose time gives way to the ⋯.",
       "status": "stable",
       "since": "0.23.10",
       "family": "data",
@@ -41048,12 +41474,39 @@
             "status": "not-applicable",
             "rationale": "A class string for the record title's weight, not a component."
           }
+        },
+        {
+          "name": "MediaCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-card.tsx",
+          "ref": {
+            "status": "forwarded",
+            "rationale": "The root element takes ref through its props (React 19 ref-as-prop)."
+          }
+        },
+        {
+          "name": "MediaCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "size is default | lg (16:9 image on top); no visual variant axis."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["card", "thumbnail"]
+          },
+          {
+            "name": "ratio",
+            "values": ["4/3", "16/9", "1/1"]
+          }
+        ],
+        "rationale": "A record's tile, or the look of a thing that has one."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -41063,17 +41516,25 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["link", "plain", "lg", "no-media", "image-badge"],
+          "values": [
+            "link",
+            "plain",
+            "lg",
+            "no-media",
+            "image-badge",
+            "thumbnail",
+            "open-in-place"
+          ],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["labeled"],
+          "values": ["labeled", "keyboard"],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover"],
+          "values": ["default", "hover", "thumbnail", "loading"],
           "evidence": "packages/ui/registry/ui/media-card.tsx"
         }
       },
@@ -41092,7 +41553,13 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/media-card",
-      "registryDependencies": ["@vegastack/thumbnail", "@vegastack/card"],
+      "registryDependencies": [
+        "@vegastack/thumbnail",
+        "@vegastack/card",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/skeleton"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
@@ -41100,7 +41567,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -41108,33 +41575,20 @@
       },
       "previewModule": "media-card",
       "dataAttributes": {
-        "MediaCard": {
+        "MediaCardSkeleton": {
           "attributes": [
             {
-              "name": "data-size",
-              "values": []
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "media-card",
-                "media-card-actions",
-                "media-card-badge",
-                "media-card-heading",
-                "media-card-image-badge",
-                "media-card-media",
-                "media-card-meta",
-                "media-card-title"
-              ]
-            },
-            {
-              "name": "data-surface",
-              "values": [""]
+              "values": ["media-card-skeleton"]
             }
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A thumbnail's ⋯ takes the time's place on focus without moving anything, and never opens the card"
+      ],
+      "testFiles": ["packages/ui/registry/ui/media-card.test.tsx"]
     },
     {
       "name": "media-player-controls",
@@ -45442,8 +45896,8 @@
       ],
       "variants": {
         "status": "observed",
-        "dimensions": ["navVariant", "layout"],
-        "rationale": "MultiStepFormNav resolves to `stepper`, `section-list` or `drill-in` from one predicate — whether steps other than the current one are reachable — rather than from a prop; `layout` is flow | panel, where panel holds the nav and action row and makes the step body the one scrolling region for a dialog, sheet or drawer."
+        "dimensions": ["navVariant", "layout", "orientation"],
+        "rationale": "MultiStepFormNav resolves to `stepper`, `section-list` or `drill-in` from one predicate — whether steps other than the current one are reachable — rather than from a prop; `layout` is flow | panel, where panel holds the nav and action row and makes the step body the one scrolling region for a dialog, sheet or drawer. `orientation=\"vertical\"` is a numbered list from 1024px and the rail below it."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -45486,7 +45940,8 @@
             "warning",
             "skipped",
             "disabled",
-            "stuck"
+            "stuck",
+            "numbered-list"
           ],
           "evidence": "Step states are projected onto Stepper's vocabulary; the hard refusal is an Alert on the destructive variant, the soft gate a warning-text line."
         }
@@ -45526,7 +45981,8 @@
         "Guards, async guards and locks gate every move; nothing advances optimistically or past a seal",
         "Reachability, URL hash and persisted state can't bypass a gate; push/replace is reported right",
         "A dirty flow asks before leaving or refreshing; visited steps stay mounted so entries survive",
-        "Each transition moves focus exactly once; a part outside the root fails loudly"
+        "Each transition moves focus exactly once; a part outside the root fails loudly",
+        "Vertical: only reachable steps open, and focus follows the process to the new row"
       ],
       "testFiles": ["packages/ui/registry/ui/multi-step-form.test.tsx"],
       "coverage": {
@@ -45582,7 +46038,7 @@
             },
             {
               "name": "data-variant",
-              "values": ["drill-in", "section-list", "stepper"]
+              "values": ["drill-in", "list", "section-list", "stepper"]
             }
           ],
           "cssVariables": []
@@ -78227,7 +78683,10 @@
             "actions-row",
             "saved",
             "use-in-open",
-            "tile-hover-actions"
+            "tile-hover-actions",
+            "viewer-actions",
+            "video-duration",
+            "video-title"
           ],
           "evidence": "packages/ui/registry/ui/media-group.tsx"
         },
@@ -78308,7 +78767,8 @@
               "values": [
                 "media-group",
                 "media-group-actions",
-                "media-group-saved"
+                "media-group-saved",
+                "media-group-title"
               ]
             }
           ],
@@ -78322,7 +78782,12 @@
             },
             {
               "name": "data-slot",
-              "values": ["media-group-tile", "media-tile", "media-tile-actions"]
+              "values": [
+                "media-group-tile",
+                "media-tile",
+                "media-tile-actions",
+                "media-tile-duration"
+              ]
             }
           ],
           "cssVariables": []
@@ -78337,7 +78802,7 @@
       },
       "registryType": "registry:ui",
       "title": "Made Card",
-      "summary": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "summary": "A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
       "status": "stable",
       "since": "0.183.0",
       "family": "chat",
@@ -78377,7 +78842,7 @@
         "dimensions": [
           {
             "name": "kind",
-            "values": ["page", "table"]
+            "values": ["page", "table", "deck", "file"]
           }
         ],
         "rationale": "What the agent made picks the preview's treatment."
@@ -78390,12 +78855,20 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["page", "table", "with-meta", "with-preview"],
+          "values": [
+            "page",
+            "table",
+            "with-meta",
+            "with-preview",
+            "deck",
+            "file",
+            "open-in-place"
+          ],
           "evidence": "packages/ui/registry/ui/made-card.tsx"
         },
         "accessibility": {
           "status": "observed",
-          "values": ["article-named-by-title", "open-link-named"],
+          "values": ["article-named-by-title", "open-named"],
           "evidence": "packages/ui/registry/ui/made-card.tsx"
         },
         "visual": {
@@ -78422,7 +78895,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/file-kind"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -78450,7 +78924,6 @@
               "values": [
                 "made-card",
                 "made-card-meta",
-                "made-card-open",
                 "made-card-preview",
                 "made-card-title"
               ]

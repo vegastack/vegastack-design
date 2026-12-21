@@ -1,4 +1,4 @@
-// @vegastack selection-bar@0.183.0 sha256-oiisWergwM0utPH9Jeq1ahYbeA5gARpniDSgVzsFPbA=
+// @vegastack selection-bar@0.183.0 sha256-lzdKJkmUEnqltFCVRET05yz6zMsQVO91zBJz2uExl+s=
 
 "use client";
 
@@ -46,7 +46,8 @@ export interface SelectionBarProps extends Omit<
   filtered?: boolean;
   /**
    * Every matching row is selected (the host's flag, as rows beyond the page are not loaded): the
-   * offer gives way to "All matching selected".
+   * offer gives way to "All matching selected" when `filtered`, and the count reads "All 124
+   * selected" when not.
    * @default false
    */
   allMatching?: boolean;
@@ -91,19 +92,23 @@ export function SelectionBar({
   className,
   ...props
 }: SelectionBarProps) {
-  const counted = `${count} selected`;
+  // "All 124 selected" for a whole unfiltered list; a filtered one says which rows "all" are.
+  const everyRow = allMatching && !filtered;
+  const counted = `${everyRow ? "All " : ""}${count.toLocaleString("en")} selected`;
   const offer =
     onSelectAllMatching && !allMatching && (matchingCount ?? Infinity) > count
       ? filtered || matchingCount == null
         ? "Select all matching"
-        : `Select all ${matchingCount}`
+        : `Select all ${matchingCount.toLocaleString("en")}`
       : null;
   return (
     <ActionBar
       open={count > 0}
       pending={pending}
       aria-label={ariaLabel}
-      announcement={allMatching ? `${counted}, all matching` : counted}
+      announcement={
+        allMatching && filtered ? `${counted}, all matching` : counted
+      }
       status={
         <span
           data-slot="selection-bar-status"
@@ -115,7 +120,7 @@ export function SelectionBar({
           >
             {counted}
           </span>
-          {allMatching ? (
+          {allMatching && filtered ? (
             <span className="text-small text-muted-foreground">
               All matching selected
             </span>

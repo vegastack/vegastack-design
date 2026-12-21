@@ -84,6 +84,68 @@
       }
     },
     {
+      "name": "reference-chip",
+      "type": "registry:ui",
+      "title": "Reference Chip",
+      "description": "A record's system reference, shown short and copied whole on a click, with a toast.",
+      "categories": ["actions"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/button", "@vegastack/toast"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/reference-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/reference-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record's long system reference in its header, details or a table.",
+        "whenNotToUse": "A value with its own copy icon (CopyButton), a link to a record (RecordChip).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "change-review",
+      "type": "registry:ui",
+      "title": "Change Review",
+      "description": "What a change to many records will do, in tabs with counts, with the decisions it needs: an answer, a value or a value per version for each row. Drawn from data; the host keeps the answers.",
+      "categories": ["feedback"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/link-provider",
+        "@vegastack/load-more",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/spinner",
+        "@vegastack/tabs",
+        "@vegastack/toggle-group",
+        "@vegastack/use-announcer",
+        "@vegastack/value-change"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/change-review.tsx",
+          "type": "registry:ui",
+          "target": "@ui/change-review.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
+        "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -2119,14 +2181,20 @@
       "name": "media-card",
       "type": "registry:ui",
       "title": "Media Card",
-      "description": "A record as a card — an image, the title, a meta line, a badge and a ⋯ menu — where the whole card is one link.",
+      "description": "A record as a card — an image, the title with its badge, a meta line and an actions menu — or as a thumbnail: a cover with its title and one quiet line.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0",
         "@base-ui/react@^1.6.0"
       ],
-      "registryDependencies": ["@vegastack/thumbnail", "@vegastack/card"],
+      "registryDependencies": [
+        "@vegastack/thumbnail",
+        "@vegastack/card",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/skeleton"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/media-card.tsx",
@@ -3330,6 +3398,7 @@
       "description": "File acquisition surface — drop, click-to-browse, and paste — as a thin shell over use-file-drop; the surface is the named focusable control over a hidden picker-bridge input; data-dragging/data-drag-invalid styling flags.",
       "categories": ["form"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -16159,7 +16228,7 @@
       "name": "made-card",
       "type": "registry:ui",
       "title": "Made Card",
-      "description": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "description": "A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
       "categories": ["communication"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -16169,7 +16238,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/file-kind"
       ],
       "files": [
         {
@@ -16179,8 +16249,8 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page or table an agent made in a reply.",
-        "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
+        "whenToUse": "A page, table, deck or file an agent made in a reply.",
+        "whenNotToUse": "A file somebody sent (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
         "version": "0.183.0"
       }
     },
