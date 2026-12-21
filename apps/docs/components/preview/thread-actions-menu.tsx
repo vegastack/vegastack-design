@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { Activity } from "lucide-react";
 import { Wrapper } from "./wrapper";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   ThreadActionsMenu,
   type ThreadActionsMenuProps,
@@ -16,6 +18,7 @@ function Header({
   const [open, setOpen] = useState(startOpen);
   const [favourite, setFavourite] = useState(props.favourite ?? false);
   const [notify, setNotify] = useState(props.notify ?? false);
+  const [resolved, setResolved] = useState(props.resolved ?? false);
   const [said, setSaid] = useState<string | null>(null);
   return (
     <Wrapper className="min-h-96 flex-col flex-nowrap items-stretch justify-start">
@@ -36,6 +39,11 @@ function Header({
           onExport={() => setSaid("Export thread")}
           onSaveTo={() => setSaid("Save to…")}
           onDetails={() => setSaid("Thread details")}
+          onMarkUnread={
+            props.temporary ? undefined : () => setSaid("Marked as unread")
+          }
+          resolved={resolved}
+          onResolvedChange={props.onStop ? undefined : setResolved}
           onDelete={() =>
             setSaid(props.shared ? "Left the thread" : "Thread deleted · Undo")
           }
@@ -50,7 +58,7 @@ function Header({
   );
 }
 
-/** The thread's ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete. */
+/** The thread's ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Mark as unread · Resolve · Delete. */
 export function threadActionsMenu(): ReactNode {
   return <Header title="Check Halo quote Q-212" />;
 }
@@ -58,6 +66,23 @@ export function threadActionsMenu(): ReactNode {
 /** Open, as the thread page draws it. */
 export function threadActionsMenuOpen(): ReactNode {
   return <Header title="Check Halo quote Q-212" startOpen />;
+}
+
+/** While the agent works: Stop takes Resolve's place, and the host adds its own "View run". */
+export function threadActionsMenuWorking(): ReactNode {
+  return (
+    <Header
+      title="Check Halo quote Q-212"
+      onStop={() => {}}
+      extra={
+        <DropdownMenuItem>
+          <Activity aria-hidden strokeWidth={1.5} />
+          View run
+        </DropdownMenuItem>
+      }
+      startOpen
+    />
+  );
 }
 
 /** A temporary thread: no Rename, favourites, Share, Export thread or Save to…. */

@@ -5,13 +5,18 @@
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import {
+  CircleCheck,
   Clock3,
   Download,
   Ellipsis,
   ExternalLink,
   FilePlus2,
+  LogOut,
+  MailOpen,
   Pencil,
+  RotateCcw,
   Share2,
+  Square,
   Star,
   Trash2,
 } from "lucide-react";
@@ -28,8 +33,9 @@ import {
 
 /* ---
 `ThreadActionsMenu` is a thread page's one ⋯ (web and phone, the same order): Rename · Add to
-favourites · Notify me when done · Share · ― · Export thread · Save to… · Thread details · ― ·
-Delete, or Leave on a thread shared with you. A temporary thread is in no list and never saved, so
+favourites · Notify me when done · Share · ― · Export thread · Save to… · Thread details · the host's
+own rows · Mark as unread · ― · Stop · Resolve (Reopen on a resolved thread) · ― · Delete, or Leave
+on a thread shared with you. A temporary thread is in no list and never saved, so
 it has no Rename, favourites, Share, Export thread or Save to…. An item shows only when its callback
 is given, so a host that may not offer an action leaves its callback out. Delete has no confirm: the
 host deletes and shows a 10 s Undo toast ("Thread deleted"). There are no Mute items (decision 82).
@@ -64,6 +70,23 @@ export interface ThreadActionsMenuProps {
   onSaveTo?: () => void;
   /** Thread details. @default undefined */
   onDetails?: () => void;
+  /**
+   * The host's own rows after Thread details ("View run", as `DropdownMenuItem`s). Keep it to what
+   * only that host has; everything else has its place in the order.
+   * @default undefined
+   */
+  extra?: React.ReactNode;
+  /** Mark as unread. @default undefined */
+  onMarkUnread?: () => void;
+  /** Stop the agent: pass it only while the agent works. @default undefined */
+  onStop?: () => void;
+  /** The thread is resolved: the item reads "Reopen". @default false */
+  resolved?: boolean;
+  /**
+   * Resolve (or reopen) the thread, with the next value. Leave it out while the agent works.
+   * @default undefined
+   */
+  onResolvedChange?: (next: boolean) => void;
   /**
    * Delete, or Leave when `shared`. No confirm: the host deletes and shows the 10 s Undo toast
    * ("Thread deleted").
@@ -110,7 +133,8 @@ function withSeparators(entries: readonly (Entry | null)[]) {
 
 /**
  * The thread page's ⋯: Rename · Add to favourites · Notify me when done · Share · Export thread ·
- * Save to… · Thread details · Delete (Leave when `shared`), in that order. `temporary` hides what a
+ * Save to… · Thread details · Mark as unread · Stop · Resolve · Delete (Leave when `shared`), in that
+ * order. `temporary` hides what a
  * thread that is never saved can't do; an item without its callback is not shown.
  *
  * @example
@@ -125,6 +149,10 @@ function withSeparators(entries: readonly (Entry | null)[]) {
  *   onExport={exportThread}
  *   onSaveTo={saveTo}
  *   onDetails={openDetails}
+ *   onMarkUnread={markUnread}
+ *   onStop={working ? stop : undefined}
+ *   resolved={thread.resolved}
+ *   onResolvedChange={working ? undefined : setResolved}
  *   onDelete={remove}
  * />
  */
@@ -141,6 +169,11 @@ function ThreadActionsMenu({
   onExport,
   onSaveTo,
   onDetails,
+  extra,
+  onMarkUnread,
+  onStop,
+  resolved = false,
+  onResolvedChange,
   onDelete,
   open,
   onOpenChange,
@@ -203,10 +236,41 @@ function ThreadActionsMenu({
         Thread details
       </DropdownMenuItem>
     ) : null,
+    extra ? <React.Fragment key="extra">{extra}</React.Fragment> : null,
+    onMarkUnread ? (
+      <DropdownMenuItem key="unread" onClick={onMarkUnread}>
+        <MailOpen aria-hidden="true" strokeWidth={1.5} />
+        Mark as unread
+      </DropdownMenuItem>
+    ) : null,
+    "separator",
+    onStop ? (
+      <DropdownMenuItem key="stop" onClick={onStop}>
+        <Square aria-hidden="true" strokeWidth={1.5} />
+        Stop
+      </DropdownMenuItem>
+    ) : null,
+    onResolvedChange ? (
+      <DropdownMenuItem
+        key="resolve"
+        onClick={() => onResolvedChange(!resolved)}
+      >
+        {resolved ? (
+          <RotateCcw aria-hidden="true" strokeWidth={1.5} />
+        ) : (
+          <CircleCheck aria-hidden="true" strokeWidth={1.5} />
+        )}
+        {resolved ? "Reopen" : "Resolve"}
+      </DropdownMenuItem>
+    ) : null,
     "separator",
     onDelete ? (
       <DropdownMenuItem key="delete" variant="destructive" onClick={onDelete}>
-        <Trash2 aria-hidden="true" strokeWidth={1.5} />
+        {shared ? (
+          <LogOut aria-hidden="true" strokeWidth={1.5} />
+        ) : (
+          <Trash2 aria-hidden="true" strokeWidth={1.5} />
+        )}
         {shared ? "Leave" : "Delete"}
       </DropdownMenuItem>
     ) : null,

@@ -1,0 +1,107 @@
+---
+title: People Row
+description: A task's Assignee and Contributors on one line, faces first, with an agent's state ring among them.
+audience: public
+registry: people-row
+status: stable
+since: 0.184.0
+a11y: each chip names its field and everyone in it
+preview: peopleRow
+---
+
+## Install
+
+<InstallSteps name="people-row" />
+
+## Usage
+
+```tsx
+import { PeopleRow } from "@/components/ui/people-row";
+
+<PeopleRow
+  assignee={task.assignee}
+  contributors={task.contributors}
+  renderField={(field, trigger) =>
+    canEdit ? <TaskPeoplePicker field={field} trigger={trigger} /> : trigger
+  }
+>
+  <DueChip task={task} />
+</PeopleRow>;
+```
+
+One line under a task's title: the Assignee, the Contributors, then the host's own Due chip. An
+agent among the Contributors wears its state ring ([Agent Activity](/docs/components/agent-activity)
+at `size="mark"`), so the row says who works and who waits. The Assignee is never also a
+Contributor; the host's data keeps that.
+
+<ComponentPreview name="peopleRow" file="components/preview/people-row.tsx" />
+
+## Examples
+
+### Editing
+
+`renderField` is called with `assignee` or `contributors` and the chip as a button. Return your
+picker with that button as its trigger. Nobody and Add stand in for an empty group.
+
+<ComponentPreview
+  name="peopleRowStates"
+  file="components/preview/people-row.tsx"
+/>
+
+### Read-only
+
+Without `renderField` nothing is a control: the Assignee's name opens their card, the Contributors'
+chip names everyone on hover, and an empty Contributors group is not drawn.
+
+<ComponentPreview
+  name="peopleRowReadOnly"
+  file="components/preview/people-row.tsx"
+/>
+
+### Narrow
+
+The groups wrap; a label never leaves its chip, and nothing is cut.
+
+<ComponentPreview
+  name="peopleRowNarrow"
+  file="components/preview/people-row.tsx"
+/>
+
+### Loading
+
+<ComponentPreview
+  name="peopleRowLoading"
+  file="components/preview/people-row.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/people-row.tsx"
+  name="PeopleRowProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/people-row.tsx"
+  name="PeopleRowContributor"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/people-row.tsx"
+  name="PeopleRowLabels"
+/>
+
+## Accessibility
+
+- An editable chip is a button named "Assignee: Priya Shah" or "Contributors: Manoj Kumar, Quote
+  check, agent"; the faces inside are decorative.
+- The read-only Contributors chip is an image named with everyone's full name.
+
+<StatesTested name="people-row" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep the host's order: people first, then agents."
+  dont="Add a second line that says what each agent is doing; that is Agent Activity's inline line."
+/>

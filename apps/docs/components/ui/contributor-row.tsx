@@ -1,4 +1,4 @@
-// @vegastack contributor-row@0.183.0 sha256-MBAfGtzSfaCvdrR0VCVtyxBDEESVkeknmZl9fPhN4Mo=
+// @vegastack contributor-row@0.183.0 sha256-H5FOvkK/JiNEMi5kmSdnC2j8UAwvEo3AmMSEepbKej8=
 
 "use client";
 
@@ -123,6 +123,8 @@ export interface ContributorRowProps extends Omit<
  *   onRemove={remove}
  *   removeLabel="Remove Priya Raman"
  * />
+ * @deprecated Use `PeopleRow` for the Contributors and `AgentActivity` (`agent`, `showName`) for an
+ * agent's line. Kept until the Tasks page moves.
  */
 export function ContributorRow({
   who,
@@ -293,6 +295,8 @@ export interface ContributorSummaryProps extends Omit<
  *     { name: <AgentName agent={atlas} />, state: "queued" },
  *   ]}
  * />
+ * @deprecated Use `PeopleRow` for the Contributors and `AgentActivity` (`agent`, `showName`) for an
+ * agent's line. Kept until the Tasks page moves.
  */
 export function ContributorSummary({
   items,

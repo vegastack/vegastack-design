@@ -1,6 +1,6 @@
 ---
 title: Thread Actions Menu
-description: A thread page's one More menu — Rename, favourites, Notify me when done, Share, Export, Save to, details and Delete, in a fixed order.
+description: A thread page's one More menu — Rename, favourites, Notify me when done, Share, Export, Save to, details, unread, Stop, Resolve and Delete, in a fixed order.
 audience: public
 registry: thread-actions-menu
 status: preview
@@ -29,18 +29,27 @@ import { ThreadActionsMenu } from "@/components/ui/thread-actions-menu";
   onExport={exportThread}
   onSaveTo={saveTo}
   onDetails={openDetails}
+  onMarkUnread={markUnread}
+  onStop={working ? stop : undefined}
+  resolved={thread.resolved}
+  onResolvedChange={working ? undefined : setResolved}
   onDelete={remove}
 />;
 ```
 
 The thread page's header carries one ⋯, the same on web and phone, in a fixed order: Rename · Add
-to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete. On
-a thread shared with you the last item is Leave (`shared`). Once the thread is shared, Share reads
+to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Mark as
+unread · Stop · Resolve · Delete. On a thread shared with you the last item is Leave (`shared`). Once the thread is shared, Share reads
 "Shared with 2 people" (`sharedWith`); a favourite reads "Remove from favourites"; Notify me when
 done carries its check while it is on (`notify`). There are no Mute items.
 
 An item shows only when its callback is given, so a host that may not offer an action leaves its
 callback out. Delete asks nothing: the host deletes and shows a 10 s Undo toast ("Thread deleted").
+
+Pass `onStop` only while the agent works and `onResolvedChange` only while it rests; a resolved
+thread (`resolved`) reads Reopen. Rows only one host has ("View run") go in `extra`, after Thread
+details.
+
 The trigger is a ghost `icon-sm` ⋯ named "Thread actions"; pass `trigger` for another.
 
 <ComponentPreview
@@ -49,6 +58,15 @@ The trigger is a ghost `icon-sm` ⋯ named "Thread actions"; pass `trigger` for 
 />
 
 ## Examples
+
+### While the agent works
+
+Stop shows, Resolve waits, and the host's own row sits after Thread details.
+
+<ComponentPreview
+  name="threadActionsMenuWorking"
+  file="components/preview/thread-actions-menu.tsx"
+/>
 
 ### A temporary thread
 

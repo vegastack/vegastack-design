@@ -1,0 +1,65 @@
+---
+title: Repeat Chip
+description: A task's repeat in words, as the trigger that sets it or opens its settings.
+audience: public
+registry: repeat-chip
+status: stable
+since: 0.184.0
+a11y: named button that says the rule and what a press does
+preview: repeatChip
+---
+
+## Install
+
+<InstallSteps name="repeat-chip" />
+
+## Usage
+
+```tsx
+import { RepeatChip } from "@/components/ui/repeat-chip";
+
+<RepeatChip
+  face="live"
+  sentence="Every week on Wednesday"
+  onClick={openSettings}
+/>;
+```
+
+The chip says how the repeat stands. While nothing repeats, a press opens a popover with
+[Recurrence Picker](/docs/components/recurrence-picker), which holds the presets, the custom editor
+and the next dates; while it repeats, the press opens the repeat's settings.
+
+<ComponentPreview name="repeatChip" file="components/preview/repeat-chip.tsx" />
+
+## Examples
+
+### Faces
+
+`none` and `ended` are muted. `stopped` is amber: something stopped the repeat and it needs someone.
+
+<ComponentPreview
+  name="repeatChipFaces"
+  file="components/preview/repeat-chip.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/repeat-chip.tsx"
+  name="RepeatChipProps"
+/>
+
+## Accessibility
+
+- A button named by its words and what a press does: "Every week on Wednesday. Open repeat
+  settings".
+- As a popover's trigger it carries `aria-expanded` from the popover.
+
+<StatesTested name="repeat-chip" />
+
+## Do / Don't
+
+<DoDont
+  do="Write the rule as a sentence: Every week on Wednesday."
+  dont="Show a rule string, or a repeat icon with no words."
+/>

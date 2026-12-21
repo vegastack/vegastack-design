@@ -403,3 +403,6 @@ export * from "./day-toggle-group";
 export * from "./connect-notice";
 export * from "./marquee";
 export * from "./download-01";
+export * from "./suggested";
+export * from "./people-row";
+export * from "./repeat-chip";

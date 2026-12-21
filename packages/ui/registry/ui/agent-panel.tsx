@@ -250,6 +250,8 @@ export interface AgentStateBadgeProps extends Omit<
  *
  * @example <AgentStateBadge state="working" />
  * @example <AgentStateBadge state="needs-you" iconOnly />
+ *
+ * @deprecated Use `AgentActivity` (`agent` for the face in its state ring). Kept until the pages move.
  */
 export function AgentStateBadge({
   state,

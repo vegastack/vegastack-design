@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a12bd55a6fdba795131b857bef0614980f3afed6475422e80d437c29aab55aeb",
+  "contractSha256": "2b7bb1402b4dda8457d56b636a3285cd8622248dd0d119ef4cd30c0edfed47f7",
   "expectedCounts": {
-    "totalRegistryItems": 996,
-    "components": 382,
+    "totalRegistryItems": 999,
+    "components": 385,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -368,6 +368,39 @@
         "packages/ui/registry/ui/board-card.tsx"
       ],
       "docsSlug": "/docs/components/board-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "suggested",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/suggested.tsx"
+      ],
+      "docsSlug": "/docs/components/suggested",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "people-row",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/people-row.tsx"
+      ],
+      "docsSlug": "/docs/components/people-row",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "repeat-chip",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/repeat-chip.tsx"
+      ],
+      "docsSlug": "/docs/components/repeat-chip",
       "contractStatus": "reconciled"
     },
     {

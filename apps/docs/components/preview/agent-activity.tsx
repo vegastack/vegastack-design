@@ -144,6 +144,9 @@ export function agentActivityStates(): ReactNode {
       <div data-activity-state="working">
         <AgentActivity state="working" label="Reading 3 files" />
       </div>
+      <div data-activity-state="queued">
+        <AgentActivity state="queued" />
+      </div>
       <div data-activity-state="needs-you">
         <AgentActivity state="needs-you" />
       </div>
@@ -238,6 +241,30 @@ export function agentActivitySizes(): ReactNode {
           agent={{ name: "Iris" }}
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** An agent on a record: its face in a state ring, with the words or on its own. */
+export function agentActivityRing(): ReactNode {
+  const sales = { name: "Sales agent" };
+  const quote = { name: "Quote check" };
+  return (
+    <Wrapper className="flex-col items-start gap-3 text-small">
+      <AgentActivity state="working" agent={sales} label="Drafting the quote" />
+      <AgentActivity
+        state="working"
+        agent={sales}
+        showName
+        label="Drafting the quote"
+      />
+      <AgentActivity state="needs-you" agent={sales} showName />
+      <AgentActivity state="queued" agent={quote} label="After Sales agent" />
+      <span className="flex items-center gap-2">
+        <AgentActivity size="mark" state="working" agent={sales} />
+        <AgentActivity size="mark" state="needs-you" agent={quote} />
+        <AgentActivity size="mark" state="idle" agent={{ name: "Atlas" }} />
+      </span>
     </Wrapper>
   );
 }

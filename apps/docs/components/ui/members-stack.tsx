@@ -1,4 +1,4 @@
-// @vegastack members-stack@0.183.0 sha256-3ZmMZ5qiheNiZWdnoU2KI8fYQGMqN9cPXQ2X3c2pOFk=
+// @vegastack members-stack@0.183.0 sha256-o9sqOOhsqwf5X/IaaNQzyX+8ciPATyB8gVD4PouM/qU=
 
 "use client";
 
@@ -98,6 +98,22 @@ const TUCKED_INITIALS: Record<MembersStackSize, string> = {
   24: "[&_[data-slot=person-avatar-initials]]:translate-x-1 rtl:[&_[data-slot=person-avatar-initials]]:-translate-x-1",
   20: "[&_[data-slot=person-avatar-initials]]:translate-x-[3px] rtl:[&_[data-slot=person-avatar-initials]]:-translate-x-[3px]",
 };
+
+/**
+ * The classes that tuck one face under the face before it, first on top: a mask cut-out that reads
+ * as the surface's colour on any fill. For a stack that draws its own faces (`PeopleRow`'s agents in
+ * their state ring); every other stack is a `MembersStack`.
+ *
+ * @example
+ * <span className={cn("inline-flex", i > 0 && membersTuck(20))}>{face}</span>
+ */
+export function membersTuck(size: MembersStackSize): string {
+  return cn(
+    "inline-flex shrink-0 rounded-full",
+    TUCK[size],
+    TUCKED_INITIALS[size],
+  );
+}
 
 /** The face's `PersonAvatar` step for each stack size. */
 const STEP = { 24: "sm", 20: "xs" } as const;
@@ -267,11 +283,7 @@ function AssigneeStack({
           {shown.map((person, i) => (
             <span
               key={`${person.id ?? person.name}-${i}`}
-              className={cn(
-                "inline-flex shrink-0 rounded-full",
-                TUCK[size],
-                TUCKED_INITIALS[size],
-              )}
+              className={membersTuck(size)}
             >
               <PersonAvatar person={person} size={STEP[size]} />
             </span>

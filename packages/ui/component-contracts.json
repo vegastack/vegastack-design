@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 996,
-    "components": 382,
+    "totalRegistryItems": 999,
+    "components": 385,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -25,7 +25,7 @@
     "Forms/editing": 68,
     "Navigation/layout": 32,
     "Overlays": 34,
-    "Data display": 107,
+    "Data display": 110,
     "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
@@ -311,7 +311,10 @@
       "scan-review",
       "place-card",
       "update-stream",
-      "hero-band"
+      "hero-band",
+      "suggested",
+      "people-row",
+      "repeat-chip"
     ],
     "Content/marketing": [
       "alert",
@@ -7891,6 +7894,278 @@
       }
     },
     {
+      "name": "suggested",
+      "phone": "planned",
+      "copy": {
+        "start": "Start",
+        "dismiss": "Dismiss",
+        "suggested": "Suggested",
+        "collapse": "Collapse",
+        "needsYou": "Needs you"
+      },
+      "registryType": "registry:ui",
+      "title": "Suggested",
+      "summary": "What an agent proposes on the Tasks board: a dashed card with who proposed it, why, its place, Start and Dismiss; the quiet lane they sit in, which folds to a rail saying how many wait; and the Needs you chip that quietens the rest of the board.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/suggested.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "open",
+            "folded",
+            "empty",
+            "pending-start",
+            "pending-dismiss",
+            "faded",
+            "needs-pressed",
+            "needs-zero"
+          ],
+          "evidence": "packages/ui/registry/ui/suggested.tsx + packages/ui/registry/ui/suggested.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": [
+            "group-named-by-title",
+            "focus-follows-fold",
+            "toggle-pressed"
+          ],
+          "evidence": "packages/ui/registry/ui/suggested.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "folded", "faded", "pressed", "loading"],
+          "evidence": "packages/ui/registry/ui/suggested.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The title and reason stop at two lines and the place truncates; the rail is 40px wide."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/suggested",
+      "registryDependencies": [
+        "@vegastack/agent-face",
+        "@vegastack/button",
+        "@vegastack/person-avatar",
+        "@vegastack/toggle",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "suggested",
+      "dataAttributes": {},
+      "invariants": [
+        "Keyboard focus moves between the rail and the fold button when the lane folds or opens",
+        "A press in flight can't run twice, and a faded card takes no input"
+      ],
+      "testFiles": ["packages/ui/registry/ui/suggested.test.tsx"]
+    },
+    {
+      "name": "people-row",
+      "phone": "AppPeopleRow",
+      "copy": {
+        "assignee": "Assignee",
+        "nobody": "Nobody",
+        "contributors": "Contributors",
+        "add": "Add"
+      },
+      "registryType": "registry:ui",
+      "title": "People Row",
+      "summary": "A task's Assignee and Contributors on one line under its title, faces first: each group is a chip that opens the host's picker, agents wear their state ring, and it wraps instead of clipping.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/people-row.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "assigned",
+            "nobody",
+            "contributors",
+            "overflow",
+            "empty",
+            "read-only",
+            "editable",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-field-buttons", "read-only-img-name"],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "agent-ring", "loading"],
+          "evidence": "packages/ui/registry/ui/people-row.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The groups wrap as whole pairs; a long name truncates inside its chip."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/people-row",
+      "registryDependencies": [
+        "@vegastack/agent-activity",
+        "@vegastack/button",
+        "@vegastack/members-stack",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card",
+        "@vegastack/skeleton",
+        "@vegastack/tooltip"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "people-row",
+      "dataAttributes": {}
+    },
+    {
+      "name": "repeat-chip",
+      "phone": "AppRepeatChip",
+      "copy": {
+        "none": "Doesn't repeat",
+        "live": "Repeats",
+        "stopped": "Stopped repeating",
+        "ended": "Ended"
+      },
+      "registryType": "registry:ui",
+      "title": "Repeat Chip",
+      "summary": "A task's repeat in words and the trigger that changes it: doesn't repeat, the rule in a sentence, stopped (amber, it needs someone), or ended.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/repeat-chip.tsx"],
+      "publicSymbols": [],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["none", "live", "stopped", "ended"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-button"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "muted", "stopped-amber"],
+          "evidence": "packages/ui/registry/ui/repeat-chip.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The sentence truncates; the chip is never wider than its container."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/repeat-chip",
+      "registryDependencies": ["@vegastack/button"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0",
+        "lucide-react@^1.47.0"
+      ],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "repeat-chip",
+      "dataAttributes": {}
+    },
+    {
       "name": "brand-logo",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -14311,11 +14586,15 @@
         "exportThread": "Export thread",
         "saveTo": "Save to…",
         "threadDetails": "Thread details",
-        "threadActions": "Thread actions"
+        "threadActions": "Thread actions",
+        "markAsUnread": "Mark as unread",
+        "stop": "Stop",
+        "resolve": "Resolve",
+        "reopen": "Reopen"
       },
       "registryType": "registry:ui",
       "title": "Thread Actions Menu",
-      "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
+      "summary": "A thread page's one ⋯ in a fixed order: Rename · Add to favourites · Notify me when done · Share · Export thread · Save to… · Thread details · Mark as unread · Stop · Resolve · Delete (Leave when shared); a temporary thread hides what it can't do and an item without its callback is not shown.",
       "status": "preview",
       "since": "0.183.0",
       "family": "chat",
@@ -14361,7 +14640,10 @@
             "shared",
             "favourite",
             "notify-on",
-            "items-gated-by-callback"
+            "items-gated-by-callback",
+            "working",
+            "resolved",
+            "host-rows"
           ],
           "evidence": "packages/ui/registry/ui/thread-actions-menu.tsx"
         },
@@ -68674,18 +68956,19 @@
     },
     {
       "name": "agent-activity",
-      "phone": "planned",
+      "phone": "AppAgentActivity",
       "copy": {
         "idle": "Ready",
         "thinking": "Thinking",
         "working": "Working",
         "needsYou": "Needs you",
         "done": "Done",
-        "failed": "Didn't finish"
+        "failed": "Didn't finish",
+        "queued": "Queued"
       },
       "registryType": "registry:ui",
       "title": "Agent Activity",
-      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line or the face itself, breathing with a presence dot at its corner.",
+      "summary": "What an agent is doing, said one way everywhere (R15): Pulse while it thinks, Strike and the real step while it works, a still clock while queued, a still ✋ and Needs you, one settle when done, a still mark when it failed; a dot, an inline line, its small face in a state ring, or the face itself, breathing with a presence dot at its corner.",
       "status": "preview",
       "since": "0.174.0",
       "family": "chat",
@@ -68774,6 +69057,7 @@
               "idle",
               "thinking",
               "working",
+              "queued",
               "needs-you",
               "done",
               "failed"
@@ -68787,10 +69071,10 @@
         "dimensions": [
           {
             "name": "size",
-            "values": ["dot", "inline", "face"]
+            "values": ["dot", "inline", "mark", "face"]
           }
         ],
-        "rationale": "A bare mark, the mark with words, or the agent's face, breathing with a presence dot."
+        "rationale": "A bare dot, the mark with words, the agent's face in its state ring, or the face at work, breathing with a presence dot."
       },
       "states": {
         "behavior": {
@@ -68804,7 +69088,8 @@
             "done-settle",
             "failed",
             "arrived",
-            "step-change"
+            "step-change",
+            "queued"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
         },
@@ -68827,7 +69112,8 @@
             "done",
             "failed",
             "face",
-            "reduced-motion-still-mark"
+            "reduced-motion-still-mark",
+            "state-ring"
           ],
           "evidence": "packages/ui/registry/ui/agent-activity.tsx"
         }
@@ -68855,7 +69141,8 @@
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
-        "@vegastack/design@^0.45.0"
+        "@vegastack/design@^0.45.0",
+        "lucide-react@^1.47.0"
       ],
       "coverage": {
         "source": "required",

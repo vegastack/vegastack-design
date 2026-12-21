@@ -384,6 +384,9 @@
     "status-picker",
     "svg-block",
     "touchpoint-item",
-    "marquee"
+    "marquee",
+    "suggested",
+    "people-row",
+    "repeat-chip"
   ]
 }

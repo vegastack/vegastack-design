@@ -123,6 +123,8 @@ export interface ContributorRowProps extends Omit<
  *   onRemove={remove}
  *   removeLabel="Remove Priya Raman"
  * />
+ * @deprecated Use `PeopleRow` for the Contributors and `AgentActivity` (`agent`, `showName`) for an
+ * agent's line. Kept until the Tasks page moves.
  */
 export function ContributorRow({
   who,
@@ -293,6 +295,8 @@ export interface ContributorSummaryProps extends Omit<
  *     { name: <AgentName agent={atlas} />, state: "queued" },
  *   ]}
  * />
+ * @deprecated Use `PeopleRow` for the Contributors and `AgentActivity` (`agent`, `showName`) for an
+ * agent's line. Kept until the Tasks page moves.
  */
 export function ContributorSummary({
   items,
