@@ -42226,7 +42226,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -42275,7 +42275,12 @@
           ],
           "cssVariables": []
         }
-      }
+      },
+      "testFiles": ["packages/ui/registry/ui/member-list.test.tsx"],
+      "invariants": [
+        "A locked row offers no role menu and no Remove",
+        "Someone who cannot manage the list can only leave it"
+      ]
     },
     {
       "name": "members-stack",
