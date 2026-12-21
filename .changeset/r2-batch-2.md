@@ -4,7 +4,7 @@
 "@vegastack/design": patch
 ---
 
-🔑 **The pages outside the app, and drawings at any size.**
+🧩 **The pages outside the app, and drawings at any size.**
 
 - `SignedOutFrame` is new: the one frame for signing in, a new password, a second step, a connection or an unsubscribe. `SignedOutMoment` is its drawing and line, `SignedOutPanel` the title and form, `SignedOutPanelSkeleton` the wait. The Login block uses it.
 - `OneTimeCodeInput` is new: a six-digit code in one field. A code pastes with the words and spaces around it, a phone offers it from the message, and the `Field`'s label and error reach it.

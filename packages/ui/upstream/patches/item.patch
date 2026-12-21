@@ -60,7 +60,7 @@
 #   LAY-20: a `flush` ItemGroup bleeds `-mx-2` with `gap-px`, and its rows pad `px-2` on
 #     `rounded-md`, so a row's fill stops 8px inside the card.
 diff --git a/item.tsx b/item.tsx
-index edb2ea3..2030d6c 100644
+index edb2ea3..49d4d3f 100644
 --- a/item.tsx
 +++ b/item.tsx
 @@ -1,23 +1,100 @@
@@ -336,7 +336,7 @@ index edb2ea3..2030d6c 100644
  }
  
  function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -117,48 +251,328 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -117,48 +251,336 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="item-content"
        className={cn(
@@ -476,7 +476,10 @@ index edb2ea3..2030d6c 100644
 +const LONG_PRESS_SLOP = 10;
 +/** The compatibility mouse events a touch's release can send after a long press. */
 +const SWALLOWED = ["mousedown", "mouseup", "click"] as const;
-+/** A row's own controls: a long press that starts on one is that control's, not the row's. */
++/**
++ * A row's own controls: a long press that starts on one is that control's, not the row's. A
++ * control that is the row itself (a full-size trigger over it) says so with `data-row-trigger`.
++ */
 +const ROW_CONTROLS =
 +  'button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="menuitem"], [contenteditable="true"], [contenteditable=""]';
 +
@@ -516,7 +519,12 @@ index edb2ea3..2030d6c 100644
 +      if (box.current?.closest("[data-long-press]")) return false;
 +      const control =
 +        target instanceof Element ? target.closest(ROW_CONTROLS) : null;
-+      return !control || control.contains(row) || !row.contains(control);
++      return (
++        !control ||
++        control.matches("[data-row-trigger]") ||
++        control.contains(row) ||
++        !row.contains(control)
++      );
 +    };
 +    const fire = () => {
 +      cancel();
@@ -679,7 +687,7 @@ index edb2ea3..2030d6c 100644
  }
  
  function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -167,11 +581,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -167,11 +589,11 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-header"
        className={cn(
          "flex basis-full items-center justify-between gap-2",
@@ -693,7 +701,7 @@ index edb2ea3..2030d6c 100644
  }
  
  function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -180,22 +594,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -180,22 +602,124 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="item-footer"
        className={cn(
          "flex basis-full items-center justify-between gap-2",

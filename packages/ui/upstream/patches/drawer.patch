@@ -72,10 +72,10 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..bdd4959 100644
+index 42d7186..c12aa84 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
-@@ -1,42 +1,169 @@
+@@ -1,42 +1,175 @@
 -"use client"
 +"use client";
  
@@ -176,6 +176,7 @@ index 42d7186..bdd4959 100644
 +  defaultOpen = false,
 +  dirty = false,
 +  discard,
++  narrow = "bottom",
 +  actionsRef,
 +  onOpenChange,
 +  children,
@@ -196,6 +197,11 @@ index 42d7186..bdd4959 100644
 +   * @default { title: "Discard changes?", confirmLabel: "Discard", cancelLabel: "Keep editing" }
 +   */
 +  discard?: DrawerDiscard;
++  /**
++   * A side drawer below 640px: `bottom` opens it from the bottom with a grab handle (a form);
++   * `side` keeps it at its edge (a phone's navigation). @default "bottom"
++   */
++  narrow?: "bottom" | "side";
  }) {
 -  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
 -  const contextValue = React.useMemo(
@@ -225,7 +231,7 @@ index 42d7186..bdd4959 100644
    )
 +    setLocked({ phone: viewportPhone, measured });
 +  const phone =
-+    (panel || swipeDirection === "down") &&
++    ((panel && narrow === "bottom") || swipeDirection === "down") &&
 +    (open ? locked.phone : viewportPhone);
 +  const direction = phone ? "down" : swipeDirection;
 +  const handle = showSwipeHandle ?? phone;
@@ -264,7 +270,7 @@ index 42d7186..bdd4959 100644
  
    return (
      <DrawerContext.Provider value={contextValue}>
-@@ -44,23 +171,57 @@ function Drawer({
+@@ -44,23 +177,57 @@ function Drawer({
          data-slot="drawer"
          modal={modal}
          snapPoints={snapPoints}
@@ -329,7 +335,7 @@ index 42d7186..bdd4959 100644
  }
  
  function DrawerOverlay({
-@@ -70,13 +231,14 @@ function DrawerOverlay({
+@@ -70,13 +237,14 @@ function DrawerOverlay({
    return (
      <DrawerPrimitive.Backdrop
        data-slot="drawer-overlay"
@@ -347,7 +353,7 @@ index 42d7186..bdd4959 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +250,280 @@ function DrawerSwipeHandle({
+@@ -88,102 +256,280 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -685,7 +691,7 @@ index 42d7186..bdd4959 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +532,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +538,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -699,7 +705,7 @@ index 42d7186..bdd4959 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +549,105 @@ function DrawerDescription({
+@@ -209,11 +555,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -806,7 +812,7 @@ index 42d7186..bdd4959 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +655,13 @@ export {
+@@ -221,7 +661,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

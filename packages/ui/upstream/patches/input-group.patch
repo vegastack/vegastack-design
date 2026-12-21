@@ -59,7 +59,7 @@
 #     variant, so `cn` drops it: a disabled input is `:read-only` too, and that fill drew a second
 #     band inside a disabled group (polish final5, chip-input-5).
 diff --git a/input-group.tsx b/input-group.tsx
-index 2e3e7cd..72252ac 100644
+index 2e3e7cd..c44c516 100644
 --- a/input-group.tsx
 +++ b/input-group.tsx
 @@ -1,36 +1,55 @@
@@ -206,7 +206,7 @@ index 2e3e7cd..72252ac 100644
  }
  
  function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
-@@ -109,27 +130,53 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+@@ -109,43 +130,91 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
      <span
        className={cn(
          "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
@@ -266,9 +266,35 @@ index 2e3e7cd..72252ac 100644
  }
  
  function InputGroupTextarea({
-@@ -140,12 +187,12 @@ function InputGroupTextarea({
+   className,
++  typePlaceholder,
++  placeholder,
++  onFocus,
++  onBlur,
+   ...props
+-}: React.ComponentProps<"textarea">) {
++}: React.ComponentProps<"textarea"> & {
++  /**
++   * The person's own example asks, typed one after another while the field is empty and unfocused,
++   * as `InputGroupInput` does. No examples, `placeholder`. @default undefined
++   */
++  typePlaceholder?: TypingExamples;
++}) {
++  const [focused, setFocused] = React.useState(false);
++  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
++  const typed = useTypingPlaceholder(examples, { paused: focused });
+   return (
      <Textarea
        data-slot="input-group-control"
++      placeholder={examples.length ? typed : placeholder}
++      onFocus={(event) => {
++        setFocused(true);
++        onFocus?.(event);
++      }}
++      onBlur={(event) => {
++        setFocused(false);
++        onBlur?.(event);
++      }}
        className={cn(
 -        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
 -        className
@@ -282,7 +308,7 @@ index 2e3e7cd..72252ac 100644
  }
  
  export {
-@@ -155,4 +202,4 @@ export {
+@@ -155,4 +224,4 @@ export {
    InputGroupText,
    InputGroupInput,
    InputGroupTextarea,
