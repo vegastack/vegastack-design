@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.183.0 sha256-l+bvo8AruO3l7lWmaeoYWChzQNLHf6hzjiMrydL4On0=
+// @vegastack hero-surface@0.183.0 sha256-OKpOHd2OHFyMWR8kYnU0HTJ1POvs7HUkZj6Vc8ZtbzA=
 
 "use client";
 
@@ -95,12 +95,34 @@ export function HeroSurface({
     };
   }, [animated]);
 
+  const element = React.isValidElement<React.PropsWithChildren>(render)
+    ? render
+    : undefined;
+  const content = (
+    <>
+      {/* The ground is its own layer behind the content: the host's own background, `::before` and
+          `::after` stay the host's. */}
+      <span
+        ref={ground}
+        aria-hidden="true"
+        data-slot="hero-surface-ground"
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-1 m-0 rounded-[inherit] border-0",
+          VARIANT[variant],
+          variant === "aurora" && TONE[tone],
+          !moving && "before:animate-none after:animate-none",
+        )}
+      />
+      {children ?? element?.props.children}
+    </>
+  );
+
   return useRender({
     defaultTagName: "div",
     ref,
-    // The element's own children move beside the ground; left on it, they would replace the ground.
-    render: React.isValidElement<React.PropsWithChildren>(render)
-      ? React.cloneElement(render, { children: undefined })
+    // A render element's own `children` win the merge, even when undefined, so it carries the ground.
+    render: element
+      ? React.cloneElement(element, { children: content })
       : render,
     props: mergeProps<"div">(
       {
@@ -112,27 +134,7 @@ export function HeroSurface({
       },
       {
         ...props,
-        // The ground is its own layer behind the content: the host's own background, `::before` and
-        // `::after` stay the host's.
-        children: (
-          <>
-            <span
-              ref={ground}
-              aria-hidden="true"
-              data-slot="hero-surface-ground"
-              className={cn(
-                "pointer-events-none absolute inset-0 -z-1 m-0 rounded-[inherit] border-0",
-                VARIANT[variant],
-                variant === "aurora" && TONE[tone],
-                !moving && "before:animate-none after:animate-none",
-              )}
-            />
-            {children ??
-              (React.isValidElement<React.PropsWithChildren>(render)
-                ? render.props.children
-                : undefined)}
-          </>
-        ),
+        children: content,
       },
     ),
     state: {

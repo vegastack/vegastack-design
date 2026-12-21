@@ -29390,7 +29390,7 @@
         "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-l+bvo8AruO3l7lWmaeoYWChzQNLHf6hzjiMrydL4On0="
+        "integrity": "sha256-OKpOHd2OHFyMWR8kYnU0HTJ1POvs7HUkZj6Vc8ZtbzA="
       }
     },
     {
