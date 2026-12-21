@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-yOgfe9qxHZ5c8G3BQ57aMIBD46JOL5fYaqMT4tYDdcU=
+// @vegastack shell@0.183.0 sha256-MAqG3EsyWq3iGifAvu7/oayBMJHgylEhYF9zIewydqA=
 
 "use client";
 
@@ -954,7 +954,10 @@ const ReactViewTransition = ((React as unknown as Record<string, unknown>)
  * React runs a `<ViewTransition>` for every transition that changes what's inside it: a refresh, a
  * revalidation, a Suspense reveal. So it names the page only in the commit where `routeKey`
  * changed, and drops the name right after; everything else is `none`, which starts no view
- * transition at all.
+ * transition at all. `Shell` renders it; an app with its own frame can use it around its page.
+ *
+ * @example
+ * <ShellPageTransition routeKey={pathname}>{children}</ShellPageTransition>
  */
 export function ShellPageTransition({
   routeKey,

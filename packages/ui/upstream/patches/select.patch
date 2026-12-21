@@ -81,10 +81,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..ee33aae 100644
+index e8a22e1..a8050bf 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,20 +1,119 @@
+@@ -1,20 +1,217 @@
 -"use client"
 +"use client";
  
@@ -95,7 +95,7 @@ index e8a22e1..ee33aae 100644
 +import * as React from "react";
 +import { Select as SelectPrimitive } from "@base-ui/react/select";
 +import { cva } from "class-variance-authority";
-+import { cn, FLOATING } from "@vegastack/design";
++import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 +import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 +import { Button } from "@/components/ui/button";
 +import { Spinner } from "@/components/ui/spinner";
@@ -112,7 +112,7 @@ index e8a22e1..ee33aae 100644
 +
 +// `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
 +// with the first select that searches, so a plain select never carries it. Server rendering draws
-+// it in place, and until its code arrives the trigger's box keeps its place.
++// it in place; mounted in the browser, a closed plain select stands in until its code arrives.
 +const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
 +  import("@/components/ui/searchable-select").then((m) => ({
 +    default: m.SearchableSelect,
@@ -127,6 +127,119 @@ index e8a22e1..ee33aae 100644
 +  /** A search field in the popup, over a data-fed list (`items`, `itemToStringLabel`, `itemToKey`). */
 +  search: true;
 +};
++
++type PickerProps = SearchableSelectProps<unknown, boolean | undefined>;
++/** What a reader did on the stand-in, replayed on the picker when it takes over. */
++type Intent = { focused: boolean; opened: boolean };
++
++/** Runs once its Suspense boundary shows its content, after the picker is in the page. */
++function OnShown({ run }: { run: () => void }) {
++  React.useLayoutEffect(run, [run]);
++  return null;
++}
++
++/** `Select search`: the picker, with a stand-in that already works in a form while it loads. */
++function SearchSelect({ ref, ...props }: PickerProps) {
++  const trigger = React.useRef<HTMLButtonElement | null>(null);
++  const intent = React.useRef<Intent>({ focused: false, opened: false });
++  const setTrigger = React.useMemo(() => mergeRefs(trigger, ref), [ref]);
++  const replay = React.useCallback(() => {
++    const { focused, opened } = intent.current;
++    intent.current = { focused: false, opened: false };
++    if (focused) trigger.current?.focus({ preventScroll: true });
++    if (opened) trigger.current?.click();
++  }, []);
++  return (
++    <React.Suspense
++      fallback={<SelectStandIn {...props} ref={setTrigger} intent={intent} />}
++    >
++      <LazySearchableSelect {...props} ref={setTrigger} />
++      <OnShown run={replay} />
++    </React.Suspense>
++  );
++}
++
++/**
++ * The picker's trigger before the picker is here: a closed plain select, so the field's label and
++ * id, the value it posts and `required` hold from the first frame.
++ */
++function SelectStandIn({
++  intent,
++  ...props
++}: PickerProps & { intent: React.RefObject<Intent> }) {
++  const {
++    value,
++    multiple,
++    itemToKey,
++    itemToStringLabel: label,
++    countLabel = (n) => `${n} selected`,
++    placeholder = "Select an option",
++    renderTrigger,
++    renderTriggerValue,
++    renderTriggerContent,
++    variant = "outline",
++    "data-slot": slot = "searchable-select",
++  } = props;
++  const list = (
++    Array.isArray(value) ? value : value == null ? [] : [value]
++  ) as unknown[];
++  const keys = list.map(itemToKey);
++  const text =
++    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
++  const face =
++    renderTriggerContent?.(list) ??
++    renderTriggerValue?.(list) ??
++    (text || placeholder);
++  return (
++    <div
++      ref={props.rootRef}
++      data-slot={slot}
++      className={cn(
++        "relative min-w-0",
++        variant === "ghost" ? "w-fit" : "w-full",
++        props.containerClassName,
++      )}
++    >
++      <SelectPrimitive.Root
++        open={false}
++        onOpenChange={(open) => {
++          if (open) intent.current.opened = true;
++        }}
++        multiple={multiple}
++        value={multiple ? keys : (keys[0] ?? null)}
++        name={props.name}
++        required={props.required}
++        disabled={props.disabled}
++      >
++        <SelectTrigger
++          ref={props.ref}
++          id={props.id}
++          data-slot={`${slot}-trigger`}
++          aria-label={props["aria-label"]}
++          aria-invalid={props["aria-invalid"]}
++          aria-describedby={props["aria-describedby"]}
++          size={props.size}
++          variant={variant}
++          wrap={props.wrap}
++          className={cn(props.flat && "border-transparent", props.className)}
++          onFocus={() => (intent.current.focused = true)}
++          onBlur={() => (intent.current.focused = false)}
++          {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
++        >
++          <span
++            className={cn(
++              "min-w-0",
++              !props.wrap && "truncate",
++              list.length === 0 && "text-muted-foreground",
++            )}
++          >
++            {face}
++          </span>
++        </SelectTrigger>
++      </SelectPrimitive.Root>
++    </div>
++  );
++}
 +
 +/**
 + * `Select` — the root of a select (Base UI's `Select.Root`, composed with `SelectTrigger`,
@@ -155,22 +268,7 @@ index e8a22e1..ee33aae 100644
 +): React.JSX.Element {
 +  if (props.search) {
 +    const { search: _search, ...rest } = props;
-+    return (
-+      <React.Suspense
-+        fallback={
-+          <div
-+            aria-hidden="true"
-+            className={cn(
-+              "w-full",
-+              rest.size === "sm" ? "h-7" : "h-8",
-+              rest.className,
-+            )}
-+          />
-+        }
-+      >
-+        <LazySearchableSelect {...rest} />
-+      </React.Suspense>
-+    );
++    return <SearchSelect {...rest} />;
 +  }
 +  const { search: _search, ...rest } = props;
 +  return <SelectPrimitive.Root {...rest} />;
@@ -212,7 +310,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-@@ -24,24 +123,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+@@ -24,24 +221,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
        className={cn("flex flex-1 text-start", className)}
        {...props}
      />
@@ -254,7 +352,7 @@ index e8a22e1..ee33aae 100644
        )}
        {...props}
      >
-@@ -52,7 +164,7 @@ function SelectTrigger({
+@@ -52,7 +262,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -263,7 +361,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectContent({
-@@ -63,12 +175,43 @@ function SelectContent({
+@@ -63,12 +273,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -308,7 +406,7 @@ index e8a22e1..ee33aae 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +220,61 @@ function SelectContent({
+@@ -77,21 +318,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -376,7 +474,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectLabel({
-@@ -101,10 +284,10 @@ function SelectLabel({
+@@ -101,10 +382,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -389,7 +487,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectItem({
-@@ -112,27 +295,31 @@ function SelectItem({
+@@ -112,27 +393,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -440,7 +538,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +329,13 @@ function SelectSeparator({
+@@ -142,10 +427,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -456,7 +554,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +347,13 @@ function SelectScrollUpButton({
+@@ -157,14 +445,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -474,7 +572,7 @@ index e8a22e1..ee33aae 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +365,13 @@ function SelectScrollDownButton({
+@@ -176,14 +463,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -492,7 +590,7 @@ index e8a22e1..ee33aae 100644
  }
  
  export {
-@@ -197,4 +385,69 @@ export {
+@@ -197,4 +483,69 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

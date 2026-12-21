@@ -24,7 +24,7 @@
 | A count jumps                                              | `motion-number` with a `key`                                      |
 | 500ms fades on docs Ask, specs step, notes section         | the matching token (`state` for a fold, `quick` for a popup)      |
 | Side panel tweening `width`                                | translate an overlay or snap docked; `panel` in, `quick-exit` out |
-| Hover lift (translateY -2px + shadow) on cards             | none; hover lifts the **tone** one step, not the card             |
+| Hover lift (translateY -2px + shadow) on cards             | none; hover is a background fill only (MOT-20)                    |
 | Celebration confetti when a task is done                   | strike then collapse; no celebration                              |
 | List re-sorts animate after a filter change                | none: sort and filter results never animate                       |
 | A spinner with a "…" text loop                             | `TextSpinner` (Strike/Pulse); under reduced motion a still `…`    |

@@ -1,4 +1,4 @@
-// @vegastack searchable-select@0.183.0 sha256-dTSP7BEQCpquG6mLsSNiRl3eIISkQ57RUdVUbVo/9go=
+// @vegastack searchable-select@0.183.0 sha256-6AvsFDAWLaUXa2Ojwh5ZmFrXkUlXoc/UiAlu3Jze4mk=
 
 "use client";
 
@@ -1294,4 +1294,4 @@ export function SearchableSelect<
 }
 
 // The person row is defined with `Select` (DS-2.29), so a plain select never loads this picker.
-export { PersonOption, type PersonOptionProps };
+export { PersonOption, type PersonOptionProps } from "@/components/ui/select";

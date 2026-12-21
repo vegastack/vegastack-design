@@ -1,4 +1,4 @@
-// @vegastack home@0.183.0 sha256-NQNkKPO9bIljl0BCLyhueZLA/1rYJD7jWHRDFOn55oE=
+// @vegastack home@0.183.0 sha256-Z8x+A+FZAEmYmvLhZ4K99hSfYNEeuIyVPdSerw5dYVI=
 
 "use client";
 
@@ -553,15 +553,11 @@ export function ConversationOpening({
   );
 }
 
-// The card's tone lives on `::before`, so hover can widen it 4px each side on the inline axis
-// while the card's own box, and every neighbour, stays put; still under reduced motion. The tone
-// carries BRD-14's surface edge with it (the step alone is too small on the page).
+// `data-surface` draws the tone's edge (BRD-14); hover and keyboard focus change the fill only (MOT-20).
 const STARTER = [
-  "group/starter relative isolate flex w-full min-w-0 flex-col items-start gap-3 p-3 text-start no-underline outline-none",
-  "before:absolute before:inset-0 before:-z-10 before:rounded-card before:bg-surface before:outline before:outline-1 before:-outline-offset-1 before:outline-surface-edge before:transition-[inset,box-shadow] before:duration-quick before:ease-enter",
-  "hover:before:-inset-x-1 hover:before:shadow-sm hover:before:layer-hover focus-visible:before:-inset-x-1 focus-visible:before:shadow-sm focus-visible:before:layer-focus",
-  "motion-reduce:before:transition-none motion-reduce:hover:before:inset-x-0 motion-reduce:focus-visible:before:inset-x-0",
+  "group/starter flex w-full min-w-0 flex-col items-start gap-3 rounded-card bg-surface p-3 text-start no-underline",
 ].join(" ");
+const STARTER_FILL = "state-layer focus-visible:layer-focus";
 
 function StarterCard({ starter }: { starter: ConversationStarter }) {
   const content = (
@@ -590,7 +586,7 @@ function StarterCard({ starter }: { starter: ConversationStarter }) {
   // Neither a callback nor a link: the card reads as content, never as a button that does nothing.
   if (!starter.onSelect && !starter.href)
     return (
-      <div data-slot="conversation-starter" className={STARTER}>
+      <div data-slot="conversation-starter" data-surface="" className={STARTER}>
         {content}
       </div>
     );
@@ -599,7 +595,8 @@ function StarterCard({ starter }: { starter: ConversationStarter }) {
       <AppLink
         href={starter.href}
         data-slot="conversation-starter"
-        className={STARTER}
+        data-surface=""
+        className={cn(STARTER, STARTER_FILL)}
       >
         {content}
       </AppLink>
@@ -608,8 +605,9 @@ function StarterCard({ starter }: { starter: ConversationStarter }) {
     <button
       type="button"
       data-slot="conversation-starter"
+      data-surface=""
       onClick={starter.onSelect}
-      className={cn(STARTER, "cursor-pointer")}
+      className={cn(STARTER, STARTER_FILL, "cursor-pointer")}
     >
       {content}
     </button>

@@ -198,7 +198,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-yOgfe9qxHZ5c8G3BQ57aMIBD46JOL5fYaqMT4tYDdcU="
+        "integrity": "sha256-MAqG3EsyWq3iGifAvu7/oayBMJHgylEhYF9zIewydqA="
       }
     },
     {
@@ -1527,7 +1527,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.183.0",
-        "integrity": "sha256-x2asKviC9Xyijw9df8H/hx497HKsgifaMUGm0uAu8Kg="
+        "integrity": "sha256-9LAA95o2xTl5TpRUFFnDu0JaYWqI3eO7P808aP4cxjQ="
       }
     },
     {
@@ -19798,7 +19798,7 @@
         "whenToUse": "A Select-shaped searchable picker: one or several values, option descriptions and disabled reasons, and server search with paging (remote + useAsyncSearch).",
         "whenNotToUse": "Deprecated (DS-2.29): use Select with search; retires in R2. A short fixed option set (Select), free text with suggestions (Combobox directly), or multi-select (Combobox with chips).",
         "version": "0.183.0",
-        "integrity": "sha256-dTSP7BEQCpquG6mLsSNiRl3eIISkQ57RUdVUbVo/9go="
+        "integrity": "sha256-6AvsFDAWLaUXa2Ojwh5ZmFrXkUlXoc/UiAlu3Jze4mk="
       }
     },
     {
@@ -19896,7 +19896,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.183.0",
-        "integrity": "sha256-jbR8PbofaugZI2nTtCTmwMWZJ4iwZ9jHC3cfTJ+nPaA="
+        "integrity": "sha256-2iV0B0lsZFMtO1phMCe6Bnk2WBOPKZZbwuEFJDv3r0Y="
       }
     },
     {
@@ -19961,7 +19961,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": [
         "display"
       ],
@@ -20027,7 +20027,7 @@
         "whenToUse": "A card that introduces, summarises or launches something: Home, spaces, the agent directory, templates and starters, empty states, Connections, the settings overview.",
         "whenNotToUse": "A record in a list or board (RecordCard, BoardCard), a headline number on a dashboard (KpiCard), or free-form content (Card).",
         "version": "0.183.0",
-        "integrity": "sha256-8tloxibjYpJBYJdDG00mflzsoDpV83QgUfqFHjmbyss="
+        "integrity": "sha256-s1lQrRCdlFFOCIzSNEHp8YpvH64XNq+AQyGBgOVZ13Y="
       }
     },
     {
@@ -21736,7 +21736,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.183.0",
-        "integrity": "sha256-uJ0ApX3bFi40s52ITnSWvT4kRi8ovobNoIBPg6oTBa4="
+        "integrity": "sha256-D2Sv9CNHR9WkoMyGLekRZcxzYk1hIzQ/WvxgWmFRXwo="
       }
     },
     {
@@ -22491,7 +22491,7 @@
         "whenToUse": "A file an agent made or a person attached, shown in the chat where it appeared.",
         "whenNotToUse": "A list of a record's files (FileCard), a file named inside running text (InlineChip's file chip), or a file being uploaded (UploadCard).",
         "version": "0.183.1",
-        "integrity": "sha256-Jyp6oWire7MdGjOo9VWg0NLc+6VawVMV9rZSeiXqO6k="
+        "integrity": "sha256-DWX3FCmkaL0gNBWruvXzdjqdehw1WYNUjAQxYtCvS2E="
       }
     },
     {
@@ -28231,7 +28231,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.183.0",
-        "integrity": "sha256-NQNkKPO9bIljl0BCLyhueZLA/1rYJD7jWHRDFOn55oE="
+        "integrity": "sha256-Z8x+A+FZAEmYmvLhZ4K99hSfYNEeuIyVPdSerw5dYVI="
       }
     },
     {
@@ -29338,7 +29338,7 @@
       "name": "template-card",
       "type": "registry:ui",
       "title": "Template Card",
-      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
+      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with a background fill on hover (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
       "categories": [
         "display"
       ],
@@ -29361,7 +29361,7 @@
         "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
         "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
         "version": "0.183.0",
-        "integrity": "sha256-eNw29aZjtIE/ME33FwdIxlZKFS35o8aQPdd/VHrT9XA="
+        "integrity": "sha256-p0vwJwtLf+ocgpNGKhF9dMIQsiLTU5q9xAun/8Zw+2k="
       }
     },
     {
@@ -29390,7 +29390,7 @@
         "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-MtzsKnd1DgYBoACjIWiPnjTyi0C1FHEBMJt40GHhhvQ="
+        "integrity": "sha256-zELGQia4Ph4j7QIsNuvRgiPujy3fjyuyn3uT08XPiHY="
       }
     },
     {
@@ -29613,7 +29613,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.183.0",
-        "integrity": "sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo="
+        "integrity": "sha256-ia2nQ/1lOdf3tJW6tgTDRvaG7ReEeQAuoJKld7IaqvQ="
       }
     },
     {

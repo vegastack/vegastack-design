@@ -16396,7 +16396,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview Card",
-      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that lifts on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
+      "description": "A designed card — title, one line, a small living preview drawn with real data and one action — on a borderless tonal surface that takes a background fill on hover; its grid, its skeleton and the mini previews (calendar, list, chart, doc, thread, route, faces; stages through mini-stages). Kept until R2: new cards are Card media lift..",
       "categories": ["display"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -24494,7 +24494,7 @@
       "name": "template-card",
       "type": "registry:ui",
       "title": "Template Card",
-      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with the width-only hover lift (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
+      "description": "A starter to begin from: a small scene built from real UI parts on a toned stage (one height, one tone for every card), then the name and one line; borderless, with a background fill on hover (MOT-20). TemplateSheet is the raised paper scenes are drawn on.",
       "categories": ["display"],
       "dependencies": [
         "@base-ui/react@^1.6.0",

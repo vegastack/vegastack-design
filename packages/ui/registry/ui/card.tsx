@@ -1,4 +1,4 @@
-// @vegastack card@0.183.0 sha256-x2asKviC9Xyijw9df8H/hx497HKsgifaMUGm0uAu8Kg=
+// @vegastack card@0.183.0 sha256-9LAA95o2xTl5TpRUFFnDu0JaYWqI3eO7P808aP4cxjQ=
 
 "use client";
 
@@ -46,10 +46,10 @@ type CardProps = Omit<React.ComponentProps<"div">, "ref"> & {
   /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
   press?: boolean;
   /**
-   * The hover lift (MOT-20): on hover or keyboard focus the surface widens 6px each side, never
-   * its height. A tonal card keeps its surface and gains one soft shadow (`hover-lift`); a plain
-   * card's fill arrives widened (`hover-lift-fill`). Overview and template cards only.
+   * The lift it named is gone: every card answers hover, or keyboard focus inside it, with a
+   * background fill only (MOT-20). Still accepted, for a card whose link sits inside it.
    * @default false
+   * @deprecated Leave it out; it goes in R3.
    */
   lift?: boolean;
 };
@@ -79,25 +79,20 @@ function Card({
     "data-variant": variant,
     "data-surface-kind": surface,
     "data-pattern": pattern,
-    "data-lift": lift ? "" : undefined,
     // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
-    "data-surface": !plain && !lift ? "" : undefined,
+    "data-surface": !plain ? "" : undefined,
     className: cn(
       "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
-      // DS-2.27: the ground, the texture layer, full-bleed media, the whole-card link and the lift.
+      // DS-2.27: the ground, the texture layer, full-bleed media, the whole-card link and the hover fill.
       surface === "plain" && "bg-transparent",
-      (pattern !== undefined || lift) && "relative isolate",
+      pattern !== undefined && "relative isolate",
       media != null && "pt-0",
       linked &&
         "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
-      linked && !lift && "state-layer focus-visible:layer-focus",
+      // MOT-20: hover and keyboard focus change the background fill, and nothing else.
+      linked && "state-layer focus-visible:layer-focus",
+      lift && "state-layer has-focus-visible:layer-focus",
       pressed && "press",
-      lift &&
-        cn(
-          "overflow-visible bg-transparent",
-          plain ? "hover-lift-fill" : "hover-lift",
-          "focus-visible:before:-inset-x-1.5",
-        ),
       className,
     ),
   };

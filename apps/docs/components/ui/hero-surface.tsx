@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.183.0 sha256-MtzsKnd1DgYBoACjIWiPnjTyi0C1FHEBMJt40GHhhvQ=
+// @vegastack hero-surface@0.183.0 sha256-zELGQia4Ph4j7QIsNuvRgiPujy3fjyuyn3uT08XPiHY=
 
 "use client";
 
@@ -12,7 +12,8 @@ import { cn } from "@vegastack/design";
  * card on Home, a first-run or creation hero, the download page. Three grounds, all on the
  * `surface-*` utilities and the `hero-*` tokens (DS-2.5):
  *
- *   aurora      three soft colour fields drifting slowly, with a faint grain (the default)
+ *   aurora      three soft colour fields drifting slowly over a tinted base with a faint grain (the
+ *               default); the fields never leave the card
  *   conic       a slow ring of light around a calm centre
  *   grain-soft  a still, warm two-tone wash under the same faint grain
  *
@@ -104,7 +105,7 @@ export function HeroSurface({
           "relative isolate overflow-hidden",
           VARIANT[variant],
           variant === "aurora" && TONE[tone],
-          !moving && "animate-none",
+          !moving && "before:animate-none after:animate-none",
           className,
         ),
       },

@@ -207,16 +207,16 @@ const FILE_KINDS = [
 ];
 // Every hero ground text sits on, as each surface lays it (R1 Codex tooling #12): HeroSurface's
 // aurora takes the accent, lilac or warm fields (hero-surface.tsx TONE re-points hero-a/b/c) at
-// 55/45/40% (utilities.css surface-aurora); grain-soft lays warm-a 30% and warm-b 26%; mesh lays
-// hero-a 30% and hero-b 24%. Each stop is measured at its alpha over `surface`.
-const AURORA_ALPHAS = [0.55, 0.45, 0.4];
+// `AURORA_MIX` (utilities.css surface-aurora `--hero-mix-*`), over a base of field b mixed into
+// `surface`; grain-soft lays warm-a 30% and warm-b 26%; mesh lays hero-a 30% and hero-b 24%. Each
+// stop is measured at its alpha over its ground.
+const AURORA_MIX = {
+  light: { base: 0.3, a: 0.55, b: 0.45, c: 0.4 },
+  dark: { base: 0.24, a: 0.38, b: 0.28, c: 0.28 },
+};
 const HERO_STOPS = [
   ...["hero", "hero-lilac", "hero-warm"].flatMap((tone) =>
-    ["a", "b", "c"].map((field, i) => [
-      `${tone}-${field}`,
-      AURORA_ALPHAS[i],
-      "aurora",
-    ]),
+    ["a", "b", "c"].map((field) => [`${tone}-${field}`, field, "aurora"]),
   ),
   ["hero-warm-a", 0.3, "grain-soft"],
   ["hero-warm-b", 0.26, "grain-soft"],
@@ -371,6 +371,15 @@ function compositeLinear(fgOklch, alpha, bgOklch) {
     .map(clamp)
     .map(lin2gam);
   return fg.map((c, i) => gam2lin(alpha * c + (1 - alpha) * bg[i]));
+}
+/** `compositeLinear` over a ground that is already a composite (linear sRGB). */
+function compositeOver(fgOklch, alpha, groundLin) {
+  const fg = oklchToLinearSrgb(...fgOklch)
+    .map(clamp)
+    .map(lin2gam);
+  return fg.map((c, i) =>
+    gam2lin(alpha * c + (1 - alpha) * lin2gam(groundLin[i])),
+  );
 }
 function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
@@ -1070,11 +1079,22 @@ export function checkTheme(css) {
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
-        for (const [stop, alpha, recipe] of HERO_STOPS) {
+        for (const [stop, lay, recipe] of HERO_STOPS) {
           const color = need(theme, vars, stop, "a hero stop");
           if (!color) continue;
           checked++;
-          const ground = compositeLinear(color, alpha, surface);
+          const mix = AURORA_MIX[theme];
+          const alpha = typeof lay === "string" ? mix[lay] : lay;
+          // The aurora's base first, then the field over it: two composites of linear light.
+          const base = vars[stop.replace(/-[abc]$/, "-b")];
+          const ground =
+            typeof lay === "string"
+              ? compositeOver(
+                  color,
+                  alpha,
+                  compositeLinear(base, mix.base, surface),
+                )
+              : compositeLinear(color, alpha, surface);
           const ratio = contrastCompositeBg(ink, ground);
           if (ratio < AA_NORMAL)
             fail(

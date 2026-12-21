@@ -22,8 +22,8 @@
 #   API-30, MOT-20, BRD-14 (design refresh DS-2.27, contract docs/plans/2026-12-20-refresh-contract.md):
 #     `Card` takes `surface` (`tonal` | `plain`), `pattern` (grain | dots | iso | mesh, a `surface-*`
 #     layer under the content), `media` (a full-bleed cover), `href` + `linkRender` (the whole card
-#     is one link, with `press`), `lift` (MOT-20's `hover-lift`, or `hover-lift-fill` on a plain
-#     card) and `render`; the root renders through `useRender` like `CardTitle`. `variant` is kept
+#     is one link, with `press`), `lift` (accepted and retired: hover is a
+#     background fill on every card, MOT-20) and `render`; the root renders through `useRender` like `CardTitle`. `variant` is kept
 #     until R2. `MediaCard` and `TemplateCard` are presets on it.
 #   API-16: `"use client"` is added — `useRender` calls `React.useRef` internally, so the module
 #     throws on import in an RSC without the boundary (`verify-rsc-safety.mjs`).
@@ -31,10 +31,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..eec5b06 100644
+index cf02f48..fd44336 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,138 @@
+@@ -1,22 +1,133 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -83,10 +83,10 @@ index cf02f48..eec5b06 100644
 +  /** A pressed linked card sinks (`press`, T3). @default true when `href` is set */
 +  press?: boolean;
 +  /**
-+   * The hover lift (MOT-20): on hover or keyboard focus the surface widens 6px each side, never
-+   * its height. A tonal card keeps its surface and gains one soft shadow (`hover-lift`); a plain
-+   * card's fill arrives widened (`hover-lift-fill`). Overview and template cards only.
++   * The lift it named is gone: every card answers hover, or keyboard focus inside it, with a
++   * background fill only (MOT-20). Still accepted, for a card whose link sits inside it.
 +   * @default false
++   * @deprecated Leave it out; it goes in R3.
 +   */
 +  lift?: boolean;
 +};
@@ -128,25 +128,20 @@ index cf02f48..eec5b06 100644
 +    "data-variant": variant,
 +    "data-surface-kind": surface,
 +    "data-pattern": pattern,
-+    "data-lift": lift ? "" : undefined,
 +    // BRD-14: the default card is a tonal surface with no border; forced colours draw its edge.
-+    "data-surface": !plain && !lift ? "" : undefined,
++    "data-surface": !plain ? "" : undefined,
 +    className: cn(
 +      "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-card bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-card *:[img:last-child]:rounded-b-card data-[variant=outline]:border data-[variant=outline]:border-border data-[variant=outline]:bg-transparent",
-+      // DS-2.27: the ground, the texture layer, full-bleed media, the whole-card link and the lift.
++      // DS-2.27: the ground, the texture layer, full-bleed media, the whole-card link and the hover fill.
 +      surface === "plain" && "bg-transparent",
-+      (pattern !== undefined || lift) && "relative isolate",
++      pattern !== undefined && "relative isolate",
 +      media != null && "pt-0",
 +      linked &&
 +        "text-inherit no-underline outline-none hover:no-underline focus-visible:no-underline",
-+      linked && !lift && "state-layer focus-visible:layer-focus",
++      // MOT-20: hover and keyboard focus change the background fill, and nothing else.
++      linked && "state-layer focus-visible:layer-focus",
++      lift && "state-layer has-focus-visible:layer-focus",
 +      pressed && "press",
-+      lift &&
-+        cn(
-+          "overflow-visible bg-transparent",
-+          plain ? "hover-lift-fill" : "hover-lift",
-+          "focus-visible:before:-inset-x-1.5",
-+        ),
 +      className,
 +    ),
 +  };
@@ -187,7 +182,7 @@ index cf02f48..eec5b06 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +140,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,25 +135,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -237,7 +232,7 @@ index cf02f48..eec5b06 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +178,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+@@ -52,7 +173,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -246,7 +241,7 @@ index cf02f48..eec5b06 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,21 +187,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -61,21 +182,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="card-action"
        className={cn(
          "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
@@ -297,7 +292,7 @@ index cf02f48..eec5b06 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,14 +233,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +228,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -364,7 +359,7 @@ index cf02f48..eec5b06 100644
  export {
    Card,
    CardHeader,
-@@ -99,4 +298,5 @@ export {
+@@ -99,4 +293,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,

@@ -1,4 +1,4 @@
-// @vegastack file-preview@0.183.1 sha256-Jyp6oWire7MdGjOo9VWg0NLc+6VawVMV9rZSeiXqO6k=
+// @vegastack file-preview@0.183.1 sha256-DWX3FCmkaL0gNBWruvXzdjqdehw1WYNUjAQxYtCvS2E=
 
 "use client";
 
@@ -531,7 +531,7 @@ function FilePreviewCard({
           onClick={onOpen}
           aria-label={`Play ${filename}`}
           data-slot="file-preview-poster"
-          className="group/poster relative block aspect-video h-auto w-full max-w-md overflow-hidden rounded-block border border-chat-hairline bg-muted p-0"
+          className="relative block aspect-video h-auto w-full max-w-md overflow-hidden rounded-block border border-chat-hairline bg-muted p-0"
         >
           {poster ? (
             <img
@@ -555,7 +555,7 @@ function FilePreviewCard({
           )}
           <span
             aria-hidden
-            className="absolute inset-0 m-auto flex size-10 items-center justify-center rounded-capsule bg-scrim/60 text-scrim-foreground backdrop-blur-sm transition-transform duration-quick ease-standard group-hover/poster:scale-105 [&_svg]:size-4 [&_svg]:fill-current"
+            className="absolute inset-0 m-auto flex size-10 items-center justify-center rounded-capsule bg-scrim/60 text-scrim-foreground backdrop-blur-sm [&_svg]:size-4 [&_svg]:fill-current"
           >
             <Play />
           </span>

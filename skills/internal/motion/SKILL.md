@@ -52,7 +52,8 @@ Only loaders, live agent states (MOT-19) and hero surfaces loop. Periods are tok
 `working-shimmer-period` 2.4 s, `skeleton-period` 1.6 s, `spin-period`, `breath-period`,
 `hero-period` 18 s and `hero-conic-period` 14 s. A hero surface (`surface-aurora`,
 `surface-conic`, `surface-grain-soft`) pauses off-screen (`data-offscreen`), under reduced motion and
-in print. One skeleton band runs on one clock for the whole page, never one per box.
+in print; its moving parts are layers moved by `transform` only, over a solid tinted base, never an
+animated gradient, filter or blend. One skeleton band runs on one clock for the whole page, never one per box.
 
 ## Never animate
 

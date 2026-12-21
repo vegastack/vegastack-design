@@ -1794,7 +1794,7 @@
       "disposition": "keep",
       "family": "display",
       "source": "Regent polish program, Round 4 (API-53/API-54) — operator 16-12-2026 \"approved the 5 artifacts\", via coordinator",
-      "rationale": "Upstream ships no starter card. A borderless card with a toned scene stage and the width-only lift (MOT-20); no patch."
+      "rationale": "Upstream ships no starter card. A borderless card with a toned scene stage and a background fill on hover (MOT-20); no patch."
     },
     "hero-panel": {
       "disposition": "keep",

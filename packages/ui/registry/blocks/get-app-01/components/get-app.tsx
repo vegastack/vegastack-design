@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.183.0 sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo=
+// @vegastack get-app-01@0.183.0 sha256-ia2nQ/1lOdf3tJW6tgTDRvaG7ReEeQAuoJKld7IaqvQ=
 
 "use client";
 
@@ -108,7 +108,7 @@ function PlatformCard({
     <div
       data-slot="get-app-card"
       data-surface=""
-      className="group/get-app flex flex-col overflow-hidden rounded-card bg-surface"
+      className="flex flex-col overflow-hidden rounded-card bg-surface"
     >
       <div className="surface-grain stage-tone relative flex h-56 items-end justify-center overflow-hidden px-4">
         {/* One line through all three stages: each card shows its third of it. */}

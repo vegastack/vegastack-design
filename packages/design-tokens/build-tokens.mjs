@@ -585,9 +585,13 @@ writeFileSync(
     `import 'dart:ui' show Color;\n\n` +
     `/// Hero grounds, patterns and illustration fills (DS-2.5). Stops carry the alpha they are laid at.\n` +
     `abstract final class DesignHero {\n  static const light = ${heroSet("light")};\n\n  static const dark = ${heroSet("dark")};\n\n` +
-    `  /// Aurora fields: (x, y) centre and (w, h) size as fractions; each fades to clear at 70%.\n` +
-    `  static const auroraFields = [(x: 0.2, y: 0.3, w: 0.6, h: 0.8), (x: 0.8, y: 0.2, w: 0.5, h: 0.7), (x: 0.6, y: 1.0, w: 0.7, h: 0.6)];\n` +
-    `  static const auroraSizes = [1.8, 1.6, 1.7];\n  static const auroraSaturate = 1.05;\n  static const auroraGrain = 0.18;\n` +
+    `  /// The aurora (surface-aurora): a solid base of field b mixed into the surface, and three fields on\n  /// two layers that overhang the card by [auroraOverhang] on every side and drift by [auroraDrift].\n  /// Fields: (x, y) centre and (w, h) radii as fractions of the layer; each fades to clear at 70%.\n` +
+    `  static const auroraFields = [(x: 0.35, y: 0.27, w: 0.67, h: 0.83), (x: 0.69, y: 0.37, w: 0.57, h: 0.77), (x: 0.57, y: 0.87, w: 0.77, h: 0.67)];\n` +
+    `  static const auroraOverhang = 0.25;\n` +
+    `  /// The loop's stops: (dx, dy) as fractions of the layer, and its scale. Fields a and c run it over [period]; b runs it backwards over 1.5 of it.\n` +
+    `  static const auroraDrift = [(at: 0.0, dx: 0.0, dy: 0.0, scale: 1.0), (at: 0.33, dx: 0.08, dy: 0.05, scale: 1.06), (at: 0.66, dx: -0.06, dy: 0.07, scale: 1.12), (at: 1.0, dx: 0.0, dy: 0.0, scale: 1.0)];\n` +
+    `  /// What each field, and the base, lays down.\n` +
+    `  static const auroraMixLight = (base: 0.3, fields: [0.55, 0.45, 0.4]);\n  static const auroraMixDark = (base: 0.24, fields: [0.38, 0.28, 0.28]);\n  static const auroraGrain = 0.18;\n` +
     `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to 62%).\n` +
     `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: 0.5, y: 0.55, solidTo: 0.62);\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +

@@ -1,11 +1,11 @@
-// @vegastack select@0.183.0 sha256-jbR8PbofaugZI2nTtCTmwMWZJ4iwZ9jHC3cfTJ+nPaA=
+// @vegastack select@0.183.0 sha256-2iV0B0lsZFMtO1phMCe6Bnk2WBOPKZZbwuEFJDv3r0Y=
 
 "use client";
 
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
-import { cn, FLOATING } from "@vegastack/design";
+import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -21,7 +21,7 @@ import type { SearchableSelectProps } from "@/components/ui/searchable-select";
 
 // `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
 // with the first select that searches, so a plain select never carries it. Server rendering draws
-// it in place, and until its code arrives the trigger's box keeps its place.
+// it in place; mounted in the browser, a closed plain select stands in until its code arrives.
 const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
   import("@/components/ui/searchable-select").then((m) => ({
     default: m.SearchableSelect,
@@ -36,6 +36,119 @@ export type SelectSearchProps<
   /** A search field in the popup, over a data-fed list (`items`, `itemToStringLabel`, `itemToKey`). */
   search: true;
 };
+
+type PickerProps = SearchableSelectProps<unknown, boolean | undefined>;
+/** What a reader did on the stand-in, replayed on the picker when it takes over. */
+type Intent = { focused: boolean; opened: boolean };
+
+/** Runs once its Suspense boundary shows its content, after the picker is in the page. */
+function OnShown({ run }: { run: () => void }) {
+  React.useLayoutEffect(run, [run]);
+  return null;
+}
+
+/** `Select search`: the picker, with a stand-in that already works in a form while it loads. */
+function SearchSelect({ ref, ...props }: PickerProps) {
+  const trigger = React.useRef<HTMLButtonElement | null>(null);
+  const intent = React.useRef<Intent>({ focused: false, opened: false });
+  const setTrigger = React.useMemo(() => mergeRefs(trigger, ref), [ref]);
+  const replay = React.useCallback(() => {
+    const { focused, opened } = intent.current;
+    intent.current = { focused: false, opened: false };
+    if (focused) trigger.current?.focus({ preventScroll: true });
+    if (opened) trigger.current?.click();
+  }, []);
+  return (
+    <React.Suspense
+      fallback={<SelectStandIn {...props} ref={setTrigger} intent={intent} />}
+    >
+      <LazySearchableSelect {...props} ref={setTrigger} />
+      <OnShown run={replay} />
+    </React.Suspense>
+  );
+}
+
+/**
+ * The picker's trigger before the picker is here: a closed plain select, so the field's label and
+ * id, the value it posts and `required` hold from the first frame.
+ */
+function SelectStandIn({
+  intent,
+  ...props
+}: PickerProps & { intent: React.RefObject<Intent> }) {
+  const {
+    value,
+    multiple,
+    itemToKey,
+    itemToStringLabel: label,
+    countLabel = (n) => `${n} selected`,
+    placeholder = "Select an option",
+    renderTrigger,
+    renderTriggerValue,
+    renderTriggerContent,
+    variant = "outline",
+    "data-slot": slot = "searchable-select",
+  } = props;
+  const list = (
+    Array.isArray(value) ? value : value == null ? [] : [value]
+  ) as unknown[];
+  const keys = list.map(itemToKey);
+  const text =
+    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
+  const face =
+    renderTriggerContent?.(list) ??
+    renderTriggerValue?.(list) ??
+    (text || placeholder);
+  return (
+    <div
+      ref={props.rootRef}
+      data-slot={slot}
+      className={cn(
+        "relative min-w-0",
+        variant === "ghost" ? "w-fit" : "w-full",
+        props.containerClassName,
+      )}
+    >
+      <SelectPrimitive.Root
+        open={false}
+        onOpenChange={(open) => {
+          if (open) intent.current.opened = true;
+        }}
+        multiple={multiple}
+        value={multiple ? keys : (keys[0] ?? null)}
+        name={props.name}
+        required={props.required}
+        disabled={props.disabled}
+      >
+        <SelectTrigger
+          ref={props.ref}
+          id={props.id}
+          data-slot={`${slot}-trigger`}
+          aria-label={props["aria-label"]}
+          aria-invalid={props["aria-invalid"]}
+          aria-describedby={props["aria-describedby"]}
+          size={props.size}
+          variant={variant}
+          wrap={props.wrap}
+          className={cn(props.flat && "border-transparent", props.className)}
+          onFocus={() => (intent.current.focused = true)}
+          onBlur={() => (intent.current.focused = false)}
+          {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
+        >
+          <span
+            className={cn(
+              "min-w-0",
+              !props.wrap && "truncate",
+              list.length === 0 && "text-muted-foreground",
+            )}
+          >
+            {face}
+          </span>
+        </SelectTrigger>
+      </SelectPrimitive.Root>
+    </div>
+  );
+}
 
 /**
  * `Select` — the root of a select (Base UI's `Select.Root`, composed with `SelectTrigger`,
@@ -64,22 +177,7 @@ function Select(
 ): React.JSX.Element {
   if (props.search) {
     const { search: _search, ...rest } = props;
-    return (
-      <React.Suspense
-        fallback={
-          <div
-            aria-hidden="true"
-            className={cn(
-              "w-full",
-              rest.size === "sm" ? "h-7" : "h-8",
-              rest.className,
-            )}
-          />
-        }
-      >
-        <LazySearchableSelect {...rest} />
-      </React.Suspense>
-    );
+    return <SearchSelect {...rest} />;
   }
   const { search: _search, ...rest } = props;
   return <SelectPrimitive.Root {...rest} />;
