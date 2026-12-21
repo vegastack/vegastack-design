@@ -1808,7 +1808,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.183.0",
-        "integrity": "sha256-bGuxOm5ZxJPxzW+0GR7UEtyGNXCjsPnruM4MmXS1M9k="
+        "integrity": "sha256-52k609quEldZwiP7fODld6SFV1ND/10CMTohOEr7qPw="
       }
     },
     {
@@ -2599,11 +2599,12 @@
         "@base-ui/react@^1.6.0"
       ],
       "registryDependencies": [
-        "@vegastack/thumbnail",
-        "@vegastack/card",
         "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/file-kind",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/thumbnail"
       ],
       "files": [
         {
@@ -2616,7 +2617,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-qpN27XHlvi+9iIkZPnuHcOObFjv7XxHWg8UcIE0Zk/0="
+        "integrity": "sha256-yOgHMDzDskgO7sFvryN1D6xHnCKDsBbGlj+uDQoNBx4="
       }
     },
     {
@@ -2677,7 +2678,7 @@
         "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
         "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
         "version": "0.0.0",
-        "integrity": "sha256-zmMyatWpI0q7ZfUq37rjQ58JurkCjBAKVhdOHCsEVoI="
+        "integrity": "sha256-vcnQQi/OmgfaF1tRX89BCy6URPKo+iYjxMraougojHw="
       }
     },
     {
@@ -18947,7 +18948,7 @@
         "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.183.1",
-        "integrity": "sha256-xNslvZBFgKmXX3bQIpze9lAdbvi5zdCgjdNyizyHaE8="
+        "integrity": "sha256-assP43MQxHIjFG9qb5C53EvMaLtd/smLc7EAqd5xPa8="
       }
     },
     {
@@ -27340,10 +27341,10 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/card",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/password-input"
+        "@vegastack/password-input",
+        "@vegastack/signed-out-frame"
       ],
       "files": [
         {
@@ -27361,7 +27362,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.183.0",
-        "integrity": "sha256-YYJZN0MPndQZfz8CWVFBRD/aiToadRMiLTpzkTZrLsk="
+        "integrity": "sha256-/t16eS2THP46yxF0ldv3h8npBAuOtxEiMpF6MAa6mpw="
       }
     },
     {
@@ -29534,6 +29535,73 @@
       }
     },
     {
+      "name": "one-time-code-input",
+      "type": "registry:ui",
+      "title": "One Time Code Input",
+      "description": "The field for a code someone was sent or reads off their phone: six boxes over one input, with paste, autofill, one label and an error state.",
+      "categories": [
+        "form"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0",
+        "input-otp@^1.5.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/input-otp",
+        "@vegastack/server-label"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/one-time-code-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
+        "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
+        "version": "0.183.0",
+        "integrity": "sha256-GoWu3E/1egkiWYixzJbCTlfFnIf4wWMA28zbu2JqwVQ="
+      }
+    },
+    {
+      "name": "signed-out-frame",
+      "type": "registry:ui",
+      "title": "Signed Out Frame",
+      "description": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "categories": [
+        "layout"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/field",
+        "@vegastack/hero-surface",
+        "@vegastack/illustration",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/vegastack-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-frame.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
+        "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
+        "version": "0.183.0",
+        "integrity": "sha256-91AgPmiHa9lOGfNFFQj2r1dAeHjY1bzyuYAl+M6d/+0="
+      }
+    },
+    {
       "name": "record-menu",
       "type": "registry:ui",
       "title": "Record Menu",
@@ -29934,7 +30002,7 @@
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.183.0",
-        "integrity": "sha256-L0I3Hy1F+bA5uwD+maWWpgB/bEImWujmNVW8CmJolxg="
+        "integrity": "sha256-LgZL++j8TMaiVesy2B1At7ir61MBVTF29EtKQE6Z6JE="
       }
     },
     {
@@ -30269,7 +30337,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.183.0",
-        "integrity": "sha256-IkQgVM8K4cHZV2qOWx2Ay4ZMmLExjUpxi37SC7IDDmw="
+        "integrity": "sha256-Kwpo01ie++12Qv8ovGpQWk3jDuGDUrHsUssTk4hb/Hc="
       }
     },
     {
@@ -30737,6 +30805,7 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/icon-data",
         "@vegastack/icon-tile",
         "@vegastack/item",
@@ -30758,7 +30827,7 @@
         "whenToUse": "The Spaces page and any grid of spaces to open or join.",
         "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
         "version": "0.183.0",
-        "integrity": "sha256-joTTCVQY9wHcffM/CsNMH4rPl4vz/pbIY3IKuemMfeY="
+        "integrity": "sha256-vod/8YuPe1kQ04AC1bCPw91PAx3FU28WyOKRrrVJ95w="
       }
     },
     {
@@ -30840,7 +30909,7 @@
       ],
       "registryDependencies": [
         "@vegastack/dropdown-menu",
-        "@vegastack/hero-surface",
+        "@vegastack/hero-panel",
         "@vegastack/icon-tile",
         "@vegastack/input-group",
         "@vegastack/skeleton"
@@ -30856,7 +30925,7 @@
         "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
         "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
         "version": "0.183.0",
-        "integrity": "sha256-IYu/Qi4LMERWf4RxE+8A0A+YsULuXPdE4jrgBK0hFoA="
+        "integrity": "sha256-t0omF/9pQLN25GXWCeZfwqpqYxM1+fjOKHyKTFIq+wo="
       }
     },
     {

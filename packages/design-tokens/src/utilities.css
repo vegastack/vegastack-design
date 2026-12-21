@@ -3892,7 +3892,7 @@
   background-color: color-mix(
     in oklab,
     var(--color-hero-b) var(--wash-base),
-    var(--color-surface)
+    var(--wash-ground, var(--color-surface))
   );
   background-image:
     radial-gradient(
@@ -3922,7 +3922,7 @@
   background-color: color-mix(
     in oklab,
     var(--color-hero-a) var(--wash-base),
-    var(--color-surface)
+    var(--wash-ground, var(--color-surface))
   );
   background-image: radial-gradient(
     62% 150% at var(--wash-ax, 50%) var(--wash-ay, -10%),
@@ -3948,7 +3948,7 @@
   background-color: color-mix(
     in oklab,
     var(--color-hero-a) var(--wash-base),
-    var(--color-surface)
+    var(--wash-ground, var(--color-surface))
   );
   background-image: radial-gradient(
     80% 130% at var(--wash-ax, 100%) var(--wash-ay, 0%),
@@ -3996,7 +3996,7 @@
   background-color: color-mix(
     in oklab,
     var(--color-hero-b) var(--wash-base),
-    var(--color-surface)
+    var(--wash-ground, var(--color-surface))
   );
   background-image:
     radial-gradient(
@@ -4036,28 +4036,13 @@
 /* A drawing on a tinted ground: its own pale accent washes out there, so it takes the ground's hue
    (`PageHeader art`, `Cover art`). The selector outranks the drawing's own light and dark tones. */
 @utility ground-art {
-  & > svg[data-slot="illustration"] {
+  & svg[data-slot="illustration"] {
     --illustration-accent: color-mix(
       in oklab,
       var(--color-hero-a) 36%,
       transparent
     );
   }
-}
-
-/* The mesh alone, for a layer over a card that has its own fill. */
-@utility surface-mesh-wash {
-  background:
-    radial-gradient(
-      60% 80% at 20% 30%,
-      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 70% at 80% 20%,
-      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
-      transparent 70%
-    );
 }
 
 /* An agent at work, beside a title (the design's shimmer): muted → foreground → muted swept across

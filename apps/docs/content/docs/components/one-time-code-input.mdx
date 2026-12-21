@@ -1,0 +1,92 @@
+---
+title: One Time Code Input
+description: "The field for a code someone was sent: paste, autofill, one label."
+audience: public
+registry: one-time-code-input
+status: stable
+since: 0.184.0
+a11y: one input with its Field's label, help and error
+preview: oneTimeCodeInput
+---
+
+## Install
+
+<InstallSteps name="one-time-code-input" />
+
+## Usage
+
+```tsx
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { OneTimeCodeInput } from "@/components/ui/one-time-code-input";
+
+<Field data-invalid={error ? true : undefined}>
+  <FieldLabel>Code from your app</FieldLabel>
+  <OneTimeCodeInput
+    name="code"
+    autoFocus
+    value={code}
+    onValueChange={setCode}
+    onComplete={verify}
+  />
+  <FieldError>{error}</FieldError>
+</Field>;
+```
+
+Two-factor sign-in, an email or phone check: digits someone copies from somewhere else. It is
+[Input OTP](/docs/components/input-otp) set up once. A code with letters in it, such as a backup code,
+is an `Input`.
+
+<ComponentPreview
+  name="oneTimeCodeInput"
+  file="components/preview/one-time-code-input.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="one-time-code-input" />
+
+## Examples
+
+### States
+
+The `Field` marks a refused code: every box takes the error border. Keep what was typed, so one wrong
+digit is one correction.
+
+<ComponentPreview
+  name="oneTimeCodeInputStates"
+  file="components/preview/one-time-code-input.tsx"
+/>
+
+### Lengths
+
+Six and eight digits read as two halves; four stand together. The boxes share the width there is, down
+to a 320px screen.
+
+<ComponentPreview
+  name="oneTimeCodeInputLengths"
+  file="components/preview/one-time-code-input.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/one-time-code-input.tsx"
+  name="OneTimeCodeInputProps"
+/>
+
+## Accessibility
+
+- One real input under the boxes: one label, one stop for Tab, and the arrow keys move inside it.
+- The phone's keyboard offers the code from the message (`one-time-code`), and a pasted code can bring
+  the words around it.
+- `onComplete` runs once, when the last digit is in. If it submits, show the wait on the button and put
+  a refusal in `FieldError`, so it is read with the field.
+
+<StatesTested name="one-time-code-input" />
+
+## Do / Don't
+
+<DoDont
+  do="Name where the code is: “Code from your app”, “Code from your email”."
+  dont="Clear the boxes when a code is refused, or give each box its own label."
+/>

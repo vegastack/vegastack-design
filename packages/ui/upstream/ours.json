@@ -2244,6 +2244,18 @@
       "family": "data",
       "source": "Page character, R2 (operator, 2026-12-22: \"Beautiful pages like library, similar u can do for other pages too wherever suitable in diff styles\")",
       "rationale": "Upstream ships no cover. One recipe for spaces, projects, collections and products over Thumbnail and the surface-cover ground; no patch."
+    },
+    "one-time-code-input": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh R2 batch 2 (sign-in, web #3469): the page lane's request of 2026-12-22",
+      "rationale": "Upstream ships InputOTP's boxes, not a field: this sets them up once (digits, paste with text around the code, autofill, the Field's label and error). No patch."
+    },
+    "signed-out-frame": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Design refresh R2 batch 2 (sign-in, web #3469): the page lane's request of 2026-12-22",
+      "rationale": "Upstream ships no frame for pages outside the app. The web's entry frame, moved here so web pages share one. No patch."
     }
   }
 }

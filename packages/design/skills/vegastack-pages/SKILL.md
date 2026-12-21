@@ -50,23 +50,24 @@ One thing to remember each main page by, from one family; the working area stays
 ground is `PageHeader` with `ground`, `tone` and one `art`. This table is the suggestion; the page
 decides, as long as sidebar neighbours differ.
 
-| Page                                           | Ground and header                                                                          | Drawing                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Home                                           | quiet header; the check-in card is the moment (`HeroSurface`, `aurora`, moving)            | `checkin-*` in the card                                           |
-| Inbox                                          | quiet header                                                                               | `sketch-inbox` when empty, `sketch-done` when cleared             |
-| Tasks                                          | quiet header                                                                               | `sketch-tasks` when empty, `sketch-done` when all done            |
-| Recordings                                     | `PageHeader ground="daylight" tone="pink"`                                                 | `sketch-recordings`                                               |
-| Library                                        | `HeroPanel variant="aurora" tone="lilac"` with its search field, still while someone types | small tiles of the file kinds along the edge                      |
-| Spaces                                         | `PageHeader ground="mesh" tone="green"`                                                    | `sketch-spaces`                                                   |
-| Projects                                       | `PageHeader ground="dots" tone="blue"`                                                     | `sketch-projects`                                                 |
-| Agents                                         | `PageHeader ground="daylight" tone="purple"`                                               | `sketch-agent`                                                    |
-| Products                                       | `PageHeader ground="grain-soft"`                                                           | `sketch-products`                                                 |
-| Sales overview                                 | `PageHeader ground="dots" tone="orange"`                                                   | `sketch-sales`                                                    |
-| Deals, companies, contacts, leads, accessories | quiet header                                                                               | `sketch-sales` when empty                                         |
-| A record, Settings, Trash                      | quiet header; a space or project may carry its `Cover`                                     | none                                                              |
-| An agent's first run, voice                    | `HeroSurface variant="conic"`, moving                                                      | the agent's face                                                  |
-| Page missing, no access, an error, offline     | no ground: the drawing is the moment                                                       | `sketch-lost`, `sketch-closed`, `sketch-broken`, `sketch-offline` |
-| Invite email, morning brief email              | no ground                                                                                  | `sketch-invite`, `sketch-morning`                                 |
+| Page                                             | Ground and header                                                                          | Drawing                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Home                                             | quiet header; the check-in card is the moment (`HeroSurface`, `aurora`, moving)            | `checkin-*` in the card                                           |
+| Inbox                                            | quiet header                                                                               | `sketch-inbox` when empty, `sketch-done` when cleared             |
+| Tasks                                            | quiet header                                                                               | `sketch-tasks` when empty, `sketch-done` when all done            |
+| Recordings                                       | `PageHeader ground="daylight" tone="pink"`                                                 | `sketch-recordings`                                               |
+| Library                                          | `HeroPanel variant="aurora" tone="lilac"` with its search field, still while someone types | small tiles of the file kinds along the edge                      |
+| Spaces                                           | `PageHeader ground="mesh" tone="green"`                                                    | `sketch-spaces`                                                   |
+| Projects                                         | `PageHeader ground="dots" tone="blue"`                                                     | `sketch-projects`                                                 |
+| Agents                                           | `PageHeader ground="daylight" tone="purple"`                                               | `sketch-agent`                                                    |
+| Products                                         | `PageHeader ground="grain-soft"`                                                           | `sketch-products`                                                 |
+| Sales overview                                   | `PageHeader ground="dots" tone="orange"`                                                   | `sketch-sales`                                                    |
+| Deals, companies, contacts, leads, accessories   | quiet header                                                                               | `sketch-sales` when empty                                         |
+| A record, Settings, Trash                        | quiet header; a space or project may carry its `Cover`                                     | none                                                              |
+| An agent's first run, voice                      | `HeroSurface variant="conic"`, moving                                                      | the agent's face                                                  |
+| Sign in, a password, a second step, a connection | `SignedOutFrame`: one still ground beside the panel                                        | `sketch-door`, `sketch-key`, `sketch-phone`, `sketch-connect`     |
+| Page missing, no access, an error, offline       | no ground: the drawing is the moment                                                       | `sketch-lost`, `sketch-closed`, `sketch-broken`, `sketch-offline` |
+| Invite email, morning brief email                | no ground                                                                                  | `sketch-invite`, `sketch-morning`                                 |
 
 - **One moment per page**: a ground, a moving hero, or a row of `Cover`s that leads. Never two.
 - **Quiet pages stay quiet**: a table, a board, the Inbox, a record and Settings take no ground.

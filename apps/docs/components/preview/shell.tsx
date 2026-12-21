@@ -3,7 +3,10 @@
 import type { ReactNode } from "react";
 import {
   Bell,
+  Bot,
+  CircleCheck,
   CircleHelp,
+  House,
   Lock,
   MoreHorizontal,
   PanelRight,
@@ -17,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { MembersStack } from "@/components/ui/members-stack";
 import {
+  ShellBottomBar,
+  ShellBottomBarItem,
   ShellTopBar,
   ShellTopBarAccount,
   ShellTopBarFavorite,
@@ -50,6 +55,44 @@ export function shellPhone(): ReactNode {
         style={{ contain: "paint" }}
       >
         <Shell01Page fill="parent" />
+      </div>
+    </Wrapper>
+  );
+}
+
+/** The phone's bottom bar: a tab you are on, a count, and a dot for something new with no number. */
+export function shellBottomBar(): ReactNode {
+  return (
+    <Wrapper className="justify-center p-0">
+      <div
+        className="relative h-40 w-97.5 max-w-full overflow-hidden border-x border-border"
+        style={{ contain: "paint" }}
+      >
+        <ShellBottomBar label="Example" className="absolute">
+          <ShellBottomBarItem
+            icon={<House />}
+            label="Home"
+            href="#home"
+            active
+          />
+          <ShellBottomBarItem
+            icon={<Bell />}
+            label="Inbox"
+            href="#inbox"
+            badge={4}
+          />
+          <ShellBottomBarItem
+            icon={<CircleCheck />}
+            label="Tasks"
+            href="#tasks"
+          />
+          <ShellBottomBarItem
+            icon={<Bot />}
+            label="Agents"
+            href="#agents"
+            dot
+          />
+        </ShellBottomBar>
       </div>
     </Wrapper>
   );

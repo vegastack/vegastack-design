@@ -23,6 +23,7 @@ const PEOPLE = [
 ];
 
 const SALES: PlaceCardPlace = {
+  id: "sales",
   name: "Sales",
   href: "#sales",
   icon: { kind: "icon", name: "handshake" },
@@ -82,6 +83,7 @@ export function placeCard(): ReactNode {
       />
       <PlaceCard
         place={{
+          id: "leadership",
           name: "Leadership",
           href: "#leadership",
           icon: { kind: "icon", name: "compass" },
@@ -108,6 +110,7 @@ export function placeCardJoin(): ReactNode {
     <Grid>
       <PlaceCard
         place={{
+          id: "purchase",
           name: "Purchase",
           icon: { kind: "icon", name: "package" },
           hue: "cyan",
@@ -120,6 +123,7 @@ export function placeCardJoin(): ReactNode {
       />
       <PlaceCard
         place={{
+          id: "site-teams",
           name: "Site teams and installation partners across the south region",
           hue: "green",
           description:

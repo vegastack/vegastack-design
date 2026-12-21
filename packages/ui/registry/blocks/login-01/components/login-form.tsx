@@ -1,4 +1,4 @@
-// @vegastack login-01@0.183.0 sha256-YYJZN0MPndQZfz8CWVFBRD/aiToadRMiLTpzkTZrLsk=
+// @vegastack login-01@0.183.0 sha256-/t16eS2THP46yxF0ldv3h8npBAuOtxEiMpF6MAa6mpw=
 
 "use client";
 
@@ -8,13 +8,6 @@ import { CircleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Field,
   FieldDescription,
   FieldError,
@@ -23,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { SignedOutPanel } from "@/components/ui/signed-out-frame";
 
 /** What the form hands to `signIn` once both fields pass their checks. */
 export interface LoginCredentials {
@@ -76,7 +70,7 @@ async function demoSignIn(): Promise<void> {
 }
 
 /**
- * The sign-in card: an `h1` title, Email and Password fields with a `FieldError` each, a real
+ * The sign-in panel: an `h1` greeting, Email and Password fields with a `FieldError` each, a real
  * "Forgot password?" link, and a submit button that shows its loading state in place. A field
  * problem is reported on the field and focus moves to the first one; a rejected sign-in shows a
  * form-level alert, which is rendered only after that failed submit.
@@ -139,66 +133,62 @@ export function LoginForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle render={<h1 />}>Sign in</CardTitle>
-        <CardDescription>
-          Enter your email and password to continue.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form noValidate onSubmit={handleSubmit}>
-          <FieldGroup>
-            {formError ? (
-              <Alert variant="destructive" live>
-                <CircleAlertIcon aria-hidden />
-                <AlertTitle>Couldn’t sign you in</AlertTitle>
-                <AlertDescription>{formError}</AlertDescription>
-              </Alert>
-            ) : null}
-            <Field data-invalid={errors.email ? true : undefined}>
-              <FieldLabel>Email</FieldLabel>
-              <Input
-                ref={emailRef}
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                required
-                onChange={() => clearError("email")}
-              />
-              <FieldError>{errors.email}</FieldError>
-            </Field>
-            <Field data-invalid={errors.password ? true : undefined}>
-              <div className="flex items-center">
-                <FieldLabel>Password</FieldLabel>
-                <a
-                  href={forgotPasswordHref}
-                  className="relative ms-auto inline-block text-sm underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
-                >
-                  Forgot password?
-                </a>
-              </div>
-              <PasswordInput
-                ref={passwordRef}
-                name="password"
-                autoComplete="current-password"
-                required
-                onChange={() => clearError("password")}
-              />
-              <FieldError>{errors.password}</FieldError>
-            </Field>
-            <Field>
-              <Button type="submit" loading={loading}>
-                Sign in
-              </Button>
-              <FieldDescription variant="footnote">
-                Don’t have an account? <a href={signUpHref}>Sign up</a>
-              </FieldDescription>
-            </Field>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+    <SignedOutPanel
+      greeting
+      title="Welcome back"
+      description="Use your work email."
+    >
+      <form noValidate onSubmit={handleSubmit}>
+        <FieldGroup>
+          {formError ? (
+            <Alert variant="destructive" live>
+              <CircleAlertIcon aria-hidden />
+              <AlertTitle>Couldn’t sign you in</AlertTitle>
+              <AlertDescription>{formError}</AlertDescription>
+            </Alert>
+          ) : null}
+          <Field data-invalid={errors.email ? true : undefined}>
+            <FieldLabel>Email</FieldLabel>
+            <Input
+              ref={emailRef}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              required
+              onChange={() => clearError("email")}
+            />
+            <FieldError>{errors.email}</FieldError>
+          </Field>
+          <Field data-invalid={errors.password ? true : undefined}>
+            <div className="flex items-center">
+              <FieldLabel>Password</FieldLabel>
+              <a
+                href={forgotPasswordHref}
+                className="relative ms-auto inline-block text-sm underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
+              >
+                Forgot password?
+              </a>
+            </div>
+            <PasswordInput
+              ref={passwordRef}
+              name="password"
+              autoComplete="current-password"
+              required
+              onChange={() => clearError("password")}
+            />
+            <FieldError>{errors.password}</FieldError>
+          </Field>
+          <Field>
+            <Button type="submit" size="lg" loading={loading}>
+              Sign in
+            </Button>
+            <FieldDescription variant="footnote">
+              Don’t have an account? <a href={signUpHref}>Sign up</a>
+            </FieldDescription>
+          </Field>
+        </FieldGroup>
+      </form>
+    </SignedOutPanel>
   );
 }

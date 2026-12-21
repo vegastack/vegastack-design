@@ -2317,11 +2317,12 @@
         "@base-ui/react@^1.6.0"
       ],
       "registryDependencies": [
-        "@vegastack/thumbnail",
-        "@vegastack/card",
         "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/file-kind",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/thumbnail"
       ],
       "files": [
         {
@@ -22683,10 +22684,10 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/card",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/password-input"
+        "@vegastack/password-input",
+        "@vegastack/signed-out-frame"
       ],
       "files": [
         {
@@ -24656,6 +24657,67 @@
       }
     },
     {
+      "name": "one-time-code-input",
+      "type": "registry:ui",
+      "title": "One Time Code Input",
+      "description": "The field for a code someone was sent or reads off their phone: six boxes over one input, with paste, autofill, one label and an error state.",
+      "categories": ["form"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0",
+        "input-otp@^1.5.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/input-otp",
+        "@vegastack/server-label"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/one-time-code-input.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Two-factor sign-in, an email or phone check: digits someone copies from elsewhere.",
+        "whenNotToUse": "A code with letters in it, such as a backup code (Input); a number someone chooses (NumberField).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "signed-out-frame",
+      "type": "registry:ui",
+      "title": "Signed Out Frame",
+      "description": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "categories": ["layout"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/field",
+        "@vegastack/hero-surface",
+        "@vegastack/illustration",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/vegastack-mark"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "type": "registry:ui",
+          "target": "@ui/signed-out-frame.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.",
+        "whenNotToUse": "Any page inside the app (Shell), a page that is missing or closed there (Empty with its sketch).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "record-menu",
       "type": "registry:ui",
       "title": "Record Menu",
@@ -25711,6 +25773,7 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/icon-data",
         "@vegastack/icon-tile",
         "@vegastack/item",
@@ -25805,7 +25868,7 @@
       ],
       "registryDependencies": [
         "@vegastack/dropdown-menu",
-        "@vegastack/hero-surface",
+        "@vegastack/hero-panel",
         "@vegastack/icon-tile",
         "@vegastack/input-group",
         "@vegastack/skeleton"

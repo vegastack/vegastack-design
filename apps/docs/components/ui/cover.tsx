@@ -1,4 +1,4 @@
-// @vegastack cover@0.0.0 sha256-zmMyatWpI0q7ZfUq37rjQ58JurkCjBAKVhdOHCsEVoI=
+// @vegastack cover@0.0.0 sha256-vcnQQi/OmgfaF1tRX89BCy6URPKo+iYjxMraougojHw=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -28,7 +28,7 @@ export interface CoverProps extends Omit<
 > {
   /** `tile`: 4:3 with its own corner. `band`: a 104px strip across a card's top. @default "tile" */
   shape?: CoverShape;
-  /** The picture. Missing, or failing to load, shows the ground. @default undefined */
+  /** The picture. Missing, or failing to load, shows the ground and its `art`. @default undefined */
   src?: string | null;
   /** Candidate sources, with `sizes`. @default undefined */
   srcSet?: string;
@@ -44,7 +44,7 @@ export interface CoverProps extends Omit<
   seed?: string;
   /**
    * One drawing on the ground: an `Illustration`, a product's line drawing, a glyph. It stands in the
-   * middle of a tile; a band leaves the middle to its card. A `src` wins over it.
+   * middle of a tile; a band leaves the middle to its card. A `src` that loads wins over it.
    * @default undefined
    */
   art?: React.ReactNode;
@@ -118,6 +118,16 @@ export function Cover({
   ...props
 }: CoverProps) {
   // A band shows the top of its ground only, so it takes the two arrangements lit from above.
+  const drawing =
+    art != null && shape === "tile" ? (
+      <span
+        data-slot="cover-art"
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center ground-art [&>svg]:h-auto [&>svg]:w-3/5 [&>svg]:max-w-40"
+      >
+        {art}
+      </span>
+    ) : null;
   const arrangement =
     shape === "band" ? arrangementOf(seed) % 2 : arrangementOf(seed);
   return (
@@ -152,18 +162,12 @@ export function Cover({
           sizes={sizes}
           placeholder={placeholder}
           alt={alt}
-          fallback={<></>}
+          fallback={drawing ?? <></>}
           className="absolute inset-0 size-full rounded-none bg-transparent"
         />
-      ) : art != null && shape === "tile" ? (
-        <div
-          data-slot="cover-art"
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center ground-art [&>svg]:h-auto [&>svg]:w-3/5 [&>svg]:max-w-40"
-        >
-          {art}
-        </div>
-      ) : null}
+      ) : (
+        drawing
+      )}
     </div>
   );
 }

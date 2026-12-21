@@ -29,6 +29,9 @@ const SKETCHES = [
   "sketch-invite",
   "sketch-morning",
   "sketch-done",
+  "sketch-key",
+  "sketch-phone",
+  "sketch-door",
 ] as const;
 
 /** The sketches: an empty, waiting or finished moment each, in its own tone. */
@@ -60,6 +63,17 @@ export function illustrationLineArt(): ReactNode {
         <Illustration name="thread-result" size={40} />
         <Illustration name="thread-question" size={40} />
       </span>
+    </Wrapper>
+  );
+}
+
+/** Any size: the picture grows, the line keeps its weight. */
+export function illustrationSizes(): ReactNode {
+  return (
+    <Wrapper className="flex flex-wrap items-end justify-center gap-8">
+      <Illustration name="sketch-door" size={64} />
+      <Illustration name="sketch-door" size={160} />
+      <Illustration name="sketch-door" size={400} className="max-w-full" />
     </Wrapper>
   );
 }

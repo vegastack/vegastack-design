@@ -1,4 +1,4 @@
-// @vegastack page-header@0.183.1 sha256-xNslvZBFgKmXX3bQIpze9lAdbvi5zdCgjdNyizyHaE8=
+// @vegastack page-header@0.183.1 sha256-assP43MQxHIjFG9qb5C53EvMaLtd/smLc7EAqd5xPa8=
 
 "use client";
 
@@ -388,7 +388,7 @@ export function PageHeader({
               data-slot="page-header-art"
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute end-4 top-5 flex w-20 items-center justify-center @xl/ground:inset-y-0 @xl/ground:end-8 @xl/ground:w-28 @3xl/ground:end-14 @3xl/ground:w-40 [&>svg]:h-auto [&>svg]:w-full",
+                "pointer-events-none absolute end-4 top-5 flex w-20 items-center justify-center @xl/ground:inset-y-0 @xl/ground:end-8 @xl/ground:w-28 @3xl/ground:end-14 @3xl/ground:w-40 [--illustration-scale:0.6] @xl/ground:[--illustration-scale:0.8] @3xl/ground:[--illustration-scale:1] *:h-auto *:w-full",
                 // A drawing's own pale accent washes out on a tinted ground: it takes the ground's hue.
                 tinted && "ground-art",
               )}

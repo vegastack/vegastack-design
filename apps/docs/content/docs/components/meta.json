@@ -17,6 +17,7 @@
     "search-field",
     "password-input",
     "input-otp",
+    "one-time-code-input",
     "phone-input",
     "email-input",
     "domain-input",

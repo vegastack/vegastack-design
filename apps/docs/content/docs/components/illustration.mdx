@@ -25,7 +25,7 @@ import { Illustration } from "@/components/ui/illustration";
 
 `Illustration` draws one drawing of the set by name. The ink takes the foreground colour; the one
 accent takes the drawing's own tag hue, or `accent` to change it. Sketches (160 × 120) sit over an
-empty state's words: monoline strokes roughened by one shared wobble filter, with the accent as a
+empty state's words: monoline strokes with a hand's wobble in them, with the accent as a
 soft fill 4px down and right of the strokes. Check-in drawings (64 × 44) fill the accent under the
 line. Thread drawings (48 × 48) open an agent's brief, result or question: ink with one accent
 stroke in the agent's colour (`--agent`, else the unread blue), never three colours in one thread.
@@ -45,6 +45,17 @@ stroke in the agent's colour (`--agent`, else the unread blue), never three colo
 
 <ComponentPreview
   name="illustrationLineArt"
+  file="components/preview/illustration.tsx"
+/>
+
+### Any size
+
+`size` is the width. Past a drawing's use size the picture grows and its line keeps its weight, so one
+drawing can fill half a page; below it the line thins in step. If your own CSS shrinks a drawing, set
+`--illustration-scale` with it (0.5 at half size).
+
+<ComponentPreview
+  name="illustrationSizes"
   file="components/preview/illustration.tsx"
 />
 
@@ -72,7 +83,7 @@ shows, or goes, at once.
 
 - Every drawing is decorative (`aria-hidden`): the empty state's title and description, or the
   message, say what it shows.
-- Still by default; the sketch's wobble is a still filter. `animate` runs once, keeps the drawing's size
+- Still by default. `animate` runs once, keeps the drawing's size
   and stays `aria-hidden`.
 
 <StatesTested name="illustration" />

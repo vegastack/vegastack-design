@@ -1,0 +1,134 @@
+---
+title: Signed Out Frame
+description: "The one frame of the pages outside the app: the panel and a drawing."
+audience: public
+registry: signed-out-frame
+status: stable
+since: 0.184.0
+a11y: landmarks, one heading, focus on a new step
+preview: signedOutFrame
+---
+
+## Install
+
+<InstallSteps name="signed-out-frame" />
+
+## Usage
+
+```tsx
+import {
+  SignedOutFrame,
+  SignedOutMoment,
+  SignedOutPanel,
+  SignedOutPanelSkeleton,
+} from "@/components/ui/signed-out-frame";
+
+<SignedOutFrame
+  moment={
+    <SignedOutMoment
+      art="sketch-door"
+      line="Where your team and its agents work"
+    />
+  }
+>
+  <SignedOutPanel
+    greeting
+    title="Welcome back"
+    description="Use your work email."
+  >
+    <SignInForm />
+  </SignedOutPanel>
+</SignedOutFrame>;
+```
+
+Signing in, a new password, two-factor setup, connecting an app, a link that stopped, an unsubscribe.
+Put the frame in the layout those routes share and change only the moment and the panel: the ground
+stays, and every title and first field sits at the same height. The [Login block](/docs/blocks/login-01)
+is a whole page.
+
+<ComponentPreview
+  name="signedOutFrame"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="signed-out-frame" />
+
+## Examples
+
+### A second step
+
+`step` brings a panel in with one short move and gives its title the focus, unless a field in it takes
+the focus itself.
+
+<ComponentPreview
+  name="signedOutFrameStep"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
+### Why someone is here
+
+`notice` stands in the description's place. `lead` is the line above the title: how far a setup is, or
+the workspace a working link names. Never name a workspace from an address alone.
+
+<ComponentPreview
+  name="signedOutFrameNotice"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
+### Loading
+
+<ComponentPreview
+  name="signedOutFrameLoading"
+  file="components/preview/signed-out-frame.tsx"
+/>
+
+## Which drawing
+
+| Page                                  | Drawing          | Line                                |
+| ------------------------------------- | ---------------- | ----------------------------------- |
+| Sign in                               | `sketch-door`    | Where your team and its agents work |
+| Forgot password                       | `sketch-inbox`   | One email and you're back           |
+| Set a password                        | `sketch-key`     | Something only you know             |
+| Two-factor sign-in, and setting it up | `sketch-phone`   | Your phone is the second key        |
+| Connect an app                        | `sketch-connect` | You choose what connects            |
+| A link that stopped                   | `sketch-expired` | Links can be turned off             |
+| Unsubscribe                           | `sketch-inbox`   | Only the email you want             |
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/signed-out-frame.tsx"
+  name="SignedOutFrameProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/signed-out-frame.tsx"
+  name="SignedOutMomentProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/signed-out-frame.tsx"
+  name="SignedOutPanelProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/signed-out-frame.tsx"
+  name="SignedOutPanelSkeletonProps"
+/>
+
+## Accessibility
+
+- A `header` with the product's name and a `main` with one `h1`, which also names the panel.
+- The drawing and its line are decoration, hidden from a screen reader: the panel says everything.
+- The skeleton takes no focus and says "Loading" once.
+
+<StatesTested name="signed-out-frame" />
+
+## Do / Don't
+
+<DoDont
+  do="Keep one job on a page: one title, one line, one form, one main button."
+  dont="Add a card around the panel, a second drawing, or a list of product features."
+/>

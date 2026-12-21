@@ -27,11 +27,12 @@ family; don't invent a new one.
 **Names are namespaced by family**: `sketch-<subject>`, `checkin-<moment>`, `thread-<kind>`. Two
 drawings of one idea in two families are two names (`checkin-question`, `thread-question`).
 
-The set (30): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
+The set (33): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
 `sketch-search`, `sketch-permission`, `sketch-connect`, `sketch-sales`, `sketch-spaces`,
 `sketch-people`, `sketch-disconnected`, `sketch-expired`, `sketch-cancelled`,
 `sketch-projects`, `sketch-products`, `sketch-lost`, `sketch-closed`, `sketch-broken`,
-`sketch-offline`, `sketch-invite`, `sketch-morning`, `sketch-done`;
+`sketch-offline`, `sketch-invite`, `sketch-morning`, `sketch-done`,
+`sketch-key`, `sketch-phone`, `sketch-door`;
 `checkin-morning`, `checkin-evening`, `checkin-done`, `checkin-question`; `thread-brief`,
 `thread-result`, `thread-question`.
 
@@ -39,7 +40,7 @@ The set (30): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordin
 recordings pink · agent purple · search cyan · permission blue · connect lime · sales orange ·
 spaces magenta · people orange · disconnected red · expired yellow · cancelled purple · projects purple ·
 products cyan · lost blue · closed orange · broken red · offline cyan · invite pink · morning yellow ·
-done green; check-in morning orange · evening purple · done green · question blue. Thread
+done green · key orange · phone green · door yellow; check-in morning orange · evening purple · done green · question blue. Thread
 drawings carry `data-tone="agent"`: their accent is the agent's own colour, so a thread has one
 colour, not three.
 
@@ -59,8 +60,9 @@ Every asset is one `<svg>` with `aria-hidden="true"` and exactly two layers:
   literals.
 - **Sketch only:** both layers sit inside `<g filter="url(#vs-sketch)">`, the one shared wobble
   (`feTurbulence` fractal noise, `baseFrequency` 0.035, 2 octaves; `feDisplacementMap` scale 2.6).
-  The drawing is clean geometry; the filter makes it read hand-made, so every sketch wobbles the
-  same way. Check-in and thread art have no filter.
+  The drawing is clean geometry; the filter makes the source read hand-made, and the generator bakes
+  the same wobble into the shipped paths, so every sketch wobbles the same way, web and phone, and
+  stays crisp at any size. Check-in and thread art have no filter.
 
 The design system's illustration lint enforces all of the above on every asset in the registry and
 on the references here; a drawing that fails it does not ship.
@@ -87,6 +89,10 @@ Keep the accent to about 15% of the drawing's area: one object, not the scene.
   `HeroSurface variant="aurora"` (no edge, still under reduced motion), with the sketch on top.
 - **Page headers:** the page's sketch through `PageHeader art`; on a tag hue it takes the ground's
   colour. Which page: vegastack-pages › Page character.
+- **Size:** any. Past its use size a drawing grows and its line keeps its weight; if your CSS shrinks
+  one, set `--illustration-scale` with it. Never draw a second, larger version.
+- **Signed-out pages:** door (sign in), key (a password), phone (a second step) through
+  `SignedOutFrame`; one drawing, drawn on once.
 - **Status pages and emails:** lost (page missing), closed (no access), broken (an error), offline (no
   connection); invite and morning (the brief) are the only drawings in email. `sketch-done` is a list
   someone has finished, not one that was always empty.
@@ -107,7 +113,7 @@ Still by default. `animate="draw"` uncovers a drawing once, from its start edge 
 - **When:** an empty state's first view, an end state (expired, cancelled). **Never** on a list's
   re-render, a tab switch back, a hover, or two drawings at once in one view.
 - **Rules:** once, never looping; no bounce or scale; no layout shift; the drawing stays
-  `aria-hidden`. Only the two transforms move: never animate a stroke's dash, the wobble filter or
+  `aria-hidden`. Only the two transforms move: never animate a stroke's dash, the paths or
   a delay per drawing.
 - **Reduced motion:** the finished drawing shows, or goes, at once.
 
@@ -144,7 +150,6 @@ a hand copy. `AppIllustration(name:, size:, accent:)` draws each asset as **two 
 layer tinted with the foreground, and the accent layer tinted separately, so the accent can take the
 tone's colour or, inside a thread, the agent's colour. Same names, sizes and tones as the web.
 
-`flutter_svg` does not run SVG filters, so a sketch's wobble must arrive baked into the phone
-asset's paths; a phone sketch with ruler-straight strokes next to the web's wobble is a defect to
-report, not an accepted difference. Compare the phone capture with the web preview, light and dark,
+The wobble is in the paths of both; a phone sketch with ruler-straight strokes next to the web's is a
+defect to report, not an accepted difference. Compare the phone capture with the web preview, light and dark,
 before a drawing ships.

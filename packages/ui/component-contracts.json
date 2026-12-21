@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 1000,
-    "components": 386,
+    "totalRegistryItems": 1002,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -22,8 +22,8 @@
   },
   "expectedWaveCounts": {
     "Core controls": 28,
-    "Forms/editing": 68,
-    "Navigation/layout": 32,
+    "Forms/editing": 69,
+    "Navigation/layout": 33,
     "Overlays": 34,
     "Data display": 111,
     "Content/marketing": 19,
@@ -132,7 +132,8 @@
       "health-picker",
       "settings-capsule",
       "choice-carousel",
-      "day-toggle-group"
+      "day-toggle-group",
+      "one-time-code-input"
     ],
     "Navigation/layout": [
       "accordion",
@@ -166,7 +167,8 @@
       "scope-tabs",
       "place-tree",
       "top-bar",
-      "settings-account-card"
+      "settings-account-card",
+      "signed-out-frame"
     ],
     "Overlays": [
       "action-bar",
@@ -42637,11 +42639,12 @@
       "engines": [],
       "docsSlug": "/docs/components/media-card",
       "registryDependencies": [
-        "@vegastack/thumbnail",
-        "@vegastack/card",
         "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/file-kind",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/thumbnail"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -84491,7 +84494,7 @@
               "values": ["illustration", "illustration-motion"]
             }
           ],
-          "cssVariables": []
+          "cssVariables": ["--illustration-width"]
         }
       },
       "invariants": [
@@ -86452,6 +86455,7 @@
         "@vegastack/avatar",
         "@vegastack/button",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/icon-data",
         "@vegastack/icon-tile",
         "@vegastack/item",
@@ -86507,8 +86511,7 @@
                 "place-card-join",
                 "place-card-needs-you",
                 "place-card-projects",
-                "place-card-title",
-                "place-card-wash"
+                "place-card-title"
               ]
             }
           ],
@@ -86965,7 +86968,7 @@
       "docsSlug": "/docs/components/hero-band",
       "registryDependencies": [
         "@vegastack/dropdown-menu",
-        "@vegastack/hero-surface",
+        "@vegastack/hero-panel",
         "@vegastack/icon-tile",
         "@vegastack/input-group",
         "@vegastack/skeleton"
@@ -86994,17 +86997,8 @@
         "HeroBand": {
           "attributes": [
             {
-              "name": "data-searching",
-              "values": [""]
-            },
-            {
               "name": "data-slot",
-              "values": [
-                "hero-band",
-                "hero-band-art",
-                "hero-band-field",
-                "hero-band-title"
-              ]
+              "values": ["hero-band"]
             }
           ],
           "cssVariables": []
@@ -87023,6 +87017,10 @@
             {
               "name": "data-slot",
               "values": ["hero-band-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -87129,6 +87127,312 @@
             }
           ],
           "cssVariables": ["--marquee-seconds"]
+        }
+      }
+    },
+    {
+      "phone": "planned",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "one-time-code-input",
+      "title": "One Time Code Input",
+      "summary": "The field for a code someone was sent or reads off their phone: six boxes over one input, with paste, autofill, one label and an error state.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/one-time-code-input.tsx"],
+      "publicSymbols": [
+        {
+          "name": "OneTimeCodeInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OneTimeCodeInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/one-time-code-input.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["empty", "typing", "complete", "invalid", "disabled"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["one-input", "field-label", "field-error", "autofill"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "focus", "invalid", "narrow"],
+          "evidence": "packages/ui/registry/ui/one-time-code-input.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "A box's border eases in; nothing moves."
+        }
+      },
+      "docsSlug": "/docs/components/one-time-code-input",
+      "previewModule": "one-time-code-input",
+      "registryDependencies": [
+        "@vegastack/input-otp",
+        "@vegastack/server-label"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0",
+        "@base-ui/react@^1.6.0",
+        "input-otp@^1.5.0"
+      ],
+      "dataAttributes": {
+        "OneTimeCodeInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["one-time-code-input"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "testFiles": ["packages/ui/registry/ui/one-time-code-input.test.tsx"],
+      "invariants": [
+        "A code pastes with the words and spaces around it, completes once and submits as one value",
+        "One field to a screen reader and the Tab key: its Field's label, description and error, and no focus trap"
+      ]
+    },
+    {
+      "phone": "n/a",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "signed-out-frame",
+      "title": "Signed Out Frame",
+      "summary": "The one frame of the pages outside the app: the product's wordmark, a panel with a title and a form, and one drawing with its line; plus the panel and its skeleton.",
+      "family": "layout",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/signed-out-frame.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SignedOutFrame",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutFrameProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutMoment",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutMomentProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SignedOutPanelSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/signed-out-frame.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look; `greeting` sets the title in the serif."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "notice", "step", "loading"],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": [
+            "landmarks",
+            "heading",
+            "focus-on-step",
+            "decorative-drawing"
+          ],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/ui/signed-out-frame.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The drawing draws itself on once and a step arrives in one short move; both settle at once."
+        }
+      },
+      "docsSlug": "/docs/components/signed-out-frame",
+      "previewModule": "signed-out-frame",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/field",
+        "@vegastack/hero-surface",
+        "@vegastack/illustration",
+        "@vegastack/input",
+        "@vegastack/skeleton",
+        "@vegastack/vegastack-mark"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "SignedOutFrame": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "signed-out-frame",
+                "signed-out-lockup",
+                "signed-out-main"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutMoment": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-moment"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutPanel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-panel"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SignedOutPanelSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["signed-out-panel-skeleton"]
+            }
+          ],
+          "cssVariables": []
         }
       }
     }
@@ -92795,10 +93099,10 @@
       "registryDependencies": [
         "@vegastack/alert",
         "@vegastack/button",
-        "@vegastack/card",
         "@vegastack/field",
         "@vegastack/input",
-        "@vegastack/password-input"
+        "@vegastack/password-input",
+        "@vegastack/signed-out-frame"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",

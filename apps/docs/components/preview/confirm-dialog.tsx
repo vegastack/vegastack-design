@@ -1,10 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FileText, UserRound, Users } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, useConfirm } from "@/components/ui/confirm-dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -48,6 +50,54 @@ export function confirmDialogDefault(): ReactNode {
         />
       </ContextRow>
     </Wrapper>
+  );
+}
+
+/** Held: the confirm waits for the answer it needs. */
+export function confirmDialogDisabled(): ReactNode {
+  return (
+    <Wrapper>
+      <ContextRow icon={<Users />} title="Sales" meta="Space · 14 open tasks">
+        <DeleteSpace />
+      </ContextRow>
+    </Wrapper>
+  );
+}
+
+function DeleteSpace(): ReactNode {
+  const [tasks, setTasks] = useState<string | null>(null);
+  return (
+    <ConfirmDialog
+      trigger={
+        <Button variant="ghost" size="sm">
+          Delete…
+        </Button>
+      }
+      verb="Delete"
+      name="Sales"
+      description="Its 14 open tasks need a home first."
+      destructive
+      disabled={tasks === null}
+      onOpenChange={(open) => {
+        if (!open) setTasks(null);
+      }}
+      onConfirm={() => wait(800)}
+    >
+      <RadioGroup
+        aria-label="What happens to its tasks"
+        value={tasks}
+        onValueChange={(next) => setTasks(next as string)}
+      >
+        <Field orientation="horizontal">
+          <RadioGroupItem value="move" />
+          <FieldLabel>Move them to Marketing</FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <RadioGroupItem value="trash" />
+          <FieldLabel>Move them to Trash with it</FieldLabel>
+        </Field>
+      </RadioGroup>
+    </ConfirmDialog>
   );
 }
 

@@ -224,7 +224,8 @@ if (!ROLES.test(utilitiesSrc))
     "src/utilities.css: the @generated type-roles markers are missing",
   );
 // The still grounds (tokens/grounds.json): CSS here, Dart below, and the contrast gate reads the same
-// file, so what is proven is what is drawn. `--wash-ax/ay/bx/by` move a pool without a second recipe.
+// file, so what is proven is what is drawn. `--wash-ax/ay/bx/by` move a pool without a second recipe, and
+// `--wash-ground: transparent` lays the same picture over a fill of the host's own (`Card pattern="mesh"`).
 const GROUNDS = JSON.parse(readFileSync("tokens/grounds.json", "utf8"));
 const groundNames = Object.keys(GROUNDS).filter((k) => !k.startsWith("$"));
 const laid = (field, name) =>
@@ -247,7 +248,7 @@ const groundCss = (name) => {
     `  @variant dark {`,
     ...mixes("dark").map((l) => `    ${l}`),
     `  }`,
-    `  background-color: color-mix(in oklab, var(--color-hero-${g.base.field}) var(--wash-base), var(--color-surface));`,
+    `  background-color: color-mix(in oklab, var(--color-hero-${g.base.field}) var(--wash-base), var(--wash-ground, var(--color-surface)));`,
     `  background-image: ${fields.join(", ")};`,
     ...(g.text ? [`  color: var(--hero-ink);`] : []),
     ...(g.arrangements ?? []).flatMap(([ax, ay, bx, by], i) =>

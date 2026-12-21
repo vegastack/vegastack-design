@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a8826924e8c0f2dc9325a702830a3ae32cb8a2bf1acd0edde354a288804f2c2a",
+  "contractSha256": "312358559f9e2e2191a29dcbaded730b5581061ba12d4bafd4e2d0d361ea6413",
   "expectedCounts": {
-    "totalRegistryItems": 1000,
-    "components": 386,
+    "totalRegistryItems": 1002,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -4309,6 +4309,28 @@
         "packages/ui/registry/ui/marquee.tsx"
       ],
       "docsSlug": "/docs/components/marquee",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "one-time-code-input",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/one-time-code-input.tsx"
+      ],
+      "docsSlug": "/docs/components/one-time-code-input",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "signed-out-frame",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "layout",
+      "sourceFiles": [
+        "packages/ui/registry/ui/signed-out-frame.tsx"
+      ],
+      "docsSlug": "/docs/components/signed-out-frame",
       "contractStatus": "reconciled"
     },
     {

@@ -402,6 +402,8 @@ export * from "./settings-account-card";
 export * from "./choice-carousel";
 export * from "./day-toggle-group";
 export * from "./connect-notice";
+export * from "./one-time-code-input";
+export * from "./signed-out-frame";
 export * from "./marquee";
 export * from "./download-01";
 export * from "./suggested";

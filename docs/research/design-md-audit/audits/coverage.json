@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "a8826924e8c0f2dc9325a702830a3ae32cb8a2bf1acd0edde354a288804f2c2a",
+  "contractSha256": "312358559f9e2e2191a29dcbaded730b5581061ba12d4bafd4e2d0d361ea6413",
   "inventory": {
-    "expected": 1000,
-    "actual": 1000,
-    "unique": 1000
+    "expected": 1002,
+    "actual": 1002,
+    "unique": 1002
   },
   "classes": {
-    "components": 386,
+    "components": 388,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -51,8 +51,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 68,
-      "actual": 68,
+      "expected": 69,
+      "actual": 69,
       "members": [
         "accent",
         "accent-scope",
@@ -92,6 +92,7 @@
         "multi-value-field",
         "native-select",
         "number-field",
+        "one-time-code-input",
         "option-list-editor",
         "password-input",
         "people-picker",
@@ -125,8 +126,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 32,
-      "actual": 32,
+      "expected": 33,
+      "actual": 33,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -156,6 +157,7 @@
         "scroll-area",
         "settings-account-card",
         "shell",
+        "signed-out-frame",
         "stepper",
         "table-of-contents",
         "tabs",
@@ -1041,7 +1043,7 @@
       ]
     }
   },
-  "componentRoutes": 377,
+  "componentRoutes": 379,
   "blockRoutes": 27,
   "modeledExemptions": 3
 }

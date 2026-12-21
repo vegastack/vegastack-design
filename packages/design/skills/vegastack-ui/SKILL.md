@@ -118,6 +118,9 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   BRD-14); a row that opens something takes `href`, never a button inside it; one row alone is a
   `SettingsCapsule`, a limit a `MeterRow`, the account a `SettingsAccountCard`; a one-line helper
   under a group where needed. A connect or expired-link page is `ConnectNotice`.
+- **Outside the app** (sign in, a password, a second step, an unsubscribe): `SignedOutFrame` with one
+  `SignedOutMoment` and a `SignedOutPanel`; a code someone was sent is `OneTimeCodeInput`, never six
+  inputs or a plain `InputOTP`.
 - **Inline editing:** `EditableCell` (`variant` `cell` or `heading`, `onSave` returning a promise);
   never wrap it in a styled `Input`.
 - **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer

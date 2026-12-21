@@ -71,6 +71,16 @@ count and of Select all; say why in its `detail`. Below 640px `trailing` is hidd
   file="components/preview/review-block.tsx"
 />
 
+### Rows that can't be picked
+
+`locked` on an item keeps it in the list to be read: no tick, and Apply never counts it. With
+`narrowTrailing="below"` a row's trailing control moves under its title below 640px instead of hiding.
+
+<ComponentPreview
+  name="reviewBlockLocked"
+  file="components/preview/review-block.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

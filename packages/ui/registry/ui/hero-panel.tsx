@@ -1,4 +1,4 @@
-// @vegastack hero-panel@0.183.0 sha256-L0I3Hy1F+bA5uwD+maWWpgB/bEImWujmNVW8CmJolxg=
+// @vegastack hero-panel@0.183.0 sha256-LgZL++j8TMaiVesy2B1At7ir61MBVTF29EtKQE6Z6JE=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -60,8 +60,8 @@ export interface HeroPanelProps extends Omit<
   variant?: "neutral" | "ink" | HeroSurfaceVariant;
   /** A `HeroSurface` ground's colour. @default "accent" */
   tone?: HeroSurfaceTone;
-  /** The element the headline renders as. @default "h1" */
-  titleAs?: "h1" | "h2";
+  /** The element the headline renders as, continuing the page's outline. @default "h1" */
+  titleAs?: "h1" | "h2" | "h3" | "p";
 }
 
 /** The drawing leaves while someone searches; `data-searching` sits on the panel. */
