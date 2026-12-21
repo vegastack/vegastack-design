@@ -29024,7 +29024,7 @@
         "whenToUse": "The head of every list page — Tasks, Library, Projects, Members, Search.",
         "whenNotToUse": "A record page (RecordHeader) or a settings page (PageHeader).",
         "version": "0.183.0",
-        "integrity": "sha256-6HpAkNuzty2Osc/s06QjeaZlCIVK7usvPn70EZoPJ6Q="
+        "integrity": "sha256-HgqEid3Xn2aO3VY7eCGehHVIBiLbBCnWqTNXy4gLuOQ="
       }
     },
     {

@@ -13,5 +13,6 @@
 - Nine sketches: projects, products, lost, closed, broken, offline, invite, morning and done.
 - The phone chrome has one token set: `glass-blur`, `glass-saturate`, `glass-edge-width` and `glass-solid` join the `glass-*` colours, in CSS (`surface-chrome`, worn by the shell's phone bottom bar) and in Dart (`DesignGlass`). The dark fill goes from 60% to 72%, so secondary text reads over white content; a gate now proves both inks over white, black, photo colours and every tag hue.
 - `surface-mesh` is drawn by the new ground and now sets `hero-ink`.
+- `ListPageHeader` is deprecated: `PageHeader` with `tabs` and `toolbar` draws the same head.
 
 The page table is in Foundations › Page character and in the `vegastack-pages` skill.

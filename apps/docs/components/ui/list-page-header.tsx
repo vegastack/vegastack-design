@@ -1,4 +1,4 @@
-// @vegastack list-page-header@0.183.0 sha256-6HpAkNuzty2Osc/s06QjeaZlCIVK7usvPn70EZoPJ6Q=
+// @vegastack list-page-header@0.183.0 sha256-HgqEid3Xn2aO3VY7eCGehHVIBiLbBCnWqTNXy4gLuOQ=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -50,6 +50,8 @@ export interface ListPageHeaderProps extends Omit<
 /**
  * `ListPageHeader` — a list page's head in its one order: title (with an optional one-line
  * description), then `ScopeTabs`, then `ListToolbar` with the page's one primary.
+ *
+ * @deprecated Use `PageHeader` with `tabs` and `toolbar`: it draws the same head (DS-2.31).
  *
  * @example
  * <ListPageHeader
