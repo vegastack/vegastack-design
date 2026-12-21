@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.183.0 sha256-sLAPrU/fla174InBE6xBs2doNajhkh8hvaNi/aQ3BCs=
+// @vegastack person-avatar@0.183.0 sha256-31z4rxOhXDhtv4ITOuoBOSKn5Q7bzdjh5HLeCAR55CE=
 
 "use client";
 
@@ -39,7 +39,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * avatar the next one overlaps also centres its initials on the part still showing.
  */
 export const PERSON_AVATAR_STACK_RING =
-  "ring-2 ring-background in-data-[slot=dialog-content]:ring-popover in-data-[slot=sheet-content]:ring-popover in-data-[slot=popover-content]:ring-popover in-data-[slot=hover-card-content]:ring-popover in-data-[slot=card]:ring-card not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
+  "ring-2 ring-background in-data-[slot=dialog-content]:ring-popover in-data-[slot=sheet-content]:ring-popover in-data-[slot=drawer-popup]:ring-popover in-data-[slot=popover-content]:ring-popover in-data-[slot=hover-card-content]:ring-popover in-data-[slot=card]:ring-card not-last:[&_[data-slot=person-avatar-initials]]:-translate-x-0.75 rtl:not-last:[&_[data-slot=person-avatar-initials]]:translate-x-0.75";
 
 /**
  * For a stack item that wraps its avatar (a hover-card trigger): every item the next one overlaps
@@ -309,7 +309,7 @@ export function AgentFaceStateProvider({
  */
 const AGENT_ROOT = cn(
   "relative inline-flex shrink-0 items-center justify-center",
-  "in-data-[slot=avatar-group]:[--person-avatar-halo:var(--background)] in-data-[slot=avatar-group]:in-data-[slot=card]:[--person-avatar-halo:var(--card)] in-data-[slot=avatar-group]:in-data-[slot=popover-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=hover-card-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=dialog-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=sheet-content]:[--person-avatar-halo:var(--popover)]",
+  "in-data-[slot=avatar-group]:[--person-avatar-halo:var(--background)] in-data-[slot=avatar-group]:in-data-[slot=card]:[--person-avatar-halo:var(--card)] in-data-[slot=avatar-group]:in-data-[slot=popover-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=hover-card-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=dialog-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=sheet-content]:[--person-avatar-halo:var(--popover)] in-data-[slot=avatar-group]:in-data-[slot=drawer-popup]:[--person-avatar-halo:var(--popover)]",
 );
 
 /**

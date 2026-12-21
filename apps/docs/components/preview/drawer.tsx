@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Building2, IdCard, ShoppingBag } from "lucide-react";
+import { Building2, Ellipsis, IdCard, ShoppingBag } from "lucide-react";
 import { ContextRow, Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/drawer` (dogfoods the registry) → auto-scanned.
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +17,16 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerAction,
   DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
+  DrawerSection,
+  DrawerSectionDescription,
+  DrawerSectionLabel,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
@@ -641,7 +645,7 @@ const ACTIVITY_TYPES = ["Call", "Meeting", "Email", "Visit"] as const;
 export function drawerSide(): ReactNode {
   return (
     <Wrapper>
-      {(["sm", "md", "lg"] as const).map((size) => (
+      {(["sm", "md", "lg", "xl"] as const).map((size) => (
         <Drawer key={size} swipeDirection="right">
           <DrawerTrigger render={<Button variant="outline" />}>
             Open {size}
@@ -654,7 +658,7 @@ export function drawerSide(): ReactNode {
                 put.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
+            <DrawerBody>
               <Field>
                 <FieldLabel htmlFor={`side-name-${size}`}>Name</FieldLabel>
                 <Input id={`side-name-${size}`} placeholder="Acme Lighting" />
@@ -693,7 +697,7 @@ export function drawerLogActivity(): ReactNode {
               <DrawerTitle>Log activity</DrawerTitle>
               <DrawerDescription>Brightline Hotels</DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
+            <DrawerBody>
               <ToggleGroup
                 aria-label="Activity type"
                 value={type}
@@ -784,7 +788,7 @@ export function drawerResearch(): ReactNode {
                 From their site, the news and LinkedIn. Updated 2 hours ago.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-6">
+            <DrawerBody gap={6}>
               {RESEARCH.map((section) => (
                 <section key={section.title} className="flex flex-col gap-2">
                   <SectionHeader
@@ -832,7 +836,7 @@ export function drawerCardDraft(): ReactNode {
                 Check the scanned details before saving.
               </DrawerDescription>
             </DrawerHeader>
-            <DrawerBody className="flex flex-col gap-4">
+            <DrawerBody>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor="card-name">Name</FieldLabel>
@@ -869,6 +873,115 @@ export function drawerCardDraft(): ReactNode {
           </DrawerContent>
         </Drawer>
       </ContextRow>
+    </Wrapper>
+  );
+}
+
+/** Unsaved changes: change the name, then press Escape, the ×, outside or Cancel. */
+export function drawerUnsaved(): ReactNode {
+  const saved = "Brightline Hotels";
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState(saved);
+  return (
+    <Wrapper>
+      <ContextRow
+        icon={<Building2 />}
+        title={saved}
+        meta="Customer · Pune · 14 properties"
+      >
+        <Drawer
+          swipeDirection="right"
+          open={open}
+          dirty={name !== saved}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) setName(saved);
+          }}
+        >
+          <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
+            Edit
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Edit company</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody>
+              <Field>
+                <FieldLabel htmlFor="unsaved-name">Name</FieldLabel>
+                <Input
+                  id="unsaved-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="unsaved-city">City</FieldLabel>
+                <Input id="unsaved-city" defaultValue="Pune" />
+              </Field>
+            </DrawerBody>
+            <DrawerFooter>
+              <DrawerClose render={<Button variant="secondary" />}>
+                Cancel
+              </DrawerClose>
+              <Button onClick={() => setOpen(false)}>Save</Button>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </ContextRow>
+    </Wrapper>
+  );
+}
+
+/** A header action beside the ×, and a body in sections. */
+export function drawerSections(): ReactNode {
+  return (
+    <Wrapper>
+      <Drawer swipeDirection="right">
+        <DrawerTrigger render={<Button variant="outline" />}>
+          Review changes
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>
+              Installation guide for the lobby and corridor downlights
+            </DrawerTitle>
+            <DrawerDescription>Verified by Priya on 12 Dec</DrawerDescription>
+            <DrawerAction>
+              <Button variant="ghost" size="icon-sm" aria-label="More">
+                <Ellipsis />
+              </Button>
+            </DrawerAction>
+          </DrawerHeader>
+          <DrawerBody gap={6}>
+            <DrawerSection
+              title="Edits since you verified"
+              count={2}
+              action={
+                <Button variant="ghost" size="xs">
+                  Compare
+                </Button>
+              }
+            >
+              <DrawerSectionLabel>Today</DrawerSectionLabel>
+              <p className="text-sm">
+                Rohan changed the cut-out size to 95 mm.
+              </p>
+              <p className="text-sm">Rohan added a step for damp rooms.</p>
+            </DrawerSection>
+            <DrawerSection title="Open comments">
+              <DrawerSectionDescription>
+                No open comments.
+              </DrawerSectionDescription>
+            </DrawerSection>
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="secondary" />}>
+              Close
+            </DrawerClose>
+            <Button>Verify again</Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Wrapper>
   );
 }

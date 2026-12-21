@@ -1,4 +1,4 @@
-// @vegastack responsive-dialog@0.183.0 sha256-NE/9rOVMlPH93hrJSF3F1OKcf6TjEHRTIbgsUVJVTnc=
+// @vegastack responsive-dialog@0.183.0 sha256-Vz3CdUWRifQGxOlXKKRzUQYbb74MSRr+8kFW826Y1T0=
 
 "use client";
 
@@ -22,22 +22,12 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerDescription,
+  type DrawerDiscard,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import {
-  Sheet,
-  SheetBody,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { useMediaQuery } from "@/components/ui/use-media-query";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,29 +39,26 @@ import {
 
 /* ------------------------------------------------------------------------------------------------
  * ResponsiveDialog — THE dialog (API-50: one component per job): a centred `Dialog` from `sm`
- * (640px) up and a bottom `Sheet` below it: the same header, body and footer, a drag handle, a footer that stays at the bottom and
- * clears the home indicator (safe-area inset). The consumer writes no layout code and no
- * `useMediaQuery` branch. The form follows the viewport while closed and is locked while open. Both are Base UI Dialog, so
- * the focus trap, Escape and focus return are the same in either. Reach for a plain `Dialog` only
- * where a phone must never get a sheet (there is no such case in the apps today).
+ * (640px) up and a bottom `Drawer` below it: the same header, body and footer, a drag handle, a footer that
+ * stays at the bottom and clears the home indicator (safe-area inset). For short choices and
+ * confirmations; a form or a record's editor is a side `Drawer` (OVL-33). The consumer writes no
+ * layout code and no `useMediaQuery` branch. The form follows the viewport while closed and is
+ * locked while open; the focus trap, Escape and focus return are the same in either.
  *
  * Motion (MOT-16): the dialog scales in on `quick` with `ease-enter` and leaves on `quick-exit`
- * with `ease-exit`; the sheet rises on `layout` and drops on `state-exit`. Exits are faster than
- * entries; reduced motion zeroes the durations (base.css).
+ * with `ease-exit`; the drawer keeps its own motion. Exits are faster than entries; reduced motion
+ * keeps the fade without the travel (base.css).
  * ----------------------------------------------------------------------------------------------*/
 
 /** MOT-16: the dialog form arrives on `quick` and leaves faster, on `quick-exit`. */
 const DIALOG_MOTION =
   "duration-quick ease-enter data-closed:duration-quick-exit data-closed:ease-exit";
-/** MOT-16: the sheet form rises on `layout` and drops on `state-exit`. */
-const SHEET_MOTION =
-  "duration-layout ease-enter data-ending-style:duration-state-exit data-ending-style:ease-exit";
 
 const ResponsiveDialogContext = React.createContext(false);
 
 /**
  * `useResponsiveMobile` — whether the nearest `ResponsiveDialog` is showing its phone (bottom
- * sheet) form: content that differs by form renders the right one, never a hidden copy.
+ * drawer) form: content that differs by form renders the right one, never a hidden copy.
  *
  * @example
  * const mobile = useResponsiveMobile();
@@ -84,15 +71,15 @@ export function useResponsiveMobile(): boolean {
 /** Props for `ResponsiveDialog` — `Dialog`'s own. */
 export type ResponsiveDialogProps = React.ComponentProps<typeof Dialog> & {
   /**
-   * Viewport width (px) at and above which it is a Dialog; below it, a bottom Sheet. The default
-   * is Tailwind's `sm`, so a phone in either orientation gets the sheet and a tablet the dialog.
+   * Viewport width (px) at and above which it is a Dialog; below it, a bottom Drawer. The default
+   * is Tailwind's `sm`, so a phone gets the drawer and a tablet the dialog.
    * @default 640
    */
   breakpoint?: number;
 };
 
 /**
- * `ResponsiveDialog` — the root: a `Dialog` on wide screens, a bottom `Sheet` on phones. Takes
+ * `ResponsiveDialog` — the root: a `Dialog` on wide screens, a bottom `Drawer` on phones. Takes
  * `Dialog`'s props (`open`, `onOpenChange`, `defaultOpen`, `modal`). The form is chosen when it
  * opens and held until it closes, so resizing across the breakpoint never closes it or resets
  * what is inside it.
@@ -135,7 +122,14 @@ export function ResponsiveDialog({
   };
   return (
     <ResponsiveDialogContext.Provider value={mobile}>
-      {mobile ? <Sheet {...rootProps} /> : <Dialog {...rootProps} />}
+      {mobile ? (
+        <Drawer
+          showSwipeHandle
+          {...(rootProps as unknown as React.ComponentProps<typeof Drawer>)}
+        />
+      ) : (
+        <Dialog {...rootProps} />
+      )}
     </ResponsiveDialogContext.Provider>
   );
 }
@@ -153,7 +147,7 @@ export type ResponsiveDialogTriggerProps = React.ComponentProps<
  */
 export function ResponsiveDialogTrigger(props: ResponsiveDialogTriggerProps) {
   return useResponsiveMobile() ? (
-    <SheetTrigger {...props} />
+    <DrawerTrigger {...(props as React.ComponentProps<typeof DrawerTrigger>)} />
   ) : (
     <DialogTrigger {...props} />
   );
@@ -172,7 +166,7 @@ export type ResponsiveDialogCloseProps = React.ComponentProps<
  */
 export function ResponsiveDialogClose(props: ResponsiveDialogCloseProps) {
   return useResponsiveMobile() ? (
-    <SheetClose {...props} />
+    <DrawerClose {...(props as React.ComponentProps<typeof DrawerClose>)} />
   ) : (
     <DialogClose {...props} />
   );
@@ -185,7 +179,7 @@ export type ResponsiveDialogContentProps = React.ComponentProps<
 
 /**
  * `ResponsiveDialogContent` — the popup, on MOT-16's motion. `size` sizes the Dialog (`sm` … `xl`, see Dialog); the
- * phone sheet is always full width, as tall as its content up to 85% of the viewport, with a drag
+ * phone drawer is always full width, as tall as its content less a strip of the page, with a drag
  * handle at the top.
  *
  * @example
@@ -199,19 +193,14 @@ export function ResponsiveDialogContent({
 }: ResponsiveDialogContentProps) {
   if (useResponsiveMobile()) {
     return (
-      <SheetContent
-        side="bottom"
+      <DrawerContent
         data-responsive-dialog=""
-        className={cn(SHEET_MOTION, "rounded-t-overlay", className)}
-        {...props}
+        showCloseButton
+        className={className as string | undefined}
+        {...(props as React.ComponentProps<typeof DrawerContent>)}
       >
-        <div
-          aria-hidden
-          data-slot="responsive-dialog-handle"
-          className="mx-auto mt-2 -mb-2 h-1 w-10 shrink-0 rounded-full bg-muted"
-        />
         {children}
-      </SheetContent>
+      </DrawerContent>
     );
   }
   return (
@@ -237,7 +226,7 @@ export function ResponsiveDialogHeader({
   ...props
 }: React.ComponentProps<"div">) {
   return useResponsiveMobile() ? (
-    <SheetHeader className={cn("pb-0", className)} {...props} />
+    <DrawerHeader className={className} {...props} />
   ) : (
     <DialogHeader className={className} {...props} />
   );
@@ -253,7 +242,7 @@ export function ResponsiveDialogTitle(
   props: React.ComponentProps<typeof DialogTitle>,
 ) {
   return useResponsiveMobile() ? (
-    <SheetTitle {...props} />
+    <DrawerTitle {...(props as React.ComponentProps<typeof DrawerTitle>)} />
   ) : (
     <DialogTitle {...props} />
   );
@@ -269,7 +258,9 @@ export function ResponsiveDialogDescription(
   props: React.ComponentProps<typeof DialogDescription>,
 ) {
   return useResponsiveMobile() ? (
-    <SheetDescription {...props} />
+    <DrawerDescription
+      {...(props as React.ComponentProps<typeof DrawerDescription>)}
+    />
   ) : (
     <DialogDescription {...props} />
   );
@@ -288,12 +279,12 @@ export function ResponsiveDialogBody({
 }: React.ComponentProps<"div"> & {
   /**
    * The space between the children, in spacing steps (LAY-34, DS-2.31): the body is a column,
-   * 16px apart by default, on the phone sheet and the desktop dialog alike. @default 4
+   * 16px apart by default, on the phone drawer and the desktop dialog alike. @default 4
    */
   gap?: 0 | 2 | 3 | 4 | 6;
 }) {
   return useResponsiveMobile() ? (
-    <SheetBody gap={gap} className={className} {...props} />
+    <DrawerBody gap={gap} className={className} {...props} />
   ) : (
     <DialogBody
       className={cn("flex flex-col", DIALOG_BODY_GAP[gap], className)}
@@ -312,8 +303,8 @@ const DIALOG_BODY_GAP = {
 } as const;
 
 /**
- * `ResponsiveDialogFooter` — the actions. On a phone it stays at the sheet's bottom and clears
- * the home indicator, in the phone sheet's one anatomy (L14): the close a quiet text action
+ * `ResponsiveDialogFooter` — the actions. On a phone it stays at the drawer's bottom and clears
+ * the home indicator, in the drawer's one phone anatomy (L14): the close a quiet text action
  * ("Cancel", "Not now") on top, whatever variant it was given for the dialog, and the primary a
  * full-width pill last (OVL-31). The field above sits one header-step (12px) away.
  *
@@ -325,21 +316,14 @@ export function ResponsiveDialogFooter({
   ...props
 }: React.ComponentProps<"div">) {
   return useResponsiveMobile() ? (
-    <SheetFooter
-      className={cn(
-        "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] *:h-10 *:w-full",
-        "*:data-[slot=sheet-close]:border-transparent *:data-[slot=sheet-close]:bg-transparent *:data-[slot=sheet-close]:text-muted-foreground *:data-[slot=sheet-close]:shadow-none dark:*:data-[slot=sheet-close]:border-transparent dark:*:data-[slot=sheet-close]:bg-transparent",
-        className,
-      )}
-      {...props}
-    />
+    <DrawerFooter className={className} {...props} />
   ) : (
     <DialogFooter className={className} {...props} />
   );
 }
 
 /* ------------------------------------------------------------------------------------------------
- * FormDialog — the create form's anatomy on `ResponsiveDialog` (polish Sales feedback,
+ * FormDialog — the create or edit form's anatomy, in a side `Drawer` (polish Sales feedback,
  * 2026-12-15: "very thick modals, with long scrolls … modals can be slightly wider"):
  *
  *   Title                                        ×
@@ -348,8 +332,9 @@ export function ResponsiveDialogFooter({
  *   + Add address                               optional groups folded (`FormDialogOptional`)
  *   ───────────────────────────── Cancel  Create   a sticky footer, the primary on the right
  *
- * `layout="drawer"` puts the same form in the side drawer instead (L26, OVL-33): inset on the right,
- * a sticky header and footer, its own scroll, and a bottom drawer with a handle on a phone.
+ * It opens in the side drawer (OVL-33): inset on the right, a sticky header and footer, its own
+ * scroll, a bottom drawer with a handle on a phone, and `dirty` asks before typed input is lost.
+ * `layout="dialog"` centres it instead, for a form of one or two fields.
  *
  * `lg` (672px) wide by default. A common create needs no body scroll: what isn't needed to create
  * the record goes to the record page, and what is optional folds behind a one-line "Add …".
@@ -374,10 +359,13 @@ export interface FormDialogProps extends Omit<
   cancelLabel?: React.ReactNode;
   /**
    * Called on submit (Enter in a field, or the primary). The default is prevented; the host saves
-   * and closes.
+   * closes it once the save landed: a failed save leaves it open with everything typed.
    */
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-  /** While saving: the primary is disabled and busy. @default false */
+  /**
+   * While saving: the primary is disabled and busy, and closing the drawer asks first, so a save
+   * that then fails has lost nothing. @default false
+   */
   pending?: boolean;
   /** The primary can't submit yet (a required field is empty). @default false */
   submitDisabled?: boolean;
@@ -389,11 +377,18 @@ export interface FormDialogProps extends Omit<
    */
   size?: React.ComponentProps<typeof DialogContent>["size"];
   /**
-   * Where the form opens: a centred dialog (a bottom sheet on a phone), or the side drawer (a bottom
-   * drawer on a phone). A form over a page that people work in beside it takes `"drawer"` (L26).
-   * @default "dialog"
+   * Where the form opens: the side drawer, or a centred dialog for a form of one or two fields.
+   * Both are a bottom drawer on a phone (OVL-33).
+   * @default "drawer"
    */
   layout?: "dialog" | "drawer";
+  /**
+   * There are unsaved changes: closing the drawer asks first (`Drawer dirty`). The dialog layout
+   * has no guard. @default false
+   */
+  dirty?: boolean;
+  /** The question's words (`Drawer discard`). @default undefined */
+  discard?: DrawerDiscard;
   /**
    * Where focus goes when it closes: the dialog's own (Base UI `finalFocus`). A dialog opened
    * without a trigger (`open` from a toolbar's "New" button or a shortcut) passes that button, so
@@ -406,12 +401,12 @@ export interface FormDialogProps extends Omit<
 }
 
 /**
- * `FormDialog` — a create or edit form in a `ResponsiveDialog`: the title, a body that scrolls only
+ * `FormDialog` — a create or edit form in a side `Drawer`: the title, a body that scrolls only
  * if it must, and a sticky footer with Cancel and the primary on the right. It renders the `form`,
  * so Enter submits and the primary is a real submit button.
  *
  * @example
- * <FormDialog open={open} onOpenChange={setOpen} title="New company" onSubmit={create}>
+ * <FormDialog open={open} onOpenChange={setOpen} dirty={dirty} title="New company" onSubmit={create}>
  *   <FormDialogFields>…</FormDialogFields>
  * </FormDialog>
  */
@@ -427,7 +422,9 @@ export function FormDialog({
   submitDisabled = false,
   footerStart,
   size = "lg",
-  layout = "dialog",
+  layout = "drawer",
+  dirty,
+  discard,
   finalFocus,
   children,
   ...props
@@ -492,6 +489,8 @@ export function FormDialog({
     return (
       <Drawer
         swipeDirection="right"
+        dirty={dirty || pending}
+        discard={discard}
         open={open}
         defaultOpen={defaultOpen}
         modal={modal}

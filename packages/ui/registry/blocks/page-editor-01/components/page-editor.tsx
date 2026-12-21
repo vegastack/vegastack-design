@@ -1,4 +1,4 @@
-// @vegastack page-editor-01@0.183.0 sha256-JJBytrY62DZJ1YzV9K51nqoyxcjZclWxXO4wo5i49jU=
+// @vegastack page-editor-01@0.183.0 sha256-HmjF3TtiMdg8EGw73sGwmokwBMKdk1h5OYsUSWiD11c=
 
 "use client";
 
@@ -35,14 +35,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { TableOfContents } from "@/components/ui/table-of-contents";
 import {
   TextEdit,
@@ -413,15 +413,19 @@ export function PageEditor() {
         </CommentPopover>
       ) : null}
 
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-        <SheetContent size="xl">
-          <SheetHeader>
-            <SheetTitle>Version history</SheetTitle>
-            <SheetDescription>
+      <Drawer
+        swipeDirection="right"
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+      >
+        <DrawerContent size="xl">
+          <DrawerHeader>
+            <DrawerTitle>Version history</DrawerTitle>
+            <DrawerDescription>
               Compare a saved version with the page now.
-            </SheetDescription>
-          </SheetHeader>
-          <SheetBody className="grid min-h-0 gap-6 md:grid-cols-[16rem_1fr]">
+            </DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody className="grid min-h-0 gap-6 md:grid-cols-[16rem_1fr]">
             <VersionList
               versions={
                 namedOnly ? versions.filter((item) => item.name) : versions
@@ -437,8 +441,8 @@ export function PageEditor() {
               before={selectedVersion === "current" ? body : OLDER}
               after={body}
             />
-          </SheetBody>
-          <SheetFooter>
+          </DrawerBody>
+          <DrawerFooter>
             <Button
               disabled={!version || version.id === "current"}
               onClick={() => {
@@ -449,9 +453,9 @@ export function PageEditor() {
               <RotateCcw aria-hidden />
               Restore this version
             </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

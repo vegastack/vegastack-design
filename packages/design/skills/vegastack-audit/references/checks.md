@@ -19,12 +19,12 @@ elsewhere. Open every hit before reporting it.
 # Every className on a component imported from the parts directory: list the imported names first,
 # then search for each with a className.
 rg -o --no-filename 'from "@/components/ui/[^"]+"' -g '!components/ui/**' | sort | uniq -c | sort -rn
-rg -n '<(SelectTrigger|ItemContent|ItemTitle|CardContent|SheetBody|TabsContent|CollapsibleContent|ResponsiveDialogBody|AlertAction|FieldCounter|PersonAvatar|SettingsCard|TooltipTrigger|Empty|Skeleton)\b[^>]*className=' -g '!components/ui/**' -g '*.tsx'
+rg -n '<(SelectTrigger|ItemContent|ItemTitle|CardContent|DrawerBody|TabsContent|CollapsibleContent|ResponsiveDialogBody|AlertAction|FieldCounter|PersonAvatar|SettingsCard|TooltipTrigger|Empty|Skeleton)\b[^>]*className=' -g '!components/ui/**' -g '*.tsx'
 
 # Dead overrides
 rg -n '<SelectTrigger[^>]*className="[^"]*\bw-full\b' -g '!components/ui/**'
 rg -n '<ItemContent[^>]*className="[^"]*\bmin-w-0\b' -g '!components/ui/**'
-rg -n '<(CardContent|SheetBody|TabsContent|CollapsibleContent|ResponsiveDialogBody)[^>]*className="[^"]*flex flex-col gap-' -g '!components/ui/**'
+rg -n '<(CardContent|DrawerBody|TabsContent|CollapsibleContent|ResponsiveDialogBody)[^>]*className="[^"]*flex flex-col gap-' -g '!components/ui/**'
 rg -n '<AlertAction[^>]*className=' -g '!components/ui/**'
 
 # Overrides a prop replaces
@@ -38,6 +38,9 @@ rg -n '<SettingsCard[^>]*\bvariant=' -g '!components/ui/**'
 rg -n 'className="[^"]*\[&_' -g '!components/ui/**' -g '*.tsx'            # descendant selectors into a part
 rg -n '<Skeleton[^>]*className="[^"]*\b(h|w|size)-' -g '!components/ui/**'
 rg -n '<Empty[^>]*className="[^"]*\bborder' -g '!components/ui/**'
+
+# Forms and record editing open in a Drawer (OVL-33); Sheet is its deprecated old name
+rg -n 'components/ui/sheet"' -g '!components/ui/**'                       # npx vegastack-design rename --map r2
 ```
 
 ## Hardcoded values

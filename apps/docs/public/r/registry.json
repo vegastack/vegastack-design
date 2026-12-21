@@ -625,7 +625,7 @@
         "whenToUse": "Inline comment threads beside a document (TextEdit annotations + onAnnotationsLayout) on wide screens; the popover below the margin breakpoint.",
         "whenNotToUse": "A plain comments section under a record (CommentList), or touch-sized screens (Sheet side=\"bottom\").",
         "version": "0.183.0",
-        "integrity": "sha256-95FBz4z0VBFZ4JFnqZS2UwW23x9bQleCDBTxstz9ZTo="
+        "integrity": "sha256-MGuWI9CzG0z62VSJfzXR99jfztq3mLZVpWUraeeAq9Q="
       }
     },
     {
@@ -2513,7 +2513,7 @@
         "@vegastack/dropdown-menu",
         "@vegastack/popover",
         "@vegastack/search-input",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/suggestion-menu",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
@@ -2535,7 +2535,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.183.0",
-        "integrity": "sha256-t7pnmwW5X2PJsaU4DpqhvULLewk2UsnXIcvYlffBjr8="
+        "integrity": "sha256-URhy0cVY7bm7Fhuu5w3NdlED7bivxL93vxXQzVlpgVo="
       }
     },
     {
@@ -3692,7 +3692,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A swipeable panel — the inset side drawer (sticky header and footer, its own scroll, sm/md/lg, a bottom drawer on phones), plus four directions, snap points, nesting and a non-modal mode.",
+      "description": "The one overlay for forms and record editing: from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll, sm/md/lg/xl widths and a guard for unsaved changes. Also four directions, snap points, nesting and a non-modal mode.",
       "categories": [
         "overlay"
       ],
@@ -3704,8 +3704,11 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/confirm-dialog",
+        "@vegastack/section-header",
         "@vegastack/use-media-query",
-        "@vegastack/use-modal-inert"
+        "@vegastack/use-modal-inert",
+        "@vegastack/use-overflow"
       ],
       "files": [
         {
@@ -3715,10 +3718,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Every side panel that opens over a page (L26): a create or edit form, a record peek, a detail or research view — and a touch-first panel the user drags.",
-        "whenNotToUse": "A short confirmation (ConfirmDialog), or a panel docked beside the page with no backdrop (ShellPanel).",
+        "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
+        "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.183.0",
-        "integrity": "sha256-cq+5om8WByTzzJf9LTUwyAvsxKngdiuPWcOhG10P2Rk="
+        "integrity": "sha256-emlhJVhTAplDa70Xxd32XXVZhKmJDKWYbY/yea8sMp0="
       }
     },
     {
@@ -3819,7 +3822,7 @@
         "whenToUse": "Showing every upload in flight across the app — files and folders, progress, time left, failures and where each one lands — from the app shell, so uploads survive navigation.",
         "whenNotToUse": "Choosing files (Dropzone), an attachment inside a composer (Attachment), or a one-off short save (a toast).",
         "version": "0.183.0",
-        "integrity": "sha256-f70aCDyqM+3VyAIgNg5UbnmEhN3FntFOb914lixCEf0="
+        "integrity": "sha256-+urjcZGaRAkL3M6+kt2cfohqAtfCovDyVpBcSJGYa80="
       }
     },
     {
@@ -4011,7 +4014,7 @@
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
         "@vegastack/panel-search",
-        "@vegastack/sheet"
+        "@vegastack/drawer"
       ],
       "files": [
         {
@@ -4024,7 +4027,7 @@
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
         "version": "0.183.0",
-        "integrity": "sha256-VA8vGFlabL0UYhRuZcyMoAtp+z5wz57YdAgXcVdaWEU="
+        "integrity": "sha256-q7+ps5N0LDZ9LLPjsN1SI7mKwCStfCdHygukS9u1aGs="
       }
     },
     {
@@ -17351,7 +17354,6 @@
         "@vegastack/image",
         "@vegastack/markdown-view",
         "@vegastack/media-dock",
-        "@vegastack/sheet",
         "@vegastack/spinner",
         "@vegastack/table",
         "@vegastack/tabs",
@@ -17382,7 +17384,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.183.0",
-        "integrity": "sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk="
+        "integrity": "sha256-r9RJHDrbDo869++Rmx4NFgtOIXbmGon6LbW1D//SY8c="
       }
     },
     {
@@ -17497,7 +17499,7 @@
       "name": "table-of-contents",
       "type": "registry:ui",
       "title": "Table of Contents",
-      "description": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Sheet from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
+      "description": "The “On this page” outline of a long document — links to its headings with the one the reader has reached marked by a scroll spy; an always-labelled list, a rail of ticks that opens on hover or focus, or a left Drawer from a trigger on narrow screens. Exports useActiveHeading for custom outlines.",
       "categories": [
         "navigation"
       ],
@@ -17508,7 +17510,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/use-roving-focus",
         "@vegastack/use-media-query"
       ],
@@ -17523,7 +17525,7 @@
         "whenToUse": "Headings of a long document (TextEdit onOutlineChange, MarkdownView headingIds) as an “On this page” list or rail, with a trigger instance in the header below the rail's breakpoint.",
         "whenNotToUse": "App navigation between pages (Sidebar, NavigationMenu, Breadcrumb), or a folder hierarchy (FolderTree).",
         "version": "0.183.0",
-        "integrity": "sha256-yKdv45W2tysNVOizNi/x/Tk6A4ToxG+obCSMmQlfny0="
+        "integrity": "sha256-EqNCq/xjb4MDA4bRNsTGmzBWWDBXboXoZbH+dQogoEY="
       }
     },
     {
@@ -19051,7 +19053,7 @@
       "name": "responsive-dialog",
       "type": "registry:ui",
       "title": "Responsive Dialog",
-      "description": "One overlay API that is a centred Dialog from 768px up and a bottom Sheet with a drag handle and a safe-area footer below it — the same header, body and footer in both.",
+      "description": "One overlay API that is a centred Dialog from 640px up and a bottom Drawer with a drag handle and a safe-area footer below it, with the same header, body and footer in both; FormDialog puts a form in the side Drawer.",
       "categories": [
         "overlay"
       ],
@@ -19066,7 +19068,6 @@
         "@vegastack/collapsible",
         "@vegastack/dialog",
         "@vegastack/drawer",
-        "@vegastack/sheet",
         "@vegastack/use-media-query"
       ],
       "files": [
@@ -19080,7 +19081,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.183.0",
-        "integrity": "sha256-NE/9rOVMlPH93hrJSF3F1OKcf6TjEHRTIbgsUVJVTnc="
+        "integrity": "sha256-Vz3CdUWRifQGxOlXKKRzUQYbb74MSRr+8kFW826Y1T0="
       }
     },
     {
@@ -19288,7 +19289,7 @@
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
         "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
         "version": "0.183.0",
-        "integrity": "sha256-sLAPrU/fla174InBE6xBs2doNajhkh8hvaNi/aQ3BCs="
+        "integrity": "sha256-31z4rxOhXDhtv4ITOuoBOSKn5Q7bzdjh5HLeCAR55CE="
       }
     },
     {
@@ -20248,28 +20249,24 @@
         "whenToUse": "The global ⊕ and ⌘N: making any kind of thing from anywhere, and the phone's create button.",
         "whenNotToUse": "A New {thing} button on a list (NewButton), or a menu of actions on one record (RecordMenu).",
         "version": "0.183.0",
-        "integrity": "sha256-VHfnxBaO+0x0yONcfU8HAMa1X8dzSbjEVFYRbFMBH38="
+        "integrity": "sha256-qpXTWIm6JdsXMlWCqfct+s9y+RzfcN/cXwjKsJ6y6rw="
       }
     },
     {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A panel that slides in from any edge — Dialog semantics with a side, a header and a footer; opens onto the first field, never the close ×.",
+      "description": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
       "categories": [
         "overlay"
       ],
       "dependencies": [
         "@base-ui/react@^1.6.0",
-        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
-        "@vegastack/button",
-        "@vegastack/section-header",
-        "@vegastack/use-modal-inert",
-        "@vegastack/use-overflow"
+        "@vegastack/drawer"
       ],
       "files": [
         {
@@ -20279,10 +20276,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The primitive under ResponsiveDialog's phone form and a non-modal panel docked beside the page (`showOverlay={false}`). A side panel over a page is a Drawer (L26, OVL-33).",
-        "whenNotToUse": "A side panel over a page — a form, a record peek, a detail or filter view (Drawer, side layout); a decision (AlertDialog); a centred form (Dialog).",
+        "whenToUse": "Never in new code. Existing code moves with `npx vegastack-design rename --map r2`.",
+        "whenNotToUse": "Everything: use Drawer with `swipeDirection=\"right\"` (OVL-33).",
         "version": "0.183.0",
-        "integrity": "sha256-4vk0sa5Y+Z0LmNghZVt5b0ChjZE2dDprUej8j07A23c="
+        "integrity": "sha256-+s0FDPiEWrCUaHfvo/m+nZYnvkHawi2ArFdQOfRTREU="
       }
     },
     {
@@ -20378,7 +20375,7 @@
         "whenToUse": "Any keyboard shortcut in an app — declare it once with useShortcut; it runs in its layer, lists itself in the ? overlay and ⌘K, and ShortcutKeys draws its hint.",
         "whenNotToUse": "Keys a focused control owns (arrows in a list → useRovingFocus; Escape → the overlay itself).",
         "version": "0.183.0",
-        "integrity": "sha256-W6fBt/+vTotqxhNDEJUOMhUKPv0uPGdvxEGNK5LDWQo="
+        "integrity": "sha256-EQc5s+LILVS/eQfCsp0qCl57M9PtMUirvld1yILo58I="
       }
     },
     {
@@ -21568,7 +21565,7 @@
         "@vegastack/text-edit-markdown",
         "@vegastack/avatar",
         "@vegastack/embed-providers",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/separator",
         "@vegastack/use-announcer",
         "@vegastack/emoji-data",
@@ -21596,7 +21593,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.183.0",
-        "integrity": "sha256-sv8cstZ2adliZNyFtsKl2AngBKvUGF14u4XM4VGROyQ="
+        "integrity": "sha256-Bks8F6R2IrUVszyfCqE3j/ISNhFN/BMM5kb7wUdlzVg="
       }
     },
     {
@@ -24313,7 +24310,7 @@
         "whenToUse": "Inside a Base UI modal popup wrapper whose outside subtrees carry data-base-ui-inert but remain keyboard-focusable without the native inert property; region-level live notification surfaces remain exempt.",
         "whenNotToUse": "Non-modal or trap-focus-only popups that intentionally preserve outside pointer interaction; component consumers install it transitively rather than calling it directly.",
         "version": "0.183.0",
-        "integrity": "sha256-zX5gHly8R2VQGgaWOtBfnW/+4OCqxa3ytVQjF/vJH5w="
+        "integrity": "sha256-zSMQeSgoO8SltVMCVZIktVk2UnlvL/rWY7QlM/vr6uI="
       }
     },
     {
@@ -24561,7 +24558,7 @@
         "@vegastack/diff-view",
         "@vegastack/dropdown-menu",
         "@vegastack/person-avatar",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/shell",
         "@vegastack/table-of-contents",
         "@vegastack/text-edit",
@@ -24584,7 +24581,7 @@
         "whenToUse": "A document page with inline comments and version history; compose the same components in your app.",
         "whenNotToUse": "A record page with properties and a comments section — use issue-detail-01.",
         "version": "0.183.0",
-        "integrity": "sha256-JJBytrY62DZJ1YzV9K51nqoyxcjZclWxXO4wo5i49jU="
+        "integrity": "sha256-HmjF3TtiMdg8EGw73sGwmokwBMKdk1h5OYsUSWiD11c="
       }
     },
     {
@@ -24630,7 +24627,7 @@
       "name": "share-dialog",
       "type": "registry:ui",
       "title": "Share Dialog",
-      "description": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Sheet on phones.",
+      "description": "Share one item — invite people and teams with one access level, people with access and why, the item's space access, and a view-only public link behind a Publish switch; a Dialog on wide screens, a bottom Drawer on phones.",
       "categories": [
         "sharing",
         "access",
@@ -24676,7 +24673,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its space access and publish it to the web — canManage gates access changes and canPublish the Publish tab.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.183.0",
-        "integrity": "sha256-rwTBX4x6b1oqgMqbq0nvOUs5JpnzxVgyh+C5LYx0no8="
+        "integrity": "sha256-/WsCEFtFXesuAs3801XQyoC2e7SAMGE9/wGQSsIhTos="
       }
     },
     {
@@ -24718,7 +24715,7 @@
       "name": "share-01",
       "type": "registry:block",
       "title": "Share 01",
-      "description": "A Share dialog for one item — invite people and teams with one access level, people with access and why, general access in the item's space, and a view-only public link; a Dialog on wide screens, a bottom Sheet on phones.",
+      "description": "A Share dialog for one item — invite people and teams with one access level, people with access and why, general access in the item's space, and a view-only public link; a Dialog on wide screens, a bottom Drawer on phones.",
       "categories": [
         "sharing",
         "access"
@@ -24749,7 +24746,7 @@
         "whenToUse": "Share a record, page or meeting with people and teams, set its general access and turn a public link on or off.",
         "whenNotToUse": "Manage a space's or team's members — MemberList.",
         "version": "0.183.0",
-        "integrity": "sha256-SAGkEeUZRachQB3Ak5qieRisoT/dUA3eCmprzi483tw="
+        "integrity": "sha256-lT37OsZCTKEs/c4Ap3PYPOrQ3Ku+Sr6BRTGl1+Ejig0="
       }
     },
     {
@@ -27273,7 +27270,7 @@
         "@vegastack/page-header",
         "@vegastack/relative-time",
         "@vegastack/resizable",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/list-toolbar"
       ],
       "files": [
@@ -27297,7 +27294,7 @@
         "whenToUse": "A page for a team's files and pages — folders in Shared and Private, uploads, a list or grid of a folder's contents, a viewer and moves; copy it once and wire it to your storage API.",
         "whenNotToUse": "A few files on a record (AttachmentGroup) or a single upload form (Dropzone).",
         "version": "0.183.0",
-        "integrity": "sha256-esKSQiOS+0aysiF+IxE+VcTm6Ep0fyuKm3Kq2o5s9WQ="
+        "integrity": "sha256-mchRggWomumPYnEr3ZddYf0RutgKUzIEel/zTlDJJoY="
       }
     },
     {
@@ -27321,7 +27318,7 @@
         "@vegastack/list-error",
         "@vegastack/page-header",
         "@vegastack/rail",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/shell",
         "@vegastack/tooltip",
         "@vegastack/use-announcer"
@@ -27347,7 +27344,7 @@
         "whenToUse": "Your app's notification inbox, opened from the shell — copy it once and wire the rows, Mark all read and paging to your API.",
         "whenNotToUse": "A single transient message — use a toast; an activity history on a record — use ActivityFeed.",
         "version": "0.183.0",
-        "integrity": "sha256-RCDzVtr1yVZWIGuBaoSO3jPmgYrY630+7fEnoDc8P+w="
+        "integrity": "sha256-eSvMNd7UUWcXxQqSHe1wM1qoU63WIhtM/EQhqd+lQh8="
       }
     },
     {
@@ -27956,7 +27953,7 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/link-provider",
-        "@vegastack/sheet",
+        "@vegastack/drawer",
         "@vegastack/skeleton",
         "@vegastack/sortable-list",
         "@vegastack/switch",
@@ -27976,7 +27973,7 @@
         "whenToUse": "Home's row of the actions each person picked, and the sheet where they pick and order them.",
         "whenNotToUse": "A page's own actions (the page bar), a list of records to return to (RecentStrip), or a menu of commands (DropdownMenu).",
         "version": "0.183.0",
-        "integrity": "sha256-XxE4FIsrDuYR1mIQzzLFH2QeHBAnVBpib9Yal7zTlX8="
+        "integrity": "sha256-rvm+lUmmnEOxhL3vKBuBAY042fv3twCwkxIq/k4p+B0="
       }
     },
     {

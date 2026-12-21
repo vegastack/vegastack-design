@@ -418,6 +418,76 @@
         ],
         "slotScope": "a slot rename rewrites a data-slot value (attribute, selector or object key) equal to the old name or starting with it plus a hyphen; entries apply in order"
       }
+    },
+    "r2": {
+      "parts": {
+        "sheet": "drawer"
+      },
+      "exports": {
+        "sheet#SheetTrigger": "drawer#DrawerTrigger",
+        "sheet#SheetClose": "drawer#DrawerClose",
+        "sheet#SheetHeader": "drawer#DrawerHeader",
+        "sheet#SheetAction": "drawer#DrawerAction",
+        "sheet#SheetBody": "drawer#DrawerBody",
+        "sheet#SheetFooter": "drawer#DrawerFooter",
+        "sheet#SheetTitle": "drawer#DrawerTitle",
+        "sheet#SheetDescription": "drawer#DrawerDescription",
+        "sheet#SheetSection": "drawer#DrawerSection",
+        "sheet#SheetSectionLabel": "drawer#DrawerSectionLabel",
+        "sheet#SheetSectionDescription": "drawer#DrawerSectionDescription",
+        "sheet#SheetContent": "drawer#DrawerContent",
+        "sheet#Sheet": "drawer#Drawer",
+        "sheet#SheetSectionProps": "drawer#DrawerSectionProps"
+      },
+      "attrs": {
+        "sheet#SheetContent": {
+          "side": {
+            "root": "sheet#Sheet",
+            "as": "swipeDirection",
+            "default": "right",
+            "values": {
+              "right": "right",
+              "left": "left",
+              "bottom": "down",
+              "top": "up"
+            }
+          },
+          "size": {
+            "default": "default",
+            "values": {
+              "sm": "sm",
+              "default": "sm",
+              "lg": "lg",
+              "xl": "xl"
+            }
+          },
+          "showOverlay": {
+            "drop": "the backdrop follows the root's `modal`"
+          }
+        },
+        "responsive-dialog#FormDialog": {
+          "layout": {
+            "add": "dialog",
+            "when": {
+              "size": "sm"
+            },
+            "otherwise": "opens in the side Drawer now; pass dirty while there are unsaved changes, or layout=\"dialog\" if it is a short choice"
+          }
+        }
+      },
+      "slots": {
+        "sheet-content": "drawer-popup",
+        "sheet-overlay": "drawer-overlay",
+        "sheet-trigger": "drawer-trigger",
+        "sheet-close": "drawer-close",
+        "sheet-header": "drawer-header",
+        "sheet-action": "drawer-action",
+        "sheet-body": "drawer-body",
+        "sheet-footer": "drawer-footer",
+        "sheet-title": "drawer-title",
+        "sheet-description": "drawer-description",
+        "sheet-section": "drawer-section"
+      }
     }
   }
 }

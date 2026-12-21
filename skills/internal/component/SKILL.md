@@ -85,7 +85,7 @@ pnpm registry:build && pnpm check:component $N                     # 7. build an
    without it:
 
    ```
-   # component: sheet
+   # component: dialog
    # decisions: FOC-6, FOC-13, OVL-13, DOC-2
    # hunks:
    #   1: drop the focus-visible ring glow (FOC-6, FOC-13)

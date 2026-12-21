@@ -111,9 +111,12 @@ another part. A missing variant is a design-system change, not an app override.
   BRD-14); a one-line helper under a group where needed.
 - **Inline editing:** `EditableCell` (`variant` `cell` or `heading`, `onSave` returning a promise);
   never wrap it in a styled `Input`.
-- **Overlays:** a confirmation that interrupts is `AlertDialog`; a form or detail is `Dialog` or
-  `Sheet` (`size`, never a width class). Footers are plain: right-aligned, primary last, every
-  secondary action `variant="secondary"`.
+- **Overlays:** forms and record editing open in a `Drawer` (`swipeDirection="right"`, a bottom drawer
+  on a phone; `size` `sm · md · lg · xl`, never a width class) or a `FormDialog`, which writes one. Pass
+  `dirty` while there are unsaved changes and make Cancel a `DrawerClose`: it asks before losing them.
+  `ResponsiveDialog` only for a short choice, `ConfirmDialog` for a confirmation; menus and popovers
+  only for quick picks. Never `Sheet` (deprecated: `npx vegastack-design rename --map r2`). Footers:
+  right-aligned, primary last, every secondary action `variant="secondary"`.
 - **A thread:** `ThreadMessage` (`typeScale="chat"`, TYP-20; your bubble takes the agent's colour,
   COL-35; rhythm LAY-33), `ReplyRow` under a reply, `WorkLog` for working and steps (a plain live
   step, the timer after 5 s), `DraftBlock` (Send stays disabled while a `Placeholder` is left),

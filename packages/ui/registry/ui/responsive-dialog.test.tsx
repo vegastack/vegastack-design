@@ -1,3 +1,4 @@
+import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
@@ -5,7 +6,9 @@ import { afterEach, expect, test, vi } from "vitest";
 // inert backdrop (an inline-styled fixed layer) covers it — a test-only overlap no user sees.
 import "../../test/stacking.css";
 import { Button } from "./button";
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "./drawer";
 import {
+  FormDialog,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogClose,
@@ -66,7 +69,95 @@ test("the form is locked while open: crossing 640px keeps it open with its typed
   await screen.getByRole("button", { name: "Members" }).click();
   await vi.waitFor(() =>
     expect(
-      document.querySelector('[data-slot="sheet-content"][data-side="bottom"]'),
+      document.querySelector(
+        '[data-slot="drawer-popup"][data-swipe-direction="down"]',
+      ),
     ).not.toBeNull(),
   );
+});
+
+test("OVL-33: a pending or failed save keeps the form open with what was typed", async () => {
+  let fail: () => void = () => {};
+  function NewCompany() {
+    const [open, setOpen] = React.useState(false);
+    const [pending, setPending] = React.useState(false);
+    const [error, setError] = React.useState("");
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="New company"
+        trigger={<Button />}
+        triggerChildren="New company"
+        pending={pending}
+        onSubmit={async () => {
+          setPending(true);
+          try {
+            await new Promise<void>((_, reject) => {
+              fail = () => reject(new Error("offline"));
+            });
+            setOpen(false);
+          } catch {
+            setError("Couldn't save. Try again.");
+          } finally {
+            setPending(false);
+          }
+        }}
+      >
+        <input aria-label="Name" />
+        <p>{error}</p>
+      </FormDialog>
+    );
+  }
+  await page.viewport(1280, 900);
+  const screen = await render(<NewCompany />);
+  await screen.getByRole("button", { name: "New company" }).click();
+  const name = screen.getByRole("textbox", { name: "Name" });
+  await name.fill("Acme");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: "Create" }))
+    .toBeDisabled();
+
+  // Not marked dirty by the host, and still Escape asks while the save is on its way.
+  await userEvent.keyboard("{Escape}");
+  await screen.getByRole("button", { name: "Keep editing" }).click();
+  fail();
+  await expect
+    .element(screen.getByText("Couldn't save. Try again."))
+    .toBeVisible();
+  await expect.element(name).toHaveValue("Acme");
+  await expect
+    .element(screen.getByRole("button", { name: "Create" }))
+    .toBeEnabled();
+});
+
+test("a drawer opened from a dialog returns focus to its opener in the dialog", async () => {
+  await page.viewport(1280, 900);
+  const screen = await render(
+    <ResponsiveDialog defaultOpen>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogTitle>Members</ResponsiveDialogTitle>
+        <Drawer swipeDirection="right">
+          <DrawerTrigger render={<Button />}>New member</DrawerTrigger>
+          <DrawerContent>
+            <DrawerTitle>New member</DrawerTitle>
+            <input aria-label="Email" />
+          </DrawerContent>
+        </Drawer>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>,
+  );
+  const opener = screen.getByRole("button", { name: "New member" });
+  // Behind the open drawer it is inert, so out of the accessibility tree.
+  const element = opener.element();
+  await opener.click();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Email" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(element);
+  await expect
+    .element(screen.getByRole("dialog", { name: "Members" }))
+    .toBeVisible();
 });

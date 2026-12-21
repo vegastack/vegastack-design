@@ -21,7 +21,7 @@ npx shadcn@latest add @vegastack/notifications-01
 
 <RegistryInstallCallout />
 
-This installs the block's own files plus the components it composes: `date-time`, `dropdown-menu`, `inbox`, `list-error`, `page-header`, `rail`, `sheet`, `shell`, `tooltip`, `use-announcer`.
+This installs the block's own files plus the components it composes: `date-time`, `dropdown-menu`, `inbox`, `list-error`, `page-header`, `rail`, `drawer`, `shell`, `tooltip`, `use-announcer`.
 
 ## Preview
 
@@ -36,8 +36,8 @@ to whichever trigger opened it.
 
 ## The panel
 
-- `SheetContent showCloseButton={false}` holds `Inbox`, whose `title` is the `SheetTitle` and whose
-  ✕ closes the sheet. The block uses a plain modal sheet from the right, full screen on a phone.
+- `DrawerContent showCloseButton={false}` holds `Inbox`, whose `title` is the `DrawerTitle` and whose
+  ✕ closes the sheet. The block uses a modal `Drawer` from the right, a bottom drawer on a phone.
 - **Header** — Mark all read as an `InboxHeaderAction` (✓✓, shown while anything is unread) and
   `InboxMenuAction` (⋯) for settings. "Mark all read" is announced once through `useAnnouncer`: "Marked all read".
 - **Filters** — `InboxFilters`: For you | Updates | Done tabs.

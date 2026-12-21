@@ -113,7 +113,7 @@ import { VegaStackProvider } from "@/components/ui/provider";
 It bundles theme (next-themes, class-based dark), the Base UI toast stack, and the tooltip and
 direction providers.
 
-**The `isolate` is required, not cosmetic.** Overlay components (Dialog, Sheet, Popover, Tooltip,
+**The `isolate` is required, not cosmetic.** Overlay components (Dialog, Drawer, Popover, Tooltip,
 Select, menus) portal to `<body>` and depend on a root stacking context to render above page
 content. Get it from `@vegastack/design/base.css` (which sets `body { isolation: isolate }`) or by
 putting `className="isolate"` on your `<body>` yourself. Without it, popups can render _under_ app

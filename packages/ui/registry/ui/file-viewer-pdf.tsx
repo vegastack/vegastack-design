@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk=
+// @vegastack file-viewer@0.183.0 sha256-r9RJHDrbDo869++Rmx4NFgtOIXbmGon6LbW1D//SY8c=
 
 "use client";
 

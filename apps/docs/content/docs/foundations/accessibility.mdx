@@ -61,7 +61,7 @@ for keyboard users, owned by `base.css` and never restated by a component:
 - **Forced colours** drop the tint and replace the border colour, so a `forced-colors: active` block
   restores `outline: 2px solid Highlight` on every focused element; on a field group the group
   carries the outline and the control inside stands down (FOC-7).
-- **Overlays** — Dialog and Sheet open onto their first field, or the popup itself; never the close
+- **Overlays** — Dialog and Drawer open onto their first field, or the popup itself; never the close
   ×, so opening one never lights the × up.
 
 Content links remain underlined at rest (list and table row links are the exception: the row tint is
@@ -131,7 +131,7 @@ in non-semantic markup.
   `aria-hidden` unless given an `aria-label`.
 - **Roles** — Base UI emits the right `role` and state attributes; we never ship `<div onClick>` as a
   button.
-- **Focus traps** — a modal (Dialog, Sheet, Drawer, AlertDialog) keeps Base UI's focus-trap guards:
+- **Focus traps** — a modal (Dialog, Drawer, AlertDialog) keeps Base UI's focus-trap guards:
   invisible `aria-hidden` sentinels at its edges that screen readers skip. Tabbing past the last
   control can pause on them before focus loops back, but focus never reaches the page behind. We
   accept that rather than patch upstream (low severity; a fork would drift).

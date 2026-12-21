@@ -9,8 +9,6 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
-  SheetAction,
-  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -97,10 +95,7 @@ export function sheetSide(): ReactNode {
           >
             {side}
           </SheetTrigger>
-          <SheetContent
-            side={side}
-            className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"
-          >
+          <SheetContent side={side}>
             <SheetHeader>
               <SheetTitle>Edit profile</SheetTitle>
               <SheetDescription>
@@ -216,159 +211,6 @@ export function sheetRtl(): ReactNode {
           </Sheet>
         </div>
       </DirectionProvider>
-    </Wrapper>
-  );
-}
-
-export function sheetSizes(): ReactNode {
-  return (
-    <Wrapper>
-      <div className="flex flex-wrap gap-2">
-        {(["sm", "default", "lg", "xl"] as const).map((size) => (
-          <Sheet key={size}>
-            <SheetTrigger render={<Button variant="outline" />}>
-              {size}
-            </SheetTrigger>
-            <SheetContent size={size}>
-              <SheetHeader>
-                <SheetTitle>size=&quot;{size}&quot;</SheetTitle>
-                <SheetDescription>
-                  This size sets the sheet&apos;s width on a wide screen. On a
-                  phone, every size fills the screen.
-                </SheetDescription>
-              </SheetHeader>
-              <SheetFooter>
-                <SheetClose render={<Button variant="secondary" />}>
-                  Close
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-        ))}
-      </div>
-    </Wrapper>
-  );
-}
-
-export function sheetScrollingBody(): ReactNode {
-  return (
-    <Wrapper>
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" />}>
-          Edit record
-        </SheetTrigger>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Edit record</SheetTitle>
-            <SheetDescription>
-              The body scrolls. The header and the footer stay put.
-            </SheetDescription>
-          </SheetHeader>
-          {/* L17: the body fades at the edge its fields run past, so a cut field reads as "more". */}
-          <SheetBody className="scroll-fade-y">
-            <FieldGroup>
-              {Array.from({ length: 10 }, (_, index) => (
-                <Field key={index}>
-                  <FieldLabel htmlFor={`sheet-body-field-${index}`}>
-                    Field {index + 1}
-                  </FieldLabel>
-                  <Input id={`sheet-body-field-${index}`} />
-                </Field>
-              ))}
-            </FieldGroup>
-          </SheetBody>
-          <SheetFooter>
-            <SheetClose render={<Button variant="secondary" />}>
-              Cancel
-            </SheetClose>
-            <Button type="submit">Save changes</Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-    </Wrapper>
-  );
-}
-
-export function sheetHeaderAction(): ReactNode {
-  return (
-    <Wrapper>
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" />}>
-          Open invoice
-        </SheetTrigger>
-        <SheetContent closeLabel="Close invoice">
-          <SheetHeader>
-            <SheetTitle>Invoice INV-2041</SheetTitle>
-            <SheetDescription>
-              Issued 12 September, due in 30 days.
-            </SheetDescription>
-            <SheetAction>
-              <Button size="sm" variant="outline">
-                Duplicate
-              </Button>
-            </SheetAction>
-          </SheetHeader>
-          <SheetBody>
-            <p className="leading-relaxed">{LOREM}</p>
-          </SheetBody>
-        </SheetContent>
-      </Sheet>
-    </Wrapper>
-  );
-}
-
-const THREAD = Array.from({ length: 24 }, (_, index) => ({
-  id: index,
-  who: index % 2 ? "Arjun Mehta" : "Asha Rao",
-  text:
-    index % 3
-      ? "Checked the hinge on site — it binds when the door is fully open."
-      : "Agreed. Ordering the replacement today. It should land by Friday.",
-}));
-
-/**
- * A bottom sheet hugs a short body and stops at 85dvh with a long one, where `SheetBody`
- * scrolls and the footer stays on screen — the phone shape of a comment thread.
- */
-export function sheetBottomHeights(): ReactNode {
-  return (
-    <Wrapper className="flex-wrap gap-2">
-      {(["Short", "Long thread"] as const).map((label) => (
-        <Sheet key={label}>
-          <SheetTrigger render={<Button variant="outline" />}>
-            {label}
-          </SheetTrigger>
-          <SheetContent side="bottom">
-            <SheetHeader>
-              <SheetTitle>Comments</SheetTitle>
-              <SheetDescription>
-                {label === "Short"
-                  ? "Two comments: the sheet is as tall as its content."
-                  : "Twenty-four comments: the sheet stops at 85% of the screen."}
-              </SheetDescription>
-            </SheetHeader>
-            <SheetBody>
-              <ul className="flex flex-col gap-3 pb-2">
-                {(label === "Short" ? THREAD.slice(0, 2) : THREAD).map(
-                  (comment) => (
-                    <li key={comment.id} className="flex flex-col gap-0.5">
-                      <span className="font-medium">{comment.who}</span>
-                      <span className="text-muted-foreground">
-                        {comment.text}
-                      </span>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </SheetBody>
-            <SheetFooter>
-              <SheetClose render={<Button variant="secondary" />}>
-                Close
-              </SheetClose>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
-      ))}
     </Wrapper>
   );
 }

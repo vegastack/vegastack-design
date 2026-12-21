@@ -362,7 +362,7 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
   await expect.element(dialog).toBeVisible();
   expect(
     document
-      .querySelector('[data-slot="sheet-content"]')
+      .querySelector('[data-slot="drawer-popup"]')
       ?.getAttribute("data-side"),
   ).toBe("left");
   await expect
@@ -376,7 +376,7 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
   link("sign-off").click();
   await vi.waitFor(() => expect(onNavigate).toHaveBeenCalledWith("sign-off"));
   await vi.waitFor(() =>
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull(),
+    expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull(),
   );
 });
 
@@ -397,7 +397,7 @@ test("open: the sheet opens and closes under the host's control, with no trigger
     );
   }
   const screen = await render(<Host />);
-  expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
+  expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull();
   await screen.getByRole("button", { name: "Menu item" }).click();
   await expect
     .element(screen.getByRole("dialog", { name: "On this page" }))
@@ -405,6 +405,6 @@ test("open: the sheet opens and closes under the host's control, with no trigger
   link("wiring").click();
   await vi.waitFor(() => expect(onNavigate).toHaveBeenCalledWith("wiring"));
   await vi.waitFor(() =>
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull(),
+    expect(document.querySelector('[data-slot="drawer-popup"]')).toBeNull(),
   );
 });

@@ -7329,7 +7329,7 @@ test('touchBlockMenu="longPress": no grip on touch; a long press on a block open
   await vi.waitFor(
     () =>
       expect(
-        document.querySelector('[data-slot="sheet-content"]')?.textContent,
+        document.querySelector('[data-slot="drawer-popup"]')?.textContent,
       ).toContain("Duplicate"),
     { timeout: 2000 },
   );
@@ -7379,7 +7379,7 @@ test('inset="none" on touch: no grip, and a long press opens the block menu with
   await vi.waitFor(
     () =>
       expect(
-        document.querySelector('[data-slot="sheet-content"]')?.textContent,
+        document.querySelector('[data-slot="drawer-popup"]')?.textContent,
       ).toContain("Duplicate"),
     { timeout: 2000 },
   );

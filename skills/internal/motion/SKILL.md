@@ -28,7 +28,7 @@ them running. This skill is the decision guide.
 | Check glyph appearing              | `motion-check`                                                                                                 |
 | Menu, popover, dialog              | `quick` (180) in on `enter`, `quick-exit` (120) out; scale .98→1                                               |
 | Tooltip                            | `quick`; in a group the first waits, its neighbours show at once (Base UI `data-instant` → `duration-0`)       |
-| Sheet                              | `spring-sheet`                                                                                                 |
+| Drawer, bottom sheet               | `spring-sheet`                                                                                                 |
 | Drawer (phone)                     | `spring-drawer`: the page behind scales to 0.92 with a 28 corner, the push-and-scale MOT-13 allows             |
 | Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete` |
 | Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                             |
@@ -67,7 +67,7 @@ Springs become fades, a route change becomes a crossfade, loops stop on a restin
 restate it per component (`restated-motion-reduce`); a JS-driven animation reads the token or
 `usePrefersReducedMotion`.
 
-A part that enters and leaves by a CSS transition (Base UI's starting and ending styles: `Sheet`,
+A part that enters and leaves by a CSS transition (Base UI's starting and ending styles:
 `Drawer`, stacked toasts) marks its element `data-reduced-motion="fade"`. Under reduced motion it then
 keeps only its opacity transition at its own duration and its travel goes to zero; without the
 marker such a part snaps. Any new part that animates with CSS transitions carries it.

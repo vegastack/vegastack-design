@@ -1,6 +1,6 @@
 ---
 title: Drawer
-description: Every side panel over a page — inset, raised, a sticky header and footer, its own scroll, a bottom drawer on phones — plus snap points and nesting.
+description: The one overlay for forms and record editing — from the side on desktop, from the bottom on phones, with a sticky header and footer, its own scroll and a guard for unsaved changes.
 audience: public
 registry: drawer
 status: stable
@@ -56,47 +56,70 @@ viewport once the page has scrolled, so add `body { position: relative }` to you
 
 ### Side drawer
 
-Every side panel that opens over a page — a create or edit form, a record peek, a detail or research
-view, filters on a phone — is a `Drawer` with `swipeDirection="right"` (L26, OVL-33). It replaces the
-side `Sheet`. It floats 12px off the frame with every corner rounded, on the raised tone with the
+Forms and record editing open in a `Drawer` with `swipeDirection="right"` (OVL-33): from the side on a
+desktop, from the bottom on a phone and a narrow window. It is the one overlay for them; `Sheet` is
+its old name. It floats 12px off the frame with every corner rounded, on the raised tone with the
 overlay shadow and edge, and lays itself out:
 
-- **Header** — `DrawerHeader` with `DrawerTitle` and an optional `DrawerDescription`; the close ×
-  sits at its end (`showCloseButton`, on for side drawers). It never scrolls away.
-- **Body** — `DrawerBody` is the one scroller. Each edge fades while there is more past it, so
-  nothing reads as sitting under the header or footer.
+- **Header** — `DrawerHeader` with `DrawerTitle`, an optional `DrawerDescription` and an optional
+  `DrawerAction` (a ⋯ menu) beside the close ×. It never scrolls away.
+- **Body** — `DrawerBody` is the one scroller, a column 16px apart (`gap` picks another step). The
+  page behind never scrolls. Each edge fades while there is more past it.
 - **Footer** — `DrawerFooter` is a right-aligned row: Cancel first, the action last (OVL-31). It
   never scrolls away.
-- **Size** — `size` on `DrawerContent`: `sm` 24rem, `md` 32rem (the default) or `lg` 40rem, never
-  wider than the window less its inset.
-- **Phone** — below 640px the same drawer opens as a bottom drawer with a grab handle, its footer
-  the phone sheet's: Cancel a quiet line on top, the action full width last, clear of the home
-  indicator. The grab handle is `drawer-handle`, visible on the drawer in both themes. The form is chosen when it opens and held until it closes.
-- **Focus** — it opens onto the first field, never the ×; <kbd>Esc</kbd>, the ×, Cancel or a swipe
-  closes it, and focus returns to the trigger.
+- **Size** — `size` on `DrawerContent`: `sm` 24rem for one short task, `md` 32rem (the default) for a
+  form, `lg` 40rem for a long form or reading, `xl` 64rem for two columns (a comparison, a history);
+  never wider than the window less its inset.
+- **Phone** — below 640px the same drawer opens as a bottom drawer with a grab handle and a stacked
+  footer: Cancel a quiet line on top, the action full width last, clear of the home indicator. With
+  the keyboard up it sits on the keyboard and scrolls the field being typed in into view. The form is
+  chosen when it opens and held until it closes, so resizing never loses what was typed.
+- **Focus** — it opens onto the first field, never the ×, and focus returns to the trigger.
 
 ```tsx
-<Drawer swipeDirection="right">
+<Drawer
+  swipeDirection="right"
+  open={open}
+  onOpenChange={setOpen}
+  dirty={note !== ""}
+>
   <DrawerTrigger render={<Button variant="ghost" size="sm" />}>
     Log activity
   </DrawerTrigger>
-  <DrawerContent size="md">
+  <DrawerContent>
     <DrawerHeader>
       <DrawerTitle>Log activity</DrawerTitle>
       <DrawerDescription>Brightline Hotels</DrawerDescription>
     </DrawerHeader>
-    <DrawerBody className="flex flex-col gap-4">…fields…</DrawerBody>
+    <DrawerBody>…fields…</DrawerBody>
     <DrawerFooter>
       <DrawerClose render={<Button variant="secondary" />}>Cancel</DrawerClose>
-      <Button>Log activity</Button>
+      <Button onClick={save}>Log activity</Button>
     </DrawerFooter>
   </DrawerContent>
 </Drawer>
 ```
 
-A form that only creates or edits a record can be a `FormDialog` with `layout="drawer"`
-([Responsive Dialog](/docs/components/responsive-dialog#form-in-a-drawer)): the same drawer, with the
-form, Enter-to-submit and the footer written for you.
+A form that only creates or edits a record can be a `FormDialog`
+([Responsive Dialog](/docs/components/responsive-dialog#form-dialog)): the same drawer, with the form,
+Enter-to-submit and the footer written for you.
+
+### Unsaved changes
+
+Pass `dirty` while there is something to lose. Escape, a press outside, a swipe, the × and any
+`DrawerClose` then ask "Discard changes?" in a `ConfirmDialog` before they close it. `onOpenChange`
+hears only a real close, so clear the form there. Three rules:
+
+- **Cancel is a `DrawerClose`.** A plain button that sets `open` to `false` closes without asking.
+- **After a save, set `open` to `false` yourself.** The app's own close never asks, and a question
+  still open goes away once `dirty` is false.
+- **Leaving the page is the app's to guard.** `dirty` covers the drawer, not a link or the Back
+  button.
+
+`discard` changes the words when "Discard changes?" doesn't say enough:
+`discard={{ title: "Discard this bulk edit?", description: "The change you chose will be lost." }}`.
+
+<ComponentPreview name="drawerUnsaved" file="components/preview/drawer.tsx" />
 
 ### Side drawer: a form
 
@@ -122,9 +145,18 @@ The details a scan filled in, to correct before saving: Discard first, Save cont
 
 ### Side drawer sizes
 
-`sm`, `md` and `lg` from 640px up; below it each opens as the same bottom drawer.
+`sm`, `md`, `lg` and `xl` from 640px up; below it each opens as the same bottom drawer.
 
 <ComponentPreview name="drawerSide" file="components/preview/drawer.tsx" />
+
+### Header action and sections
+
+`DrawerAction` seats one control at the end of the header, clear of the ×. A body of a few parts uses
+`DrawerSection` (a `title`, a `count` and an `action` in the shared
+[Section Header](/docs/components/section-header)), `DrawerSectionLabel` over a run of rows and
+`DrawerSectionDescription` for a section's muted line; space them with the body's `gap`.
+
+<ComponentPreview name="drawerSections" file="components/preview/drawer.tsx" />
 
 ### Composition
 
@@ -138,8 +170,10 @@ Drawer
 └── DrawerContent
     ├── DrawerHeader
     │   ├── DrawerTitle
-    │   └── DrawerDescription
+    │   ├── DrawerDescription
+    │   └── DrawerAction
     ├── DrawerBody
+    │   └── DrawerSection
     └── DrawerFooter
         └── DrawerClose
 ```
@@ -152,7 +186,7 @@ Drawer
 ### Custom Sizes
 
 A vertical drawer sizes itself to its content and caps at `calc(100dvh - 6rem)`. A side drawer is
-`size` wide (`sm` 24rem, `md` 32rem, `lg` 40rem). Override the height with `h-*` and
+`size` wide (`sm` 24rem, `md` 32rem, `lg` 40rem, `xl` 64rem). Override the height with `h-*` and
 `max-h-*` on `DrawerContent`, the width with `w-*` and `max-w-*`, and scope an override to one axis
 with the `data-[swipe-axis=*]` variants when the same component renders in both. To make a region
 scrollable, use `DrawerBody` (a flex item that scrolls, with its edge fade) — `h-full` does not
@@ -209,7 +243,8 @@ it: `up`, `right`, `down` (the default) and `left`. On a phone, `left` and `righ
 
 ### Swipe Handle
 
-`showSwipeHandle` on `Drawer` renders the grab handle above the content. It is `aria-hidden`
+`showSwipeHandle` on `Drawer` renders the grab handle above the content; a bottom drawer on a phone
+has it without asking. It is `aria-hidden`
 decoration for the pointer gesture, so the drawer always keeps a real close control beside it.
 
 <ComponentPreview
@@ -269,9 +304,12 @@ frame before hydration corrects it.
 
 <ApiTable path="lib/api-props.ts" name="DrawerContentProps" />
 
-`DrawerContent` adds `size` (`sm` · `md` · `lg`, side drawers), `showCloseButton` (default: on for a
-side drawer) and `closeLabel` (default `"Close"`). `DrawerTrigger`, `DrawerClose`, `DrawerPortal`,
-`DrawerOverlay`, `DrawerSwipeHandle`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`, `DrawerTitle` and
+`Drawer` adds `dirty` and `discard` (Unsaved changes, above). `DrawerContent` adds `size` (`sm` ·
+`md` · `lg` · `xl`, side drawers), `showCloseButton` (default: on for a side drawer) and `closeLabel`
+(default `"Close"`). `DrawerBody` adds `gap` (`0`, `2`, `3`, `4` or `6`) and `DrawerSection` `title`,
+`count` and `action`. `DrawerTrigger`, `DrawerClose`, `DrawerPortal`, `DrawerOverlay`,
+`DrawerSwipeHandle`, `DrawerHeader`, `DrawerAction`, `DrawerFooter`, `DrawerSectionLabel`,
+`DrawerSectionDescription`, `DrawerTitle` and
 `DrawerDescription` add no props of their own — each accepts everything the Base UI part, or the
 underlying `div`, accepts. Write Cancel first and the action last in `DrawerFooter`, as in every
 overlay footer: a side drawer shows them in that order on a row, and stacked on a phone Cancel sits
@@ -301,8 +339,8 @@ above the action.
 ## Do / Don't
 
 <DoDont
-  do="Use a side Drawer for every panel over a page — a form, a record peek, a research or detail view — with a title, its content in DrawerBody, and Cancel before the action in DrawerFooter."
-  dont="Open a side Sheet for that job, use a Drawer for a short confirmation (ConfirmDialog), rely on the swipe handle as the only way out, or nest drawers in different directions."
+  do="Open every form and record editor in a side Drawer, with a title, its fields in DrawerBody, Cancel (a DrawerClose) before the action in DrawerFooter, and dirty while there are unsaved changes."
+  dont="Use Sheet in new code, a Drawer for a short confirmation (ConfirmDialog) or a quick pick (a menu or Popover), a guard of your own beside dirty, or nest drawers in different directions."
 />
 
 ## Deviations
@@ -326,11 +364,19 @@ Upstream's file plus `packages/ui/upstream/patches/drawer.patch`. Every hunk:
   buttons, and a top drawer's viewport is clipped at that row so its bleed and snap points never
   cross it; bottom drawers are unchanged. Regent operator, 2026-11-19.
 - **OVL-33** — the side drawer (L26, Regent operator 15-12-2026): a `left` or `right` drawer is
-  inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`, shows a close ×
+  inset `--spacing(3)` with the overlay `shadow-lg` and edge, `size`d `sm`/`md`/`lg`/`xl`, shows a close ×
   and opens onto its first field; `DrawerBody` scrolls with `scroll-fade-y`; `DrawerFooter` is a
   right-aligned row; below 640px it opens as a bottom drawer with the handle and the phone sheet's
   footer (Cancel above, the action last), the form held while open. The handle reads
-  `bg-drawer-handle`, gated at 1.5:1 on the drawer surface.
+  `bg-drawer-handle`, gated at 1.5:1 on the drawer surface. Amended 22-12-2026 (Regent operator,
+  "Forms and record editing open in a Drawer … replacing sheets"): `dirty` and `discard` ask before
+  unsaved changes are lost, any bottom drawer on a phone has the handle, header and footer of the
+  side drawer's phone form, Base UI's `VirtualKeyboardProvider` keeps the field in view above the
+  keyboard, a side drawer keeps its content visible behind a nested one, and `Sheet` is a deprecated
+  layer over this part.
+- **API-21**, **API-36**, **LAY-34** — Sheet's `SheetAction`, section parts, body `gap` and
+  scrollable-text tab stop, moved here.
+- **MOT-5** — it springs in on `panel` with `spring-sheet` and leaves on `panel-exit`, Sheet's motion.
 - **OVL-31** — Cancel first, the action last in every footer, also when a side drawer's phone
   footer stacks.
 - **DOC-2** — `import { cn } from "cn"` becomes `@vegastack/design`; our npm layer owns `cn`.

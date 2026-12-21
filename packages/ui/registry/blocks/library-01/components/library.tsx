@@ -1,4 +1,4 @@
-// @vegastack library-01@0.183.0 sha256-esKSQiOS+0aysiF+IxE+VcTm6Ep0fyuKm3Kq2o5s9WQ=
+// @vegastack library-01@0.183.0 sha256-mchRggWomumPYnEr3ZddYf0RutgKUzIEel/zTlDJJoY=
 
 "use client";
 
@@ -75,7 +75,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { RelativeTime } from "@/components/ui/relative-time";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { ListToolbar } from "@/components/ui/list-toolbar";
 import { FileTypeIcon, formatBytes } from "@/lib/file-kind";
 
@@ -482,12 +482,16 @@ export function Library({
       ) : (
         <>
           <div className="min-w-0 flex-1">{mainPane}</div>
-          <Sheet open={foldersOpen} onOpenChange={setFoldersOpen}>
-            <SheetContent side="left" size="sm" className="p-0">
-              <SheetTitle className="sr-only">Folders</SheetTitle>
+          <Drawer
+            swipeDirection="left"
+            open={foldersOpen}
+            onOpenChange={setFoldersOpen}
+          >
+            <DrawerContent size="sm">
+              <DrawerTitle className="sr-only">Folders</DrawerTitle>
               {treePane}
-            </SheetContent>
-          </Sheet>
+            </DrawerContent>
+          </Drawer>
         </>
       )}
 
