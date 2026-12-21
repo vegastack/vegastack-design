@@ -41,6 +41,7 @@ The pull writes `lib/theme/design_*.dart`; never edit those files. Read values o
 | Behaviour timings (debounce, hold)            | `DesignBehaviour`                    |
 | File kinds                                    | `DesignFileColors`                   |
 | Hero stops and periods                        | `DesignHero`                         |
+| Glass: fill, blur, edge, inks, solid          | `DesignGlass` (through `AppGlass`)   |
 | Haptics                                       | `DesignHaptics`                      |
 
 - No `Color(0x…)` outside the generated theme files, no hand-typed duration for an animation, no
@@ -109,7 +110,8 @@ light taps.
 
 Glass is only floating chrome: header circles and capsules, the bottom bar and its floating field,
 the current tab's pill, menus and toasts. Never on content, cards or rows. When the OS asks to
-reduce transparency, glass falls back to a solid surface fill with the same edge; check both.
+reduce transparency, glass falls back to a solid surface fill with the same edge; check both. Text on
+glass is `DesignGlass` `ink` and `inkMuted` (gated over any content), never `mutedForeground`.
 
 ## Banned outside `lib/ds`
 

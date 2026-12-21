@@ -15,9 +15,18 @@ const SKETCHES = [
   "sketch-connect",
   "sketch-sales",
   "sketch-spaces",
+  "sketch-projects",
+  "sketch-products",
+  "sketch-lost",
+  "sketch-closed",
+  "sketch-broken",
+  "sketch-offline",
+  "sketch-invite",
+  "sketch-morning",
+  "sketch-done",
 ] as const;
 
-/** The ten sketches: each empty state's art, in its own tone. */
+/** The sketches: an empty, waiting or finished moment each, in its own tone. */
 export function illustration(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-5 gap-6">

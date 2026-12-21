@@ -216,8 +216,6 @@ const AURORA_MIX = {
 const HERO_STOPS = [
   ["hero-warm-a", 0.3, "grain-soft"],
   ["hero-warm-b", 0.26, "grain-soft"],
-  ["hero-a", 0.3, "mesh"],
-  ["hero-b", 0.24, "mesh"],
 ];
 const OLIVE_MIN_CHROMA = 0.16;
 
@@ -419,7 +417,8 @@ const gridOf = (n, m) =>
     Math.floor(i / (n + 1)) / m,
   ]);
 function auroraGrounds(vars, tone, mix) {
-  const color = (f) => vars[`${tone}-${f}`];
+  const fields = toneFields(vars, tone);
+  const color = (f) => fields[f];
   const base = mixOklab(color("b"), mix.base, vars.surface);
   // How strongly a field shows at a point of the card, its layer drifted by [dx, dy, scale].
   const lay = (f, [x, y], [dx, dy, scale]) => {
@@ -455,12 +454,89 @@ function conicGrounds(theme, vars) {
     }),
   );
 }
+// The still grounds (tokens/grounds.json, the file the CSS and the Dart are written from). A page may
+// move a ground's pools, so nothing is sampled: every layer is stacked at full strength, the dot under a
+// letter included, and a ground that reads there reads everywhere. A tone is `accent`, `lilac` or
+// `warm`, or a tag hue, which paints all three fields.
+const STILL_GROUNDS = Object.entries(
+  JSON.parse(
+    readFileSync(
+      new URL("../packages/design-tokens/tokens/grounds.json", import.meta.url),
+      "utf8",
+    ),
+  ),
+).filter(([, ground]) => ground.text);
+const toneFields = (vars, tone) =>
+  Object.fromEntries(
+    ["a", "b", "c"].map((f) => [f, vars[`${tone}-${f}`] ?? vars[tone]]),
+  );
+const GROUND_TONES = [
+  "hero",
+  "hero-lilac",
+  "hero-warm",
+  // The hues a page takes (`HeroSurfaceTone`): lime can't carry the muted ink on the dark aurora, and
+  // grey is no colour. A cover takes them all, because no text sits on it.
+  ...TAG_HUES.filter((hue) => hue !== "lime" && hue !== "gray").map(
+    (hue) => `tag-${hue}`,
+  ),
+];
+function stillGrounds(theme, vars, ground, tone) {
+  const fields = toneFields(vars, tone);
+  const base = mixOklab(
+    fields[ground.base.field],
+    ground.base[theme] / 100,
+    vars.surface,
+  );
+  const layers = [
+    ...[...ground.washes].reverse(),
+    ...(ground.dots ? [ground.dots] : []),
+  ];
+  // Each step of the stack is a ground of its own: a lone pool, two that meet, a dot on both.
+  return layers.reduce(
+    (grounds, layer) => [
+      ...grounds,
+      compositeOver(
+        fields[layer.field],
+        layer[theme] / 100,
+        grounds[grounds.length - 1],
+      ),
+    ],
+    [base],
+  );
+}
 const heroGrounds = (theme, vars) => [
-  ...["hero", "hero-lilac", "hero-warm"].map((tone) => [
+  ...GROUND_TONES.map((tone) => [
     `the ${tone} aurora`,
     auroraGrounds(vars, tone, AURORA_MIX[theme]),
   ]),
   ["the conic ring", conicGrounds(theme, vars)],
+  ...STILL_GROUNDS.flatMap(([name, ground]) =>
+    GROUND_TONES.map((tone) => [
+      `the ${name} ground in ${tone}`,
+      stillGrounds(theme, vars, ground, tone),
+    ]),
+  ),
+];
+
+// Phone chrome (R2): the drawer, the tab bar, floating search and the capsules on `glass-*`. The blur
+// averages what is under the glass, so the worst it can show is one flat colour: white, black, every
+// corner of what a photo can hold, and every tag hue, each saturated by `glass-saturate` first.
+// The light glass wears a highlight that only lightens it, so it is left out.
+const SRGB_CORNERS = [0, 1].flatMap((r) =>
+  [0, 1].flatMap((g) => [0, 1].map((b) => [r, g, b])),
+);
+/** CSS `saturate(n)` on gamma-encoded sRGB, clamped, as linear sRGB. */
+function saturateLin(lin, n) {
+  const [r, g, b] = lin.map(clamp).map(lin2gam);
+  return [
+    (0.213 + 0.787 * n) * r + (0.715 - 0.715 * n) * g + (0.072 - 0.072 * n) * b,
+    (0.213 - 0.213 * n) * r + (0.715 + 0.285 * n) * g + (0.072 - 0.072 * n) * b,
+    (0.213 - 0.213 * n) * r + (0.715 - 0.715 * n) * g + (0.072 + 0.928 * n) * b,
+  ].map((c) => gam2lin(clamp(c)));
+}
+const chromeContent = (vars) => [
+  ...SRGB_CORNERS.map((corner) => [`rgb(${corner.join(" ")})`, corner]),
+  ...TAG_HUES.map((hue) => [`tag-${hue}`, solidLin(vars[`tag-${hue}`])]),
 ];
 function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
@@ -1272,6 +1348,45 @@ export function checkTheme(css) {
       }
     }
 
+    // 9b. The phone chrome's material: both inks over the worst content the blur can show, and on the
+    // solid that replaces it (Reduce Transparency, Increase Contrast).
+    {
+      const fill = need(theme, vars, "glass-fill", "the phone chrome's fill");
+      const solid = need(
+        theme,
+        vars,
+        "glass-solid",
+        "the phone chrome's solid fallback",
+      );
+      // Not a colour, so `parseBlock` leaves it out.
+      const saturate = Number(/--glass-saturate:\s*([\d.]+)/.exec(css)?.[1]);
+      if (!(saturate >= 1))
+        fail(`${theme}: glass-saturate is missing or under 1 — fail-closed`);
+      if (solid && solid[3] !== 1)
+        fail(`${theme}: glass-solid must be opaque (got alpha ${solid[3]})`);
+      if (fill && !(fill[3] > 0 && fill[3] < 1))
+        fail(
+          `${theme}: glass-fill must be translucent (got alpha ${fill[3]}) — fail-closed`,
+        );
+      for (const inkName of GLASS_INKS) {
+        const ink = need(theme, vars, inkName, "a glass ink");
+        if (!ink || !fill || !solid || !(saturate >= 1)) continue;
+        gate(theme, ink, solid, AA_NORMAL, `${inkName} on glass-solid`);
+        for (const [content, lin] of chromeContent(vars)) {
+          checked++;
+          const under = saturateLin(lin, saturate);
+          const ratio = contrastCompositeBg(
+            ink,
+            compositeOver(fill, fill[3], under),
+          );
+          if (ratio < AA_NORMAL)
+            fail(
+              `${theme}: ${inkName} on the phone chrome over ${content} = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
+        }
+      }
+    }
+
     // 10. Surface steps (BRD-14 amended): tones, edges, state fills and every ink on them.
     steps[theme] = surfaceSteps(theme, vars, fail, count);
   }
@@ -1513,6 +1628,18 @@ function selfTest(themePath) {
   claim(
     "a translucent glass ink is rejected rather than measured as solid",
     failsWith(swap("glass-ink", "oklch(0.145 0 0 / 0)")),
+  );
+  claim(
+    "phone chrome too thin for the secondary ink over white content is rejected",
+    failsWith(swap("glass-fill", "oklch(0.269 0 0 / 0.6)", ".dark")),
+  );
+  claim(
+    "a see-through fallback for Reduce Transparency is rejected",
+    failsWith(swap("glass-solid", "oklch(1 0 0 / 0.7)")),
+  );
+  claim(
+    "a tag hue too pale for the hero ink on a dark still ground is rejected",
+    failsWith(swap("tag-purple", "oklch(1 0 0)", ".dark")),
   );
   claim(
     "a missing glass ink is rejected rather than skipped",

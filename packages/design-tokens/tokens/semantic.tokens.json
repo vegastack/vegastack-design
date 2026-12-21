@@ -2119,7 +2119,7 @@
       "components": [1, 0, 0],
       "alpha": 0.7
     },
-    "$description": "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 60% dark; blur 24, saturate 1.8."
+    "$description": "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 72% dark (R2; the design's 60% left the secondary ink at 3.2:1 over white content); the blur, the saturation and the edge's width are the `glass-*` tokens beside it."
   },
   "glass-highlight": {
     "$type": "color",
@@ -2138,6 +2138,32 @@
       "alpha": 0.16
     },
     "$description": "DS-2.2: glass chrome's shadow colour (0 8 24 -8): black 16% light, 60% dark."
+  },
+  "glass-solid": {
+    "$type": "color",
+    "$value": "{popover}",
+    "$description": "R2: the phone chrome's fill with Reduce Transparency or Increase Contrast on, where no blur is drawn. Opaque in both themes."
+  },
+  "glass-blur": {
+    "$type": "dimension",
+    "$value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "$description": "R2 (was a constant in the phone's AppGlass): how far the phone chrome blurs what is under it, as a CSS blur radius. Flutter's sigma is half of it."
+  },
+  "glass-edge-width": {
+    "$type": "dimension",
+    "$value": {
+      "value": 0.5,
+      "unit": "px"
+    },
+    "$description": "R2 (was a constant in the phone's AppGlass): the width of glass-edge and of the top highlight."
+  },
+  "glass-saturate": {
+    "$type": "string",
+    "$value": "1.8",
+    "$description": "R2: how much the phone chrome saturates what it blurs, so colour carries through the frosting."
   },
   "thread-hairline": {
     "$type": "color",

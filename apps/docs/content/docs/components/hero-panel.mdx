@@ -57,12 +57,22 @@ ink for one signature place.
 
 ### Hero ground
 
-`variant="aurora"`, `"conic"` or `"grain-soft"` lays the panel on a
-[`HeroSurface`](/docs/components/hero-surface), with its `tone` (`accent`, `lilac` or `warm`); the
-ground moves slowly and stops off screen and under reduced motion.
+Any [`HeroSurface`](/docs/components/hero-surface) ground lays the panel on it, with its `tone`;
+`aurora` and `conic` move slowly and stop off screen and under reduced motion.
 
 <ComponentPreview
   name="heroPanelAurora"
+  file="components/preview/hero-panel.tsx"
+/>
+
+### A home that opens with a search field
+
+`art` fills the bottom edge with one 64px strip instead of the artifacts: small tiles of what the
+module holds. Set `searching` while someone types: the strip fades and the ground holds still, and the
+panel keeps its height, so nothing under it moves.
+
+<ComponentPreview
+  name="heroPanelSearch"
   file="components/preview/hero-panel.tsx"
 />
 

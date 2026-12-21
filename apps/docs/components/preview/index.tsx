@@ -309,6 +309,7 @@ export * from "./mini-stages";
 export * from "./template-card";
 export * from "./hero-panel";
 export * from "./hero-surface";
+export * from "./cover";
 export * from "./record-brief";
 export * from "./record-overview";
 export * from "./create-sheet";

@@ -91,3 +91,62 @@ export function heroSurfaceStill(): ReactNode {
     </Wrapper>
   );
 }
+
+const GROUNDS: readonly [HeroSurfaceVariant, HeroSurfaceTone, string][] = [
+  ["aurora", "accent", "Moves"],
+  ["conic", "accent", "Moves"],
+  ["grain-soft", "warm", "Still"],
+  ["mesh", "green", "Still"],
+  ["daylight", "purple", "Still"],
+  ["dots", "orange", "Still"],
+];
+
+/** The six grounds. */
+export function pageGrounds(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 gap-4 bg-background sm:grid-cols-2 lg:grid-cols-3">
+      {GROUNDS.map(([variant, tone, moves]) => (
+        <HeroSurface
+          key={variant}
+          variant={variant}
+          tone={tone}
+          moving={false}
+          className="flex h-40 flex-col justify-end rounded-card p-5"
+        >
+          <span className="text-base font-semibold">{variant}</span>
+          <span className="text-sm text-hero-ink-muted">{moves}</span>
+        </HeroSurface>
+      ))}
+    </Wrapper>
+  );
+}
+
+const TONES: readonly HeroSurfaceTone[] = [
+  "blue",
+  "cyan",
+  "green",
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "magenta",
+  "purple",
+];
+
+/** The nine hues a page's ground takes, on `mesh`. */
+export function pageGroundTones(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-3 gap-3 bg-background">
+      {TONES.map((tone) => (
+        <HeroSurface
+          key={tone}
+          variant="mesh"
+          tone={tone}
+          className="flex h-24 flex-col justify-end rounded-card p-4"
+        >
+          <span className="text-sm text-hero-ink-muted">{tone}</span>
+        </HeroSurface>
+      ))}
+    </Wrapper>
+  );
+}

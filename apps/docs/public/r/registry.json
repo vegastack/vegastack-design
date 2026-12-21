@@ -229,7 +229,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g="
+        "integrity": "sha256-TnjbctJcFeOiFrsmoZjrFS8EGPObfsccFbNsd2WQ0WA="
       }
     },
     {
@@ -2433,6 +2433,36 @@
         "whenNotToUse": "A person (Avatar), a large image or media (Image), or an icon (Icon).",
         "version": "0.183.0",
         "integrity": "sha256-OlEqgYUVxtq/e8nkNjby4A2PdnddaRVmmCAZRuSdTUA="
+      }
+    },
+    {
+      "name": "cover",
+      "type": "registry:ui",
+      "title": "Cover",
+      "description": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/icon-tile",
+        "@vegastack/thumbnail"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/cover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cover.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
+        "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
+        "version": "0.0.0",
+        "integrity": "sha256-zmMyatWpI0q7ZfUq37rjQ58JurkCjBAKVhdOHCsEVoI="
       }
     },
     {
@@ -18625,6 +18655,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/hero-surface",
         "@vegastack/truncated-text",
         "@vegastack/link-provider",
         "@vegastack/item",
@@ -18639,10 +18670,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
+        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.183.1",
-        "integrity": "sha256-YsMSHM9FGVYT70uR4MqpRl0XeSBaoTe9KsqURA59lck="
+        "integrity": "sha256-xNslvZBFgKmXX3bQIpze9lAdbvi5zdCgjdNyizyHaE8="
       }
     },
     {
@@ -21796,6 +21827,7 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -21809,7 +21841,7 @@
         "whenToUse": "Listing agents: the Agents directory as cards or a list, and the templates to start from on New agent.",
         "whenNotToUse": "A template with a preview of its work (TemplateCard), a person or space directory, or an agent's own page header.",
         "version": "0.183.0",
-        "integrity": "sha256-D2Sv9CNHR9WkoMyGLekRZcxzYk1hIzQ/WvxgWmFRXwo="
+        "integrity": "sha256-EualHsMMqNRxLW4waNWZDJeFT/qW77ki0xhQ4eZri6Q="
       }
     },
     {
@@ -29442,7 +29474,7 @@
       "name": "hero-surface",
       "type": "registry:ui",
       "title": "Hero Surface",
-      "description": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "description": "A screen's one ground with colour, for its hero or its page header: aurora (drifting, the default) and conic (a slow ring of light) move; grain-soft, mesh, daylight and dots are still. In the accent, lilac, warm or a tag hue; no edge, pauses off screen and under reduced motion.",
       "categories": [
         "layout",
         "marketing"
@@ -29461,10 +29493,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
+        "whenToUse": "The one ground with colour of a screen: Home's check-in card, a first-run or creation hero, the download page. A main page's header takes it through PageHeader ground.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-OKpOHd2OHFyMWR8kYnU0HTJ1POvs7HUkZj6Vc8ZtbzA="
+        "integrity": "sha256-X7lXWewYPPz6kgiu+Fm5h+SXrUi1+VItuYAuplytTG4="
       }
     },
     {
@@ -29492,10 +29524,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
+        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.183.0",
-        "integrity": "sha256-/35SreoJRuI3WU4hW1oBJrb8ZWcFgjxj5cFIqTSEt2k="
+        "integrity": "sha256-L0I3Hy1F+bA5uwD+maWWpgB/bEImWujmNVW8CmJolxg="
       }
     },
     {
@@ -29781,7 +29813,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.183.0",
-        "integrity": "sha256-mtCEJRhPfsYGcIwmltdUPEymLBnHL+MxfIOdE0x5koU="
+        "integrity": "sha256-R4ORGaH9E9v+J3VkT0YjwyqDbmv6awGVjEaC3/fsT3o="
       }
     },
     {

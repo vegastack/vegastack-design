@@ -92,11 +92,16 @@ another part. A missing variant is a design-system change, not an app override.
 - `Card` `surface`: `tonal` (default) or `plain` (transparent: drafts, previews, email, question
   cards). `pattern`: `grain` (the product's texture, COL-31), `dots`, `iso`, `mesh` — never under more
   than two lines of text. `media`, `href` (whole card is the link, `press`), hover a background fill only (MOT-20).
-- A hero moment is `HeroSurface` (`aurora · conic · grain-soft`; COL-28): one per screen, never
-  behind dense text; it stills under reduced motion and off screen. Today's users: the check-in card,
+- A ground with colour is `HeroSurface` (COL-28): `aurora · conic` move, for a hero; `grain-soft ·
+mesh · daylight · dots` are still, for a main page's header through `PageHeader ground tone art`.
+  One per screen, never behind dense text; never a gradient by hand. Which page takes which:
+  vegastack-pages. Today's users: the check-in card,
   an agent's first run, voice.
-- Glass is only for floating chrome. Desktop windows use `surface-glass`; a web page never uses a
-  `backdrop-blur-*` "glass".
+- A picture on a space, project, collection or product is `Cover` (`shape` `tile · band`, `src`, `hue`
+  - `seed`, `art`): one crop, no words on it, no hover movement.
+- Glass is only for floating chrome. Desktop windows use `surface-glass`; the phone-width
+  bottom bar and what floats beside it use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
+  a web page never uses a `backdrop-blur-*` "glass".
 - Content under a floating header fades: `scroll-edge-t` (sideways strips: `scroll-edge-x`). Never a
   hard line under a header.
 
@@ -140,22 +145,22 @@ closest one.
 Semantic custom properties from `@vegastack/design-tokens/theme.css` (OKLCH, light and dark). Always
 the utility, never a raw value (COL-20).
 
-| Role       | Utilities                                                                                                                                       |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surface    | `bg-background` (page) · `bg-surface` · `bg-card` · `bg-popover` · `surface-popup`                                                              |
-| Fill       | `bg-primary` · `bg-secondary` · `bg-muted` · `state-layer` (hover + press) · `bg-state-selected` · `bg-state-tile` · `bg-nav-selected`          |
-| Text       | `text-foreground` · `text-muted-foreground` · `text-primary-text` (accent ink) · `text-link` · `text-check`                                     |
-| Status     | `bg-{destructive,success,warning,info}` · `-foreground` (ink on the fill) · `-text` (ink on the page or the family's tint)                      |
-| File kinds | `bg-file-{kind}-subtle` · `text-file-{kind}` (glyph) · `text-file-{kind}-text`; through `IconTile tone="file:<kind>"`, not by hand              |
-| Hero       | `surface-aurora` · `surface-conic` · `surface-grain-soft` · `text-hero-ink` · `text-hero-ink-muted`; through `HeroSurface`                      |
-| Pattern    | `surface-grain` · `surface-dots` · `surface-iso` · `surface-mesh`; through `Card pattern`                                                       |
-| Border     | `border-border` · `border-input` · `border-popover-border` — a real border on a surface edge (BRD-1), never a ring                              |
-| Radius     | a role, never a size: `rounded-{control,segment,icon,capsule,chip,inline,mark,item,block,card,bubble,overlay,tile}` · `row-fill` (BRD-12)       |
-| Type       | `text-xs` 12 · `text-small` 13 · `text-sm` 14 · `text-chat` 15 · `text-base` 16 · `text-lg` · `text-page-title` · `text-document` (TYP-18, -21) |
-| Display    | serif: `text-display-sm · -md · -lg · -xl` · `text-sheet-title` · `text-quote` (TYP-22: display moments only)                                   |
-| Motion     | `duration-{instant,quick,state,layout}` (and `-exit`) · `ease-{standard,enter,exit,emphasized,spring}` · `motion-stagger` · `motion-swap`       |
-| Loops      | `text-working` (the working shimmer) · the skeleton clock · `HeroSurface` (MOT-8); every loop stills under reduced motion (MOT-5)               |
-| Spacing    | `--row-inset` · the page-rhythm gaps (`px-4 py-6`, `md:px-8 md:py-8`, `gap-6` under `PageHeader`, `gap-8` between sections) (LAY-27)            |
+| Role       | Utilities                                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface    | `bg-background` (page) · `bg-surface` · `bg-card` · `bg-popover` · `surface-popup`                                                                                                     |
+| Fill       | `bg-primary` · `bg-secondary` · `bg-muted` · `state-layer` (hover + press) · `bg-state-selected` · `bg-state-tile` · `bg-nav-selected`                                                 |
+| Text       | `text-foreground` · `text-muted-foreground` · `text-primary-text` (accent ink) · `text-link` · `text-check`                                                                            |
+| Status     | `bg-{destructive,success,warning,info}` · `-foreground` (ink on the fill) · `-text` (ink on the page or the family's tint)                                                             |
+| File kinds | `bg-file-{kind}-subtle` · `text-file-{kind}` (glyph) · `text-file-{kind}-text`; through `IconTile tone="file:<kind>"`, not by hand                                                     |
+| Hero       | `surface-aurora` · `surface-conic` · `surface-grain-soft` · `surface-mesh` · `surface-daylight` · `surface-dots-soft` · `text-hero-ink` · `text-hero-ink-muted`; through `HeroSurface` |
+| Pattern    | `surface-grain` · `surface-dots` · `surface-iso`; through `Card pattern`; `surface-cover` through `Cover`                                                                              |
+| Border     | `border-border` · `border-input` · `border-popover-border` — a real border on a surface edge (BRD-1), never a ring                                                                     |
+| Radius     | a role, never a size: `rounded-{control,segment,icon,capsule,chip,inline,mark,item,block,card,bubble,overlay,tile}` · `row-fill` (BRD-12)                                              |
+| Type       | `text-xs` 12 · `text-small` 13 · `text-sm` 14 · `text-chat` 15 · `text-base` 16 · `text-lg` · `text-page-title` · `text-document` (TYP-18, -21)                                        |
+| Display    | serif: `text-display-sm · -md · -lg · -xl` · `text-sheet-title` · `text-quote` (TYP-22: display moments only)                                                                          |
+| Motion     | `duration-{instant,quick,state,layout}` (and `-exit`) · `ease-{standard,enter,exit,emphasized,spring}` · `motion-stagger` · `motion-swap`                                              |
+| Loops      | `text-working` (the working shimmer) · the skeleton clock · `HeroSurface` (MOT-8); every loop stills under reduced motion (MOT-5)                                                      |
+| Spacing    | `--row-inset` · the page-rhythm gaps (`px-4 py-6`, `md:px-8 md:py-8`, `gap-6` under `PageHeader`, `gap-8` between sections) (LAY-27)                                                   |
 
 - **Interaction states are one formula** (COL-24): hover, press, selected, open and highlighted are
   translucent layers (`state-layer`, `data-active:bg-state-selected`, `layer-selected` over a fill).

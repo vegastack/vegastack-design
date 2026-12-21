@@ -1,12 +1,13 @@
 ---
 title: Hero surfaces
-description: One moving colour field per screen for the moment a person arrives at, the check-in above all, in aurora, conic or soft grain.
+description: The one ground with colour a screen may have — two that move for the moment a person arrives at, four still ones for a page they open every day.
 audience: public
 ---
 
-A hero surface is the one place on a screen where colour moves: the check-in card on Home, a
-first-run welcome, a download page. It is `HeroSurface`, and a screen has **at most one**
-(COL-28, decision 26).
+A hero surface is the one place on a screen with a ground of colour: the check-in card on Home, a
+first-run welcome, a download page, a main page's header. It is `HeroSurface`, and a screen has **at
+most one** (COL-28, decision 26). [Page character](/docs/foundations/page-character) says which page
+takes which.
 
 ```tsx
 <HeroSurface variant="aurora" tone="accent" className="rounded-card p-6">
@@ -21,6 +22,12 @@ first-run welcome, a download page. It is `HeroSurface`, and a screen has **at m
 | `aurora`     | three soft fields of colour over a tinted base with a faint grain | drifts over `hero-period` (18s)      |
 | `conic`      | a ring of orange, pink, purple and blue around a calm centre      | turns over `hero-conic-period` (14s) |
 | `grain-soft` | two warm washes in opposite corners under grain                   | still                                |
+| `mesh`       | two pools of the tone in the top corners under grain              | still                                |
+| `daylight`   | one pool of light from the top edge                               | still                                |
+| `dots`       | a fine dot grid that fades out before the words                   | still                                |
+
+The still grounds are written from one file, `tokens/grounds.json`: the CSS, the phone's `DesignHero`
+and the contrast gate all read it.
 
 The check-in card is `aurora`, with no edge (decision 63).
 
@@ -31,6 +38,9 @@ The check-in card is `aurora`, with no edge (decision 63).
 | `accent` | `hero-a`, `hero-b`, `hero-c`: blue, purple and cyan tag tints on every accent |
 | `lilac`  | `hero-lilac-a/b/c`                                                            |
 | `warm`   | `hero-warm-a/b/c`: orange, pink and purple                                    |
+| a hue    | one tag hue in all three fields: any but lime and gray                        |
+
+`conic` and `grain-soft` keep their own colours.
 
 Text on a hero is `hero-ink`, and secondary text `hero-ink-muted`; both are gated at 4.5:1 on every
 stop of every tone, light and dark.
@@ -52,7 +62,7 @@ stop of every tone, light and dark.
 
 ## Phone
 
-`AppHeroSurface` paints the same stops and periods (`DesignHero.` in Dart) and stops its loop when
+`AppHeroSurface` paints the same grounds, stops and periods (`DesignHero.` in Dart) and stops its loop when
 animations are off; it adds a `glowBottom` variant for the phone's sheets.
 
 ## Related

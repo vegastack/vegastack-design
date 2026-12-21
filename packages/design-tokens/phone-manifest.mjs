@@ -31,6 +31,7 @@ const DART = [
   "behaviour",
   "files",
   "hero",
+  "glass",
   "haptics",
 ];
 
