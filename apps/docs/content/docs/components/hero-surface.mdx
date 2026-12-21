@@ -1,6 +1,6 @@
 ---
 title: Hero Surface
-description: A screen's one highlighted ground — aurora, conic or a still warm grain — moving slowly, with no edge, pausing off screen.
+description: A screen's one ground with colour — two that move and four that are still — in the accent, lilac, warm or a tag hue, with no edge.
 audience: public
 registry: hero-surface
 status: stable
@@ -45,8 +45,10 @@ download page. It has **no edge** (decision 63): the ground is the shape. Conten
 
 `aurora` (the default, decision 26) drifts three soft colour fields over a tinted base with a faint
 grain; the fields never leave the card, so it never goes dark or blank. `conic` turns a slow ring of light around a calm centre. `grain-soft` is a still, warm
-two-tone wash under the same grain. All three sit on the `surface-*` utilities and the `hero-*`
-tokens.
+two-tone wash under the same grain. `mesh` (two pools in the top corners), `daylight` (one pool of
+light from the top) and `dots` (a dot grid that fades out before the words) are still too. All six sit
+on the `surface-*` utilities and the `hero-*` tokens; for the top of a page use
+[`PageHeader ground`](/docs/components/page-header).
 
 <ComponentPreview
   name="heroSurfaceVariants"
@@ -55,7 +57,8 @@ tokens.
 
 ### Tones
 
-`tone` recolours the aurora's fields: `accent` (the `hero-a/b/c` tokens), `lilac` or `warm`.
+`tone` recolours a ground: `accent` (the `hero-a/b/c` tokens), `lilac`, `warm`, or a tag hue (any but
+lime and gray).
 `conic` and `grain-soft` keep their own colours.
 
 <ComponentPreview

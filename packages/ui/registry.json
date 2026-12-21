@@ -2362,6 +2362,30 @@
       }
     },
     {
+      "name": "cover",
+      "type": "registry:ui",
+      "title": "Cover",
+      "description": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "categories": ["data"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/thumbnail"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/cover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/cover.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The picture on top of a space, a project, a collection or a product, in a grid or across its card.",
+        "whenNotToUse": "A file's own preview (MediaCard, FilePreview), a 32–48px record image (Thumbnail), or behind text (HeroSurface).",
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "view-tabs",
       "type": "registry:ui",
       "title": "View Tabs",
@@ -15456,6 +15480,7 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/hero-surface",
         "@vegastack/truncated-text",
         "@vegastack/link-provider",
         "@vegastack/item",
@@ -15470,7 +15495,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers.",
+        "whenToUse": "The header band at the top of a page — title plus back/breadcrumb nav (backRender for a framework link), actions, favorite, and a meta row that can hold badges and inline pickers. A main page a person arrives at takes a `ground`, a `tone` and one `art`.",
         "whenNotToUse": "App-shell chrome (top nav/sidebar) or a section heading inside a page.",
         "version": "0.183.1"
       }
@@ -18339,6 +18364,7 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/link-provider"
       ],
       "files": [
@@ -24940,7 +24966,7 @@
       "name": "hero-surface",
       "type": "registry:ui",
       "title": "Hero Surface",
-      "description": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "description": "A screen's one ground with colour, for its hero or its page header: aurora (drifting, the default) and conic (a slow ring of light) move; grain-soft, mesh, daylight and dots are still. In the accent, lilac, warm or a tag hue; no edge, pauses off screen and under reduced motion.",
       "categories": ["layout", "marketing"],
       "dependencies": [
         "@base-ui/react@^1.6.0",
@@ -24956,7 +24982,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
+        "whenToUse": "The one ground with colour of a screen: Home's check-in card, a first-run or creation hero, the download page. A main page's header takes it through PageHeader ground.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0"
       }
@@ -24981,7 +25007,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home.",
+        "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.183.0"
       }

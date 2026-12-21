@@ -1,6 +1,6 @@
 ---
 name: vegastack-pages
-description: The page anatomy of VegaStack and the design-system parts each pattern is built from — record pages (tabs per record kind, overview, details panel), lists and overviews, the Inbox split, boards, settings, forms in drawers, the Create menu, confirmations, empty states, where every action goes, and which facts go up front. Use when designing, building, restructuring or reviewing any page, record, list, overview, board, settings page, form, drawer or empty state, when a page looks cluttered, bland or "old school", when deciding where a button, tab or fact goes, or when asked "how should this page be laid out". Not for judging screenshots (vegastack-screen-review), wording (vegastack-words), choosing one part's props or tokens (vegastack-ui) or phone-only widgets (vegastack-phone).
+description: The page anatomy of VegaStack and the design-system parts each pattern is built from — record pages (tabs per record kind, overview, details panel), lists and overviews, the Inbox split, boards, settings, forms in drawers, the Create menu, confirmations, empty states, page character (which ground, header and drawing a main page takes), where every action goes, and which facts go up front. Use when designing, building, restructuring or reviewing any page, record, list, overview, board, settings page, form, drawer or empty state, when a page looks cluttered, bland or "old school", when deciding where a button, tab or fact goes, or when asked "how should this page be laid out". Not for judging screenshots (vegastack-screen-review), wording (vegastack-words), choosing one part's props or tokens (vegastack-ui) or phone-only widgets (vegastack-phone).
 ---
 
 # Pages
@@ -43,6 +43,37 @@ missed:
   again), never an empty body under its header.
 - **Settings:** drop a section heading that only repeats the one card's name under it (no "Slack"
   over a Slack card), and say a meta line once for the group, or only on the card where it differs.
+
+## Page character
+
+One thing to remember each main page by, from one family; the working area stays quiet. A page's
+ground is `PageHeader` with `ground`, `tone` and one `art`. This table is the suggestion; the page
+decides, as long as sidebar neighbours differ.
+
+| Page                                           | Ground and header                                                                          | Drawing                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Home                                           | quiet header; the check-in card is the moment (`HeroSurface`, `aurora`, moving)            | `checkin-*` in the card                                           |
+| Inbox                                          | quiet header                                                                               | `sketch-inbox` when empty, `sketch-done` when cleared             |
+| Tasks                                          | quiet header                                                                               | `sketch-tasks` when empty, `sketch-done` when all done            |
+| Recordings                                     | `PageHeader ground="daylight" tone="pink"`                                                 | `sketch-recordings`                                               |
+| Library                                        | `HeroPanel variant="aurora" tone="lilac"` with its search field, still while someone types | small tiles of the file kinds along the edge                      |
+| Spaces                                         | `PageHeader ground="mesh" tone="green"`                                                    | `sketch-spaces`                                                   |
+| Projects                                       | `PageHeader ground="dots" tone="blue"`                                                     | `sketch-projects`                                                 |
+| Agents                                         | `PageHeader ground="daylight" tone="purple"`                                               | `sketch-agent`                                                    |
+| Products                                       | `PageHeader ground="grain-soft"`                                                           | `sketch-products`                                                 |
+| Sales overview                                 | `PageHeader ground="dots" tone="orange"`                                                   | `sketch-sales`                                                    |
+| Deals, companies, contacts, leads, accessories | quiet header                                                                               | `sketch-sales` when empty                                         |
+| A record, Settings, Trash                      | quiet header; a space or project may carry its `Cover`                                     | none                                                              |
+| An agent's first run, voice                    | `HeroSurface variant="conic"`, moving                                                      | the agent's face                                                  |
+| Page missing, no access, an error, offline     | no ground: the drawing is the moment                                                       | `sketch-lost`, `sketch-closed`, `sketch-broken`, `sketch-offline` |
+| Invite email, morning brief email              | no ground                                                                                  | `sketch-invite`, `sketch-morning`                                 |
+
+- **One moment per page**: a ground, a moving hero, or a row of `Cover`s that leads. Never two.
+- **Quiet pages stay quiet**: a table, a board, the Inbox, a record and Settings take no ground.
+- **The line under the title is a fact** ("Seven are running. Two are due this week."), never a
+  description of the page.
+- **Slop**: gradient text, glow behind everything, a purple-blue wash with no reason, a wall of equal
+  cards, a border and a shadow and a fill at once.
 
 ## Rules that shape every pattern
 

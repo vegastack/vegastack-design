@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-8O1GjasotpDOgGwsl88qg+B4IWl+72BCvhrTWGTGF3c=
+// @vegastack shell@0.183.0 sha256-ObojPgmpdHR0O64Bnb7U7NK92YYMC4t7Xw/kqfEO1Q8=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -1154,7 +1154,7 @@ export function ShellBottomBarItem({
         ? `${label}, new`
         : undefined,
     className: cn(
-      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-muted-foreground no-underline outline-none data-active:text-foreground",
+      "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-glass-ink-muted no-underline outline-none data-active:text-glass-ink",
       className,
     ),
     children: (

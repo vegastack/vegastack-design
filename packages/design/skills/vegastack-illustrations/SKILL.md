@@ -27,15 +27,19 @@ family; don't invent a new one.
 **Names are namespaced by family**: `sketch-<subject>`, `checkin-<moment>`, `thread-<kind>`. Two
 drawings of one idea in two families are two names (`checkin-question`, `thread-question`).
 
-The set (21): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
+The set (30): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
 `sketch-search`, `sketch-permission`, `sketch-connect`, `sketch-sales`, `sketch-spaces`,
-`sketch-people`, `sketch-disconnected`, `sketch-expired`, `sketch-cancelled`;
+`sketch-people`, `sketch-disconnected`, `sketch-expired`, `sketch-cancelled`,
+`sketch-projects`, `sketch-products`, `sketch-lost`, `sketch-closed`, `sketch-broken`,
+`sketch-offline`, `sketch-invite`, `sketch-morning`, `sketch-done`;
 `checkin-morning`, `checkin-evening`, `checkin-done`, `checkin-question`; `thread-brief`,
 `thread-result`, `thread-question`.
 
 **Tones** (`data-tone` on the root, one tag hue): tasks green · inbox blue · library orange ·
 recordings pink · agent purple · search cyan · permission blue · connect lime · sales orange ·
-spaces magenta · people orange · disconnected red · expired yellow · cancelled purple; check-in morning orange · evening purple · done green · question blue. Thread
+spaces magenta · people orange · disconnected red · expired yellow · cancelled purple · projects purple ·
+products cyan · lost blue · closed orange · broken red · offline cyan · invite pink · morning yellow ·
+done green; check-in morning orange · evening purple · done green · question blue. Thread
 drawings carry `data-tone="agent"`: their accent is the agent's own colour, so a thread has one
 colour, not three.
 
@@ -81,6 +85,11 @@ Keep the accent to about 15% of the drawing's area: one object, not the scene.
   `section` and `inline` tiers carry no art. Never ASCII, dot-matrix or an icon tile standing in
   for a sketch. A moving background behind a hero moment is not an illustration: it is
   `HeroSurface variant="aurora"` (no edge, still under reduced motion), with the sketch on top.
+- **Page headers:** the page's sketch through `PageHeader art`; on a tag hue it takes the ground's
+  colour. Which page: vegastack-pages › Page character.
+- **Status pages and emails:** lost (page missing), closed (no access), broken (an error), offline (no
+  connection); invite and morning (the brief) are the only drawings in email. `sketch-done` is a list
+  someone has finished, not one that was always empty.
 - **Sheets:** the sketch above the serif title (TYP-22), body, then the primary and secondary pills.
 - **Agent messages:** a thread drawing opens a brief, a result or a question. The kind comes from the
   message's metadata, never guessed from its text; any other message has none. All three kinds share

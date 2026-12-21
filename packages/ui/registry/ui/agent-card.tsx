@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.183.0 sha256-ffHQ+Vr2YiBJ29JjUhKUrvcNUA+//aOiQV6VhE45m7g=
+// @vegastack agent-card@0.183.0 sha256-/J2uwbbl5j8NQ22t/f3BtcIBmldjdXOH2BReF4Lp08g=
 
 "use client";
 
@@ -11,6 +11,7 @@ import {
   type AgentFaceSpec,
 } from "@/components/ui/agent-face";
 import { Card } from "@/components/ui/card";
+import { Cover } from "@/components/ui/cover";
 import { AppLink } from "@/components/ui/link-provider";
 
 /* ------------------------------------------------------------------------------------------------
@@ -133,27 +134,6 @@ const PALETTE_TONE: Record<string, AgentCardTone> = {
   green: "green",
   teal: "cyan",
 };
-
-/** Each hue as the band's two colours. Literal classes, so a consumer's Tailwind scanner sees them. */
-const TONE: Record<AgentCardTone, string> = {
-  blue: "[--band:var(--tag-blue)] [--band-bg:var(--tag-blue-subtle)]",
-  cyan: "[--band:var(--tag-cyan)] [--band-bg:var(--tag-cyan-subtle)]",
-  gray: "[--band:var(--tag-gray)] [--band-bg:var(--tag-gray-subtle)]",
-  green: "[--band:var(--tag-green)] [--band-bg:var(--tag-green-subtle)]",
-  lime: "[--band:var(--tag-lime)] [--band-bg:var(--tag-lime-subtle)]",
-  magenta: "[--band:var(--tag-magenta)] [--band-bg:var(--tag-magenta-subtle)]",
-  orange: "[--band:var(--tag-orange)] [--band-bg:var(--tag-orange-subtle)]",
-  pink: "[--band:var(--tag-pink)] [--band-bg:var(--tag-pink-subtle)]",
-  purple: "[--band:var(--tag-purple)] [--band-bg:var(--tag-purple-subtle)]",
-  red: "[--band:var(--tag-red)] [--band-bg:var(--tag-red-subtle)]",
-  yellow: "[--band:var(--tag-yellow)] [--band-bg:var(--tag-yellow-subtle)]",
-};
-
-/** The band's texture layer: the card patterns (DS-2.5). Grain draws on the band itself. */
-const PATTERN = {
-  dots: "surface-dots opacity-70",
-  iso: "surface-iso opacity-60",
-} as const;
 
 const FACE_SIZE = { card: 48, row: 32, template: 36 } as const;
 
@@ -332,26 +312,15 @@ function AgentCardBody({
           className,
         )}
       >
-        <div
-          aria-hidden="true"
+        <Cover
           data-slot="agent-card-band"
           data-tone={tone}
-          className={cn(
-            "relative isolate h-18 shrink-0 overflow-hidden",
-            "[background:radial-gradient(90%_140%_at_12%_0%,color-mix(in_oklab,var(--band)_34%,transparent),transparent_70%),radial-gradient(70%_120%_at_95%_10%,color-mix(in_oklab,var(--band)_18%,transparent),transparent_70%),var(--band-bg)]",
-            TONE[tone],
-            pattern === "grain" && "surface-grain",
-          )}
-        >
-          {pattern === "dots" || pattern === "iso" ? (
-            <span
-              className={cn(
-                "pointer-events-none absolute inset-0",
-                PATTERN[pattern],
-              )}
-            />
-          ) : null}
-        </div>
+          aria-hidden="true"
+          shape="band"
+          hue={tone}
+          pattern={pattern}
+          className="h-18 shrink-0 rounded-none mask-none"
+        />
         <div className="relative flex flex-1 flex-col px-4 pb-4">
           <span className="-mt-6 mb-2 block w-fit drop-shadow-[0_2px_4px_rgb(0_0_0/0.12)]">
             {face}

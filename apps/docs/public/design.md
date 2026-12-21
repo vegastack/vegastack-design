@@ -22,12 +22,12 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 101013
-      sha256: "3edfe0bc2289195078c18f23705b6a92cab395a5fe5211e775ca3b3612ae7b27"
+      bytes: 102067
+      sha256: "fd4dbc67a6e4521e93945de783c9e4595d34ff9d3453855197ecd0745856d14d"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
-      bytes: 44792
-      sha256: "ad6908d9e413bbd6c8396f35ed6cb627985b14008339f71093cfe1ceb37a1afe"
+      bytes: 44865
+      sha256: "cf0fddc5baf31fa1b844085a9dca8f8f8cc22e766d8d8c8f2c662f25f205fd60"
     externalSources:
       path: "docs/research/design-md-audit/source-manifest.json"
       bytes: 3742
@@ -760,6 +760,10 @@ themes:
     foreground:
       type: "color"
       value: "oklch(0.145 0 0)"
+    glass-blur:
+      type: "dimension"
+      value: "24px"
+      description: "R2 (was a constant in the phone's AppGlass): how far the phone chrome blurs what is under it, as a CSS blur radius. Flutter's sigma is half of it."
     glass-dim:
       type: "color"
       value: "oklch(0 0 0 / 0.35)"
@@ -768,10 +772,14 @@ themes:
       type: "color"
       value: "oklch(0 0 0 / 0.07)"
       description: "Glass edge (DS-2.2, was 12%): a 0.5 px hairline, black 7% light and white 7% dark. On the desktop app's floating windows it sits on a native OS glass backing; on the phone it edges the glass chrome."
+    glass-edge-width:
+      type: "dimension"
+      value: "0.5px"
+      description: "R2 (was a constant in the phone's AppGlass): the width of glass-edge and of the top highlight."
     glass-fill:
       type: "color"
       value: "oklch(1 0 0 / 0.7)"
-      description: "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 60% dark; blur 24, saturate 1.8."
+      description: "DS-2.2: phone glass chrome's fill (kit/phone.tsx:15-18): background at 70% light, neutral-800 at 72% dark (R2; the design's 60% left the secondary ink at 3.2:1 over white content); the blur, the saturation and the edge's width are the `glass-*` tokens beside it."
     glass-highlight:
       type: "color"
       value: "oklch(1 0 0 / 0.9)"
@@ -784,10 +792,18 @@ themes:
       type: "color"
       value: "oklch(0.269 0 0)"
       description: "Desktop glass (operator 2026-11-14): only for a surface that sits on a NATIVE OS glass backing (the VegaStack desktop app's floating windows), never a CSS blur in a web page. Secondary ink on glass. Darker than `muted-foreground` on purpose: neutral-500 measures under 4.5:1 on the light worst-case glass backdrop, so this takes neutral-800, gated the same way as `glass-ink`. Read it as `text-glass-ink-muted`."
+    glass-saturate:
+      type: "string"
+      value: "1.8"
+      description: "R2: how much the phone chrome saturates what it blurs, so colour carries through the frosting."
     glass-shadow:
       type: "color"
       value: "oklch(0 0 0 / 0.16)"
       description: "DS-2.2: glass chrome's shadow colour (0 8 24 -8): black 16% light, 60% dark."
+    glass-solid:
+      type: "color"
+      value: "oklch(1 0 0)"
+      description: "R2: the phone chrome's fill with Reduce Transparency or Increase Contrast on, where no blur is drawn. Opaque in both themes."
     hero-a:
       type: "color"
       value: "oklch(0.6 0.16 256)"
@@ -2203,6 +2219,10 @@ themes:
     foreground:
       type: "color"
       value: "oklch(0.985 0 0)"
+    glass-blur:
+      type: "dimension"
+      value: "24px"
+      description: "R2 (was a constant in the phone's AppGlass): how far the phone chrome blurs what is under it, as a CSS blur radius. Flutter's sigma is half of it."
     glass-dim:
       type: "color"
       value: "oklch(0 0 0 / 0.35)"
@@ -2210,9 +2230,13 @@ themes:
     glass-edge:
       type: "color"
       value: "oklch(1 0 0 / 0.07)"
+    glass-edge-width:
+      type: "dimension"
+      value: "0.5px"
+      description: "R2 (was a constant in the phone's AppGlass): the width of glass-edge and of the top highlight."
     glass-fill:
       type: "color"
-      value: "oklch(0.269 0 0 / 0.6)"
+      value: "oklch(0.269 0 0 / 0.72)"
     glass-highlight:
       type: "color"
       value: "oklch(1 0 0 / 0.12)"
@@ -2222,9 +2246,16 @@ themes:
     glass-ink-muted:
       type: "color"
       value: "oklch(0.922 0 0)"
+    glass-saturate:
+      type: "string"
+      value: "1.8"
+      description: "R2: how much the phone chrome saturates what it blurs, so colour carries through the frosting."
     glass-shadow:
       type: "color"
       value: "oklch(0 0 0 / 0.6)"
+    glass-solid:
+      type: "color"
+      value: "oklch(0.205 0 0)"
     hero-a:
       type: "color"
       value: "oklch(0.72 0.14 256)"

@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 999,
-    "components": 385,
+    "totalRegistryItems": 1000,
+    "components": 386,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -25,7 +25,7 @@
     "Forms/editing": 68,
     "Navigation/layout": 32,
     "Overlays": 34,
-    "Data display": 110,
+    "Data display": 111,
     "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
@@ -246,6 +246,7 @@
       "data-cells",
       "table",
       "thumbnail",
+      "cover",
       "version-list",
       "view-tabs",
       "icon-glyph",
@@ -2613,6 +2614,7 @@
       "registryDependencies": [
         "@vegastack/agent-face",
         "@vegastack/card",
+        "@vegastack/cover",
         "@vegastack/link-provider"
       ],
       "npmDependencies": [
@@ -48341,7 +48343,7 @@
     },
     {
       "name": "page-header",
-      "phone": "n/a",
+      "phone": "AppGroundHeader",
       "copy": {
         "backLabel": "Go back"
       },
@@ -48429,9 +48431,40 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "ground",
+            "values": [
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ],
+            "evidence": "packages/ui/registry/ui/page-header.tsx: the `ground` prop"
+          },
+          {
+            "name": "tone",
+            "values": [
+              "accent",
+              "lilac",
+              "warm",
+              "blue",
+              "cyan",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "pink",
+              "magenta",
+              "purple"
+            ],
+            "evidence": "packages/ui/registry/ui/page-header.tsx: the `tone` prop"
+          }
+        ],
+        "rationale": "Quiet by default; `ground` sits the title block on one of HeroSurface's grounds, held still."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -48472,6 +48505,7 @@
       "docsSlug": "/docs/components/page-header",
       "registryDependencies": [
         "@vegastack/button",
+        "@vegastack/hero-surface",
         "@vegastack/truncated-text",
         "@vegastack/link-provider",
         "@vegastack/item",
@@ -48501,13 +48535,19 @@
         "PageHeader": {
           "attributes": [
             {
+              "name": "data-ground",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "page-header",
                 "page-header-actions",
+                "page-header-art",
                 "page-header-back",
                 "page-header-breadcrumb",
                 "page-header-description",
+                "page-header-ground",
                 "page-header-meta",
                 "page-header-tabs",
                 "page-header-title",
@@ -48526,6 +48566,10 @@
             {
               "name": "data-slot",
               "values": ["page-header-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -69792,6 +69836,137 @@
       }
     },
     {
+      "registryType": "registry:ui",
+      "status": "preview",
+      "since": "0.184.0",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "cover",
+      "phone": "AppCover",
+      "title": "Cover",
+      "summary": "One picture for a space, a project, a collection or a product: an image, a drawing on a ground of its hue, or the ground alone; a 4:3 tile or a band across a card's top, at one crop and one corner, never moving.",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/cover.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Cover",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CoverShape",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/cover.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "shape",
+            "values": ["tile", "band"],
+            "evidence": "packages/ui/registry/ui/cover.tsx: the `shape` prop"
+          },
+          {
+            "name": "pattern",
+            "values": ["grain", "dots", "iso", "none"],
+            "evidence": "packages/ui/registry/ui/cover.tsx: the `pattern` prop"
+          }
+        ],
+        "rationale": "A tile in a grid, a band across a card."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "As wide as its box: a tile is 4:3, a band is 104px high."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["image", "loading", "art", "ground"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["decorative", "labelled-image"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark"],
+          "evidence": "packages/ui/registry/ui/cover.tsx"
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "A picture: it fills whatever box the host gives it."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "A cover never moves."
+        }
+      },
+      "docsSlug": "/docs/components/cover",
+      "previewModule": "cover",
+      "registryDependencies": ["@vegastack/icon-tile", "@vegastack/thumbnail"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "Cover": {
+          "attributes": [
+            {
+              "name": "data-arrangement",
+              "values": []
+            },
+            {
+              "name": "data-hue",
+              "values": []
+            },
+            {
+              "name": "data-shape",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["cover", "cover-art"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "time-field",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -83042,7 +83217,7 @@
       "name": "hero-surface",
       "phone": "AppHeroSurface",
       "title": "Hero Surface",
-      "summary": "A screen's one highlighted ground: aurora (soft colour fields drifting, the default), conic (a slow ring of light) or grain-soft (a still warm wash), in the accent, lilac or warm tone; no edge, pauses off screen and under reduced motion.",
+      "summary": "A screen's one ground with colour, for its hero or its page header: aurora (drifting, the default) and conic (a slow ring of light) move; grain-soft, mesh, daylight and dots are still. In the accent, lilac, warm or a tag hue; no edge, pauses off screen and under reduced motion.",
       "family": "layout",
       "wave": "Content/marketing",
       "sourceFiles": ["packages/ui/registry/ui/hero-surface.tsx"],
@@ -83089,16 +83264,36 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["aurora", "conic", "grain-soft"],
+            "values": [
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ],
             "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `variant` prop"
           },
           {
             "name": "tone",
-            "values": ["accent", "lilac", "warm"],
+            "values": [
+              "accent",
+              "lilac",
+              "warm",
+              "blue",
+              "cyan",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "pink",
+              "magenta",
+              "purple"
+            ],
             "evidence": "packages/ui/registry/ui/hero-surface.tsx: the `tone` prop"
           }
         ],
-        "rationale": "Decisions 26, 63: the aurora is the decided ground; conic and grain-soft for first-run and creation heroes."
+        "rationale": "Decisions 26, 63 and COL-28 (R2): aurora and conic move, for a hero; the four still grounds are for a page a person opens every day."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -83223,7 +83418,16 @@
         "dimensions": [
           {
             "name": "variant",
-            "values": ["neutral", "ink", "aurora", "conic", "grain-soft"]
+            "values": [
+              "neutral",
+              "ink",
+              "aurora",
+              "conic",
+              "grain-soft",
+              "mesh",
+              "daylight",
+              "dots"
+            ]
           }
         ],
         "rationale": "The surface with grain, ink with a faint brand light, or a HeroSurface ground."
@@ -83236,7 +83440,14 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["link", "static", "action", "span-2", "skeleton"],
+          "values": [
+            "link",
+            "static",
+            "action",
+            "span-2",
+            "skeleton",
+            "searching"
+          ],
           "evidence": "packages/ui/registry/ui/hero-panel.tsx"
         },
         "accessibility": {
@@ -83283,9 +83494,14 @@
         "HeroPanel": {
           "attributes": [
             {
+              "name": "data-searching",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "hero-panel",
+                "hero-panel-art",
                 "hero-panel-artifact-place",
                 "hero-panel-artifacts",
                 "hero-panel-prompt",

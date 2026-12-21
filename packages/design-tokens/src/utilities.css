@@ -2611,6 +2611,36 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
+ * Phone chrome (R2): the one translucent material of what floats over a phone screen — the bottom
+ * bar, floating search, a capsule — at phone width in the web app and, from the same `glass-*`
+ * tokens, in the phone app (`AppGlass`). Its inks are held to 4.5:1 over any content
+ * (tooling/contrast-check.mjs §9b), so secondary text is `text-glass-ink-muted`, never
+ * `text-muted-foreground`. Its edge is `border-glass-edge` on the side that meets the page. Solid
+ * under Reduce Transparency and Increase Contrast, where the browser has no blur, and in forced
+ * colours. Never on a page, a card, a dialog or a menu, and never on desktop-width chrome.
+ * ------------------------------------------------------------------------------------------- */
+@utility surface-chrome {
+  background-color: var(--glass-solid);
+  color: var(--glass-ink);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: var(--glass-fill);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--glass-solid);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: Canvas;
+    color: CanvasText;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *
  *   max-w-reading   45rem (720px) — prose, record main columns, settings
@@ -3848,20 +3878,173 @@
     );
   mask-image: linear-gradient(225deg, #000, transparent 65%);
 }
+/* @generated grounds:start (tokens/grounds.json; run the tokens build) */
+/* Two pools of the tone in the top corners, under grain. For a module with a colour of its own. */
 @utility surface-mesh {
-  background:
+  --wash-a: 26%;
+  --wash-b: 18%;
+  --wash-base: 7%;
+  @variant dark {
+    --wash-a: 24%;
+    --wash-b: 16%;
+    --wash-base: 6%;
+  }
+  background-color: color-mix(
+    in oklab,
+    var(--color-hero-b) var(--wash-base),
+    var(--color-surface)
+  );
+  background-image:
     radial-gradient(
-      60% 80% at 20% 30%,
-      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      90% 140% at var(--wash-ax, 8%) var(--wash-ay, 0%),
+      color-mix(in oklab, var(--color-hero-a) var(--wash-a), transparent),
       transparent 70%
     ),
     radial-gradient(
-      50% 70% at 80% 20%,
-      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      70% 120% at var(--wash-bx, 96%) var(--wash-by, 10%),
+      color-mix(in oklab, var(--color-hero-b) var(--wash-b), transparent),
       transparent 70%
-    ),
-    var(--color-surface);
+    );
+  color: var(--hero-ink);
+  @media print, (forced-colors: active) {
+    background-image: none;
+  }
 }
+
+/* One soft pool of light from the top edge, falling where the drawing stands. The quietest ground. */
+@utility surface-daylight {
+  --wash-a: 24%;
+  --wash-base: 4%;
+  @variant dark {
+    --wash-a: 26%;
+    --wash-base: 4%;
+  }
+  background-color: color-mix(
+    in oklab,
+    var(--color-hero-a) var(--wash-base),
+    var(--color-surface)
+  );
+  background-image: radial-gradient(
+    62% 150% at var(--wash-ax, 50%) var(--wash-ay, -10%),
+    color-mix(in oklab, var(--color-hero-a) var(--wash-a), transparent),
+    transparent 72%
+  );
+  color: var(--hero-ink);
+  @media print, (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/* A fine dot grid that fades out before the words. For pages about structure: projects, products, files. */
+@utility surface-dots-soft {
+  --wash-a: 14%;
+  --wash-base: 5%;
+  --wash-dots: 52%;
+  @variant dark {
+    --wash-a: 16%;
+    --wash-base: 5%;
+    --wash-dots: 42%;
+  }
+  background-color: color-mix(
+    in oklab,
+    var(--color-hero-a) var(--wash-base),
+    var(--color-surface)
+  );
+  background-image: radial-gradient(
+    80% 130% at var(--wash-ax, 100%) var(--wash-ay, 0%),
+    color-mix(in oklab, var(--color-hero-a) var(--wash-a), transparent),
+    transparent 72%
+  );
+  color: var(--hero-ink);
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-hero-a) var(--wash-dots), transparent)
+        var(--pattern-dot),
+      transparent calc(var(--pattern-dot) * 1.2)
+    );
+    background-size: var(--pattern-dots-gap) var(--pattern-dots-gap);
+    mask-image: radial-gradient(
+      66% 150% at var(--wash-ax, 100%) 0%,
+      #000,
+      transparent 78%
+    );
+  }
+  @media print, (forced-colors: active) {
+    background-image: none;
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* A cover with no picture: the mesh, stronger, because no text sits on it. `arrangements` moves its two pools, so neighbours in a grid differ. */
+@utility surface-cover {
+  --wash-a: 38%;
+  --wash-b: 22%;
+  --wash-base: 12%;
+  @variant dark {
+    --wash-a: 34%;
+    --wash-b: 20%;
+    --wash-base: 10%;
+  }
+  background-color: color-mix(
+    in oklab,
+    var(--color-hero-b) var(--wash-base),
+    var(--color-surface)
+  );
+  background-image:
+    radial-gradient(
+      90% 140% at var(--wash-ax, 12%) var(--wash-ay, 0%),
+      color-mix(in oklab, var(--color-hero-a) var(--wash-a), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 120% at var(--wash-bx, 95%) var(--wash-by, 10%),
+      color-mix(in oklab, var(--color-hero-b) var(--wash-b), transparent),
+      transparent 70%
+    );
+  &[data-arrangement="1"] {
+    --wash-ax: 88%;
+    --wash-ay: 0%;
+    --wash-bx: 10%;
+    --wash-by: 30%;
+  }
+  &[data-arrangement="2"] {
+    --wash-ax: 24%;
+    --wash-ay: 100%;
+    --wash-bx: 90%;
+    --wash-by: 0%;
+  }
+  &[data-arrangement="3"] {
+    --wash-ax: 70%;
+    --wash-ay: 108%;
+    --wash-bx: 6%;
+    --wash-by: 6%;
+  }
+  @media print, (forced-colors: active) {
+    background-image: none;
+  }
+}
+/* @generated grounds:end */
+
+/* A drawing on a tinted ground: its own pale accent washes out there, so it takes the ground's hue
+   (`PageHeader art`, `Cover art`). The selector outranks the drawing's own light and dark tones. */
+@utility ground-art {
+  & > svg[data-slot="illustration"] {
+    --illustration-accent: color-mix(
+      in oklab,
+      var(--color-hero-a) 36%,
+      transparent
+    );
+  }
+}
+
 /* The mesh alone, for a layer over a card that has its own fill. */
 @utility surface-mesh-wash {
   background:

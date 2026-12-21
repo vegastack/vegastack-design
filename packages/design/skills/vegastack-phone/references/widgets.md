@@ -68,14 +68,16 @@ the table. Every row names its web twin; the few with none say _phone-only_.
 
 ## Surfaces, empty and loading
 
-| Widget            | Web twin       | Notes                                                                                         |
-| ----------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `AppCard`         | `Card`         | tonal or plain                                                                                |
-| `AppPattern`      | `Card pattern` | grain, dots, iso                                                                              |
-| `AppHeroSurface`  | `HeroSurface`  | `CustomPainter` loop; stops when `TickerMode` is off or animations are disabled; `glowBottom` |
-| `AppIllustration` | `Illustration` | two layers, ink and accent (vegastack-illustrations)                                          |
-| `AppEmpty`        | `Empty`        | `tier`, `art`, one action at most                                                             |
-| `AppSkeleton`     | `Skeleton`     | one shared clock drives every shimmer; still under disabled animations                        |
+| Widget            | Web twin            | Notes                                                                                         |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------- |
+| `AppCard`         | `Card`              | tonal or plain                                                                                |
+| `AppPattern`      | `Card pattern`      | grain, dots, iso                                                                              |
+| `AppHeroSurface`  | `HeroSurface`       | `CustomPainter` loop; stops when `TickerMode` is off or animations are disabled; `glowBottom` |
+| `AppGroundHeader` | `PageHeader ground` | a main page's title on a still ground with one drawing beside it                              |
+| `AppCover`        | `Cover`             | `tile` or `band`; picture, drawing or ground                                                  |
+| `AppIllustration` | `Illustration`      | two layers, ink and accent (vegastack-illustrations)                                          |
+| `AppEmpty`        | `Empty`             | `tier`, `art`, one action at most                                                             |
+| `AppSkeleton`     | `Skeleton`          | one shared clock drives every shimmer; still under disabled animations                        |
 
 ## Threads and asks
 

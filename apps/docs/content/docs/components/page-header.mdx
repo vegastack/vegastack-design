@@ -229,11 +229,31 @@ toolbar beside it. With a toolbar, `tabs` ride in the toolbar's own row. It repl
 />
 ```
 
+### On a ground
+
+A main page a person arrives at sits its title block on a still ground, with one drawing at the end.
+`ground` is one of [`HeroSurface`](/docs/components/hero-surface)'s, `tone` its colour, `art` an
+`Illustration`; the header sizes the drawing and moves it beside the title on a phone. The breadcrumb
+stays above the ground. [Page character](/docs/foundations/page-character) says which page takes
+which; a table, a board, a record and a settings page keep the quiet header.
+
+<ComponentPreview
+  name="pageHeaderGround"
+  file="components/preview/page-header.tsx"
+/>
+
+With a `toolbar`, the tools stay on the page, below the ground:
+
+<ComponentPreview
+  name="pageHeaderGroundToolbar"
+  file="components/preview/page-header.tsx"
+/>
+
 ### Loading
 
 `PageHeaderSkeleton` (API-67) is the header's placeholder: the title at the page title's height,
 with `description` and `toolbar` (both `false` by default) drawing a description line and the
-toolbar row. `RowPageSkeleton` is a whole list page while it loads: the header's skeleton, then
+toolbar row, and `ground` holding the height of a header on a ground. `RowPageSkeleton` is a whole list page while it loads: the header's skeleton, then
 `rows` (8) item rows, led by a media box unless `media` is `false`, with `toolbar` (`true`) for the
 row under the title. Both are hidden from assistive technology; the page's region carries
 `aria-busy`.

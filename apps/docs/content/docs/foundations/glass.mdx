@@ -86,16 +86,39 @@ Apple publishes; it is checked on macOS and Windows hardware before the desktop 
 
 ## Phone
 
-The phone's floating chrome is glass: the round buttons and capsules over a root page's title, the
-tab bar, pull-down menus and the search field at the bottom (MANDATE › Phone patterns). It is drawn
-by `AppIconButton glass`, `AppCapsuleGroup`, `AppTabBar` and `AppDropdownMenu` from four tokens:
+What floats over a phone screen shares one translucent material: the drawer, the tab bar, floating
+search, the round buttons and capsules, menus and toasts. The phone app draws it with `AppGlass`; the
+web app draws it at phone width with `surface-chrome`, on the bottom bar. Both read the same tokens
+(`DesignGlass` in Dart):
 
-| Token             | Light                                      | Dark                 |
-| ----------------- | ------------------------------------------ | -------------------- |
-| `glass-fill`      | `background` at 70%; blur 24, saturate 1.8 | `neutral-800` at 60% |
-| `glass-edge`      | 0.5px, black 7%                            | 0.5px, white 7%      |
-| `glass-highlight` | inset top 0.5px, white 90%                 | white 12%            |
-| `glass-shadow`    | `0 8 24 -8`, black 16%                     | black 60%            |
+| Token              | Light                      | Dark                 |
+| ------------------ | -------------------------- | -------------------- |
+| `glass-fill`       | `background` at 70%        | `neutral-800` at 72% |
+| `glass-blur`       | 24px                       | 24px                 |
+| `glass-saturate`   | 1.8                        | 1.8                  |
+| `glass-edge`       | 0.5px, black 7%            | 0.5px, white 7%      |
+| `glass-edge-width` | 0.5px                      | 0.5px                |
+| `glass-highlight`  | inset top 0.5px, white 90% | white 12%            |
+| `glass-shadow`     | `0 8 24 -8`, black 16%     | black 60%            |
+| `glass-ink`        | `neutral-950`              | `neutral-50`         |
+| `glass-ink-muted`  | `neutral-800`              | `neutral-200`        |
+| `glass-solid`      | `popover`                  | `popover`            |
 
-With **Reduce Transparency** on, the fill is opaque (`background`, or `neutral-800` in dark) and the
-blur is dropped, so text never depends on what scrolls underneath.
+```tsx
+<nav className="fixed inset-x-0 bottom-0 border-t border-glass-edge surface-chrome">
+  <span className="text-glass-ink-muted">Inbox</span>
+</nav>
+```
+
+**Readable over anything.** `tooling/contrast-check.mjs` puts white, black, every corner of what a
+photo can hold and all eleven tag hues under the glass, saturates them, lays the fill on top and holds
+both inks to 4.5:1 in both themes. So secondary text on glass is `glass-ink-muted`, never
+`muted-foreground`.
+
+With **Reduce Transparency** or **Increase Contrast** on, the fill is `glass-solid` and the blur is
+dropped. Where iOS draws its own Liquid Glass, that stays.
+
+<DoDont
+  do="Use surface-chrome for what floats over the page at phone width, with glass-ink and glass-ink-muted."
+  dont="Put surface-chrome on a page, a card, a dialog, a menu or anything at desktop width."
+/>

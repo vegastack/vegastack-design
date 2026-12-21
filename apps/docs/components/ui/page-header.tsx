@@ -1,4 +1,4 @@
-// @vegastack page-header@0.183.1 sha256-YsMSHM9FGVYT70uR4MqpRl0XeSBaoTe9KsqURA59lck=
+// @vegastack page-header@0.183.1 sha256-xNslvZBFgKmXX3bQIpze9lAdbvi5zdCgjdNyizyHaE8=
 
 "use client";
 
@@ -8,6 +8,11 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  HeroSurface,
+  type HeroSurfaceTone,
+  type HeroSurfaceVariant,
+} from "@/components/ui/hero-surface";
 import { ItemGroup, ItemSkeleton } from "@/components/ui/item";
 import type { ListToolbarProps } from "@/components/ui/list-toolbar";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
@@ -128,6 +133,22 @@ export interface PageHeaderProps extends Omit<
    * @default undefined
    */
   toolbar?: Omit<ListToolbarProps, "tabs" | "ref">;
+  /**
+   * Sits the title, description, meta and actions on one of `HeroSurface`'s grounds, held still:
+   * the page's one moment of colour. For a main page a person arrives at (Library, Agents,
+   * Spaces); a dense working view, a record and a settings page keep the quiet header. The
+   * breadcrumb stays above the ground, tabs and the toolbar below it.
+   * @default undefined
+   */
+  ground?: HeroSurfaceVariant;
+  /** The ground's colour: the accent's, lilac, warm or the module's own tag hue. @default "accent" */
+  tone?: HeroSurfaceTone;
+  /**
+   * One drawing at the ground's end, decorative: an `<Illustration name="sketch-library" />`. The
+   * header sizes it (160px, 112px in a narrow column, 80px on a phone). Drawn only on a `ground`.
+   * @default undefined
+   */
+  art?: React.ReactNode;
 }
 
 /**
@@ -169,6 +190,17 @@ export interface PageHeaderProps extends Omit<
  * />
  *
  * @example
+ * // A main page's own look: a still ground with one drawing
+ * <PageHeader
+ *   ground="mesh"
+ *   tone="green"
+ *   art={<Illustration name="sketch-spaces" />}
+ *   title="Spaces"
+ *   description="Twelve spaces. Three have something new for you."
+ *   actions={<Button>New space</Button>}
+ * />
+ *
+ * @example
  * // With breadcrumb, back button and actions
  * <PageHeader
  *   breadcrumb={<Breadcrumb>…</Breadcrumb>}
@@ -192,6 +224,9 @@ export function PageHeader({
   secondaryMenu,
   tabs,
   toolbar,
+  ground,
+  tone,
+  art,
   className,
   children,
   ...props
@@ -216,11 +251,87 @@ export function PageHeader({
     },
   });
 
+  // The ground wears one tag hue (`conic` and `grain-soft` keep their own colours).
+  const tinted =
+    ground !== "conic" &&
+    ground !== "grain-soft" &&
+    tone !== undefined &&
+    tone !== "accent" &&
+    tone !== "lilac" &&
+    tone !== "warm";
+  const muted = ground ? "text-hero-ink-muted" : "text-muted-foreground";
+  const titleBlock = (
+    <>
+      <div className="flex items-center gap-1">
+        {hasBack && onBack ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={backLabel}
+            data-slot="page-header-back"
+            // Logical, not physical: `-ml-2` pulled the back affordance the WRONG way in RTL
+            // (B6-05). The anchor form beside it already used `-ms-2`.
+            className="-ms-2 shrink-0"
+            onClick={onBack}
+          >
+            <ChevronLeft />
+          </Button>
+        ) : null}
+        {hasBack && !onBack ? backLink : null}
+        {/* min-w-0 lets the h1 shrink below its content width inside the flex row above —
+                without it, the flex item's default `min-width: auto` would stop TruncatedText's
+                inner span from ever measuring an overflow. TruncatedText owns the actual
+                truncate/line-clamp class; the h1 stays the accessible heading. */}
+        <h1
+          data-slot="page-header-title"
+          data-title-lines={titleLines}
+          className={cn(
+            // A title never pushes the page sideways: an unbroken token breaks anywhere, both
+            // when it wraps freely and inside a multi-line clamp (where a token wider than
+            // the line was clipped with no ellipsis). The page-title step is 26/32 and carries
+            // its weight, 600 (TYP-21, UI ground rules T1).
+            "min-w-0 font-heading text-page-title wrap-anywhere",
+            ground ? "text-hero-ink" : "text-foreground",
+          )}
+        >
+          {titleLines === "none" ? (
+            title
+          ) : (
+            <TruncatedText lines={titleLines}>{title}</TruncatedText>
+          )}
+        </h1>
+      </div>
+      {description ? (
+        <p
+          data-slot="page-header-description"
+          className={cn(
+            "text-sm wrap-break-word",
+            muted,
+            ground && "max-w-prose text-pretty",
+          )}
+        >
+          {description}
+        </p>
+      ) : null}
+      {meta ? (
+        <div
+          data-slot="page-header-meta"
+          className={cn("flex flex-wrap items-center gap-2 text-sm", muted)}
+        >
+          {meta}
+        </div>
+      ) : null}
+    </>
+  );
+
   return (
     <header
       data-slot="page-header"
+      data-ground={ground}
       className={cn(
         "flex flex-col gap-2",
+        // A ground is sized by its container query, so it has no width of its own to shrink to.
+        ground && "w-full",
         // Directly in a ShellPage (a 24px column) with the tabs
         // last, the page below sits 12px under the tabs (the 24px gap less 12px) — the
         // ListToolbar tabs rhythm. Anywhere else, spacing is the host's and nothing overlaps.
@@ -233,82 +344,84 @@ export function PageHeader({
         <div data-slot="page-header-breadcrumb">{breadcrumb}</div>
       ) : null}
 
-      {/* flex-wrap + the title block's basis-48 let the actions row wrap BELOW the title once
-          the row can't give the h1 a readable minimum (~basis-48) — without it, the shrink-0
-          actions crushed the title to a few characters at narrow widths. On its own wrapped
-          line the actions row keeps the header's end alignment via ms-auto. */}
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        {/* Title block */}
-        <div className="flex min-w-0 grow basis-48 flex-col gap-1">
-          <div className="flex items-center gap-1">
-            {hasBack && onBack ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={backLabel}
-                data-slot="page-header-back"
-                // Logical, not physical: `-ml-2` pulled the back affordance the WRONG way in RTL
-                // (B6-05). The anchor form beside it already used `-ms-2`.
-                className="-ms-2 shrink-0"
-                onClick={onBack}
-              >
-                <ChevronLeft />
-              </Button>
-            ) : null}
-            {hasBack && !onBack ? backLink : null}
-            {/* min-w-0 lets the h1 shrink below its content width inside the flex row above —
-                without it, the flex item's default `min-width: auto` would stop TruncatedText's
-                inner span from ever measuring an overflow. TruncatedText owns the actual
-                truncate/line-clamp class; the h1 stays the accessible heading. */}
-            <h1
-              data-slot="page-header-title"
-              data-title-lines={titleLines}
-              className={cn(
-                // A title never pushes the page sideways: an unbroken token breaks anywhere, both
-                // when it wraps freely and inside a multi-line clamp (where a token wider than
-                // the line was clipped with no ellipsis). The page-title step is 26/32 and carries
-                // its weight, 600 (TYP-21, UI ground rules T1).
-                "min-w-0 font-heading text-page-title wrap-anywhere text-foreground",
-              )}
-            >
-              {titleLines === "none" ? (
-                title
-              ) : (
-                <TruncatedText lines={titleLines}>{title}</TruncatedText>
-              )}
-            </h1>
-          </div>
-          {description ? (
-            <p
-              data-slot="page-header-description"
-              className="text-sm wrap-break-word text-muted-foreground"
-            >
-              {description}
-            </p>
-          ) : null}
-          {meta ? (
+      {ground ? (
+        <HeroSurface
+          data-slot="page-header-ground"
+          variant={ground}
+          tone={tone}
+          // A page is opened many times a day: its ground is a still frame.
+          moving={false}
+          className={cn(
+            "@container/ground rounded-card",
+            // The light falls where the drawing stands.
+            ground === "daylight" && art != null && "[--wash-ax:86%]",
+          )}
+        >
+          <div
+            className={cn(
+              "flex flex-col gap-5 p-5 @xl/ground:min-h-44 @xl/ground:justify-center @xl/ground:px-8 @xl/ground:py-7",
+              art != null && "@xl/ground:pe-44 @3xl/ground:pe-60",
+            )}
+          >
             <div
-              data-slot="page-header-meta"
-              className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+              className={cn(
+                "flex min-w-0 flex-col gap-1.5",
+                // On a phone the drawing stands beside the title and the words run under both.
+                art != null &&
+                  "@max-xl/ground:*:first:min-h-15 @max-xl/ground:*:first:items-end @max-xl/ground:*:first:pe-22",
+              )}
             >
-              {meta}
+              {titleBlock}
+            </div>
+            {hasRight ? (
+              <div
+                data-slot="page-header-actions"
+                className="flex max-w-full flex-wrap items-center gap-2"
+              >
+                {actions}
+                {secondaryMenu}
+              </div>
+            ) : null}
+          </div>
+          {art != null ? (
+            <div
+              data-slot="page-header-art"
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute end-4 top-5 flex w-20 items-center justify-center @xl/ground:inset-y-0 @xl/ground:end-8 @xl/ground:w-28 @3xl/ground:end-14 @3xl/ground:w-40 [&>svg]:h-auto [&>svg]:w-full",
+                // A drawing's own pale accent washes out on a tinted ground: it takes the ground's hue.
+                tinted && "ground-art",
+              )}
+            >
+              {art}
+            </div>
+          ) : null}
+        </HeroSurface>
+      ) : (
+        // flex-wrap + the title block's basis-48 let the actions row wrap BELOW the title once
+        // the row can't give the h1 a readable minimum (~basis-48) — without it, the shrink-0
+        // actions crushed the title to a few characters at narrow widths. On its own wrapped
+        // line the actions row keeps the header's end alignment via ms-auto.
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          {/* Title block */}
+          <div className="flex min-w-0 grow basis-48 flex-col gap-1">
+            {titleBlock}
+          </div>
+
+          {/* Actions */}
+          {hasRight ? (
+            <div
+              data-slot="page-header-actions"
+              // On its own wrapped line a set wider than the screen wraps too, end-aligned, instead
+              // of running off the edge (three secondary buttons on a phone).
+              className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2"
+            >
+              {actions}
+              {secondaryMenu}
             </div>
           ) : null}
         </div>
-
-        {/* Actions */}
-        {hasRight ? (
-          <div
-            data-slot="page-header-actions"
-            // On its own wrapped line a set wider than the screen wraps too, end-aligned, instead
-            // of running off the edge (three secondary buttons on a phone).
-            className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2"
-          >
-            {actions}
-            {secondaryMenu}
-          </div>
-        ) : null}
-      </div>
+      )}
 
       {toolbar ? (
         <div
@@ -356,6 +469,8 @@ export interface PageHeaderSkeletonProps extends Omit<
   description?: boolean;
   /** Draws the toolbar row (a list page). @default false */
   toolbar?: boolean;
+  /** Holds the height of a header on a `ground`, on the quiet surface. @default false */
+  ground?: boolean;
 }
 
 /**
@@ -369,9 +484,16 @@ export interface PageHeaderSkeletonProps extends Omit<
 export function PageHeaderSkeleton({
   description = false,
   toolbar = false,
+  ground = false,
   className,
   ...props
 }: PageHeaderSkeletonProps) {
+  const title = (
+    <>
+      <SkeletonText size="title" />
+      {description ? <SkeletonText className="mt-1" /> : null}
+    </>
+  );
   return (
     <div
       aria-hidden
@@ -379,8 +501,15 @@ export function PageHeaderSkeleton({
       className={cn("flex flex-col gap-2", className)}
       {...props}
     >
-      <SkeletonText size="title" />
-      {description ? <SkeletonText className="mt-1" /> : null}
+      {ground ? (
+        <div data-surface className="@container/ground rounded-card bg-surface">
+          <div className="flex min-h-26 flex-col justify-center gap-1.5 p-5 @xl/ground:min-h-44 @xl/ground:px-8 @xl/ground:py-7">
+            {title}
+          </div>
+        </div>
+      ) : (
+        title
+      )}
       {toolbar ? (
         <div className="mt-4 flex items-center gap-2 max-md:mt-2">
           <Skeleton className="h-8 w-56 rounded-control" />

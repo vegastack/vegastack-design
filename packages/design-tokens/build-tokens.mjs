@@ -2,6 +2,7 @@
 // this file used to emit, `.vs-marketing`, is gone with the marketing layer (shadcn reset,
 // mandate § 1 non-negotiable 5).
 import StyleDictionary from "style-dictionary";
+import { format } from "prettier";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import "./sd-hooks.mjs"; // registers the transforms + format
 import {
@@ -222,7 +223,80 @@ if (!ROLES.test(utilitiesSrc))
   throw new Error(
     "src/utilities.css: the @generated type-roles markers are missing",
   );
-const utilitiesOut = utilitiesSrc.replace(ROLES, `$1${typeRoles}\n$2`);
+// The still grounds (tokens/grounds.json): CSS here, Dart below, and the contrast gate reads the same
+// file, so what is proven is what is drawn. `--wash-ax/ay/bx/by` move a pool without a second recipe.
+const GROUNDS = JSON.parse(readFileSync("tokens/grounds.json", "utf8"));
+const groundNames = Object.keys(GROUNDS).filter((k) => !k.startsWith("$"));
+const laid = (field, name) =>
+  `color-mix(in oklab, var(--color-hero-${field}) var(--${name}), transparent)`;
+const groundCss = (name) => {
+  const g = GROUNDS[name];
+  const mixes = (mode) => [
+    ...g.washes.map((w, i) => `--wash-${"ab"[i]}: ${w[mode]}%;`),
+    `--wash-base: ${g.base[mode]}%;`,
+    ...(g.dots ? [`--wash-dots: ${g.dots[mode]}%;`] : []),
+  ];
+  const fields = g.washes.map(
+    (w, i) =>
+      `radial-gradient(${w.w}% ${w.h}% at var(--wash-${"ab"[i]}x, ${w.x}%) var(--wash-${"ab"[i]}y, ${w.y}%), ${laid(w.field, `wash-${"ab"[i]}`)}, transparent ${g.clear}%)`,
+  );
+  return [
+    `/* ${g.use} */`,
+    `@utility surface-${name} {`,
+    ...mixes("light").map((l) => `  ${l}`),
+    `  @variant dark {`,
+    ...mixes("dark").map((l) => `    ${l}`),
+    `  }`,
+    `  background-color: color-mix(in oklab, var(--color-hero-${g.base.field}) var(--wash-base), var(--color-surface));`,
+    `  background-image: ${fields.join(", ")};`,
+    ...(g.text ? [`  color: var(--hero-ink);`] : []),
+    ...(g.arrangements ?? []).flatMap(([ax, ay, bx, by], i) =>
+      i === 0
+        ? []
+        : [
+            `  &[data-arrangement="${i}"] {`,
+            `    --wash-ax: ${ax}%;`,
+            `    --wash-ay: ${ay}%;`,
+            `    --wash-bx: ${bx}%;`,
+            `    --wash-by: ${by}%;`,
+            `  }`,
+          ],
+    ),
+    ...(g.dots
+      ? [
+          `  isolation: isolate;`,
+          `  &::before {`,
+          `    content: "";`,
+          `    position: absolute;`,
+          `    inset: 0;`,
+          `    z-index: -1;`,
+          `    pointer-events: none;`,
+          `    background-image: radial-gradient(${laid(g.dots.field, "wash-dots")} var(--pattern-dot), transparent calc(var(--pattern-dot) * 1.2));`,
+          `    background-size: var(--pattern-dots-gap) var(--pattern-dots-gap);`,
+          `    mask-image: radial-gradient(${g.dots.w}% ${g.dots.h}% at var(--wash-ax, ${g.dots.x}%) ${g.dots.y}%, #000, transparent ${g.dots.clear}%);`,
+          `  }`,
+        ]
+      : []),
+    `  @media print, (forced-colors: active) {`,
+    `    background-image: none;`,
+    ...(g.dots ? [`    &::before { display: none; }`] : []),
+    `  }`,
+    `}`,
+  ].join("\n");
+};
+const GROUND_MARKS =
+  /(\/\* @generated grounds:start[^\n]*\*\/\n)[\s\S]*?(\/\* @generated grounds:end \*\/)/;
+if (!GROUND_MARKS.test(utilitiesSrc))
+  throw new Error(
+    "src/utilities.css: the @generated grounds markers are missing",
+  );
+const groundsCss = await format(
+  groundNames.map((name) => groundCss(name)).join("\n\n"),
+  { parser: "css" },
+);
+const utilitiesOut = utilitiesSrc
+  .replace(ROLES, `$1${typeRoles}\n$2`)
+  .replace(GROUND_MARKS, `$1${groundsCss}$2`);
 if (utilitiesOut !== utilitiesSrc)
   writeFileSync("src/utilities.css", utilitiesOut);
 writeFileSync("dist/utilities.css", utilitiesOut); // shared @utility helpers (shimmer / scroll-fade / scrollbar)
@@ -605,10 +679,35 @@ const heroSet = (mode) => {
     `    illustrationAccentAlpha: ${mode === "light" ? "1.0" : "0.3"},\n  )`
   );
 };
+// The still grounds for the phone, from the same tokens/grounds.json the CSS is written from.
+const frac = (n) => dbl(+(n / 100).toFixed(4));
+const washDart = (w) =>
+  `(field: ${"abc".indexOf(w.field)}, x: ${frac(w.x)}, y: ${frac(w.y)}, w: ${frac(w.w)}, h: ${frac(w.h)}, light: ${frac(w.light)}, dark: ${frac(w.dark)})`;
+const groundDart = (name) => {
+  const g = GROUNDS[name];
+  return (
+    `  /// ${g.use}\n  static const ${camel(name)} = DesignGround(\n` +
+    `    washes: [${g.washes.map(washDart).join(", ")}],\n` +
+    `    base: (field: ${"abc".indexOf(g.base.field)}, light: ${frac(g.base.light)}, dark: ${frac(g.base.dark)}),\n` +
+    `    clear: ${frac(g.clear)},\n` +
+    (g.dots
+      ? `    dots: ${washDart(g.dots)},\n    dotsClear: ${frac(g.dots.clear)},\n`
+      : "") +
+    (g.arrangements
+      ? `    arrangements: [${g.arrangements.map((a) => `[${a.map(frac).join(", ")}]`).join(", ")}],\n`
+      : "") +
+    `  );`
+  );
+};
 writeFileSync(
   "dist/hero.dart",
   dartHeader("DS-2.5") +
     `import 'dart:ui' show Color;\n\n` +
+    `/// One radial field: which of the tone's colours (0 a, 1 b, 2 c), its centre and radii as fractions of\n/// the box, and how much of it each theme lays.\n` +
+    `typedef DesignWash = ({int field, double x, double y, double w, double h, double light, double dark});\n\n` +
+    `/// A still ground (tokens/grounds.json): [washes] over the surface tinted by [base], each clear at\n/// [clear]; [dots] is a dot grid under a mask of its own; [arrangements] move the two pools of a cover.\n` +
+    `class DesignGround {\n  const DesignGround({required this.washes, required this.base, required this.clear, this.dots, this.dotsClear = 1, this.arrangements = const []});\n` +
+    `  final List<DesignWash> washes;\n  final ({int field, double light, double dark}) base;\n  final double clear;\n  final DesignWash? dots;\n  final double dotsClear;\n  final List<List<double>> arrangements;\n}\n\n` +
     `/// Hero grounds, patterns and illustration fills (DS-2.5). Stops carry the alpha they are laid at.\n` +
     `abstract final class DesignHero {\n  static const light = ${heroSet("light")};\n\n  static const dark = ${heroSet("dark")};\n\n` +
     `  /// The aurora (surface-aurora): a solid base of field b mixed into the surface, and three fields on\n  /// two layers that overhang the card by [auroraOverhang] on every side and drift by [auroraDrift].\n  /// Fields: (x, y) centre and (w, h) radii as fractions of the layer; each fades to clear at 70%.\n` +
@@ -622,6 +721,7 @@ writeFileSync(
     `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: 0.5, y: 0.55, solidTo: 0.62);\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
     `  static const grainSoftWashes = [(hue: 'orange', alpha: 0.3, x: 0.0, y: 0.0), (hue: 'pink', alpha: 0.26, x: 1.0, y: 1.0)];\n` +
+    `${groundNames.map(groundDart).join("\n")}\n` +
     `  /// The grain texture: noise at 0.35 alpha laid at 30% (multiply light, screen dark).\n  static const grainAlpha = 0.35;\n  static const grainOpacity = 0.3;\n` +
     `  static const dot = ${px("pattern-dot")};\n  static const dotsGap = ${px("pattern-dots-gap")};\n  static const isoGap = ${px("pattern-iso-gap")};\n` +
     `  static const illustrationFillOffset = ${px("illustration-fill-offset")};\n` +
@@ -708,6 +808,29 @@ writeFileSync(
     `  static const glassDark = [${boxShadow([0, 8, 24, -8, 0], argb(compactModel.dark["glass-shadow"]))}];\n` +
     `  /// The glass shadow for a brightness (contract §1.3): \`DesignShadows.glass(Theme.of(context).brightness)\`.\n` +
     `  static List<BoxShadow> glass(Brightness brightness) => brightness == Brightness.dark ? glassDark : glassLight;\n}\n`,
+);
+// The phone chrome's one material (R2): the drawer, the tab bar, floating search and the capsules.
+const glassSet = (mode) => {
+  const m = compactModel[mode];
+  return (
+    `(\n    fill: ${argb(m["glass-fill"])},\n    solid: ${argb(m["glass-solid"])},\n    edge: ${argb(m["glass-edge"])},\n` +
+    `    highlight: ${argb(m["glass-highlight"])},\n    ink: ${argb(m["glass-ink"])},\n    inkMuted: ${argb(m["glass-ink-muted"])},\n  )`
+  );
+};
+writeFileSync(
+  "dist/glass.dart",
+  dartHeader("DS-2.2, R2") +
+    `import 'dart:ui' show Brightness, Color;\n\n` +
+    `/// The phone chrome's one translucent material: the drawer, the tab bar, floating search and the\n` +
+    `/// capsules. [solid] replaces [fill] and the blur with Reduce Transparency or Increase Contrast on. Text\n` +
+    `/// on it takes [ink] and [inkMuted], held to 4.5:1 over any content (tooling/contrast-check.mjs). The\n` +
+    `/// shadow under it is \`DesignShadows.glass\`.\n` +
+    `abstract final class DesignGlass {\n  static const light = ${glassSet("light")};\n\n  static const dark = ${glassSet("dark")};\n\n` +
+    `  /// The set for a brightness: \`DesignGlass.of(Theme.of(context).brightness)\`.\n` +
+    `  static ({Color fill, Color solid, Color edge, Color highlight, Color ink, Color inkMuted}) of(Brightness brightness) => brightness == Brightness.dark ? dark : light;\n\n` +
+    `  /// How far it blurs what is under it, as a CSS radius: Flutter's sigma is half of it.\n  static const blur = ${px("glass-blur")};\n` +
+    `  /// The width of the edge and of the top highlight.\n  static const edgeWidth = ${px("glass-edge-width")};\n` +
+    `  /// How much it saturates what it blurs.\n  static const saturate = ${Number(light["glass-saturate"])};\n}\n`,
 );
 const BEHAVIOUR = [
   ["feedbackRevert", "behaviour-feedback-revert", "ms"],
