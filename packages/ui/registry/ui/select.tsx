@@ -1,4 +1,4 @@
-// @vegastack select@0.183.0 sha256-2iV0B0lsZFMtO1phMCe6Bnk2WBOPKZZbwuEFJDv3r0Y=
+// @vegastack select@0.183.0 sha256-Xm63aOHTxs/qEyFJ72GFZKrPOZc0uxSh/tJtq6bBTuc=
 
 "use client";
 
@@ -55,12 +55,22 @@ function SearchSelect({ ref, ...props }: PickerProps) {
   const replay = React.useCallback(() => {
     const { focused, opened } = intent.current;
     intent.current = { focused: false, opened: false };
-    if (focused) trigger.current?.focus({ preventScroll: true });
-    if (opened) trigger.current?.click();
+    if (!focused) return;
+    trigger.current?.focus({ preventScroll: true });
+    // A picker its page already opened stays open.
+    if (opened && trigger.current?.getAttribute("aria-expanded") !== "true")
+      trigger.current?.click();
   }, []);
   return (
     <React.Suspense
-      fallback={<SelectStandIn {...props} ref={setTrigger} intent={intent} />}
+      fallback={
+        <SelectStandIn
+          {...props}
+          ref={setTrigger}
+          trigger={trigger}
+          intent={intent}
+        />
+      }
     >
       <LazySearchableSelect {...props} ref={setTrigger} />
       <OnShown run={replay} />
@@ -74,8 +84,12 @@ function SearchSelect({ ref, ...props }: PickerProps) {
  */
 function SelectStandIn({
   intent,
+  trigger,
   ...props
-}: PickerProps & { intent: React.RefObject<Intent> }) {
+}: PickerProps & {
+  intent: React.RefObject<Intent>;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+}) {
   const {
     value,
     multiple,
@@ -92,13 +106,20 @@ function SelectStandIn({
   const list = (
     Array.isArray(value) ? value : value == null ? [] : [value]
   ) as unknown[];
-  const keys = list.map(itemToKey);
   const text =
     list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
   const face =
     renderTriggerContent?.(list) ??
     renderTriggerValue?.(list) ??
     (text || placeholder);
+  // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
+  const [labelled, setLabelled] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = trigger.current;
+    setLabelled(
+      Boolean(node?.getAttribute("aria-labelledby") || node?.labels?.length),
+    );
+  });
   return (
     <div
       ref={props.rootRef}
@@ -115,7 +136,10 @@ function SelectStandIn({
           if (open) intent.current.opened = true;
         }}
         multiple={multiple}
-        value={multiple ? keys : (keys[0] ?? null)}
+        // The items themselves, as the picker holds them, so a Field sees one value throughout.
+        value={multiple ? list : (list[0] ?? null)}
+        itemToStringValue={itemToKey}
+        isItemEqualToValue={(a, b) => itemToKey(a) === itemToKey(b)}
         name={props.name}
         required={props.required}
         disabled={props.disabled}
@@ -124,7 +148,12 @@ function SelectStandIn({
           ref={props.ref}
           id={props.id}
           data-slot={`${slot}-trigger`}
-          aria-label={props["aria-label"]}
+          aria-label={
+            props["aria-label"] ??
+            (labelled
+              ? undefined
+              : (renderTriggerValue?.(list) ?? (text || placeholder)))
+          }
           aria-invalid={props["aria-invalid"]}
           aria-describedby={props["aria-describedby"]}
           size={props.size}
@@ -132,7 +161,10 @@ function SelectStandIn({
           wrap={props.wrap}
           className={cn(props.flat && "border-transparent", props.className)}
           onFocus={() => (intent.current.focused = true)}
-          onBlur={() => (intent.current.focused = false)}
+          onBlur={() => (intent.current = { focused: false, opened: false })}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") intent.current.opened = false;
+          }}
           {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
         >
           <span

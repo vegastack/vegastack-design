@@ -81,10 +81,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..a8050bf 100644
+index e8a22e1..eb20592 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,20 +1,217 @@
+@@ -1,20 +1,249 @@
 -"use client"
 +"use client";
  
@@ -146,12 +146,22 @@ index e8a22e1..a8050bf 100644
 +  const replay = React.useCallback(() => {
 +    const { focused, opened } = intent.current;
 +    intent.current = { focused: false, opened: false };
-+    if (focused) trigger.current?.focus({ preventScroll: true });
-+    if (opened) trigger.current?.click();
++    if (!focused) return;
++    trigger.current?.focus({ preventScroll: true });
++    // A picker its page already opened stays open.
++    if (opened && trigger.current?.getAttribute("aria-expanded") !== "true")
++      trigger.current?.click();
 +  }, []);
 +  return (
 +    <React.Suspense
-+      fallback={<SelectStandIn {...props} ref={setTrigger} intent={intent} />}
++      fallback={
++        <SelectStandIn
++          {...props}
++          ref={setTrigger}
++          trigger={trigger}
++          intent={intent}
++        />
++      }
 +    >
 +      <LazySearchableSelect {...props} ref={setTrigger} />
 +      <OnShown run={replay} />
@@ -165,8 +175,12 @@ index e8a22e1..a8050bf 100644
 + */
 +function SelectStandIn({
 +  intent,
++  trigger,
 +  ...props
-+}: PickerProps & { intent: React.RefObject<Intent> }) {
++}: PickerProps & {
++  intent: React.RefObject<Intent>;
++  trigger: React.RefObject<HTMLButtonElement | null>;
++}) {
 +  const {
 +    value,
 +    multiple,
@@ -183,13 +197,20 @@ index e8a22e1..a8050bf 100644
 +  const list = (
 +    Array.isArray(value) ? value : value == null ? [] : [value]
 +  ) as unknown[];
-+  const keys = list.map(itemToKey);
 +  const text =
 +    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
 +  const face =
 +    renderTriggerContent?.(list) ??
 +    renderTriggerValue?.(list) ??
 +    (text || placeholder);
++  // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
++  const [labelled, setLabelled] = React.useState(false);
++  React.useLayoutEffect(() => {
++    const node = trigger.current;
++    setLabelled(
++      Boolean(node?.getAttribute("aria-labelledby") || node?.labels?.length),
++    );
++  });
 +  return (
 +    <div
 +      ref={props.rootRef}
@@ -206,7 +227,10 @@ index e8a22e1..a8050bf 100644
 +          if (open) intent.current.opened = true;
 +        }}
 +        multiple={multiple}
-+        value={multiple ? keys : (keys[0] ?? null)}
++        // The items themselves, as the picker holds them, so a Field sees one value throughout.
++        value={multiple ? list : (list[0] ?? null)}
++        itemToStringValue={itemToKey}
++        isItemEqualToValue={(a, b) => itemToKey(a) === itemToKey(b)}
 +        name={props.name}
 +        required={props.required}
 +        disabled={props.disabled}
@@ -215,7 +239,12 @@ index e8a22e1..a8050bf 100644
 +          ref={props.ref}
 +          id={props.id}
 +          data-slot={`${slot}-trigger`}
-+          aria-label={props["aria-label"]}
++          aria-label={
++            props["aria-label"] ??
++            (labelled
++              ? undefined
++              : (renderTriggerValue?.(list) ?? (text || placeholder)))
++          }
 +          aria-invalid={props["aria-invalid"]}
 +          aria-describedby={props["aria-describedby"]}
 +          size={props.size}
@@ -223,7 +252,10 @@ index e8a22e1..a8050bf 100644
 +          wrap={props.wrap}
 +          className={cn(props.flat && "border-transparent", props.className)}
 +          onFocus={() => (intent.current.focused = true)}
-+          onBlur={() => (intent.current.focused = false)}
++          onBlur={() => (intent.current = { focused: false, opened: false })}
++          onKeyDown={(event) => {
++            if (event.key === "Escape") intent.current.opened = false;
++          }}
 +          {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
 +        >
 +          <span
@@ -310,7 +342,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-@@ -24,24 +221,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+@@ -24,24 +253,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
        className={cn("flex flex-1 text-start", className)}
        {...props}
      />
@@ -352,7 +384,7 @@ index e8a22e1..a8050bf 100644
        )}
        {...props}
      >
-@@ -52,7 +262,7 @@ function SelectTrigger({
+@@ -52,7 +294,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -361,7 +393,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectContent({
-@@ -63,12 +273,43 @@ function SelectContent({
+@@ -63,12 +305,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -406,7 +438,7 @@ index e8a22e1..a8050bf 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +318,61 @@ function SelectContent({
+@@ -77,21 +350,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -474,7 +506,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectLabel({
-@@ -101,10 +382,10 @@ function SelectLabel({
+@@ -101,10 +414,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -487,7 +519,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectItem({
-@@ -112,27 +393,31 @@ function SelectItem({
+@@ -112,27 +425,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -538,7 +570,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +427,13 @@ function SelectSeparator({
+@@ -142,10 +459,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -554,7 +586,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +445,13 @@ function SelectScrollUpButton({
+@@ -157,14 +477,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -572,7 +604,7 @@ index e8a22e1..a8050bf 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +463,13 @@ function SelectScrollDownButton({
+@@ -176,14 +495,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -590,7 +622,7 @@ index e8a22e1..a8050bf 100644
  }
  
  export {
-@@ -197,4 +483,69 @@ export {
+@@ -197,4 +515,69 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

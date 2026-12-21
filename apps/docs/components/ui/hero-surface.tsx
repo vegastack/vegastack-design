@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.183.0 sha256-zELGQia4Ph4j7QIsNuvRgiPujy3fjyuyn3uT08XPiHY=
+// @vegastack hero-surface@0.183.0 sha256-0kTjGxsxgkKIF79lux+hoUQYtxQcObOtQqoPN8A8+90=
 
 "use client";
 
@@ -72,15 +72,16 @@ export function HeroSurface({
   className,
   render,
   ref,
+  children,
   ...props
 }: HeroSurfaceProps) {
-  const localRef = React.useRef<HTMLDivElement | null>(null);
+  const ground = React.useRef<HTMLSpanElement | null>(null);
   const animated = moving && variant !== "grain-soft";
 
-  // Pause the drift while the ground is off screen: the attribute is set on the element itself, so
+  // Pause the drift while the ground is off screen: the attribute is set on the ground itself, so
   // scrolling never re-renders the content.
   React.useEffect(() => {
-    const element = localRef.current;
+    const element = ground.current;
     if (!animated || element == null) return;
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
@@ -96,20 +97,37 @@ export function HeroSurface({
 
   return useRender({
     defaultTagName: "div",
-    ref: ref ? [ref, localRef] : localRef,
+    ref,
     render,
     props: mergeProps<"div">(
       {
         ...({ "data-slot": "hero-surface" } as React.ComponentProps<"div">),
         className: cn(
-          "relative isolate overflow-hidden",
-          VARIANT[variant],
-          variant === "aurora" && TONE[tone],
-          !moving && "before:animate-none after:animate-none",
+          "relative isolate overflow-hidden text-hero-ink",
           className,
         ),
       },
-      props,
+      {
+        ...props,
+        // The ground is its own layer behind the content: the host's own background, `::before` and
+        // `::after` stay the host's.
+        children: (
+          <>
+            <span
+              ref={ground}
+              aria-hidden="true"
+              data-slot="hero-surface-ground"
+              className={cn(
+                "pointer-events-none absolute inset-0 -z-1 rounded-[inherit]",
+                VARIANT[variant],
+                variant === "aurora" && TONE[tone],
+                !moving && "before:animate-none after:animate-none",
+              )}
+            />
+            {children}
+          </>
+        ),
+      },
     ),
     state: {
       variant,

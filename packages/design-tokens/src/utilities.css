@@ -3446,7 +3446,7 @@
      - each moving part is its own pseudo-element layer, painted once and moved by `transform`
        only, with no filter and no blend mode on it;
      - a layer overhangs the card by more than it ever travels, so its edge never shows.
-   The host is positioned (`HeroSurface` is). Movement pauses under `data-offscreen`, reduced motion
+   Worn by a positioned, empty element behind the content (`HeroSurface` draws it). Movement pauses under `data-offscreen`, reduced motion
    and print; the resting frame is the first one. */
 @keyframes vs-hero-drift {
   0%,
@@ -3554,6 +3554,11 @@
       var(--color-tag-red)
     );
   }
+  /* How strongly the ring lies on the base: the ink keeps 4.5:1 in the corners too. */
+  --hero-ring: 0.94;
+  @variant dark {
+    --hero-ring: 0.56;
+  }
   isolation: isolate;
   overflow: hidden;
   color: var(--hero-ink);
@@ -3580,6 +3585,7 @@
     translate: -50% -50%;
     pointer-events: none;
     will-change: transform;
+    opacity: var(--hero-ring);
     background-image: conic-gradient(
       in oklch,
       var(--hero-conic-warm),

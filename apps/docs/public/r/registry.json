@@ -2329,7 +2329,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-M0/4V1OgMxsmfqSOkE1mMIfYTUuH48cYXie3ybK6ho0="
+        "integrity": "sha256-6Wh683p5b6QTCNKYk58zZcRcXbWUuXJfhniCUi9DGmc="
       }
     },
     {
@@ -19896,7 +19896,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.183.0",
-        "integrity": "sha256-2iV0B0lsZFMtO1phMCe6Bnk2WBOPKZZbwuEFJDv3r0Y="
+        "integrity": "sha256-Xm63aOHTxs/qEyFJ72GFZKrPOZc0uxSh/tJtq6bBTuc="
       }
     },
     {
@@ -29390,7 +29390,7 @@
         "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-zELGQia4Ph4j7QIsNuvRgiPujy3fjyuyn3uT08XPiHY="
+        "integrity": "sha256-0kTjGxsxgkKIF79lux+hoUQYtxQcObOtQqoPN8A8+90="
       }
     },
     {
@@ -29613,7 +29613,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.183.0",
-        "integrity": "sha256-ia2nQ/1lOdf3tJW6tgTDRvaG7ReEeQAuoJKld7IaqvQ="
+        "integrity": "sha256-ZhcM4RoMQRVpp0XObOwMbYvH7VMHZ9cd4RC57Jp5pHo="
       }
     },
     {

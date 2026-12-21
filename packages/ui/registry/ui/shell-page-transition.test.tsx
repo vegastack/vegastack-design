@@ -53,6 +53,7 @@ let navigate: (route: string) => void;
 let navigateToSkeleton: (route: string) => void;
 let refresh: () => void;
 let reveal: () => void;
+let loadTasks: () => void;
 
 function Late({ wait }: { wait: Promise<string> | null }) {
   return <p>{wait ? React.use(wait) : "No data yet"}</p>;
@@ -67,7 +68,7 @@ function App() {
   navigateToSkeleton = (next) =>
     React.startTransition(() => {
       setRoute(next);
-      setPageData(new Promise((r) => setTimeout(() => r("Tasks loaded"), 60)));
+      setPageData(new Promise((r) => (loadTasks = () => r("Tasks loaded"))));
     });
   refresh = () => React.startTransition(() => setVersion((v) => v + 1));
   reveal = () =>
@@ -128,14 +129,17 @@ test("a route change animates the page, and the refresh or reveal after it does 
 test("a page that opens on its skeleton animates once; its data then just appears", async () => {
   const screen = await render(<App />);
   navigateToSkeleton("/projects");
+  await expect.element(screen.getByText("Skeleton")).toBeVisible();
+  await expect
+    .poll(() => [...new Set(pageAnimations())].sort())
+    .toEqual(["vs-page-in", "vs-page-out"]);
+  await idle();
+  expect(started).toHaveLength(1);
+  started = [];
+  loadTasks();
   await expect.element(screen.getByText("Tasks loaded")).toBeVisible();
-  await idle(600);
-  const animated = started.filter((names) => names.length > 0);
-  expect(animated).toHaveLength(1);
-  expect([...new Set(animated[0])].sort()).toEqual([
-    "vs-page-in",
-    "vs-page-out",
-  ]);
+  await idle();
+  expect(started).toEqual([]);
 });
 
 test("without a routeKey nothing animates", async () => {

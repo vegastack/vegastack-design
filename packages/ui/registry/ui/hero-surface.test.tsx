@@ -23,7 +23,7 @@ function movingLayers(host: Element) {
 for (const variant of ["aurora", "conic"] as const) {
   test(`${variant}: every moving part moves by transform only, over a solid base`, async () => {
     await render(<HeroSurface variant={variant} style={{ height: 160 }} />);
-    const host = document.querySelector('[data-slot="hero-surface"]')!;
+    const host = document.querySelector('[data-slot="hero-surface-ground"]')!;
     const moving = movingLayers(host);
     expect(moving.length).toBe(variant === "aurora" ? 2 : 1);
     for (const animation of moving) {
@@ -54,7 +54,7 @@ for (const variant of ["aurora", "conic"] as const) {
     await render(
       <HeroSurface variant={variant} style={{ width: 300, height: 160 }} />,
     );
-    const host = document.querySelector('[data-slot="hero-surface"]')!;
+    const host = document.querySelector('[data-slot="hero-surface-ground"]')!;
     for (const animation of movingLayers(host)) {
       const effect = animation.effect as KeyframeEffect;
       const duration = effect.getComputedTiming().duration as number;
@@ -85,8 +85,12 @@ for (const variant of ["aurora", "conic"] as const) {
 
 test("moving={false} holds a still frame", async () => {
   await render(<HeroSurface moving={false} />);
-  const host = document.querySelector('[data-slot="hero-surface"]')!;
+  const host = document.querySelector('[data-slot="hero-surface-ground"]')!;
   expect(movingLayers(host)).toHaveLength(0);
+  // The host's own pseudo-elements stay the host's.
+  expect(getComputedStyle(host.parentElement!, "::before").content).toBe(
+    "none",
+  );
 });
 
 test("a hovered card changes its background and nothing else (MOT-20)", async () => {

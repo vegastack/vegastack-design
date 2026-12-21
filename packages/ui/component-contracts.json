@@ -80603,7 +80603,17 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "dataAttributes": {},
+      "dataAttributes": {
+        "HeroSurface": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-surface-ground"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
       "testFiles": ["packages/ui/registry/ui/hero-surface.test.tsx"],
       "invariants": [
         "A hero ground's moving parts move by transform only, over a solid base, and never show an edge",

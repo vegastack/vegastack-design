@@ -567,11 +567,21 @@ const withAlpha = (text, a) => {
   const { components } = parseOklch(text);
   return argb(formatOklch(components, a));
 };
+// What `surface-aurora` lays down (utilities.css `--hero-mix-*`): the one recipe for the phone's stops.
+const AURORA_MIX = {
+  light: { base: 0.3, a: 0.55, b: 0.45, c: 0.4 },
+  dark: { base: 0.24, a: 0.38, b: 0.28, c: 0.28 },
+};
+const heroMix = (mode) => {
+  const { base, a, b, c } = AURORA_MIX[mode];
+  return `(base: ${base}, fields: [${a}, ${b}, ${c}])`;
+};
 const heroSet = (mode) => {
   const m = compactModel[mode];
+  const mix = AURORA_MIX[mode];
   return (
     `(\n` +
-    `    a: ${withAlpha(m["hero-a"], 0.55)},\n    b: ${withAlpha(m["hero-b"], 0.45)},\n    c: ${withAlpha(m["hero-c"], 0.4)},\n` +
+    `    a: ${withAlpha(m["hero-a"], mix.a)},\n    b: ${withAlpha(m["hero-b"], mix.b)},\n    c: ${withAlpha(m["hero-c"], mix.c)},\n` +
     `    ink: ${argb(m["hero-ink"])},\n    inkMuted: ${argb(m["hero-ink-muted"])},\n` +
     `    lilacA: ${argb(m["hero-lilac-a"])},\n    lilacB: ${argb(m["hero-lilac-b"])},\n    lilacC: ${argb(m["hero-lilac-c"])},\n` +
     `    warmA: ${withAlpha(m["hero-warm-a"], 0.3)},\n    warmB: ${withAlpha(m["hero-warm-b"], 0.26)},\n    warmC: ${withAlpha(m["hero-warm-c"], 0.26)},\n` +
@@ -590,8 +600,8 @@ writeFileSync(
     `  static const auroraOverhang = 0.25;\n` +
     `  /// The loop's stops: (dx, dy) as fractions of the layer, and its scale. Fields a and c run it over [period]; b runs it backwards over 1.5 of it.\n` +
     `  static const auroraDrift = [(at: 0.0, dx: 0.0, dy: 0.0, scale: 1.0), (at: 0.33, dx: 0.08, dy: 0.05, scale: 1.06), (at: 0.66, dx: -0.06, dy: 0.07, scale: 1.12), (at: 1.0, dx: 0.0, dy: 0.0, scale: 1.0)];\n` +
-    `  /// What each field, and the base, lays down.\n` +
-    `  static const auroraMixLight = (base: 0.3, fields: [0.55, 0.45, 0.4]);\n  static const auroraMixDark = (base: 0.24, fields: [0.38, 0.28, 0.28]);\n  static const auroraGrain = 0.18;\n` +
+    `  /// What each field, and the base, lays down, whatever the tone: set a stop to this alpha, never multiply (a, b and c already carry it).\n` +
+    `  static const auroraMixLight = ${heroMix("light")};\n  static const auroraMixDark = ${heroMix("dark")};\n  static const auroraGrain = 0.18;\n` +
     `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to 62%).\n` +
     `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: 0.5, y: 0.55, solidTo: 0.62);\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
