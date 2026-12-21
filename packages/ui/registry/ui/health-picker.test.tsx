@@ -15,6 +15,6 @@ test("one of three is picked, and pressing it again keeps it", async () => {
   expect(onValueChange).not.toHaveBeenCalled();
   await screen.getByRole("button", { name: /Off track/ }).click();
   expect(onValueChange).toHaveBeenLastCalledWith("off_track");
-  await userEvent.keyboard("{ArrowLeft}{Enter}");
-  expect(onValueChange).toHaveBeenLastCalledWith("at_risk");
+  await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{Enter}");
+  expect(onValueChange).toHaveBeenLastCalledWith("on_track");
 });

@@ -1,3 +1,4 @@
+import "../../test/geometry.css";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";

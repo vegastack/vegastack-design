@@ -23,7 +23,7 @@ import { UpdateComposer, UpdateStream } from "@/components/ui/update-stream";
   onReply={(updateId, text) => reply(updateId, text)}
   composer={
     <UpdateComposer
-      author={me}
+      viewer={me}
       health={health}
       onHealthChange={setHealth}
       onSubmit={post}

@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/update-stream";
 import { CommentWorkingRow } from "@/components/ui/comments";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { PersonAvatar } from "@/components/ui/person-avatar";
 import type { HealthPickerValue } from "@/components/ui/health-picker";
 
 const NOW = Date.parse("2026-12-18T10:00:00Z");
@@ -73,7 +72,7 @@ export function updateStream(): ReactNode {
         updates={updates}
         composer={
           <UpdateComposer
-            author={PRIYA}
+            viewer={PRIYA}
             health={health}
             onHealthChange={setHealth}
             onSubmit={(body) => {
@@ -131,7 +130,7 @@ export function updateStreamAgent(): ReactNode {
               <CommentWorkingRow
                 avatar={
                   <PersonAvatar
-                    person={{ id: "a1", name: "Scout", kind: "agent" }}
+                    person={{ name: "Scout", kind: "agent" }}
                     size="xs"
                   />
                 }

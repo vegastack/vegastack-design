@@ -1,4 +1,4 @@
-// @vegastack comments@0.183.0 sha256-iSL+roOD1a4acHG1jYWg9XaV4MdH+0bT/k6V8VqRp3w=
+// @vegastack comments@0.183.0 sha256-rJvsfkt6iQO3/L7ETDkku9a+A2Y2Z31dguIPWpSYY18=
 
 "use client";
 
@@ -1574,6 +1574,11 @@ export interface CommentComposerProps {
    */
   compact?: boolean;
   /**
+   * Who is writing: their face leads the resting line of a `compact` composer. The open card has no
+   * face. @default undefined
+   */
+  viewer?: Pick<Person, "name" | "email" | "image" | "hue">;
+  /**
    * The card's padding: `default` (16/12) under a record, `sm` (12/8) beside a document — a new
    * thread in a comment margin or popover, where the composer IS the card (put nothing around
    * it: the box draws the one border). @default "default"
@@ -1668,6 +1673,7 @@ export function CommentComposer({
   files,
   hasFiles = false,
   compact = false,
+  viewer,
   size = "default",
   lead,
   submitVariant = "icon",
@@ -1822,9 +1828,15 @@ export function CommentComposer({
           className={cn(
             composerSurfaceVariants(),
             "h-10 w-full min-w-0 cursor-text justify-start rounded-card text-start text-sm font-normal text-muted-foreground hover:not-focus-visible:bg-none hover:text-muted-foreground",
-            size === "sm" ? "px-3" : "px-4",
+            size === "sm" || viewer ? "px-3" : "px-4",
+            viewer && "gap-3",
           )}
         >
+          {viewer ? (
+            <span aria-hidden className="flex shrink-0">
+              <PersonAvatar person={viewer} size="sm" />
+            </span>
+          ) : null}
           <span className="min-w-0 truncate">
             {placeholder ?? "Add a comment…"}
           </span>

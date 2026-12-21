@@ -1,4 +1,5 @@
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { MemberList, type MemberListRow } from "./member-list";
 
@@ -55,6 +56,8 @@ test("rows keep a member's role, lock, Remove and Leave", async () => {
     .click();
   await screen.getByRole("menuitemradio", { name: /Full access/ }).click();
   expect(onRoleChange).toHaveBeenCalledWith("u2", "full");
+  // The role menu stays open after a pick, so its result shows in place.
+  await userEvent.keyboard("{Escape}");
   await screen.getByRole("button", { name: "More for Dev Shah" }).click();
   await screen.getByRole("menuitem", { name: "Remove" }).click();
   expect(onRemove).toHaveBeenCalledWith("u2");

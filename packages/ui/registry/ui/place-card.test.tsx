@@ -1,4 +1,5 @@
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import { PlaceCard } from "./place-card";
 
@@ -19,7 +20,7 @@ test("Join answers at once, runs once per press, and a failure puts Join back", 
   await expect
     .element(screen.getByRole("button", { name: "Joined Purchase" }))
     .toHaveAttribute("aria-disabled", "true");
-  await screen.getByRole("button", { name: "Joined Purchase" }).click();
+  await userEvent.keyboard("{Enter}");
   expect(onJoin).toHaveBeenCalledTimes(1);
   fail(new Error("no"));
   await expect

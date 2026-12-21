@@ -965,7 +965,7 @@ export function commentsStream(): ReactNode {
         onReply={() => wait(400)}
         composer={
           <CommentComposer
-            author={ME}
+            viewer={ME}
             compact
             placeholder="Add a comment…"
             onSubmit={() => wait(400)}
