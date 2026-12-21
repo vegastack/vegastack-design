@@ -8,6 +8,7 @@ import {
   MemberList,
   MemberListAdd,
   type MemberListMember,
+  type MemberListRow,
 } from "@/components/ui/member-list";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
@@ -219,6 +220,100 @@ export function memberListLeave(): ReactNode {
             you: true,
           },
         ]}
+      />
+    </Wrapper>
+  );
+}
+
+const PROJECT_ROWS: MemberListRow[] = [
+  {
+    type: "space",
+    space: {
+      name: "Sales",
+      icon: { kind: "icon", name: "handshake" },
+      hue: "orange",
+    },
+    memberCount: 9,
+    faces: [
+      { name: "Priya Shah", hue: "orange" },
+      { name: "Sanjay Desai", hue: "green" },
+      { name: "Manoj Kumar", hue: "blue" },
+    ],
+  },
+  {
+    type: "person",
+    group: "also",
+    person: { name: "Anu George", hue: "pink" },
+    meta: "Purchase",
+    role: "edit",
+  },
+  {
+    type: "person",
+    group: "also",
+    person: { id: "a1", name: "Scout", kind: "agent" },
+    meta: "Agent",
+    role: "view",
+  },
+];
+
+/** Who can see a project: its space stands for its members; people added by name come after it. */
+export function memberListProject(): ReactNode {
+  return (
+    <Wrapper className="items-stretch">
+      <MemberList
+        className="mx-auto w-full max-w-lg"
+        rows={PROJECT_ROWS}
+        roles={ROLES}
+        onRoleChange={() => {}}
+        onRemove={() => {}}
+      />
+    </Wrapper>
+  );
+}
+
+const PRIVATE_ROWS: MemberListRow[] = [
+  {
+    type: "person",
+    group: "members",
+    id: "u1",
+    person: { name: "Manoj Kumar", hue: "blue" },
+    description: "Owner",
+    locked: true,
+    you: true,
+  },
+  {
+    type: "person",
+    group: "members",
+    id: "u2",
+    person: { name: "Sanjay Desai", hue: "green" },
+  },
+  {
+    type: "person",
+    group: "members",
+    id: "u3",
+    person: { name: "Priya Shah", hue: "orange" },
+  },
+  {
+    type: "person",
+    group: "also",
+    id: "u5",
+    person: { name: "Anu George", hue: "pink" },
+    meta: "Purchase",
+  },
+];
+
+/** A private project: tick who is on it. The owner's tick is held. */
+export function memberListPrivate(): ReactNode {
+  const [selected, setSelected] = React.useState(["u1", "u2", "u5"]);
+  return (
+    <Wrapper className="items-stretch">
+      <MemberList
+        className="mx-auto w-full max-w-lg"
+        rows={PRIVATE_ROWS}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        labels={{ membersGroup: "Everyone in Sales" }}
       />
     </Wrapper>
   );

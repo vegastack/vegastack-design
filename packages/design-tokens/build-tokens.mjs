@@ -200,6 +200,19 @@ const typeRoles = Object.entries(TYPE.steps)
       `}`,
     ].join("\n");
   })
+  .concat(
+    // DS-3.3: a page's body and its measure, for running text no part renders. The recipe with
+    // headings, lists and tables is `proseDocument` in @vegastack/design.
+    [
+      `/* a Library page's running text at its measure (DS-3.3) */`,
+      `@utility prose-document {`,
+      `  max-width: ${remOf(TYPE.document.width)};`,
+      `  font-size: ${remOf(TYPE.steps.document.web.size)};`,
+      `  line-height: ${remOf(TYPE.steps.document.web.line)};`,
+      `  overflow-wrap: anywhere;`,
+      `}`,
+    ].join("\n"),
+  )
   .join("\n\n");
 const utilitiesSrc = readFileSync("src/utilities.css", "utf8");
 const ROLES =

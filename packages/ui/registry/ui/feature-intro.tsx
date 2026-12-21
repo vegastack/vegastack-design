@@ -1,10 +1,12 @@
-// @vegastack feature-intro@0.183.0 sha256-4Ah1ra//vFnTmQn+w3MgPd5MEFCHsiRuKdOszcisE6w=
+// @vegastack feature-intro@0.183.0 sha256-2OCHPAeRSk/c7ORc/hvorXzZXXfTkTJiAEga+/BI4n4=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
+import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 /** A point's identity-mark hue (L32): a tinted squircle with a glyph in the hue's ink. */
 export type FeatureIntroHue =
@@ -27,8 +29,14 @@ export interface FeatureIntroPoint {
   hue: FeatureIntroHue;
   /** Three or four words. */
   title: string;
-  /** One sentence, two lines at most. */
-  description: string;
+  /** One sentence, two lines at most; left out of a `compact` intro. @default undefined */
+  description?: string;
+  /** `compact`: where the step goes. @default undefined */
+  href?: string;
+  /** `compact`: the link element to render instead of `<a>` (a router `Link`). @default undefined */
+  linkRender?: React.ReactElement<Record<string, unknown>>;
+  /** `compact`: does the step here (opens a picker, a form). @default undefined */
+  onSelect?: () => void;
 }
 
 /** Props accepted by `FeatureIntro`. */
@@ -40,20 +48,29 @@ export interface FeatureIntroProps {
   /**
    * The focal visual on the toned stage: a real screenshot (`<img>` with its alt text) or a scene
    * built from the app's own parts. It sits in a raised frame that rises from the stage and runs
-   * off its bottom edge; an image fills the frame from its top.
+   * off its bottom edge; an image fills the frame from its top. Not drawn when `compact`.
+   * @default undefined
    */
-  stage: React.ReactNode;
-  /** Exactly three points, each with its identity mark. */
+  stage?: React.ReactNode;
+  /** Exactly three points, each with its identity mark; `compact` draws them as the steps to take. */
   points: readonly [FeatureIntroPoint, FeatureIntroPoint, FeatureIntroPoint];
-  /** The one primary action, a pill `Button` (`size="lg" shape="pill"`). */
-  action: React.ReactNode;
+  /** The one primary action, a pill `Button` (`size="lg" shape="pill"`). Not drawn when `compact`. @default undefined */
+  action?: React.ReactNode;
+  /**
+   * The start card at the top of a place that has nothing in it yet: the title, one line, and the
+   * three points as buttons side by side ("Invite people", "Add a project"). No stage, no badge.
+   * @default false
+   */
+  compact?: boolean;
+  /** `compact`: shows × at the corner; called when it is pressed. @default undefined */
+  onDismiss?: () => void;
   /** One quiet line under the action (privacy). @default undefined */
   note?: React.ReactNode;
   /** The small mark above the title. @default <Badge variant="outline">New</Badge> */
   badge?: React.ReactNode;
   /**
    * The title's element, for the page outline.
-   * @default "h1"
+   * @default "h1" ("h2" when `compact`)
    */
   headingLevel?: "h1" | "h2";
   /**
@@ -91,6 +108,19 @@ export interface FeatureIntroProps {
  * >
  *   <AgentsPage />
  * </FeatureIntro>
+ *
+ * @example
+ * <FeatureIntro
+ *   compact
+ *   title="Set up this space"
+ *   subtitle="Three things make a space useful."
+ *   points={[
+ *     { icon: <UserPlusIcon />, hue: "blue", title: "Add people", onSelect: openPeople },
+ *     { icon: <FileTextIcon />, hue: "orange", title: "Write a page", href: "/library/new" },
+ *     { icon: <ListTodoIcon />, hue: "green", title: "Add a task", onSelect: openTask },
+ *   ]}
+ *   onDismiss={dismiss}
+ * />
  */
 export function FeatureIntro({ once, children, ...props }: FeatureIntroProps) {
   const storageKey = once?.storageKey;
@@ -114,9 +144,85 @@ export function FeatureIntro({ once, children, ...props }: FeatureIntroProps) {
       once.markSeen(once.storageKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [decision]);
-  if (!once) return <FeatureIntroBody {...props} />;
+  const Body = props.compact ? FeatureIntroCompact : FeatureIntroBody;
+  if (!once) return <Body {...props} />;
   if (!decision || decision.key !== once.storageKey) return null;
-  return decision.seen ? <>{children}</> : <FeatureIntroBody {...props} />;
+  return decision.seen ? <>{children}</> : <Body {...props} />;
+}
+
+function FeatureIntroCompact({
+  title,
+  subtitle,
+  points,
+  note,
+  onDismiss,
+  headingLevel: Heading = "h2",
+  className,
+}: Omit<FeatureIntroProps, "once" | "children">) {
+  return (
+    <section
+      data-slot="feature-intro"
+      data-compact=""
+      data-surface=""
+      className={cn(
+        "@container/intro flex w-full min-w-0 flex-col gap-4 rounded-card bg-surface p-5",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <Heading className="text-sm font-semibold">{title}</Heading>
+          {subtitle != null && (
+            <p className="text-small text-muted-foreground">{subtitle}</p>
+          )}
+        </div>
+        {onDismiss ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Dismiss"
+            className="-me-1.5 -mt-1.5 text-muted-foreground"
+            onClick={onDismiss}
+          >
+            <X aria-hidden />
+          </Button>
+        ) : null}
+      </div>
+      <ul className="grid grid-cols-1 gap-2 @lg/intro:grid-cols-3 @lg/intro:gap-3">
+        {points.map((point) => (
+          <li key={point.title} className="min-w-0">
+            <Button
+              variant="outline"
+              onClick={point.onSelect}
+              {...(point.href !== undefined
+                ? {
+                    nativeButton: false,
+                    render: point.linkRender ? (
+                      React.cloneElement(point.linkRender, { href: point.href })
+                    ) : (
+                      <a href={point.href} />
+                    ),
+                  }
+                : {})}
+              className="h-11 w-full min-w-0 justify-start gap-2.5 rounded-block px-2 text-start"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-7 shrink-0 items-center justify-center rounded-segment [&_svg]:size-4",
+                  MARK[point.hue],
+                )}
+              >
+                {point.icon}
+              </span>
+              <span className="min-w-0 truncate">{point.title}</span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {note != null && <p className="text-xs text-muted-foreground">{note}</p>}
+    </section>
+  );
 }
 
 function FeatureIntroBody({

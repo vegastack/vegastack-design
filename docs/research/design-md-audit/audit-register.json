@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d8a05e0babe191f95a64f1f890dba7d2fde292516ed25f7586afe87c7b10a29e",
+  "contractSha256": "23035fccfc89798dd0222a8222bac08817627acb42b0e566234730360cf8fde7",
   "expectedCounts": {
-    "totalRegistryItems": 982,
-    "components": 370,
+    "totalRegistryItems": 986,
+    "components": 374,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -4126,6 +4126,50 @@
         "packages/ui/registry/ui/search-field.tsx"
       ],
       "docsSlug": "/docs/components/search-field",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "place-card",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/place-card.tsx"
+      ],
+      "docsSlug": "/docs/components/place-card",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "health-picker",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/health-picker.tsx"
+      ],
+      "docsSlug": "/docs/components/health-picker",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "update-stream",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "data",
+      "sourceFiles": [
+        "packages/ui/registry/ui/update-stream.tsx"
+      ],
+      "docsSlug": "/docs/components/update-stream",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "hero-band",
+      "inventoryClass": "component",
+      "wave": "Data display",
+      "family": "layout",
+      "sourceFiles": [
+        "packages/ui/registry/ui/hero-band.tsx"
+      ],
+      "docsSlug": "/docs/components/hero-band",
       "contractStatus": "reconciled"
     },
     {

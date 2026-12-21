@@ -494,7 +494,8 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/toggle-group"
       ],
       "files": [
         {
@@ -18348,7 +18349,9 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/input",
+        "@vegastack/date-picker"
       ],
       "files": [
         {
@@ -20527,7 +20530,11 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/checkbox",
+        "@vegastack/place-icon",
+        "@vegastack/icon-data",
+        "@vegastack/avatar"
       ],
       "files": [
         {
@@ -24335,7 +24342,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/badge", "@vegastack/button"],
       "files": [
         {
           "path": "packages/ui/registry/ui/feature-intro.tsx",
@@ -24400,8 +24407,8 @@
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
-        "@vegastack/toast",
-        "@vegastack/workflow-icon"
+        "@vegastack/workflow-icon",
+        "@vegastack/place-card"
       ],
       "files": [
         {
@@ -25262,6 +25269,134 @@
       "meta": {
         "whenToUse": "Any search or filter box.",
         "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "place-card",
+      "type": "registry:ui",
+      "title": "Place Card",
+      "description": "A space as a card: a wash of its hue, its mark and name, two lines about it, its active projects, its people and when it last moved, with ⋯ or Join in the time's place.",
+      "categories": ["data"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/icon-data",
+        "@vegastack/icon-tile",
+        "@vegastack/item",
+        "@vegastack/person-avatar",
+        "@vegastack/place-icon",
+        "@vegastack/project-ring",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/toast"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/place-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/place-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Spaces page and any grid of spaces to open or join.",
+        "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "health-picker",
+      "type": "registry:ui",
+      "title": "Health Picker",
+      "description": "On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.",
+      "categories": ["forms"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/health-indicator",
+        "@vegastack/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/health-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/health-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Asking how a project or a space is going, beside its update or in its Health field.",
+        "whenNotToUse": "Showing a health (HealthIndicator); a status with its own set of values (StatusChip).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "update-stream",
+      "type": "registry:ui",
+      "title": "Update Stream",
+      "description": "A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.",
+      "categories": ["data"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/comments",
+        "@vegastack/health-indicator",
+        "@vegastack/health-picker",
+        "@vegastack/person-avatar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/update-stream.tsx",
+          "type": "registry:ui",
+          "target": "@ui/update-stream.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
+        "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "hero-band",
+      "type": "registry:ui",
+      "title": "Hero Band",
+      "description": "How a module's home opens: a soft moving ground, one line, one field that finds or makes, and the kinds of thing it holds peeking over the bottom edge. Its height never changes while someone searches.",
+      "categories": ["layout"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/dropdown-menu",
+        "@vegastack/hero-surface",
+        "@vegastack/icon-tile",
+        "@vegastack/input-group",
+        "@vegastack/skeleton"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-band.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-band.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
+        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
         "version": "0.183.0"
       }
     }

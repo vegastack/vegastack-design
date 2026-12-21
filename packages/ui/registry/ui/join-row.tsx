@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.183.0 sha256-q0qWWGoqIrYMx5S2MAQiDsX/Bop1P8i1VVE1z9MGCC0=
+// @vegastack overview-grid@0.183.0 sha256-MEjh5WDBzAQADKJkwKhsucvKBGQaUrTM7jh7V+dwDsg=
 
 "use client";
 
@@ -10,13 +10,13 @@ import type { IconValue } from "@/lib/icon-data";
 import type { AvatarHue } from "@/components/ui/avatar";
 import type { AgentFaceSpec } from "@/components/ui/agent-face";
 import { Button } from "@/components/ui/button";
+import { useJoin } from "@/components/ui/place-card";
 import { PlaceIcon } from "@/components/ui/place-icon";
 import {
   OVERVIEW_WORDS,
   type OverviewKind,
 } from "@/components/ui/overview-grid";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { toast, UndoToast } from "@/components/ui/toast";
 
 /* ------------------------------------------------------------------------------------------------
  * JoinRow — a space, project or agent you're not in yet, as one compact row (L32): its mark, its
@@ -70,6 +70,8 @@ export interface JoinRowProps extends Omit<
 /**
  * `JoinRow` — mark, name, one line and a ghost Join that joins at once, with Undo.
  *
+ * @deprecated Use `PlaceCard` with `onJoin`. Kept while an app still draws the row (P43).
+ *
  * @example
  * <JoinRow
  *   kind="space"
@@ -99,83 +101,13 @@ export function JoinRow({
   ...props
 }: JoinRowProps) {
   const words = OVERVIEW_WORDS[kind];
-  // The row's own answer after a press, kept until the parent's `joined` changes: a new value from
-  // the parent always wins, so the row never shows a membership it was told is gone.
-  const [seen, setSeen] = React.useState(joinedProp);
-  const [own, show] = React.useState<boolean | null>(null);
-  if (seen !== joinedProp) {
-    setSeen(joinedProp);
-    show(null);
-  }
-  const joined = own ?? joinedProp;
-  // Which `joined` from the parent a press started under: when a new one arrives while a join or
-  // its undo is in flight, that answer is authoritative, so a late failure never reverts past it.
-  const epoch = React.useRef(0);
-  React.useLayoutEffect(() => {
-    epoch.current++;
-  }, [joinedProp]);
-  const settle = (at: number, value: boolean) => {
-    if (epoch.current === at) show(value);
-  };
-  // One step at a time: a join, then its undo, each settled before the next press counts.
-  const step = React.useRef<Promise<unknown> | null>(null);
-  const track = (work: Promise<unknown>) => {
-    step.current = work;
-    void work.finally(() => {
-      if (step.current === work) step.current = null;
-    });
-  };
-
-  const join = () => {
-    // Once per press: a press while a join (or its undo) is in flight does nothing.
-    if (step.current || joined) return;
-    const at = epoch.current;
-    show(true);
-    const title = `${words.joined} ${name}`;
-    let joining: Promise<boolean> = Promise.resolve(false);
-    const id = toast.add(
-      onUndo
-        ? UndoToast({
-            title,
-            onUndo: () => {
-              const undoAt = epoch.current;
-              show(false);
-              // The leave waits for the join it reverses; a failed join has nothing to undo.
-              track(
-                joining
-                  .then(async (done) => {
-                    if (done) await onUndo();
-                  })
-                  .catch(() => {
-                    settle(undoAt, true);
-                    toast.add({
-                      title: "Couldn't undo",
-                      description: "Nothing changed. Try again in a moment.",
-                      type: "error",
-                    });
-                  }),
-              );
-            },
-          })
-        : { title },
-    );
-    joining = (async () => {
-      try {
-        await onJoin();
-        return true;
-      } catch {
-        settle(at, false);
-        toast.close(id);
-        toast.add({
-          title: `Couldn't ${words.join.toLowerCase()} ${name}`,
-          description: "Nothing changed. Try again in a moment.",
-          type: "error",
-        });
-        return false;
-      }
-    })();
-    track(joining);
-  };
+  const { joined, join } = useJoin({
+    name,
+    joined: joinedProp,
+    onJoin,
+    onUndo,
+    words,
+  });
 
   let nameNode: React.ReactNode = (
     <span className="truncate font-medium text-foreground">{name}</span>

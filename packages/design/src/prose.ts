@@ -157,52 +157,58 @@ export const proseClassName: string = Object.values(prose).join(" ");
 
 /**
  * THE document type scale — `typeScale="document"` on `MarkdownView` and `TextEdit` (TYP-20, MK
- * 2026-10-14, Regent Pages v2 Round 2). A page read as a document: calm 14/24 body text on a fine
- * pointer, 16/26 on a coarse pointer or a narrow window (the same 16px INT-13 already gives a
- * touch editor, so reading and editing never jump and iOS never zooms), a 12px paragraph gap,
- * and headings H1 24 · H2 20 · H3 16 with more room above than below. On 16px body text H3 steps
- * up to 18 and H4 to 16, so a heading never sits at the body's own size.
+ * 2026-10-14, amended by the design refresh DS-3.3, decision 33): how every Library page reads.
+ * Body text at 16/28 (`text-document`; the phone app 17/28), 16 between paragraphs, headings H1 22/30
+ * · H2 18/26 · H3 16/24 with much more room above than below, at every pointer and width, so
+ * reading and editing never jump and iOS never zooms. The title over the text is the layout's
+ * (`text-display-lg`), so `#` inside a page stays well under it.
  *
  * It is an OVERLAY on `prose`, never a replacement: compose it after the base recipe through
- * `cn` (tailwind-merge resolves each `[&_h1]:text-lg` against its `[&_h1]:text-2xl/8`), or use
- * `proseDocumentClassName`, which is that composition done once.
+ * `cn` (tailwind-merge resolves each `[&_h1]:text-lg` against its `[&_h1]:text-document-h1`), or use
+ * `proseDocumentClassName`, which is that composition done once. The plain `prose-document` CSS
+ * utility is the body and its measure alone, for text no part renders.
  *
  * The column's width is the layout's, not the recipe's: `DocumentLayout` gives the text a fixed
- * 720px column, in the same font size this recipe sets.
+ * 680px column (`max-w-document`).
  *
  * @example
  * <div className={cn(proseClassName, proseDocument.root, proseDocument.h1)} />
  */
 export const proseDocument = {
-  /** Body: 14/24 on a fine pointer, 16/26 on a coarse pointer or below the `sm` width. */
-  root: "text-sm/6 pointer-coarse:text-base/6.5 max-sm:text-base/6.5",
-  // Headings: semibold (the base recipe's weight), more room above than below. The first block
-  // keeps `first:mt-0` from the base recipe. `scroll-mt-18` clears a 56px sticky header + 16.
-  h1: "[&_h1]:mt-8 [&_h1]:mb-3 [&_h1]:scroll-mt-18 [&_h1]:text-2xl/8",
-  h2: "[&_h2]:mt-7 [&_h2]:mb-2 [&_h2]:scroll-mt-18 [&_h2]:text-xl/7",
-  h3: "[&_h3]:mt-6 [&_h3]:mb-1.5 [&_h3]:scroll-mt-18 [&_h3]:text-base/6 pointer-coarse:[&_h3]:text-lg/7 max-sm:[&_h3]:text-lg/7",
-  h4: "[&_h4]:mt-5 [&_h4]:mb-1 [&_h4]:scroll-mt-18 [&_h4]:text-sm/6 [&_h4]:font-semibold pointer-coarse:[&_h4]:text-base/6.5 max-sm:[&_h4]:text-base/6.5",
-  // A 12px gap between paragraphs; none before the first or after the last.
-  p: "[&_p]:my-3",
-  // Lists indent 24, items 4 apart, a nested list 4 below its item's text.
-  ul: "[&_ul]:my-3 [&_ul]:ms-6",
-  ol: "[&_ol]:my-3 [&_ol]:ms-6",
-  li: "[&_li_ul]:mt-1 [&_li_ul]:mb-0 [&_li_ol]:mt-1 [&_li_ol]:mb-0",
-  // A quote is a rule and an indent, never italic; blocks breathe 16 apart.
+  /** Body: 16/28 everywhere. */
+  root: "text-document",
+  // Headings: semibold, more room above than below. The first block keeps `first:mt-0` from the
+  // base recipe. `scroll-mt-18` clears a 56px sticky header + 16.
+  h1: "[&_h1]:mt-10 [&_h1]:mb-3 [&_h1]:scroll-mt-18 [&_h1]:text-document-h1",
+  h2: "[&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:scroll-mt-18 [&_h2]:text-document-h2",
+  h3: "[&_h3]:mt-6 [&_h3]:mb-1.5 [&_h3]:scroll-mt-18 [&_h3]:text-document-h3",
+  // Never under the body's own size: weight alone tells it from an H3.
+  h4: "[&_h4]:mt-5 [&_h4]:mb-1 [&_h4]:scroll-mt-18 [&_h4]:text-document-h3 [&_h4]:font-medium",
+  h5: "[&_h5]:mt-5 [&_h5]:mb-1 [&_h5]:text-document-h3 [&_h5]:font-medium",
+  h6: "[&_h6]:mt-5 [&_h6]:mb-1 [&_h6]:text-document-h3 [&_h6]:font-medium [&_h6]:text-muted-foreground",
+  // 16 between paragraphs; none before the first or after the last.
+  p: "[&_p]:my-4",
+  // Lists indent 24, items 6 apart, a nested list 6 below its item's text. A long list item wraps
+  // under its own text, never under its marker.
+  ul: "[&_ul]:my-4 [&_ul]:ms-6",
+  ol: "[&_ol]:my-4 [&_ol]:ms-6",
+  li: "[&_li]:mt-1.5 [&_li_ul]:mt-1.5 [&_li_ul]:mb-0 [&_li_ol]:mt-1.5 [&_li_ol]:mb-0 [&_li_ul]:ms-5 [&_li_ol]:ms-5",
+  // A quote is a rule and an indent, never italic.
   blockquote: "[&_blockquote]:my-4 [&_blockquote]:ps-4",
-  // No orange in documents: inline code is a grey chip in the body's own ink.
+  // No orange in documents: inline code is a grey chip in the body's own ink, 14 on 16.
   code: "[&_code]:text-foreground",
-  pre: "[&_pre:not([data-slot='code-block-pre'])]:my-4",
-  hr: "[&_hr]:my-6",
-  img: "[&_img]:my-4",
-  // Tables read at 14/20 at every pointer, 16 from the blocks around them (the scroll box is the
-  // consumer's: `MarkdownView`'s `markdown-table`, the editor's `.tableWrapper`).
+  pre: "[&_pre:not([data-slot='code-block-pre'])]:my-5",
+  hr: "[&_hr]:my-8",
+  img: "[&_img]:my-5",
+  // Tables read at 14/20 under a quiet 12px head, ruled by hairlines between rows alone; a wide one
+  // scrolls in its own box (the consumer's: `MarkdownView`'s `markdown-table`, the editor's
+  // `.tableWrapper`), so it never widens the page.
   table:
-    "[&_th]:text-sm/5 [&_td]:text-sm/5 [&_[data-slot=markdown-table]]:my-4 [&_.tableWrapper]:my-4",
-  // Callouts, toggles, code blocks and media sit 16 from their neighbours; a toggle's summary is
-  // a 24px row, 44px on a coarse pointer.
+    "[&_table:not([data-prose=off]_*)]:rounded-none [&_table:not([data-prose=off]_*)]:border-0 [&_th:not([data-prose=off]_*)]:border-e-0 [&_td:not([data-prose=off]_*)]:border-e-0 [&_th:not([data-prose=off]_*)]:bg-transparent [&_th:not([data-prose=off]_*)]:text-xs [&_th:not([data-prose=off]_*)]:text-muted-foreground [&_td:not([data-prose=off]_*)]:text-sm [&_[data-slot=markdown-table]]:my-5 [&_.tableWrapper]:my-5",
+  // Callouts, toggles, code blocks and media sit 20 from their neighbours; a toggle's summary is
+  // a 28px row, 44px on a coarse pointer.
   blocks:
-    "[&_[data-slot=callout]]:my-4 [&_[data-slot=code-block]]:my-4 [&_details]:my-4 [&_video]:my-4 [&_audio]:my-4 [&_summary]:min-h-6 pointer-coarse:[&_summary]:min-h-11",
+    "[&_[data-slot=callout]]:my-5 [&_[data-slot=code-block]]:my-5 [&_details]:my-4 [&_video]:my-5 [&_audio]:my-5 [&_summary]:min-h-7 pointer-coarse:[&_summary]:min-h-11",
 } as const;
 
 /** The element roles the document overlay covers. */
@@ -211,8 +217,8 @@ export type ProseDocumentElement = keyof typeof proseDocument;
 /**
  * THE reading type scale — `typeScale="reading"` on `MarkdownView` (TYP-20's reading overlay, MK
  * 2026-11-10, "Agent chat, ground up"). Long-form text an agent or an AI wrote, read in a column
- * beside the work: a chat answer, an Ask AI answer, a generated summary. The body is the document
- * body (14/24 on a fine pointer, 16/26 on a coarse pointer or a narrow window) so every long read
+ * beside the work: a chat answer, an Ask AI answer, a generated summary. The body is a step under a
+ * document's (14/24 on a fine pointer, 16/26 on a coarse pointer or a narrow window) so every long read
  * in the product shares one rhythm, while headings stay on the app's compact steps (`#` 18 · `##` 16
  * · `###` body size, semibold) because an answer is not a page. Paragraphs and lists sit 12 apart,
  * list items 4, and quotes, tables and inline code read at the body's size.

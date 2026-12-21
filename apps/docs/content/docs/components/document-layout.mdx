@@ -1,6 +1,6 @@
 ---
 title: Document Layout
-description: A page read as a document — title, a 720px text column, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width.
+description: A page read as a document — title, a 680px text column, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width.
 audience: public
 registry: document-layout
 status: stable
@@ -58,7 +58,7 @@ import {
 
 `DocumentLayout` is the frame of a page people read and write as a document — a wiki page, a
 spec, its public view and a version's full view all wear the same one. The text column is a fixed
-**720px** (45rem) reading width at every tier — the same width as a prose page or a settings form —
+**680px** (42.5rem, `max-w-document`) reading width at every tier, about 72 characters of the 16px body,
 centred in the room the layout has; a narrower layout gives it the whole width. The title area sits above the text and
 what follows it — sub-pages, the page's own comments — below, in the same column. Before the text,
 in its gutter, a contents rail; after it, when there is room, a comment margin.
@@ -69,13 +69,13 @@ sidebar or a split view lands in the right tier:
 | Tier | Width     | Gutters | Text                   | Contents                 | Comments                    |
 | ---- | --------- | ------- | ---------------------- | ------------------------ | --------------------------- |
 | S    | < 40rem   | 0       | the full width         | the host's menu or sheet | the host's sheet or popover |
-| M    | 40–64rem  | 3rem    | 720px, or what is left | the rail, in the gutter  | a popover at the highlight  |
-| L    | 64–90rem  | 3rem    | 720px                  | the rail, in the gutter  | the margin (20rem)          |
-| XL   | 90–120rem | 4rem    | 720px                  | the rail, in the gutter  | the margin (24rem)          |
-| 2XL  | ≥ 120rem  | 4rem    | 720px                  | the rail, in the gutter  | the margin (24rem)          |
+| M    | 40–64rem  | 3rem    | 680px, or what is left | the rail, in the gutter  | a popover at the highlight  |
+| L    | 64–90rem  | 3rem    | 680px                  | the rail, in the gutter  | the margin (20rem)          |
+| XL   | 90–120rem | 4rem    | 680px                  | the rail, in the gutter  | the margin (24rem)          |
+| 2XL  | ≥ 120rem  | 4rem    | 680px                  | the rail, in the gutter  | the margin (24rem)          |
 
 Inside a record page ([`RecordLayout`](/docs/components/record-layout)) whose side panel docks,
-the layout narrows and the 720px text re-centres in the room that is left, sliding to the start;
+the layout narrows and the 680px text re-centres in the room that is left, sliding to the start;
 the contents rail keeps its gap before the text and the comment margin its place after it.
 
 The tier bounds are the system's layout tiers — `tablet` 40rem, `laptop` 64rem, `wide` 90rem

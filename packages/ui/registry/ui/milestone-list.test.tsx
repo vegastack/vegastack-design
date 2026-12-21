@@ -88,3 +88,32 @@ test("editor tools: the done toggle, the ⋯ menu and the add row", async () => 
     .element(screen.getByRole("menuitem", { name: "Rename" }))
     .toBeVisible();
 });
+
+test("editable: a name saves on Enter, Escape puts it back, and the add row adds", async () => {
+  const onRename = vi.fn();
+  const onCreate = vi.fn();
+  const screen = await render(
+    <MilestoneList
+      editable
+      items={[{ id: "m1", name: "Survey", state: "open" }]}
+      onRename={onRename}
+      onCreate={onCreate}
+    />,
+  );
+  const name = screen.getByRole("textbox", { name: "Name of Survey" });
+  await name.fill("Survey signed off");
+  await userEvent.keyboard("{Enter}");
+  expect(onRename).toHaveBeenLastCalledWith("m1", "Survey signed off");
+  await name.fill("Oops");
+  await userEvent.keyboard("{Escape}");
+  expect(onRename).toHaveBeenCalledTimes(1);
+  await expect.element(name).toHaveValue("Survey");
+
+  await screen.getByRole("button", { name: "Add milestone" }).click();
+  const next = screen.getByRole("textbox", { name: "Milestone name" });
+  await expect.element(next).toHaveFocus();
+  await next.fill("Samples approved");
+  await userEvent.keyboard("{Enter}");
+  expect(onCreate).toHaveBeenLastCalledWith({ name: "Samples approved" });
+  await expect.element(next).toHaveValue("");
+});

@@ -1032,3 +1032,31 @@ export function dataGridTable(): ReactNode {
     </Wrapper>
   );
 }
+
+/** `bare`: an embedded table with no frame, for a page whose content is the table. */
+export function dataGridBare(): ReactNode {
+  return (
+    <Wrapper className="block">
+      <DataGrid<BlockRow>
+        embedded
+        bare
+        readOnly
+        aria-label="Sample requests, no frame"
+        columns={[
+          { key: "name", header: "Name", icon: <Type /> },
+          {
+            key: "status",
+            header: "Status",
+            icon: <CircleDot />,
+            render: (row) => <SampleStatus value={row.status} />,
+          },
+          { key: "qty", header: "Qty", icon: <Hash />, numeric: true },
+          { key: "owner", header: "Owner" },
+        ]}
+        data={BLOCK_ROWS.slice(0, 4)}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.name}
+      />
+    </Wrapper>
+  );
+}

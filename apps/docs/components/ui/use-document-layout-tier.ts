@@ -1,4 +1,4 @@
-// @vegastack document-layout@0.183.0 sha256-i73lZU0yELGSUhpRqqqAtZ/NJAs8TITyz4hI5ciXaHs=
+// @vegastack document-layout@0.183.0 sha256-oBO5jxiAmIvqn7pdNj72DBFPDGFsrcQfKWAOsriit/Y=
 
 "use client";
 

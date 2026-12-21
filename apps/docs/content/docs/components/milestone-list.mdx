@@ -61,6 +61,18 @@ the row's ⋯ menu, and `onAdd` shows the "Add milestone" row.
   file="components/preview/milestone-list.tsx"
 />
 
+### In a form
+
+`editable` is the list while a project is set up: each name is a field that saves on Enter or on
+leaving it (Escape puts it back), each date a chip that opens the calendar, and **Add milestone**
+opens a row to type the next one in (`onCreate`): Enter adds it and keeps the row open for another.
+The calendar loads with the first editable list.
+
+<ComponentPreview
+  name="milestoneListForm"
+  file="components/preview/milestone-list.tsx"
+/>
+
 ### Empty
 
 The empty words are yours (`emptyState`); the add row stays under them.

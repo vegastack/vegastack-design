@@ -2,6 +2,7 @@
 # decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34
 # hunks:
 #   LAY-34 (DS-2.31): `FieldCounter` is `self-end` under a control and keeps the label row's alignment in a `FieldHeader`.
+#     `Field width="sm" | "md" | "full"` (DS-3.2) caps the field at 256px or 384px; `full` adds no class.
 #   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
 #     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
 #     the `legend` variant keeps upstream's `mb-1.5`.
@@ -52,7 +53,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..d38b1a5 100644
+index 8bb6199..f993d37 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -138,7 +139,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
-@@ -44,45 +79,53 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+@@ -44,45 +79,71 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-group"
        className={cn(
          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
@@ -183,10 +184,18 @@ index 8bb6199..d38b1a5 100644
 +    orientation: "vertical",
 +  },
 +});
++
++/** LAY-34: the widths a form's fields take, so no call site states its own. */
++const FIELD_WIDTH = {
++  sm: "max-w-64",
++  md: "max-w-96",
++  full: undefined,
++} as const;
  
  function Field({
    className,
    orientation = "vertical",
++  width = "full",
 +  "data-invalid": dataInvalid,
 +  children,
    ...props
@@ -194,6 +203,12 @@ index 8bb6199..d38b1a5 100644
 +}: React.ComponentProps<"div"> &
 +  VariantProps<typeof fieldVariants> & {
 +    "data-invalid"?: boolean | "true" | "false";
++    /**
++     * How wide the field is where the form is wider than its value: `sm` 256px (a name, a key, a
++     * date), `md` 384px (a title, an email), `full` the form's width. Never wider than the form.
++     * @default "full"
++     */
++    width?: keyof typeof FIELD_WIDTH;
 +  }) {
 +  // A stable identity per Field, so `useFieldScope` can tell one Field from another.
 +  const [scope] = useState(() => ({}));
@@ -203,9 +218,14 @@ index 8bb6199..d38b1a5 100644
        role="group"
        data-slot="field"
        data-orientation={orientation}
+-      className={cn(fieldVariants({ orientation }), className)}
 +      data-invalid={dataInvalid}
 +      invalid={dataInvalid === true || dataInvalid === "true"}
-       className={cn(fieldVariants({ orientation }), className)}
++      className={cn(
++        fieldVariants({ orientation }),
++        FIELD_WIDTH[width],
++        className,
++      )}
        {...props}
 -    />
 -  )
@@ -216,7 +236,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +134,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +152,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -244,9 +264,10 @@ index 8bb6199..d38b1a5 100644
          "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
 -        className
 +        className,
-+      )}
-+      {...props}
-+    />
+       )}
+       {...props}
+     />
+-  )
 +  );
 +}
 +
@@ -290,10 +311,9 @@ index 8bb6199..d38b1a5 100644
 +      className={cn(
 +        "-my-1 ms-auto flex shrink-0 items-center gap-2 self-center",
 +        className,
-       )}
-       {...props}
-     />
--  )
++      )}
++      {...props}
++    />
 +  );
 +}
 +
@@ -467,7 +487,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +371,7 @@ function FieldSeparator({
+@@ -148,7 +389,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -476,7 +496,7 @@ index 8bb6199..d38b1a5 100644
  }) {
    return (
      <div
-@@ -156,7 +379,7 @@ function FieldSeparator({
+@@ -156,7 +397,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -485,7 +505,7 @@ index 8bb6199..d38b1a5 100644
        )}
        {...props}
      >
-@@ -170,7 +393,7 @@ function FieldSeparator({
+@@ -170,7 +411,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -494,7 +514,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldError({
-@@ -179,49 +402,54 @@ function FieldError({
+@@ -179,49 +420,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -564,7 +584,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  export {
-@@ -235,4 +463,9 @@ export {
+@@ -235,4 +481,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

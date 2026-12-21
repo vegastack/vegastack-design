@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.183.0 sha256-9me67evQ3rmPNEifpr2hh26Siiv7EDzEEfL8zLY0zEk=
+// @vegastack file-viewer@0.183.0 sha256-mLml4hAepbjvQ6mG2LCBEld6Y+j4TTrEFPJJTsXqzu0=
 
 "use client";
 
@@ -237,6 +237,13 @@ export interface FileViewerProps {
    * @default "overlay"
    */
   mode?: "overlay" | "page" | "side";
+  /**
+   * With `mode="page"`: the file fills the page on a neutral ground — the viewer takes the room its
+   * flex or grid parent leaves, with no border, no corner and no height to work out. For a file's
+   * own page, where the file is the page.
+   * @default false
+   */
+  fill?: boolean;
   /**
    * Header controls beside Download, for the open file: `share` and `watch` sit before it, `menu`
    * (a ⋯ menu) after it. Each is a node, or a function of the open file. Pass ghost icon `Button`s
@@ -1949,6 +1956,7 @@ export function FileViewer({
   loadPreview,
   actions,
   mode = "overlay",
+  fill = false,
   header,
   rail,
   railOpen: railOpenProp,
@@ -2616,11 +2624,13 @@ export function FileViewer({
         ref={ref as React.Ref<HTMLElement>}
         data-slot="file-viewer"
         data-mode="page"
+        data-fill={fill ? "" : undefined}
         data-kind={kind}
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
         className={cn(
           "flex h-full min-h-96 min-w-0 flex-col bg-background text-foreground",
+          fill && "flex-1 self-stretch bg-surface",
           className,
         )}
       >

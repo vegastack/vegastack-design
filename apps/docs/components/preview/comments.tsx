@@ -7,10 +7,13 @@ import {
   CommentComposer,
   CommentItem,
   CommentList,
+  CommentStream,
   CommentThread,
   CommentWorkingRow,
   type CommentData,
   type CommentOrder,
+  type CommentStreamEntry,
+  type CommentStreamFilter,
   type CommentThreadData,
 } from "@/components/ui/comments";
 import { Button } from "@/components/ui/button";
@@ -913,6 +916,62 @@ export function commentsGuest(): ReactNode {
   return (
     <Demo className="flex max-w-2xl flex-col items-stretch gap-6">
       <GuestDemo />
+    </Demo>
+  );
+}
+
+const STREAM: CommentStreamEntry[] = [
+  {
+    type: "change",
+    id: "s1",
+    date: NOW - 27 * 3_600_000,
+    body: "Priya moved the due date to 14 Dec",
+  },
+  {
+    type: "change",
+    id: "s2",
+    date: NOW - 26.5 * 3_600_000,
+    body: "Priya added Arjun",
+  },
+  {
+    type: "comment",
+    thread: {
+      id: "s3",
+      root: COMMENTS[0]!,
+      replies: [
+        { ...COMMENTS[1]!, id: "s3r1" },
+        { ...COMMENTS[2]!, id: "s3r2" },
+      ],
+    },
+  },
+  {
+    type: "change",
+    id: "s4",
+    date: NOW - 3_600_000,
+    body: "Asha set the health to On track",
+  },
+];
+
+/** Comments and changes in one column: replies fold to a line, and the chips filter. */
+export function commentsStream(): ReactNode {
+  const [filter, setFilter] = React.useState<CommentStreamFilter>("all");
+  return (
+    <Demo>
+      <CommentStream
+        now={NOW}
+        entries={STREAM}
+        filter={filter}
+        onFilterChange={setFilter}
+        onReply={() => wait(400)}
+        composer={
+          <CommentComposer
+            author={ME}
+            compact
+            placeholder="Add a comment…"
+            onSubmit={() => wait(400)}
+          />
+        }
+      />
     </Demo>
   );
 }

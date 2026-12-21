@@ -1,0 +1,105 @@
+---
+title: Place Card
+description: A space as a card — a wash of its hue, its mark and name, two lines about it, its projects, its people and when it last moved, with ⋯ or Join.
+audience: public
+registry: place-card
+status: stable
+since: 0.184.0
+a11y: one link per card; Join named for its space
+preview: placeCard
+---
+
+## Install
+
+<InstallSteps name="place-card" />
+
+## Usage
+
+```tsx
+import { PlaceCard } from "@/components/ui/place-card";
+
+<PlaceCard
+  place={{
+    name: "Sales",
+    href: "/spaces/sales",
+    icon: { kind: "icon", name: "handshake" },
+    hue: "orange",
+    description: "Deals, quotes and the accounts we look after.",
+    members,
+    memberCount: 9,
+    projects,
+  }}
+  needsYou={3}
+  time={<RelativeTime date={space.activeAt} />}
+  action={<SpaceMenu space={space} />}
+/>;
+```
+
+A space on the Spaces page: a wash of its hue with a little grain at the top, its mark, its name
+(the card's one link), two lines about it, one quiet line of its active projects (up to three
+[`ProjectRing`](/docs/components/project-ring)s, then the one name or the count), and a last line
+of who is in it and when it last moved. "3 need you" sits level with the mark. The ⋯ takes the
+time's place on hover and focus (API-66), so no slot waits empty for it.
+
+On hover the card's fill deepens; nothing in it grows, lifts or moves (MOT-20).
+
+<ComponentPreview name="placeCard" file="components/preview/place-card.tsx" />
+
+## Scope
+
+- Owns: the card, its wash, the projects line, the ⋯ swap, Join and its Undo.
+- Does not own: the grid, the menu's items, or what joining does.
+- Compose with: [`RelativeTime`](/docs/components/relative-time) for `time`; a `DropdownMenu` for `action`.
+
+## Examples
+
+### Join
+
+A space you can join ends in **Join**, which reads "Joined" the moment it is pressed while
+`onJoin` runs behind it (L36); with `onUndo` the toast offers Undo once the join has settled. A
+failure puts Join back and says so. It is one button throughout, so focus stays where it was.
+`useJoin` is the same logic for any other row that joins.
+
+<ComponentPreview
+  name="placeCardJoin"
+  file="components/preview/place-card.tsx"
+/>
+
+### Loading
+
+<ComponentPreview
+  name="placeCardLoading"
+  file="components/preview/place-card.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/place-card.tsx"
+  name="PlaceCardProps"
+/>
+
+### PlaceCardPlace
+
+<ApiTable
+  path="../../packages/ui/registry/ui/place-card.tsx"
+  name="PlaceCardPlace"
+/>
+
+## Accessibility
+
+- The name is the card's one link, stretched over it; the ⋯ and Join sit above it and are reached
+  by Tab after it.
+- Join is named for its space ("Join Purchase"); once joined it reads "Joined Purchase" and is
+  `aria-disabled`, still focusable.
+- The project rings, the faces and the wash are decorative; the words beside them say it.
+- A private space's lock is an image named "Private".
+
+<StatesTested name="place-card" />
+
+## Do / Don't
+
+<DoDont
+  do="Let the time give way to ⋯, and let Join answer at once."
+  dont="Reserve a column for ⋯ on every card, or lift the card on hover."
+/>

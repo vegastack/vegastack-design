@@ -377,6 +377,19 @@ also describes it, such as who sees replies here.
   file="components/preview/comments.tsx"
 />
 
+### Comments and changes in one stream
+
+`CommentStream` is a record's comments and changes in one column: a project's, a space's, a
+deal's Activity. Each thread is a plain `CommentThread` (`variant="plain"`: a 24px face, no card)
+with its replies folded to one line, and a run of changes sits close together as muted lines on the
+same leading column. A day label parts the days. **All · Comments · Changes** show with
+`onFilterChange`; the host keeps the filter. Older entries load as the top scrolls into view.
+
+<ComponentPreview
+  name="commentsStream"
+  file="components/preview/comments.tsx"
+/>
+
 ### Loading more threads
 
 `CommentThreadSkeleton` is one placeholder thread card, in its real shape — for a list loading more
@@ -417,6 +430,13 @@ threads (`LoadMore`'s `skeleton`). `CommentListSkeleton` is the whole list's fir
 <ApiTable
   path="../../packages/ui/registry/ui/comments.tsx"
   name="CommentThreadData"
+/>
+
+### CommentStream
+
+<ApiTable
+  path="../../packages/ui/registry/ui/comments.tsx"
+  name="CommentStreamProps"
 />
 
 ## Accessibility

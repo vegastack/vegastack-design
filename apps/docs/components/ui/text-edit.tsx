@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.183.0 sha256-sv8cstZ2adliZNyFtsKl2AngBKvUGF14u4XM4VGROyQ=
+// @vegastack text-edit@0.183.0 sha256-SDT0b9dtS4z51XnpgIruYGnKFochT210D2BiSijJDC8=
 
 "use client";
 
@@ -1776,8 +1776,7 @@ export interface TextEditProps {
   footer?: React.ReactNode;
   /**
    * The type scale, as `MarkdownView`'s `typeScale`: `compact` (the app's own) or `document` (a
-   * page's, TYP-20: 14/24 text, 16/26 on a coarse pointer or a narrow window, `#` 24 · `##` 20 ·
-   * `###` 16, 12px between paragraphs). The read view and the editor wear the same metrics.
+   * page's, TYP-20: 16/28 text, `#` 22 · `##` 18 · `###` 16, 16px between paragraphs). The read view and the editor wear the same metrics.
    * @default "compact"
    */
   typeScale?: "compact" | "document";

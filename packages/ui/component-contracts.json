@@ -12,8 +12,8 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 982,
-    "components": 370,
+    "totalRegistryItems": 986,
+    "components": 374,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -22,10 +22,10 @@
   },
   "expectedWaveCounts": {
     "Core controls": 27,
-    "Forms/editing": 64,
+    "Forms/editing": 65,
     "Navigation/layout": 31,
     "Overlays": 33,
-    "Data display": 104,
+    "Data display": 107,
     "Content/marketing": 17,
     "Shared internals": 9,
     "AI/chat": 85,
@@ -127,7 +127,8 @@
       "status-chip",
       "filter-builder",
       "accent-scope",
-      "search-field"
+      "search-field",
+      "health-picker"
     ],
     "Navigation/layout": [
       "accordion",
@@ -301,7 +302,10 @@
       "contact-history",
       "period-summary",
       "answer-bar",
-      "scan-review"
+      "scan-review",
+      "place-card",
+      "update-stream",
+      "hero-band"
     ],
     "Content/marketing": [
       "alert",
@@ -18236,7 +18240,11 @@
             },
             {
               "name": "data-slot",
-              "values": ["choice-card", "choice-card-icon"]
+              "values": ["choice-card", "choice-card-check", "choice-card-icon"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -20451,6 +20459,51 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "CommentStream",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamEntry",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamFilter",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CommentStreamSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/comments.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -20542,7 +20595,8 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/toggle-group"
       ],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
@@ -20595,6 +20649,7 @@
                 "comment-body",
                 "comment-card",
                 "comment-choices",
+                "comment-content",
                 "comment-edit-actions",
                 "comment-edit-hint",
                 "comment-edited",
@@ -20643,8 +20698,10 @@
               "name": "data-slot",
               "values": [
                 "comment-composer",
+                "comment-composer-cancel",
                 "comment-composer-guest",
                 "comment-composer-hint",
+                "comment-composer-lead",
                 "comment-composer-line",
                 "comment-composer-name",
                 "comment-composer-replying"
@@ -20701,12 +20758,17 @@
                 "comment-thread-header",
                 "comment-thread-owner",
                 "comment-thread-quote",
+                "comment-thread-replies",
                 "comment-thread-reply",
                 "comment-thread-reply-hint",
                 "comment-thread-reply-note",
                 "comment-thread-resolved",
                 "comment-thread-working"
               ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -20738,6 +20800,32 @@
             {
               "name": "data-slot",
               "values": ["comment-list-header"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentStream": {
+          "attributes": [
+            {
+              "name": "data-filter",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "comment-stream",
+                "comment-stream-change",
+                "comment-stream-empty"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "CommentStreamSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["comment-stream-skeleton"]
             }
           ],
           "cssVariables": []
@@ -22456,6 +22544,10 @@
       "dataAttributes": {
         "DataGrid": {
           "attributes": [
+            {
+              "name": "data-bare",
+              "values": [""]
+            },
             {
               "name": "data-embedded",
               "values": [""]
@@ -31135,6 +31227,10 @@
           "attributes": [
             {
               "name": "data-base-ui-swipe-ignore",
+              "values": [""]
+            },
+            {
+              "name": "data-fill",
               "values": [""]
             },
             {
@@ -41998,6 +42094,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MemberListPersonRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MemberListRow",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MemberListSpaceRow",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/member-list.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -42074,7 +42197,11 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/checkbox",
+        "@vegastack/place-icon",
+        "@vegastack/icon-data",
+        "@vegastack/avatar"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -42094,11 +42221,17 @@
         "MemberList": {
           "attributes": [
             {
+              "name": "data-group",
+              "values": []
+            },
+            {
               "name": "data-slot",
               "values": [
                 "member-list",
                 "member-list-description",
                 "member-list-empty",
+                "member-list-group",
+                "member-list-meta",
                 "member-list-more",
                 "member-list-more-spacer",
                 "member-list-name",
@@ -42106,6 +42239,7 @@
                 "member-list-row",
                 "member-list-rows",
                 "member-list-scroll",
+                "member-list-space",
                 "member-list-tag"
               ]
             }
@@ -44924,7 +45058,9 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/input",
+        "@vegastack/date-picker"
       ],
       "npmDependencies": [
         "@vegastack/design-tokens@^0.45.0",
@@ -44960,6 +45096,10 @@
         },
         "MilestoneList": {
           "attributes": [
+            {
+              "name": "data-editable",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -79612,7 +79752,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/feature-intro",
-      "registryDependencies": ["@vegastack/badge"],
+      "registryDependencies": ["@vegastack/badge", "@vegastack/button"],
       "npmDependencies": [
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
@@ -80394,11 +80534,11 @@
         "@vegastack/section-header",
         "@vegastack/skeleton",
         "@vegastack/workflow-icon",
-        "@vegastack/toast",
         "@vegastack/empty",
         "@vegastack/illustration",
         "@vegastack/members-stack",
-        "@vegastack/card"
+        "@vegastack/card",
+        "@vegastack/place-card"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -80970,9 +81110,14 @@
                 "template-card",
                 "template-card-body",
                 "template-card-description",
+                "template-card-preview",
                 "template-card-stage",
                 "template-card-title"
               ]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -84021,6 +84166,703 @@
             {
               "name": "data-variant",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "place-card",
+      "phone": "n/a",
+      "copy": {},
+      "registryType": "registry:ui",
+      "title": "Place Card",
+      "summary": "A space as a card: a wash of its hue, its mark and name, two lines about it, its active projects, its people and when it last moved, with ⋯ or Join in the time's place.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/place-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "PlaceCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "PlaceCard forwards the remaining props, ref included, to its Card."
+          }
+        },
+        {
+          "name": "PlaceCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A placeholder takes no ref."
+          }
+        },
+        {
+          "name": "useJoin",
+          "kind": "hook",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A hook takes no ref."
+          }
+        },
+        {
+          "name": "PlaceCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceCardPlace",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "PlaceCardProject",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UseJoinOptions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/place-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "joinable",
+            "joining",
+            "joined",
+            "needs-you",
+            "private",
+            "personal",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/place-card.tsx + packages/ui/registry/ui/place-card.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/place-card.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/place-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "The name truncates and the description stops at two lines; the host lays out the grid."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "The shared state layer fades its fill; nothing moves."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/place-card",
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/icon-data",
+        "@vegastack/icon-tile",
+        "@vegastack/item",
+        "@vegastack/person-avatar",
+        "@vegastack/place-icon",
+        "@vegastack/project-ring",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/toast"
+      ],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Join answers at once, runs once per press, and a failure puts Join back",
+        "Undo waits for the join it takes back",
+        "The hover is a fill: nothing in the card moves"
+      ],
+      "testFiles": ["packages/ui/registry/ui/place-card.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "place-card",
+      "dataAttributes": {
+        "PlaceCard": {
+          "attributes": [
+            {
+              "name": "data-access",
+              "values": []
+            },
+            {
+              "name": "data-interactive",
+              "values": [""]
+            },
+            {
+              "name": "data-joined",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "place-card",
+                "place-card-description",
+                "place-card-footer",
+                "place-card-join",
+                "place-card-needs-you",
+                "place-card-projects",
+                "place-card-title",
+                "place-card-wash"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PlaceCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["place-card-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "health-picker",
+      "phone": "AppHealthPicker",
+      "copy": {},
+      "registryType": "registry:ui",
+      "title": "Health Picker",
+      "summary": "On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/health-picker.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HealthPicker",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HealthPicker forwards the remaining props, ref included, to its ToggleGroup."
+          }
+        },
+        {
+          "name": "HealthPickerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HealthPickerValue",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/health-picker.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": ["unset", "picked", "disabled"],
+          "evidence": "packages/ui/registry/ui/health-picker.tsx + packages/ui/registry/ui/health-picker.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/health-picker.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "selected", "dark"],
+          "evidence": "packages/ui/registry/ui/health-picker.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["responsive-or-container-layout"],
+        "rationale": "The pills wrap; they are 36px tall on a coarse pointer."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "The shared state layer fades its fill."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/health-picker",
+      "registryDependencies": [
+        "@vegastack/health-indicator",
+        "@vegastack/toggle-group"
+      ],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": ["Pressing the picked health again keeps it"],
+      "testFiles": ["packages/ui/registry/ui/health-picker.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "health-picker",
+      "dataAttributes": {
+        "HealthPicker": {
+          "attributes": [
+            {
+              "name": "data-health",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["health-picker"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "update-stream",
+      "phone": "AppUpdateStream",
+      "copy": {},
+      "registryType": "registry:ui",
+      "title": "Update Stream",
+      "summary": "A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "data",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/update-stream.tsx"],
+      "publicSymbols": [
+        {
+          "name": "UpdateStream",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "UpdateStream takes no ref; anchor to an update by its id."
+          }
+        },
+        {
+          "name": "UpdateComposer",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "UpdateComposer forwards its ref to CommentComposer."
+          }
+        },
+        {
+          "name": "UpdateStreamSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A placeholder takes no ref."
+          }
+        },
+        {
+          "name": "UpdateStreamProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateStreamItem",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateReply",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "UpdateComposerProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/update-stream.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "folded-replies",
+            "earlier-folded",
+            "agent-working",
+            "read-only",
+            "loading",
+            "empty"
+          ],
+          "evidence": "packages/ui/registry/ui/update-stream.tsx + packages/ui/registry/ui/update-stream.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/update-stream.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "hover", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/update-stream.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": ["text-truncation-and-flex-shrink"],
+        "rationale": "Updates are one column; long words wrap."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "CommentThread's own; folds open without moving what is above them."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/update-stream",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/comments",
+        "@vegastack/health-indicator",
+        "@vegastack/health-picker",
+        "@vegastack/person-avatar"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "A link to a reply under an earlier update opens the folds it is in",
+        "A reply that fails keeps its text"
+      ],
+      "testFiles": ["packages/ui/registry/ui/update-stream.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "update-stream",
+      "dataAttributes": {
+        "UpdateStream": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "update-stream",
+                "update-stream-earlier",
+                "update-stream-empty",
+                "update-stream-item"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "UpdateStreamSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["update-stream-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "name": "hero-band",
+      "phone": "n/a",
+      "copy": {},
+      "registryType": "registry:ui",
+      "title": "Hero Band",
+      "summary": "How a module's home opens: a soft moving ground, one line, one field that finds or makes, and the kinds of thing it holds peeking over the bottom edge. Its height never changes while someone searches.",
+      "status": "stable",
+      "since": "0.184.0",
+      "family": "layout",
+      "wave": "Data display",
+      "sourceFiles": ["packages/ui/registry/ui/hero-band.tsx"],
+      "publicSymbols": [
+        {
+          "name": "HeroBand",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBand forwards the remaining props, ref included, to its HeroSurface."
+          }
+        },
+        {
+          "name": "HeroBandInput",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBandInput forwards the remaining props, ref included, to its input."
+          }
+        },
+        {
+          "name": "HeroBandSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "HeroBandSkeleton forwards the remaining props, ref included, to its root."
+          }
+        },
+        {
+          "name": "HeroBandProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandInputProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandKind",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "HeroBandSkeletonProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/hero-band.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "No explicit local size scale observed; sizing is fixed, structural, or inherited."
+      },
+      "states": {
+        "behavior": {
+          "status": "covered",
+          "values": [
+            "default",
+            "searching",
+            "kind-menu-open",
+            "search-only",
+            "disabled",
+            "loading"
+          ],
+          "evidence": "packages/ui/registry/ui/hero-band.tsx + packages/ui/registry/ui/hero-band.test.tsx"
+        },
+        "accessibility": {
+          "status": "covered",
+          "values": ["labeled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/hero-band.test.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["default", "focus", "dark"],
+          "evidence": "packages/ui/registry/ui/hero-band.tsx"
+        }
+      },
+      "responsive": {
+        "status": "modeled",
+        "risks": [
+          "responsive-or-container-layout",
+          "text-truncation-and-flex-shrink"
+        ],
+        "rationale": "The drawing keeps three of its tiles below 42rem of the band's own width; the kind chip shows its glyph alone on a phone-sized window."
+      },
+      "motion": {
+        "status": "inherited",
+        "mechanisms": ["css-state-transition"],
+        "reducedMotion": {
+          "status": "inherited",
+          "rationale": "HeroSurface's drift, paused off screen, under reduced motion and while searching; the drawing fades by opacity."
+        }
+      },
+      "engines": [],
+      "docsSlug": "/docs/components/hero-band",
+      "registryDependencies": [
+        "@vegastack/dropdown-menu",
+        "@vegastack/hero-surface",
+        "@vegastack/icon-tile",
+        "@vegastack/input-group",
+        "@vegastack/skeleton"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "invariants": [
+        "Searching never changes the band's height",
+        "Clearing returns the caret to the field",
+        "Enter reports the text and the kind it would make"
+      ],
+      "testFiles": ["packages/ui/registry/ui/hero-band.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "previewModule": "hero-band",
+      "dataAttributes": {
+        "HeroBand": {
+          "attributes": [
+            {
+              "name": "data-searching",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "hero-band",
+                "hero-band-art",
+                "hero-band-field",
+                "hero-band-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HeroBandInput": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-band-input", "hero-band-kind"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "HeroBandSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-band-skeleton"]
             }
           ],
           "cssVariables": []
