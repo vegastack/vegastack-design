@@ -14640,7 +14640,13 @@
         },
         "accessibility": {
           "status": "covered",
-          "values": ["labelled-fields", "busy", "alert-error"],
+          "values": [
+            "labelled-fields",
+            "busy",
+            "alert-error",
+            "named-file-controls",
+            "named-upload-progress"
+          ],
           "evidence": "packages/ui/registry/ui/draft-block.test.tsx"
         },
         "visual": {
@@ -14655,6 +14661,10 @@
             "error-alert",
             "sending-bolt",
             "attachments",
+            "attachment-progress",
+            "attachment-supporting-text",
+            "attachment-actions",
+            "add-files",
             "clamped",
             "read-only",
             "inline-rows",
@@ -14705,7 +14715,8 @@
         "@vegastack/use-media-query",
         "@vegastack/file-tile",
         "@vegastack/file-kind",
-        "@vegastack/placeholder"
+        "@vegastack/placeholder",
+        "@vegastack/progress"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -14718,7 +14729,8 @@
         "A double press sends once; the host's next answer frees Send",
         "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
         "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
-        "The settled line follows only an http(s) link"
+        "The settled line follows only an http(s) link",
+        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {

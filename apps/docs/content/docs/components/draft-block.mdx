@@ -81,6 +81,22 @@ names — shows a mention as this reader may see it: a restricted one reads "Res
 
 ## Examples
 
+### Files on an email
+
+A file can have a stable `id`, `supportingText` for its delivery mode or status, `progress`
+from 0 to 100 for an upload, and `actions` for its own controls. The action slot sits beside the
+file's link or Open button. Each control needs its own accessible name. `size` can be omitted
+when the size is unknown. Pass `addFiles` for the email's Add files control; file editing controls
+and Add files are hidden when the draft is read-only, the reader cannot edit, an action is
+pending or the send draft is offline. File viewing remains available. The host owns the file
+collection, upload and delivery mode. Omit `send` from `actions` until uploads and file validation
+are complete, and validate the current files again before submission.
+
+<ComponentPreview
+  name="draftBlockFiles"
+  file="components/preview/draft-block.tsx"
+/>
+
 ### In a thread: an email and a Slack message
 
 <ComponentPreview
@@ -157,6 +173,7 @@ here sends it. A reader who can't change it reads it with Copy only, without the
 
 ## Accessibility
 
+- Each file and its action group are named separately, and upload progress is named for the file.
 - Every field has its label; address fields are named for their row.
 - The block is busy while an answer is on its way; Send keeps its name ("Sending" to a screen
   reader) while the bolt runs. A failure while editing is an alert under the fields; a failed send
