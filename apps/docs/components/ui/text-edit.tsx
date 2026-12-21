@@ -1,8 +1,9 @@
-// @vegastack text-edit@0.183.0 sha256-fm5IJW8gU+6aHgCOU0BOsNJi8b1MiihYb7uOoVW6At4=
+// @vegastack text-edit@0.183.0 sha256-UWSadJGHFs3DpiaGnphzmYEuvk7h6va0oMkBKo0s1UM=
 
 "use client";
 
 import * as React from "react";
+import type { Selection } from "@tiptap/pm/state";
 import type { Editor, JSONContent } from "@tiptap/react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import {
@@ -2334,6 +2335,9 @@ export function TextEdit(props: TextEditProps) {
   } | null>(null);
   const editorRef = React.useRef<Editor | null>(null);
   const intentRef = React.useRef<Intent | null>(null);
+  // The reader left the read view for another control while the editor loaded: the swap keeps what
+  // they typed and leaves their focus where it is.
+  const movedOnRef = React.useRef(false);
   // What was typed, pasted or dropped on the read view while the editor loaded: replayed into it.
   const inputRef = React.useRef<ReadInput[]>([]);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
@@ -2353,6 +2357,7 @@ export function TextEdit(props: TextEditProps) {
   const activate = (intent: Intent, view = false) => {
     if (!editableRef.current && !view) return;
     intentRef.current ??= intent;
+    movedOnRef.current = false;
     setActive(true);
     setEngaged(true);
   };
@@ -2579,9 +2584,33 @@ export function TextEdit(props: TextEditProps) {
       }
     };
     if (!intent) return release();
-    // Focus synchronously (Tiptap's `focus` command waits a frame), so no keystroke lands on
-    // `<body>` between the swap and the caret.
-    editor.view.focus();
+    const movedOn = movedOnRef.current;
+    movedOnRef.current = false;
+    // Nothing typed and nothing waiting: the reader is done here, so the read view stays.
+    if (
+      movedOn &&
+      readFirst &&
+      inputRef.current.length === 0 &&
+      pendingFilesRef.current.length === 0
+    )
+      setEngaged(false);
+    // Focus synchronously, and only here. Tiptap's `focus` command waits a frame: a keystroke in it
+    // would land on `<body>`, and focus the reader moves within it would be taken back.
+    if (!movedOn) editor.view.focus();
+    // `atStart` and `atEnd` are `Selection`'s own statics, reached through the instance so the
+    // editor's code stays out of this module.
+    const place = (at: "start" | "end" | number) => {
+      const { doc, selection } = editor.state;
+      const own = selection.constructor as typeof Selection;
+      if (typeof at === "number") editor.commands.setTextSelection(at);
+      else
+        editor.view.dispatch(
+          editor.state.tr.setSelection(
+            at === "start" ? own.atStart(doc) : own.atEnd(doc),
+          ),
+        );
+      if (!movedOn) editor.commands.scrollIntoView();
+    };
     if (typeof intent === "object") {
       if (intent.checkbox) {
         const box = document
@@ -2593,11 +2622,11 @@ export function TextEdit(props: TextEditProps) {
         }
       }
       const pos = editor.view.posAtCoords({ left: intent.x, top: intent.y });
-      editor.commands.focus(pos?.pos ?? "end");
-    } else editor.commands.focus(intent);
+      place(pos?.pos ?? "end");
+    } else place(intent);
     for (const input of inputRef.current.splice(0)) replayInput(editor, input);
     release();
-  }, [ready, handOver]);
+  }, [ready, handOver, readFirst]);
 
   const handleGutter = useHandleGutter(
     rootRef,
@@ -2695,6 +2724,11 @@ export function TextEdit(props: TextEditProps) {
     },
     onFocus: (event: React.FocusEvent) => {
       if (!isCitation(event.target)) activate("start");
+    },
+    onBlur: (event: React.FocusEvent) => {
+      // Not the blur of the swap itself, or of the window: those name no control.
+      const next = event.relatedTarget;
+      if (next && !rootRef.current?.contains(next)) movedOnRef.current = true;
     },
     ref: guardReadView,
     onPaste: (event: React.ClipboardEvent) => {

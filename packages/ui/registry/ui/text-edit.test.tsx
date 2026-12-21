@@ -6267,6 +6267,57 @@ test("flush() waits for files handed to uploadFiles before the editor was in", a
   expect(lastValue(onValueChange)).toContain("/api/files/f1");
 });
 
+test("the editor coming in never takes focus back from what the reader moved on to", async () => {
+  // `citation` keeps the read view standing in until it is focused, so the swap is ours to time.
+  const mount = async () => {
+    const handle = React.createRef<TextEditHandle>();
+    const screen = await render(
+      <div>
+        <TextEdit
+          format="markdown"
+          aria-label="Message"
+          defaultValue="Ship it"
+          citation={cite}
+          handleRef={handle}
+        />
+        <button type="button">Close</button>
+      </div>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.container.querySelector(".ProseMirror")).not.toBeNull(),
+    );
+    const close = screen
+      .getByRole("button", { name: "Close" })
+      .element() as HTMLElement;
+    return { screen, handle, close };
+  };
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+  // Before the swap: the read view had focus, then the button.
+  const before = await mount();
+  before.handle.current!.focus();
+  before.close.focus();
+  await settled();
+  expect(document.activeElement).toBe(before.close);
+  await before.screen.unmount();
+
+  // Right after it: a second, later focus must not follow the first.
+  const after = await mount();
+  after.screen.container
+    .querySelector(".ProseMirror")!
+    .addEventListener(
+      "focus",
+      () => queueMicrotask(() => after.close.focus()),
+      {
+        once: true,
+      },
+    );
+  after.handle.current!.focus();
+  await vi.waitFor(() => expect(document.activeElement).toBe(after.close));
+  await settled();
+  expect(document.activeElement).toBe(after.close);
+});
+
 test("typing, Enter, Backspace and a paste on the read view while the editor loads all reach the editor", async () => {
   const onValueChange = vi.fn();
   const onImageUpload = vi.fn(() => new Promise<{ src: string }>(() => {}));
