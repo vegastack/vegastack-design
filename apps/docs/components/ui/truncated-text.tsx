@@ -1,4 +1,4 @@
-// @vegastack truncated-text@0.183.0 sha256-QP+otiwrVYppR51wpRGr9YaIjCZDhAYWMqn1wBsWWCw=
+// @vegastack truncated-text@0.183.0 sha256-Z8EnY5DRANxVWB+7MQpFPD6R5sbllSjbv6s/z2dzP8A=
 
 "use client";
 
@@ -211,6 +211,15 @@ function getTouchToggleProps(
   };
 }
 
+/**
+ * Where a middle cut keeps the tail from: an address keeps its domain, anything else its last
+ * twelve characters (a file's extension and the end of its name).
+ */
+function tailStart(text: string): number {
+  const at = text.lastIndexOf("@");
+  return at > 0 ? at : Math.max(Math.ceil(text.length / 2), text.length - 12);
+}
+
 /** Props accepted by `TruncatedText`. */
 export interface TruncatedTextProps extends Omit<
   React.ComponentPropsWithRef<"span">,
@@ -235,6 +244,12 @@ export interface TruncatedTextProps extends Omit<
    * @default 'top'
    */
   tooltipSide?: "top" | "right" | "bottom" | "left";
+  /**
+   * Where the ellipsis falls. `middle` keeps both ends of an address or a file name
+   * ("ma…@aster.in"); it takes a string on one line, and anything else cuts at the end.
+   * @default "end"
+   */
+  position?: "end" | "middle";
   /**
    * The element to render. Single-line truncation needs a block-level box, so
    * `p` / `div` are also offered alongside the default inline `span`.
@@ -285,10 +300,14 @@ export interface TruncatedTextProps extends Omit<
  *
  * // Multi-line (clamp to 2 lines)
  * <TruncatedText lines={2}>{longDescription}</TruncatedText>
+ *
+ * // An address that keeps both ends
+ * <TruncatedText position="middle">{email}</TruncatedText>
  */
 export function TruncatedText({
   lines = 1,
   tooltipSide = "top",
+  position = "end",
   as: Component = "span",
   focusable,
   className,
@@ -307,7 +326,19 @@ export function TruncatedText({
   // Compose the internal measurement callback ref with the consumer's `ref` so BOTH
   // observe the same rendered element: `setNode` drives the overflow ResizeObserver while
   // the forwarded ref reaches the consumer. Re-created only when the consumer ref changes.
-  const setMergedRef = React.useMemo(() => mergeRefs(setNode, ref), [ref]);
+  // A middle cut is measured on its head, the part that gives way first.
+  const middle =
+    position === "middle" &&
+    lines === 1 &&
+    !expanded &&
+    typeof children === "string"
+      ? tailStart(children)
+      : 0;
+  const cutInMiddle = middle > 0;
+  const setMergedRef = React.useMemo(
+    () => (cutInMiddle ? ref : mergeRefs(setNode, ref)),
+    [ref, cutInMiddle],
+  );
 
   // Detect whether the text is *actually* clipped (shared measurement — see `useOverflow`):
   // single-line compares scroll/client width, multi-line compares height. Re-measured on
@@ -353,7 +384,9 @@ export function TruncatedText({
             : // Vertical padding centres the line inside the 24px floor (no-op once a line is 24px+),
               // so the text shares a centre with neighbouring 20px rows such as breadcrumb links.
               // In a `PropertyValue` one line wraps instead: a record's Details never cut a value.
-              "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
+              cutInMiddle
+              ? "inline-flex max-w-full min-w-0 items-center"
+              : "block truncate py-[max(0px,calc((1.5rem-1lh)/2))] in-data-[slot=property-value]:wrap-break-word in-data-[slot=property-value]:whitespace-normal",
         // A pseudo-element cannot extend beyond the `overflow-hidden` required
         // by `truncate`, so the focusable single-line box itself owns the 24px
         // target floor. Multiline clamps naturally exceed this minimum.
@@ -369,7 +402,24 @@ export function TruncatedText({
         props.onPointerEnter,
       )}
     >
-      {children}
+      {cutInMiddle && typeof children === "string" ? (
+        <>
+          {/* One string for assistive technology; the two parts are only its picture. */}
+          <span className="sr-only">{children}</span>
+          <span
+            ref={setNode as React.Ref<never>}
+            aria-hidden
+            className="min-w-[3ch] shrink-9999 truncate whitespace-pre"
+          >
+            {children.slice(0, middle)}
+          </span>
+          <span aria-hidden className="min-w-0 shrink truncate whitespace-pre">
+            {children.slice(middle)}
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </Component>
   );
 

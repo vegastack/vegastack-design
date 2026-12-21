@@ -1,13 +1,14 @@
-// @vegastack chart-scene@0.183.0 sha256-QwfYE2epBZZJxeUqagsxDPhRDwNnqOYfCoyUoHnyv5Y=
+// @vegastack chart-scene@0.183.0 sha256-AKLHR5/WSzL4CEU4KtRFWPvBXpyu0vtXWwrljGmlf0Q=
 
 import { tokens } from "@vegastack/design-tokens";
 import type { DateFormat } from "@/lib/date-time";
 import {
   checkChartPayload,
   effectiveFormats,
+  isChartDateFormat,
   type ChartBasis,
+  type ChartFormat,
   type ChartKind,
-  type ChartValueFormat,
 } from "@/lib/chart-check";
 import type {
   ChartCell,
@@ -169,7 +170,7 @@ export interface ChartTableModel {
     field: string;
     label: string;
     align: "start" | "end";
-    format?: ChartValueFormat;
+    format?: ChartFormat;
   }[];
   rows: string[][];
 }
@@ -299,7 +300,7 @@ const DURATION_STEPS = [
 function niceScale(
   min: number,
   max: number,
-  format: ChartValueFormat,
+  format: ChartFormat,
   integers = false,
   ticks = 4,
 ): { lo: number; hi: number; step: number } {
@@ -437,7 +438,7 @@ interface Ctx {
   payload: ChartPayload;
   spec: ChartSpec;
   columns: Map<string, ChartColumn>;
-  formats: Map<string, ChartValueFormat>;
+  formats: Map<string, ChartFormat>;
   width: number;
   hidden: ReadonlySet<string>;
   dateFormat?: DateFormat;
@@ -452,7 +453,7 @@ function bucketUnit(ctx: Ctx, field: string): string {
   const col = ctx.columns.get(field);
   return (
     ("xFormat" in ctx.spec && ctx.spec.xFormat) ||
-    (col?.format?.startsWith("date:") ? col.format : "date:day")
+    (isChartDateFormat(col?.format) ? col.format : "date:day")
   );
 }
 
@@ -468,8 +469,8 @@ function xText(
   const fmt =
     ("xFormat" in ctx.spec && ctx.spec.xFormat) ||
     (col?.type === "date" ? (col.format ?? "date:day") : undefined);
-  if (typeof value === "string" && fmt && fmt.startsWith("date:"))
-    return formatChartDate(value, fmt as "date:day", {
+  if (typeof value === "string" && isChartDateFormat(fmt))
+    return formatChartDate(value, fmt, {
       long,
       dateFormat: ctx.dateFormat,
     });
@@ -583,7 +584,7 @@ export function chartTable(
           const own = text?.(f, row, index);
           if (own !== undefined) return own;
           const unit = unitField
-            ? (row[unitField] as ChartValueFormat | undefined)
+            ? (row[unitField] as ChartFormat | undefined)
             : undefined;
           return formatChartValue(
             row[f] ?? null,
@@ -1559,7 +1560,7 @@ export function statCards(
   const formats = effectiveFormats(spec, payload.columns);
   return payload.rows.map((row) => {
     const unit = (spec.unit ? row[spec.unit] : undefined) as
-      ChartValueFormat | undefined;
+      ChartFormat | undefined;
     const format = unit ?? formats.get(spec.y) ?? "number";
     const value = row[spec.y];
     const prev = spec.compare ? row[spec.compare.field] : undefined;

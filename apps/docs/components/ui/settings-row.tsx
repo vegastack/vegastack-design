@@ -1,8 +1,10 @@
-// @vegastack settings-row@0.183.0 sha256-tv9RIrKhl2N+TyeeR0/M89XvM4dFpr5VLYHG/O61ibc=
+// @vegastack settings-row@0.183.0 sha256-f1PfIK7NQMYDJ4GazLyeeU19nMF//PT4yJVQ3w1ISxc=
 
 import * as React from "react";
+import { ChevronRight, ChevronsUpDown } from "lucide-react";
 import { cn } from "@vegastack/design";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
 /**
@@ -63,6 +65,12 @@ export interface SettingsSectionProps extends Omit<
    * @default "stacked"
    */
   layout?: "stacked" | "split";
+  /**
+   * One line under the card that qualifies the whole group ("Security emails always send."), lined
+   * up with the rows' text. A link in it is underlined.
+   * @default undefined
+   */
+  footnote?: React.ReactNode;
 }
 
 /**
@@ -94,11 +102,21 @@ export function SettingsSection({
   description,
   actions,
   layout = "stacked",
+  footnote,
   children,
   ref,
   ...props
 }: SettingsSectionProps) {
   const split = layout === "split";
+  const note =
+    footnote != null ? (
+      <p
+        data-slot="settings-section-footnote"
+        className="px-5 text-small text-pretty text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-foreground"
+      >
+        {footnote}
+      </p>
+    ) : null;
   const header =
     title != null || description != null || actions != null ? (
       <div
@@ -154,11 +172,12 @@ export function SettingsSection({
         ref={ref}
         data-slot="settings-section"
         data-layout={layout}
-        className={cn("flex flex-col gap-4", className)}
+        className={cn("flex flex-col gap-3", className)}
         {...props}
       >
         {header}
         {children}
+        {note}
       </section>
     );
   // Split: the section is the container its own width is measured on, so the columns follow the
@@ -179,9 +198,10 @@ export function SettingsSection({
         {/* One grid cell for every child, in the right column even when there is no header. */}
         <div
           data-slot="settings-section-content"
-          className="flex min-w-0 flex-col gap-4 @3xl/settings-section:col-start-2"
+          className="flex min-w-0 flex-col gap-3 @3xl/settings-section:col-start-2"
         >
           {children}
+          {note}
         </div>
       </div>
     </section>
@@ -198,8 +218,9 @@ export type SettingsCardProps = React.ComponentProps<typeof Card>;
  * settings card and every other card on the page are the same object. One look (DS-2.31, the
  * design's Settings): a tonal `bg-surface` card with no edge and no outline — `variant` is ignored
  * (kept in the props until R2 so callers compile) and the `--surface-edge` outline is not drawn
- * (`data-surface="flat"`; forced colours still give it an edge). Its rows carry no dividers — they
- * separate by their own spacing, with a little room at the card's top and bottom (`py-1.5 gap-0`).
+ * (`data-surface="flat"`; forced colours still give it an edge). Its rows keep inset dividers
+ * (BRD-14), with a little room at the card's top and bottom (`py-1.5 gap-0`). A group of one row is
+ * a `SettingsCapsule`.
  * Content that is not rows goes in `SettingsCardContent`.
  *
  * Pure presentational and server-safe — no hooks, no `'use client'` (`Card` has none either).
@@ -263,8 +284,83 @@ const CONTROL_FILL = "w-full [&>:first-child]:min-w-0 [&>:first-child]:flex-1";
 const FIELD_CONTROL_DEFAULT =
   "has-[[data-slot=input],[data-slot=input-group],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-chips],[data-slot=native-select-wrapper],[data-slot=date-picker-trigger],[data-slot=date-range-picker-trigger],[data-slot=people-picker],[data-slot=searchable-select],[data-slot=number-field],[data-slot=chip-input-root]]:w-full @sm/settings-row:has-[[data-slot=input],[data-slot=input-group],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-chips],[data-slot=native-select-wrapper],[data-slot=date-picker-trigger],[data-slot=date-range-picker-trigger],[data-slot=people-picker],[data-slot=searchable-select],[data-slot=number-field],[data-slot=chip-input-root]]:w-64 @sm/settings-row:has-[[data-slot=input],[data-slot=input-group],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-chips],[data-slot=native-select-wrapper],[data-slot=date-picker-trigger],[data-slot=date-range-picker-trigger],[data-slot=people-picker],[data-slot=searchable-select],[data-slot=number-field],[data-slot=chip-input-root]]:max-w-1/2 has-[[data-slot=input],[data-slot=input-group],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-chips],[data-slot=native-select-wrapper],[data-slot=date-picker-trigger],[data-slot=date-range-picker-trigger],[data-slot=people-picker],[data-slot=searchable-select],[data-slot=number-field],[data-slot=chip-input-root]]:[&>:first-child]:min-w-0 has-[[data-slot=input],[data-slot=input-group],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-chips],[data-slot=native-select-wrapper],[data-slot=date-picker-trigger],[data-slot=date-range-picker-trigger],[data-slot=people-picker],[data-slot=searchable-select],[data-slot=number-field],[data-slot=chip-input-root]]:[&>:first-child]:flex-1";
 
+/** Props accepted by `SettingsCardSkeleton`. */
+export interface SettingsCardSkeletonProps extends SettingsCardProps {
+  /** How many rows the loaded card shows. @default 3 */
+  rows?: number;
+  /** Whether the loaded rows carry a description under their label. @default true */
+  description?: boolean;
+}
+
+/**
+ * `SettingsCardSkeleton` — a settings card while its rows load, at the rows' own height, so the
+ * content replaces it with no shift.
+ *
+ * @example
+ * <SettingsCardSkeleton rows={4} />
+ */
+export function SettingsCardSkeleton({
+  rows = 3,
+  description = true,
+  ...props
+}: SettingsCardSkeletonProps) {
+  return (
+    <SettingsCard aria-hidden {...props}>
+      {Array.from({ length: rows }, (_, i) => (
+        <SettingsRow
+          key={i}
+          label={<Skeleton className="my-0.5 h-4 w-40 max-w-full" />}
+          description={
+            description ? (
+              <Skeleton className="my-1 h-3 w-64 max-w-full" />
+            ) : undefined
+          }
+          controlSize="auto"
+        >
+          <Skeleton className="h-5 w-9 rounded-full" />
+        </SettingsRow>
+      ))}
+    </SettingsCard>
+  );
+}
+
 /** Props accepted by `SettingsRow`. */
 export interface SettingsRowProps extends React.ComponentProps<"div"> {
+  /**
+   * The row's leading mark: an icon, a `Logo`, an avatar. The divider above the row starts at the
+   * label, past it.
+   * @default undefined
+   */
+  lead?: React.ReactNode;
+  /**
+   * `inline` puts a muted label in a fixed 120px column with the value or field beside it at every
+   * width (a profile's Name, Email).
+   * @default "default"
+   */
+  layout?: "default" | "inline";
+  /** `destructive` writes the label in the destructive ink ("Delete account"). @default "default" */
+  tone?: "default" | "destructive";
+  /**
+   * Where the whole row goes. The label becomes the link and its hit area covers the row; a control
+   * in `children` stays its own target above it.
+   * @default undefined
+   */
+  href?: string;
+  /**
+   * The element that opens the row, when it is not a plain `<a href>`: the app's router link, or a
+   * `<button type="button" onClick>` for a row that acts in place.
+   * @default undefined
+   */
+  render?: React.ReactElement<{
+    className?: string;
+    children?: React.ReactNode;
+  }>;
+  /**
+   * What a row that opens something ends in: `chevron` for a page, `menu` for a pick-list, `none`
+   * for an action.
+   * @default "chevron", or "none" when `tone` is "destructive"
+   */
+  affordance?: "chevron" | "menu" | "none";
   /**
    * The row label rendered on the left (heading line of the row).
    */
@@ -308,9 +404,9 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
    */
   controlSize?: "sm" | "md" | "lg" | "auto";
   /**
-   * A fact in the control's place (when it was added, a chevron) that the control (Remove, a
-   * menu) swaps in over on hover, on focus within the row and while its menu is open (API-66),
-   * so no gutter is kept for the control. On touch the control shows.
+   * The row's trailing fact ("At work", "62%", when it was added). With `children`, the control
+   * (Remove, a menu) swaps in over it on hover, on focus within the row and while its menu is open
+   * (API-66), so no gutter is kept for the control; on touch the control shows.
    * @default undefined
    */
   meta?: React.ReactNode;
@@ -318,8 +414,10 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
 
 /**
  * `SettingsRow` — one setting: a `label` (plus optional `description`) on the
- * left and a control slot (`children`) on the right. No divider (BRD-14): stacked
- * rows inside a `SettingsCard` separate by their own spacing on the card's tone.
+ * left and a control slot (`children`) on the right. Stacked rows in a `SettingsCard` keep an inset
+ * divider (BRD-14) that starts at the label and gives way beside a hovered row. With `href` or
+ * `render` the whole row opens something: a hover fill inset 6px from the card's edges, and a
+ * chevron.
  *
  * The row is its OWN named `@container` (`@container/settings-row`) — its
  * label/control layout stacks or goes horizontal based on the row's own measured
@@ -341,6 +439,9 @@ export interface SettingsRowProps extends React.ComponentProps<"div"> {
  *   <Input defaultValue="Acme" />
  * </SettingsRow>
  * <SettingsRow label="Language" controlSize="lg"><LanguagePicker /></SettingsRow>
+ * <SettingsRow lead={<Bell />} label="Devices" meta="3" render={<Link href="/settings/devices" />} />
+ * <SettingsRow layout="inline" label="Email">mk@aster.in</SettingsRow>
+ * <SettingsRow tone="destructive" label="Delete account" render={<button type="button" onClick={open} />} />
  */
 export function SettingsRow({
   className,
@@ -351,87 +452,182 @@ export function SettingsRow({
   labelProps,
   controlSize,
   meta,
+  lead,
+  layout = "default",
+  tone = "default",
+  href,
+  render,
+  affordance = tone === "destructive" ? "none" : "chevron",
   ref,
   ...props
 }: SettingsRowProps) {
-  const swap = meta != null && children != null;
-  const LabelTag = controlId ? "label" : "span";
+  const id = React.useId();
+  const inline = layout === "inline";
+  const press = href !== undefined || render !== undefined;
+  const fact = meta != null;
+  const swap = fact && children != null;
+  const labelClass = cn(
+    "text-sm font-medium text-foreground",
+    inline && "font-normal text-muted-foreground",
+    tone === "destructive" && "text-destructive-text",
+    labelProps?.className,
+  );
+  const described = press && description != null;
+  let name: React.ReactNode;
+  if (press) {
+    // The label is the one control and its hit area is the row, so the row never nests a control
+    // inside a link; anything in `children` sits above it.
+    const opener = {
+      href,
+      "aria-describedby": described ? `${id}-description` : undefined,
+      "data-slot": "settings-row-opener",
+      className: cn(
+        labelClass,
+        "text-start outline-none after:absolute after:inset-0 after:rounded-[inherit]",
+        render?.props.className,
+      ),
+      children: label,
+    };
+    name = render ? (
+      React.cloneElement(render, opener)
+    ) : (
+      <a {...opener}>{label}</a>
+    );
+  } else {
+    const LabelTag = controlId ? "label" : "span";
+    name = (
+      <LabelTag
+        {...(controlId ? { htmlFor: controlId } : {})}
+        {...(controlId ? labelProps : undefined)}
+        className={labelClass}
+      >
+        {label}
+      </LabelTag>
+    );
+  }
+  const factText = fact ? (
+    <span
+      data-slot="settings-row-meta"
+      className={cn(
+        "min-w-0 truncate text-sm text-muted-foreground tabular-nums",
+        swap &&
+          "transition-opacity duration-instant pointer-coarse:invisible pointer-fine:group-hover/settings-row:opacity-0 pointer-fine:group-focus-within/settings-row:opacity-0 pointer-fine:group-has-data-popup-open/settings-row:opacity-0",
+      )}
+    >
+      {meta}
+    </span>
+  ) : null;
+  const Affordance = affordance === "menu" ? ChevronsUpDown : ChevronRight;
   return (
     <div
       ref={ref}
       data-slot="settings-row"
+      data-divided=""
+      data-press={press ? "" : undefined}
+      data-tone={tone === "default" ? undefined : tone}
+      data-layout={inline ? "inline" : undefined}
       className={cn(
-        "@container/settings-row px-5 py-3.5",
-        swap && "group/settings-row",
+        "group/settings-row @container/settings-row relative flex items-center gap-3 px-5",
+        // The fill is inset from both card edges (`row-inset-card`); the text keeps the same line.
+        press &&
+          "mx-(--row-inset-card) rounded-block px-3.5 transition-colors duration-instant hover:bg-state-hover has-data-popup-open:bg-state-hover has-[[data-slot=settings-row-opener]:focus-visible]:bg-state-focus in-data-[slot=settings-capsule]:rounded-bubble",
         className,
       )}
       {...props}
     >
+      {lead != null && (
+        <span
+          data-slot="settings-row-lead"
+          className={cn(
+            "flex shrink-0 items-center [&>svg:not([class*='size-'])]:size-4.5",
+            tone === "destructive"
+              ? "text-destructive-text"
+              : "text-muted-foreground",
+          )}
+        >
+          {lead}
+        </span>
+      )}
       <div
+        data-slot="settings-row-body"
         className={cn(
-          "flex flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
-          // A switch is narrow: its row stays side by side at every width, a phone's included.
-          "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+          "row-divider flex min-w-0 flex-1 self-stretch py-3.5",
+          inline || press
+            ? "items-center gap-4"
+            : [
+                "flex-col gap-3 @sm/settings-row:flex-row @sm/settings-row:items-center @sm/settings-row:justify-between @sm/settings-row:gap-4",
+                // A switch is narrow: its row stays side by side at every width, a phone's included.
+                "has-[>[data-slot=settings-row-control]>[data-slot=switch]]:flex-row has-[>[data-slot=settings-row-control]>[data-slot=switch]]:items-center has-[>[data-slot=settings-row-control]>[data-slot=switch]]:justify-between has-[>[data-slot=settings-row-control]>[data-slot=switch]]:gap-4",
+              ],
         )}
       >
         <div
           data-slot="settings-row-label"
-          className="flex min-w-0 flex-1 flex-col gap-0.5"
+          className={cn(
+            "flex min-w-0 flex-col gap-0.5",
+            inline ? "w-30 shrink-0" : "flex-1",
+          )}
         >
-          <LabelTag
-            {...(controlId ? { htmlFor: controlId } : {})}
-            {...(controlId ? labelProps : undefined)}
-            className={cn(
-              "text-sm font-medium text-foreground",
-              labelProps?.className,
-            )}
-          >
-            {label}
-          </LabelTag>
+          {name}
           {description != null && (
             <span
+              id={described ? `${id}-description` : undefined}
               data-slot="settings-row-description"
-              className="text-xs leading-normal text-muted-foreground"
+              className="text-small text-muted-foreground"
             >
               {description}
             </span>
           )}
         </div>
-        {children != null && (
+        {children != null || (fact && !press) ? (
           <div
             data-slot="settings-row-control"
             data-control-size={controlSize}
             className={cn(
-              "flex shrink-0 items-center gap-2 @sm/settings-row:justify-end",
-              controlSize === undefined
-                ? FIELD_CONTROL_DEFAULT
-                : controlSize !== "auto" && [
-                    CONTROL_FILL,
-                    controlSize === "sm" && "@sm/settings-row:w-40",
-                    controlSize === "md" && "@sm/settings-row:w-64",
-                    controlSize === "lg" && "@sm/settings-row:w-80",
-                    // Never more than half the row: the label and its description keep the rest.
-                    "@sm/settings-row:max-w-1/2",
-                  ],
+              "flex items-center gap-2",
+              inline
+                ? "min-w-0 flex-1 text-sm [&>:first-child]:min-w-0"
+                : "shrink-0 @sm/settings-row:justify-end",
+              !inline &&
+                (controlSize === undefined
+                  ? FIELD_CONTROL_DEFAULT
+                  : controlSize !== "auto" && [
+                      CONTROL_FILL,
+                      controlSize === "sm" && "@sm/settings-row:w-40",
+                      controlSize === "md" && "@sm/settings-row:w-64",
+                      controlSize === "lg" && "@sm/settings-row:w-80",
+                      // Never more than half the row: the label and its description keep the rest.
+                      "@sm/settings-row:max-w-1/2",
+                    ]),
+              // Above the row's own hit area.
+              press && "relative z-1",
             )}
           >
             {swap ? (
               <span className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
-                <span
-                  data-slot="settings-row-meta"
-                  className="text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity duration-instant pointer-coarse:invisible pointer-fine:group-hover/settings-row:opacity-0 pointer-fine:group-focus-within/settings-row:opacity-0 pointer-fine:group-has-data-popup-open/settings-row:opacity-0"
-                >
-                  {meta}
-                </span>
+                {factText}
                 <span className="flex items-center gap-2 opacity-0 transition-opacity duration-instant group-hover/settings-row:opacity-100 group-focus-within/settings-row:opacity-100 group-has-data-popup-open/settings-row:opacity-100 pointer-coarse:opacity-100">
                   {children}
                 </span>
               </span>
             ) : (
-              children
+              (children ?? factText)
             )}
           </div>
-        )}
+        ) : null}
+        {press && fact && !swap ? (
+          <span className="flex max-w-[45%] min-w-0 shrink-0">{factText}</span>
+        ) : null}
+        {press && affordance !== "none" ? (
+          <Affordance
+            aria-hidden
+            data-slot="settings-row-affordance"
+            className={cn(
+              "shrink-0 text-muted-foreground",
+              affordance === "menu" ? "size-3.5" : "size-4 rtl:rotate-180",
+            )}
+          />
+        ) : null}
       </div>
     </div>
   );
@@ -508,9 +704,9 @@ export function SettingsMatrix({
     <div
       ref={ref}
       data-slot="settings-matrix"
-      data-surface=""
+      data-surface="flat"
       className={cn(
-        "@container/settings-matrix rounded-card bg-card py-1.5 text-sm text-card-foreground",
+        "@container/settings-matrix rounded-card bg-surface py-1.5 text-sm text-foreground",
         className,
       )}
       style={
@@ -524,7 +720,7 @@ export function SettingsMatrix({
       <div
         data-slot="settings-matrix-header"
         aria-hidden
-        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] items-center gap-x-4 rounded-t-card border-b border-border bg-card px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
+        className="sticky top-0 z-10 -mt-1.5 hidden grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] items-center gap-x-4 rounded-t-card border-b border-border bg-surface px-5 pt-3.5 pb-2 text-xs font-medium text-muted-foreground @md/settings-matrix:grid"
       >
         <span className="min-w-0 truncate">{label}</span>
         {columns.map((column, index) => (
@@ -539,63 +735,66 @@ export function SettingsMatrix({
           <div
             key={row.id ?? rowIndex}
             data-slot="settings-matrix-row"
-            className="flex flex-col gap-3 px-5 py-3.5 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4"
+            data-divided=""
+            className="px-5"
           >
-            <div
-              data-slot="settings-matrix-label"
-              className="flex min-w-0 flex-col gap-0.5"
-            >
-              <span
-                id={`${rowId}-label`}
-                className="text-sm font-medium text-foreground"
+            <div className="row-divider flex flex-col gap-3 py-3.5 @md/settings-matrix:grid @md/settings-matrix:grid-cols-[minmax(0,1fr)_repeat(var(--settings-matrix-columns),calc(var(--spacing)*16))] @md/settings-matrix:items-center @md/settings-matrix:gap-x-4">
+              <div
+                data-slot="settings-matrix-label"
+                className="flex min-w-0 flex-col gap-0.5"
               >
-                {row.label}
-              </span>
-              {row.description != null ? (
-                <span className="text-xs leading-normal text-muted-foreground">
-                  {row.description}
+                <span
+                  id={`${rowId}-label`}
+                  className="text-sm font-medium text-foreground"
+                >
+                  {row.label}
                 </span>
-              ) : null}
-            </div>
-            <div
-              data-slot="settings-matrix-cells"
-              className="flex flex-wrap items-center gap-x-6 gap-y-2 @md/settings-matrix:contents"
-            >
-              {columns.map((column, columnIndex) => {
-                const cellId = `${rowId}-${columnIndex}`;
-                const disabled = Array.isArray(row.disabled)
-                  ? row.disabled[columnIndex] === true
-                  : row.disabled === true;
-                return (
-                  <label
-                    key={columnIndex}
-                    data-slot="settings-matrix-cell"
-                    className="flex items-center gap-2 @md/settings-matrix:justify-center"
-                  >
-                    <Switch
-                      aria-labelledby={`${rowId}-label ${cellId}`}
-                      checked={row.values[columnIndex] === true}
-                      disabled={disabled}
-                      // No handler, no change: say so rather than offer a switch that never moves.
-                      readOnly={!row.onChange}
-                      // Only a host with a handler gets one: a read-only matrix stays renderable
-                      // from a Server Component, which cannot hand a closure to a client leaf.
-                      onCheckedChange={
-                        row.onChange
-                          ? (checked) => row.onChange?.(columnIndex, checked)
-                          : undefined
-                      }
-                    />
-                    <span
-                      id={cellId}
-                      data-slot="settings-matrix-cell-label"
-                      className="text-sm @md/settings-matrix:sr-only"
+                {row.description != null ? (
+                  <span className="text-small text-muted-foreground">
+                    {row.description}
+                  </span>
+                ) : null}
+              </div>
+              <div
+                data-slot="settings-matrix-cells"
+                className="flex flex-wrap items-center gap-x-6 gap-y-2 @md/settings-matrix:contents"
+              >
+                {columns.map((column, columnIndex) => {
+                  const cellId = `${rowId}-${columnIndex}`;
+                  const disabled = Array.isArray(row.disabled)
+                    ? row.disabled[columnIndex] === true
+                    : row.disabled === true;
+                  return (
+                    <label
+                      key={columnIndex}
+                      data-slot="settings-matrix-cell"
+                      className="flex items-center gap-2 @md/settings-matrix:justify-center"
                     >
-                      {column}
-                    </span>
-                  </label>
-                );
-              })}
+                      <Switch
+                        aria-labelledby={`${rowId}-label ${cellId}`}
+                        checked={row.values[columnIndex] === true}
+                        disabled={disabled}
+                        // No handler, no change: say so rather than offer a switch that never moves.
+                        readOnly={!row.onChange}
+                        // Only a host with a handler gets one: a read-only matrix stays renderable
+                        // from a Server Component, which cannot hand a closure to a client leaf.
+                        onCheckedChange={
+                          row.onChange
+                            ? (checked) => row.onChange?.(columnIndex, checked)
+                            : undefined
+                        }
+                      />
+                      <span
+                        id={cellId}
+                        data-slot="settings-matrix-cell-label"
+                        className="text-sm @md/settings-matrix:sr-only"
+                      >
+                        {column}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
         );

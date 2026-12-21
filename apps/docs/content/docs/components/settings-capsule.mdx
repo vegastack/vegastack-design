@@ -1,0 +1,69 @@
+---
+title: Settings Capsule
+description: A settings group of one row, with round ends — Sign out, Delete account, or one toggle that stands alone.
+audience: public
+registry: settings-capsule
+status: stable
+since: 0.184.0
+a11y: one labelled row
+preview: settingsCapsule
+---
+
+## Install
+
+<InstallSteps name="settings-capsule" />
+
+## Usage
+
+```tsx
+import { SettingsCapsule } from "@/components/ui/settings-capsule";
+import { SettingsRow } from "@/components/ui/settings-row";
+
+<SettingsCapsule>
+  <SettingsRow
+    tone="destructive"
+    label="Delete account"
+    render={<button type="button" onClick={open} />}
+  />
+</SettingsCapsule>;
+```
+
+One [`SettingsRow`](/docs/components/settings-row) that stands alone: Sign out, Delete account, a
+status line. It is a `SettingsCard` with the overlay corner, so a single line reads as a capsule and
+the row's hover fill keeps the concentric corner. Two rows or more belong in a `SettingsCard`.
+
+## Anatomy
+
+<Anatomy name="settings-capsule" />
+
+## Examples
+
+### Sign out and Delete account
+
+Two capsules, each its own group, the destructive one in the destructive ink.
+
+<ComponentPreview
+  name="settingsCapsule"
+  file="components/preview/settings-capsule.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/settings-capsule.tsx"
+  name="SettingsCapsuleProps"
+/>
+
+## Accessibility
+
+- It adds no role; the row inside is named by its label.
+- A row that opens something is one link or button that covers the capsule.
+
+<StatesTested name="settings-capsule" />
+
+## Do / Don't
+
+<DoDont
+  do="End a page with a lone row in a capsule."
+  dont="Put a list of rows in one, or use it for a banner."
+/>

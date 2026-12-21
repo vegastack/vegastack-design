@@ -1,4 +1,4 @@
-// @vegastack illustration@0.183.0 sha256-mtCEJRhPfsYGcIwmltdUPEymLBnHL+MxfIOdE0x5koU=
+// @vegastack illustration@0.183.0 sha256-PzUEziOfzKtt0/1oFIi59tC2UveLOSMEKCMfjZaGrZg=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/illustration-art";
 
 /* ---
-`Illustration` draws one of VegaStack's hand-drawn illustrations (decision 27): ten sketches for empty
-states (`sketch-*`, roughened by one shared wobble filter, a soft accent fill 4px under the strokes),
+`Illustration` draws one of VegaStack's hand-drawn illustrations (decision 27): the sketches for empty
+and end states (`sketch-*`, roughened by one shared wobble filter, a soft accent fill 4px under the strokes),
 four check-in drawings (`checkin-*`) and three thread drawings (`thread-*`, ink with one accent stroke
 in the agent's colour). One ink in the foreground colour, one accent: the drawing's own tag hue, or
 `accent` to change it. The set is generated from `registry/illustrations/*.svg`
@@ -82,6 +82,12 @@ export interface IllustrationProps extends Omit<
    * @default the drawing's own tone
    */
   accent?: TagHue;
+  /**
+   * The drawing draws itself on once, from left to right, when it appears, then rests. For the one
+   * drawing of an empty or end state; with reduced motion the finished drawing shows at once.
+   * @default false
+   */
+  draw?: boolean;
 }
 
 /**
@@ -91,11 +97,13 @@ export interface IllustrationProps extends Omit<
  * @example
  * <Illustration name="sketch-inbox" />
  * <Illustration name="thread-result" size={40} />
+ * <Illustration name="sketch-people" draw />
  */
 export function Illustration({
   name,
   size = 150,
   accent,
+  draw = false,
   className,
   ...props
 }: IllustrationProps) {
@@ -106,7 +114,7 @@ export function Illustration({
     art.tone === "agent" ? undefined : (art.tone as TagHue | undefined);
   const tone = accent ?? ownTone;
   const thread = art.family === "thread";
-  return (
+  const drawing = (
     <svg
       data-slot="illustration"
       data-name={name}
@@ -209,5 +217,15 @@ export function Illustration({
         </>
       )}
     </svg>
+  );
+  if (!draw) return drawing;
+  return (
+    <span
+      data-slot="illustration-draw"
+      aria-hidden="true"
+      className="motion-draw inline-flex shrink-0"
+    >
+      {drawing}
+    </span>
   );
 }

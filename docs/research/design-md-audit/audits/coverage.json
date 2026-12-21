@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d8a05e0babe191f95a64f1f890dba7d2fde292516ed25f7586afe87c7b10a29e",
+  "contractSha256": "d9a03f1d7f6a65e0bbed9d82fce08540eb9a6f048b42b2f57ca1336dc96006f2",
   "inventory": {
-    "expected": 982,
-    "actual": 982,
-    "unique": 982
+    "expected": 990,
+    "actual": 990,
+    "unique": 990
   },
   "classes": {
-    "components": 370,
+    "components": 376,
     "animatedIcons": 467,
     "hooks": 17,
-    "blocks": 19,
+    "blocks": 20,
     "chartBlocks": 68,
-    "libs": 41
+    "libs": 42
   },
   "waves": {
     "Core controls": {
@@ -50,8 +50,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 64,
-      "actual": 64,
+      "expected": 67,
+      "actual": 67,
       "members": [
         "accent",
         "accent-scope",
@@ -63,9 +63,11 @@
         "calendar",
         "chip-input",
         "choice-card",
+        "choice-carousel",
         "color-picker",
         "combobox",
         "date-picker",
+        "day-toggle-group",
         "decision-line",
         "decisions-sent",
         "destination-picker",
@@ -103,6 +105,7 @@
         "search-input",
         "searchable-select",
         "select",
+        "settings-capsule",
         "settings-row",
         "sortable-list",
         "space-picker",
@@ -120,8 +123,8 @@
       ]
     },
     "Navigation/layout": {
-      "expected": 31,
-      "actual": 31,
+      "expected": 32,
+      "actual": 32,
       "members": [
         "accordion",
         "aspect-ratio",
@@ -149,6 +152,7 @@
         "route-tabs",
         "scope-tabs",
         "scroll-area",
+        "settings-account-card",
         "shell",
         "stepper",
         "table-of-contents",
@@ -306,12 +310,13 @@
       ]
     },
     "Content/marketing": {
-      "expected": 17,
-      "actual": 17,
+      "expected": 19,
+      "actual": 19,
       "members": [
         "alert",
         "audio-player",
         "code-block",
+        "connect-notice",
         "empty",
         "hero-panel",
         "hero-surface",
@@ -319,6 +324,7 @@
         "inline-chip",
         "item",
         "markdown-view",
+        "marquee",
         "media-dock",
         "media-player-controls",
         "page-header",
@@ -458,8 +464,8 @@
       ]
     },
     "Block": {
-      "expected": 19,
-      "actual": 87,
+      "expected": 20,
+      "actual": 88,
       "members": [
         "board-01",
         "chart-area-axes",
@@ -531,6 +537,7 @@
         "chart-tooltip-label-formatter",
         "chart-tooltip-label-none",
         "command-search-01",
+        "download-01",
         "email-kit",
         "feature-intro-01",
         "get-app-01",
@@ -1024,7 +1031,7 @@
       ]
     }
   },
-  "componentRoutes": 361,
-  "blockRoutes": 26,
+  "componentRoutes": 367,
+  "blockRoutes": 27,
   "modeledExemptions": 3
 }

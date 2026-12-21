@@ -749,7 +749,7 @@
       "name": "brand-logo",
       "type": "registry:ui",
       "title": "Brand Logo",
-      "description": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, light and dark, where the kit allows it; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
+      "description": "A provider, tool or connected app named by its own logo (ICO-11): its bundled official mark, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
       "categories": ["display"],
       "dependencies": [
         "@vegastack/design@^0.45.0",
@@ -766,6 +766,131 @@
           "path": "packages/ui/registry/ui/brand-logo-client.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-logo-client.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-mark-image.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-mark-image.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/gpt.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/gpt.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/claude-code.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/claude-code.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/claude.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/claude.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/cursor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/cursor.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/gemini.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/gemini.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/github.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/github.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/gmail.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/gmail.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-calendar.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-contacts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-contacts.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-docs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-docs.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-drive.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-drive.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-meet.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-meet.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-sheets.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-sheets.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google-slides.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google-slides.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/google.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/google.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/microsoft-teams.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/microsoft.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/microsoft.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/onedrive.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/onedrive.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/openai.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/openai.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/openrouter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/openrouter.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/outlook.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/outlook.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/perplexity.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/perplexity.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/slack.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/slack.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/brand-marks/zoom.tsx",
+          "type": "registry:ui",
+          "target": "@ui/brand-marks/zoom.tsx"
         }
       ],
       "meta": {
@@ -778,7 +903,7 @@
       "name": "connection-icon",
       "type": "registry:ui",
       "title": "Connection Icon",
-      "description": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server): a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
+      "description": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, an AI app, a custom MCP server): a built-in's bundled official mark, a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
       "categories": ["display"],
       "dependencies": ["lucide-react@^1.47.0", "@vegastack/design@^0.45.0"],
       "registryDependencies": [
@@ -1496,7 +1621,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "files": [
         {
           "path": "packages/ui/registry/ui/checkbox.tsx",
@@ -1720,7 +1845,8 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcut-keys"
+        "@vegastack/shortcut-keys",
+        "@vegastack/server-label"
       ],
       "files": [
         {
@@ -2465,6 +2591,30 @@
       "meta": {
         "whenToUse": "Selecting a single date, a date with a time of day (DateTimePicker: the calendar and the time in one popup, on the reader's clock), or a range (with optional Today/Last-7-days presets) from a popover. size=\"sm\" + variant=\"ghost\" is the inline row tier; clearable adds a clear control that returns focus to the trigger.",
         "whenNotToUse": "Free-form/partial dates (masked Input) or inline-only calendars (use Calendar directly).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "day-toggle-group",
+      "type": "registry:ui",
+      "title": "Day Toggle Group",
+      "description": "Days of the week as seven chips, the chosen ones filled. A day is its ISO number, 1 for Monday to 7 for Sunday; names come from the reader's language.",
+      "categories": ["form"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/toggle-group"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/day-toggle-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/day-toggle-group.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Working days, the days a schedule runs.",
+        "whenNotToUse": "Dates (DatePicker, Calendar).",
         "version": "0.183.0"
       }
     },
@@ -3261,6 +3411,27 @@
       }
     },
     {
+      "name": "server-label",
+      "type": "registry:lib",
+      "title": "Server Label",
+      "description": "A control's accessible name before hydration: the label ids a Field and a Label write at render, and the hook that points a Base UI control at them until Base UI reads its label.",
+      "categories": ["form"],
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/lib/server-label.ts",
+          "type": "registry:lib",
+          "target": "@lib/server-label.ts"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A form control built on Base UI that must carry its name in the server's HTML: spread useServerLabel(props) before its props.",
+        "whenNotToUse": "A control named by its own text or an aria-label; anything that never renders on the server.",
+        "version": "0.184.0"
+      }
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -3610,7 +3781,11 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": ["@vegastack/label", "@vegastack/separator"],
+      "registryDependencies": [
+        "@vegastack/label",
+        "@vegastack/separator",
+        "@vegastack/server-label"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/field.tsx",
@@ -14260,7 +14435,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "files": [
         {
           "path": "packages/ui/registry/ui/input.tsx",
@@ -15700,6 +15875,32 @@
       }
     },
     {
+      "name": "choice-carousel",
+      "type": "registry:ui",
+      "title": "Choice Carousel",
+      "description": "A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures.",
+      "categories": ["form"],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/choice-carousel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choice-carousel.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A theme, a density or a layout: a choice made by eye.",
+        "whenNotToUse": "Options that are words (ChoiceCard, RadioGroup, Select).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "agent-face-spec",
       "type": "registry:lib",
       "title": "Agent Face Spec",
@@ -15933,7 +16134,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": ["@vegastack/field"],
+      "registryDependencies": ["@vegastack/field", "@vegastack/server-label"],
       "files": [
         {
           "path": "packages/ui/registry/ui/radio-group.tsx",
@@ -16433,13 +16634,18 @@
       "name": "settings-row",
       "type": "registry:ui",
       "title": "Settings Row",
-      "description": "A borders-only settings layout — titled sections, bordered cards, label-plus-control rows whose controls share one width and right edge (controlSize), and a settings × channels switch matrix with its column names once.",
+      "description": "Settings as titled sections of cards: label-plus-control rows on one right edge with inset dividers, inline label rows, whole rows that open a page or act (destructive in red), a footnote under a section, a loading card, and a settings × channels switch matrix.",
       "categories": ["layout"],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": ["@vegastack/card", "@vegastack/switch"],
+      "registryDependencies": [
+        "@vegastack/card",
+        "@vegastack/skeleton",
+        "@vegastack/switch"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/settings-row.tsx",
@@ -16450,6 +16656,54 @@
       "meta": {
         "whenToUse": "Settings/preferences screens — titled sections, bordered cards, label/description + control rows, and a rows × channels matrix (Push / Email) of switches.",
         "whenNotToUse": "Free-form content surfaces (Card), data tables, or complex multi-field forms.",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "settings-capsule",
+      "type": "registry:ui",
+      "title": "Settings Capsule",
+      "description": "A settings group of one row, with round ends: Sign out, Delete account, a status line. A SettingsCard with the overlay corner.",
+      "categories": ["layout"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/settings-row"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/settings-capsule.tsx",
+          "type": "registry:ui",
+          "target": "@ui/settings-capsule.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "One settings row that stands alone at the end of a page.",
+        "whenNotToUse": "Two rows or more (SettingsCard).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "settings-account-card",
+      "type": "registry:ui",
+      "title": "Settings Account Card",
+      "description": "Who is signed in, at the top of the settings column: avatar, name and email (or the workspace), one row that opens the profile and shows when it is the open page.",
+      "categories": ["navigation"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/person-avatar"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/settings-account-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/settings-account-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The first row of a settings column, and of the phone's settings list.",
+        "whenNotToUse": "A person in a list (PersonName, UserItem) or a person's details (PersonCard).",
         "version": "0.183.0"
       }
     },
@@ -17078,7 +17332,7 @@
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
-      "description": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
+      "description": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it. MeterRow is the same as one row of a settings card.",
       "categories": ["display"],
       "dependencies": [
         "@vegastack/design@^0.45.0",
@@ -17604,7 +17858,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "files": [
         {
           "path": "packages/ui/registry/ui/switch.tsx",
@@ -17858,7 +18112,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "files": [
         {
           "path": "packages/ui/registry/ui/textarea.tsx",
@@ -24271,6 +24525,30 @@
       }
     },
     {
+      "name": "connect-notice",
+      "type": "registry:ui",
+      "title": "Connect Notice",
+      "description": "The one page of every connect flow: two marks joined by a dotted line (or a drawing), a serif title that reads as the question or the outcome, one line, what it covers, and full-width actions.",
+      "categories": ["feedback"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/logo", "@vegastack/vegastack-mark"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/connect-notice.tsx",
+          "type": "registry:ui",
+          "target": "@ui/connect-notice.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "An app asking for access, a sign-in hand-off, connecting an account, an expired or cancelled link.",
+        "whenNotToUse": "A dialog inside the app (Dialog), an empty list (Empty).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "record-menu",
       "type": "registry:ui",
       "title": "Record Menu",
@@ -24804,6 +25082,51 @@
       }
     },
     {
+      "name": "download-01",
+      "type": "registry:block",
+      "title": "Download 01",
+      "description": "The public download page: a moving hero that leads with the visitor's platform and one large button, every platform on two cards, a QR code, and a link by email for signed-in people.",
+      "categories": ["download", "marketing"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/hero-surface",
+        "@vegastack/kbd",
+        "@vegastack/qr-code"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "type": "registry:component",
+          "target": "app/download-01/components/download-page.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/download-01/components/email-link.tsx",
+          "type": "registry:component",
+          "target": "app/download-01/components/email-link.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/download-01/components/app-picture.tsx",
+          "type": "registry:component",
+          "target": "app/download-01/components/app-picture.tsx"
+        },
+        {
+          "path": "packages/ui/registry/blocks/download-01/page.tsx",
+          "type": "registry:page",
+          "target": "app/download-01/page.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A public page to get the apps, led by the visitor's platform.",
+        "whenNotToUse": "An in-app settings row for one installer (SettingsRow).",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "icon-tile",
       "type": "registry:ui",
       "title": "Icon Tile",
@@ -24856,7 +25179,7 @@
       "name": "illustration",
       "type": "registry:ui",
       "title": "Illustration",
-      "description": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
+      "description": "VegaStack's hand-drawn illustrations: fourteen sketches for empty and end states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour; `draw` lets one draw itself on once.",
       "categories": ["data"],
       "dependencies": [
         "@vegastack/design@^0.45.0",
@@ -25262,6 +25585,30 @@
       "meta": {
         "whenToUse": "Any search or filter box.",
         "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
+        "version": "0.183.0"
+      }
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "A row that drifts slowly and never ends, for the apps you can connect. It stops under the pointer, the focus and off screen; under reduced motion it is one wrapped, still row.",
+      "categories": ["marketing"],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/marquee.tsx",
+          "type": "registry:ui",
+          "target": "@ui/marquee.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A row of logos beside a first connection.",
+        "whenNotToUse": "Content someone must read in order, or a list to pick from (a grid).",
         "version": "0.183.0"
       }
     }

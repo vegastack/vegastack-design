@@ -27,14 +27,15 @@ family; don't invent a new one.
 **Names are namespaced by family**: `sketch-<subject>`, `checkin-<moment>`, `thread-<kind>`. Two
 drawings of one idea in two families are two names (`checkin-question`, `thread-question`).
 
-The set (17): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
-`sketch-search`, `sketch-permission`, `sketch-connect`, `sketch-sales`, `sketch-spaces`;
+The set (21): `sketch-tasks`, `sketch-inbox`, `sketch-library`, `sketch-recordings`, `sketch-agent`,
+`sketch-search`, `sketch-permission`, `sketch-connect`, `sketch-sales`, `sketch-spaces`,
+`sketch-people`, `sketch-disconnected`, `sketch-expired`, `sketch-cancelled`;
 `checkin-morning`, `checkin-evening`, `checkin-done`, `checkin-question`; `thread-brief`,
 `thread-result`, `thread-question`.
 
 **Tones** (`data-tone` on the root, one tag hue): tasks green · inbox blue · library orange ·
 recordings pink · agent purple · search cyan · permission blue · connect lime · sales orange ·
-spaces magenta; check-in morning orange · evening purple · done green · question blue. Thread
+spaces magenta · people orange · disconnected red · expired yellow · cancelled purple; check-in morning orange · evening purple · done green · question blue. Thread
 drawings carry `data-tone="agent"`: their accent is the agent's own colour, so a thread has one
 colour, not three.
 

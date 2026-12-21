@@ -52,6 +52,7 @@
     "./hero.dart": "./dist/hero.dart",
     "./contract.g.dart": "./dist/contract.g.dart",
     "./illustrations.g.dart": "./dist/illustrations.g.dart",
+    "./brand_marks.g.dart": "./dist/brand_marks.g.dart",
     "./haptics.dart": "./dist/haptics.dart",
     "./phone-manifest.json": "./dist/phone-manifest.json",
     "./package.json": "./package.json"

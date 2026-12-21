@@ -1,10 +1,12 @@
-// @vegastack checkbox@0.183.0 sha256-EMyjOGEqHfkT7Osgooajl5JT9Io0MCEvWk4vFOeIGbM=
+// @vegastack checkbox@0.183.0 sha256-ynSoc1CrPNu5MqCrnJXjdcdBpBY5I41/tRJnjjbIZqU=
 
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "@vegastack/design";
 import { CheckIcon, MinusIcon } from "lucide-react";
+
+import { useServerLabel } from "@/lib/server-label";
 
 function Checkbox({
   className,
@@ -16,6 +18,8 @@ function Checkbox({
 }) {
   return (
     <CheckboxPrimitive.Root
+      // A11Y-16: named on the server too, before Base UI reads the label.
+      {...useServerLabel(props)}
       data-slot="checkbox"
       data-shape={shape}
       className={cn(

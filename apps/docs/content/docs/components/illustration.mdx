@@ -48,6 +48,17 @@ stroke in the agent's colour (`--agent`, else the unread blue), never three colo
   file="components/preview/illustration.tsx"
 />
 
+### Drawing itself on
+
+`draw` uncovers the drawing once, from left to right, when it appears; then it rests. Use it for the
+one drawing of an empty or end state, never in a list. With reduced motion the finished drawing shows
+at once. Only transforms move.
+
+<ComponentPreview
+  name="illustrationDraw"
+  file="components/preview/illustration.tsx"
+/>
+
 ## API Reference
 
 <ApiTable

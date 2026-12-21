@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
+import { Button } from "@/components/ui/button";
 import { Illustration } from "@/components/ui/illustration";
 
 const SKETCHES = [
@@ -15,9 +16,13 @@ const SKETCHES = [
   "sketch-connect",
   "sketch-sales",
   "sketch-spaces",
+  "sketch-people",
+  "sketch-disconnected",
+  "sketch-expired",
+  "sketch-cancelled",
 ] as const;
 
-/** The ten sketches: each empty state's art, in its own tone. */
+/** The sketches: each empty or end state's art, in its own tone. */
 export function illustration(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-5 gap-6">
@@ -46,6 +51,27 @@ export function illustrationLineArt(): ReactNode {
         <Illustration name="thread-result" size={40} />
         <Illustration name="thread-question" size={40} />
       </span>
+    </Wrapper>
+  );
+}
+
+/** Draws itself on once, then rests; Draw again remounts it. */
+function DrawDemo(): ReactNode {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <Illustration key={run} name="sketch-people" draw />
+      <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>
+        Draw again
+      </Button>
+    </div>
+  );
+}
+
+export function illustrationDraw(): ReactNode {
+  return (
+    <Wrapper>
+      <DrawDemo />
     </Wrapper>
   );
 }

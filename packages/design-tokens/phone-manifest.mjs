@@ -97,6 +97,10 @@ export function writePhoneManifest(version) {
     add("dir", "dist/illustrations", "assets/illustrations");
   if (existsSync("dist/illustrations.g.dart"))
     add("dart", "dist/illustrations.g.dart", "lib/ds/illustrations.g.dart");
+  // P71: the bundled brand marks and the list of them.
+  if (existsSync("dist/brands")) add("dir", "dist/brands", "assets/brands");
+  if (existsSync("dist/brand_marks.g.dart"))
+    add("dart", "dist/brand_marks.g.dart", "lib/ds/brand_marks.g.dart");
 
   mkdirSync("dist/phone", { recursive: true });
   for (const [from, to, dest] of COPIED) {

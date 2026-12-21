@@ -1,6 +1,11 @@
-// @vegastack chart-csv@0.154.0 sha256-HVIxGaJGSrJd2T08VByMsfQ5WBjyk5NQduqfewZLi6g=
+// @vegastack chart-csv@0.154.0 sha256-0T1e4AebvahmUsgopEiF+OYhCaHz1+yk8mzrwrIUQxA=
 
-import { effectiveFormats, type ChartValueFormat } from "@/lib/chart-check";
+import {
+  chartFormatName,
+  effectiveFormats,
+  type ChartFormat,
+  type ChartValueFormat,
+} from "@/lib/chart-check";
 import type { ChartCell, ChartPayload } from "@/lib/chart-spec";
 
 /**
@@ -69,10 +74,15 @@ const UNIT_SUFFIX: Partial<Record<ChartValueFormat, string>> = {
   percent: " (%)",
 };
 
-function numberCell(
-  value: number,
-  format: ChartValueFormat | undefined,
-): string {
+/** What a column's header says of its unit: " (USD)" for money, in any currency. */
+const unitSuffix = (format: ChartFormat | undefined): string =>
+  !format
+    ? ""
+    : typeof format === "string"
+      ? (UNIT_SUFFIX[format] ?? "")
+      : ` (${format.currency})`;
+
+function numberCell(value: number, format: ChartFormat | undefined): string {
   switch (format) {
     case "usd":
       return microUsdDecimal(value);
@@ -107,12 +117,9 @@ export function chartCsv(payload: ChartPayload): string {
   const header = fields.map((f) => {
     const col = columns.get(f);
     const format = col?.type === "number" ? formatOf(f) : undefined;
-    return csvCell(
-      `${col?.label ?? f}${(format && UNIT_SUFFIX[format]) ?? ""}`,
-      {
-        text: true,
-      },
-    );
+    return csvCell(`${col?.label ?? f}${unitSuffix(format)}`, {
+      text: true,
+    });
   });
   const lines = [header.join(",")];
   const UNITS = new Set<unknown>([
@@ -136,7 +143,7 @@ export function chartCsv(payload: ChartPayload): string {
         .map((f) => {
           if (unitField && f === unitField && perCard.size)
             return csvCell(
-              rowUnit ?? cardUnit(spec.kind === "stats" ? spec.y : f),
+              chartFormatName(cardUnit(spec.kind === "stats" ? spec.y : f)),
               {
                 text: true,
               },

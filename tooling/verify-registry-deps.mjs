@@ -124,7 +124,8 @@ function registrySpecifier(specifier, path = "") {
       ? sibling
       : undefined;
   }
-  return /^@\/(?:components\/ui|lib)\/([a-z0-9-]+)(?:\/|$)/.exec(
+  // A file in an item's own folder (`brand-marks/gmail`) goes by its name, as `owner` lists it.
+  return /^@\/(?:components\/ui|lib)\/(?:[a-z0-9-]+\/)?([a-z0-9-]+)$/.exec(
     specifier,
   )?.[1];
 }
@@ -352,6 +353,23 @@ function selfTest() {
       checkRegistryDeps({
         registry: registry(["@vegastack/picker"]),
         readSource,
+      }).problems.length === 0,
+    );
+    claim(
+      "an item's own folder of files needs no dependency on itself",
+      checkRegistryDeps({
+        registry: {
+          items: [
+            {
+              name: "logo",
+              files: [{ path: "ui/logo.tsx" }, { path: "ui/marks/acme.tsx" }],
+            },
+          ],
+        },
+        readSource: (path) =>
+          path === "ui/logo.tsx"
+            ? 'const M = () => import("@/components/ui/marks/acme");\n'
+            : "export default 1;\n",
       }).problems.length === 0,
     );
     claim(

@@ -3854,10 +3854,10 @@ and its `.vs-marketing` selectors, the marketing tokens and every marketing lint
 One library: **lucide** (functional line icons), the lucide-animated mirrors for motion, and `thesvg`
 for brand glyphs — through `Icon` / `BrandIcon`. A brand named in a list or picker (a model
 provider, a coding tool, a connected app) is a `BrandLogo`, the way integrations pages show one
-(ICO-11): the provider's official mark from its own brand kit, unaltered, in its own colours and
-its kit's light or dark file, where the kit lets an app show it; else the provider's own site icon
-through the host's favicon route; else its first letter. Each mark's source and licence clause sit
-beside it, and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
+(ICO-11): the provider's official mark, unaltered, in its own colours and with its light or dark file,
+bundled with the system and loaded only where it is drawn; else the provider's own site icon through
+the host's favicon route; else its first letter. Each mark's source sits in its own file
+(`registry/brand-marks/`), and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
 `size-3.5`, `size-4`) sitting on the control tier that carries them; never pass `size`/`width`/
 `height` to a lucide component. Stroke 1.5–2px, always `currentColor`, so an icon inherits text
 colour and every state. Never inline an ad-hoc `<svg>` as an icon, and never mix icon libraries.

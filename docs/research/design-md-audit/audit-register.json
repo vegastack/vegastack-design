@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d8a05e0babe191f95a64f1f890dba7d2fde292516ed25f7586afe87c7b10a29e",
+  "contractSha256": "d9a03f1d7f6a65e0bbed9d82fce08540eb9a6f048b42b2f57ca1336dc96006f2",
   "expectedCounts": {
-    "totalRegistryItems": 982,
-    "components": 370,
+    "totalRegistryItems": 990,
+    "components": 376,
     "animatedIcons": 467,
     "hooks": 17,
-    "blocks": 19,
-    "libs": 41,
+    "blocks": 20,
+    "libs": 42,
     "chartBlocks": 68
   },
   "records": [
@@ -355,7 +355,32 @@
       "family": "display",
       "sourceFiles": [
         "packages/ui/registry/ui/brand-logo.tsx",
-        "packages/ui/registry/ui/brand-logo-client.tsx"
+        "packages/ui/registry/ui/brand-logo-client.tsx",
+        "packages/ui/registry/ui/brand-mark-image.tsx",
+        "packages/ui/registry/ui/brand-marks/gpt.tsx",
+        "packages/ui/registry/ui/brand-marks/claude-code.tsx",
+        "packages/ui/registry/ui/brand-marks/claude.tsx",
+        "packages/ui/registry/ui/brand-marks/cursor.tsx",
+        "packages/ui/registry/ui/brand-marks/gemini.tsx",
+        "packages/ui/registry/ui/brand-marks/github.tsx",
+        "packages/ui/registry/ui/brand-marks/gmail.tsx",
+        "packages/ui/registry/ui/brand-marks/google-calendar.tsx",
+        "packages/ui/registry/ui/brand-marks/google-contacts.tsx",
+        "packages/ui/registry/ui/brand-marks/google-docs.tsx",
+        "packages/ui/registry/ui/brand-marks/google-drive.tsx",
+        "packages/ui/registry/ui/brand-marks/google-meet.tsx",
+        "packages/ui/registry/ui/brand-marks/google-sheets.tsx",
+        "packages/ui/registry/ui/brand-marks/google-slides.tsx",
+        "packages/ui/registry/ui/brand-marks/google.tsx",
+        "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
+        "packages/ui/registry/ui/brand-marks/microsoft.tsx",
+        "packages/ui/registry/ui/brand-marks/onedrive.tsx",
+        "packages/ui/registry/ui/brand-marks/openai.tsx",
+        "packages/ui/registry/ui/brand-marks/openrouter.tsx",
+        "packages/ui/registry/ui/brand-marks/outlook.tsx",
+        "packages/ui/registry/ui/brand-marks/perplexity.tsx",
+        "packages/ui/registry/ui/brand-marks/slack.tsx",
+        "packages/ui/registry/ui/brand-marks/zoom.tsx"
       ],
       "docsSlug": "/docs/components/brand-logo",
       "contractStatus": "reconciled"
@@ -903,6 +928,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "choice-carousel",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/choice-carousel.tsx"
+      ],
+      "docsSlug": "/docs/components/choice-carousel",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "cited-list",
       "inventoryClass": "component",
       "wave": "AI/chat",
@@ -1133,6 +1169,17 @@
         "packages/ui/registry/ui/date-range-picker.tsx"
       ],
       "docsSlug": "/docs/components/date-picker",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "day-toggle-group",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "form",
+      "sourceFiles": [
+        "packages/ui/registry/ui/day-toggle-group.tsx"
+      ],
+      "docsSlug": "/docs/components/day-toggle-group",
       "contractStatus": "reconciled"
     },
     {
@@ -2649,6 +2696,28 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "settings-capsule",
+      "inventoryClass": "component",
+      "wave": "Forms/editing",
+      "family": "layout",
+      "sourceFiles": [
+        "packages/ui/registry/ui/settings-capsule.tsx"
+      ],
+      "docsSlug": "/docs/components/settings-capsule",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "settings-account-card",
+      "inventoryClass": "component",
+      "wave": "Navigation/layout",
+      "family": "navigation",
+      "sourceFiles": [
+        "packages/ui/registry/ui/settings-account-card.tsx"
+      ],
+      "docsSlug": "/docs/components/settings-account-card",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "preview-card",
       "inventoryClass": "component",
       "wave": "Data display",
@@ -3775,6 +3844,17 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "connect-notice",
+      "inventoryClass": "component",
+      "wave": "Content/marketing",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/connect-notice.tsx"
+      ],
+      "docsSlug": "/docs/components/connect-notice",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "record-menu",
       "inventoryClass": "component",
       "wave": "Overlays",
@@ -4126,6 +4206,17 @@
         "packages/ui/registry/ui/search-field.tsx"
       ],
       "docsSlug": "/docs/components/search-field",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "marquee",
+      "inventoryClass": "component",
+      "wave": "Content/marketing",
+      "family": "marketing",
+      "sourceFiles": [
+        "packages/ui/registry/ui/marquee.tsx"
+      ],
+      "docsSlug": "/docs/components/marquee",
       "contractStatus": "reconciled"
     },
     {
@@ -9698,6 +9789,20 @@
       "contractStatus": "reconciled"
     },
     {
+      "name": "download-01",
+      "inventoryClass": "block",
+      "wave": "Block",
+      "family": "starter-block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+        "packages/ui/registry/blocks/download-01/components/email-link.tsx",
+        "packages/ui/registry/blocks/download-01/components/app-picture.tsx",
+        "packages/ui/registry/blocks/download-01/page.tsx"
+      ],
+      "docsSlug": "/docs/blocks/download-01",
+      "contractStatus": "reconciled"
+    },
+    {
       "name": "chart-area-axes",
       "inventoryClass": "chart-block",
       "wave": "Block",
@@ -10596,6 +10701,17 @@
       "family": "lib",
       "sourceFiles": [
         "packages/ui/registry/lib/add-row.ts"
+      ],
+      "docsSlug": "/docs/guides/components",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "server-label",
+      "inventoryClass": "lib",
+      "wave": "Libs",
+      "family": "lib",
+      "sourceFiles": [
+        "packages/ui/registry/lib/server-label.ts"
       ],
       "docsSlug": "/docs/guides/components",
       "contractStatus": "reconciled"

@@ -76,6 +76,17 @@ overflowing copy is clamped at three line budgets below.
   file="components/preview/truncated-text.tsx"
 />
 
+### Cut in the middle
+
+`position="middle"` keeps both ends: an address keeps its domain ("ma…@aster.in"), anything else its
+last characters, such as a file's extension. It takes a string on one line. Assistive technology reads
+the whole string.
+
+<ComponentPreview
+  name="truncatedTextMiddle"
+  file="components/preview/truncated-text.tsx"
+/>
+
 ### IconText
 
 `IconText` lays out a fixed leading icon, a truncating label, and an optional

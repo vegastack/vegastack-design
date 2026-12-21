@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AtSign, Bell, Mail } from "lucide-react";
+import { AtSign, Bell, Mail, MonitorSmartphone, Palmtree } from "lucide-react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/settings-row` (dogfoods the registry) → auto-scanned.
 import {
   SettingsCard,
   SettingsCardContent,
+  SettingsCardSkeleton,
   SettingsMatrix,
   SettingsRow,
   SettingsSection,
@@ -423,6 +424,75 @@ export function settingsCardContent(): ReactNode {
           <Switch defaultChecked aria-label="Weekend digest" />
         </SettingsRow>
       </SettingsCard>
+    </Wrapper>
+  );
+}
+
+/** Rows that open a page, a pick-list or an action: the whole row is the target. */
+export function settingsRowPress(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsSection
+        titleAs="h2"
+        title="Account"
+        className="mx-auto w-full max-w-md"
+        footnote={
+          <>
+            Security emails always send. <a href="#learn">Learn more</a>
+          </>
+        }
+      >
+        <SettingsCard>
+          <SettingsRow
+            lead={<MonitorSmartphone />}
+            label="Devices"
+            description="Where you're signed in."
+            meta="3"
+            href="#devices"
+          />
+          <SettingsRow
+            lead={<Palmtree />}
+            label="Time zone"
+            meta="India (IST)"
+            affordance="menu"
+            render={<button type="button" />}
+          />
+          <SettingsRow label="Your words" meta="14" href="#words" />
+          <SettingsRow
+            tone="destructive"
+            label="Delete account"
+            render={<button type="button" />}
+          />
+        </SettingsCard>
+      </SettingsSection>
+    </Wrapper>
+  );
+}
+
+/** A muted label in a fixed column, the value beside it. */
+export function settingsRowInline(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsCard className="mx-auto w-full max-w-md">
+        <SettingsRow layout="inline" label="Name" controlId="inline-name">
+          <Input id="inline-name" defaultValue="Manoj Kumar" />
+        </SettingsRow>
+        <SettingsRow layout="inline" label="Email">
+          <span className="truncate">mk@aster.in</span>
+        </SettingsRow>
+        <SettingsRow layout="inline" label="Role">
+          Admin
+        </SettingsRow>
+      </SettingsCard>
+    </Wrapper>
+  );
+}
+
+/** The card while its rows load. */
+export function settingsCardSkeleton(): ReactNode {
+  return (
+    <Wrapper className="block bg-background">
+      <SettingsCardSkeleton rows={3} className="mx-auto w-full max-w-md" />
     </Wrapper>
   );
 }

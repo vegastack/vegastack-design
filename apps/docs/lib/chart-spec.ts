@@ -1,4 +1,4 @@
-// @vegastack chart-spec@0.158.2 sha256-G/WH0OnzowZfcTFwSbQz1gUS5wqC9+xBnnIDraRW/hQ=
+// @vegastack chart-spec@0.158.2 sha256-wEK2DcVoQydUZ4RVMg1Gb+9ge4Ve7s7IDxixFJk6Gxs=
 
 import { z } from "zod";
 
@@ -37,6 +37,8 @@ import { z } from "zod";
 import {
   CHART_BASES,
   CHART_COLUMN_TYPES,
+  CHART_CURRENCY_CHARS,
+  CHART_CURRENCY_ERROR,
   CHART_DATE_FORMATS,
   CHART_FIELD_PATTERN,
   CHART_LIMITS,
@@ -70,6 +72,8 @@ export {
 export type {
   ChartBasis,
   ChartColumnType,
+  ChartCurrencyFormat,
+  ChartFormat,
   ChartIssue,
   ChartKind,
   ChartResult,
@@ -113,6 +117,20 @@ const seriesItem = z
   })
   .strict();
 
+const currencyFormat = z
+  .object({
+    kind: z.literal("currency"),
+    currency: z
+      .string()
+      .trim()
+      // A code that breaks a rule ends there, so the union reports one issue at the format.
+      .min(1, { abort: true })
+      .max(CHART_CURRENCY_CHARS, { abort: true })
+      .regex(CHART_ONE_LINE, { error: "One line, no line breaks", abort: true })
+      .describe('The ISO 4217 code ("INR"); values are in its own units'),
+  })
+  .strict();
+
 const compare = z
   .object({
     field: field.describe(
@@ -143,7 +161,9 @@ const base = {
       "The takeaway in one sentence; also the accessible description and the text-only fallback",
     ),
   format: z
-    .enum(CHART_NUMBER_FORMATS)
+    .union([z.enum(CHART_NUMBER_FORMATS), currencyFormat], {
+      error: `A format is one of ${CHART_NUMBER_FORMATS.join(", ")}, or ${CHART_CURRENCY_ERROR}`,
+    })
     .optional()
     .describe(
       "How the values read; must match the columns' own unit when they declare one",
@@ -321,10 +341,12 @@ export const ChartColumnSchema = z
     label: label.describe("The column's name for people"),
     type: z.enum(CHART_COLUMN_TYPES),
     format: z
-      .enum(CHART_VALUE_FORMATS)
+      .union([z.enum(CHART_VALUE_FORMATS), currencyFormat], {
+        error: `A format is one of ${CHART_VALUE_FORMATS.join(", ")}, or ${CHART_CURRENCY_ERROR}`,
+      })
       .optional()
       .describe(
-        "The unit: a number format on a number column, a date format on a date column",
+        "The unit: a number format or a currency on a number column, a date format on a date column",
       ),
   })
   .strict();
@@ -510,7 +532,13 @@ function withPortableRules(
     column.allOf = [
       {
         if: { properties: { type: { const: "number" } } },
-        then: { properties: { format: { enum: [...CHART_NUMBER_FORMATS] } } },
+        then: {
+          properties: {
+            format: {
+              anyOf: [{ enum: [...CHART_NUMBER_FORMATS] }, { type: "object" }],
+            },
+          },
+        },
       },
       {
         if: { properties: { type: { const: "date" } } },
@@ -630,6 +658,47 @@ export const CHART_FIXTURES: readonly {
       rows: [{ day: "2027-01-01", assigned: 1.5, previous: 1 }],
     })),
     issues: ["rows[0].assigned"],
+  },
+  {
+    name: "a currency column, in fractions of its own units",
+    payload: fx((p) => ({
+      ...p,
+      columns: p.columns.map((c) =>
+        c.field === "cost"
+          ? { ...c, format: { kind: "currency" as const, currency: "INR" } }
+          : c,
+      ),
+      spec: { ...p.spec, y: "cost" },
+      rows: [{ day: "2027-01-01", assigned: 1, cost: 1.25 }],
+    })),
+    issues: [],
+  },
+  {
+    name: "two currencies on one axis",
+    payload: fx((p) => ({
+      ...p,
+      columns: p.columns.map((c) =>
+        c.field === "cost" || c.field === "stored"
+          ? {
+              ...c,
+              format: {
+                kind: "currency" as const,
+                currency: c.field === "cost" ? "INR" : "USD",
+              },
+            }
+          : c,
+      ),
+      spec: { ...p.spec, y: "cost", compare: { field: "stored" } },
+    })),
+    issues: ["spec"],
+  },
+  {
+    name: "a currency without its code",
+    payload: fx((p) => ({
+      ...p,
+      spec: { ...p.spec, format: { kind: "currency" } as never },
+    })),
+    issues: ["spec.format"],
   },
   {
     name: "an impossible day",

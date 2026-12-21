@@ -1,0 +1,98 @@
+---
+title: Choice Carousel
+description: A few looks to choose between, each a small picture with its name under it.
+audience: public
+registry: choice-carousel
+status: stable
+since: 0.184.0
+a11y: radio group of named pictures
+preview: choiceCarousel
+---
+
+## Install
+
+<InstallSteps name="choice-carousel" />
+
+## Usage
+
+```tsx
+import { ChoiceCarousel, ThemePreview } from "@/components/ui/choice-carousel";
+
+<ChoiceCarousel
+  aria-label="Theme"
+  value={theme}
+  onValueChange={setTheme}
+  options={[
+    {
+      value: "system",
+      label: "System",
+      preview: <ThemePreview theme="system" />,
+    },
+    { value: "light", label: "Light", preview: <ThemePreview theme="light" /> },
+    { value: "dark", label: "Dark", preview: <ThemePreview theme="dark" /> },
+  ]}
+/>;
+```
+
+A choice made by eye: the theme, a density, a layout. It is one radio group, so the arrow keys move
+the choice; when the pictures don't fit, the row scrolls with a snap. `ThemePreview` draws the three
+theme pictures, the same in light and dark. Options that are words take
+[`ChoiceCard`](/docs/components/choice-card).
+
+<ComponentPreview
+  name="choiceCarousel"
+  file="components/preview/choice-carousel.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="choice-carousel" />
+
+## Examples
+
+### Many options
+
+More pictures than fit scroll sideways; a disabled one stays in place.
+
+<ComponentPreview
+  name="choiceCarouselMany"
+  file="components/preview/choice-carousel.tsx"
+/>
+
+## API Reference
+
+### ChoiceCarousel
+
+<ApiTable
+  path="../../packages/ui/registry/ui/choice-carousel.tsx"
+  name="ChoiceCarouselProps"
+/>
+
+### ChoiceCarouselO
+
+<ApiTable
+  path="../../packages/ui/registry/ui/choice-carousel.tsx"
+  name="ChoiceCarouselOption"
+/>
+
+### ThemePreview
+
+<ApiTable
+  path="../../packages/ui/registry/ui/choice-carousel.tsx"
+  name="ThemePreviewProps"
+/>
+
+## Accessibility
+
+- `role="radiogroup"`: name it with `aria-label` or `aria-labelledby`. Each option is a radio named by its `label`; the picture is decorative.
+- <kbd>Tab</kbd> reaches the chosen option; the arrow keys move and choose.
+- The choice shows as a check and a border, never by colour alone.
+
+<StatesTested name="choice-carousel" />
+
+## Do / Don't
+
+<DoDont
+  do="Show what each choice looks like."
+  dont="Use pictures for options that are only words."
+/>
