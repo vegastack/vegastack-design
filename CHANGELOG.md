@@ -9,6 +9,19 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.184.0] — December 21, 2026
+
+<!-- assembled from 1 changeset: 1a3fd9712a16 -->
+
+### 🧩 New components
+
+- **Draft Block** adds optional file IDs, supporting text, upload progress and independently accessible file actions, plus an Add files slot for editable email drafts.
+  [`07cb333`](https://github.com/VegaStack/vegastack-design/commit/07cb333)
+
+### 📦 npm
+
+- The design-system registry (`@vegastack/ui`) bumps 0.183.1 → 0.184.0.
+
 ## [0.183.1] — December 20, 2026
 
 <!-- assembled from 1 changeset: 2045e243cc2f -->
