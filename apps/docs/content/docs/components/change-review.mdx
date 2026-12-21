@@ -1,0 +1,179 @@
+---
+title: Change Review
+description: What a change to many records will do, in tabs with counts, with the decisions it needs, drawn from data.
+audience: public
+registry: change-review
+status: stable
+since: 0.184.0
+a11y: APG tabs; each row's answers are a named group
+preview: changeReview
+---
+
+## Install
+
+<InstallSteps name="change-review" />
+
+## Usage
+
+```tsx
+import {
+  ChangeReview,
+  ChangeReviewStatus,
+} from "@/components/ui/change-review";
+
+<DialogBody>
+  <ChangeReview
+    loading={!impact}
+    held={applying}
+    notices={impact.notices}
+    tabs={[
+      { id: "changing", label: "Changing", count: 4, groups: impact.changing },
+      { id: "outdated", label: "Outdated", count: 1, groups: impact.outdated },
+      { id: "unchanged", label: "Unchanged", count: 1, groups: impact.same },
+    ]}
+    onAnswer={setAnswer}
+    onFieldChange={setValue}
+  />
+</DialogBody>
+<DialogFooter>
+  <ChangeReviewStatus state={state} onRetry={check} />
+  <Button variant="ghost" onClick={close}>Cancel</Button>
+  <Button disabled={!ready} loading={applying}>Apply 4 changes</Button>
+</DialogFooter>;
+```
+
+The last step before a change that touches many records: an edited family, a generate run, a bulk edit.
+It shows what will change, what goes out of date and what stays, and asks for the decisions only a
+person can make. The host keeps the answers, reads the impact again after each one and passes the new
+tabs back. The buttons are the host's own, beside `ChangeReviewStatus`.
+
+<ComponentPreview
+  name="changeReview"
+  file="components/preview/change-review.tsx"
+/>
+
+## Scope
+
+- Owns: the tabs and which one is open, the rows and their controls, the notices, mounting long lists
+  a page at a time, and where focus goes when an answer moves its row to another tab.
+- Does not own: the answers, what they lead to, the dialog or page around it, its buttons.
+- An agent's proposed tasks and pages in a thread are a [Review Block](/docs/components/review-block);
+  two versions of one text are a [Diff View](/docs/components/diff-view).
+
+## Anatomy
+
+<Anatomy name="change-review" />
+
+## How a change maps to it
+
+| The change has                                      | Pass                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| A value that can be updated or kept                 | `answers` and `value` on the row; more than three become a select    |
+| A value to choose or type                           | `field` (`choice`, `text` or `number`), `clearLabel` to leave it     |
+| One value for all, or one each                      | `answers` for the choice, then `field`, or the versions in `rows`    |
+| A change with nothing to decide                     | `change` for before and after, `fixed` for what happens              |
+| A row that appeared since the review opened         | `isNew`, with `value: null` so nothing is answered for the person    |
+| An answer still missing                             | `missing`, and `tag` to say it ("Required")                          |
+| Something that stops the change, or is worth a look | `notices` (`danger`, `warning`, `muted`), each with its own `action` |
+| Records that would clash, listed                    | a group with `tone="danger"`                                         |
+| More records than are listed                        | `remaining` ("and 39 more"), or `more` to load them                  |
+| A decision this person can't make                   | `disabledReason`                                                     |
+
+## Examples
+
+### Clashes, new rows and values that can't be used
+
+<ComponentPreview
+  name="changeReviewStates"
+  file="components/preview/change-review.tsx"
+/>
+
+### Hundreds of rows
+
+A group mounts 50 rows, then 50 more as its end comes into reach. An answer re-renders its own row
+only: rows are compared by value, so rebuilding the whole tree on every read costs nothing.
+
+<ComponentPreview
+  name="changeReviewLong"
+  file="components/preview/change-review.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewProps"
+/>
+
+### Tab
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewTab"
+/>
+
+### Group
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewGroup"
+/>
+
+### Row
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewRow"
+/>
+
+### Answer and field
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewAnswer"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewField"
+/>
+
+### Notice
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewNotice"
+/>
+
+### Status
+
+<ApiTable
+  path="../../packages/ui/registry/ui/change-review.tsx"
+  name="ChangeReviewStatusProps"
+/>
+
+## Accessibility
+
+- The tabs are Base UI's, with the count in each name; a tab with nothing in it is disabled.
+- A row's answers are a group named by its title, a field by its own `label`; what is wrong with a
+  value, its hint and why it is locked are its description.
+- An answer that moves its row to another tab says "Moved to Outdated", and focus stays in the review.
+- `held` keeps every control focusable and does nothing, so a check in flight never drops focus.
+- `ChangeReviewStatus` says each change of state aloud.
+- A record's link opens in a new tab, and its name says so, since leaving would lose the answers.
+
+| Key                                 | Action                                        |
+| ----------------------------------- | --------------------------------------------- |
+| <kbd>Tab</kbd>                      | Move to the tabs, then each row's controls    |
+| <kbd>←</kbd> / <kbd>→</kbd>         | Move between tabs, or between a row's answers |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Pick the answer                               |
+| <kbd>Enter</kbd>                    | In a text or number field, keep the value     |
+
+<StatesTested name="change-review" />
+
+## Do / Don't
+
+<DoDont
+  do="Leave a row that appeared since the review opened unanswered, and mark it new."
+  dont="Pick an answer for the person on a row they have not seen."
+/>

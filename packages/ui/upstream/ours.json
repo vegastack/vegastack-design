@@ -2114,6 +2114,18 @@
       "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
       "rationale": "Upstream has no selection bar. The list-selection recipe over our action-bar (count, Select all matching, the host's actions, × to clear), drawn as the refresh's floating bar; no patch."
     },
+    "change-review": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no review step. Tabs, toggle-group, select and input drawn from one data shape; replaces the review of four web flows (impact, generate, attribute, bulk); no patch."
+    },
+    "reference-chip": {
+      "disposition": "keep",
+      "family": "actions",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no copy chip. Our button showing a short reference and copying the full one, with our toast; no patch."
+    },
     "search-field": {
       "disposition": "keep",
       "family": "form",

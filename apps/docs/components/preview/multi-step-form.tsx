@@ -492,7 +492,7 @@ function MultiStepFormFullPageDemo(): ReactNode {
         dirty={name !== "Skyline pendant" || code !== "" || price !== "240"}
         layout="flow"
         onExit={() => setLastNavigation("push /products")}
-        className="grid gap-6 md:grid-cols-[14rem_1fr]"
+        className="grid gap-6 lg:grid-cols-[12.5rem_minmax(0,1fr)]"
       >
         <MultiStepFormNav aria-label="New product" orientation="vertical" />
         <div className="flex min-w-0 flex-col gap-6">

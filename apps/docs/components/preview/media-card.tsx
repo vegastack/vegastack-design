@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Lamp, PlayIcon, TriangleAlert } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import { Badge } from "@/components/ui/badge";
-import { MediaCard } from "@/components/ui/media-card";
+import { MediaCard, MediaCardSkeleton } from "@/components/ui/media-card";
 import { FILE_KIND_HUE, FileTypeIcon, type FileKind } from "@/lib/file-kind";
 import {
   RowActionsMenu,
@@ -216,6 +216,70 @@ export function mediaCardTypeColour(): ReactNode {
           meta={file.meta}
         />
       ))}
+    </Wrapper>
+  );
+}
+
+/** Things with a look of their own: "Type · Opened …", and the ⋯ takes the time's place. */
+export function mediaCardThumbnail(): ReactNode {
+  return (
+    <Wrapper className="grid grid-cols-1 gap-x-4 gap-y-6 bg-background sm:grid-cols-2 lg:grid-cols-3">
+      <MediaCard
+        variant="thumbnail"
+        href="#pendant"
+        image={IMG}
+        title="Pendant close-up.jpg"
+        meta="Image"
+        timestamp="Opened 40 min ago"
+        actions={
+          <RowActionsMenu label="Pendant close-up.jpg" actions={actions} />
+        }
+      />
+      <MediaCard
+        variant="thumbnail"
+        href="#family"
+        image={null}
+        fallback={<Lamp aria-hidden />}
+        title="Lumo downlight"
+        meta="8 products · 3 sub-families"
+        actions={<RowActionsMenu label="Lumo downlight" actions={actions} />}
+      />
+      <MediaCard
+        variant="thumbnail"
+        href="#checklist"
+        kind="page"
+        image={null}
+        title="Site visit checklist for the Pune lobby and corridors"
+        meta="Page"
+        timestamp="Opened yesterday"
+        actions={
+          <RowActionsMenu label="Site visit checklist" actions={actions} />
+        }
+      />
+      <MediaCard
+        variant="thumbnail"
+        ratio="1/1"
+        onOpen={() => {}}
+        image={IMG}
+        title="Front.jpg"
+        meta="Image"
+      />
+      <MediaCard
+        variant="thumbnail"
+        ratio="16/9"
+        href="#video"
+        image={IMG}
+        imageBadge={
+          <>
+            <PlayIcon aria-hidden />
+            1:24
+          </>
+        }
+        title="Lobby mock-up.mp4"
+        meta="Video"
+        timestamp="Opened 20 min ago"
+      />
+      <MediaCardSkeleton />
     </Wrapper>
   );
 }

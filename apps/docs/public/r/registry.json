@@ -92,7 +92,78 @@
         "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
         "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
         "version": "0.183.0",
-        "integrity": "sha256-oiisWergwM0utPH9Jeq1ahYbeA5gARpniDSgVzsFPbA="
+        "integrity": "sha256-lzdKJkmUEnqltFCVRET05yz6zMsQVO91zBJz2uExl+s="
+      }
+    },
+    {
+      "name": "reference-chip",
+      "type": "registry:ui",
+      "title": "Reference Chip",
+      "description": "A record's system reference, shown short and copied whole on a click, with a toast.",
+      "categories": [
+        "actions"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/toast"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/reference-chip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/reference-chip.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A record's long system reference in its header, details or a table.",
+        "whenNotToUse": "A value with its own copy icon (CopyButton), a link to a record (RecordChip).",
+        "version": "0.183.0",
+        "integrity": "sha256-UfNnGiEGblmbEBZQwtE7b0OS3nhcSdA68jb5sKIkioc="
+      }
+    },
+    {
+      "name": "change-review",
+      "type": "registry:ui",
+      "title": "Change Review",
+      "description": "What a change to many records will do, in tabs with counts, with the decisions it needs: an answer, a value or a value per version for each row. Drawn from data; the host keeps the answers.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/alert",
+        "@vegastack/button",
+        "@vegastack/input",
+        "@vegastack/link-provider",
+        "@vegastack/load-more",
+        "@vegastack/select",
+        "@vegastack/skeleton",
+        "@vegastack/spinner",
+        "@vegastack/tabs",
+        "@vegastack/toggle-group",
+        "@vegastack/use-announcer",
+        "@vegastack/value-change"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/change-review.tsx",
+          "type": "registry:ui",
+          "target": "@ui/change-review.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The review step before a change that touches many records: an edited family, a generate run, a bulk edit, a restore.",
+        "whenNotToUse": "An agent's proposed tasks in a thread (ReviewBlock), two versions of a text (DiffView), or a plain yes or no (ConfirmDialog).",
+        "version": "0.183.0",
+        "integrity": "sha256-B5zGhuanB58GgeIVxj0DuoN/FtlTjomadf3+8U7LV/Q="
       }
     },
     {
@@ -2377,7 +2448,7 @@
       "name": "media-card",
       "type": "registry:ui",
       "title": "Media Card",
-      "description": "A record as a card — an image, the title, a meta line, a badge and a ⋯ menu — where the whole card is one link.",
+      "description": "A record as a card — an image, the title with its badge, a meta line and an actions menu — or as a thumbnail: a cover with its title and one quiet line.",
       "categories": [
         "data"
       ],
@@ -2388,7 +2459,10 @@
       ],
       "registryDependencies": [
         "@vegastack/thumbnail",
-        "@vegastack/card"
+        "@vegastack/card",
+        "@vegastack/button",
+        "@vegastack/file-kind",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -2401,7 +2475,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-M0/4V1OgMxsmfqSOkE1mMIfYTUuH48cYXie3ybK6ho0="
+        "integrity": "sha256-cDeL5SaYPWoS4oj47L3zQoT6FYWkZh3/LyYNDVikxoo="
       }
     },
     {
@@ -3763,6 +3837,7 @@
         "form"
       ],
       "dependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -3780,7 +3855,7 @@
         "whenToUse": "A visible upload surface — drop files, click to browse, paste — that hands accepted File[]s to the host and typed rejections back.",
         "whenNotToUse": "Chrome-less acquisition inside another surface (compose use-file-drop directly) or rendering the staged files and their upload progress (Attachment with AttachmentProgress, laid out by AttachmentGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-L03zZnwqR4+PJhV3sL0num0Z1RsaQkVlSIaE3NKurSA="
+        "integrity": "sha256-LvLUn4DOUCRPBSzSXdw5cgYcW8UPbbeyKQkHiRmrqOI="
       }
     },
     {
@@ -19681,14 +19756,14 @@
         "whenToUse": "The images or videos an agent made in one step, shown together in the chat where they were made.",
         "whenNotToUse": "A record's file tiles (AttachmentGroup), a real file with a header and Download (FileCard size=\"lg\"), a page or table the agent made (MadeCard), a recording's stills (FrameStrip).",
         "version": "0.183.0",
-        "integrity": "sha256-Mc/ujFoseFqhVE4ybxgylxQj1MmYHtx6CfM1QP2MI4U="
+        "integrity": "sha256-FHjYebOWiKV8VcaS3Ged4oPg7Dj36GqED9C/tQDOLMo="
       }
     },
     {
       "name": "made-card",
       "type": "registry:ui",
       "title": "Made Card",
-      "description": "A page or table the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines or rows fading at the foot. Replaces FilePreview for generated pages and tables.",
+      "description": "A page, table, deck or file the agent made, shown in the thread as a compact transparent card: a neutral kind tile, the title, a quiet line, Open, and the first lines, rows or slide fading at the foot. Replaces FilePreview for what an agent generates.",
       "categories": [
         "communication"
       ],
@@ -19700,7 +19775,8 @@
       "registryDependencies": [
         "@vegastack/button",
         "@vegastack/file-tile",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/file-kind"
       ],
       "files": [
         {
@@ -19710,10 +19786,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A page or table an agent made in a reply.",
-        "whenNotToUse": "A real file the agent made (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
+        "whenToUse": "A page, table, deck or file an agent made in a reply.",
+        "whenNotToUse": "A file somebody sent (FileCard size=\"lg\"), pictures (MediaGroup), a record (RecordChanges).",
         "version": "0.183.0",
-        "integrity": "sha256-AJ6vxP29PHABhyMEvrX4yTtpVVrvem/zOn91rbvB034="
+        "integrity": "sha256-a/9A4pwBI6UDqo/58NTewWBiMbk4bxlCI6zTmH+SPa0="
       }
     },
     {
@@ -21315,7 +21391,7 @@
         "whenToUse": "A process a person drives across several screens — signup, checkout, an import wizard, a multi-section record editor — where steps can branch, an advance can be refused, and a committed step must not be walked back into.",
         "whenNotToUse": "Progress the system drives and a person only reads (Stepper alone), free navigation between peer views (Tabs), or one question at a time (Questionnaire).",
         "version": "0.183.0",
-        "integrity": "sha256-vHee1Ml7TIMBySVaCqf+e5Kn8sjqiezNQIgp5ZYSHQ4="
+        "integrity": "sha256-O6qag44kq3gb5kiOajYyirqIieL5ofhcG2f+Q7fyNGk="
       }
     },
     {

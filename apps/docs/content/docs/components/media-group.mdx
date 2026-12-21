@@ -107,7 +107,12 @@ its own.
 
 ### Videos
 
-A video tile shows its `thumb` (or its own first frame) with a play mark; the viewer plays it.
+A video tile shows its `thumb` (or its own first frame) with a play mark and its `duration`; the
+viewer plays it. A video on its own shows its `title` under it.
+
+`viewerActions` puts actions for the picture on screen in the viewer's own top bar (Save to Library,
+Use in…). Inside an `AttachmentPreview`, whose one viewer pages through every file of the chat, pass
+the same function as that scope's `viewer={{ actions }}`.
 
 <ComponentPreview
   name="mediaGroupVideo"
