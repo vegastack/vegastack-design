@@ -1,4 +1,4 @@
-// @vegastack media-dock@0.183.0 sha256-NKtSNvJIcrKdf+YqmL9ID5e+GD7Yx+PvHjwzEcQDKu0=
+// @vegastack media-dock@0.183.0 sha256-EE+cvv1k0sSAVNxSQDP2g86hvNGssx4rEtELyfmnDDY=
 
 "use client";
 
@@ -493,7 +493,20 @@ export function MediaDockTimeline({
     canSelect && range && range[1] > range[0]
       ? ([clamp(range[0], 0, duration), clamp(range[1], 0, duration)] as const)
       : null;
-  const removed = React.useMemo(() => join(cuts), [cuts]);
+  const [low, high] = bounds;
+  // What won't play: the cuts, and what the trim leaves out.
+  const removed = React.useMemo(
+    () => join([...(cuts ?? []), [0, low], [high, duration]]),
+    [cuts, low, high, duration],
+  );
+  // The trim fades its own ends; only the cuts between them are drawn here.
+  const drawnCuts = React.useMemo(
+    () =>
+      join(
+        cuts?.map(([from, to]) => [Math.max(from, low), Math.min(to, high)]),
+      ),
+    [cuts, low, high],
+  );
 
   const secondsAt = (clientX: number) => {
     const element = viewport.current;
@@ -1039,7 +1052,7 @@ export function MediaDockTimeline({
               ) : null}
               {ready ? (
                 <>
-                  <Cuts removed={removed} x={x} />
+                  <Cuts cuts={drawnCuts} x={x} />
                   {splits?.map((split) => (
                     <span
                       key={split}
@@ -1511,13 +1524,13 @@ const Waveform = React.memo(function Waveform({
 });
 
 const Cuts = React.memo(function Cuts({
-  removed,
+  cuts,
   x,
 }: {
-  removed: readonly [number, number][];
+  cuts: readonly [number, number][];
   x: (seconds: number) => number;
 }) {
-  return removed.map(([from, to]) => (
+  return cuts.map(([from, to]) => (
     <span
       key={`${from}-${to}`}
       aria-hidden="true"

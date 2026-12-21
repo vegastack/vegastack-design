@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.183.0 sha256-q2zv8fWykCJnQUBrJmywmXCtGUGa15S5p3pmJc8DCoc=
+// @vegastack media-player-controls@0.183.0 sha256-9uMx0mN5/2opZG8BgREYnUnQpAAWCgbQDFWL2ThmZuU=
 
 "use client";
 
@@ -1690,7 +1690,10 @@ const RANGE_DRAG_MIN_PX = 4;
 export interface MediaSeekRailProps {
   /** Where the rail sits. */
   surface: MediaRailSurface;
-  /** The seek control is the waveform: a stretch tints its full height, not just the track. */
+  /**
+   * The seek control is a waveform: a stretch tints its full height, not just the track.
+   * @default false
+   */
   waveform?: boolean;
   /** The length shown. */
   max: number;
@@ -1698,21 +1701,48 @@ export interface MediaSeekRailProps {
   disabled: boolean;
   /** Names the pins' toolbar. */
   label: string;
-  /** One segment each. @default undefined */
+  /**
+   * One segment each, named in the hover card.
+   * @default undefined
+   */
   chapters?: readonly RailChapter[];
+  /**
+   * The pins: comments and reactions.
+   * @default undefined
+   */
   markers?: readonly RailMarker[];
+  /**
+   * A frame in the hover card.
+   * @default undefined
+   */
   storyboard?: MediaStoryboard;
+  /** Maps the time shown to the media's own. */
   timeline: MediaTimeline;
+  /** Formats the times it shows. */
   formatTime: (seconds: number) => string;
+  /**
+   * Called after a pin's press has moved there, with the pin's box.
+   * @default undefined
+   */
   onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
-  /** Seek to seconds on the displayed timeline. */
-  onSeek: (displaySeconds: number) => void;
-  /** "+ Comment" on the hover card: the displayed seconds under the pointer and that spot's box. */
-  onCommentAt?: (displaySeconds: number, anchor: DOMRect) => void;
-  /** A stretch shown on the rail, in displayed seconds. */
+  /** Called with where to move, in seconds shown. */
+  onSeek: (seconds: number) => void;
+  /**
+   * "+ Comment" in the hover card: that moment (seconds shown) and its box.
+   * @default undefined
+   */
+  onCommentAt?: (seconds: number, anchor: DOMRect) => void;
+  /**
+   * A highlighted stretch.
+   * @default undefined
+   */
   range?: RailRange | null;
-  /** While set, a drag on the rail selects a stretch (no seek); a press without a drag clears it. */
+  /**
+   * While set, a drag on the rail selects a stretch (no seek); a press without a drag clears it.
+   * @default undefined
+   */
   onRangeChange?: (range: RailRange | null) => void;
+  /** The seek control. */
   children: React.ReactNode;
 }
 

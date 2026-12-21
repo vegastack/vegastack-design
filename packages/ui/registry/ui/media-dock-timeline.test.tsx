@@ -235,6 +235,19 @@ test("the menu opens from the keyboard at the playhead and acts on the part ther
   expect(keepOnly).toHaveBeenCalledExactlyOnceWith([15, 30]);
 });
 
+test("the time says where the playhead is in what will play: past the cuts and the trim, at its speed", async () => {
+  const { screen } = await renderTimeline({
+    tools: true,
+    cuts: [[10, 15]],
+    trim: [5, 50],
+    speeds: [{ from: 30, to: 50, rate: 2 }],
+  });
+  // 5–10 and 15–20 have played; 5 + 15 + 20 / 2 is all of it.
+  await expect
+    .element(screen.getByText("0:20 / 1:00 · plays 0:10 / 0:30"))
+    .toBeInTheDocument();
+});
+
 test("read-only seeks and changes nothing", async () => {
   const cut = vi.fn();
   const onTrimChange = vi.fn();

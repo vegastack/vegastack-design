@@ -1283,7 +1283,7 @@
         "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.183.0",
-        "integrity": "sha256-NKtSNvJIcrKdf+YqmL9ID5e+GD7Yx+PvHjwzEcQDKu0="
+        "integrity": "sha256-EE+cvv1k0sSAVNxSQDP2g86hvNGssx4rEtELyfmnDDY="
       }
     },
     {
@@ -18171,7 +18171,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.183.0",
-        "integrity": "sha256-q2zv8fWykCJnQUBrJmywmXCtGUGa15S5p3pmJc8DCoc="
+        "integrity": "sha256-9uMx0mN5/2opZG8BgREYnUnQpAAWCgbQDFWL2ThmZuU="
       }
     },
     {
