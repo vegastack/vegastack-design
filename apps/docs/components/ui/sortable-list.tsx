@@ -1,4 +1,4 @@
-// @vegastack sortable-list@0.183.0 sha256-07PmotCdmW/CdQg75sIc6FC+z6WBm3Fabr0jqDYNCCQ=
+// @vegastack sortable-list@0.183.0 sha256-sRuSvRNIAY4L7gC840pl7uJ/lZ0nG6ZBv/uM0t8xgMM=
 
 "use client";
 
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   defaultActionsLabel,
+  isRowActionItem,
   RowActionMenuItems,
   type RowAction,
 } from "@/components/ui/data-table-parts";
@@ -47,13 +48,14 @@ mechanism (pointer + touch + keyboard + announcements + drop indicators) is pres
 and belongs here — the G7 reading argued openly in the plan (§7.9) and reconciled on the
 data-list docs page.
 
-Three paths reach every order, so there is no Move menu (removed 2026-09-27, operator
-brief): a mouse or pen drags the handle (Pragmatic's native drag); a finger long-presses
+Three paths reach every order: a mouse or pen drags the handle (Pragmatic's native drag); a finger long-presses
 the row or tile — `usePointerDrag`'s touch model, the one `Board` runs on: a 250ms hold that
 moves less than 8px lifts it, `touchmove` is cancelled only while the drag is live, and the
 long-press context menu is suppressed — then drops on the edge it is over; and the keyboard
 lifts from the handle (Space, arrows, Escape), every step announced. A touch pointer turns the
-native drag off until the next mouse or pen press, so the two engines never race.
+native drag off until the next mouse or pen press, so the two engines never race. With
+`handle="row"` there is no handle: the row is what you drag, and the keyboard moves it with Move up
+and Move down in its ⋯ menu.
 
 `footer` is the list's one non-item row — an "Add a value" field — laid on the rows' grid so its
 content starts and ends where theirs do. `header` is the same kind of row above the list, full
@@ -145,10 +147,12 @@ export interface SortableListProps<
   /**
    * Inline actions rendered before the row's remove button or menu — a rename
    * button, a visibility toggle. Rendered on locked rows too, and on every row
-   * when the whole list is `disabled`.
+   * when the whole list is `disabled`. With `handle="row"` the second argument is the row's **Move
+   * up** and **Move down** (empty for a row that can't move): put them in the row's own menu, the
+   * keyboard's way to reorder.
    * @default undefined
    */
-  renderActions?: (item: T) => React.ReactNode;
+  renderActions?: (item: T, moves: RowAction[]) => React.ReactNode;
   /**
    * A row's own actions (rename, delete) in a ⋯ menu — the escape hatch for a host
    * that needs more than `onRemove`. One menu per row, as Board's `getItemActions`;
@@ -243,16 +247,19 @@ export interface SortableListProps<
    * reorder — with fewer than two movable rows there is no handle column at all, so a one-key
    * `SortBuilder` or a one-level `GroupByPicker` starts at the menu's inset like every other row
    * (MK 2026-10-30, list-toolbar T15); the column appears with the second movable row.
-   * `hover` (list layout; a tile's grip already shows on hover): there is no handle column. The
-   * grip hangs in the 16px before the row's content (absolutely placed, taking no layout space),
-   * so the host's container keeps that much start padding and its inline padding stays equal; a
-   * row's content starts where a sibling list's does whatever the row count (a status group of
-   * one beside a group of five). A row that can move shows its grip on hover, while focus is in
-   * it (the grip is a tab stop with the focus tint), and always on a touch screen; a row that
-   * can't (locked, the list's only row, or a `disabled` list) shows none.
+   * `row` (list layout): no handle at all; the whole row is what you drag, with a mouse, a pen or a
+   * long-press (a press on a control inside it stays the control's). **Move up** and **Move down**
+   * join the row's ⋯ menu, which is the keyboard's way to move it; a host that draws its own menu
+   * through `renderActions` takes them from its second argument. A row that can't move (locked, the
+   * list's only row, or a `disabled` list) doesn't drag and offers no moves.
    * @default "always"
    */
-  handle?: "always" | "fine" | "auto" | "hover";
+  handle?: "always" | "fine" | "auto" | "row";
+  /**
+   * The two moves in a row's menu with `handle="row"`.
+   * @default { up: "Move up", down: "Move down" }
+   */
+  moveLabels?: { up: string; down: string };
   /**
    * Accessible name for the list.
    * @default "Sortable list"
@@ -285,6 +292,14 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
     node = node.parentElement;
   }
   return document.scrollingElement as HTMLElement | null;
+}
+
+/** A row menu with its moves in it: before the destructive actions, which stay last. */
+function withMoves(actions: RowAction[], moves: RowAction[]) {
+  const last = actions.findIndex((a) => isRowActionItem(a) && a.destructive);
+  return last === -1
+    ? [...actions, ...moves]
+    : [...actions.slice(0, last), ...moves, ...actions.slice(last)];
 }
 
 type TouchEdge = "top" | "bottom" | "left" | "right";
@@ -334,6 +349,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   flush = false,
   align = "center",
   handle = "always",
+  moveLabels = { up: "Move up", down: "Move down" },
   "aria-label": ariaLabel = "Sortable list",
   className,
   ref,
@@ -345,11 +361,9 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   );
   const grid = layout === "grid";
   const bare = grid && tile === "bare";
-  // `handle="hover"`: no handle column; the grip hangs in the row's start gutter. A lone row has
-  // nowhere to go, so it shows no grip and no drag engine runs (a row with no handle would drag
-  // whole).
-  const hoverHandles = handle === "hover" && !grid;
-  const still = disabled || (hoverHandles && items.length < 2);
+  // `handle="row"`: the row itself is the drag source. A lone row has nowhere to go.
+  const wholeRow = handle === "row" && !grid;
+  const still = disabled || (wholeRow && items.length < 2);
   // A finger drives the long-press path below; the native drag stays off until a mouse or pen
   // presses again, so a long-press never starts both engines.
   const [touchInput, setTouchInput] = React.useState(false);
@@ -359,6 +373,7 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
     axis: grid ? "horizontal" : "vertical",
     columns: grid ? "auto" : undefined,
     pointerDisabled: touchInput,
+    skipControls: wholeRow,
     disabled: still ? true : (id) => byId.get(id)?.disabled ?? false,
   });
   const reasonId = React.useId();
@@ -454,8 +469,32 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
   // row there is no handle column either, so the rows' content starts at the list's edge.
   const movableCount = items.filter((item) => item.disabled !== true).length;
   const noHandles = handle === "auto" && movableCount < 2;
-  // A hanging (`hover`) grip takes no column, so nothing is reserved for it in the rows or footer.
-  const handleColumn = !hoverHandles && !disabled && !noHandles;
+  const handleColumn = !wholeRow && !disabled && !noHandles;
+  /** The row's ⋯ holds the moves alone: `handle="row"` with no actions of the host's. */
+  const ownMoveMenu = wholeRow && !still && !renderActions;
+  /** `handle="row"`: the row's Move up and Move down; none where it can't move. */
+  const movesOf = (item: T): RowAction[] => {
+    if (!wholeRow || still || item.disabled) return [];
+    const from = ids.indexOf(item.id);
+    const move = (index: number) =>
+      reorder.requestMove({
+        id: item.id,
+        from: { container: CONTAINER, index: from },
+        to: { container: CONTAINER, index },
+      });
+    return [
+      {
+        label: moveLabels.up,
+        disabled: from === 0,
+        onSelect: () => move(from - 1),
+      },
+      {
+        label: moveLabels.down,
+        disabled: from === ids.length - 1,
+        onSelect: () => move(from + 1),
+      },
+    ];
+  };
   // A flush list with no rows: its footer stands alone (see the footer).
   const loneFooter = flush && items.length === 0;
 
@@ -513,8 +552,14 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
           const sourceProps = pointerDrag.getSourceProps(item.id);
           const label = item.label ?? item.id;
           const locked = !disabled && item.disabled === true;
-          const actions = renderActions?.(item);
-          const rowMenuItems = disabled ? [] : (getItemActions?.(item) ?? []);
+          const moves = movesOf(item);
+          const actions = renderActions?.(item, moves);
+          const ownItems = disabled ? [] : (getItemActions?.(item) ?? []);
+          // The moves join the row's menu, unless the host draws it (`renderActions`).
+          const rowMenuItems =
+            getItemActions || !renderActions
+              ? withMoves(ownItems, moves)
+              : ownItems;
           const removable = onRemove !== undefined && !disabled && !locked;
           const touchEdge =
             touchDrag?.over?.id === item.id ? touchDrag.over.edge : undefined;
@@ -566,37 +611,11 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
                           "flex-nowrap gap-2 px-1 py-1 state-layer",
                       // Start: the handle and actions keep to the first line of a tall row.
                       align === "start" && "items-start",
-                      // The hanging grip is placed against the row.
-                      hoverHandles && "relative",
+                      wholeRow && !still && !locked && "cursor-grab",
                     ),
               )}
             >
-              {hoverHandles ? (
-                locked || still ? null : (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Reorder ${label}`}
-                    data-slot="sortable-list-handle"
-                    data-handle={handle}
-                    data-drag-surface=""
-                    ref={handleProps.ref as React.Ref<HTMLButtonElement>}
-                    onKeyDown={handleProps.onKeyDown}
-                    onBlur={handleProps.onBlur}
-                    aria-pressed={handleProps["aria-pressed"]}
-                    className={cn(
-                      // Hangs in the 16px before the content (the row's 4px padding and 12px of
-                      // the host's), 16px wide, so it never moves the content.
-                      "absolute w-4 cursor-grab touch-none active:not-aria-[haspopup]:translate-y-0",
-                      flush ? "-start-4" : "-start-3",
-                      align === "start" ? "top-1" : "inset-y-0 my-auto",
-                      "opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-dragging/item:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
-                    )}
-                  >
-                    <GripVertical />
-                  </Button>
-                )
-              ) : !handleColumn ? null : locked ? (
+              {!handleColumn ? null : locked ? (
                 // Same footprint as the handle, so locked and movable rows align.
                 grid ? null : (
                   <span
@@ -726,11 +745,15 @@ export function SortableList<T extends SortableListItem = SortableListItem>({
           <div className="flex min-w-0 flex-1 items-center gap-2">{footer}</div>
           {disabled ||
           loneFooter ||
-          (onRemove === undefined && getItemActions === undefined) ? null : (
+          (onRemove === undefined &&
+            getItemActions === undefined &&
+            !ownMoveMenu) ? null : (
             // The rows' `ItemActions` column: × (icon-xs) and ⋯ (icon-sm), `gap-1` between.
             <span aria-hidden="true" className="flex shrink-0 gap-1">
               {onRemove !== undefined ? <span className="w-6" /> : null}
-              {getItemActions !== undefined ? <span className="w-7" /> : null}
+              {getItemActions !== undefined || ownMoveMenu ? (
+                <span className="w-7" />
+              ) : null}
             </span>
           )}
         </div>

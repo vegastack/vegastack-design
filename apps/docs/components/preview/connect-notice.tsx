@@ -8,12 +8,23 @@ import { ConnectNotice } from "@/components/ui/connect-notice";
 import { Illustration } from "@/components/ui/illustration";
 import { SettingsCard, SettingsRow } from "@/components/ui/settings-row";
 
+/* The docs site has no favicon route of its own: its previews ask Google's public favicon service,
+   as BrandLogo's do. */
+const DOCS_ICON = (_site: string, page: string) =>
+  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
+
+const CLAUDE = {
+  provider: "claude",
+  name: "Claude",
+  iconUrl: DOCS_ICON,
+} as const;
+
 export function connectNotice(): ReactNode {
   return (
     <Wrapper className="block bg-background">
       <ConnectNotice
         titleAs="h2"
-        to={{ provider: "claude", name: "Claude" }}
+        to={CLAUDE}
         title="Allow Claude to use VegaStack?"
         description="Signed in as mk@aster.in in Aster."
         primary={<Button size="lg">Allow</Button>}
@@ -49,7 +60,7 @@ export function connectNoticeDone(): ReactNode {
     <Wrapper className="block bg-background">
       <ConnectNotice
         titleAs="h2"
-        to={{ provider: "claude", name: "Claude" }}
+        to={CLAUDE}
         title="Claude can use VegaStack"
         description="It acts as you, Manoj, in Aster. Agent permissions still apply."
         primary={<Button size="lg">Back to Claude</Button>}
@@ -69,7 +80,7 @@ export function connectNoticeExpired(): ReactNode {
     <Wrapper className="block bg-background">
       <ConnectNotice
         titleAs="h2"
-        art={<Illustration name="sketch-expired" size={190} draw />}
+        art={<Illustration name="sketch-expired" size={190} animate="draw" />}
         title="This link has expired"
         description="Links to connect an app work for 10 minutes. Start again from Claude."
         primary={<Button size="lg">Try again</Button>}

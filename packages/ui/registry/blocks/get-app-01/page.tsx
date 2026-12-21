@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.183.0 sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo=
+// @vegastack get-app-01@0.183.0 sha256-Lcd+fUp9ojaemU1z8oWYXgQ2r87ivEaTaX5yLejDPYM=
 
 import { GetApp } from "./components/get-app";
 
@@ -8,6 +8,9 @@ import { GetApp } from "./components/get-app";
  * call being recorded; a phone-shaped card with the QR code), one line through all three, and
  * icon buttons — the one for the device the page is open on is primary; Android here is not
  * published yet, so it reads "Coming soon". Pass the store marks through `icons`.
+ *
+ * @deprecated Use `download-01`: a hero led by the visitor's platform, every platform on two
+ * cards, the QR code and a link by email. Retired once `/download` uses it.
  *
  * Server-safe: the page is; `GetApp` is the client leaf (it reads the platform).
  *

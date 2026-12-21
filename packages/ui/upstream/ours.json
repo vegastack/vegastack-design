@@ -853,7 +853,7 @@
       "disposition": "keep",
       "family": "display",
       "source": "VegaStack agents overhaul P1 (C-P1-6, settings tabs) — operator batch approval 10-11-2026; ICO-11 (operator, 16-12-2026, MK item 27); P71 (operator, 17-12-2026: official logos everywhere)",
-      "rationale": "Upstream ships no brand mark. Ours (ICO-11, amended by P71): the provider's official mark, unaltered, light and dark, generated from registry/brand-marks one module each so a page loads only the marks it draws; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
+      "rationale": "Upstream ships no brand mark. Ours (ICO-11, P71): the provider's official mark where its kit allows it, unaltered, light and dark, generated from registry/brand-marks one module each so a page loads only the marks it draws; else the provider's site icon through the host's favicon route (a client leaf, brand-logo-client); else the brand's first letter on the muted tile; no patch."
     },
     "kpi-card": {
       "disposition": "keep",
@@ -1323,6 +1323,11 @@
       "disposition": "keep",
       "family": "internal",
       "source": "internal part of brand-logo (BrandFavicon, the site icon's load check, shared with connection-icon) apart so BrandLogo and ConnectionIcon stay server-safe. ICO-11 — operator, 16-12-2026 (via coordinator), MK item 27: \"Fetch the official logos, favicon and other methods, other SaaS apps also use right for integrations or connections kind of pages.\""
+    },
+    "brand-mark-image": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of brand-logo (a bundled mark as an image, shared by the generated `brand-marks/<brand>.tsx` modules) apart so a page loads only the marks it draws. ICO-11 (P71)."
     },
     "rail-client": {
       "disposition": "keep",

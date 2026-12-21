@@ -1,4 +1,4 @@
-// @vegastack status-group-editor@0.183.0 sha256-0Q9Cula9fiPRL9+k3PhADVp8nrJ7FQ/EvYvH1G5zZnI=
+// @vegastack status-group-editor@0.183.0 sha256-1aP4e51JDphCGXL68t/UJlsIxMHdVC+UTOZGMjZgIz8=
 
 "use client";
 
@@ -41,9 +41,8 @@ import {
 /* ---
 `StatusGroupEditor` edits a record kind's statuses in their fixed groups. Each group is a card
 with equal inline padding: its name, "Add status", and its statuses as an `OptionListEditor` page
-list (glyph, name, hint, usage, ⋯). The grip takes no space: it hangs in the card's start padding,
-showing on hover or focus, so every status glyph sits on the group name's left edge. A row's hint
-says once what the status is for: "Default on create" for each binding that points at it,
+list (glyph, name, hint, usage, ⋯). A row drags whole, with Move up and Move down in its
+⋯, and every status glyph sits on the group name's left edge. A row's hint says once what the status is for: "Default on create" for each binding that points at it,
 "Reserved" in a `single` group, the semantic key's role when nothing else says it (its word, or
 "System" when the name already says it), then the host's own `note`; never a pill beside the name. Statuses are renamed, recoloured, moved within their group and deleted; they are never
 deactivated or merged. A group keeps at least one status (its last one's Delete is disabled); a
@@ -321,7 +320,7 @@ export function StatusGroupEditor({
                 data-group={group.key}
                 data-surface=""
                 // One inline padding on both sides: the rows' colour button and ⋯ sit the same
-                // distance from each edge, and the grip hangs in the start padding (no column).
+                // distance from each edge. A row drags whole, so there is no handle column.
                 className="flex flex-col gap-1 rounded-card bg-card px-3 py-2"
               >
                 {/* The name starts on the status glyphs' edge (inside their colour buttons); Add
@@ -358,8 +357,6 @@ export function StatusGroupEditor({
                 <OptionListEditor
                   variant="page"
                   reorderable={!group.single}
-                  // The grip hangs in the card's padding, so every group's glyphs share one edge.
-                  handle="hover"
                   minOne
                   addable={false}
                   loading={loading}

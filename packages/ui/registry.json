@@ -773,74 +773,9 @@
           "target": "@ui/brand-mark-image.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/gpt.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gpt.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/claude-code.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/claude-code.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/claude.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/claude.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/cursor.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/cursor.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/gemini.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gemini.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/github.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/github.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/gmail.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gmail.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-calendar.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-calendar.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-contacts.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-contacts.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-docs.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-docs.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-drive.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-drive.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-meet.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-meet.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-sheets.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-sheets.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-slides.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-slides.tsx"
         },
         {
           "path": "packages/ui/registry/ui/brand-marks/google.tsx",
@@ -848,19 +783,9 @@
           "target": "@ui/brand-marks/google.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/microsoft-teams.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/microsoft.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/microsoft.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/onedrive.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/onedrive.tsx"
         },
         {
           "path": "packages/ui/registry/ui/brand-marks/openai.tsx",
@@ -873,24 +798,9 @@
           "target": "@ui/brand-marks/openrouter.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/outlook.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/outlook.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/perplexity.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/perplexity.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/slack.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/slack.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/zoom.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/zoom.tsx"
         }
       ],
       "meta": {

@@ -108,7 +108,9 @@ another part. A missing variant is a design-system change, not an app override.
   (from `record-details`); the body is `ScopeTabs` + panels, no card around them. A record from a list
   opens in `Peek`.
 - **Settings:** `SettingsSection` › `SettingsCard` › `SettingsRow` (one tonal look, inset dividers,
-  BRD-14); a one-line helper under a group where needed.
+  BRD-14); a row that opens something takes `href`, never a button inside it; one row alone is a
+  `SettingsCapsule`, a limit a `MeterRow`, the account a `SettingsAccountCard`; a one-line helper
+  under a group where needed. A connect or expired-link page is `ConnectNotice`.
 - **Inline editing:** `EditableCell` (`variant` `cell` or `heading`, `onSave` returning a promise);
   never wrap it in a styled `Input`.
 - **Overlays:** a confirmation that interrupts is `AlertDialog`; a form or detail is `Dialog` or

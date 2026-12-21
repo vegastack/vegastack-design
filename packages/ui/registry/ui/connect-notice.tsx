@@ -1,4 +1,4 @@
-// @vegastack connect-notice@0.183.0 sha256-LQgHzQU1SazRzUzRPgz5JwESjAT/zCbVRHhXtd/Xn1c=
+// @vegastack connect-notice@0.183.0 sha256-xnqsYbizzr9YMWMAoQxknFDvyl9uTTXKA8r7swepZWU=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -23,7 +23,7 @@ export interface ConnectNoticeProps extends Omit<
   from?: LogoProps;
   /** The right mark: the app being connected. Without it, `from` stands alone. @default undefined */
   to?: LogoProps;
-  /** A drawing in place of the marks (`<Illustration name="sketch-expired" draw />`). @default undefined */
+  /** A drawing in place of the marks (`<Illustration name="sketch-expired" animate="draw" />`). @default undefined */
   art?: React.ReactNode;
   /** The question or the outcome ("Allow Claude to use VegaStack?"). */
   title: React.ReactNode;

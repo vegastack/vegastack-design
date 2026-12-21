@@ -1,4 +1,4 @@
-// @vegastack use-drag-reorder@0.174.0 sha256-FjzHbJMjallpcvZBArASBCIKUW9AgKT3A3iwUOi6zak=
+// @vegastack use-drag-reorder@0.174.0 sha256-WOzNed3NvCvZYdPM6c9Y6/OEhoQEZ3I1E+ZXDSN4lO0=
 
 "use client";
 
@@ -103,6 +103,10 @@ const DEFAULT_ANNOUNCEMENTS: DragReorderAnnouncements = {
   rejected: () => "Move rejected — position restored",
 };
 
+/** A control inside an item: a press on it is its own, never the start of a drag. */
+const INTERACTIVE_DESCENDANT =
+  'button, a, input, textarea, select, label, [role="checkbox"], [role="switch"], [role="menuitem"], [data-no-drag]';
+
 /** Options for {@link useDragReorder}. */
 export interface UseDragReorderOptions {
   /**
@@ -146,6 +150,12 @@ export interface UseDragReorderOptions {
    * @default false
    */
   pointerDisabled?: boolean;
+  /**
+   * For items dragged whole, with no handle: a press on a control inside the item (a field, a
+   * button) never starts the drag, so text in a field still selects.
+   * @default false
+   */
+  skipControls?: boolean;
   /**
    * Whether a container may receive drops (pointer path). Move-menu and
    * keyboard eligibility stay the CONSUMER'S concern — this only closes the
@@ -310,6 +320,7 @@ export function useDragReorder({
   columns,
   disabled = false,
   pointerDisabled = false,
+  skipControls = false,
   canDropInContainer,
   announcements,
 }: UseDragReorderOptions): UseDragReorderReturn {
@@ -330,6 +341,8 @@ export function useDragReorder({
   disabledRef.current = disabled;
   const pointerDisabledRef = React.useRef(pointerDisabled);
   pointerDisabledRef.current = pointerDisabled;
+  const skipControlsRef = React.useRef(skipControls);
+  skipControlsRef.current = skipControls;
   const canDropInContainerRef = React.useRef(canDropInContainer);
   canDropInContainerRef.current = canDropInContainer;
   const pendingSeq = React.useRef(0);
@@ -492,7 +505,15 @@ export function useDragReorder({
         draggable({
           element,
           dragHandle: handleElements.current.get(`${container}:${id}`),
-          canDrag: () => !pointerDisabledRef.current && !isDisabled(id),
+          canDrag: ({ input }) =>
+            !pointerDisabledRef.current &&
+            !isDisabled(id) &&
+            !(
+              skipControlsRef.current &&
+              document
+                .elementFromPoint(input.clientX, input.clientY)
+                ?.closest(INTERACTIVE_DESCENDANT)
+            ),
           // The browser sizes its own drag image from the item's box INCLUDING every
           // descendant's box — and a Base UI Checkbox or Switch without a `name` renders its
           // hidden input `position: fixed` at the viewport's top-left, which stretched the
@@ -980,9 +1001,6 @@ export interface UsePointerDragReturn {
   /** Whether a drag is live. */
   dragging: boolean;
 }
-
-const INTERACTIVE_DESCENDANT =
-  'button, a, input, textarea, select, label, [role="checkbox"], [role="switch"], [role="menuitem"], [data-no-drag]';
 
 /**
  * `usePointerDrag` — the live pointer drag gesture: threshold drags for mouse and pen, a 250ms

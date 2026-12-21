@@ -3514,37 +3514,63 @@
   }
 }
 
-/* A drawing that draws itself on once and rests (Illustration `draw`): the clip slides in from the
-   start while its content slides the other way, so the drawing stands still and is uncovered from
-   left to right. Two transforms, nothing repainted. Reduced motion shows the finished drawing. */
+/* A drawing that draws itself on once and rests, or erases itself and stays gone (Illustration
+   `animate`): the clip slides one way while its content slides the other, so the drawing stands
+   still and is uncovered from its start edge. Two transforms, nothing repainted. Reduced motion
+   settles both at once (MOT-5), and the clip's `animationend`, the run's end, still comes. */
 @keyframes vs-draw-clip {
   from {
-    translate: -100% 0;
+    translate: var(--draw-away) 0;
   }
 }
 
 @keyframes vs-draw-art {
   from {
-    translate: 100% 0;
+    translate: calc(var(--draw-away) * -1) 0;
+  }
+}
+
+@keyframes vs-erase-clip {
+  to {
+    translate: var(--draw-away) 0;
+  }
+}
+
+@keyframes vs-erase-art {
+  to {
+    translate: calc(var(--draw-away) * -1) 0;
   }
 }
 
 @utility motion-draw {
-  overflow: hidden;
-  animation: vs-draw-clip var(--draw-duration, 900ms)
-    var(--motion-ease-standard) backwards;
+  --draw-away: -100%;
 
-  > * {
-    animation: vs-draw-art var(--draw-duration, 900ms)
-      var(--motion-ease-standard) backwards;
+  overflow: hidden;
+  animation: vs-draw-clip var(--duration-draw) var(--motion-ease-standard) both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  > * {
+    animation: vs-draw-art var(--duration-draw) var(--motion-ease-standard) both;
+  }
+}
 
-    > * {
-      animation: none;
-    }
+@utility motion-erase {
+  --draw-away: -100%;
+
+  overflow: hidden;
+  animation: vs-erase-clip var(--duration-draw-exit) var(--motion-ease-exit)
+    both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
+  }
+
+  > * {
+    animation: vs-erase-art var(--duration-draw-exit) var(--motion-ease-exit)
+      both;
   }
 }
 

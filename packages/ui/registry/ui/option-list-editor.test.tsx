@@ -128,11 +128,11 @@ test("reorder by keyboard emits the new order, then one commit", async () => {
   );
   (
     screen
-      .getByRole("button", { name: "Reorder Website" })
+      .getByRole("button", { name: "Actions for Website" })
       .element() as HTMLElement
   ).focus();
-  await userEvent.keyboard(" ");
-  await userEvent.keyboard("{ArrowDown}");
+  await userEvent.keyboard("{Enter}");
+  await screen.getByRole("menuitem", { name: "Move down" }).click();
   const order = ["ref", "web", "cold", "fax"];
   expect(
     onChange.mock.lastCall![0].map((o: OptionListEditorOption) => o.id),
@@ -141,7 +141,6 @@ test("reorder by keyboard emits the new order, then one commit", async () => {
   expect(
     onCommit.mock.lastCall![0].map((o: OptionListEditorOption) => o.id),
   ).toEqual(order);
-  await userEvent.keyboard("{Escape}");
 });
 
 test("a locked option has no Delete; the last selectable one of a minOne list is disabled", async () => {

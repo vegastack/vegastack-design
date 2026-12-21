@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { Button } from "@/components/ui/button";
-import { Illustration } from "@/components/ui/illustration";
+import { Illustration, ILLUSTRATION_NAMES } from "@/components/ui/illustration";
 
 const SKETCHES = [
   "sketch-tasks",
@@ -55,23 +55,74 @@ export function illustrationLineArt(): ReactNode {
   );
 }
 
-/** Draws itself on once, then rests; Draw again remounts it. */
-function DrawDemo(): ReactNode {
-  const [run, setRun] = useState(0);
+type Run = { key: number; mode: "draw" | "erase" };
+
+/** Draw again remounts the drawings; Erase runs the exit. */
+function RunButtons({
+  run,
+  setRun,
+}: {
+  run: Run;
+  setRun: (run: Run) => void;
+}): ReactNode {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <Illustration key={run} name="sketch-people" draw />
-      <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>
+    <div className="flex gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setRun({ key: run.key + 1, mode: "draw" })}
+      >
         Draw again
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setRun({ ...run, mode: "erase" })}
+      >
+        Erase
       </Button>
     </div>
   );
 }
 
+/** Draws itself on once, then rests; Erase runs it back. */
 export function illustrationDraw(): ReactNode {
+  const [run, setRun] = useState<Run>({ key: 0, mode: "draw" });
   return (
-    <Wrapper>
-      <DrawDemo />
+    <Wrapper className="flex-col gap-4">
+      <Illustration key={run.key} name="sketch-people" animate={run.mode} />
+      <RunButtons run={run} setRun={setRun} />
+    </Wrapper>
+  );
+}
+
+/** Each family's size in use. */
+const USE_SIZE = { sketch: 120, checkin: 64, thread: 40 } as const;
+
+/** The whole set, each drawing at its size in use. */
+export function illustrationGallery(): ReactNode {
+  const [run, setRun] = useState<Run>({ key: 0, mode: "draw" });
+  return (
+    <Wrapper className="flex-col gap-4">
+      <div className="grid w-full grid-cols-2 gap-6 [--agent:var(--tag-purple-text)] sm:grid-cols-4 lg:grid-cols-6">
+        {ILLUSTRATION_NAMES.map((name) => (
+          <figure
+            key={name}
+            className="flex min-w-0 flex-col items-center justify-end gap-1"
+          >
+            <Illustration
+              key={run.key}
+              name={name}
+              size={USE_SIZE[name.split("-")[0] as keyof typeof USE_SIZE]}
+              animate={run.mode}
+            />
+            <figcaption className="max-w-full truncate text-xs text-muted-foreground">
+              {name}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <RunButtons run={run} setRun={setRun} />
     </Wrapper>
   );
 }

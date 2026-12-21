@@ -1,4 +1,4 @@
-// @vegastack option-list-editor@0.183.0 sha256-v6JkvbaikEdK/10JaIyX+FBbs5DckmFgifBZHmfCWqo=
+// @vegastack option-list-editor@0.183.0 sha256-oriXq+MiemHKv44wE5yk/KUQ1AR+HJbDeikCFKAbgEk=
 
 "use client";
 
@@ -36,11 +36,10 @@ Two layouts of the same part:
 An option is `selectable` (the default), `inactive` (kept on records, not offered) or `retired`
 (history only). Inactive options sit after the selectable ones under "Inactive"; retired ones are
 listed read-only under "Retired" on a page and not at all in compact. `reorderable` moves the
-selectable rows by drag, touch and keyboard (`SortableList`). `handle="hover"` takes no handle
-column: the grip hangs in the 16px before the row, showing on hover or focus, so stacked lists
-line up and the host's card keeps equal inline padding.
+selectable rows by drag, touch and keyboard (`SortableList`): a `page` row drags whole, with Move up
+and Move down in its ⋯; a `compact` row, whose name is a field, by its handle.
 
-The row menu is, in order: Rename · Colour · Deactivate (Activate) · Merge into… · See what uses
+The row menu is, in order: Rename · Colour · Move up · Move down · Deactivate (Activate) · Merge into… · See what uses
 it · Delete. Rename and Colour happen in place and reach the host through `onChange`/`onCommit`;
 the rest go to `onOptionAction`. A `locked` option has no Delete; with `minOne`, the last
 selectable option's Delete is disabled. Validation is the host's: it passes a row's `error`.
@@ -139,6 +138,10 @@ export interface OptionListEditorLabels {
   rename: string;
   /** Menu item. @default "Colour" */
   colour: string;
+  /** Menu item on a `page` row that can move. @default "Move up" */
+  moveUp: string;
+  /** Menu item on a `page` row that can move. @default "Move down" */
+  moveDown: string;
   /** Menu item. @default "Deactivate" */
   deactivate: string;
   /** Menu item on an inactive row. @default "Activate" */
@@ -165,6 +168,8 @@ const DEFAULT_LABELS: OptionListEditorLabels = {
   list: "Options",
   rename: "Rename",
   colour: "Colour",
+  moveUp: "Move up",
+  moveDown: "Move down",
   deactivate: "Deactivate",
   activate: "Activate",
   merge: "Merge into…",
@@ -191,21 +196,12 @@ export interface OptionListEditorProps {
    */
   variant?: "compact" | "page";
   /**
-   * The selectable rows move by drag, touch and keyboard. A move emits `onChange` with the new
+   * The selectable rows move by drag, touch and keyboard: a `page` row is dragged whole and has Move
+   * up and Move down in its ⋯, a `compact` row has a handle (while two or more can move). A move emits `onChange` with the new
    * order, then `onCommit`.
    * @default false
    */
   reorderable?: boolean;
-  /**
-   * When the drag handle shows. `auto`: while two or more rows can move; with fewer, or when the
-   * list is not `reorderable`, the rows have no handle column. `hover`: no row has a handle
-   * column; a row that can move hangs its grip in the 16px before its content (the host keeps that
-   * start padding), showing on hover or focus, so lists stacked together line up (a status group
-   * of one beside a group of five); a row that can't (a lone row, a list that is not
-   * `reorderable` or is `disabled`, an inactive or retired row) shows none.
-   * @default "auto"
-   */
-  handle?: "auto" | "hover";
   /**
    * Handle a row-menu action. Set, compact rows show the ⋯ menu in place of the trash button, and
    * the menu offers Deactivate, Merge into… and See what uses it. Delete goes here too; without
@@ -311,7 +307,6 @@ export function OptionListEditor({
   onCommit,
   variant = "compact",
   reorderable = false,
-  handle = "auto",
   onOptionAction,
   menuItems = ALL_MENU_ITEMS,
   minOne = false,
@@ -406,7 +401,10 @@ export function OptionListEditor({
   const nameOf = (option: OptionListOption) =>
     option.label || labels.option(list.indexOf(option) + 1);
 
-  const menuFor = (option: OptionListOption): RowAction[] => {
+  const menuFor = (
+    option: OptionListOption,
+    moves: RowAction[] = [],
+  ): RowAction[] => {
     const offered = (item: OptionListMenuItem) => menuItems.includes(item);
     const out: RowAction[] = [];
     if (offered("rename"))
@@ -422,6 +420,7 @@ export function OptionListEditor({
         label: labels.colour,
         onSelect: () => setColourOpen(option.id),
       });
+    out.push(...moves);
     if (onOptionAction) {
       if (offered("deactivate"))
         out.push(
@@ -462,7 +461,7 @@ export function OptionListEditor({
     return out;
   };
 
-  const rowActions = (option: OptionListOption) => {
+  const rowActions = (option: OptionListOption, moves?: RowAction[]) => {
     if (disabled) return null;
     const name = nameOf(option);
     if (!page && !onOptionAction) {
@@ -483,7 +482,7 @@ export function OptionListEditor({
     return (
       <RowActionsMenu
         label={name}
-        actions={menuFor(option)}
+        actions={menuFor(option, moves)}
         actionsLabel={labels.actions}
       />
     );
@@ -797,9 +796,8 @@ export function OptionListEditor({
       data-state={option.state ?? "selectable"}
       className={cn(
         "flex items-center gap-2",
-        page && "min-h-11 px-1",
-        // `handle="hover"`: the sortable rows' transparent border, kept (their grip hangs outside).
-        handle === "hover" && "border border-transparent",
+        // The sortable rows' box: their padding and transparent border.
+        page && "min-h-11 border border-transparent px-1",
       )}
     >
       {rowContent(option, readOnly)}
@@ -853,15 +851,13 @@ export function OptionListEditor({
   } else {
     body = (
       <>
-        {(reorderable || handle === "hover") &&
-        !disabled &&
-        selectable.length > 0 ? (
+        {(reorderable || page) && !disabled && selectable.length > 0 ? (
           <SortableList
             aria-label={labels.list}
             items={selectable}
             flush={!page}
-            handle={handle}
-            // `hover` on a list that does not reorder: the rows keep the handle column, empty.
+            handle={page ? "row" : "auto"}
+            moveLabels={{ up: labels.moveUp, down: labels.moveDown }}
             disabled={!reorderable}
             onReorder={({ id, to }) => {
               const ids = selectable.map((o) => o.id).filter((x) => x !== id);
@@ -875,7 +871,7 @@ export function OptionListEditor({
               onCommit(next);
             }}
             renderItem={(option) => rowContent(option)}
-            renderActions={(option) => rowActions(option)}
+            renderActions={(option, moves) => rowActions(option, moves)}
           />
         ) : selectable.length > 0 ? (
           <ul aria-label={labels.list} className={rowsGap}>

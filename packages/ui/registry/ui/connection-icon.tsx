@@ -1,4 +1,4 @@
-// @vegastack connection-icon@0.183.0 sha256-lP6ozWUYQb5CYXVnXv3qU7mu95FJP7oPzfr9/l5GHMk=
+// @vegastack connection-icon@0.183.0 sha256-urZs2hKB4Snh70GXzBHeWU6Bvu2ymHPlMMKKRCYtd90=
 
 import * as React from "react";
 import { Plug } from "lucide-react";
@@ -16,8 +16,9 @@ import { normalizeSite } from "@/lib/site";
 /* ------------------------------------------------------------------------------------------------
  * ConnectionIcon — a connected app's logo (Gmail, Slack, GitHub, Microsoft 365, a custom MCP
  * server), the way integrations pages show one (ICO-11). A built-in connection is its provider's
- * `Logo`: the bundled official mark, loaded only where it is drawn. A custom connection (`outside:…`) shows its own site's
- * icon; without one, or when it fails to load, MCP's for a custom MCP server, otherwise a plug.
+ * `Logo`: its official mark where the kit allows it, loaded only where it is drawn, otherwise the
+ * provider's own site icon. A custom connection (`outside:…`) shows its own site's icon; without
+ * one, or when it fails to load, MCP's for a custom MCP server, otherwise a plug.
  * ----------------------------------------------------------------------------------------------*/
 
 /** The built-in connections and the brand each is drawn as. */
@@ -53,7 +54,7 @@ export interface ConnectionIconProps {
    * `google_docs`, `google_drive`, `google_sheets`, `google_slides`, `google_meet`, `slack`,
    * `github`, `microsoft`, `outlook_mail`, `outlook_calendar`, `onedrive`, `microsoft_teams`,
    * `zoom`), or an AI app's that connects to VegaStack (`claude`, `claude_code`, `chatgpt`,
-   * `cursor`, `gemini`, `perplexity`), picks its bundled logo; a custom connection's starts with
+   * `cursor`, `gemini`, `perplexity`), picks its provider's logo; a custom connection's starts with
    * `outside:`.
    */
   connectionKey: string;

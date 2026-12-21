@@ -89,6 +89,19 @@ Keep the accent to about 15% of the drawing's area: one object, not the scene.
 - An illustration is decoration: the words beside it carry the meaning, so it stays
   `aria-hidden`. One illustration per view.
 
+## Motion
+
+Still by default. `animate="draw"` uncovers a drawing once, from its start edge (`duration-draw`,
+800ms); `animate="erase"` runs it back as it leaves (`duration-draw-exit`, 400ms); take it out in
+`onAnimateEnd`. The phone's `AppIllustration` takes the same `animate` and `onAnimateEnd`.
+
+- **When:** an empty state's first view, an end state (expired, cancelled). **Never** on a list's
+  re-render, a tab switch back, a hover, or two drawings at once in one view.
+- **Rules:** once, never looping; no bounce or scale; no layout shift; the drawing stays
+  `aria-hidden`. Only the two transforms move: never animate a stroke's dash, the wobble filter or
+  a delay per drawing.
+- **Reduced motion:** the finished drawing shows, or goes, at once.
+
 ## Adding or changing one
 
 1. Start from the reference in its family: same viewBox, layers, stroke width.
@@ -113,7 +126,7 @@ Pass every line; a drawing that fails one is redrawn, not patched with a style.
 - **Honest subject:** it shows the module or moment the words name; no decorative sparkle without a
   job, no faces or people, no brand marks.
 - **Both themes:** the ink holds contrast on the page in light and dark; the dark accent is quiet.
-- **Calm:** nothing animates by default; under reduced motion nothing moves.
+- **Calm:** nothing animates by default; a draw-on runs once, and under reduced motion nothing moves.
 
 ## On the phone
 

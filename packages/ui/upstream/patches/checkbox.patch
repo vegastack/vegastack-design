@@ -1,6 +1,10 @@
 # component: checkbox
-# decisions: A11Y-19, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, BRD-12, MOT-16, FOC-17
+# decisions: A11Y-19, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, BRD-12, MOT-16, FOC-17, A11Y-16
 # hunks:
+#   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): the control takes `useServerLabel`'s
+#     `aria-labelledby` on the server and in the first client render, from its `<label for>` or its
+#     Field's label; Base UI names it itself once it has read the label, in an effect. Imports
+#     `useServerLabel` from `@/lib/server-label`.
 #   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
 #     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
 #     An invalid box keeps the full `destructive` edge in dark too: upstream's `dark:…/50` fell
@@ -38,10 +42,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/checkbox.tsx b/checkbox.tsx
-index e1a3574..8434d08 100644
+index e1a3574..13c0732 100644
 --- a/checkbox.tsx
 +++ b/checkbox.tsx
-@@ -1,28 +1,39 @@
+@@ -1,28 +1,43 @@
 -"use client"
 +"use client";
  
@@ -53,6 +57,8 @@ index e1a3574..8434d08 100644
 +import { CheckIcon, MinusIcon } from "lucide-react";
  
 -function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
++import { useServerLabel } from "@/lib/server-label";
++
 +function Checkbox({
 +  className,
 +  shape = "square",
@@ -63,6 +69,8 @@ index e1a3574..8434d08 100644
 +}) {
    return (
      <CheckboxPrimitive.Root
++      // A11Y-16: named on the server too, before Base UI reads the label.
++      {...useServerLabel(props)}
        data-slot="checkbox"
 +      data-shape={shape}
        className={cn(

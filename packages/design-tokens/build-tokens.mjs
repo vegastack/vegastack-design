@@ -421,6 +421,8 @@ const motionRows = [
   "loader-dots",
   "indeterminate",
   "complete-hold",
+  "draw",
+  "draw-exit",
   "stagger-step",
   "page",
 ];

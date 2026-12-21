@@ -1,6 +1,6 @@
 ---
 title: Illustration
-description: VegaStack's hand-drawn illustrations — ten sketches for empty states, four check-in drawings and three thread drawings — one ink and one accent.
+description: VegaStack's hand-drawn illustrations — fourteen sketches for empty and end states, four check-in drawings and three thread drawings — one ink and one accent.
 audience: public
 registry: illustration
 status: preview
@@ -50,9 +50,11 @@ stroke in the agent's colour (`--agent`, else the unread blue), never three colo
 
 ### Drawing itself on
 
-`draw` uncovers the drawing once, from left to right, when it appears; then it rests. Use it for the
-one drawing of an empty or end state, never in a list. With reduced motion the finished drawing shows
-at once. Only transforms move.
+`animate="draw"` uncovers the drawing once, from its start edge, over `duration-draw` (800ms); then it
+rests. `animate="erase"` runs it back as the drawing leaves, over `duration-draw-exit` (400ms); take it
+out in `onAnimateEnd`. A re-render never replays it, only a remount does. Use it for the one drawing of
+an empty or end state, never in a list. Only transforms move; with reduced motion the finished drawing
+shows, or goes, at once.
 
 <ComponentPreview
   name="illustrationDraw"
@@ -70,7 +72,8 @@ at once. Only transforms move.
 
 - Every drawing is decorative (`aria-hidden`): the empty state's title and description, or the
   message, say what it shows.
-- Nothing moves; the sketch's wobble is a still filter.
+- Still by default; the sketch's wobble is a still filter. `animate` runs once, keeps the drawing's size
+  and stays `aria-hidden`.
 
 <StatesTested name="illustration" />
 

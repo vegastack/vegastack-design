@@ -204,6 +204,30 @@ export function sortableListInlineRename(): ReactNode {
   );
 }
 
+/** `handle="row"`: the whole row drags; Move up and Move down sit in its ⋯ for the keyboard. */
+export function sortableListWholeRow(): ReactNode {
+  const [items, setItems] = useState<SortableListItem[]>(
+    ["Budget range", "Site contact", "Next visit"].map((label) => ({
+      id: label,
+      label,
+    })),
+  );
+  return (
+    <Wrapper>
+      <SortableList
+        aria-label="Fields"
+        handle="row"
+        className="w-full max-w-sm"
+        items={items}
+        renderItem={(item) => <span className="text-sm">{item.label}</span>}
+        onReorder={({ id, to }) =>
+          setItems((prev) => applyMove(prev, id, to.index))
+        }
+      />
+    </Wrapper>
+  );
+}
+
 /**
  * Locked rows: built-in values keep their place. The handle becomes a spacer of
  * the same size, the row menu stays with its Move items disabled, and

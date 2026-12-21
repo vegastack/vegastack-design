@@ -30,7 +30,8 @@ connection (`gmail`, `google_calendar`, `google_contacts`, `google_docs`, `googl
 `google_meet`, `google_sheets`, `google_slides`, `slack`, `github`, `microsoft`, `microsoft_teams`,
 `onedrive`, `outlook_mail`, `outlook_calendar`, `zoom`, `claude`, `claude_code`, `chatgpt`, `cursor`,
 `gemini`, `perplexity`) is its provider's [`BrandLogo`](/docs/components/brand-logo): the official
-mark, bundled and loaded only where it is drawn. A custom one (`outside:…`) shows its own `site`'s icon, checked by `normalizeSite` first. Site
+mark where the provider's kit allows it (GitHub, Slack, Microsoft), loaded only where it is drawn,
+otherwise the provider's own site icon. A custom one (`outside:…`) shows its own `site`'s icon, checked by `normalizeSite` first. Site
 icons come through the host app's favicon route (`/api/favicon?site=` by default), so the browser
 never calls the outside site. It renders on the server; only the site icon's load check runs in the
 browser.
@@ -44,7 +45,7 @@ browser.
 
 ### States
 
-An official mark swaps to its dark file in dark mode; a site icon sits on a tile that is light
+An official mark swaps to its kit's dark file in dark mode; a site icon sits on a tile that is light
 in dark mode, so a dark icon stays readable. With no site, or when its icon fails to load, a custom
 MCP server shows MCP's logo and anything else a plug. `disabled` dims the tile for a connection that
 is off.

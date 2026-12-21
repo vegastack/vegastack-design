@@ -9,10 +9,18 @@ import { BrandLogo, type Brand } from "@/components/ui/brand-logo";
 const iconUrl = (_site: string, page: string) =>
   `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(page)}&size=64`;
 
-/** Brands with a bundled official mark. */
+/** Brands drawn from their official kit. */
 const OFFICIAL: { brand: Brand; name: string }[] = [
   { brand: "github", name: "GitHub" },
   { brand: "google", name: "Google" },
+  { brand: "slack", name: "Slack" },
+  { brand: "microsoft", name: "Microsoft 365" },
+  { brand: "openai", name: "OpenAI" },
+  { brand: "openrouter", name: "OpenRouter" },
+];
+
+/** Brands drawn from their own site icon: no mark file an app can take, or terms that need consent. */
+const SITE_ICON: { brand: Brand; name: string }[] = [
   { brand: "gmail", name: "Gmail" },
   { brand: "google-calendar", name: "Google Calendar" },
   { brand: "google-contacts", name: "Google Contacts" },
@@ -21,27 +29,19 @@ const OFFICIAL: { brand: Brand; name: string }[] = [
   { brand: "google-meet", name: "Google Meet" },
   { brand: "google-sheets", name: "Google Sheets" },
   { brand: "google-slides", name: "Google Slides" },
-  { brand: "gemini", name: "Gemini" },
-  { brand: "microsoft", name: "Microsoft 365" },
   { brand: "outlook", name: "Outlook" },
   { brand: "microsoft-teams", name: "Microsoft Teams" },
   { brand: "onedrive", name: "OneDrive" },
-  { brand: "slack", name: "Slack" },
   { brand: "zoom", name: "Zoom" },
-  { brand: "openai", name: "OpenAI" },
-  { brand: "chatgpt", name: "ChatGPT" },
+  { brand: "gemini", name: "Gemini" },
+  { brand: "anthropic", name: "Anthropic" },
   { brand: "claude", name: "Claude" },
   { brand: "claude-code", name: "Claude Code" },
-  { brand: "cursor", name: "Cursor" },
-  { brand: "perplexity", name: "Perplexity" },
-  { brand: "openrouter", name: "OpenRouter" },
-];
-
-/** Brands with no bundled mark, drawn from their own site icon. */
-const SITE_ICON: { brand: Brand; name: string }[] = [
-  { brand: "anthropic", name: "Anthropic" },
+  { brand: "chatgpt", name: "ChatGPT" },
   { brand: "codex", name: "Codex" },
   { brand: "copilot", name: "GitHub Copilot" },
+  { brand: "cursor", name: "Cursor" },
+  { brand: "perplexity", name: "Perplexity" },
   { brand: "mcp", name: "MCP" },
 ];
 
@@ -69,7 +69,7 @@ export function brandLogo(): ReactNode {
   );
 }
 
-/** The official marks, unaltered, each with its light or dark file by the theme. */
+/** The official marks, unaltered, each kit's light or dark file by the theme. */
 export function brandLogoBrands(): ReactNode {
   return (
     <Wrapper>
@@ -78,7 +78,7 @@ export function brandLogoBrands(): ReactNode {
   );
 }
 
-/** The provider's own site icon, where no mark is bundled. */
+/** The provider's own site icon, where its terms need consent for the mark. */
 export function brandLogoSiteIcons(): ReactNode {
   return (
     <Wrapper>

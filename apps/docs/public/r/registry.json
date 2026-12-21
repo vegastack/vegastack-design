@@ -857,74 +857,9 @@
           "target": "@ui/brand-mark-image.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/gpt.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gpt.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/claude-code.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/claude-code.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/claude.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/claude.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/cursor.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/cursor.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/gemini.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gemini.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/github.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/github.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/gmail.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/gmail.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-calendar.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-calendar.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-contacts.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-contacts.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-docs.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-docs.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-drive.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-drive.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-meet.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-meet.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-sheets.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-sheets.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/google-slides.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/google-slides.tsx"
         },
         {
           "path": "packages/ui/registry/ui/brand-marks/google.tsx",
@@ -932,19 +867,9 @@
           "target": "@ui/brand-marks/google.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/microsoft-teams.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/microsoft.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/microsoft.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/onedrive.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/onedrive.tsx"
         },
         {
           "path": "packages/ui/registry/ui/brand-marks/openai.tsx",
@@ -957,31 +882,16 @@
           "target": "@ui/brand-marks/openrouter.tsx"
         },
         {
-          "path": "packages/ui/registry/ui/brand-marks/outlook.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/outlook.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/perplexity.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/perplexity.tsx"
-        },
-        {
           "path": "packages/ui/registry/ui/brand-marks/slack.tsx",
           "type": "registry:ui",
           "target": "@ui/brand-marks/slack.tsx"
-        },
-        {
-          "path": "packages/ui/registry/ui/brand-marks/zoom.tsx",
-          "type": "registry:ui",
-          "target": "@ui/brand-marks/zoom.tsx"
         }
       ],
       "meta": {
         "whenToUse": "Naming a model provider, a coding tool or a connected app by its logo in a list, a picker or a settings row (GitHub, Slack, OpenAI, Gmail) — beside its name, or labelled when it stands alone.",
         "whenNotToUse": "A connection keyed by its connection id or a custom site (ConnectionIcon); a sign-in button (the provider's own button assets); a wordmark; a person or workspace (Avatar); a functional icon (lucide).",
         "version": "0.183.0",
-        "integrity": "sha256-8N5MchA8IZQ5gr7OiAWOlprp4I5lqNgfdTXgWYFhT+I="
+        "integrity": "sha256-AIGc0g9mVLaw52TA0r0Ua5M7ng84LJW5jL4AN1nukbA="
       }
     },
     {
@@ -1013,7 +923,7 @@
         "whenToUse": "Naming a connected app by its logo — a connections list, a tool step, a permission line, an automation row — beside the app's name.",
         "whenNotToUse": "A model provider or tool named by brand (BrandLogo); a cited web page's icon (SiteIcon); a person (Avatar).",
         "version": "0.183.0",
-        "integrity": "sha256-lP6ozWUYQb5CYXVnXv3qU7mu95FJP7oPzfr9/l5GHMk="
+        "integrity": "sha256-urZs2hKB4Snh70GXzBHeWU6Bvu2ymHPlMMKKRCYtd90="
       }
     },
     {
@@ -2285,7 +2195,7 @@
         "whenToUse": "Editing the options of a choice field or a built-in list, in a panel, a menu or a settings page.",
         "whenNotToUse": "Choosing among existing options (SearchableSelect, ChipInput); statuses in groups (StatusGroupEditor).",
         "version": "0.183.0",
-        "integrity": "sha256-v6JkvbaikEdK/10JaIyX+FBbs5DckmFgifBZHmfCWqo="
+        "integrity": "sha256-oriXq+MiemHKv44wE5yk/KUQ1AR+HJbDeikCFKAbgEk="
       }
     },
     {
@@ -2324,7 +2234,7 @@
         "whenToUse": "Editing a list's statuses and their default bindings (Settings › Fields).",
         "whenNotToUse": "A list with no groups (OptionListEditor), picking a status (a Status menu with StatusIcon).",
         "version": "0.183.0",
-        "integrity": "sha256-0Q9Cula9fiPRL9+k3PhADVp8nrJ7FQ/EvYvH1G5zZnI="
+        "integrity": "sha256-1aP4e51JDphCGXL68t/UJlsIxMHdVC+UTOZGMjZgIz8="
       }
     },
     {
@@ -17763,7 +17673,7 @@
         "whenToUse": "Single-line text entry — email, password, search, URL/slug with a domain prefix, numbers, etc.",
         "whenNotToUse": "Multi-line text (use a textarea) or choosing from fixed options (use a select/radio).",
         "version": "0.183.0",
-        "integrity": "sha256-a9bMzbZ72uJRCtGvLOTr547O5Peh8i2w4b9JMg4gUVk="
+        "integrity": "sha256-bPNoPS3dlKViYjLZaTHbF3h9a6LatLSzjVFipaxhLQ4="
       }
     },
     {
@@ -20743,7 +20653,7 @@
         "whenToUse": "User-orderable single lists and tile grids — settings sections, pipeline stages, attribute values with locked built-ins, editable rows with inline actions, ordered product photos and attachments — where the host persists (and may refuse) the order.",
         "whenNotToUse": "Cross-container card movement (board), selectable data tables (DataList — never mix selection with reordering), or read-only lists (ItemGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-07PmotCdmW/CdQg75sIc6FC+z6WBm3Fabr0jqDYNCCQ="
+        "integrity": "sha256-sRuSvRNIAY4L7gC840pl7uJ/lZ0nG6ZBv/uM0t8xgMM="
       }
     },
     {
@@ -24414,7 +24324,7 @@
         "whenToUse": "Any reorder-by-drag surface — sortable lists, wrapped tile grids (`columns` for row-aware ↑/↓), board cards, a future bespoke drag surface — where pointer, keyboard move mode, announcements, and server-refusable drops must all work from one API.",
         "whenNotToUse": "File drag-in (use-file-drop), resizing panes (Resizable), or single-axis value dragging (Slider).",
         "version": "0.174.0",
-        "integrity": "sha256-FjzHbJMjallpcvZBArASBCIKUW9AgKT3A3iwUOi6zak="
+        "integrity": "sha256-WOzNed3NvCvZYdPM6c9Y6/OEhoQEZ3I1E+ZXDSN4lO0="
       }
     },
     {
@@ -29398,7 +29308,7 @@
         "whenToUse": "An app asking for access, a sign-in hand-off, connecting an account, an expired or cancelled link.",
         "whenNotToUse": "A dialog inside the app (Dialog), an empty list (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-LQgHzQU1SazRzUzRPgz5JwESjAT/zCbVRHhXtd/Xn1c="
+        "integrity": "sha256-xnqsYbizzr9YMWMAoQxknFDvyl9uTTXKA8r7swepZWU="
       }
     },
     {
@@ -29993,7 +29903,7 @@
         "whenToUse": "Settings › Apps and the sign-in page's \"Get the app\" link.",
         "whenNotToUse": "A store listing or release notes.",
         "version": "0.183.0",
-        "integrity": "sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo="
+        "integrity": "sha256-Lcd+fUp9ojaemU1z8oWYXgQ2r87ivEaTaX5yLejDPYM="
       }
     },
     {
@@ -30136,7 +30046,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.183.0",
-        "integrity": "sha256-PzUEziOfzKtt0/1oFIi59tC2UveLOSMEKCMfjZaGrZg="
+        "integrity": "sha256-GhXYk16/ZN9oFxzwZAsoOOqmOswc7gsd7FiQMxXR76o="
       }
     },
     {

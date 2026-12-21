@@ -1,4 +1,4 @@
-// @vegastack brand-logo@0.183.0 sha256-8N5MchA8IZQ5gr7OiAWOlprp4I5lqNgfdTXgWYFhT+I=
+// @vegastack brand-logo@0.183.0 sha256-AIGc0g9mVLaw52TA0r0Ua5M7ng84LJW5jL4AN1nukbA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -8,17 +8,18 @@ import type { BrandMarkProps } from "@/components/ui/brand-mark-image";
 
 /* ------------------------------------------------------------------------------------------------
  * BrandLogo — a provider, a tool or a connected app named by its own logo, the way integrations
- * pages do it (ICO-11): the provider's official mark, unaltered and in its own colours; otherwise
- * the provider's own site icon, fetched through the host app's favicon route; otherwise the brand's
- * first letter on a muted tile.
+ * pages do it (ICO-11): the provider's official mark, unaltered and in its own colours, where its
+ * brand kit lets an app show it; otherwise the provider's own site icon, fetched through the host
+ * app's favicon route; otherwise the brand's first letter on a muted tile.
  *
  * The marks are bundled with the design system, each in a module of its own
  * (`brand-marks/<brand>.tsx`, generated from the provider's file in `registry/brand-marks/`, whose
- * first comment names its source): a page loads only the marks it draws. On the server they are in
- * the HTML; in the browser one that isn't loaded yet leaves its tile empty until it is, so a logo
- * never flashes a letter first. The brands without a bundled mark
- * (Anthropic, Codex, Copilot, MCP) show their site icon. The marks remain their owners' trademarks
- * and are shown only to name the provider; `brand-logo.mdx` › Provenance has the table.
+ * first comment names its source and the clause that permits the use): a page loads only the marks
+ * it draws. On the server they are in the HTML; in the browser one that isn't loaded yet leaves its
+ * tile empty until it is, so a logo never flashes a letter first. A brand whose terms need consent
+ * we don't have, or whose kit states no clause that permits an app's use, draws its site icon: the
+ * provider's own icon, served by the provider. The marks remain their owners' trademarks and are
+ * shown only to name the provider; `brand-logo.mdx` › Provenance has the table.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Every brand `BrandLogo` can draw. */
@@ -94,46 +95,21 @@ const mark = (
   load: () => Promise<{ default: React.ComponentType<BrandMarkProps> }>,
 ) => React.lazy(() => load().catch(() => ({ default: MissingMark })));
 
-/** The bundled marks (`tooling/gen-brand-marks.mjs` checks this list against the files). */
+/**
+ * The bundled marks: one module per mark. To add one, put the provider's file in
+ * `registry/brand-marks/<brand>.svg`, its source and the clause that permits the use in its first
+ * comment, run `pnpm gen` and add its line here (`tooling/gen-brand-marks.mjs` checks the two agree).
+ * Only a mark whose own kit lets an app show it (ICO-11): every other brand draws its site icon.
+ */
 const MARKS: Partial<
   Record<Brand, React.LazyExoticComponent<React.ComponentType<BrandMarkProps>>>
 > = {
-  chatgpt: mark(() => import("@/components/ui/brand-marks/gpt")),
-  claude: mark(() => import("@/components/ui/brand-marks/claude")),
-  "claude-code": mark(() => import("@/components/ui/brand-marks/claude-code")),
-  cursor: mark(() => import("@/components/ui/brand-marks/cursor")),
-  gemini: mark(() => import("@/components/ui/brand-marks/gemini")),
   github: mark(() => import("@/components/ui/brand-marks/github")),
-  gmail: mark(() => import("@/components/ui/brand-marks/gmail")),
   google: mark(() => import("@/components/ui/brand-marks/google")),
-  "google-calendar": mark(
-    () => import("@/components/ui/brand-marks/google-calendar"),
-  ),
-  "google-contacts": mark(
-    () => import("@/components/ui/brand-marks/google-contacts"),
-  ),
-  "google-docs": mark(() => import("@/components/ui/brand-marks/google-docs")),
-  "google-drive": mark(
-    () => import("@/components/ui/brand-marks/google-drive"),
-  ),
-  "google-meet": mark(() => import("@/components/ui/brand-marks/google-meet")),
-  "google-sheets": mark(
-    () => import("@/components/ui/brand-marks/google-sheets"),
-  ),
-  "google-slides": mark(
-    () => import("@/components/ui/brand-marks/google-slides"),
-  ),
   microsoft: mark(() => import("@/components/ui/brand-marks/microsoft")),
-  "microsoft-teams": mark(
-    () => import("@/components/ui/brand-marks/microsoft-teams"),
-  ),
-  onedrive: mark(() => import("@/components/ui/brand-marks/onedrive")),
   openai: mark(() => import("@/components/ui/brand-marks/openai")),
   openrouter: mark(() => import("@/components/ui/brand-marks/openrouter")),
-  outlook: mark(() => import("@/components/ui/brand-marks/outlook")),
-  perplexity: mark(() => import("@/components/ui/brand-marks/perplexity")),
   slack: mark(() => import("@/components/ui/brand-marks/slack")),
-  zoom: mark(() => import("@/components/ui/brand-marks/zoom")),
 };
 
 /**

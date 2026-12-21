@@ -7381,7 +7381,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Brand Logo",
-      "summary": "A provider, tool or connected app named by its own logo (ICO-11): its bundled official mark, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
+      "summary": "A provider, tool or connected app named by its own logo (ICO-11): its official mark where its kit allows it, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
       "status": "stable",
       "since": "0.60.3",
       "family": "display",
@@ -7390,30 +7390,12 @@
         "packages/ui/registry/ui/brand-logo.tsx",
         "packages/ui/registry/ui/brand-logo-client.tsx",
         "packages/ui/registry/ui/brand-mark-image.tsx",
-        "packages/ui/registry/ui/brand-marks/gpt.tsx",
-        "packages/ui/registry/ui/brand-marks/claude-code.tsx",
-        "packages/ui/registry/ui/brand-marks/claude.tsx",
-        "packages/ui/registry/ui/brand-marks/cursor.tsx",
-        "packages/ui/registry/ui/brand-marks/gemini.tsx",
         "packages/ui/registry/ui/brand-marks/github.tsx",
-        "packages/ui/registry/ui/brand-marks/gmail.tsx",
-        "packages/ui/registry/ui/brand-marks/google-calendar.tsx",
-        "packages/ui/registry/ui/brand-marks/google-contacts.tsx",
-        "packages/ui/registry/ui/brand-marks/google-docs.tsx",
-        "packages/ui/registry/ui/brand-marks/google-drive.tsx",
-        "packages/ui/registry/ui/brand-marks/google-meet.tsx",
-        "packages/ui/registry/ui/brand-marks/google-sheets.tsx",
-        "packages/ui/registry/ui/brand-marks/google-slides.tsx",
         "packages/ui/registry/ui/brand-marks/google.tsx",
-        "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
         "packages/ui/registry/ui/brand-marks/microsoft.tsx",
-        "packages/ui/registry/ui/brand-marks/onedrive.tsx",
         "packages/ui/registry/ui/brand-marks/openai.tsx",
         "packages/ui/registry/ui/brand-marks/openrouter.tsx",
-        "packages/ui/registry/ui/brand-marks/outlook.tsx",
-        "packages/ui/registry/ui/brand-marks/perplexity.tsx",
-        "packages/ui/registry/ui/brand-marks/slack.tsx",
-        "packages/ui/registry/ui/brand-marks/zoom.tsx"
+        "packages/ui/registry/ui/brand-marks/slack.tsx"
       ],
       "publicSymbols": [
         {
@@ -7535,88 +7517,7 @@
           }
         },
         {
-          "name": "ClaudeCodeMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ClaudeMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "CursorMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GeminiMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "GithubMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GmailMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleCalendarMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleContactsMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleDocsMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleDriveMark",
           "kind": "component",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
@@ -7634,52 +7535,7 @@
           }
         },
         {
-          "name": "GoogleMeetMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleSheetsMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GoogleSlidesMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "MicrosoftMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "MicrosoftTeamsMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "OnedriveMark",
           "kind": "component",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
@@ -7706,43 +7562,7 @@
           }
         },
         {
-          "name": "OutlookMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "PerplexityMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
           "name": "SlackMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "ZoomMark",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/brand-logo.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
-          }
-        },
-        {
-          "name": "GptMark",
           "kind": "component",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
@@ -46994,6 +46814,8 @@
         "list": "Options",
         "rename": "Rename",
         "colour": "Colour",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
         "deactivate": "Deactivate",
         "activate": "Activate",
         "merge": "Merge into…",
@@ -71911,7 +71733,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Connection Icon",
-      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, an AI app, a custom MCP server): a built-in's bundled official mark, a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
+      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, an AI app, a custom MCP server): a built-in's official mark where its kit allows it, else its site icon; a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
       "status": "stable",
       "since": "0.159.0",
       "family": "display",
@@ -82964,7 +82786,7 @@
       "phone": "AppIllustration",
       "registryType": "registry:ui",
       "title": "Illustration",
-      "summary": "VegaStack's hand-drawn illustrations: fourteen sketches for empty and end states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour; `draw` lets one draw itself on once.",
+      "summary": "VegaStack's hand-drawn illustrations: fourteen sketches for empty and end states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour; `animate` draws one on or erases it, once.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -83061,8 +82883,8 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["static", "draw"],
-          "evidence": "packages/ui/registry/ui/illustration.tsx: a still drawing; the sketch wobble is a still filter"
+          "values": ["still", "draw", "erase"],
+          "evidence": "packages/ui/registry/ui/illustration.test.tsx: still by default; animate runs once and reports its end"
         },
         "accessibility": {
           "status": "observed",
@@ -83081,11 +82903,19 @@
         "rationale": "Fixed-size part; its container lays it out."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "observed",
+        "mechanisms": [
+          "css keyed run: motion-draw / motion-erase (the clip and the drawing translate against each other; nothing repaints)"
+        ],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism."
+          "status": "covered",
+          "rationale": "base.css MOT-5 settles both at once: draw shows the finished drawing, erase hides it, and onAnimateEnd still fires."
+        },
+        "spec": {
+          "draw": "animate=\"draw\", once on appearance, never on a re-render: uncovered from the start edge over duration-draw (800ms) on motion-ease-standard, then at rest.",
+          "erase": "animate=\"erase\", once on exit: covered back to the start edge over duration-draw-exit (400ms) on motion-ease-exit, and stays hidden; the caller takes it out in onAnimateEnd.",
+          "phone": "AppIllustration twin: the same two transforms, DesignMotion.drawMs / drawExitMs; MediaQuery.disableAnimations lands on the end state at once.",
+          "never": "no loop, no bounce, no layout shift; the drawing stays aria-hidden"
         }
       },
       "engines": [],
@@ -83097,7 +82927,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -83107,6 +82937,10 @@
       "dataAttributes": {
         "Illustration": {
           "attributes": [
+            {
+              "name": "data-animate",
+              "values": []
+            },
             {
               "name": "data-family",
               "values": []
@@ -83121,12 +82955,17 @@
             },
             {
               "name": "data-slot",
-              "values": ["illustration", "illustration-draw"]
+              "values": ["illustration", "illustration-motion"]
             }
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A still drawing passes no event handler, so a server component can render it",
+        "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw"
+      ],
+      "testFiles": ["packages/ui/registry/ui/illustration.test.tsx"]
     },
     {
       "name": "project-ring",
@@ -92660,7 +92499,8 @@
         "vrt": "required"
       },
       "previewModule": "get-app-01",
-      "dataAttributes": {}
+      "dataAttributes": {},
+      "status": "deprecated"
     },
     {
       "registryType": "registry:block",

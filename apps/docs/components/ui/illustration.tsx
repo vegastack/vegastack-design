@@ -1,4 +1,4 @@
-// @vegastack illustration@0.183.0 sha256-PzUEziOfzKtt0/1oFIi59tC2UveLOSMEKCMfjZaGrZg=
+// @vegastack illustration@0.183.0 sha256-GhXYk16/ZN9oFxzwZAsoOOqmOswc7gsd7FiQMxXR76o=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -17,6 +17,8 @@ four check-in drawings (`checkin-*`) and three thread drawings (`thread-*`, ink 
 in the agent's colour). One ink in the foreground colour, one accent: the drawing's own tag hue, or
 `accent` to change it. The set is generated from `registry/illustrations/*.svg`
 (`tooling/gen-illustrations.mjs`); the phone's `AppIllustration` draws the same assets.
+`animate` draws it on or erases it, once: a clip and the drawing slide against each other, so the
+drawing stands still while it is uncovered. Two transforms; the sketch filter never repaints.
 --- */
 
 export { ILLUSTRATION_NAMES, type IllustrationName, type IllustrationFamily };
@@ -83,11 +85,19 @@ export interface IllustrationProps extends Omit<
    */
   accent?: TagHue;
   /**
-   * The drawing draws itself on once, from left to right, when it appears, then rests. For the one
-   * drawing of an empty or end state; with reduced motion the finished drawing shows at once.
-   * @default false
+   * `draw`: the drawing draws itself on once as it appears, from its start edge (`duration-draw`),
+   * then rests. `erase`: it runs back once as it leaves (`duration-draw-exit`) and stays hidden; take
+   * it out in `onAnimateEnd`. Never loops: a re-render doesn't replay it, a remount does. For the one
+   * drawing of an empty or end state. With reduced motion the finished drawing shows, or goes, at
+   * once.
+   * @default undefined (still)
    */
-  draw?: boolean;
+  animate?: "draw" | "erase";
+  /**
+   * Called once when the `animate` run ends.
+   * @default undefined
+   */
+  onAnimateEnd?: () => void;
 }
 
 /**
@@ -97,13 +107,14 @@ export interface IllustrationProps extends Omit<
  * @example
  * <Illustration name="sketch-inbox" />
  * <Illustration name="thread-result" size={40} />
- * <Illustration name="sketch-people" draw />
+ * <Illustration name="sketch-people" animate="draw" />
  */
 export function Illustration({
   name,
   size = 150,
   accent,
-  draw = false,
+  animate,
+  onAnimateEnd,
   className,
   ...props
 }: IllustrationProps) {
@@ -135,7 +146,8 @@ export function Illustration({
                 : "[--illustration-accent:var(--agent,var(--unread))]",
             )
           : cn("text-foreground", tone && FILL_ACCENT[tone]),
-        className,
+        // An animated drawing is placed by the box that uncovers it.
+        !animate && className,
       )}
     >
       {art.family === "sketch" ? (
@@ -218,12 +230,26 @@ export function Illustration({
       )}
     </svg>
   );
-  if (!draw) return drawing;
+  if (!animate) return drawing;
   return (
     <span
-      data-slot="illustration-draw"
+      // Switching draw to erase on a mounted drawing starts a new run, so its end is reported too.
+      key={animate}
+      data-slot="illustration-motion"
+      data-animate={animate}
       aria-hidden="true"
-      className="motion-draw inline-flex shrink-0"
+      className={cn(
+        "inline-flex shrink-0",
+        animate === "draw" ? "motion-draw" : "motion-erase",
+        className,
+      )}
+      // Only with a callback: a still drawing passes no handler, so a server component can draw it.
+      onAnimationEnd={
+        onAnimateEnd &&
+        ((event) => {
+          if (event.target === event.currentTarget) onAnimateEnd();
+        })
+      }
     >
       {drawing}
     </span>

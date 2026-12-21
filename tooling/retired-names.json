@@ -214,7 +214,7 @@
     "allow": [
       {
         "path": "apps/docs/content/docs/components/brand-logo.mdx",
-        "why": "Microsoft Teams, a connection whose official mark the system draws (P71, ICO-11); a product's name, not ours"
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },
       {
         "path": "apps/docs/content/docs/components/draft-block.mdx",
@@ -230,15 +230,11 @@
       },
       {
         "path": "packages/ui/registry/ui/brand-logo.tsx",
-        "why": "Microsoft Teams, a connection whose official mark the system draws (P71, ICO-11); a product's name, not ours"
-      },
-      {
-        "path": "packages/ui/registry/ui/brand-marks/microsoft-teams.tsx",
-        "why": "Microsoft Teams, a connection whose official mark the system draws (P71, ICO-11); a product's name, not ours"
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },
       {
         "path": "packages/ui/registry/ui/connection-icon.tsx",
-        "why": "Microsoft Teams, a connection whose official mark the system draws (P71, ICO-11); a product's name, not ours"
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },
       {
         "path": "packages/ui/registry/ui/draft-block.tsx",

@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.183.0 sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo=
+// @vegastack get-app-01@0.183.0 sha256-Lcd+fUp9ojaemU1z8oWYXgQ2r87ivEaTaX5yLejDPYM=
 
 import { ArrowUp, Search } from "lucide-react";
 import { cn } from "@vegastack/design";
