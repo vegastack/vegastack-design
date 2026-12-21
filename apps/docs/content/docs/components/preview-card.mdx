@@ -40,7 +40,7 @@ import { MiniList } from "@/components/ui/mini-list";
 A card that introduces, summarises or launches something shows **what is inside it**, drawn small
 with real data, never a list of fields (L12). Every card is the same four things: a title, one
 line, a preview, and at most one action. It sits on a resting tonal surface with no border
-(BRD-14) and lifts its tone one step on hover; keyboard focus on its link tints the whole card.
+(BRD-14) and takes a background fill on hover; keyboard focus on its link tints the whole card.
 Use it on Home, spaces, the agent directory, templates and starters, empty states, Connections and
 the settings overview.
 
@@ -100,15 +100,14 @@ no chart engine, so a card stays server-rendered.
   file="components/preview/preview-card.tsx"
 />
 
-### Hover lift
+### Hover
 
-`lift` gives an overview card the hover lift (MOT-20): on hover, or keyboard focus on its link,
-its surface widens 6px each side with one soft shadow step (a raised tone in dark), while its
-height, its content and its neighbours stay exactly where they are. Use it on overview cards
-(Home, a space's overview) and template cards only, never a dense grid or a row.
+A linked card answers hover, or keyboard focus on its link, with a background fill (MOT-20). It
+never grows, lifts or gains a shadow, and its content and its neighbours stay where they are.
+`lift` is retired: it is still accepted and changes nothing.
 
 <ComponentPreview
-  name="previewCardLift"
+  name="previewCardHover"
   file="components/preview/preview-card.tsx"
 />
 

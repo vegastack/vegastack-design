@@ -8450,14 +8450,7 @@
         },
         "visual": {
           "status": "observed",
-          "values": [
-            "rest",
-            "hover-tone",
-            "hover-lift",
-            "focus-tint",
-            "light",
-            "dark"
-          ],
+          "values": ["rest", "hover-tone", "focus-tint", "light", "dark"],
           "evidence": "packages/ui/registry/ui/card.tsx"
         }
       },
@@ -8468,10 +8461,10 @@
       },
       "motion": {
         "status": "observed",
-        "mechanisms": ["press", "hover-lift"],
+        "mechanisms": ["press"],
         "reducedMotion": {
           "status": "observed",
-          "rationale": "press stays still under reduced motion; the lift widens with no movement of the content."
+          "rationale": "press stays still under reduced motion; hover is a background fill."
         }
       },
       "engines": [],
@@ -57055,9 +57048,9 @@
         "@vegastack/item",
         "@vegastack/load-more",
         "@vegastack/person-avatar",
-        "@vegastack/person-hover-card",
         "@vegastack/skeleton",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/select"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -57123,15 +57116,6 @@
             {
               "name": "data-wrap",
               "values": [""]
-            }
-          ],
-          "cssVariables": []
-        },
-        "PersonOption": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["person-option"]
             }
           ],
           "cssVariables": []
@@ -57261,16 +57245,16 @@
           "source": "packages/ui/registry/ui/select.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "A display row: it forwards no ref."
           }
         },
         {
           "name": "PersonOptionProps",
-          "kind": "component",
+          "kind": "interface",
           "source": "packages/ui/registry/ui/select.tsx",
           "ref": {
             "status": "not-applicable",
-            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -57351,7 +57335,9 @@
         "@vegastack/button",
         "@vegastack/item",
         "@vegastack/spinner",
-        "@vegastack/searchable-select"
+        "@vegastack/searchable-select",
+        "@vegastack/person-avatar",
+        "@vegastack/person-hover-card"
       ],
       "npmDependencies": [
         "class-variance-authority@^0.7.1",
@@ -57362,9 +57348,13 @@
       ],
       "invariants": [
         "Choosing an option by keyboard closes the popup and reports that value",
-        "A disabled Select does not open; Try again calls onRetry once"
+        "A disabled Select does not open; Try again calls onRetry once",
+        "A searching select posts its value, holds required and keeps its label, ref, focus and click while its picker loads"
       ],
-      "testFiles": ["packages/ui/registry/ui/select.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/select-search-loading.test.tsx",
+        "packages/ui/registry/ui/select.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -57476,6 +57466,15 @@
             {
               "name": "data-slot",
               "values": ["select-scroll-down-button"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PersonOption": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["person-option"]
             }
           ],
           "cssVariables": []
@@ -58238,10 +58237,6 @@
             {
               "name": "data-layout",
               "values": []
-            },
-            {
-              "name": "data-lift",
-              "values": [""]
             },
             {
               "name": "data-size",
@@ -60494,9 +60489,13 @@
         "Cmd+\\ folds the column and persists it; the state script's mark wins over the server default",
         "F6 cycles the bar, rail, column, top bar and page",
         "On tablets and phones the column slides over; Escape or a pick closes it and focus returns",
-        "A drag on the phone sheet moves the sheet, never the page, and closes it"
+        "A drag on the phone sheet moves the sheet, never the page, and closes it",
+        "The page animates on a route change and on nothing else: not a refresh, a revalidation or a Suspense reveal"
       ],
-      "testFiles": ["packages/ui/registry/ui/shell.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/shell-page-transition.test.tsx",
+        "packages/ui/registry/ui/shell.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -80445,12 +80444,10 @@
       },
       "motion": {
         "status": "observed",
-        "mechanisms": [
-          "hover-lift-fill (MOT-20): the surface layer's inline insets widen on hover"
-        ],
+        "mechanisms": ["hover fill (MOT-20): the background only"],
         "reducedMotion": {
           "status": "covered",
-          "rationale": "The global reduced-motion reset makes the widening instant."
+          "rationale": "Nothing moves on hover."
         }
       },
       "docsSlug": "/docs/components/template-card",
@@ -80499,7 +80496,7 @@
       "engines": [],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -80609,7 +80606,22 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "dataAttributes": {}
+      "dataAttributes": {
+        "HeroSurface": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["hero-surface-ground"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
+      "testFiles": ["packages/ui/registry/ui/hero-surface.test.tsx"],
+      "invariants": [
+        "A hero ground's moving parts move by transform only, over a solid base, and never show an edge",
+        "Card hover changes the background fill and nothing else (MOT-20)"
+      ]
     },
     {
       "registryType": "registry:ui",

@@ -428,27 +428,24 @@ export function previewCardSkeleton(): ReactNode {
   );
 }
 
-/** MOT-20 `lift`: point at a card — its surface widens 6px each side with one shadow step; nothing else moves. */
-export function previewCardLift(): ReactNode {
+/** MOT-20: point at a card; its background fill changes and nothing else does. */
+export function previewCardHover(): ReactNode {
   return (
     <Wrapper className="block bg-background p-4 sm:p-6">
       <PreviewCardGrid columns={3}>
         <PreviewCard
-          lift
           title="Today"
           description="4 meetings, a site visit at 11:15"
           href="#today"
           preview={week}
         />
         <PreviewCard
-          lift
           title="Inbox"
           description="3 replies waiting on you"
           href="#inbox"
           preview={replies}
         />
         <PreviewCard
-          lift
           title="Tasks"
           description="2 due today"
           href="#tasks"

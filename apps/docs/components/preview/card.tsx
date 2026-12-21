@@ -349,13 +349,12 @@ export function cardPattern(): ReactNode {
   );
 }
 
-/** `href`, `media` and `lift`: an overview card that is one link, with a cover, lifting on hover. */
+/** `href` and `media`: an overview card that is one link, with a cover; hover is a background fill. */
 export function cardLink(): ReactNode {
   return (
     <Wrapper className="grid grid-cols-1 items-start gap-6 bg-background sm:grid-cols-2">
       <Card
         href="#halo"
-        lift
         media={
           <img
             src={COVER}
@@ -371,11 +370,11 @@ export function cardLink(): ReactNode {
           </CardDescription>
         </CardHeader>
       </Card>
-      <Card href="#kestrel" surface="plain" lift>
+      <Card href="#kestrel" surface="plain">
         <CardHeader>
           <CardTitle>Kestrel Malls</CardTitle>
           <CardDescription>
-            A plain card: its fill arrives with the lift
+            A plain card: its fill arrives on hover
           </CardDescription>
         </CardHeader>
       </Card>

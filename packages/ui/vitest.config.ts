@@ -162,6 +162,9 @@ export default defineConfig({
       "vitest-browser-react",
       "axe-core",
       "class-variance-authority",
+      // Reached through `@vegastack/design`'s `cn`: found mid-run, they reloaded a live test page.
+      "@vegastack/design > clsx",
+      "@vegastack/design > tailwind-merge",
       "lucide-react",
       "@tanstack/react-table",
       "@tanstack/react-virtual",

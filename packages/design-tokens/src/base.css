@@ -264,28 +264,6 @@
   }
 }
 
-/* DS-2.15 (slop 9): a route change moves the page content only. `Shell` names it `.vs-page` (React's
- * <ViewTransition>); it rises `page-lift` and fades in over `duration-page` on the standard ease (the design's "200 ms
- * standard ease"), the old page fades out
- * on `duration-quick-exit`. The frame sits in the root snapshot, identical before and after. */
-::view-transition-old(.vs-page) {
-  animation: vs-page-out var(--duration-quick-exit) var(--motion-ease-exit) both;
-}
-::view-transition-new(.vs-page) {
-  animation: vs-page-in var(--duration-page) var(--motion-ease-standard) both;
-}
-@keyframes vs-page-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--page-lift);
-  }
-}
-@keyframes vs-page-out {
-  to {
-    opacity: 0;
-  }
-}
-
 /* ───────────────────────────────────────────────────────────────────────────────────────────────
  * MOT-5 — THE ONE SANCTIONED `!important` EXCEPTION (WCAG 2.1 reduced-motion override).
  * Users who set `prefers-reduced-motion: reduce` MUST have animations and transitions neutralised
@@ -355,18 +333,15 @@
 
   /* View Transitions: the universal selector above never reaches the ::view-transition-* pseudo
    * element tree (it lives on the root's snapshot layer, outside normal element matching), so
-   * route-change cross-fades and morphs need their own switch: no morph, and the page (`.vs-page`)
-   * only fades. */
+   * cross-fades and morphs need their own switch: the new view shows at once, and the old
+   * one goes with it (left alone, both would stand still on top of each other). */
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
   }
-  ::view-transition-old(.vs-page) {
-    animation: vs-page-out var(--duration-quick-exit) linear both !important;
-  }
-  ::view-transition-new(.vs-page) {
-    animation: vs-page-in var(--duration-page) linear both !important;
+  ::view-transition-old(*) {
+    display: none;
   }
 
   /* MOT-14: the cadences that are movement read as zero, so a component that computes a timer from

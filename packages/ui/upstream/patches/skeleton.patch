@@ -8,7 +8,8 @@
 #   BRD-12: corners are roles, not sizes — every radius is `rounded-control|segment|icon|capsule|chip|inline|mark|item|block|card|bubble|overlay|tile` (operator 2026-11-16, amended 2026-11-18);
 #     rows with a fill are `rounded-item`, bordered menus `rounded-card border p-1.25` (16 − 1 − 5 = 10), table rows `row-fill`.
 #   MOT-19 (operator 16-12-2026): `animate-pulse` becomes `skeleton-sweep` — one barely-there band
-#     laid in viewport space, so every skeleton on a page sweeps together; still under reduced motion.
+#     crossing the window by `transform`; skeletons that load together sweep together; still under
+#     reduced motion.
 #   API-36: `SkeletonText` — placeholder lines (`text` · `rows`) built from `Skeleton`, so an app
 #     never sizes bars by hand.
 #   cn: `import { cn } from "cn"` becomes `@vegastack/design` — our npm layer owns `cn` (DOC-2).

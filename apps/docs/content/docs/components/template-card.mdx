@@ -1,6 +1,6 @@
 ---
 title: Template Card
-description: A starter to begin from — a small scene built from real UI parts on a toned stage, the name and one line — borderless, with the width-only hover lift.
+description: A starter to begin from — a small scene built from real UI parts on a toned stage, the name and one line — borderless, with a background fill on hover.
 audience: public
 registry: template-card
 status: stable
@@ -38,9 +38,8 @@ card in a row has the same stage: one height and one tone (`stage-tone` with gra
 scenes compare at a glance. Build each scene on `TemplateSheet`s, the raised paper with one soft
 shadow, stacked or tilted for depth.
 
-The card is borderless at rest. On hover, or keyboard focus on its link, its fill arrives
-widened 6px each side on the inline axis only (`hover-lift-fill`, MOT-20): its height, its
-content and its neighbours never move. Use it on Home, a Make page and a module's new-item
+The card is borderless at rest. On hover, or keyboard focus on its link, a background
+fill arrives (MOT-20); its size, its content and its neighbours never change. Use it on Home, a Make page and a module's new-item
 flow. The four scenes in the preview ship with the [`make-01`](/docs/blocks/start-page-01) block.
 
 <ComponentPreview
@@ -81,7 +80,7 @@ is a single raised list; point at the card to see its fill arrive, widened on th
 
 - The title is the card's one link, stretched over the card: one target, one name.
 - The stage and its scene are `aria-hidden`: the title and the line say what the template is.
-- Keyboard focus on the link lifts the card the same way hover does, and takes the focus tint.
+- Keyboard focus on the link fills the card with the focus tint, as hover fills it with the hover tint.
 - The card is an `<article>` with a heading title (`titleAs`, `h3` by default).
 
 | Key              | Action                  |

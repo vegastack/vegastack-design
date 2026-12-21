@@ -1,11 +1,11 @@
-// @vegastack select@0.183.0 sha256-WWew5VTgFEk6tKy9lRYTitmENlAdOQRZuz5PNC+Yk0Y=
+// @vegastack select@0.183.0 sha256-qu7QLsH5d5BFLv8IjMp95K9ke6XGUWzwDeG7Xr7BStw=
 
 "use client";
 
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cva } from "class-variance-authority";
-import { cn, FLOATING } from "@vegastack/design";
+import { cn, FLOATING, mergeRefs } from "@vegastack/design";
 import { useInternalThemeScope } from "@vegastack/design/theme-scope";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -15,12 +15,18 @@ import {
   ItemDescriptionContext,
   useItemDescriptionId,
 } from "@/components/ui/item";
-import {
-  PersonOption,
-  SearchableSelect,
-  type PersonOptionProps,
-  type SearchableSelectProps,
-} from "@/components/ui/searchable-select";
+import { PersonAvatar, PersonBadge } from "@/components/ui/person-avatar";
+import { NoNameCards } from "@/components/ui/person-hover-card";
+import type { SearchableSelectProps } from "@/components/ui/searchable-select";
+
+// `Select search` is the searchable picker (Base UI's Combobox, load more, the person rows): it loads
+// with the first select that searches, so a plain select never carries it. Server rendering draws
+// it in place; mounted in the browser, a closed plain select stands in until its code arrives.
+const LazySearchableSelect = /* @__PURE__ */ React.lazy(() =>
+  import("@/components/ui/searchable-select").then((m) => ({
+    default: m.SearchableSelect,
+  })),
+);
 
 /** Props of `<Select search …>`: the data-fed picker with a search field in its popup (DS-2.29). */
 export type SelectSearchProps<
@@ -30,6 +36,164 @@ export type SelectSearchProps<
   /** A search field in the popup, over a data-fed list (`items`, `itemToStringLabel`, `itemToKey`). */
   search: true;
 };
+
+type PickerProps = SearchableSelectProps<unknown, boolean | undefined>;
+/** What a reader did on the stand-in, replayed on the picker when it takes over. */
+type Intent = { focused: boolean; opened: boolean };
+
+/** Runs once its Suspense boundary shows its content, after the picker is in the page. */
+function OnShown({ run }: { run: () => void }) {
+  React.useLayoutEffect(run, [run]);
+  return null;
+}
+
+/** `Select search`: the picker, with a stand-in that already works in a form while it loads. */
+function SearchSelect({ ref, ...props }: PickerProps) {
+  const trigger = React.useRef<HTMLButtonElement | null>(null);
+  const intent = React.useRef<Intent>({ focused: false, opened: false });
+  const setTrigger = React.useMemo(() => mergeRefs(trigger, ref), [ref]);
+  const replay = React.useCallback(() => {
+    const { focused, opened } = intent.current;
+    intent.current = { focused: false, opened: false };
+    if (!focused) return;
+    trigger.current?.focus({ preventScroll: true });
+    // A picker its page already opened stays open.
+    if (opened && trigger.current?.getAttribute("aria-expanded") !== "true")
+      trigger.current?.click();
+  }, []);
+  return (
+    <React.Suspense
+      fallback={
+        <SelectStandIn
+          {...props}
+          ref={setTrigger}
+          trigger={trigger}
+          intent={intent}
+        />
+      }
+    >
+      <LazySearchableSelect {...props} ref={setTrigger} />
+      <OnShown run={replay} />
+    </React.Suspense>
+  );
+}
+
+/**
+ * The picker's trigger before the picker is here: a closed plain select, so the field's label and
+ * id, the value it posts and `required` hold from the first frame.
+ */
+function SelectStandIn({
+  intent,
+  trigger,
+  ...props
+}: PickerProps & {
+  intent: React.RefObject<Intent>;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const {
+    value,
+    multiple,
+    itemToKey,
+    itemToStringLabel: label,
+    countLabel = (n) => `${n} selected`,
+    placeholder = "Select an option",
+    renderTrigger,
+    renderTriggerValue,
+    renderTriggerContent,
+    variant = "outline",
+    "data-slot": slot = "searchable-select",
+  } = props;
+  const list = (
+    Array.isArray(value) ? value : value == null ? [] : [value]
+  ) as unknown[];
+  const text =
+    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
+  // The picker's own face, so nothing in the field changes when it takes over.
+  const isPerson = Boolean(props.itemToSecondaryLabel || props.itemToAvatar);
+  const single = !multiple && list.length === 1;
+  const person = single ? props.itemToAvatar?.(list[0]) : undefined;
+  const drawn =
+    single && !isPerson ? (props.renderValue ?? props.renderItem) : undefined;
+  const valueFace = drawn?.(list[0]) ?? (text || placeholder);
+  const face =
+    renderTriggerContent?.(list) ?? renderTriggerValue?.(list) ?? valueFace;
+  // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
+  const [labelled, setLabelled] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const node = trigger.current;
+    setLabelled(
+      Boolean(node?.getAttribute("aria-labelledby") || node?.labels?.length),
+    );
+  });
+  return (
+    <div
+      ref={props.rootRef}
+      data-slot={slot}
+      className={cn(
+        "relative min-w-0",
+        variant === "ghost" ? "w-fit" : "w-full",
+        props.containerClassName,
+      )}
+    >
+      <SelectPrimitive.Root
+        open={false}
+        onOpenChange={(open) => {
+          if (open) intent.current.opened = true;
+        }}
+        multiple={multiple}
+        // The items themselves, as the picker holds them, so a Field sees one value throughout.
+        value={multiple ? list : (list[0] ?? null)}
+        itemToStringValue={itemToKey}
+        isItemEqualToValue={(a, b) => itemToKey(a) === itemToKey(b)}
+        name={props.name}
+        required={props.required}
+        disabled={props.disabled}
+      >
+        <SelectTrigger
+          ref={props.ref}
+          id={props.id}
+          data-slot={`${slot}-trigger`}
+          aria-label={
+            props["aria-label"] ??
+            (labelled
+              ? undefined
+              : (renderTriggerValue?.(list) ?? (text || placeholder)))
+          }
+          aria-invalid={props["aria-invalid"]}
+          aria-describedby={props["aria-describedby"]}
+          size={props.size}
+          variant={variant}
+          wrap={props.wrap}
+          className={cn(
+            "justify-start pe-9 *:last:absolute *:last:end-2.5",
+            props.flat && "border-transparent",
+            props.className,
+          )}
+          onFocus={() => (intent.current.focused = true)}
+          onBlur={() => (intent.current = { focused: false, opened: false })}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") intent.current.opened = false;
+          }}
+          {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
+        >
+          {person && !renderTriggerValue ? (
+            <PersonAvatar person={person} className="data-[size=sm]:size-5" />
+          ) : null}
+          <span
+            className={cn(
+              "min-w-0",
+              !props.wrap && "truncate",
+              list.length === 0 && "text-muted-foreground",
+              drawn && !renderTriggerValue && "flex items-center gap-2",
+            )}
+          >
+            {face}
+          </span>
+        </SelectTrigger>
+      </SelectPrimitive.Root>
+    </div>
+  );
+}
 
 /**
  * `Select` — the root of a select (Base UI's `Select.Root`, composed with `SelectTrigger`,
@@ -58,7 +222,7 @@ function Select(
 ): React.JSX.Element {
   if (props.search) {
     const { search: _search, ...rest } = props;
-    return <SearchableSelect {...rest} />;
+    return <SearchSelect {...rest} />;
   }
   const { search: _search, ...rest } = props;
   return <SelectPrimitive.Root {...rest} />;
@@ -369,5 +533,66 @@ export {
 };
 
 // The person row `Select search` draws from `itemToSecondaryLabel`/`itemToAvatar`, for a list of
-// your own (DS-2.29: it moves here with the searchable picker in R2).
-export { PersonOption, type PersonOptionProps };
+// your own (DS-2.29). It lives here, not in the lazy picker, so a list that draws it never loads
+// the picker; `searchable-select` re-exports it.
+/** Props accepted by `PersonOption`. */
+export interface PersonOptionProps {
+  /** The person's name. */
+  name: React.ReactNode;
+  /**
+   * The smaller, muted second line — usually the email.
+   * @default undefined
+   */
+  email?: React.ReactNode;
+  /**
+   * A leading avatar.
+   * @default undefined
+   */
+  avatar?: React.ReactNode;
+  /**
+   * A status beside the name on the same line, such as "Inactive". A string renders as a small
+   * muted outline `Badge`; pass any node for something else.
+   * @default undefined
+   */
+  badge?: React.ReactNode;
+}
+
+/**
+ * `PersonOption` — the standard person row wherever people are listed (pickers, menus, submenus
+ * such as "Assign ›"): an avatar (`PersonAvatar`), then the name on the first line and a smaller muted email on
+ * the second — stacked, never inline. `SearchableSelect` and `ListFacet` draw it for you,
+ * once, from `itemToSecondaryLabel` and `itemToAvatar` — never return it from their `renderItem`.
+ * Use it directly in a `DropdownMenuItem` or a list of your own. Give the popup that lists people at least `min-w-72` (a `RowActionItem`
+ * `submenu` and a `SearchableSelect` with `itemToSecondaryLabel` do this themselves).
+ *
+ * `badge` adds a status after the name ("Inactive").
+ *
+ * @example
+ * <PersonOption name="Arjun Mehta" email="arjun@acme.com" badge="Inactive" />
+ */
+export function PersonOption({
+  name,
+  email,
+  avatar,
+  badge,
+}: PersonOptionProps) {
+  return (
+    <span data-slot="person-option" className="flex min-w-0 items-center gap-2">
+      {avatar}
+      <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 items-center gap-1.5">
+          {/* The row is the action: a name in it is text, with no card of its own. */}
+          <NoNameCards>
+            <span className="truncate">{name}</span>
+          </NoNameCards>
+          <PersonBadge badge={badge} />
+        </span>
+        {email != null ? (
+          <span className="truncate text-xs text-muted-foreground">
+            {email}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+}
