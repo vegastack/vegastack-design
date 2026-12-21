@@ -122,3 +122,25 @@ test("a hovered card changes its background and nothing else (MOT-20)", async ()
     expect(look()).toEqual(rest);
   }
 });
+
+test("the ground fills the card whatever the host does to its children", async () => {
+  // `space-y-*` puts a margin on every child but the last; the ground is the first child.
+  await render(
+    <HeroSurface className="space-y-4 divide-y p-5">
+      <p>One</p>
+      <p>Two</p>
+    </HeroSurface>,
+  );
+  const ground = document.querySelector('[data-slot="hero-surface-ground"]')!;
+  const host = ground.parentElement!;
+  expect(ground.getBoundingClientRect().height).toBe(
+    host.getBoundingClientRect().height,
+  );
+});
+
+test("content passed on the render element keeps the ground", async () => {
+  await render(<HeroSurface render={<section>Welcome</section>} />);
+  const ground = document.querySelector('[data-slot="hero-surface-ground"]');
+  expect(ground?.parentElement?.tagName).toBe("SECTION");
+  expect(ground?.parentElement?.textContent).toBe("Welcome");
+});

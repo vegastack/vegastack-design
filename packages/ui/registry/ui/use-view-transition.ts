@@ -1,4 +1,4 @@
-// @vegastack use-view-transition@0.183.0 sha256-gHh/0BZBw9vF7TRlhyrOFQCH9PnsmDnVFd+iNCiruo8=
+// @vegastack use-view-transition@0.183.0 sha256-94YTVLnSavFWCMSC7UPgZOsdvTPEaz78XO8jezy6pTA=
 
 "use client";
 
@@ -92,9 +92,6 @@ export async function startViewTransition(
     return;
   }
   const doc = document as DocumentWithViewTransition;
-  // base.css keeps the frame still in every other view transition; this one is the cross-fade.
-  const root = document.documentElement;
-  root.setAttribute("data-view-transition", "");
   const transition = doc.startViewTransition!(() => {
     let result: void | Promise<void> = undefined;
     flushSync(() => {
@@ -104,9 +101,7 @@ export async function startViewTransition(
   });
   running = transition;
   transition.finished.finally(() => {
-    if (running !== transition) return;
-    running = null;
-    root.removeAttribute("data-view-transition");
+    if (running === transition) running = null;
   });
   // A rejected `ready` (the transition was skipped) is not an error for the caller.
   transition.ready.catch(() => {});

@@ -60367,15 +60367,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "ShellPageTransition",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/shell.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Renders its children in React's ViewTransition; it has no element of its own."
-          }
         }
       ],
       "variants": {

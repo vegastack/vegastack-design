@@ -11,11 +11,11 @@ A sweep says "this is happening now". The system has one, in two forms (MOT-19, 
 - **`shimmer-live`** — the words of a live agent state: muted ink with a soft band of
   `shimmer-highlight` passing through every 2.1s. It runs only while the state is live and stops the
   moment it ends, when the words settle to plain muted ink.
-- **`skeleton-sweep`** — every skeleton: the `state-tile` fill with a low-contrast
+- **`skeleton-sweep`** — every skeleton: the `skeleton` fill with a low-contrast
   band crossing the window, so skeletons that load together sweep together.
 
-Both are pure CSS and paint-only (`background-position`, no layout, no JavaScript), and both are
-still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
+Both are pure CSS with no layout and no JavaScript: `shimmer-live` moves its own `background-position`,
+`skeleton-sweep` a layer by `transform`. Both are still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
 stays for non-agent copy; agent states use `shimmer-live`.
 
 ## Install

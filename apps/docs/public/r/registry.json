@@ -198,7 +198,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-alNjcX9g85z9g0OPHhq5V5rblpCela+r+GgHnx+gQwk="
+        "integrity": "sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g="
       }
     },
     {
@@ -1527,7 +1527,7 @@
         "whenToUse": "Group related content into a bordered surface — summaries, plan tiles, settings sections.",
         "whenNotToUse": "Single standalone values or page layout regions; never nest cards or add shadows.",
         "version": "0.183.0",
-        "integrity": "sha256-9LAA95o2xTl5TpRUFFnDu0JaYWqI3eO7P808aP4cxjQ="
+        "integrity": "sha256-bGuxOm5ZxJPxzW+0GR7UEtyGNXCjsPnruM4MmXS1M9k="
       }
     },
     {
@@ -19896,7 +19896,7 @@
         "whenToUse": "Choosing from a short fixed, known set — statuses, sort orders, units — including grouped options; pass multiple for a multi-value select. The default trigger fills its parent; use variant=\"ghost\" (with size=\"sm\") for an inline trigger in table rows, list items and toolbars. A two-line option composes ItemTitle + ItemDescription, and the description is the option's accessible description. With search: a long, data-fed list with a search field in the popup (people, records, a long vocabulary).",
         "whenNotToUse": "Boolean on/off (Switch), few inline options (radios), a list long enough to need a search field (SearchableSelect), or free-text/async search (Combobox).",
         "version": "0.183.0",
-        "integrity": "sha256-Xm63aOHTxs/qEyFJ72GFZKrPOZc0uxSh/tJtq6bBTuc="
+        "integrity": "sha256-qu7QLsH5d5BFLv8IjMp95K9ke6XGUWzwDeG7Xr7BStw="
       }
     },
     {
@@ -27553,7 +27553,7 @@
         "whenToUse": "An in-page state change should cross-fade or morph instead of jumping — switching a view, reordering, opening a detail pane.",
         "whenNotToUse": "A component's own enter/exit (use Base UI's lifecycle styles or the motion-* utilities), or anything that must animate in every browser.",
         "version": "0.183.0",
-        "integrity": "sha256-gHh/0BZBw9vF7TRlhyrOFQCH9PnsmDnVFd+iNCiruo8="
+        "integrity": "sha256-94YTVLnSavFWCMSC7UPgZOsdvTPEaz78XO8jezy6pTA="
       }
     },
     {
@@ -29390,7 +29390,7 @@
         "whenToUse": "The one highlighted surface of a screen: Home's check-in card, a first-run or creation hero, the download page.",
         "whenNotToUse": "More than one per screen, a record or list card (Card pattern), a dense surface, or an empty state (Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-0kTjGxsxgkKIF79lux+hoUQYtxQcObOtQqoPN8A8+90="
+        "integrity": "sha256-l+bvo8AruO3l7lWmaeoYWChzQNLHf6hzjiMrydL4On0="
       }
     },
     {

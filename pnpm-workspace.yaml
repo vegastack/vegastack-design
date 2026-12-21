@@ -5,8 +5,8 @@ packages:
 
 # Default catalog — pins shared versions across all packages (referenced as "catalog:")
 catalog:
-  react: ^19.3.0
-  react-dom: ^19.3.0
+  react: ^19.2.8
+  react-dom: ^19.2.8
   tailwindcss: 4.3.5
   typescript: ^6.0.3
 

@@ -2,13 +2,13 @@
 
 ## Which mechanism
 
-| Need                                            | Mechanism                                                                                                       |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| An overlay or disclosure opens and closes       | Base UI lifecycle: CSS `transition-*` on `data-[starting-style]` / `data-[ending-style]`; reversible mid-flight |
-| An icon or label swaps (copied ✓, saved)        | Keyed presence: a React `key` tied to the state remounts it, its `motion-*` plays once                          |
-| An effect must replay on demand (shake, draw)   | A class toggle with `animationend` cleanup; focused input keeps focus and caret                                 |
-| A docked control appears at an edge (ActionBar) | `motion-dock-in` / `motion-dock-out`, a transition, no scale                                                    |
-| A route changes                                 | React `<ViewTransition>` scoped to the shell's main area (`page`, 4 px lift); shared `name` for a title morph   |
+| Need                                            | Mechanism                                                                                                             |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| An overlay or disclosure opens and closes       | Base UI lifecycle: CSS `transition-*` on `data-[starting-style]` / `data-[ending-style]`; reversible mid-flight       |
+| An icon or label swaps (copied ✓, saved)        | Keyed presence: a React `key` tied to the state remounts it, its `motion-*` plays once                                |
+| An effect must replay on demand (shake, draw)   | A class toggle with `animationend` cleanup; focused input keeps focus and caret                                       |
+| A docked control appears at an edge (ActionBar) | `motion-dock-in` / `motion-dock-out`, a transition, no scale                                                          |
+| A route changes                                 | `Shell routeKey`: `ShellMain` alone fades in (`page`, 4 px lift), no view transition; shared `name` for a title morph |
 
 ## Worked decisions (from the polish audit)
 

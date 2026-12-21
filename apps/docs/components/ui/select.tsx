@@ -1,4 +1,4 @@
-// @vegastack select@0.183.0 sha256-Xm63aOHTxs/qEyFJ72GFZKrPOZc0uxSh/tJtq6bBTuc=
+// @vegastack select@0.183.0 sha256-qu7QLsH5d5BFLv8IjMp95K9ke6XGUWzwDeG7Xr7BStw=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   ItemDescriptionContext,
   useItemDescriptionId,
 } from "@/components/ui/item";
-import { PersonBadge } from "@/components/ui/person-avatar";
+import { PersonAvatar, PersonBadge } from "@/components/ui/person-avatar";
 import { NoNameCards } from "@/components/ui/person-hover-card";
 import type { SearchableSelectProps } from "@/components/ui/searchable-select";
 
@@ -108,10 +108,15 @@ function SelectStandIn({
   ) as unknown[];
   const text =
     list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
+  // The picker's own face, so nothing in the field changes when it takes over.
+  const isPerson = Boolean(props.itemToSecondaryLabel || props.itemToAvatar);
+  const single = !multiple && list.length === 1;
+  const person = single ? props.itemToAvatar?.(list[0]) : undefined;
+  const drawn =
+    single && !isPerson ? (props.renderValue ?? props.renderItem) : undefined;
+  const valueFace = drawn?.(list[0]) ?? (text || placeholder);
   const face =
-    renderTriggerContent?.(list) ??
-    renderTriggerValue?.(list) ??
-    (text || placeholder);
+    renderTriggerContent?.(list) ?? renderTriggerValue?.(list) ?? valueFace;
   // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
   const [labelled, setLabelled] = React.useState(false);
   React.useLayoutEffect(() => {
@@ -159,7 +164,11 @@ function SelectStandIn({
           size={props.size}
           variant={variant}
           wrap={props.wrap}
-          className={cn(props.flat && "border-transparent", props.className)}
+          className={cn(
+            "justify-start pe-9 *:last:absolute *:last:end-2.5",
+            props.flat && "border-transparent",
+            props.className,
+          )}
           onFocus={() => (intent.current.focused = true)}
           onBlur={() => (intent.current = { focused: false, opened: false })}
           onKeyDown={(event) => {
@@ -167,11 +176,15 @@ function SelectStandIn({
           }}
           {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
         >
+          {person && !renderTriggerValue ? (
+            <PersonAvatar person={person} className="data-[size=sm]:size-5" />
+          ) : null}
           <span
             className={cn(
               "min-w-0",
               !props.wrap && "truncate",
               list.length === 0 && "text-muted-foreground",
+              drawn && !renderTriggerValue && "flex items-center gap-2",
             )}
           >
             {face}

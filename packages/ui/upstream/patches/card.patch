@@ -31,10 +31,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/card.tsx b/card.tsx
-index cf02f48..fd44336 100644
+index cf02f48..ae9c467 100644
 --- a/card.tsx
 +++ b/card.tsx
-@@ -1,22 +1,133 @@
+@@ -1,22 +1,134 @@
 -import * as React from "react"
 -import { cn } from "cn"
 +"use client";
@@ -55,7 +55,8 @@ index cf02f48..fd44336 100644
 +  grain: "surface-grain",
 +  dots: "surface-dots",
 +  iso: "surface-iso",
-+  mesh: "surface-mesh",
++  // Without its opaque base: the card's own fill shows through, and with it hover and focus.
++  mesh: "surface-mesh-wash",
 +};
 +
 +/** Props accepted by `Card`. */
@@ -182,7 +183,7 @@ index cf02f48..fd44336 100644
  }
  
  function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-@@ -24,25 +135,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+@@ -24,25 +136,35 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-header"
        className={cn(
@@ -232,7 +233,7 @@ index cf02f48..fd44336 100644
  }
  
  function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-@@ -52,7 +173,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+@@ -52,7 +174,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
        className={cn("text-sm text-muted-foreground", className)}
        {...props}
      />
@@ -241,7 +242,7 @@ index cf02f48..fd44336 100644
  }
  
  function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-@@ -61,21 +182,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+@@ -61,21 +183,45 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="card-action"
        className={cn(
          "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
@@ -292,7 +293,7 @@ index cf02f48..fd44336 100644
  }
  
  function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-@@ -83,14 +228,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+@@ -83,14 +229,63 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
      <div
        data-slot="card-footer"
        className={cn(
@@ -359,7 +360,7 @@ index cf02f48..fd44336 100644
  export {
    Card,
    CardHeader,
-@@ -99,4 +293,5 @@ export {
+@@ -99,4 +294,5 @@ export {
    CardAction,
    CardDescription,
    CardContent,

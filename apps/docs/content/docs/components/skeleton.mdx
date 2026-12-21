@@ -114,7 +114,7 @@ put `aria-busy` on the region that owns them.
 - The sweep is `skeleton-sweep` (MOT-19): one barely-there band that crosses the window, so
   skeletons that load together sweep together. Under reduced motion or forced colours it is dropped and the
   block is still; the placeholder stays visible.
-- The fill is `bg-state-tile`, translucent ink, so a placeholder stays one visible step off a page,
+- The fill is `skeleton`, translucent ink, so a placeholder stays one visible step off a page,
   a card or a dialog alike. It is a surface rather than text, so it carries no contrast obligation
   of its own.
 
@@ -135,7 +135,7 @@ Upstream's file plus `packages/ui/upstream/patches/skeleton.patch`. Every hunk:
   upstream's.
 - **MOT-19** — upstream's `animate-pulse` becomes `skeleton-sweep`, a low-contrast band moved
   by `transform` only (still under reduced motion).
-- **COL-24** — the fill is `bg-state-tile`, not upstream's `bg-muted`: opaque `muted` melts into the
+- **COL-24** — the fill is `skeleton`, not upstream's `bg-muted`: opaque `muted` melts into the
   `surface` a card is, while the translucent tile stays one step off any ground.
 - **BRD-12** — the default corner is `rounded-inline`: a skeleton copies the radius of what it stands in for, so pass the
   real element's role (`rounded-control`, `rounded-item`, `rounded-card`, `rounded-full` for an avatar).

@@ -1,55 +1,38 @@
-// The shipped rules: the page's animation and the frame that stays still.
-import baseCss from "../../../design-tokens/src/base.css?inline";
 import * as React from "react";
 import { render } from "vitest-browser-react";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { Shell } from "./shell";
+import { Shell, ShellMain, ShellTopBar, ShellTopBarTitle } from "./shell";
 
 /*
- * The page content animates on a route change and on nothing else (0.45.2). In 0.45.0 the wrapper
- * was `<ViewTransition default="vs-page">`, and `default` fires for every React transition that
- * changes the page: a refresh, a revalidation, a Suspense reveal. Each faded the page to nothing
- * and slid it back in.
+ * The page (`ShellMain`) animates on a route change and on nothing else, and nothing but the page
+ * moves (0.45.2). In 0.45.0 the wrapper was `<ViewTransition default="vs-page">`: every refresh,
+ * revalidation and reveal started one, and each snapshotted the whole window.
  */
 
-/** The page animations each view transition started, one entry per transition. */
-let started: string[][] = [];
-/** What animated on the root snapshot or the frame's own layers. */
-let frame: string[] = [];
-const original = document.startViewTransition;
-let style: HTMLStyleElement;
+/** Every animation started on an element, by its `data-slot`. */
+let started: string[] = [];
+let transitions = 0;
+const animate = Element.prototype.animate;
+const startViewTransition = document.startViewTransition;
 
 beforeEach(() => {
   started = [];
-  frame = [];
-  style = document.createElement("style");
-  style.textContent = `:root { --duration-page: 120ms; --duration-quick-exit: 60ms; --page-lift: 4px; --motion-ease-standard: ease; --motion-ease-exit: ease }\n${baseCss.slice(baseCss.indexOf("::view-transition {"), baseCss.indexOf("}", baseCss.indexOf("@keyframes vs-page-out")) + 3)}`;
-  document.head.append(style);
+  transitions = 0;
+  Element.prototype.animate = function (this: Element, ...args) {
+    started.push(this.getAttribute("data-slot") ?? this.tagName);
+    return animate.apply(this, args);
+  };
   document.startViewTransition = function (this: Document, arg: never) {
-    const transition = original.call(document, arg);
-    const names: string[] = [];
-    started.push(names);
-    transition.ready
-      .then(() => {
-        for (const a of document.getAnimations()) {
-          const layer = (a.effect as KeyframeEffect).pseudoElement ?? "";
-          if (/^::view-transition.*\((root|vs-frame)/.test(layer))
-            frame.push(layer);
-          if ((a as CSSAnimation).animationName?.startsWith("vs-page"))
-            names.push((a as CSSAnimation).animationName);
-        }
-      })
-      .catch(() => {});
-    return transition;
+    transitions++;
+    return startViewTransition.call(document, arg);
   } as typeof document.startViewTransition;
 });
 
 afterEach(() => {
-  document.startViewTransition = original;
-  style.remove();
+  Element.prototype.animate = animate;
+  document.startViewTransition = startViewTransition;
 });
 
-const pageAnimations = () => started.flat();
 const idle = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 
 let navigate: (route: string) => void;
@@ -78,7 +61,10 @@ function App() {
     setWait(new Promise((r) => setTimeout(() => r("Data is here"), 60)));
   return (
     <Shell rail={<nav>Rail</nav>} fill="parent" routeKey={route}>
-      <main>
+      <ShellTopBar>
+        <ShellTopBarTitle>Top bar</ShellTopBarTitle>
+      </ShellTopBar>
+      <ShellMain>
         <h1>Page {route}</h1>
         <p>Version {version}</p>
         <React.Suspense fallback={<p>Loading data</p>}>
@@ -88,7 +74,11 @@ function App() {
         <React.Suspense key={route} fallback={<p>Skeleton</p>}>
           {pageData ? <Late wait={pageData} /> : null}
         </React.Suspense>
-      </main>
+        {/* A shell inside the page: a preview. It keeps still too. */}
+        <Shell rail={<nav>Inner rail</nav>} fill="parent" routeKey="inner">
+          <ShellMain>Inner page</ShellMain>
+        </Shell>
+      </ShellMain>
     </Shell>
   );
 }
@@ -98,8 +88,8 @@ test("a refresh changes the page without animating it", async () => {
   refresh();
   await expect.element(screen.getByText("Version 2")).toBeVisible();
   await idle();
-  // No view transition at all: not the page's, and not the root's default cross-fade.
   expect(started).toEqual([]);
+  expect(transitions).toBe(0);
 });
 
 test("a Suspense reveal changes the page without animating it", async () => {
@@ -107,44 +97,34 @@ test("a Suspense reveal changes the page without animating it", async () => {
   reveal();
   await expect.element(screen.getByText("Data is here")).toBeVisible();
   await idle();
-  // No view transition at all: not the page's, and not the root's default cross-fade.
   expect(started).toEqual([]);
+  expect(transitions).toBe(0);
 });
 
-test("a route change animates the page, and the refresh or reveal after it does not", async () => {
+test("a route change animates the page once, and nothing else in the window", async () => {
   const screen = await render(<App />);
   navigate("/projects");
   await expect.element(screen.getByText("Page /projects")).toBeVisible();
-  await expect
-    .poll(() => [...new Set(pageAnimations())].sort())
-    .toEqual(["vs-page-in", "vs-page-out"]);
   await idle();
-  started = [];
+  expect(started).toEqual(["shell-content"]);
+  expect(transitions).toBe(0);
   refresh();
   await expect.element(screen.getByText("Version 2")).toBeVisible();
   reveal();
   await expect.element(screen.getByText("Data is here")).toBeVisible();
   await idle();
-  // No view transition at all: not the page's, and not the root's default cross-fade.
-  expect(started).toEqual([]);
+  expect(started).toEqual(["shell-content"]);
 });
 
 test("a page that opens on its skeleton animates once; its data then just appears", async () => {
   const screen = await render(<App />);
   navigateToSkeleton("/projects");
   await expect.element(screen.getByText("Skeleton")).toBeVisible();
-  await expect
-    .poll(() => [...new Set(pageAnimations())].sort())
-    .toEqual(["vs-page-in", "vs-page-out"]);
-  await idle();
-  expect(started).toHaveLength(1);
-  // The rail, the column and the bars swap at once; only the page fades (0.45.2).
-  expect(frame).toEqual([]);
-  started = [];
   loadTasks();
   await expect.element(screen.getByText("Tasks loaded")).toBeVisible();
   await idle();
-  expect(started).toEqual([]);
+  expect(started).toEqual(["shell-content"]);
+  expect(transitions).toBe(0);
 });
 
 test("without a routeKey nothing animates", async () => {
@@ -163,6 +143,6 @@ test("without a routeKey nothing animates", async () => {
   set(2);
   await expect.element(screen.getByText("Count 2")).toBeVisible();
   await idle();
-  // No view transition at all: not the page's, and not the root's default cross-fade.
   expect(started).toEqual([]);
+  expect(transitions).toBe(0);
 });

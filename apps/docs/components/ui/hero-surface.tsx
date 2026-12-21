@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.183.0 sha256-0kTjGxsxgkKIF79lux+hoUQYtxQcObOtQqoPN8A8+90=
+// @vegastack hero-surface@0.183.0 sha256-l+bvo8AruO3l7lWmaeoYWChzQNLHf6hzjiMrydL4On0=
 
 "use client";
 
@@ -98,7 +98,10 @@ export function HeroSurface({
   return useRender({
     defaultTagName: "div",
     ref,
-    render,
+    // The element's own children move beside the ground; left on it, they would replace the ground.
+    render: React.isValidElement<React.PropsWithChildren>(render)
+      ? React.cloneElement(render, { children: undefined })
+      : render,
     props: mergeProps<"div">(
       {
         ...({ "data-slot": "hero-surface" } as React.ComponentProps<"div">),
@@ -118,13 +121,16 @@ export function HeroSurface({
               aria-hidden="true"
               data-slot="hero-surface-ground"
               className={cn(
-                "pointer-events-none absolute inset-0 -z-1 rounded-[inherit]",
+                "pointer-events-none absolute inset-0 -z-1 m-0 rounded-[inherit] border-0",
                 VARIANT[variant],
                 variant === "aurora" && TONE[tone],
                 !moving && "before:animate-none after:animate-none",
               )}
             />
-            {children}
+            {children ??
+              (React.isValidElement<React.PropsWithChildren>(render)
+                ? render.props.children
+                : undefined)}
           </>
         ),
       },

@@ -81,10 +81,10 @@
 #     imported from `@vegastack/design` beside `cn`) from the viewport edge, the one popup gutter;
 #     upstream sets none, so Base UI's 5px applied.
 diff --git a/select.tsx b/select.tsx
-index e8a22e1..eb20592 100644
+index e8a22e1..17128f9 100644
 --- a/select.tsx
 +++ b/select.tsx
-@@ -1,20 +1,249 @@
+@@ -1,20 +1,262 @@
 -"use client"
 +"use client";
  
@@ -106,7 +106,7 @@ index e8a22e1..eb20592 100644
 +  ItemDescriptionContext,
 +  useItemDescriptionId,
 +} from "@/components/ui/item";
-+import { PersonBadge } from "@/components/ui/person-avatar";
++import { PersonAvatar, PersonBadge } from "@/components/ui/person-avatar";
 +import { NoNameCards } from "@/components/ui/person-hover-card";
 +import type { SearchableSelectProps } from "@/components/ui/searchable-select";
 +
@@ -199,10 +199,15 @@ index e8a22e1..eb20592 100644
 +  ) as unknown[];
 +  const text =
 +    list.length > 2 ? countLabel(list.length) : list.map(label).join(", ");
++  // The picker's own face, so nothing in the field changes when it takes over.
++  const isPerson = Boolean(props.itemToSecondaryLabel || props.itemToAvatar);
++  const single = !multiple && list.length === 1;
++  const person = single ? props.itemToAvatar?.(list[0]) : undefined;
++  const drawn =
++    single && !isPerson ? (props.renderValue ?? props.renderItem) : undefined;
++  const valueFace = drawn?.(list[0]) ?? (text || placeholder);
 +  const face =
-+    renderTriggerContent?.(list) ??
-+    renderTriggerValue?.(list) ??
-+    (text || placeholder);
++    renderTriggerContent?.(list) ?? renderTriggerValue?.(list) ?? valueFace;
 +  // DS-22, as the picker does: a label names the trigger; only one with none takes its own text.
 +  const [labelled, setLabelled] = React.useState(false);
 +  React.useLayoutEffect(() => {
@@ -250,7 +255,11 @@ index e8a22e1..eb20592 100644
 +          size={props.size}
 +          variant={variant}
 +          wrap={props.wrap}
-+          className={cn(props.flat && "border-transparent", props.className)}
++          className={cn(
++            "justify-start pe-9 *:last:absolute *:last:end-2.5",
++            props.flat && "border-transparent",
++            props.className,
++          )}
 +          onFocus={() => (intent.current.focused = true)}
 +          onBlur={() => (intent.current = { focused: false, opened: false })}
 +          onKeyDown={(event) => {
@@ -258,11 +267,15 @@ index e8a22e1..eb20592 100644
 +          }}
 +          {...(renderTrigger ? { render: renderTrigger(list) } : undefined)}
 +        >
++          {person && !renderTriggerValue ? (
++            <PersonAvatar person={person} className="data-[size=sm]:size-5" />
++          ) : null}
 +          <span
 +            className={cn(
 +              "min-w-0",
 +              !props.wrap && "truncate",
 +              list.length === 0 && "text-muted-foreground",
++              drawn && !renderTriggerValue && "flex items-center gap-2",
 +            )}
 +          >
 +            {face}
@@ -342,7 +355,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-@@ -24,24 +253,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+@@ -24,24 +266,37 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
        className={cn("flex flex-1 text-start", className)}
        {...props}
      />
@@ -384,7 +397,7 @@ index e8a22e1..eb20592 100644
        )}
        {...props}
      >
-@@ -52,7 +294,7 @@ function SelectTrigger({
+@@ -52,7 +307,7 @@ function SelectTrigger({
          }
        />
      </SelectPrimitive.Trigger>
@@ -393,7 +406,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectContent({
-@@ -63,12 +305,43 @@ function SelectContent({
+@@ -63,12 +318,43 @@ function SelectContent({
    align = "center",
    alignOffset = 0,
    alignItemWithTrigger = true,
@@ -438,7 +451,7 @@ index e8a22e1..eb20592 100644
    return (
      <SelectPrimitive.Portal>
        <SelectPrimitive.Positioner
-@@ -77,21 +350,61 @@ function SelectContent({
+@@ -77,21 +363,61 @@ function SelectContent({
          align={align}
          alignOffset={alignOffset}
          alignItemWithTrigger={alignItemWithTrigger}
@@ -506,7 +519,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectLabel({
-@@ -101,10 +414,10 @@ function SelectLabel({
+@@ -101,10 +427,10 @@ function SelectLabel({
    return (
      <SelectPrimitive.GroupLabel
        data-slot="select-label"
@@ -519,7 +532,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectItem({
-@@ -112,27 +425,31 @@ function SelectItem({
+@@ -112,27 +438,31 @@ function SelectItem({
    children,
    ...props
  }: SelectPrimitive.Item.Props) {
@@ -570,7 +583,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectSeparator({
-@@ -142,10 +459,13 @@ function SelectSeparator({
+@@ -142,10 +472,13 @@ function SelectSeparator({
    return (
      <SelectPrimitive.Separator
        data-slot="select-separator"
@@ -586,7 +599,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectScrollUpButton({
-@@ -157,14 +477,13 @@ function SelectScrollUpButton({
+@@ -157,14 +490,13 @@ function SelectScrollUpButton({
        data-slot="select-scroll-up-button"
        className={cn(
          "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -604,7 +617,7 @@ index e8a22e1..eb20592 100644
  }
  
  function SelectScrollDownButton({
-@@ -176,14 +495,13 @@ function SelectScrollDownButton({
+@@ -176,14 +508,13 @@ function SelectScrollDownButton({
        data-slot="select-scroll-down-button"
        className={cn(
          "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
@@ -622,7 +635,7 @@ index e8a22e1..eb20592 100644
  }
  
  export {
-@@ -197,4 +515,69 @@ export {
+@@ -197,4 +528,69 @@ export {
    SelectSeparator,
    SelectTrigger,
    SelectValue,

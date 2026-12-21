@@ -10,12 +10,3 @@ test("runs the update directly under reduced motion", async () => {
   expect(update).toHaveBeenCalledTimes(1);
   spy.mockRestore();
 });
-
-test("the root cross-fades only while this helper's own transition runs", async () => {
-  const root = document.documentElement;
-  await startViewTransition(() => {});
-  expect(root).toHaveAttribute("data-view-transition");
-  await expect
-    .poll(() => root.hasAttribute("data-view-transition"))
-    .toBe(false);
-});

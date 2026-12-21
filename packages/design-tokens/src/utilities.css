@@ -3676,6 +3676,20 @@
     ),
     var(--color-surface);
 }
+/* The mesh alone, for a layer over a card that has its own fill. */
+@utility surface-mesh-wash {
+  background:
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      transparent 70%
+    );
+}
 
 /* An agent at work, beside a title (the design's shimmer): muted → foreground → muted swept across
    the text every 2.4 s; still under reduced motion. */

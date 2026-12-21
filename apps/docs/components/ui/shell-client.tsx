@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-alNjcX9g85z9g0OPHhq5V5rblpCela+r+GgHnx+gQwk=
+// @vegastack shell@0.183.0 sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g=
 
 "use client";
 
@@ -132,14 +132,53 @@ function visible(el: Element): boolean {
   return box.offsetParent !== null;
 }
 
+/** A page's entrance (`duration-page`, `page-lift`). */
+function enterPage(page: HTMLElement) {
+  const style = getComputedStyle(page);
+  const time = style.getPropertyValue("--duration-page").trim();
+  const duration = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000) || 0;
+  // A page that scrolls the document (a phone) only fades: moving it would re-anchor whatever it
+  // fixes to the window. Reduced motion sets the lift to 0.
+  const lift = /auto|scroll/.test(style.overflowY)
+    ? style.getPropertyValue("--page-lift").trim() || "0px"
+    : "0px";
+  page.animate?.(
+    [
+      parseFloat(lift)
+        ? { opacity: 0, translate: `0 ${lift}` }
+        : { opacity: 0 },
+      parseFloat(lift) ? { opacity: 1, translate: "0 0" } : { opacity: 1 },
+    ],
+    {
+      duration,
+      easing: style.getPropertyValue("--motion-ease-standard").trim() || "ease",
+    },
+  );
+}
+
 /**
  * The shell's behaviour, mounted by `Shell` itself. It renders nothing visible.
  *
  * @example
  * <ShellController /> // rendered by Shell itself
  */
-export function ShellController() {
+export function ShellController({ routeKey }: { routeKey?: string }) {
   const ref = React.useRef<HTMLSpanElement>(null);
+
+  // DS-2.15: a route change brings the page in. It animates the page's own element, in the commit
+  // that changed `routeKey`: a view transition snapshots the whole window, so it also moved the
+  // frame, covered open overlays and ran for every refresh and reveal (0.45.2).
+  const shownRoute = React.useRef(routeKey);
+  React.useLayoutEffect(() => {
+    if (shownRoute.current === routeKey) return;
+    shownRoute.current = routeKey;
+    const root = ref.current?.parentElement;
+    const page = [
+      ...(root?.querySelectorAll<HTMLElement>('[data-slot="shell-content"]') ??
+        []),
+    ].find((node) => node.closest('[data-slot="shell"]') === root);
+    if (page) enterPage(page);
+  }, [routeKey]);
 
   React.useEffect(() => {
     const root = ref.current?.parentElement;
@@ -933,48 +972,5 @@ export function ShellBottomBar({
       )}
       {...props}
     />
-  );
-}
-
-type ViewTransitionComponent = React.ComponentType<{
-  default?: string;
-  update?: string;
-  children?: React.ReactNode;
-}>;
-/** React's `<ViewTransition>` where the React build has it (React 19.3; Next 16.3+ App Router,
- * no flag); none elsewhere, so the content simply swaps. */
-const ReactViewTransition = ((React as unknown as Record<string, unknown>)
-  .ViewTransition ??
-  (React as unknown as Record<string, unknown>).unstable_ViewTransition) as
-  ViewTransitionComponent | undefined;
-
-/**
- * DS-2.15: the page content (never the frame) animates on a route change, as `.vs-page`.
- *
- * React runs a `<ViewTransition>` for every transition that changes what's inside it: a refresh, a
- * revalidation, a Suspense reveal. So it names the page only in the commit where `routeKey`
- * changed, and drops the name right after; everything else is `none`, which starts no view
- * transition at all. `Shell` renders it; an app with its own frame can use it around its page.
- *
- * @example
- * <ShellPageTransition routeKey={pathname}>{children}</ShellPageTransition>
- */
-export function ShellPageTransition({
-  routeKey,
-  children,
-}: {
-  routeKey?: string;
-  children?: React.ReactNode;
-}) {
-  const [settled, setSettled] = React.useState(routeKey);
-  React.useEffect(() => setSettled(routeKey), [routeKey]);
-  if (!ReactViewTransition) return children;
-  return (
-    <ReactViewTransition
-      default="none"
-      update={settled === routeKey ? "none" : "vs-page"}
-    >
-      {children}
-    </ReactViewTransition>
   );
 }

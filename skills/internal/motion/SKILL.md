@@ -21,30 +21,30 @@ them running. This skill is the decision guide.
 
 ## Pick the token
 
-| Interaction                        | Token or utility                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Hover and press fills, icon colour | `duration-instant` (100 ms), `ease-standard`; a pressable surface wears `press` (scale .97)                        |
-| Switch knob                        | knob `translate` on `instant`                                                                                      |
-| Check glyph appearing              | `motion-check`                                                                                                     |
-| Menu, popover, dialog              | `quick` (180) in on `enter`, `quick-exit` (120) out; scale .98→1                                                   |
-| Tooltip                            | `quick`; in a group the first waits, its neighbours show at once (Base UI `data-instant` → `duration-0`)           |
-| Sheet                              | `spring-sheet`                                                                                                     |
-| Drawer (phone)                     | `spring-drawer`: the page behind scales to 0.92 with a 28 corner, the push-and-scale MOT-13 allows                 |
-| Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete`     |
-| Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                                 |
-| Copy → check, Send ↔ Stop          | `motion-swap` (2 px blur and crossfade)                                                                            |
-| Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                        |
-| Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                                   |
-| Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast              |
-| Skeleton → content                 | crossfade in place on the one skeleton clock; never a height jump                                                  |
-| Toast                              | `layout` (280) in on `enter`, `quick-exit` out; swipe follows the finger                                           |
-| Drag                               | lift on `instant`; settle on `spring`                                                                              |
-| Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                                |
-| Sent message                       | `motion-send`                                                                                                      |
-| Streamed prose word                | `--duration-stream-word` fade, prose only                                                                          |
-| Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                           |
-| Route change                       | `<ViewTransition>` on the shell's main area only: `page` (200 ms) with a 4 px lift; the shell never moves or fades |
-| Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it     |
+| Interaction                        | Token or utility                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Hover and press fills, icon colour | `duration-instant` (100 ms), `ease-standard`; a pressable surface wears `press` (scale .97)                    |
+| Switch knob                        | knob `translate` on `instant`                                                                                  |
+| Check glyph appearing              | `motion-check`                                                                                                 |
+| Menu, popover, dialog              | `quick` (180) in on `enter`, `quick-exit` (120) out; scale .98→1                                               |
+| Tooltip                            | `quick`; in a group the first waits, its neighbours show at once (Base UI `data-instant` → `duration-0`)       |
+| Sheet                              | `spring-sheet`                                                                                                 |
+| Drawer (phone)                     | `spring-drawer`: the page behind scales to 0.92 with a 28 corner, the push-and-scale MOT-13 allows             |
+| Record side panel, peek            | `panel` in, `quick-exit` out; translate or snap, never tween width; mounts with `starting:` + `allow-discrete` |
+| Fold, chevron, Show more           | `state` (220) / `state-exit` (160)                                                                             |
+| Copy → check, Send ↔ Stop          | `motion-swap` (2 px blur and crossfade)                                                                        |
+| Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                    |
+| Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                               |
+| Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast          |
+| Skeleton → content                 | crossfade in place; never a height jump                                                                        |
+| Toast                              | `layout` (280) in on `enter`, `quick-exit` out; swipe follows the finger                                       |
+| Drag                               | lift on `instant`; settle on `spring`                                                                          |
+| Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
+| Sent message                       | `motion-send`                                                                                                  |
+| Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
+| Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                       |
+| Route change                       | `Shell routeKey` fades in `ShellMain` only: `page` (200 ms) with a 4 px lift; the shell never moves            |
+| Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
 
 ## Loops (MOT-8)
 
@@ -64,7 +64,7 @@ exclusions MOT-13 lists. Completion is a state change. One moving thing per thre
 ## Reduced motion (MOT-5)
 
 `prefers-reduced-motion: reduce` keeps opacity fades and drops movement, globally in `base.css`.
-Springs become fades, a route change becomes a crossfade, loops stop on a resting frame. Never
+Springs become fades, a route change only fades in, loops stop on a resting frame. Never
 restate it per component (`restated-motion-reduce`); a JS-driven animation reads the token or
 `usePrefersReducedMotion`.
 
