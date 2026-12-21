@@ -7275,18 +7275,19 @@
     },
     {
       "name": "board",
-      "phone": "planned",
+      "phone": "AppBoardLane",
       "copy": {
         "hiddenColumnsLabel": "Hidden columns",
         "hideColumnLabel": "Hide column",
         "addLabel": "Add card",
         "expandLane": "Expand lane",
         "collapseLane": "Collapse lane",
-        "dropHere": "Drop here"
+        "dropHere": "Drop here",
+        "empty": "Nothing here"
       },
       "registryType": "registry:ui",
       "title": "Board",
-      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, a subtle top-down fade on each lane, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
+      "summary": "Kanban lanes — full-height lanes that scroll their cards inside, sticky headers with a collapse button left of the ⋯ menu, plain lanes with an optional total, + Add after the last card (the empty lane's action when it has none), Nothing here / Drop here empty zones, per-lane skeletons and load-on-scroll paging; live pointer and touch drag (lift, make room, settle, edge auto-scroll), a keyboard pick-up/move/drop model, a per-card ⋯ menu of the card's own actions, optimistic moves with rollback and a toast, and one lane at a time on a phone.",
       "status": "stable",
       "since": "0.4.0",
       "family": "layout",
@@ -7338,6 +7339,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "BoardLane",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/board.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardLaneProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -7368,7 +7387,9 @@
             "optimistic",
             "auto-load",
             "add",
-            "phone-single-lane"
+            "phone-single-lane",
+            "leading-lane",
+            "lane-total"
           ],
           "evidence": "usePointerDrag drives a live drag (4px mouse threshold, 250ms touch long-press with vibrate, Escape cancels); the lifted card follows the pointer in a portal while a gap opens at the drop slot; lanes and the board edge-scroll; on a phone one lane shows at a time and a dwell at the screen edge turns the lane. Keyboard: Space picks up, arrows move a ghost position, Space drops, Escape restores. Moves are optimistic and a rejected onMove promise snaps back, announces and toasts. Lanes collapse from their header menu; declared-collapsed lanes expand read-only; readOnly turns every move off. loading shows skeleton cards; loadMore auto-loads through an IntersectionObserver sentinel with the LoadMore button as fallback; onAdd shows + Add at each lane's foot; empty lanes show Nothing here / Drop here; getItemHref renders a card activator as a real link."
         },
@@ -7431,7 +7452,8 @@
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
         "@vegastack/use-media-query",
-        "@vegastack/link-provider"
+        "@vegastack/link-provider",
+        "@vegastack/board-card"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -7456,6 +7478,19 @@
       },
       "previewModule": "board",
       "dataAttributes": {
+        "BoardLane": {
+          "attributes": [
+            {
+              "name": "data-quiet",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["board-lane"]
+            }
+          ],
+          "cssVariables": []
+        },
         "Board": {
           "attributes": [
             {
@@ -7558,12 +7593,14 @@
                 "board-column-skeleton",
                 "board-column-skeleton-lane",
                 "board-column-title",
+                "board-column-total",
                 "board-drag-overlay",
                 "board-hidden-column",
                 "board-hidden-columns",
                 "board-lane-tab-hidden",
                 "board-lane-tab-icon",
                 "board-lane-tabs",
+                "board-leading",
                 "board-scroller",
                 "board-trailing"
               ]
@@ -7591,13 +7628,15 @@
     },
     {
       "name": "board-card",
-      "phone": "planned",
+      "phone": "AppBoardCard",
       "copy": {
-        "doneLabel": "Mark done"
+        "doneLabel": "Mark done",
+        "askWord": "Needs you",
+        "askAction": "Answer"
       },
       "registryType": "registry:ui",
       "title": "Board Card",
-      "summary": "A work item as a board card — a round completion tick, a two-line title, a muted context line, and a bottom row with the due chip (destructive when overdue, warning when due today), the priority chip, a source icon and the assignee's avatar.",
+      "summary": "A task or a deal as a board card — where it belongs, a two-line title with its agent, a quiet line, one ask (Needs you), then the figure or priority, the date (red when overdue, amber when due today) and the face; the ⋯ takes the date's place.",
       "status": "stable",
       "since": "0.23.16",
       "family": "data",
@@ -7668,6 +7707,33 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "BoardCardAsk",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BoardCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/board-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -7678,7 +7744,7 @@
       "sizes": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One size: 12px padding, a two-line title."
+        "rationale": "One size: 12px by 10px padding, a two-line title."
       },
       "states": {
         "behavior": {
@@ -7691,18 +7757,24 @@
             "assignee",
             "source",
             "link",
-            "no-surface"
+            "no-surface",
+            "ask",
+            "faded",
+            "landed",
+            "agent",
+            "figure",
+            "menu-at-date"
           ],
           "evidence": "packages/ui/registry/ui/board-card.tsx + packages/ui/registry/ui/board-card.test.tsx"
         },
         "accessibility": {
           "status": "covered",
-          "values": ["labeled"],
+          "values": ["labeled", "ask-described"],
           "evidence": "packages/ui/registry/ui/board-card.test.tsx"
         },
         "visual": {
           "status": "observed",
-          "values": ["default", "hover", "done"],
+          "values": ["default", "hover", "done", "faded", "landed", "loading"],
           "evidence": "packages/ui/registry/ui/board-card.tsx"
         }
       },
@@ -7729,7 +7801,9 @@
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/button",
+        "@vegastack/skeleton"
       ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
@@ -7756,6 +7830,14 @@
               "values": [""]
             },
             {
+              "name": "data-faded",
+              "values": [""]
+            },
+            {
+              "name": "data-landed",
+              "values": [""]
+            },
+            {
               "name": "data-priority",
               "values": []
             },
@@ -7763,18 +7845,22 @@
               "name": "data-slot",
               "values": [
                 "board-card-actions",
+                "board-card-agent",
                 "board-card-alert",
                 "board-card-aside",
                 "board-card-assignee",
                 "board-card-content",
                 "board-card-context",
+                "board-card-date",
                 "board-card-done",
                 "board-card-due",
                 "board-card-eyebrow",
+                "board-card-figure",
                 "board-card-footer",
                 "board-card-footnote",
                 "board-card-lead",
                 "board-card-priority",
+                "board-card-quiet",
                 "board-card-title"
               ]
             },
@@ -7785,6 +7871,19 @@
             {
               "name": "data-weight",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "BoardCardSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["board-card-skeleton"]
+            },
+            {
+              "name": "data-surface",
+              "values": [""]
             }
           ],
           "cssVariables": []
@@ -60299,9 +60398,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
-        "rationale": "One track."
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "variant",
+            "values": ["default", "names"]
+          }
+        ],
+        "rationale": "The preview track, or every stage named under it on a record page."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -60365,9 +60469,14 @@
               "values": [
                 "mini-stages",
                 "mini-stages-current",
+                "mini-stages-names",
                 "mini-stages-segment",
                 "mini-stages-track"
               ]
+            },
+            {
+              "name": "data-variant",
+              "values": []
             }
           ],
           "cssVariables": []
@@ -60405,7 +60514,7 @@
         "dismiss": "Dismiss this notice"
       },
       "title": "Record Brief",
-      "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo.",
+      "summary": "A record's AI brief: two sentences in Geist Sans body text on where things stand and what is next, streamed on first generation, with Updated and regenerate, sources on hover, up to two suggested actions and an agent's change with Undo, led by a 2px rule with no box.",
       "family": "ai",
       "wave": "AI/chat",
       "sourceFiles": ["packages/ui/registry/ui/record-brief.tsx"],
@@ -60471,6 +60580,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RecordBriefChangeLine",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RecordBriefChangeLineProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/record-brief.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -60583,9 +60710,23 @@
             {
               "name": "data-state",
               "values": []
+            }
+          ],
+          "cssVariables": []
+        },
+        "RecordBriefChangeLine": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "record-brief-changes",
+                "record-brief-dismiss",
+                "record-brief-see-changes",
+                "record-brief-undo"
+              ]
             },
             {
-              "name": "data-surface",
+              "name": "data-undone",
               "values": [""]
             }
           ],
@@ -76896,7 +77037,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Activity Item",
-      "summary": "One entry on a record's Activity tab: the kind's icon tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
+      "summary": "One entry on a record's Activity tab: the kind's tinted tile, one title line, one muted line and the time; a rolled-up entry names its related record; no buttons.",
       "status": "stable",
       "since": "0.165.0",
       "family": "display",
@@ -77002,7 +77143,8 @@
         "@vegastack/activity-feed",
         "@vegastack/badge",
         "@vegastack/relative-time",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/icon-tile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",

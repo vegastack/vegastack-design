@@ -1,4 +1,4 @@
-// @vegastack mini-stages@0.183.0 sha256-J/bdMue9qSq56z9TIqbdsNTNQ4UVN63jLHCieBd3gc4=
+// @vegastack mini-stages@0.183.0 sha256-myehfH9GiIVkzvo0U2wk5Mj481tHBFjXFNjjfUVpnYA=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -9,7 +9,8 @@ import { stageColor, type StageInput } from "@/lib/stage-color";
  * per stage, filled in the current stage's one colour (COL-30, `stageColor`): the stages it has
  * passed at 55%, the current one full, the stages ahead a faint track. The current stage's name sits
  * under the track in the ink, the last stage's muted at the end. Real data in, static. `MiniRoute`
- * stays for routes.
+ * stays for routes. `variant="names"` is the same track on a deal's own page: every stage's name
+ * under its segment from 1024px, the current one in the ink; below that it reads like the default.
  * ----------------------------------------------------------------------------------------------*/
 
 /** Props accepted by `MiniStages`. */
@@ -24,6 +25,12 @@ export interface MiniStagesProps extends Omit<
   stages: readonly StageInput[];
   /** The index of the current stage in `stages`; every stage before it is passed. */
   current: number;
+  /**
+   * `names` puts every stage's name under its segment from 1024px (a record's page); `default`
+   * names the current and the last stage only (a preview card).
+   * @default "default"
+   */
+  variant?: "default" | "names";
   /** What a screen reader hears ("Negotiation, stage 4 of 5"). Without it the preview is decorative. @default undefined */
   label?: string;
 }
@@ -42,10 +49,14 @@ const nameOf = (stage: StageInput) =>
  *   current={2}
  *   label="Quote, stage 3 of 4"
  * />
+ *
+ * @example
+ * <MiniStages variant="names" stages={pipeline.stages} current={2} label="Quote, stage 3 of 4" />
  */
 export function MiniStages({
   stages,
   current,
+  variant = "default",
   label,
   className,
   ref,
@@ -60,11 +71,13 @@ export function MiniStages({
     <div
       ref={ref}
       data-slot="mini-stages"
+      data-variant={variant}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cn(
-        "flex size-full min-w-0 flex-col justify-center gap-2 px-5 select-none",
+        "flex min-w-0 flex-col gap-2 select-none",
+        variant === "names" ? "w-full" : "size-full justify-center px-5",
         className,
       )}
       {...props}
@@ -86,7 +99,33 @@ export function MiniStages({
           />
         ))}
       </div>
-      <div className="flex min-w-0 items-baseline justify-between gap-3 text-xs">
+      {variant === "names" ? (
+        <div
+          data-slot="mini-stages-names"
+          className="hidden min-w-0 gap-1 text-xs lg:flex"
+        >
+          {stages.map((stage, index) => (
+            <span
+              key={`${nameOf(stage)}-${index}`}
+              data-current={index === at ? "" : undefined}
+              className={cn(
+                "min-w-0 flex-1 truncate",
+                index === at
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {nameOf(stage)}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          "flex min-w-0 items-baseline justify-between gap-3 text-xs",
+          variant === "names" && "lg:hidden",
+        )}
+      >
         <span
           data-slot="mini-stages-current"
           className="min-w-0 truncate font-medium text-foreground"

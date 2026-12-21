@@ -1268,10 +1268,12 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
+        "@vegastack/board-card",
         "@vegastack/button",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/link-provider",
         "@vegastack/load-more",
         "@vegastack/skeleton",
         "@vegastack/toast",
@@ -1279,8 +1281,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-media-query",
-        "@vegastack/link-provider"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -1309,13 +1310,15 @@
       ],
       "registryDependencies": [
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/date-time",
         "@vegastack/hover-card",
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -24220,6 +24223,7 @@
       "registryDependencies": [
         "@vegastack/activity-feed",
         "@vegastack/badge",
+        "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton"
       ],

@@ -1415,10 +1415,12 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
+        "@vegastack/board-card",
         "@vegastack/button",
         "@vegastack/data-table-parts",
         "@vegastack/dropdown-menu",
         "@vegastack/empty",
+        "@vegastack/link-provider",
         "@vegastack/load-more",
         "@vegastack/skeleton",
         "@vegastack/toast",
@@ -1426,8 +1428,7 @@
         "@vegastack/truncated-text",
         "@vegastack/use-announcer",
         "@vegastack/use-drag-reorder",
-        "@vegastack/use-media-query",
-        "@vegastack/link-provider"
+        "@vegastack/use-media-query"
       ],
       "files": [
         {
@@ -1440,7 +1441,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.183.0",
-        "integrity": "sha256-kqJBlJfHQL07LId7MucWpyDqkdnHP4sbXHR97j8AmD4="
+        "integrity": "sha256-hI16Cib/1u6lWEBtpklzlrkzVCdE3nZd6hPaMwQHvp8="
       }
     },
     {
@@ -1459,13 +1460,15 @@
       ],
       "registryDependencies": [
         "@vegastack/badge",
+        "@vegastack/button",
         "@vegastack/checkbox",
         "@vegastack/date-time",
         "@vegastack/hover-card",
         "@vegastack/link-provider",
         "@vegastack/person-avatar",
         "@vegastack/person-hover-card",
-        "@vegastack/relative-time"
+        "@vegastack/relative-time",
+        "@vegastack/skeleton"
       ],
       "files": [
         {
@@ -1478,7 +1481,7 @@
         "whenToUse": "The content of a Board card (tasks, deals, tickets) — DataList's board view renders one per row — or a standalone work-item card.",
         "whenNotToUse": "A record with an image (MediaCard), a long body (Card), or a table row (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-x25lp8PoVrz0mpr8ELyNENlscXgzweBRRCYykVkBPgI="
+        "integrity": "sha256-2H2euQ/TFhurLf5pCU3iNQr+4WyVPDO00lnTv7rvkCI="
       }
     },
     {
@@ -2386,7 +2389,7 @@
         "whenToUse": "A list of records as a table, a card grid or board lanes (view) with typed columns, selection, click-to-sort, loading/empty states, keyset paging through loadMore, rows as links, sections, thumbnails and a row-actions column.",
         "whenNotToUse": "Full-parity grids with grouping/editing/virtualization (DataGrid), or a simple static table (Table).",
         "version": "0.183.0",
-        "integrity": "sha256-Exk198WFFO6OhSYpBIokxSonTypDUn/V8X1p0vJVkPs="
+        "integrity": "sha256-AkBrNMbhX5mkPCfd0O/DModArJ9XcBabVWT2P9Z1Uqc="
       }
     },
     {
@@ -20390,7 +20393,7 @@
         "whenToUse": "A deal's or a pipeline record's stage track inside a card, a row or a template scene.",
         "whenNotToUse": "Choosing a stage (StageSelect) or a full pipeline board (Board).",
         "version": "0.183.0",
-        "integrity": "sha256-J/bdMue9qSq56z9TIqbdsNTNQ4UVN63jLHCieBd3gc4="
+        "integrity": "sha256-myehfH9GiIVkzvo0U2wk5Mj481tHBFjXFNjjfUVpnYA="
       }
     },
     {
@@ -20427,7 +20430,7 @@
         "whenToUse": "The first thing on a record's Overview: the answer to where do we stand and what next, written from the record's activity.",
         "whenNotToUse": "A chat answer (Message), a long generated report (MarkdownView), or a summary of a list (a ListToolbar line).",
         "version": "0.183.0",
-        "integrity": "sha256-wx0kP/+Tdymqf+5naM/LOkPBwjapobaOPvTX+Q4mr3c="
+        "integrity": "sha256-jAmROc8SJ0VjUUGFYLEyDiPulZWN19JkXhkmF2kLQ80="
       }
     },
     {
@@ -20477,7 +20480,7 @@
         "whenToUse": "Every record type's Overview tab and side panel Details, laid out to the one record anatomy (L21).",
         "whenNotToUse": "A list page (ListPageHeader and a table), a dashboard (KpiCard), or a settings page (SettingsSection).",
         "version": "0.183.0",
-        "integrity": "sha256-hKVaYTxvXO2T9TVWjeNwVpoQFr6ZoJBKwcu+to87/BM="
+        "integrity": "sha256-pFcAMushI+Oata6EqtzlpPjzbBru82LCMJGXH2gUu4c="
       }
     },
     {
@@ -29047,6 +29050,7 @@
       "registryDependencies": [
         "@vegastack/activity-feed",
         "@vegastack/badge",
+        "@vegastack/icon-tile",
         "@vegastack/relative-time",
         "@vegastack/skeleton"
       ],
@@ -29061,7 +29065,7 @@
         "whenToUse": "A call, WhatsApp, email, meeting, site visit, note, recording, clip, voice note, event or task on a company, contact, lead, deal or project's Activity tab.",
         "whenNotToUse": "A change to a record's fields or a comment (ActivityEvent, CommentThread in ActivityFeed).",
         "version": "0.183.0",
-        "integrity": "sha256-jpgwYJp/t1/ts5sxr2W6WXW4tlQOea76L5W88Va4EMM="
+        "integrity": "sha256-oo9c+ovFnaVlKutQFNFQzPOZBYHN8hKH81frk1yPdAg="
       }
     },
     {
@@ -29198,7 +29202,7 @@
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
         "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
         "version": "0.183.0",
-        "integrity": "sha256-WuuwdtATQEOaS1WmusOTpa3VrOEC09zZ69h9hoE1xcA="
+        "integrity": "sha256-bebf9fP64nkaT4MmuigAP85U9G3idqWgNJgqdVg4wR4="
       }
     },
     {
