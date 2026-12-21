@@ -1,0 +1,118 @@
+---
+title: Update Stream
+description: A project's or a space's posted updates, newest first — who, when and how it is going, with replies and agent work under each; older ones fold.
+audience: public
+registry: update-stream
+status: stable
+since: 0.184.0
+a11y: a named section of comment threads
+preview: updateStream
+---
+
+## Install
+
+<InstallSteps name="update-stream" />
+
+## Usage
+
+```tsx
+import { UpdateComposer, UpdateStream } from "@/components/ui/update-stream";
+
+<UpdateStream
+  updates={updates}
+  onReply={(updateId, text) => reply(updateId, text)}
+  composer={
+    <UpdateComposer
+      viewer={me}
+      health={health}
+      onHealthChange={setHealth}
+      onSubmit={post}
+    />
+  }
+/>;
+```
+
+The Updates of a project or a space. Each update is a plain
+[`CommentThread`](/docs/components/comments): the author's face and name, the time, and the health
+it set ([`HealthIndicator`](/docs/components/health-indicator)) at the row's end, then the text.
+Replies sit under it on a thin rule; an agent asked in a reply shows its work there
+(`agentWork`), and its answer arrives as a reply of its own. There is one comment row, one reply
+field and one composer in the system: this is them, laid out for updates.
+
+The newest update shows its replies and its reply box. The ones under it fold their replies to one
+line ("2 replies · last 3h") and reply from that line. After `initialCount` updates the rest fold
+into "Earlier updates · 4". A link to a reply inside a fold (`highlightedId`) opens it.
+
+`UpdateComposer` writes the next one: "How is it going?" with a
+[`HealthPicker`](/docs/components/health-picker), then the text and **Post update**.
+
+<ComponentPreview
+  name="updateStream"
+  file="components/preview/update-stream.tsx"
+/>
+
+## Scope
+
+- Owns: the updates' layout, the folds, "Earlier updates", the composer's health row.
+- Does not own: posting, loading, or what an agent does.
+- Built from: `CommentThread`, `CommentComposer`, `CommentWorkingRow` and `CommentStreamSkeleton`.
+
+## Anatomy
+
+<Anatomy name="update-stream" />
+
+## Examples
+
+### An agent at work, read-only
+
+Without `onReply` nobody replies here.
+
+<ComponentPreview
+  name="updateStreamAgent"
+  file="components/preview/update-stream.tsx"
+/>
+
+### Loading and empty
+
+<ComponentPreview
+  name="updateStreamStates"
+  file="components/preview/update-stream.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/update-stream.tsx"
+  name="UpdateStreamProps"
+/>
+
+### UpdateStreamItem
+
+<ApiTable
+  path="../../packages/ui/registry/ui/update-stream.tsx"
+  name="UpdateStreamItem"
+/>
+
+### UpdateComposer
+
+<ApiTable
+  path="../../packages/ui/registry/ui/update-stream.tsx"
+  name="UpdateComposerProps"
+/>
+
+## Accessibility
+
+- A section named "Updates"; each update is a comment thread with its author, time and health in
+  words.
+- A folded thread's line is a button that opens its replies; "Earlier updates" is a button that
+  says how many.
+- The health in the composer is a named toggle group, read before the text.
+
+<StatesTested name="update-stream" />
+
+## Do / Don't
+
+<DoDont
+  do="Post the health with the words that explain it."
+  dont="Build a second comment row or reply field for updates."
+/>

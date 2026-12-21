@@ -128,6 +128,17 @@ another part. A missing variant is a design-system change, not an app override.
 - **The composer:** `Composer` with `target={agent}` preselected in the @ picker and `ComposerMeta`
   (agent, model, scope) in a quiet row under the field. No agent chrome above the field. A hero
   input cycles examples with `typePlaceholder examples` (MOT-18).
+- **Spaces and projects:** `PlaceCard` (with `onJoin` for one you can join) in a grid, `PlaceTree` in
+  the Spaces column, `PlaceChip` for where an item lives, `ProjectRing` for a project. Updates are
+  `UpdateStream` with `UpdateComposer` and `HealthPicker`; comments and changes `CommentStream`; who
+  can see it `MemberList` (`rows` for a project in a space, `selectable` for a private list); a
+  project form's milestones `MilestoneList editable`; an empty space's start card
+  `FeatureIntro compact`; two to four options that need a sentence `ChoiceCard`.
+- **Library:** `HeroBand` with `HeroBandInput` opens the home, `TemplateCard preview` starts a page;
+  a page is `DocumentLayout` with `typeScale="document"` (16/28 in 680px, TYP-20, LAY-27),
+  `VersionList` for its history, comments anchored in `RecordPanel`; a table that is the page is
+  `DataGrid embedded bare`; a file that is the page is `FileViewer mode="page" fill`.
+- **Form widths:** `Field width="sm"` or `"md"` for a short value (LAY-34), never a `max-w-*`.
 - **Answers on a record:** `AnswerBar`; an option list is `QuestionOptionRow`.
 - **Smart input:** `FillValue`, `Underline`, `DecisionLine`, `Pick` (`PickSheet` on phone web).
 - **Dates and times:** `RelativeTime`, `DateTime`, `Duration`, `DueLabel` and `@/lib/date-time`;

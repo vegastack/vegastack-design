@@ -1,4 +1,4 @@
-// @vegastack field@0.183.0 sha256-YE6la+Zwoo6ZuzkXWru9OB+sXCGvQT6m4ZI2Xz/2w5Q=
+// @vegastack field@0.183.0 sha256-1+XhbTAmLNuhUC/ZmeBlMUvBkTnQ5wktRrcOo8WWHHA=
 
 "use client";
 
@@ -103,15 +103,29 @@ const fieldVariants = cva("group/field flex w-full gap-2", {
   },
 });
 
+/** LAY-34: the widths a form's fields take, so no call site states its own. */
+const FIELD_WIDTH = {
+  sm: "max-w-64",
+  md: "max-w-96",
+  full: undefined,
+} as const;
+
 function Field({
   className,
   orientation = "vertical",
+  width = "full",
   "data-invalid": dataInvalid,
   children,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof fieldVariants> & {
     "data-invalid"?: boolean | "true" | "false";
+    /**
+     * How wide the field is where the form is wider than its value: `sm` 256px (a name, a key, a
+     * date), `md` 384px (a title, an email), `full` the form's width. Never wider than the form.
+     * @default "full"
+     */
+    width?: keyof typeof FIELD_WIDTH;
   }) {
   // A stable identity per Field, so `useFieldScope` can tell one Field from another.
   const labelId = useId();
@@ -123,7 +137,11 @@ function Field({
       data-orientation={orientation}
       data-invalid={dataInvalid}
       invalid={dataInvalid === true || dataInvalid === "true"}
-      className={cn(fieldVariants({ orientation }), className)}
+      className={cn(
+        fieldVariants({ orientation }),
+        FIELD_WIDTH[width],
+        className,
+      )}
       {...props}
     >
       <FieldScopeContext.Provider value={scope}>

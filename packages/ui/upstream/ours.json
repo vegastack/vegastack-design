@@ -1,7 +1,7 @@
 {
   "_note": "Every name in packages/ui/registry/ui/ that has NO counterpart in vendor/shadcn/<cli>/ui/. verify-parity.mjs fails on a registry name that is neither upstream-backed nor listed here, so a component cannot appear by accident. Dispositions come from docs/plans/2026-09-18-shadcn-reset/extras.md (66 rows, MK 2026-09-18); hooks and internal parts are not components and are recorded here with their reason.",
   "counts": {
-    "total": 366,
+    "total": 370,
     "fromExtras": 40
   },
   "items": {
@@ -2160,6 +2160,30 @@
       "family": "layout",
       "source": "Design refresh contract (DS-1.1, DS-2.27), docs/plans/2026-12-20-refresh-contract.md; decisions 26, 63",
       "rationale": "Upstream ships no hero ground. The design's Hero (aurora, conic, warm grain) on the surface-* utilities and hero-* tokens, pausing off screen and under reduced motion; no patch."
+    },
+    "place-card": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no place card; no patch."
+    },
+    "health-picker": {
+      "disposition": "keep",
+      "family": "form",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no health picker; no patch."
+    },
+    "update-stream": {
+      "disposition": "keep",
+      "family": "data",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no update stream; no patch."
+    },
+    "hero-band": {
+      "disposition": "keep",
+      "family": "layout",
+      "source": "Design refresh contract (DS-1.1), docs/plans/2026-12-20-refresh-contract.md §3.2 (DS-3.2, DS-3.3)",
+      "rationale": "Upstream ships no hero band; no patch."
     },
     "settings-capsule": {
       "disposition": "keep",

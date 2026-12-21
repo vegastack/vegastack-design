@@ -207,6 +207,13 @@ no **+ New row** — rows still open, sort and select. Turn **Can edit** off in 
   file="components/preview/data-grid.tsx"
 />
 
+#### Without a frame
+
+`bare` drops an embedded block's border and corners, so the rows are ruled from each other alone:
+for a table that is the page's own content, a Library table or a saved view.
+
+<ComponentPreview name="dataGridBare" file="components/preview/data-grid.tsx" />
+
 ### Empty state
 
 An empty grid wider than its box holds its empty (or error) state to the viewport — centred where

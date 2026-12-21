@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "02542a4b7bcdb31ffa67b2545bfba9e8a511c9bb46d2463cab2c1252c347f14f",
+  "contractSha256": "5167bcdc30757e97730875c22187ebe95f9414beb5564fda4518dc306104854d",
   "inventory": {
-    "expected": 992,
-    "actual": 992,
-    "unique": 992
+    "expected": 996,
+    "actual": 996,
+    "unique": 996
   },
   "classes": {
-    "components": 378,
+    "components": 382,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 20,
@@ -51,8 +51,8 @@
       ]
     },
     "Forms/editing": {
-      "expected": 67,
-      "actual": 67,
+      "expected": 68,
+      "actual": 68,
       "members": [
         "accent",
         "accent-scope",
@@ -85,6 +85,7 @@
         "filter-builder",
         "first-line",
         "form-row",
+        "health-picker",
         "input-group",
         "input-otp",
         "leave-empty",
@@ -202,8 +203,8 @@
       ]
     },
     "Data display": {
-      "expected": 104,
-      "actual": 104,
+      "expected": 107,
+      "actual": 107,
       "members": [
         "activity-feed",
         "activity-filters",
@@ -248,6 +249,7 @@
         "funnel-chart",
         "health-indicator",
         "heatmap",
+        "hero-band",
         "home",
         "icon-glyph",
         "icon-tile",
@@ -276,6 +278,7 @@
         "period-summary",
         "permission-table",
         "person-hover-card",
+        "place-card",
         "place-icon",
         "preview-card",
         "project-ring",
@@ -304,6 +307,7 @@
         "thumbnail",
         "timeline",
         "touchpoint-item",
+        "update-stream",
         "value-change",
         "vegastack-mark",
         "version-compare",
@@ -1033,7 +1037,7 @@
       ]
     }
   },
-  "componentRoutes": 369,
+  "componentRoutes": 373,
   "blockRoutes": 27,
   "modeledExemptions": 3
 }

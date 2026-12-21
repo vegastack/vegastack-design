@@ -2613,7 +2613,8 @@
 /* ---------------------------------------------------------------------------------------------
  * LAY-27 (ours, Regent operator 2026-12-15, polish program L4): the layout measures, named.
  *
- *   max-w-reading   45rem (720px) — prose, record main columns, settings, a document's text
+ *   max-w-reading   45rem (720px) — prose, record main columns, settings
+ *   max-w-document  42.5rem (680px) — a Library page's text (`prose-document`, DS-3.3)
  *   w-panel         20rem (320px) — the record side panel, docked or overlaid
  *   h-page-bar      3rem (48px)  — the page bar, the same value as `--shell-topbar-height`
  *
@@ -2623,6 +2624,7 @@
 
 @theme {
   --container-reading: 45rem;
+  --container-document: 42.5rem;
   --spacing-panel: 20rem;
   --spacing-page-bar: 3rem;
 }
@@ -2702,7 +2704,7 @@
   font-weight: 400;
 }
 
-/* check-in question, HeroBand title, sheet titles on web */
+/* check-in question, sheet titles on web */
 @utility text-display-md {
   font-family: var(--font-family-serif);
   font-size: 1.875rem;
@@ -2736,6 +2738,14 @@
   line-height: 2.25rem;
   letter-spacing: -0.025em;
   font-weight: 400;
+}
+
+/* a Library page's running text at its measure (DS-3.3) */
+@utility prose-document {
+  max-width: 42.5rem;
+  font-size: 1rem;
+  line-height: 1.75rem;
+  overflow-wrap: anywhere;
 }
 /* @generated type-roles:end */
 @utility text-reading-title {

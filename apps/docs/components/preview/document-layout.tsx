@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DocumentLayout,
@@ -37,6 +37,8 @@ import {
   DocumentLayoutTitle,
   DocumentLayoutTitleGroup,
 } from "@/components/ui/document-layout";
+import { fileTone } from "@/lib/file-kind";
+import { IconTile } from "@/components/ui/icon-tile";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { TableOfContents } from "@/components/ui/table-of-contents";
 
@@ -54,6 +56,40 @@ Discounts apply from twenty seats. Every plan includes the same support, the sam
 ## Limits
 
 Seats are capped at 500 per workspace; a larger organisation splits into workspaces.`;
+
+const EVERYTHING = `Every block a page can hold, at the document's own scale, with a word that will not wrap on its own: Hochspannungsgleichstromübertragungsleitungsmast.
+
+# A first heading
+
+Text runs at 16 on 28, with \`inline code\` in a quiet chip and [a link](#).
+
+## Lists
+
+- Seats are counted on the first of the month, and a long item wraps under its own text rather than under its marker
+  - A nested item
+    - And one under that
+- Discounts start at twenty
+
+1. Read the brief
+2. Order the samples
+
+### A wide table
+
+| Fixture | Location | Supplier | Status | Quantity | Unit price | Delivery | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Linear pendant | Atrium | Coatwell | Sent | 12 | 4,200 | 14 Dec | Black finish |
+| Strip light | Lobby | Kestrel | Requested | 48 | 860 | 21 Dec | 3000 K |
+
+#### Code and pictures
+
+\`\`\`ts
+export const perSeat = (seats: number) => (seats >= 20 ? 0.85 : 1) * LIST_PRICE_PER_SEAT_PER_YEAR;
+\`\`\`
+
+![The atrium](/preview/render-lobby.svg)
+
+> A quote is a rule and an indent.
+`;
 
 const OUTLINE = ["Seats", "Renewal", "Limits"].map((text) => ({
   id: text.toLowerCase(),
@@ -80,7 +116,7 @@ function Header() {
     <DocumentLayoutHeader>
       <DocumentLayoutTitleGroup>
         <DocumentLayoutIcon>
-          <span aria-hidden>📄</span>
+          <IconTile icon={<FileText />} tone={fileTone("page")} size={32} />
         </DocumentLayoutIcon>
         <DocumentLayoutTitle>Pricing v2</DocumentLayoutTitle>
       </DocumentLayoutTitleGroup>
@@ -285,6 +321,20 @@ export function documentLayoutSections(): ReactNode {
             </DocumentLayoutSectionButton>
           </DocumentLayoutSection>
         </DocumentLayoutFoot>
+      </DocumentLayout>
+    </Wrapper>
+  );
+}
+
+/** Every block at the document's scale: long words, nested lists, a wide table, code and a picture. */
+export function documentLayoutBlocks(): ReactNode {
+  return (
+    <Wrapper className="block p-0 py-8">
+      <DocumentLayout className="px-4 sm:px-8">
+        <Header />
+        <DocumentLayoutBody>
+          <MarkdownView typeScale="document">{EVERYTHING}</MarkdownView>
+        </DocumentLayoutBody>
       </DocumentLayout>
     </Wrapper>
   );

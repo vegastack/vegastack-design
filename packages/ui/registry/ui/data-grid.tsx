@@ -1,4 +1,4 @@
-// @vegastack data-grid@0.183.0 sha256-NPxjKgrIkD+4tYSPs9rKQDSGw644kzkLftXmNIsHBr0=
+// @vegastack data-grid@0.183.0 sha256-guI44EJ3pZoCSIJtUDrKvuj179oU5uLrSJG5bdXZd8I=
 
 "use client";
 
@@ -997,6 +997,13 @@ export interface DataGridProps<T> {
    * @default false
    */
   embedded?: boolean;
+  /**
+   * An `embedded` block without its frame: no outer border or corner, the rows ruled from each
+   * other alone, for a table that is the page's own content (a Library table, a saved view).
+   * Outside `embedded` a grid has no frame to begin with.
+   * @default false
+   */
+  bare?: boolean;
   /**
    * The most rows the grid shows, the first ones in display order — an `embedded` block's cap.
    * Tell the reader how many there are with `footer`'s `shown` and `total`.
@@ -3338,6 +3345,7 @@ export function DataGrid<T>({
   phoneLayout = "scroll",
   cardFields = 3,
   embedded = false,
+  bare = false,
   maxRows = embedded ? 25 : undefined,
   readOnly = false,
 }: DataGridProps<T>) {
@@ -5559,6 +5567,7 @@ export function DataGrid<T>({
         data-prose="off"
         data-layout-mode={cardMode ? "cards" : "grid"}
         data-embedded={embedded ? "" : undefined}
+        data-bare={bare ? "" : undefined}
         data-read-only={readOnly ? "" : undefined}
         // An embedded block is not part of the text around it (a page editor's own node).
         contentEditable={embedded ? false : undefined}
@@ -5575,7 +5584,7 @@ export function DataGrid<T>({
           flexFill && !cardMode && "flex-1",
           // Embedded: one framed block — header, rows and footer ruled from each other.
           embedded
-            ? "overflow-hidden rounded-block border border-border"
+            ? !bare && "overflow-hidden rounded-block border border-border"
             : "gap-3",
           className,
         )}

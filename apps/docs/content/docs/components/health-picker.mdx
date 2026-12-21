@@ -1,0 +1,66 @@
+---
+title: Health Picker
+description: On track, At risk or Off track, one chosen — three pills, each the health's own glyph and words.
+audience: public
+registry: health-picker
+status: stable
+since: 0.184.0
+a11y: a named group of toggle buttons
+preview: healthPicker
+---
+
+## Install
+
+<InstallSteps name="health-picker" />
+
+## Usage
+
+```tsx
+import { HealthPicker } from "@/components/ui/health-picker";
+
+<HealthPicker value={health} onValueChange={setHealth} />;
+```
+
+How a project or a space is going, picked with the update it goes with or in its Health field.
+Each pill is the health's own [`HealthIndicator`](/docs/components/health-indicator): the glyph and
+its words, so the choice is never colour alone. `null` is "not picked yet"; "No update" is never a
+choice. Pressing the picked one again keeps it.
+
+<ComponentPreview
+  name="healthPicker"
+  file="components/preview/health-picker.tsx"
+/>
+
+## Examples
+
+### Each choice, and held
+
+`disabled` holds the picker while its update posts.
+
+<ComponentPreview
+  name="healthPickerStates"
+  file="components/preview/health-picker.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/health-picker.tsx"
+  name="HealthPickerProps"
+/>
+
+## Accessibility
+
+- A `ToggleGroup` named "How is it going?" (or by `aria-labelledby`): one tab stop, the arrow keys
+  move between the three, Enter or Space picks.
+- Each pill says its health in words; the glyph is decorative.
+- 36px tall on a coarse pointer.
+
+<StatesTested name="health-picker" />
+
+## Do / Don't
+
+<DoDont
+  do="Ask for the health with the update it belongs to."
+  dont="Offer No update as a choice, or show the health as a coloured dot alone."
+/>

@@ -78,7 +78,7 @@
     },
     "display-md": {
       "dart": "displayMd",
-      "use": "check-in question, HeroBand title, sheet titles on web",
+      "use": "check-in question, sheet titles on web",
       "family": "serif",
       "web": { "size": 30, "line": 36, "tracking": -0.025 },
       "phone": { "size": 30, "line": 36, "tracking": -0.025 }

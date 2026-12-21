@@ -444,7 +444,7 @@
       "name": "document-layout",
       "type": "registry:ui",
       "title": "Document Layout",
-      "description": "A page read as a document — the title area and its meta lines, a 720px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
+      "description": "A page read as a document — the title area and its meta lines, a 680px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
       "categories": [
         "layout"
       ],
@@ -494,7 +494,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.183.0",
-        "integrity": "sha256-i73lZU0yELGSUhpRqqqAtZ/NJAs8TITyz4hI5ciXaHs="
+        "integrity": "sha256-MVGC3zgObvNG37jj2AERVDSq0k0AXjKcuslyyQRz36I="
       }
     },
     {
@@ -620,7 +620,8 @@
         "@vegastack/text-edit",
         "@vegastack/tooltip",
         "@vegastack/use-media-query",
-        "@vegastack/inline-chip"
+        "@vegastack/inline-chip",
+        "@vegastack/toggle-group"
       ],
       "files": [
         {
@@ -633,7 +634,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.183.0",
-        "integrity": "sha256-SXBV+B3psvAl0q7Ky/lrZrFRCaUZxsMqAIuW1ARnZPQ="
+        "integrity": "sha256-rJvsfkt6iQO3/L7ETDkku9a+A2Y2Z31dguIPWpSYY18="
       }
     },
     {
@@ -733,7 +734,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE="
+        "integrity": "sha256-7bv7iV/RTj56Y1r+iD1jHoRLG7ZKAQb3jRFiJ3gpvdI="
       }
     },
     {
@@ -2166,7 +2167,7 @@
         "whenToUse": "Record tables that need grouping, inline cell editing, multi-key sort, column management, frozen or resizable columns, or 10k+ rows and 100+ columns via row and column virtualization — the CRM pipeline-table and spreadsheet tier.",
         "whenNotToUse": "Simple presentational record lists — DataList is lighter and still the right default; kanban views (Board).",
         "version": "0.183.0",
-        "integrity": "sha256-NPxjKgrIkD+4tYSPs9rKQDSGw644kzkLftXmNIsHBr0="
+        "integrity": "sha256-guI44EJ3pZoCSIJtUDrKvuj179oU5uLrSJG5bdXZd8I="
       }
     },
     {
@@ -4259,7 +4260,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.183.0",
-        "integrity": "sha256-YE6la+Zwoo6ZuzkXWru9OB+sXCGvQT6m4ZI2Xz/2w5Q="
+        "integrity": "sha256-1+XhbTAmLNuhUC/ZmeBlMUvBkTnQ5wktRrcOo8WWHHA="
       }
     },
     {
@@ -17551,7 +17552,7 @@
         "whenToUse": "Opening stored files full screen from attachment tiles, a product's files or a gallery — images to zoom, PDFs to read, video and audio to play, text, CSV, Markdown, Excel and Word files to read, other Office files as a card (or the app's own parsed preview through loadPreview).",
         "whenNotToUse": "An inline player on a page (VideoPlayer, AudioPlayer), or a general-purpose modal (Dialog).",
         "version": "0.183.0",
-        "integrity": "sha256-r9RJHDrbDo869++Rmx4NFgtOIXbmGon6LbW1D//SY8c="
+        "integrity": "sha256-44JAqKcQSjZHTymnsmxy+tkp5pgQa1Zul8JBcz31ASM="
       }
     },
     {
@@ -17993,7 +17994,7 @@
         "whenToUse": "Display user/system-authored markdown — descriptions, comments, activity — as safe token-styled prose.",
         "whenNotToUse": "Editing markdown (use an editor), or when the source needs embedded raw HTML.",
         "version": "0.183.0",
-        "integrity": "sha256-hBuSG+YZ0WZ7LTwf53jk0AQE/4uBKXNlay1UEuCpJRw="
+        "integrity": "sha256-hVPznGPercEabzzPEdkEZXsVKgzRNc/FFucjLgJu7f0="
       }
     },
     {
@@ -19346,7 +19347,7 @@
         "whenToUse": "Two to four mutually exclusive options that each need a sentence, such as Open / Private access.",
         "whenNotToUse": "Many options or short labels (RadioGroup, Select, ToggleGroup).",
         "version": "0.183.0",
-        "integrity": "sha256-yD9P6vP4fK6Zfq+NA3yW6bSLyQ0K5w2GncrVK8ROJpk="
+        "integrity": "sha256-Q5XQR9fNrckUlycchqdJXJkMoKO41xCfbmErkJOcxCI="
       }
     },
     {
@@ -21857,7 +21858,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.183.0",
-        "integrity": "sha256-Bks8F6R2IrUVszyfCqE3j/ISNhFN/BMM5kb7wUdlzVg="
+        "integrity": "sha256-fm5IJW8gU+6aHgCOU0BOsNJi8b1MiihYb7uOoVW6At4="
       }
     },
     {
@@ -22427,7 +22428,9 @@
         "@vegastack/sortable-list",
         "@vegastack/tooltip",
         "@vegastack/truncated-text",
-        "@vegastack/use-drag-reorder"
+        "@vegastack/use-drag-reorder",
+        "@vegastack/input",
+        "@vegastack/date-picker"
       ],
       "files": [
         {
@@ -22440,7 +22443,7 @@
         "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.183.0",
-        "integrity": "sha256-7tABCh3iruDa31xFoo0BtxjGYT2PFT+aUd6HDSvl4m4="
+        "integrity": "sha256-i4sGwrg2BQpaqgkcHa916hTPQc0FiwCweBkjv7R/JQM="
       }
     },
     {
@@ -24873,7 +24876,11 @@
         "@vegastack/person-hover-card",
         "@vegastack/person-name",
         "@vegastack/scroll-area",
-        "@vegastack/skeleton"
+        "@vegastack/skeleton",
+        "@vegastack/checkbox",
+        "@vegastack/place-icon",
+        "@vegastack/icon-data",
+        "@vegastack/avatar"
       ],
       "files": [
         {
@@ -24886,7 +24893,7 @@
         "whenToUse": "Who is in a team or space, who an item is shared with, an invite list — add, change role, remove.",
         "whenNotToUse": "A directory of many people with columns, search and filters (DataList), or one person's chip (RecordChip).",
         "version": "0.183.0",
-        "integrity": "sha256-xMq37V81Cj80PsC9T0xoGDvAnWaJp8NDlIs/U6tV5hw="
+        "integrity": "sha256-AbGR5zw4CNRra/VIe6sbuaVbsDGUpHoq93721uZ71ks="
       }
     },
     {
@@ -28198,7 +28205,7 @@
         "whenToUse": "A Recent row above a list (the Library home) or Home's Jump back in: up to six records to return to, one tap away, without pushing the main list down.",
         "whenNotToUse": "The main list of records (DataList), a grid of every item (DataList view=\"grid\"), or a record's own links (RecordChip).",
         "version": "0.183.0",
-        "integrity": "sha256-8y2Br6y1aD6mSPWcH0FIMvH5lBdYfOhFiWSMS/fTWt8="
+        "integrity": "sha256-sVX2m89/Fok/t5jzMPOLCnmgVHCRx6U/Sm+JYR4/xYY="
       }
     },
     {
@@ -29462,7 +29469,8 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
-        "@vegastack/badge"
+        "@vegastack/badge",
+        "@vegastack/button"
       ],
       "files": [
         {
@@ -29475,7 +29483,7 @@
         "whenToUse": "The first visit to a module or feature, shown once per person, then the module.",
         "whenNotToUse": "Onboarding with steps (MultiStepForm) or an empty module (EmptyHero).",
         "version": "0.183.0",
-        "integrity": "sha256-4Ah1ra//vFnTmQn+w3MgPd5MEFCHsiRuKdOszcisE6w="
+        "integrity": "sha256-2OCHPAeRSk/c7ORc/hvorXzZXXfTkTJiAEga+/BI4n4="
       }
     },
     {
@@ -29534,8 +29542,8 @@
         "@vegastack/relative-time",
         "@vegastack/section-header",
         "@vegastack/skeleton",
-        "@vegastack/toast",
-        "@vegastack/workflow-icon"
+        "@vegastack/workflow-icon",
+        "@vegastack/place-card"
       ],
       "files": [
         {
@@ -29553,7 +29561,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.183.0",
-        "integrity": "sha256-q0qWWGoqIrYMx5S2MAQiDsX/Bop1P8i1VVE1z9MGCC0="
+        "integrity": "sha256-bs0bkW/fNBxriooZ5tkdROSdFT3R7KR1dSQovOEjni0="
       }
     },
     {
@@ -29726,7 +29734,7 @@
         "whenToUse": "Start from a template: a row of starters on Home, Make, or a module's new-item flow.",
         "whenNotToUse": "A record in a list (MediaCard), an overview card with live data (PreviewCard), a choice in a form (ChoiceCard).",
         "version": "0.183.0",
-        "integrity": "sha256-p0vwJwtLf+ocgpNGKhF9dMIQsiLTU5q9xAun/8Zw+2k="
+        "integrity": "sha256-QwJnlibnq7t9csC9oT+NOjnzGNDb7QFz5dZ+R1OOcak="
       }
     },
     {
@@ -30213,7 +30221,7 @@
         "whenToUse": "Picking where an item lives, or the Spaces column's tree.",
         "whenNotToUse": "A generic file or page tree (NavTree, FolderTree).",
         "version": "0.183.0",
-        "integrity": "sha256-voVnVl0+BBiDDZcJDshvujhibhYAVqcqF8dOzR/f2LQ="
+        "integrity": "sha256-jdKN9wO423aZYL3vkJZzeaVecI2FQSIF/o1todVuHIA="
       }
     },
     {
@@ -30245,7 +30253,7 @@
         "whenToUse": "Where an item lives on a create or edit form.",
         "whenNotToUse": "Separate space and project pickers (retired by decision 83).",
         "version": "0.183.0",
-        "integrity": "sha256-YETkBR6ddWf+R6p/RoF3DeE8P2MXMWXR9P5nhtg9XRo="
+        "integrity": "sha256-vplluj+xP5ttBnuY7v3khIgOHmfW6SsIVf7QzW5mv+A="
       }
     },
     {
@@ -30569,6 +30577,146 @@
         "whenNotToUse": "A combobox that picks a value (Combobox, Select search).",
         "version": "0.183.0",
         "integrity": "sha256-boi6yzn/ei+V0IufG/g43upF84DUTctXAoP6gClFQqw="
+      }
+    },
+    {
+      "name": "place-card",
+      "type": "registry:ui",
+      "title": "Place Card",
+      "description": "A space as a card: a wash of its hue, its mark and name, two lines about it, its active projects, its people and when it last moved, with ⋯ or Join in the time's place.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/avatar",
+        "@vegastack/button",
+        "@vegastack/card",
+        "@vegastack/icon-data",
+        "@vegastack/icon-tile",
+        "@vegastack/item",
+        "@vegastack/person-avatar",
+        "@vegastack/place-icon",
+        "@vegastack/project-ring",
+        "@vegastack/skeleton",
+        "@vegastack/status-glyph",
+        "@vegastack/toast"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/place-card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/place-card.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Spaces page and any grid of spaces to open or join.",
+        "whenNotToUse": "A project or a space in a list or a picker (PlaceTree, PlaceChip); a template (TemplateCard); a file (MediaCard).",
+        "version": "0.183.0",
+        "integrity": "sha256-joTTCVQY9wHcffM/CsNMH4rPl4vz/pbIY3IKuemMfeY="
+      }
+    },
+    {
+      "name": "health-picker",
+      "type": "registry:ui",
+      "title": "Health Picker",
+      "description": "On track, At risk or Off track, one chosen: three pills, each the health's own glyph and words.",
+      "categories": [
+        "forms"
+      ],
+      "dependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/health-indicator",
+        "@vegastack/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/health-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/health-picker.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "Asking how a project or a space is going, beside its update or in its Health field.",
+        "whenNotToUse": "Showing a health (HealthIndicator); a status with its own set of values (StatusChip).",
+        "version": "0.183.0",
+        "integrity": "sha256-9jszM28smUryzoLtVt4pFDX5kIiynWfetbtMsTEtSj4="
+      }
+    },
+    {
+      "name": "update-stream",
+      "type": "registry:ui",
+      "title": "Update Stream",
+      "description": "A project's or a space's posted updates, newest first: who, when and how it is going, with replies under each and agent work in place; older ones fold. Built from the comment parts.",
+      "categories": [
+        "data"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/comments",
+        "@vegastack/health-indicator",
+        "@vegastack/health-picker",
+        "@vegastack/person-avatar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/update-stream.tsx",
+          "type": "registry:ui",
+          "target": "@ui/update-stream.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The Updates of a project or a space, with UpdateComposer over them.",
+        "whenNotToUse": "Comments and changes in one column (CommentStream); a record's history (ActivityFeed).",
+        "version": "0.183.0",
+        "integrity": "sha256-BXH4DpwCy5XV/kEhRGoO0eBGgtHJ1l6WiHDLt/oPxcM="
+      }
+    },
+    {
+      "name": "hero-band",
+      "type": "registry:ui",
+      "title": "Hero Band",
+      "description": "How a module's home opens: a soft moving ground, one line, one field that finds or makes, and the kinds of thing it holds peeking over the bottom edge. Its height never changes while someone searches.",
+      "categories": [
+        "layout"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/dropdown-menu",
+        "@vegastack/hero-surface",
+        "@vegastack/icon-tile",
+        "@vegastack/input-group",
+        "@vegastack/skeleton"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/hero-band.tsx",
+          "type": "registry:ui",
+          "target": "@ui/hero-band.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "The top of a module's home that starts with one question and one field (Library).",
+        "whenNotToUse": "A page's title (PageHeader); a module with nothing in it (EmptyHero); its first visit (FeatureIntro).",
+        "version": "0.183.0",
+        "integrity": "sha256-IYu/Qi4LMERWf4RxE+8A0A+YsULuXPdE4jrgBK0hFoA="
       }
     },
     {

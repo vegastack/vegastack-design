@@ -3262,18 +3262,17 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   variants, with no `@tailwindcss/typography`. `MarkdownView` and `TextEdit` both wear it, so rendered
   rich text is identical in both. Because it is descendant-expressed, an element-level class on a
   child **loses** to it; restyle by composing the recipe, never by classing the rendered element.
-- **Document type scale** (TYP-20, MK 2026-10-14) — a page read as a document wears the
-  `proseDocument` overlay (`typeScale="document"` on `MarkdownView` and `TextEdit`): 14/24 text,
-  16/26 on a coarse pointer or a narrow window (where INT-13 already makes editing 16px, so reading
-  and editing never jump), 12px between paragraphs, `#` 24 · `##` 20 · `###` 16, inline code in the
-  body's ink, in `DocumentLayout`'s fixed 720px column (operator 17-11-2026, "Fix at 720 px": the
-  same width as prose pages and forms, centred in the room a side panel or the comment margin
-  leaves). Compact
-  prose stays the app's own 14px scale everywhere else.
+- **Document type scale** (TYP-20, MK 2026-10-14, amended 2026-12-22) — a page read as a document
+  wears the `proseDocument` overlay (`typeScale="document"` on `MarkdownView` and `TextEdit`): 16/28
+  text at every pointer and width (operator 18-12-2026, "Library: pages at 16/28 (phone 17/28)"), so
+  reading and editing never jump, 16px between paragraphs, `#` 22/30 · `##` 18/26 · `###` 16/24,
+  inline code in the body's ink, in `DocumentLayout`'s fixed 680px column (`max-w-document`, about
+  72 characters), centred in the room a side panel or the comment margin leaves. Compact prose stays
+  the app's own 14px scale everywhere else.
 - **Reading type scale** (TYP-20's reading overlay, operator 2026-11-10, "Agent chat, ground up") —
   long-form text an agent or an AI wrote, read beside the work (a chat answer, an Ask AI answer, a
-  generated summary), wears `proseReading` (`typeScale="reading"` on `MarkdownView`): the
-  document's body (14/24, 16/26 on a coarse pointer or a narrow window) under the compact headings,
+  generated summary), wears `proseReading` (`typeScale="reading"` on `MarkdownView`): a
+  body a step under a document's (14/24, 16/26 on a coarse pointer or a narrow window) with the compact headings,
   12px between paragraphs and lists, 4px between list items, quotes, tables and inline code at the
   body's size. A person's message beside it (`MessageBubble`) reads at the same metrics. Its sizes
   come from the type tokens (TYP-18). A citation is a numbered pill on the
@@ -3821,7 +3820,7 @@ Library documents (titles and reading view) — not for AI text, greetings or em
 brief is `text-sm` body ink, Home's opening `text-base`, a tier-1 empty headline 18/600 sans, and
 `text-hero`, `text-opening` and `text-quote` are retired. Serif and Pixel are never controls,
 navigation, tables, tabs, badges or settings. Layout measures are named too (LAY-27): `max-w-reading` 45rem,
-`w-panel` 20rem, `h-page-bar` 3rem.
+`max-w-document` 42.5rem (a Library page's text), `w-panel` 20rem, `h-page-bar` 3rem.
 
 **Type metrics are the one exception, and they are global** (TYP-15/16/17/18, MK 2026-09-22).
 Geist's own spec splits a COPY tier from a HEADING tier, and so does this system:

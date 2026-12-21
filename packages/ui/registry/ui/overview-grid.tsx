@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.183.0 sha256-q0qWWGoqIrYMx5S2MAQiDsX/Bop1P8i1VVE1z9MGCC0=
+// @vegastack overview-grid@0.183.0 sha256-bs0bkW/fNBxriooZ5tkdROSdFT3R7KR1dSQovOEjni0=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -312,6 +312,8 @@ function Band({
  *   activeAt={updatedAt}
  * />
  * <LivingCard kind="agent" name="Ledger" now="Matching receipts · Xero" brief="Filed ₹48,300 this week." needs="Pick categories for 3 receipts" />
+ *
+ * @deprecated Use `PlaceCard` for a space and `AgentCard` for an agent (design refresh); it goes once the web's spaces overview moves.
  */
 export function LivingCard({
   kind,
@@ -604,6 +606,8 @@ export interface OverviewGridProps extends Omit<
  * <OverviewGrid kind="space" layout="rows">
  *   {others.map((space) => <JoinRow key={space.id} kind="space" {...space} onJoin={() => join(space.id)} onUndo={() => leave(space.id)} />)}
  * </OverviewGrid>
+ *
+ * @deprecated Lay `PlaceCard`s out in a grid (design refresh); it goes once the web's spaces overview moves.
  */
 export function OverviewGrid({
   kind,
