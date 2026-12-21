@@ -1,5 +1,11 @@
 # @vegastack/ui
 
+## 0.184.0
+
+### Minor Changes
+
+- [#1249](https://github.com/vegastack/vegastack-design/pull/1249) [`07cb333`](https://github.com/vegastack/vegastack-design/commit/07cb333beb4e03dd196bfd0e4cb053220a237928) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🧩 **Draft Block** adds optional file IDs, supporting text, upload progress and independently accessible file actions, plus an Add files slot for editable email drafts.
+
 ## 0.183.1
 
 ### Patch Changes
