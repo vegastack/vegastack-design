@@ -2617,7 +2617,7 @@
         "whenToUse": "A card per record in a grid (DataList view=\"grid\" renders one per row), or card content on a board.",
         "whenNotToUse": "A record with a long body or its own controls (Card), or a row in a table (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-yOgHMDzDskgO7sFvryN1D6xHnCKDsBbGlj+uDQoNBx4="
+        "integrity": "sha256-mhQiNveP2c+mEI1Hgac4834spmkdkM/Yu85AqxsOEFg="
       }
     },
     {
@@ -27362,7 +27362,7 @@
         "whenToUse": "Sign-in page for an app — copy it once, then wire signIn to your auth provider.",
         "whenNotToUse": "Sign-up or password reset — reuse this card frame with their own fields (see the block's docs page); a tracked component to import in many places — install the components it composes instead.",
         "version": "0.183.0",
-        "integrity": "sha256-/t16eS2THP46yxF0ldv3h8npBAuOtxEiMpF6MAa6mpw="
+        "integrity": "sha256-2GAIjL/CA5Rm3D6ItsYtQD2ZlDjolIwHhWmguQCrD0U="
       }
     },
     {
