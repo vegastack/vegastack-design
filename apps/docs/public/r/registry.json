@@ -373,7 +373,7 @@
       "name": "document-layout",
       "type": "registry:ui",
       "title": "Document Layout",
-      "description": "A page read as a document — the title area and its meta lines, a 720px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
+      "description": "A page read as a document — the title area and its meta lines, a 680px text column, what follows it, a contents rail before it and a comment margin after it — on one grid with five tiers by its own width, plus its skeleton and a tier hook.",
       "categories": [
         "layout"
       ],
@@ -423,7 +423,7 @@
         "whenToUse": "A page people read and write as a document (a wiki page, a spec, a public page, a version's full view): the text at a calm measure with a contents list and a comment margin when there is room, and its loading skeleton on the same grid.",
         "whenNotToUse": "A record page (RecordLayout), a form or settings page (ShellPage size=\"form\"), or a list.",
         "version": "0.183.0",
-        "integrity": "sha256-oBO5jxiAmIvqn7pdNj72DBFPDGFsrcQfKWAOsriit/Y="
+        "integrity": "sha256-MVGC3zgObvNG37jj2AERVDSq0k0AXjKcuslyyQRz36I="
       }
     },
     {
@@ -663,7 +663,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE="
+        "integrity": "sha256-7bv7iV/RTj56Y1r+iD1jHoRLG7ZKAQb3jRFiJ3gpvdI="
       }
     },
     {
@@ -22180,7 +22180,7 @@
         "whenToUse": "The big steps of a project, in order, with their dates and progress.",
         "whenNotToUse": "A checklist of tasks (TaskList), a plain reorderable settings list (SortableList), or a timeline of dated work (Timeline).",
         "version": "0.183.0",
-        "integrity": "sha256-mLGT74fNMXTTef7Y+zxhMbTTCQZEJ6UyV1VQYJ8n5Wc="
+        "integrity": "sha256-i4sGwrg2BQpaqgkcHa916hTPQc0FiwCweBkjv7R/JQM="
       }
     },
     {
@@ -29879,7 +29879,7 @@
         "whenToUse": "Picking where an item lives, or the Spaces column's tree.",
         "whenNotToUse": "A generic file or page tree (NavTree, FolderTree).",
         "version": "0.183.0",
-        "integrity": "sha256-voVnVl0+BBiDDZcJDshvujhibhYAVqcqF8dOzR/f2LQ="
+        "integrity": "sha256-jdKN9wO423aZYL3vkJZzeaVecI2FQSIF/o1todVuHIA="
       }
     },
     {
@@ -29911,7 +29911,7 @@
         "whenToUse": "Where an item lives on a create or edit form.",
         "whenNotToUse": "Separate space and project pickers (retired by decision 83).",
         "version": "0.183.0",
-        "integrity": "sha256-YETkBR6ddWf+R6p/RoF3DeE8P2MXMWXR9P5nhtg9XRo="
+        "integrity": "sha256-vplluj+xP5ttBnuY7v3khIgOHmfW6SsIVf7QzW5mv+A="
       }
     },
     {

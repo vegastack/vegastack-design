@@ -109,6 +109,29 @@ adds the host's own items to a row's ⋯ menu, above Remove — "Resend invite" 
   file="components/preview/member-list.tsx"
 />
 
+### A project inside a space
+
+`rows` takes the place of `members` when a thing belongs to a space. The space is one row that
+stands for everyone in it ("Everyone in Sales", five faces, 9), and the people added by name come
+under **Also on this project**, each with where they are from as `meta` ("Purchase"). A person row takes
+everything a member does, so roles, locks, `menuItems`, Remove and Leave work the same.
+
+<ComponentPreview
+  name="memberListProject"
+  file="components/preview/member-list.tsx"
+/>
+
+### A private list
+
+`selectable` puts a checkbox on each person: the space's people, ticked or not, then who was added.
+`selected` holds the ticked ids and `onSelectedChange` reports the new list. A `locked` row's tick
+is held, so an owner can't be left out.
+
+<ComponentPreview
+  name="memberListPrivate"
+  file="components/preview/member-list.tsx"
+/>
+
 ## API Reference
 
 ### MemberList
@@ -125,6 +148,18 @@ Each row of `members`:
   name="MemberListMember"
 />
 
+Each person and space of `rows`:
+
+<ApiTable
+  path="../../packages/ui/registry/ui/member-list.tsx"
+  name="MemberListPersonRow"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/member-list.tsx"
+  name="MemberListSpaceRow"
+/>
+
 ### MemberListAdd
 
 <ApiTable
@@ -139,6 +174,8 @@ Each row of `members`:
   view"), and every ⋯ button for its row ("More for Priya Shah").
 - A locked role is still a tab stop, with its reason read out and shown in a tooltip.
 - The sub line is its own line of text, read after the name.
+- With `rows`, each group is its own list named by its label ("Also on this project · 2"), and a
+  checkbox is named by its person.
 
 | Key                                       | Action                                           |
 | ----------------------------------------- | ------------------------------------------------ |

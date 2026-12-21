@@ -1,4 +1,4 @@
-// @vegastack milestone-list@0.183.0 sha256-mLGT74fNMXTTef7Y+zxhMbTTCQZEJ6UyV1VQYJ8n5Wc=
+// @vegastack milestone-list@0.183.0 sha256-i4sGwrg2BQpaqgkcHa916hTPQc0FiwCweBkjv7R/JQM=
 
 "use client";
 
@@ -533,8 +533,8 @@ function MilestoneEditRow({
 }
 
 /**
- * The row "Add milestone" opens. Enter adds and stays open for the next one; leaving it adds what was
- * typed; Escape, or leaving it empty, closes it.
+ * The row "Add milestone" opens. Enter adds and stays open for the next one; leaving the row, from the
+ * name or from its date and calendar, adds what was typed; Escape, or leaving it empty, closes it.
  */
 function MilestoneNewRow({
   onCreate,
@@ -551,6 +551,7 @@ function MilestoneNewRow({
   const [date, setDate] = React.useState<string | null>(null);
   // Safari gives a pressed button no focus, so a press inside the row is noted: it isn't leaving.
   const pressing = React.useRef(false);
+  const row = React.useRef<HTMLDivElement>(null);
   const field = React.useRef<HTMLInputElement>(null);
   React.useEffect(() => field.current?.focus(), []);
   const create = () => {
@@ -563,13 +564,32 @@ function MilestoneNewRow({
   };
   return (
     <div
+      ref={row}
       data-slot="milestone-list-new"
       className={EDIT_ROW}
       onPointerDownCapture={() => {
         pressing.current = true;
+        const release = () => {
+          pressing.current = false;
+          window.removeEventListener("pointerup", release);
+          window.removeEventListener("pointercancel", release);
+        };
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
       }}
-      onPointerUpCapture={() => {
-        pressing.current = false;
+      // The calendar's own blur reaches here too: React bubbles through its portal.
+      onBlur={(event) => {
+        const to = event.relatedTarget;
+        if (
+          pressing.current ||
+          row.current?.contains(to) ||
+          to?.closest("[data-slot=date-picker-content]") ||
+          // The window lost focus, not the row.
+          row.current?.contains(document.activeElement)
+        )
+          return;
+        create();
+        onClose(false);
       }}
     >
       <MilestoneGlyph state="open" label={null} />
@@ -580,15 +600,6 @@ function MilestoneNewRow({
         credential={false}
         value={name}
         onChange={(event) => setName(event.target.value)}
-        onBlur={(event) => {
-          if (
-            pressing.current ||
-            event.currentTarget.parentElement?.contains(event.relatedTarget)
-          )
-            return;
-          create();
-          onClose(false);
-        }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {

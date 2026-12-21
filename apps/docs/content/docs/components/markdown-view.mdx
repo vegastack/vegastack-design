@@ -379,12 +379,12 @@ under its kind's heading. The grammar comes from `@/lib/text-edit-grammar`:
 
 ### Document type scale
 
-`typeScale="document"` is a page read as a document (TYP-20): 14/24 text — 16/26 on a coarse
-pointer or a narrow window, where editing is 16px too — 12px between paragraphs, `#` 24 · `##` 20
-· `###` 16 with more room above a heading than below, inline code in the body's ink, and print
+`typeScale="document"` is a page read as a document (TYP-20): 16/28 text at every pointer and
+width, 16px between paragraphs, `#` 22 · `##` 18 · `###` 16 with much more room above a heading than
+below, tables ruled by hairlines between rows alone, inline code in the body's ink, and print
 rules: code wraps, tables print in full, highlights and controls drop out, external links print
 their address. `TextEdit` takes the same `typeScale`, so a page reads and edits at identical
-metrics. Place it in a [`DocumentLayout`](/docs/components/document-layout) for the page's 720px
+metrics. Place it in a [`DocumentLayout`](/docs/components/document-layout) for the page's 680px
 text column. A table that is wider than the text scrolls in its own box, fading at the edge with more
 beyond it; while it scrolls the box is a named, focusable region.
 
@@ -396,8 +396,8 @@ beyond it; while it scrolls the box is a named, focusable region.
 ### Reading type scale
 
 `typeScale="reading"` is long-form text an agent or an AI wrote, read beside the work: a chat
-answer, an Ask AI answer, a generated summary. It takes the document's body — 14/24, 16/26 on a
-coarse pointer or a narrow window — so every long read in the product shares one rhythm, and keeps
+answer, an Ask AI answer, a generated summary. Its body is a step under a document's — 14/24, 16/26 on a
+coarse pointer or a narrow window — so every answer in the product shares one rhythm, and it keeps
 the compact headings (`#` 18 · `##` 16 · `###` the body's size, semibold) because an answer is not
 a page. Paragraphs and lists sit 12px apart and list items 4px; quotes, tables and inline code read
 at the body's size, and a table keeps the tinted header and roomy cells of the base recipe. A

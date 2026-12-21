@@ -117,3 +117,25 @@ test("editable: a name saves on Enter, Escape puts it back, and the add row adds
   expect(onCreate).toHaveBeenLastCalledWith({ name: "Samples approved" });
   await expect.element(next).toHaveValue("");
 });
+
+test("editable: leaving the add row from its date still adds what was typed", async () => {
+  const onCreate = vi.fn();
+  const screen = await render(
+    <>
+      <MilestoneList editable items={[]} onCreate={onCreate} />
+      <button type="button">Save project</button>
+    </>,
+  );
+  await screen.getByRole("button", { name: "Add milestone" }).click();
+  await screen
+    .getByRole("textbox", { name: "Milestone name" })
+    .fill("Handover");
+  const date = screen.getByRole("button", {
+    name: "Date for the new milestone",
+  });
+  await expect.element(date).toBeVisible();
+  (date.element() as HTMLElement).focus();
+  expect(onCreate).not.toHaveBeenCalled();
+  await screen.getByRole("button", { name: "Save project" }).click();
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ name: "Handover" });
+});

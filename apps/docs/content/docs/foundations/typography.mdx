@@ -72,19 +72,19 @@ and above it (TYP-18, TYP-20, TYP-21); each carries its line-height, and the ser
 The phone reads the same tokens (`DesignType.<name>` in Dart); where a phone value differs it is
 listed.
 
-| Token              | Web                 | Phone             | Use                                                                    |
-| ------------------ | ------------------- | ----------------- | ---------------------------------------------------------------------- |
-| `text-2xs`         | 11/14, 500          | 11/14, 500        | rail labels                                                            |
-| `text-small`       | 13/20               | 13/20             | small text: a secondary line that is still read, not a meta line       |
-| `text-chat`        | 15/24               | 16/24             | thread messages and answers, 12px between paragraphs (TYP-20)          |
-| `text-document`    | 16/28               | 17/28             | a Library page's body (decision 33)                                    |
-| `text-page-title`  | 26/32, 600          | 26/32, 600        | a page's one title                                                     |
-| `text-quote`       | serif 17/28 muted   | serif 17/28 muted | the end-of-Home quote, the thought of the day                          |
-| `text-display-sm`  | serif 28/34         | serif 30/36       | the greeting line (decision 60)                                        |
-| `text-display-md`  | serif 30/36         | serif 30/36       | the check-in question, a hero band's title, a sheet's title on the web |
-| `text-display-lg`  | serif 34/42         | serif 30/36       | a first-run or hero title, a Library document's title                  |
-| `text-display-xl`  | serif 46/52         | serif 34/42       | the download hero only                                                 |
-| `text-sheet-title` | = `text-display-md` | serif 26/32       | a phone sheet's title                                                  |
+| Token              | Web                 | Phone             | Use                                                              |
+| ------------------ | ------------------- | ----------------- | ---------------------------------------------------------------- |
+| `text-2xs`         | 11/14, 500          | 11/14, 500        | rail labels                                                      |
+| `text-small`       | 13/20               | 13/20             | small text: a secondary line that is still read, not a meta line |
+| `text-chat`        | 15/24               | 16/24             | thread messages and answers, 12px between paragraphs (TYP-20)    |
+| `text-document`    | 16/28               | 17/28             | a Library page's body (decision 33)                              |
+| `text-page-title`  | 26/32, 600          | 26/32, 600        | a page's one title                                               |
+| `text-quote`       | serif 17/28 muted   | serif 17/28 muted | the end-of-Home quote, the thought of the day                    |
+| `text-display-sm`  | serif 28/34         | serif 30/36       | the greeting line (decision 60)                                  |
+| `text-display-md`  | serif 30/36         | serif 30/36       | the check-in question, a sheet's title on the web                |
+| `text-display-lg`  | serif 34/42         | serif 30/36       | a first-run or hero title, a Library document's title            |
+| `text-display-xl`  | serif 46/52         | serif 34/42       | the download hero only                                           |
+| `text-sheet-title` | = `text-display-md` | serif 26/32       | a phone sheet's title                                            |
 
 `text-reading-title` (32/40) is replaced by `text-display-lg`. A Library page's reading view is on
 [Reading](#reading) below.
@@ -220,11 +220,16 @@ decision 27), and the work log's live step is plain sans ("Updating Q-212", deci
 
 ### Reading
 
-Long-form prose — a Library page's body, a generated report — reads in
-`prose-reading`: Geist Sans **16/1.65** in the **720px** measure (`max-w-reading`, LAY-27). UI text
-stays 14/1.45. A reading view centres the column; its title is `text-display-lg`. In R2,
-`prose-document` (DS-3.3) succeeds it for a Library page: the body in `text-document` (16/28, phone
-17/28) at the 680px measure, with headings at 22/30, 18/26 and 16/24.
+A Library page reads as a document (TYP-20): the body in `text-document` (16/28, phone 17/28) in a
+**680px** column (`max-w-document`, LAY-27), 16px between paragraphs, under the title in
+`text-display-lg`. Its headings are `text-document-h1` (22/30), `text-document-h2` (18/26) and
+`text-document-h3` (16/24), all semibold, with much more room above than below.
+[`MarkdownView`](/docs/components/markdown-view) and [`TextEdit`](/docs/components/text-edit) wear it
+with `typeScale="document"`; `prose-document` is the body and the measure alone, for text no part
+renders.
+
+Other long-form prose, a generated report say, reads in `prose-reading`: Geist Sans **16/1.65** in the
+**720px** measure (`max-w-reading`). UI text stays 14/1.45.
 
 ## Font tokens
 

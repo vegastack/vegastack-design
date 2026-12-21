@@ -83,9 +83,24 @@ export function featureIntroCompact(): ReactNode {
         title="Start this space"
         onDismiss={() => {}}
         points={[
-          { icon: <UserPlus />, title: "Add people", onSelect: () => {} },
-          { icon: <ListChecks />, title: "Make a project", onSelect: () => {} },
-          { icon: <FileUp />, title: "Bring in files", onSelect: () => {} },
+          {
+            icon: <UserPlus />,
+            hue: "blue",
+            title: "Add people",
+            onSelect: () => {},
+          },
+          {
+            icon: <ListChecks />,
+            hue: "green",
+            title: "Make a project",
+            onSelect: () => {},
+          },
+          {
+            icon: <FileUp />,
+            hue: "orange",
+            title: "Bring in files",
+            onSelect: () => {},
+          },
         ]}
       />
     </Wrapper>

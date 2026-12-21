@@ -129,21 +129,17 @@ in a rail inside the layout, so the text never moves for them.
 
 ### Title
 
-`DocumentLayoutTitle` is the page's title in the reading role (TYP-22): Geist Serif 32/40
-(`text-reading-title`), above the text's `#` (24/32 in the heading face). Serif is for Library
+`DocumentLayoutTitle` is the page's title in the reading role (TYP-22): Geist Serif 34/42
+(`text-display-lg`), above the text's `#` (22/30 in the heading face). Serif is for Library
 documents only — never a control, a table or a setting. `DocumentLayoutTitleGroup` holds an optional
-`DocumentLayoutIcon` over it, 4px apart: an emoji at 30px, or the control that changes
-it. `reveal` hides an "Add icon" control until the title group is hovered or holds focus (always
-shown on a coarse pointer). The row is 32px whatever it holds, so showing, adding or removing
-an icon moves nothing.
+`DocumentLayoutIcon` over it, 4px apart: the page's kind as an
+[`IconTile`](/docs/components/icon-tile) at 32px, never an emoji (ICO-12). `reveal` is deprecated:
+there is no "Add icon" control over a title.
 
 ```tsx
 <DocumentLayoutTitleGroup>
-  <DocumentLayoutIcon reveal>
-    <Button variant="ghost" size="xs">
-      <SmilePlus aria-hidden />
-      Add icon
-    </Button>
+  <DocumentLayoutIcon>
+    <IconTile icon={<FileText />} tone={fileTone("page")} size={32} />
   </DocumentLayoutIcon>
   <DocumentLayoutTitle>Pricing v2</DocumentLayoutTitle>
 </DocumentLayoutTitleGroup>
@@ -259,7 +255,7 @@ What a document holds besides its prose, again without a class of your own:
 
 `DocumentLayoutSkeleton` is the page's loading state on the SAME grid and tier — an icon row
 (`icon`), a title line, `metaLines` meta lines (default 1) and paragraphs of text bars at the
-document line pitch (a 14px bar every 24px, 16 every 26 on a coarse pointer), 12px between
+document line pitch (a 16px bar every 28px), 16px between
 paragraphs — so nothing moves when the page arrives. Pass it the `margin`, `measure`, `icon` and
 `metaLines` the page will have. It is one `status` region, named by `label`.
 

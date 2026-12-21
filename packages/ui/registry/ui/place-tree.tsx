@@ -1,4 +1,4 @@
-// @vegastack place-tree@0.183.0 sha256-voVnVl0+BBiDDZcJDshvujhibhYAVqcqF8dOzR/f2LQ=
+// @vegastack place-tree@0.183.0 sha256-jdKN9wO423aZYL3vkJZzeaVecI2FQSIF/o1todVuHIA=
 
 "use client";
 
@@ -145,7 +145,7 @@ export function PlaceTree({
       role="group"
       aria-label="Spaces and projects"
       {...props}
-      className={cn("flex min-w-0 flex-col text-sm", className)}
+      className={cn("flex min-w-0 flex-col text-small", className)}
     >
       {picker && search ? (
         <label className="mb-1 flex h-9 items-center gap-2 rounded-item px-2.5 text-muted-foreground">
@@ -209,6 +209,7 @@ export function PlaceTree({
             <PlaceRow
               mark={space.mark}
               title={space.name}
+              name={space.name}
               sub={space.sub}
               fold={count ? (expanded ? "open" : "closed") : "none"}
               onFold={() =>
@@ -269,6 +270,7 @@ function PlaceLabel({ children }: { children: React.ReactNode }) {
 function PlaceRow({
   mark,
   title,
+  name = "",
   sub,
   trail,
   fold = "none",
@@ -280,6 +282,8 @@ function PlaceRow({
 }: {
   mark?: React.ReactNode;
   title: React.ReactNode;
+  /** The space's name, for its fold button. */
+  name?: string;
   sub?: React.ReactNode;
   trail?: React.ReactNode;
   fold?: "open" | "closed" | "none";
@@ -299,7 +303,7 @@ function PlaceRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate leading-4.5">{title}</span>
         {sub ? (
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block truncate text-xs leading-4 text-muted-foreground">
             {sub}
           </span>
         ) : null}
@@ -324,7 +328,7 @@ function PlaceRow({
           {fold !== "none" ? (
             <button
               type="button"
-              aria-label={fold === "open" ? "Fold" : "Unfold"}
+              aria-label={`${fold === "open" ? "Fold" : "Unfold"} ${name}`}
               aria-expanded={fold === "open"}
               onClick={onFold}
               className="grid size-6 place-items-center rounded-full state-layer"
