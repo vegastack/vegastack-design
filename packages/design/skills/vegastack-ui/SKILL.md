@@ -50,7 +50,9 @@ another part. A missing variant is a design-system change, not an app override.
 - A list page is `DataList` (`view` + `onViewChange` for List · Board · Grid, `sections`, `loadMore`,
   `getRowHref`, a trailing slot for row actions, `stagger` once on first load). `DataGrid` adds
   editing; `Table` is static markup. A list toolbar is `ListToolbar` with its `FilterRow`.
-- A board is `DataList view="board"` with `BoardCard` content; `onMove` is optimistic.
+- A board is `DataList view="board"` with `BoardCard` content; `onMove` is optimistic. `context` sits
+  above the title, `figure`/`due`/`assignee` make the foot, and what waits on a person is `ask` (one
+  ask, the rest in `moreCount`), never a badge. A lane beside the board is `leading` + `BoardLane`.
 - One switcher: `ScopeTabs` — `links` for URL navigation (`aria-current`, counts), `state` for local
   scope, an overflow menu, `variant="capsule"` in a floating bar. Form choices are `RadioGroup`;
   pressed values are `ToggleGroup`.

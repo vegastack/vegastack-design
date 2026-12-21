@@ -1,4 +1,4 @@
-// @vegastack activity-item@0.183.0 sha256-jpgwYJp/t1/ts5sxr2W6WXW4tlQOea76L5W88Va4EMM=
+// @vegastack activity-item@0.183.0 sha256-oo9c+ovFnaVlKutQFNFQzPOZBYHN8hKH81frk1yPdAg=
 
 "use client";
 
@@ -9,13 +9,14 @@ import {
   type TouchpointKind,
 } from "@/components/ui/activity-feed";
 import { Badge } from "@/components/ui/badge";
+import { IconTile, type TagHue } from "@/components/ui/icon-tile";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* ---
 `ActivityItem` is one entry on a record's Activity tab — a call, a WhatsApp, an email, a meeting,
 a site visit, a note, a recording, a task — rendered inside an `ActivityFeedItem`. A row is the
-kind's 16px icon, one title line ("Call · with Vikram Rao"), one muted secondary line (two at most when it wraps) and
+kind's tinted 32px tile, one title line ("Call · with Vikram Rao"), one muted secondary line (two at most when it wraps) and
 the time; an entry rolled up from a related record carries it as a badge ("via Nitin Shah",
 "on Hotel Pune – Job 214"). The row
 holds no buttons: Log activity lives in the record's header, and opening the entry is the row.
@@ -23,7 +24,7 @@ holds no buttons: Log activity lives in the record's header, and opening the ent
 
 /** Props accepted by `ActivityItem`. */
 export interface ActivityItemProps {
-  /** The entry's kind; picks the icon. */
+  /** The entry's kind; picks the tile's icon and colour. */
   kind: TouchpointKind;
   /**
    * The title line, built by the host: "Call · with Vikram Rao", "Site visit · Hotel Pune". Put the
@@ -48,11 +49,26 @@ export interface ActivityItemProps {
   className?: string;
 }
 
+/** Each kind's tile colour, the same on a record's timeline everywhere. */
+const KIND_HUE: Record<TouchpointKind, TagHue> = {
+  call: "green",
+  whatsapp: "cyan",
+  email: "blue",
+  meeting: "purple",
+  "site-visit": "orange",
+  note: "gray",
+  recording: "pink",
+  clip: "magenta",
+  "voice-note": "pink",
+  event: "yellow",
+  task: "lime",
+};
+
 const ROW =
   "flex w-full min-w-0 items-start gap-3 rounded-item px-2 py-2 text-start";
 
 /**
- * `ActivityItem` — one Activity entry: the kind's 16px icon on the title's line, the title, one muted
+ * `ActivityItem` — one Activity entry: the kind's tinted tile, the title, one muted
  * line and the time at the end. `onOpen` makes the row itself the button; it never carries others.
  *
  * @example
@@ -72,19 +88,16 @@ export function ActivityItem({
 }: ActivityItemProps) {
   const body = (
     <>
-      <span
+      <IconTile
         aria-hidden
         data-slot="activity-item-tile"
-        // A plain 16px icon on the title's first line, the one icon treatment of every record
-        // timeline (Up next, Recent, Activity; L4) — no tile.
-        className="flex h-5 w-4 shrink-0 items-center justify-center"
-      >
-        <ActivityKindIcon
-          kind={kind}
-          className="size-4 text-muted-foreground"
-        />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
+        size={32}
+        tone={KIND_HUE[kind]}
+        icon={<ActivityKindIcon kind={kind} className="size-4 text-current" />}
+        className="shrink-0"
+      />
+      {/* A title alone centres on the tile; with a second line it starts at the tile's top. */}
+      <span className="flex min-h-8 min-w-0 flex-1 flex-col justify-center">
         {/* The via badge wraps under the title on a narrow row instead of both cutting short. */}
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span
@@ -114,7 +127,12 @@ export function ActivityItem({
           </span>
         ) : null}
       </span>
-      <span className="flex h-5 shrink-0 items-center text-xs text-muted-foreground tabular-nums">
+      <span
+        className={cn(
+          "flex shrink-0 items-center text-xs text-muted-foreground tabular-nums",
+          secondary != null && secondary !== "" ? "h-5" : "h-8",
+        )}
+      >
         <RelativeTime
           date={at}
           now={now}
@@ -199,9 +217,7 @@ export function ActivityItemSkeleton({ className }: { className?: string }) {
       data-slot="activity-item-skeleton"
       className={cn(ROW, className)}
     >
-      <span className="flex h-5 w-4 shrink-0 items-center">
-        <Skeleton className="size-4 rounded-mark" />
-      </span>
+      <Skeleton className="size-8 shrink-0 rounded-item" />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
         <Skeleton className="h-3.5 w-1/2" />
         <Skeleton className="h-3 w-1/3" />

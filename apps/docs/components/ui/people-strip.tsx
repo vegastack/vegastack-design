@@ -1,4 +1,4 @@
-// @vegastack record-overview@0.183.0 sha256-hKVaYTxvXO2T9TVWjeNwVpoQFr6ZoJBKwcu+to87/BM=
+// @vegastack record-overview@0.183.0 sha256-pFcAMushI+Oata6EqtzlpPjzbBru82LCMJGXH2gUu4c=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -83,6 +83,8 @@ const CARD =
  *     ]}
  *   />
  * </RecordOverviewSection>
+ *
+ * @deprecated Use `MembersStack` in the details panel. Kept while the web app's record overview imports it.
  */
 export function PeopleStrip({
   people,

@@ -1,4 +1,4 @@
-// @vegastack confirm-row@0.183.0 sha256-WuuwdtATQEOaS1WmusOTpa3VrOEC09zZ69h9hoE1xcA=
+// @vegastack confirm-row@0.183.0 sha256-bebf9fP64nkaT4MmuigAP85U9G3idqWgNJgqdVg4wR4=
 
 "use client";
 
@@ -248,6 +248,8 @@ export interface ConfirmRowProps {
  *   onDismiss={dismiss}
  *   onOpen={edit}
  * />
+ *
+ * @deprecated Use `ScanReview` for a scan's fields, or `RequestCard` for an ask. Kept while the web app's meetings and sales pages import it.
  */
 export function ConfirmRow({
   icon,
@@ -669,6 +671,8 @@ export interface ConfirmStripProps {
  *
  * @example
  * <ConfirmStrip rows={rows} />
+ *
+ * @deprecated Use `ScanReview` for a scan's fields, or `RequestCard` for an ask. Kept while the web app's meetings and sales pages import it.
  */
 export function ConfirmStrip({
   rows = [],

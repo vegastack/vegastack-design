@@ -54,6 +54,10 @@ text as numbered pills that show on hover or focus; the brief never states a fac
   file="components/preview/record-brief.tsx"
 />
 
+## Anatomy
+
+<Anatomy name="record-brief" />
+
 ## Examples
 
 ### Streaming
@@ -80,7 +84,9 @@ again. `none` renders nothing.
 ### An agent's change
 
 `changes` is the one place an agent's edit to the record is reported: the agent's face, what it did,
-Undo (then Redo), See changes and × (Dismiss this notice). No banner, no strip, no tint.
+Undo (then Redo), See changes and × (Dismiss this notice). It is always one line: the
+words shorten before the buttons do. `RecordBriefChangeLine` is the same line on its own, for the top
+of a record's details panel. The brief has no box: a 2px rule leads it on the page.
 
 <ComponentPreview
   name="recordBriefChanges"

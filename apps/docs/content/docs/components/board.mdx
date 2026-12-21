@@ -61,6 +61,10 @@ command for every input path: drag, keyboard and the card menu.
 | Lanes from a list      | [`DataList`](/docs/components/data-list) `view="board"` (sections)    |
 | Virtualization         | Deliberately none — lanes page with `loadMore` instead                |
 
+## Anatomy
+
+<Anatomy name="board" />
+
 ## Examples
 
 ### Task board
@@ -102,7 +106,7 @@ its bottom padding, a footer — measured from the boxes, never guessed from the
 scroll inside each lane and the page never scrolls (one scroller per axis,
 [Scrolling](/docs/foundations/scrolling)) — down to a 20rem floor: with less room left, the lanes
 keep 20rem and the page scrolls to reach them. `fillOffset` (default `0px`) is only extra room on top of
-that. Lanes are 320px (`columnWidth`) with a 12px gap; the board scrolls
+that. Lanes are 320px (`columnWidth`) with a 16px gap; the board scrolls
 sideways with a hidden scrollbar and fades only at an edge with lanes past it; on a phone, where one lane fills the width, the lane strip is the cue instead. A sideways pan — a
 trackpad swipe, <kbd>Shift</kbd>+wheel or a touch swipe — scrolls the board wherever it starts,
 over a lane or a card included; a lane body scrolls only vertically. Pass `height="auto"` to size lanes to their cards, or any CSS length.
@@ -113,9 +117,8 @@ over a lane or a card included; a lane body scrolls only vertically. Pass `heigh
 
 Every lane header has a collapse icon button (tooltip "Collapse lane") left of its ⋯ menu; turn it
 off with `collapsible={false}`. The ⋯ menu holds only the lane's own actions from
-`getColumnActions` and hides when there are none. Each lane has a subtle
-top-to-bottom `muted` fade behind its cards, and cards keep their own surface; while a card is
-dragged over a lane, the fade gives way to a solid `accent` wash. A collapsed lane is a slim dashed
+`getColumnActions` and hides when there are none. Lanes are plain: the cards sit
+on the page, and only a lane with a card held over it takes a wash. A collapsed lane is a slim dashed
 strip with an expand icon and its count (tooltip "Expand lane"); activating it expands the lane. Control the set with `collapsedColumns` and
 `onCollapsedChange` to remember it. A lane declared `defaultCollapsed` is a terminal lane: it
 expands read-only.
@@ -202,9 +205,9 @@ accessible name, their menu control ("Actions for Token audit") and every announ
 `count` is the lane's total when it has loaded only some cards ("Open, 14 tasks", through
 `countLabel`). Above 99 the lane shows "99+" (the bell's and the Inbox's cap) while its spoken name keeps
 the number; a host that counts only up to 100 says "more than 99" in `countLabel`. `loading` shows skeleton cards and marks the lane `aria-busy`. An empty lane shows
-the design-system `Empty` at rest: an Inbox icon and "Nothing here" (a locked lane adds its
-`lockedReason`). Change its copy with `empty` (`icon`, `title`, `description`, `action`); `emptyState`
-replaces it outright. With `onAdd`, the default empty state carries "+ Add" as its action; a custom
+one plain box, "Nothing here". Change its words with `empty.title`; with a `description` or an `action`
+(or a `lockedReason`) it is the design-system `Empty` instead. `emptyState`
+replaces it outright. With `onAdd`, "+ Add" sits under the box; a custom
 `emptyState` keeps "+ Add" under it. While a card is dragged, an empty lane that accepts it shows "Drop here".
 
 <ComponentPreview name="boardLaneStates" file="components/preview/board.tsx" />
@@ -243,9 +246,24 @@ then drag it to the screen's edge: the board turns to the next lane.
 
 <ComponentPreview name="board" file="components/preview/board.tsx" />
 
+### Totals and a lane beside the board
+
+A column's `total` sits muted at the end of its header, and `quiet` mutes the header itself. `leading`
+holds something before the first lane that is not a drop target: a `BoardLane` is the same plain lane
+on its own, with a `mark`, `count`, `total` and an `action` at the header's end.
+
+<ComponentPreview name="boardDeals" file="components/preview/board.tsx" />
+
 ## API Reference
 
 <ApiTable path="../../packages/ui/registry/ui/board.tsx" name="BoardProps" />
+
+### Lane
+
+<ApiTable
+  path="../../packages/ui/registry/ui/board.tsx"
+  name="BoardLaneProps"
+/>
 
 ### Column
 

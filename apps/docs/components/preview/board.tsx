@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { Wrapper } from "./wrapper";
 // Copied INTO apps/docs via `shadcn add @vegastack/board` (dogfoods the registry) → auto-scanned.
-import { Board, type BoardColumn } from "@/components/ui/board";
+import { Board, BoardLane, type BoardColumn } from "@/components/ui/board";
 import { BoardCard } from "@/components/ui/board-card";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { WorkflowIcon } from "@/components/ui/workflow-icon";
@@ -791,6 +791,87 @@ export function boardLoading(): ReactNode {
         getItemId={(deal) => deal.id}
         renderCard={dealCard}
         onMove={() => {}}
+      />
+    </Wrapper>
+  );
+}
+
+interface PipelineDeal {
+  id: string;
+  title: string;
+  company: string;
+  value: string;
+  ask?: string;
+}
+
+const PIPELINE: BoardColumn<PipelineDeal>[] = [
+  {
+    id: "proposal",
+    title: "Proposal",
+    total: "₹51 L",
+    items: [
+      {
+        id: "p1",
+        title: "Halo Pune: lobby and rooms",
+        company: "Halo Hotels",
+        value: "₹42.6 L",
+        ask: "Approve the 12% discount",
+      },
+      {
+        id: "p2",
+        title: "Metro Depot high bays",
+        company: "Metro Rail",
+        value: "₹8.4 L",
+      },
+    ],
+  },
+  { id: "negotiation", title: "Negotiation", items: [] },
+];
+
+/** Plain lanes with totals, a quiet lane before them, and a card that waits on a person. */
+export function boardDeals(): ReactNode {
+  const [columns, setColumns] = useState(PIPELINE);
+  return (
+    <Wrapper className="block">
+      <Board<PipelineDeal>
+        height="24rem"
+        columnWidth="17rem"
+        aria-label="Deals"
+        columns={columns}
+        collapsible={false}
+        leading={
+          <BoardLane name="Suggested" count={1} quiet>
+            <BoardCard
+              title="Orchid clinic: reception lights"
+              context="From a site walk"
+            />
+          </BoardLane>
+        }
+        getItemId={(deal) => deal.id}
+        getItemLabel={(deal) => deal.title}
+        getItemActions={() => [{ label: "Open", onSelect: () => {} }]}
+        renderCard={(deal) => (
+          <BoardCard
+            surface={false}
+            title={deal.title}
+            context={deal.company}
+            figure={deal.value}
+            date="Closes Thu"
+            assignee={{ name: "Priya Shah", hue: "purple" }}
+            ask={deal.ask ? { text: deal.ask, onOpen: () => {} } : undefined}
+          />
+        )}
+        onMove={({ id, to }) =>
+          setColumns((prev) => {
+            const deal = prev.flatMap((c) => c.items).find((d) => d.id === id);
+            if (!deal) return prev;
+            return prev.map((column) => {
+              const items = column.items.filter((d) => d.id !== id);
+              if (column.id === to.container) items.splice(to.index, 0, deal);
+              return { ...column, items };
+            });
+          })
+        }
       />
     </Wrapper>
   );
