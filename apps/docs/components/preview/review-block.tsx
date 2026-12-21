@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CircleCheck, FileText } from "lucide-react";
+import { CircleCheck, FileText, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Wrapper } from "./wrapper";
 import { ReviewBlock, type ReviewItem } from "@/components/ui/review-block";
 
@@ -98,6 +99,65 @@ export function reviewBlockResults(): ReactNode {
           { index: 2, status: "failed", error: "The page was moved to Trash" },
         ]}
       />
+    </Wrapper>
+  );
+}
+
+const TO_CONFIRM: ReviewItem[] = [
+  {
+    id: "c1",
+    title: "Book the lobby mock-up visit with Rohit",
+    fields: [],
+    trailing: <span className="tabular-nums">Mon 14 Dec</span>,
+  },
+  {
+    id: "c2",
+    title: "Confirm Coatwell delivery slot",
+    href: "/tasks/164",
+    fields: [],
+    detail: "Change to an existing task · due date",
+    warning: "Anu changed this task after it was suggested",
+    trailing: <span className="tabular-nums">Tue 15 Dec</span>,
+  },
+  {
+    id: "c3",
+    title: "Share the final banquet layout with Ravi",
+    fields: [],
+    trailing: <span className="tabular-nums">Thu 10 Dec</span>,
+  },
+  {
+    id: "c4",
+    title: "New project: Halo banquet hall, lot 1",
+    fields: [],
+    detail: "In Sales · groups the 3 banquet tasks · Owner Manoj",
+  },
+];
+
+export function reviewBlockList(): ReactNode {
+  const [selected, setSelected] = useState<number[]>([0, 1, 2]);
+  return (
+    <Wrapper className="block">
+      <div className="mx-auto w-full max-w-xl">
+        <ReviewBlock
+          layout="list"
+          items={TO_CONFIRM}
+          selected={selected}
+          onSelectedChange={setSelected}
+          onApply={noop}
+          onDiscard={noop}
+          applyLabel={`Confirm ${selected.length}`}
+          barStart={
+            <>
+              <Button variant="secondary" size="icon-lg" aria-label="Play">
+                <Play aria-hidden />
+              </Button>
+              <span className="text-small text-muted-foreground tabular-nums">
+                12:04
+              </span>
+            </>
+          }
+        />
+      </div>
     </Wrapper>
   );
 }

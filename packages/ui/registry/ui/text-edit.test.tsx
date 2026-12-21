@@ -51,6 +51,17 @@ import {
 import { textEditSchema } from "../lib/text-edit-schema";
 import { Field as BaseField } from "@base-ui/react/field";
 
+/**
+ * A media or link panel's field takes focus a frame or more after it mounts (`useFocusOnShow`
+ * waits for its menu to attach). Wait for that focus, not for the field to exist, before typing:
+ * keys sent in between land in the editor, and under load the gap is wide enough to lose them.
+ */
+async function focusedField(label: string) {
+  await vi.waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(label),
+  );
+}
+
 /** The `@` menu kinds a host names (`TextEditMentions.kinds`), in this order. */
 const TEST_KINDS: Record<string, { noun: string; plural: string }> = {
   user: { noun: "Person", plural: "People" },
@@ -462,7 +473,10 @@ test("Escape in a document keeps its text, commits and blurs (A2) — never eras
   await userEvent.keyboard("{Escape}");
   await vi.waitFor(() => expect(onCommit).toHaveBeenCalledWith("Kept too"));
   expect(onRevert).not.toHaveBeenCalled();
-  expect(box.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(false),
+  );
 });
 
 test("escapeBehavior: an autosaving document keeps its text on Escape, commits and blurs", async () => {
@@ -483,7 +497,10 @@ test("escapeBehavior: an autosaving document keeps its text on Escape, commits a
   );
   expect(box.element().textContent).toBe("Saved and more");
   expect(onRevert).not.toHaveBeenCalled();
-  expect(box.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(false),
+  );
   // Explicit "revert" still wins over the autosave default.
   await screen.unmount();
   const onRevert2 = vi.fn();
@@ -615,9 +632,7 @@ test("bubble menu: a selection gets a link from the link input", async () => {
   await userEvent.click(
     document.querySelector<HTMLElement>('[aria-label="Link"]')!,
   );
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Link URL"]')).not.toBeNull(),
-  );
+  await focusedField("Link URL");
   await userEvent.keyboard("example.com/spec{Enter}");
   await vi.waitFor(() =>
     expect(onValueChange.mock.calls.at(-1)?.[0]).toBe(
@@ -807,17 +822,13 @@ test("slash menu Image, Video and Audio insert from a link", async () => {
   const screen = await markdownEditor({ onValueChange });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/image{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Image URL"]')).not.toBeNull(),
-  );
+  await focusedField("Image URL");
   await userEvent.keyboard("example.com/cat.png{Enter}");
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toBe("![](https://example.com/cat.png)"),
   );
   await userEvent.keyboard("{Enter}/video{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Video URL"]')).not.toBeNull(),
-  );
+  await focusedField("Video URL");
   await userEvent.keyboard("/files/clip.mp4{Enter}");
   await vi.waitFor(() =>
     expect(lastValue(onValueChange)).toContain(
@@ -3685,7 +3696,11 @@ test("collaboration: two editors share one document live; ⌘Z undoes only this 
     ).toContain("border-tag-orange"),
   );
   await a.click();
-  await userEvent.keyboard(`{${MOD}>}z{/${MOD}}`);
+  // Typing is grouped into undo steps by time (Yjs's 500 ms capture window); on a loaded machine
+  // " from A" can span two steps. Undo until A's typing is gone: once A's own history is empty,
+  // another ⌘Z must change nothing, and B's typing stays.
+  for (let press = 0; press < 3; press++)
+    await userEvent.keyboard(`{${MOD}>}z{/${MOD}}`);
   await vi.waitFor(() => expect(sharedText(shared.a)).toBe("Hello and B"));
   expect(sharedText(shared.b)).toBe("Hello and B");
 });
@@ -3817,7 +3832,10 @@ test("collaboration: Escape blurs, and a read-only viewer sees live text in a do
   await a.click();
   await userEvent.keyboard(`${END} text`);
   await userEvent.keyboard("{Escape}");
-  expect(a.element().contains(document.activeElement)).toBe(false);
+  // Tiptap's blur lands a frame later (requestAnimationFrame): wait for it.
+  await vi.waitFor(() =>
+    expect(a.element().contains(document.activeElement)).toBe(false),
+  );
   expect(visibleText(a.element())).toBe("Shared text");
   await vi.waitFor(() =>
     expect(visibleText(viewer.element())).toBe("Shared text"),
@@ -4588,6 +4606,11 @@ test("paste: an app link becomes its mention, Link turns it back, ⌘Z right aft
     expect(lastValue(onValueChange)).toBe(`[${APP}](${APP})`),
   );
   expect(pastePopover()).toBeNull();
+  // The pick hands focus back to the editor through Tiptap's focus, a frame later: wait for it
+  // before typing, or the space goes nowhere.
+  await vi.waitFor(() =>
+    expect(box.element().contains(document.activeElement)).toBe(true),
+  );
 
   // A fresh paste: ⌘Z right after takes back the mention, not the paste — the URL stays as text.
   await userEvent.keyboard(" ");
@@ -4876,9 +4899,7 @@ test("embeds: the Video slash item embeds a YouTube or Loom link, and refuses a 
   });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/youtube{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Video URL"]')).not.toBeNull(),
-  );
+  await focusedField("Video URL");
   await userEvent.keyboard("https://example.com/page{Enter}");
   await vi.waitFor(() =>
     expect(
@@ -4963,9 +4984,7 @@ test("external images: the image panel's Link imports another site's image throu
   const screen = await markdownEditor({ onExternalImage, onValueChange });
   await screen.getByRole("textbox", { name: "Notes" }).click();
   await userEvent.keyboard("/image{Enter}");
-  await vi.waitFor(() =>
-    expect(document.querySelector('[aria-label="Image URL"]')).not.toBeNull(),
-  );
+  await focusedField("Image URL");
   await userEvent.keyboard("cdn.example.com/cat.png{Enter}");
   await vi.waitFor(() =>
     expect(onExternalImage).toHaveBeenCalledWith(
@@ -4993,14 +5012,8 @@ test("external images: Replace with another site's link swaps the image in place
   });
   const replace = async (url: string) => {
     await screen.getByRole("button", { name: "Replace" }).click();
-    const field = await vi.waitFor(() => {
-      const input = document.querySelector<HTMLInputElement>(
-        '[aria-label="Image URL"]',
-      );
-      expect(input).not.toBeNull();
-      return input!;
-    });
-    await userEvent.type(field, `${url}{Enter}`);
+    await focusedField("Image URL");
+    await userEvent.keyboard(`${url}{Enter}`);
   };
   fail = true;
   await replace("https://cdn.example.com/broken.png");
@@ -5040,14 +5053,8 @@ test("external images: a replacement whose image is deleted while it imports lan
     ...document.querySelectorAll<HTMLElement>('[aria-label="Replace"]'),
   ].at(-1)!;
   await userEvent.click(replace);
-  const field = await vi.waitFor(() => {
-    const input = document.querySelector<HTMLInputElement>(
-      '[aria-label="Image URL"]',
-    );
-    expect(input).not.toBeNull();
-    return input!;
-  });
-  await userEvent.type(field, "https://cdn.example.com/new.png{Enter}");
+  await focusedField("Image URL");
+  await userEvent.keyboard("https://cdn.example.com/new.png{Enter}");
   await vi.waitFor(() => expect(onExternalImage).toHaveBeenCalled());
   editor.chain().setNodeSelection(second()).deleteSelection().run();
   resolve({ src: "/api/files/new" });
@@ -6659,15 +6666,9 @@ test("embeds: inserting a video link puts the caret on a line after the embed �
   const box = screen.getByRole("textbox", { name: "Notes" });
   await box.click();
   await userEvent.keyboard(`${END}{Enter}/youtube{Enter}`);
-  const videoField = await vi.waitFor(() => {
-    const field = document.querySelector<HTMLInputElement>(
-      '[aria-label="Video URL"]',
-    );
-    expect(field).not.toBeNull();
-    return field!;
-  });
   // Typed into the field itself: its focus arrives a frame after it shows.
-  await userEvent.type(videoField, `${YOUTUBE}{Enter}`);
+  await focusedField("Video URL");
+  await userEvent.keyboard(`${YOUTUBE}{Enter}`);
   await vi.waitFor(() =>
     expect(
       box.element().querySelector('[data-slot="markdown-embed"]'),
@@ -6728,14 +6729,8 @@ test("image: inserted by link into an empty list item, the caret moves past it �
   const box = screen.getByRole("textbox", { name: "Notes" });
   await box.click();
   await userEvent.keyboard(`${END}{Enter}/image{Enter}`);
-  const imageField = await vi.waitFor(() => {
-    const field = document.querySelector<HTMLInputElement>(
-      '[aria-label="Image URL"]',
-    );
-    expect(field).not.toBeNull();
-    return field!;
-  });
-  await userEvent.type(imageField, "/files/pic.png{Enter}");
+  await focusedField("Image URL");
+  await userEvent.keyboard("/files/pic.png{Enter}");
   await vi.waitFor(() =>
     expect(
       box.element().querySelector('img[src="/files/pic.png"]'),
@@ -6916,11 +6911,17 @@ test("a restricted mention — by its id or by the provider — is never named o
   await userEvent.click(items[1]!.querySelector("p")!);
   await userEvent.keyboard("{ArrowUp}{End}{Alt>}{Enter}{/Alt}");
   // Make task on the line with a restricted mention: its name and the title handed over.
-  await userEvent.hover(items[2]!.querySelector("p")!);
+  const line = items[2]!.querySelector("p")!;
+  await userEvent.hover(line);
+  // A change to the document hides the hover controls until the pointer moves again (by design),
+  // and the keystrokes above can still be landing a transaction under load: keep moving over the
+  // line until Make task shows, as a real pointer would.
   const make = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>(
       '[data-slot="text-edit-make-task"]',
     );
+    if (!found)
+      line.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
     expect(found).not.toBeNull();
     return found!;
   });

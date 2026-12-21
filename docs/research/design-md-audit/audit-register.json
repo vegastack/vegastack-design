@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d30cfefa0cab78d71ef46b64c68e23faaf824173472c94b76c926a2564840682",
+  "contractSha256": "d8a05e0babe191f95a64f1f890dba7d2fde292516ed25f7586afe87c7b10a29e",
   "expectedCounts": {
-    "totalRegistryItems": 981,
-    "components": 369,
+    "totalRegistryItems": 982,
+    "components": 370,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -58,6 +58,17 @@
         "packages/ui/registry/ui/action-bar.tsx"
       ],
       "docsSlug": "/docs/components/action-bar",
+      "contractStatus": "reconciled"
+    },
+    {
+      "name": "selection-bar",
+      "inventoryClass": "component",
+      "wave": "Overlays",
+      "family": "feedback",
+      "sourceFiles": [
+        "packages/ui/registry/ui/selection-bar.tsx"
+      ],
+      "docsSlug": "/docs/components/selection-bar",
       "contractStatus": "reconciled"
     },
     {

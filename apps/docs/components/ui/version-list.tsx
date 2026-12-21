@@ -1,10 +1,11 @@
-// @vegastack version-list@0.183.0 sha256-7/IVDZ7WrJMwA+1GbuuGrPn7btxVVc2Ui2HQG3IMSUo=
+// @vegastack version-list@0.183.0 sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
 import {
   PersonAgentLabel,
@@ -118,6 +119,19 @@ export interface VersionListProps {
    * @default undefined
    */
   groupBy?: "day";
+  /**
+   * A muted line under the heading — "Preview a version before restoring it · last 10" where the
+   * host keeps only the latest versions. @default undefined
+   */
+  hint?: React.ReactNode;
+  /**
+   * Restores a version. When set, the selected version (the one being previewed) offers Restore
+   * under the list, unless it is the current one. Leave it unset for someone who can't edit: the
+   * list stays a history to preview. @default undefined
+   */
+  onRestore?: (id: string) => void;
+  /** The version being restored: its Restore shows progress and the others wait. @default null */
+  restoringId?: string | null;
   /** Classes for the list. @default undefined */
   className?: string;
 }
@@ -150,12 +164,17 @@ function badgeOf(version: VersionItem): string | null {
  * agent's edits", "Approved" — `VersionKind`) and one for the document's current text ("Current"). A listbox with one tab stop: ↑/↓, Home and End move
  * the selection. A "Named only" switch in the header, and the next page loads on scroll.
  * `groupBy="day"` puts the rows under a heading per day. An agent author (`kind: "agent"`) shows
- * the agent avatar.
+ * the agent avatar. Picking a row previews it; with `onRestore`, a previewed version that is not
+ * the current one offers "Restore this version" (`restoringId` while it runs).
  *
  * @example
  * <VersionList versions={versions} selectedId={selected} onSelect={setSelected}
  *   currentId={versions[0]?.id} namedOnly={namedOnly} onNamedOnlyChange={setNamedOnly}
  *   loadMore={{ hasMore, onLoadMore: fetchMore, loading: fetching }} />
+ * @example
+ * <VersionList versions={clipVersions.slice(0, 10)} selectedId={previewing} onSelect={preview}
+ *   currentId={currentId} hint="Preview a version before restoring it · last 10"
+ *   onRestore={canEdit ? restore : undefined} restoringId={restoring} />
  */
 export function VersionList({
   versions,
@@ -171,9 +190,13 @@ export function VersionList({
   headingHidden = false,
   heading = "Version history",
   groupBy,
+  hint,
+  onRestore,
+  restoringId = null,
   className,
 }: VersionListProps) {
   const headingId = React.useId();
+  const switchLabelId = React.useId();
   const groupId = React.useId();
   // The day a row falls on: in the app's time zone when one is provided; otherwise UTC on the
   // server and through hydration (both sides group alike), then the viewer's own zone.
@@ -244,6 +267,7 @@ export function VersionList({
               date={version.at}
               variant="time"
               title={false}
+              focusable={false}
               timeZone={timeZone}
               className="tabular-nums"
             />
@@ -254,6 +278,8 @@ export function VersionList({
               withTime
               capitalize
               now={now}
+              // An option holds no tab stop of its own: the list is one (its roving focus).
+              focusable={false}
               className="tabular-nums"
             />
           )}
@@ -301,6 +327,7 @@ export function VersionList({
                   // Alone on its line (no author before it): it starts the line.
                   capitalize={!version.author}
                   now={now}
+                  focusable={false}
                   className="shrink-0 tabular-nums"
                 />
               </>
@@ -343,14 +370,25 @@ export function VersionList({
           >
             <Switch
               id={switchId}
+              // Named by its words from the server's first paint: a label's own association
+              // reaches the switch only once it hydrates.
+              aria-labelledby={switchLabelId}
               size="sm"
               checked={namedOnly}
               onCheckedChange={(checked) => onNamedOnlyChange(checked)}
             />
-            Named only
+            <span id={switchLabelId}>Named only</span>
           </label>
         ) : null}
       </div>
+      {hint ? (
+        <p
+          data-slot="version-list-hint"
+          className="-mt-2 px-2 text-xs text-muted-foreground"
+        >
+          {hint}
+        </p>
+      ) : null}
       {loading ? (
         <div
           aria-hidden
@@ -409,6 +447,23 @@ export function VersionList({
               ))}
         </div>
       )}
+      {onRestore &&
+      !loading &&
+      selectedId != null &&
+      selectedId !== currentId &&
+      versions.some((v) => v.id === selectedId) ? (
+        <div data-slot="version-list-restore" className="flex px-2">
+          <Button
+            size="sm"
+            variant="outline"
+            loading={restoringId === selectedId}
+            disabled={restoringId != null}
+            onClick={() => onRestore(selectedId)}
+          >
+            Restore this version
+          </Button>
+        </div>
+      ) : null}
       {!loading && versions.length > 0 && loadMore ? (
         <LoadMore
           {...loadMore}

@@ -1,0 +1,95 @@
+---
+title: Selection Bar
+description: The floating bar of a list selection — the count, Select all matching, the host's actions and × to clear.
+audience: public
+registry: selection-bar
+status: stable
+since: 0.184.0
+a11y: APG toolbar
+preview: selectionBar
+---
+
+## Install
+
+<InstallSteps name="selection-bar" />
+
+## Usage
+
+```tsx
+import { ActionBarButton } from "@/components/ui/action-bar";
+import { SelectionBar } from "@/components/ui/selection-bar";
+
+<SelectionBar
+  count={selected.size}
+  matchingCount={eligible}
+  allMatching={allMatching}
+  onSelectAllMatching={selectAllMatching}
+  onClose={clearSelection}
+  actions={
+    <>
+      <ActionBarButton>Edit spec</ActionBarButton>
+      <ActionBarButton>Change status</ActionBarButton>
+    </>
+  }
+/>;
+```
+
+The bar shows once a row is ticked: "3 selected", then "Select all 5" ("Select all matching" when
+the list is filtered, and "All matching selected" once taken), the two primary actions and their ⋯
+menu, and × to clear. It owns no selection. The host keeps the ids and decides what "all
+matching" means: only the rows the person may change, across pages. The row's checkbox takes the
+place of its lead (photo, tile), so nothing is reserved for it.
+
+<ComponentPreview
+  name="selectionBar"
+  file="components/preview/selection-bar.tsx"
+/>
+
+## Scope
+
+A recipe over [Action Bar](/docs/components/action-bar): its positioning, docking over a player,
+enter and exit motion, toolbar keys and live region, drawn as the floating bar (popover fill,
+floating edge and shadow, 44px tall). Unsaved changes and batch progress stay on `ActionBar`.
+
+## Examples
+
+### One action
+
+A list whose rows share one bulk action ("Move to…") passes just that; without
+`onSelectAllMatching` there is no offer to select more.
+
+<ComponentPreview
+  name="selectionBarOneAction"
+  file="components/preview/selection-bar.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/selection-bar.tsx"
+  name="SelectionBarProps"
+/>
+
+## Accessibility
+
+- A Base UI `Toolbar` labelled "Selection": one tab stop, the arrow keys move between Select all,
+  the actions and ×. Compose the actions as `ActionBarButton` so each joins it.
+- The count is announced politely as it changes ("3 selected"); "all matching" is said once taken.
+- With nothing selected the bar is `inert`: nothing hidden stays focusable.
+- While `pending`, the actions and "Select all matching" are held, so the selection can't change
+  under a bulk action in flight.
+
+| Key                                 | Action                                                  |
+| ----------------------------------- | ------------------------------------------------------- |
+| <kbd>Tab</kbd>                      | Enter the bar at the last-focused control, or leave it. |
+| <kbd>←</kbd> / <kbd>→</kbd>         | Move between controls; focus wraps at either end.       |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused control.                           |
+
+<StatesTested name="selection-bar" />
+
+## Do / Don't
+
+<DoDont
+  do="Count only the rows the person may change in matchingCount, across pages."
+  dont="Offer Select all for rows the person can't act on, or keep a checkbox column reserved beside every row."
+/>

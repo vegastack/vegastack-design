@@ -286,6 +286,49 @@
   }
 }
 
+/* DS-3.5: a docked record panel opens and closes in a View Transition, never a snap. `RecordPanel`
+ * names it `.vs-record-panel` for its own transition only; its width grows from (and shrinks to)
+ * the page's edge on `duration-panel` while the work beside it settles in the root cross-fade. */
+::view-transition-group(.vs-record-panel) {
+  animation-duration: var(--duration-panel);
+  animation-timing-function: var(--motion-ease-enter);
+  overflow: clip;
+}
+::view-transition-new(.vs-record-panel):only-child {
+  animation: vs-record-panel-in var(--duration-panel) var(--motion-ease-enter)
+    both;
+}
+::view-transition-old(.vs-record-panel):only-child {
+  animation: vs-record-panel-out var(--duration-panel-exit)
+    var(--motion-ease-exit) both;
+}
+@keyframes vs-record-panel-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes vs-record-panel-out {
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+:root[dir="rtl"]::view-transition-new(.vs-record-panel):only-child {
+  animation-name: vs-record-panel-in-rtl;
+}
+:root[dir="rtl"]::view-transition-old(.vs-record-panel):only-child {
+  animation-name: vs-record-panel-out-rtl;
+}
+@keyframes vs-record-panel-in-rtl {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes vs-record-panel-out-rtl {
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────────────────────────────────
  * MOT-5 — THE ONE SANCTIONED `!important` EXCEPTION (WCAG 2.1 reduced-motion override).
  * Users who set `prefers-reduced-motion: reduce` MUST have animations and transitions neutralised

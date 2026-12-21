@@ -8,7 +8,9 @@ import {
   RecordingIcon,
   RECORDING_ACTIONS,
   RecordingActionIcon,
+  RecordingTile,
   type RecordingAction,
+  type RecordingTileKind,
 } from "@/components/ui/recording-icon";
 
 const ROWS = [
@@ -49,6 +51,32 @@ export function recordingIconRecordingActions(): ReactNode {
           {RECORDING_ACTIONS[action].label}
         </Button>
       ))}
+    </Wrapper>
+  );
+}
+
+const TILE_ROWS: { title: string; meta: string; kind: RecordingTileKind }[] = [
+  { title: "Halo weekly", meta: "Manoj · 42:18", kind: "meeting" },
+  { title: "Banquet layout, final", meta: "Priya · 0:48", kind: "clip" },
+  { title: "Site walk, Bay 3", meta: "Anu · 3:05", kind: "voice" },
+];
+
+export function recordingIconTiles(): ReactNode {
+  return (
+    <Wrapper className="flex-col items-stretch">
+      <ul className="flex w-full max-w-80 flex-col gap-1">
+        {TILE_ROWS.map((row) => (
+          <li key={row.title} className="flex min-h-13 items-center gap-3">
+            <RecordingTile kind={row.kind} />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-sm">{row.title}</span>
+              <span className="truncate text-small text-muted-foreground">
+                {row.meta}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </Wrapper>
   );
 }

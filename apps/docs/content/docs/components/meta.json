@@ -231,6 +231,7 @@
     "home",
     "---Feedback & Status---",
     "action-bar",
+    "selection-bar",
     "alert",
     "toast",
     "provider",

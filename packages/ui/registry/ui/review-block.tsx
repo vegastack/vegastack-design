@@ -1,10 +1,10 @@
-// @vegastack review-block@0.183.0 sha256-vGhm1D/exuEWBAtqWfT6YeN9DISOFyPQMMHsEfg9DhQ=
+// @vegastack review-block@0.183.0 sha256-Bf2s8ZekTjbVEqK2kSjGptcsBP0cReFAUx+quMMT15E=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 
 import type { Agent } from "@/components/ui/person-hover-card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ import { ThreadBlock } from "@/components/ui/thread-block";
  * review: each item a row with its kind's icon, its title and, per field, before → after. Apply,
  * Edit, Discard. As a list the person picks from (a check-in's), each row has a checkbox and Apply
  * names how many; after it applies each row says how it went.
+ *
+ * `layout="list"` is the To-confirm list of a recording's Tasks tab: "To confirm · 4 of 5
+ * selected" with Select all, plain rows (checkbox, title, a muted detail line, the row's own
+ * warning, the host's trailing columns) and one sticky bar — the host's lead (play), "4 selected",
+ * Discard, Confirm 4.
  * ----------------------------------------------------------------------------------------------*/
 
 /** One field an item changes: before (struck through) → after. A new item has no `before`. */
@@ -34,14 +39,24 @@ export interface ReviewField {
 export interface ReviewItem {
   /** A stable key. */
   id: string;
-  /** The kind's icon (task, page, table row). */
-  icon: React.ReactNode;
+  /** The kind's icon (task, page, table row); a list row shows it only when given (a project ring). @default undefined */
+  icon?: React.ReactNode;
   /** The item's title. */
   title: string;
   /** An existing record's link: its title is a `RecordChip`. A new item has none. @default undefined */
   href?: string;
   /** The fields it sets or changes. */
   fields: readonly ReviewField[];
+  /**
+   * Why this row needs a second look ("Anu changed this task after it was suggested"): an amber
+   * line under it, with a warning glyph by its title. It sits on the row, never above the list.
+   * @default undefined
+   */
+  warning?: React.ReactNode;
+  /** A muted line under the title in a list ("Change to an existing task · due date"). @default undefined */
+  detail?: React.ReactNode;
+  /** A list row's trailing columns (place, assignee, due), drawn by the host. @default undefined */
+  trailing?: React.ReactNode;
 }
 
 /** How one item went once applied. */
@@ -63,7 +78,7 @@ export interface ReviewBlockProps extends Omit<
 > {
   /** The items, in order. */
   items: readonly ReviewItem[];
-  /** The header's title. @default "Review changes" */
+  /** The header's title. @default "Review changes" ("To confirm" in a list) */
   title?: React.ReactNode;
   /** The agent that proposed them. @default undefined */
   madeBy?: Agent | null;
@@ -91,6 +106,42 @@ export interface ReviewBlockProps extends Omit<
   results?: readonly ReviewResult[];
   /** Retries one row that failed. @default undefined */
   onRetry?: (index: number) => void;
+  /**
+   * `card` — the agent's change card in a thread. `list` — the To-confirm list: plain rows and
+   * one sticky bar holding the actions (always pickable).
+   * @default "card"
+   */
+  layout?: "card" | "list";
+  /** The sticky bar's lead in a list: the recording's play button and time. @default undefined */
+  barStart?: React.ReactNode;
+  /**
+   * Whether this person may apply (confirm) the changes. `false` — someone who may read the
+   * suggestions but not act on them — shows the rows with no picks, no Select all and no
+   * Apply, Confirm, Edit or Discard.
+   * @default true
+   */
+  canApply?: boolean;
+}
+
+function WarningLine({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      data-slot="review-block-warning"
+      className="block text-small text-tag-orange-text"
+    >
+      {children}
+    </span>
+  );
+}
+
+function WarningGlyph() {
+  // The line under the title says it; the glyph only marks the row.
+  return (
+    <TriangleAlert
+      aria-hidden
+      className="size-3.5 shrink-0 text-tag-orange-text"
+    />
+  );
 }
 
 function ResultLine({
@@ -157,7 +208,7 @@ function ResultLine({
  */
 function ReviewBlock({
   items,
-  title = "Review changes",
+  title,
   madeBy,
   state = "open",
   onApply,
@@ -171,9 +222,32 @@ function ReviewBlock({
   footer,
   results,
   onRetry,
+  layout = "card",
+  barStart,
+  canApply = true,
   className,
   ...props
 }: ReviewBlockProps) {
+  if (layout === "list")
+    return (
+      <ReviewList
+        items={items}
+        title={title ?? "To confirm"}
+        state={state}
+        onApply={onApply}
+        onDiscard={onDiscard}
+        applyLabel={applyLabel}
+        settledLine={settledLine}
+        selected={selected}
+        onSelectedChange={onSelectedChange}
+        results={results}
+        onRetry={onRetry}
+        barStart={barStart}
+        canApply={canApply}
+        className={className}
+        {...props}
+      />
+    );
   if (state === "settled" && !results?.length) {
     return (
       <ThreadBlock
@@ -197,7 +271,7 @@ function ReviewBlock({
   };
   return (
     <ThreadBlock
-      title={title}
+      title={title ?? "Review changes"}
       kindLabel="Change"
       meta={settled ? settledLine : undefined}
       madeBy={madeBy}
@@ -205,7 +279,7 @@ function ReviewBlock({
       data-review-state={state}
       className={className}
       actions={
-        settled ? undefined : (
+        settled || !canApply ? undefined : (
           <>
             <Button
               data-action="apply"
@@ -253,7 +327,7 @@ function ReviewBlock({
               data-new={item.href ? undefined : ""}
               className="flex min-w-0 items-start gap-2 py-2 first:pt-0 last:pb-0"
             >
-              {selectable && !settled ? (
+              {selectable && canApply && !settled ? (
                 <Checkbox
                   id={checkboxId}
                   aria-label={`Include ${item.title}`}
@@ -263,12 +337,14 @@ function ReviewBlock({
                   className="mt-0.5"
                 />
               ) : null}
-              <span
-                aria-hidden="true"
-                className="mt-0.5 inline-flex shrink-0 text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
-              >
-                {item.icon}
-              </span>
+              {item.icon ? (
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 inline-flex shrink-0 text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+                >
+                  {item.icon}
+                </span>
+              ) : null}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {item.href ? (
                   <RecordChip
@@ -282,6 +358,9 @@ function ReviewBlock({
                     {item.title}
                   </span>
                 )}
+                {item.warning ? (
+                  <WarningLine>{item.warning}</WarningLine>
+                ) : null}
                 {item.fields.length ? (
                   <dl className="flex min-w-0 flex-col gap-0.5 text-xs">
                     {item.fields.map((field) => (
@@ -328,6 +407,209 @@ function ReviewBlock({
         })}
       </ul>
     </ThreadBlock>
+  );
+}
+
+type ReviewListProps = Omit<
+  ReviewBlockProps,
+  "layout" | "madeBy" | "onEdit" | "footer" | "selectable" | "title"
+> & { title: React.ReactNode };
+
+/** The To-confirm list (`layout="list"`): plain rows and one sticky bar. */
+function ReviewList({
+  items,
+  title,
+  state = "open",
+  onApply,
+  onDiscard,
+  applyLabel = "Apply",
+  settledLine,
+  selected,
+  onSelectedChange,
+  results,
+  onRetry,
+  barStart,
+  canApply = true,
+  className,
+  ...props
+}: ReviewListProps) {
+  const headingId = React.useId();
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const applyRef = React.useRef<HTMLButtonElement>(null);
+  const applying = state === "applying";
+  const settled = state === "settled";
+  const acting = canApply && !settled;
+  const picked = new Set(selected ?? []);
+  // Settling removes the bar that held focus: focus goes to the heading, which the status below
+  // reads out with the outcome.
+  React.useEffect(() => {
+    if (!settled) return;
+    const active = document.activeElement;
+    const lost = active === null || active === document.body;
+    if (lost || sectionRef.current?.contains(active))
+      headingRef.current?.focus({ preventScroll: true });
+  }, [settled]);
+  const set = (next: Set<number>) =>
+    onSelectedChange?.([...next].sort((a, b) => a - b));
+  const toggle = (index: number, on: boolean) => {
+    const next = new Set(picked);
+    if (on) next.add(index);
+    else next.delete(index);
+    set(next);
+  };
+  return (
+    <section
+      ref={sectionRef}
+      data-slot="review-block"
+      data-layout="list"
+      data-review-state={state}
+      aria-labelledby={headingId}
+      aria-busy={applying || undefined}
+      className={cn("flex min-w-0 flex-col", className)}
+      {...props}
+    >
+      <div className="mb-1 flex h-7 items-center gap-2 text-sm">
+        <h3
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-medium outline-none"
+        >
+          {title}
+        </h3>
+        {settled ? (
+          settledLine ? (
+            <span className="text-muted-foreground">· {settledLine}</span>
+          ) : null
+        ) : !canApply ? null : (
+          <span
+            data-slot="review-block-count"
+            className="text-muted-foreground tabular-nums"
+          >
+            · {picked.size} of {items.length} selected
+          </span>
+        )}
+        <span className="flex-1" />
+        {acting && onSelectedChange && picked.size < items.length ? (
+          <Button
+            variant="inline"
+            data-action="select-all"
+            disabled={applying}
+            onClick={() => {
+              set(new Set(items.map((_, index) => index)));
+              // Select all leaves with everything picked: focus moves on to Confirm.
+              requestAnimationFrame(() =>
+                applyRef.current?.focus({ preventScroll: true }),
+              );
+            }}
+            className="text-small"
+          >
+            Select all
+          </Button>
+        ) : null}
+      </div>
+      <ul data-slot="review-block-items" className="flex min-w-0 flex-col">
+        {items.map((item, index) => {
+          const result = results?.find((r) => r.index === index);
+          return (
+            <li
+              key={item.id}
+              data-slot="review-block-item"
+              data-new={item.href ? undefined : ""}
+              data-warning={item.warning ? "" : undefined}
+              className="flex min-h-13 min-w-0 items-center gap-3 px-2 py-2 row-surface [--row-inset:calc(var(--spacing)*-2)] hover:bg-state-hover"
+            >
+              {!acting ? null : (
+                <Checkbox
+                  aria-label={`Include ${item.title}`}
+                  checked={picked.has(index)}
+                  disabled={applying}
+                  onCheckedChange={(on) => toggle(index, on === true)}
+                />
+              )}
+              {item.icon ? (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex shrink-0 text-muted-foreground [&_svg:not([class*='size-'])]:size-5"
+                >
+                  {item.icon}
+                </span>
+              ) : null}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-center gap-1.5 text-sm">
+                  <span className="truncate">{item.title}</span>
+                  {item.warning ? <WarningGlyph /> : null}
+                </span>
+                {item.detail ? (
+                  <span className="block text-small text-muted-foreground">
+                    {item.detail}
+                  </span>
+                ) : null}
+                {item.warning ? (
+                  <WarningLine>{item.warning}</WarningLine>
+                ) : null}
+                {result ? (
+                  <ResultLine result={result} onRetry={onRetry} />
+                ) : null}
+              </span>
+              {item.trailing ? (
+                <span
+                  data-slot="review-block-trailing"
+                  className="flex shrink-0 items-center gap-3 text-small text-muted-foreground max-sm:hidden"
+                >
+                  {item.trailing}
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <span
+        data-slot="review-block-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {settled
+          ? settledLine
+          : acting
+            ? `${picked.size} of ${items.length} selected`
+            : null}
+      </span>
+      {!acting ? null : (
+        <div
+          data-slot="review-block-bar"
+          className="sticky bottom-3 z-10 mt-4 flex h-14 items-center gap-3 rounded-capsule capsule-scope bg-background px-2 shadow-composer"
+        >
+          {barStart}
+          <span className="flex-1" />
+          <span className="text-small text-muted-foreground tabular-nums">
+            {picked.size} selected
+          </span>
+          <Button
+            data-action="discard"
+            variant="ghost"
+            size="sm"
+            disabled={applying}
+            onClick={onDiscard}
+          >
+            Discard
+          </Button>
+          <Button
+            ref={applyRef}
+            data-action="apply"
+            size="sm"
+            loading={applying}
+            disabled={applying || picked.size === 0}
+            onClick={onApply}
+          >
+            {applyLabel}
+          </Button>
+        </div>
+      )}
+    </section>
   );
 }
 

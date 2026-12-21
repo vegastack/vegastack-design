@@ -308,3 +308,33 @@ export function roundTripTime(markdown: string, runs = 3): number {
   }
   return best;
 }
+
+/**
+ * How the round trip scales from `small` to `large`: the median time of each over `runs` samples,
+ * the two interleaved so a busy moment on a shared machine hits both rather than only the long
+ * one, and `small` repeated `reps` times per sample so each of its samples lasts long enough
+ * (half of one of `large` at `reps` 5 for a 10× size) not to be timer jitter. A best-of
+ * either size, taken in two separate runs, read 38× for 10× under load where the code is linear.
+ */
+export function roundTripScaling(
+  small: string,
+  large: string,
+  reps: number,
+  runs = 3,
+): { large: number; ratio: number } {
+  const sample = (markdown: string, times: number) => {
+    const start = performance.now();
+    for (let i = 0; i < times; i++) docToMarkdown(markdownToDoc(markdown));
+    return (performance.now() - start) / times;
+  };
+  const median = (xs: number[]) =>
+    [...xs].sort((a, b) => a - b)[xs.length >> 1]!;
+  sample(small, 1);
+  const smalls: number[] = [];
+  const larges: number[] = [];
+  for (let run = 0; run < runs; run++) {
+    smalls.push(sample(small, reps));
+    larges.push(sample(large, 1));
+  }
+  return { large: median(larges), ratio: median(larges) / median(smalls) };
+}

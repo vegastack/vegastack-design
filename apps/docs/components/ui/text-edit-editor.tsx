@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.183.0 sha256-d7eqiubIIMh/H8gVKkK4/GN/N7uXhgVzJRyvalipnUs=
+// @vegastack text-edit@0.183.0 sha256-sv8cstZ2adliZNyFtsKl2AngBKvUGF14u4XM4VGROyQ=
 
 "use client";
 
@@ -7066,14 +7066,18 @@ function useFocusOnShow<T extends HTMLElement>(
   const pickRef = React.useRef(pick);
   React.useEffect(() => {
     let frame = 0;
-    let tries = 0;
+    // A time budget, not a frame count: on a busy main thread the menu can take more than ten
+    // frames to attach, and a panel that never takes focus sends the person's typing into the
+    // editor behind it.
+    const start = performance.now();
     const tick = () => {
       const target = ref.current && pickRef.current(ref.current);
       // `preventScroll`: the menu is attached a frame before Floating UI places it, and a plain
       // focus would scroll the page to wherever it sits for that frame.
       if (target?.isConnected && ref.current?.closest("body"))
         target.focus({ preventScroll: true });
-      else if (tries++ < 10) frame = requestAnimationFrame(tick);
+      else if (performance.now() - start < 2000)
+        frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);

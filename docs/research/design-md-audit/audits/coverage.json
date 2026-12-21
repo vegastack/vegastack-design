@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "d30cfefa0cab78d71ef46b64c68e23faaf824173472c94b76c926a2564840682",
+  "contractSha256": "d8a05e0babe191f95a64f1f890dba7d2fde292516ed25f7586afe87c7b10a29e",
   "inventory": {
-    "expected": 981,
-    "actual": 981,
-    "unique": 981
+    "expected": 982,
+    "actual": 982,
+    "unique": 982
   },
   "classes": {
-    "components": 369,
+    "components": 370,
     "animatedIcons": 467,
     "hooks": 17,
     "blocks": 19,
@@ -157,8 +157,8 @@
       ]
     },
     "Overlays": {
-      "expected": 32,
-      "actual": 32,
+      "expected": 33,
+      "actual": 33,
       "members": [
         "action-bar",
         "alert-dialog",
@@ -185,6 +185,7 @@
         "record-menu",
         "respond",
         "responsive-dialog",
+        "selection-bar",
         "share-dialog",
         "sheet",
         "shortcut-overlay",
@@ -1023,7 +1024,7 @@
       ]
     }
   },
-  "componentRoutes": 360,
+  "componentRoutes": 361,
   "blockRoutes": 26,
   "modeledExemptions": 3
 }

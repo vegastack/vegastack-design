@@ -65,6 +65,37 @@
       }
     },
     {
+      "name": "selection-bar",
+      "type": "registry:ui",
+      "title": "Selection Bar",
+      "description": "The floating bar of a list selection — the count, Select all matching, the host's actions and × to clear. A recipe over ActionBar that takes counts and handlers and owns no selection.",
+      "categories": [
+        "feedback"
+      ],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": [
+        "@vegastack/action-bar",
+        "@vegastack/button"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/selection-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/selection-bar.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
+        "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
+        "version": "0.183.0",
+        "integrity": "sha256-oiisWergwM0utPH9Jeq1ahYbeA5gARpniDSgVzsFPbA="
+      }
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -455,7 +486,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/use-view-transition"
       ],
       "files": [
         {
@@ -478,7 +510,7 @@
         "whenToUse": "A record page (a task, a meeting, a page, a company): the work in one main column, and its reference material (Details, Transcript, Files, Versions, Activity, Ask) in one side panel opened from the strip.",
         "whenNotToUse": "A list page — a row opens in Peek; a page with no record (a dashboard) — use ShellPage alone.",
         "version": "0.183.0",
-        "integrity": "sha256-LclG6w26/vvUuMuRVUKv7rjchluIt/pKiK9EG+vga18="
+        "integrity": "sha256-vZOsiyJMMRxMv0vfwlRTyJuNylVGFHozf1OFx24/Ew0="
       }
     },
     {
@@ -616,7 +648,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-roving-focus"
+        "@vegastack/use-roving-focus",
+        "@vegastack/button"
       ],
       "files": [
         {
@@ -629,7 +662,7 @@
         "whenToUse": "A page's version history beside a DiffView, in a sheet.",
         "whenNotToUse": "An activity feed (ActivityFeed) or a list of records (DataList).",
         "version": "0.183.0",
-        "integrity": "sha256-7/IVDZ7WrJMwA+1GbuuGrPn7btxVVc2Ui2HQG3IMSUo="
+        "integrity": "sha256-9yTNWAuwjbewyqYEPKIz3z/MG8TUrvqdT84kUGgmAdE="
       }
     },
     {
@@ -21055,7 +21088,8 @@
         "@vegastack/design-tokens@^0.45.0"
       ],
       "registryDependencies": [
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {
@@ -21068,7 +21102,7 @@
         "whenToUse": "Any place a meeting shows an icon — its row, a search or ⌘K result, a link, a mention, an activity line — and the words and glyph of a recording control.",
         "whenNotToUse": "Voice input (the microphone) or a generic loading state (Spinner).",
         "version": "0.183.0",
-        "integrity": "sha256-MaAo7+qziysY3/nbZByORzkWYryFxQjkLksOeTCd3no="
+        "integrity": "sha256-UzfbVJ9zLTEJhxsZ6EhGSVGNrRDVV7whKnfk/TEdGes="
       }
     },
     {
@@ -21562,7 +21596,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.183.0",
-        "integrity": "sha256-d7eqiubIIMh/H8gVKkK4/GN/N7uXhgVzJRyvalipnUs="
+        "integrity": "sha256-sv8cstZ2adliZNyFtsKl2AngBKvUGF14u4XM4VGROyQ="
       }
     },
     {
@@ -23396,7 +23430,7 @@
         "whenToUse": "Creating or changing records from a thread or a check-in, for review before they apply.",
         "whenNotToUse": "One record's field edit inline (EditableCell) or a plan of steps (PlanCard).",
         "version": "0.183.0",
-        "integrity": "sha256-vGhm1D/exuEWBAtqWfT6YeN9DISOFyPQMMHsEfg9DhQ="
+        "integrity": "sha256-Bf2s8ZekTjbVEqK2kSjGptcsBP0cReFAUx+quMMT15E="
       }
     },
     {
@@ -27591,7 +27625,7 @@
         "whenToUse": "An in-page state change should cross-fade or morph instead of jumping — switching a view, reordering, opening a detail pane.",
         "whenNotToUse": "A component's own enter/exit (use Base UI's lifecycle styles or the motion-* utilities), or anything that must animate in every browser.",
         "version": "0.183.0",
-        "integrity": "sha256-94YTVLnSavFWCMSC7UPgZOsdvTPEaz78XO8jezy6pTA="
+        "integrity": "sha256-w5FMi46pHe1dRpxw40ioQGqxiMIBPrlotXTVRuyl3/E="
       }
     },
     {

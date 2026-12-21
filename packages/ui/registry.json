@@ -59,6 +59,31 @@
       }
     },
     {
+      "name": "selection-bar",
+      "type": "registry:ui",
+      "title": "Selection Bar",
+      "description": "The floating bar of a list selection — the count, Select all matching, the host's actions and × to clear. A recipe over ActionBar that takes counts and handlers and owns no selection.",
+      "categories": ["feedback"],
+      "dependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "registryDependencies": ["@vegastack/action-bar", "@vegastack/button"],
+      "files": [
+        {
+          "path": "packages/ui/registry/ui/selection-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/selection-bar.tsx"
+        }
+      ],
+      "meta": {
+        "whenToUse": "A list with selection and bulk actions: the count, Select all matching, two primary actions, ⋯ and × to clear.",
+        "whenNotToUse": "Unsaved changes or batch progress (ActionBar), or owning the selection — the host keeps the ids and decides what all matching means.",
+        "version": "0.183.0"
+      }
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -409,7 +434,8 @@
         "@vegastack/tooltip",
         "@vegastack/use-announcer",
         "@vegastack/use-media-query",
-        "@vegastack/use-platform"
+        "@vegastack/use-platform",
+        "@vegastack/use-view-transition"
       ],
       "files": [
         {
@@ -558,7 +584,8 @@
         "@vegastack/relative-time",
         "@vegastack/skeleton",
         "@vegastack/switch",
-        "@vegastack/use-roving-focus"
+        "@vegastack/use-roving-focus",
+        "@vegastack/button"
       ],
       "files": [
         {
@@ -17370,7 +17397,7 @@
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
-      "registryDependencies": ["@vegastack/spinner"],
+      "registryDependencies": ["@vegastack/spinner", "@vegastack/icon-tile"],
       "files": [
         {
           "path": "packages/ui/registry/ui/recording-icon.tsx",

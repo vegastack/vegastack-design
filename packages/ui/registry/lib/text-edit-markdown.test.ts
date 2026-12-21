@@ -183,23 +183,31 @@ test("writing a code span's edge spaces never changes a character the document h
 });
 
 test("nested emphasis and link text never cost the paragraph's indexes: parsing stays linear", () => {
-  // Best of two runs: a parse holds tens of thousands of marks, so GC noise is real; quadratic
-  // work costs 100× for 10× the text, linear ~10×.
-  const time = (source: string) => {
-    let best = Infinity;
-    for (let run = 0; run < 2; run++) {
-      const started = performance.now();
-      markdownToDoc(source);
-      best = Math.min(best, performance.now() - started);
-    }
-    return best;
+  // Quadratic work costs 100× for 10× the text, linear ~10×. Two things kept this ratio stable:
+  // - Sizes: 1k and 10k units. Past ~20k links in one paragraph, marked's own lexer goes
+  //   superlinear (it re-masks the whole source per link), and that third-party cost, which
+  //   varies with the machine's memory speed, swamped the ratio on CI (58 at 3k→30k).
+  // - Estimator: each size's median of 5, the sizes interleaved so a busy moment hits both, and
+  //   the small source parsed 10× per sample so one sample is never a few milliseconds of jitter.
+  const median = (xs: number[]) =>
+    [...xs].sort((a, b) => a - b)[xs.length >> 1]!;
+  const sample = (source: string, reps: number) => {
+    const started = performance.now();
+    for (let rep = 0; rep < reps; rep++) markdownToDoc(source);
+    return (performance.now() - started) / reps;
   };
   for (const unit of ["**a _b_ c** ", "[a](b) "]) {
-    time(unit.repeat(1_000));
-    const small = time(unit.repeat(3_000));
-    const large = time(unit.repeat(30_000));
-    expect(large, unit).toBeLessThan(6_000);
-    expect(large / Math.max(small, 5), unit).toBeLessThan(50);
+    const small = unit.repeat(1_000);
+    const large = unit.repeat(10_000);
+    sample(small, 2);
+    const smalls: number[] = [];
+    const larges: number[] = [];
+    for (let run = 0; run < 5; run++) {
+      smalls.push(sample(small, 10));
+      larges.push(sample(large, 1));
+    }
+    expect(median(larges), unit).toBeLessThan(6_000);
+    expect(median(larges) / median(smalls), unit).toBeLessThan(50);
   }
 }, 120_000);
 

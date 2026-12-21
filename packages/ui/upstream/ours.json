@@ -2108,6 +2108,12 @@
       "family": "data-display",
       "source": "extras.md; renamed from status-icon (DS-2.9, decisions 55 and 78, API-64)"
     },
+    "selection-bar": {
+      "disposition": "keep",
+      "family": "feedback",
+      "source": "Design refresh contract (DS-3.6), docs/plans/2026-12-20-refresh-contract.md",
+      "rationale": "Upstream has no selection bar. The list-selection recipe over our action-bar (count, Select all matching, the host's actions, × to clear), drawn as the refresh's floating bar; no patch."
+    },
     "search-field": {
       "disposition": "keep",
       "family": "form",
