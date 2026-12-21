@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { render } from "vitest-browser-react";
 import { expect, onTestFinished, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import {
   DraftBlock,
   type DraftPlaceholder,
@@ -8,6 +9,7 @@ import {
   type SlackDraft,
 } from "./draft-block";
 import { InlineChipProvider } from "./inline-chip";
+import { Button } from "./button";
 
 const value: SlackDraft = { to: "sales", text: "Weekly summary is up." };
 const noop = () => {};
@@ -316,4 +318,80 @@ test("Send is disabled while any placeholder is empty, wherever its anchor sits"
       ).not.toBeNull();
     expect(screen.container.textContent).not.toContain("{{ph:");
   }
+});
+
+test("file actions have independent keyboard stops and are hidden for a reader who cannot edit", async () => {
+  const open = vi.fn();
+  const remove = vi.fn();
+  const add = vi.fn();
+  const props = {
+    kind: "email" as const,
+    value: {
+      to: [],
+      cc: [],
+      bcc: [],
+      from: null,
+      subject: "Quote",
+      body: "See attached.",
+    },
+    onChange: noop,
+    onSend: noop,
+    onSaveDraft: noop,
+    onDiscard: noop,
+    attachments: [
+      {
+        id: "specs",
+        name: "Specifications.pdf",
+        supportingText: "Uploading",
+        progress: 0,
+        onOpen: open,
+        actions: <Button onClick={remove}>Remove file</Button>,
+      },
+    ],
+    addFiles: <Button onClick={add}>Add files</Button>,
+  };
+  const screen = await render(<DraftBlock {...props} />);
+  const openButton = screen
+    .getByRole("button", { name: "Specifications.pdf" })
+    .element() as HTMLElement;
+  const group = screen.getByRole("group", {
+    name: "Actions for Specifications.pdf",
+  });
+  const removeButton = group
+    .getByRole("button", { name: "Remove file" })
+    .element();
+  const addButton = screen.getByRole("button", { name: "Add files" }).element();
+  await expect
+    .element(
+      screen.getByRole("progressbar", {
+        name: "Upload progress for Specifications.pdf",
+      }),
+    )
+    .toHaveAttribute("aria-valuenow", "0");
+  expect(openButton.contains(removeButton)).toBe(false);
+  openButton.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(open).toHaveBeenCalledOnce();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(removeButton);
+  await userEvent.keyboard("{Enter}");
+  expect(remove).toHaveBeenCalledOnce();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(addButton);
+  await userEvent.keyboard("{Enter}");
+  expect(add).toHaveBeenCalledOnce();
+  await screen.rerender(<DraftBlock {...props} editable={false} />);
+  await expect
+    .element(screen.getByRole("button", { name: "Specifications.pdf" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Remove file" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Add files" }))
+    .not.toBeInTheDocument();
+  await screen.rerender(<DraftBlock {...props} state="read-only" />);
+  await expect
+    .element(screen.getByRole("button", { name: "Add files" }))
+    .not.toBeInTheDocument();
 });

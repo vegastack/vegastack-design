@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.183.0 sha256-RkIaUWV2qUgSJewnF3rBNGSZZGAlvMgYbC3wCDCwxcA=
+// @vegastack draft-block@0.183.0 sha256-kpolrmq6VicnV+fxG+UqxB8CtmCux8Qb9YV6h83/Ld0=
 
 "use client";
 
@@ -35,6 +35,7 @@ import {
   type PeoplePickerSearch,
 } from "@/components/ui/people-picker";
 import { Placeholder } from "@/components/ui/placeholder";
+import { Progress } from "@/components/ui/progress";
 import {
   Popover,
   PopoverContent,
@@ -81,6 +82,8 @@ import { fileKindOf, fileLabelOf, formatBytes } from "@/lib/file-kind";
 
 /** A file going with a draft. */
 export interface DraftAttachment {
+  /** Stable identity when files can be reordered or removed. @default undefined */
+  id?: string;
   /** The file's name, as people saved it: plain text the host prepares for this reader. */
   name: string;
   /** Its size in bytes. @default undefined */
@@ -91,6 +94,12 @@ export interface DraftAttachment {
   onOpen?: () => void;
   /** Where it opens, when it is a link. @default undefined */
   href?: string;
+  /** A delivery mode or status, as plain text for this reader. @default undefined */
+  supportingText?: string;
+  /** Upload progress from 0 to 100, when known. @default undefined */
+  progress?: number;
+  /** The host’s file controls, with accessible names, beside the file. @default undefined */
+  actions?: React.ReactNode;
 }
 
 /** An email draft's fields. */
@@ -276,6 +285,8 @@ export type DraftBlockProps =
       onChange: (value: EmailDraft) => void;
       /** The accounts it can send from. @default undefined */
       accounts?: readonly DraftOption[];
+      /** The host’s Add files control, shown while this email is editable. @default undefined */
+      addFiles?: React.ReactNode;
       /** Finds people to add by name; their address joins To, Cc or Bcc. Free addresses always type in. @default undefined */
       people?: PeoplePickerSearch;
     })
@@ -721,8 +732,10 @@ function Clamp({
 /** The files going with a draft: a mono tile, the name as this reader may see it, kind and size. */
 function Attachments({
   files,
+  mayEdit,
 }: {
   files: readonly DraftAttachment[] | undefined;
+  mayEdit: boolean;
 }) {
   const shownText = useShownText();
   if (!files?.length) return null;
@@ -738,17 +751,24 @@ function Attachments({
         const kind = fileKindOf(file.mimeType, file.name);
         const meta = [
           fileLabelOf(kind),
-          file.size ? formatBytes(file.size) : null,
+          file.size != null ? formatBytes(file.size) : null,
+          file.supportingText ? shownText(file.supportingText) : null,
         ]
           .filter(Boolean)
           .join(" · ");
         return (
           <li
-            key={`${file.name}-${index}`}
+            key={file.id ?? `${file.name}-${index}`}
             className="flex min-w-0 items-center gap-2.5"
           >
             <FileTile mono kind={kind} size={32} aria-hidden="true" />
-            <div className="min-w-0">
+            <div
+              className={cn(
+                "min-w-0",
+                (file.progress != null || (mayEdit && file.actions != null)) &&
+                  "flex-1",
+              )}
+            >
               {href ? (
                 <a
                   href={href}
@@ -778,8 +798,27 @@ function Attachments({
                   {name}
                 </div>
               )}
-              <div className="text-xs text-muted-foreground">{meta}</div>
+              <div className="wrap-break-word text-xs text-muted-foreground">
+                {meta}
+              </div>
+              {file.progress != null ? (
+                <Progress
+                  aria-label={`Upload progress for ${name}`}
+                  value={file.progress}
+                  className="mt-1.5 min-w-0"
+                />
+              ) : null}
             </div>
+            {mayEdit && file.actions != null ? (
+              <div
+                data-slot="draft-block-attachment-actions"
+                role="group"
+                aria-label={`Actions for ${name}`}
+                className="flex shrink-0 items-center gap-1"
+              >
+                {file.actions}
+              </div>
+            ) : null}
           </li>
         );
       })}
@@ -912,6 +951,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     value: _value,
     onChange: _onChange,
     accounts: _accounts,
+    addFiles: _addFiles,
     destinations: _destinations,
     people: _people,
     ...blockProps
@@ -919,6 +959,7 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
     value?: unknown;
     onChange?: unknown;
     accounts?: unknown;
+    addFiles?: unknown;
     destinations?: unknown;
     people?: unknown;
   };
@@ -1222,7 +1263,12 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       </div>
       <div data-slot="draft-block-fields" className="min-w-0 px-4">
         {body}
-        <Attachments files={attachments} />
+        <Attachments files={attachments} mayEdit={mayEdit} />
+        {props.kind === "email" && mayEdit && props.addFiles != null ? (
+          <div data-slot="draft-block-add-files" className="pb-2.5">
+            {props.addFiles}
+          </div>
+        ) : null}
         {editNotice != null && mayEdit ? (
           <p
             data-slot="draft-block-edit-notice"
@@ -1514,7 +1560,7 @@ function MessageBlock(props: Extract<DraftBlockProps, { kind: "message" }>) {
             </Clamp>
           </div>
         )}
-        <Attachments files={attachments} />
+        <Attachments files={attachments} mayEdit={!readOnly} />
         {editNotice != null && !readOnly ? (
           <p
             data-slot="draft-block-edit-notice"
