@@ -13700,7 +13700,7 @@
         "A reader the host doesn't let edit gets no editor, no Edit and no Open, and no number",
         "Copy, the message bubble and count, and file names show a restricted mention only as its kind",
         "The settled line follows only an http(s) link",
-        "File open and action controls are independently accessible; read-only drafts expose no file editing controls"
+        "File open and action controls are independently accessible; read-only, busy and offline drafts expose no file editing controls"
       ],
       "testFiles": ["packages/ui/registry/ui/draft-block.test.tsx"],
       "coverage": {

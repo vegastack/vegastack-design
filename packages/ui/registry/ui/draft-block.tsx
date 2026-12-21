@@ -1,4 +1,4 @@
-// @vegastack draft-block@0.183.0 sha256-kpolrmq6VicnV+fxG+UqxB8CtmCux8Qb9YV6h83/Ld0=
+// @vegastack draft-block@0.183.0 sha256-1QDKjITnB+c3hhChZKaA4xkN/AqSE/WxAhFspAbaIyY=
 
 "use client";
 
@@ -98,7 +98,7 @@ export interface DraftAttachment {
   supportingText?: string;
   /** Upload progress from 0 to 100, when known. @default undefined */
   progress?: number;
-  /** The host’s file controls, with accessible names, beside the file. @default undefined */
+  /** The host’s file controls, with accessible names, beside the file while editing. @default undefined */
   actions?: React.ReactNode;
 }
 
@@ -285,7 +285,7 @@ export type DraftBlockProps =
       onChange: (value: EmailDraft) => void;
       /** The accounts it can send from. @default undefined */
       accounts?: readonly DraftOption[];
-      /** The host’s Add files control, shown while this email is editable. @default undefined */
+      /** The host’s Add files control, shown while this email is editable and no action is pending. @default undefined */
       addFiles?: React.ReactNode;
       /** Finds people to add by name; their address joins To, Cc or Bcc. Free addresses always type in. @default undefined */
       people?: PeoplePickerSearch;
@@ -732,10 +732,10 @@ function Clamp({
 /** The files going with a draft: a mono tile, the name as this reader may see it, kind and size. */
 function Attachments({
   files,
-  mayEdit,
+  mayEditFiles,
 }: {
   files: readonly DraftAttachment[] | undefined;
-  mayEdit: boolean;
+  mayEditFiles: boolean;
 }) {
   const shownText = useShownText();
   if (!files?.length) return null;
@@ -756,67 +756,79 @@ function Attachments({
         ]
           .filter(Boolean)
           .join(" · ");
+        const actions = mayEditFiles ? file.actions : null;
         return (
           <li
             key={file.id ?? `${file.name}-${index}`}
-            className="flex min-w-0 items-center gap-2.5"
+            className={cn(
+              "flex min-w-0 items-center gap-2.5",
+              actions != null && "flex-wrap",
+            )}
           >
-            <FileTile mono kind={kind} size={32} aria-hidden="true" />
             <div
               className={cn(
-                "min-w-0",
-                (file.progress != null || (mayEdit && file.actions != null)) &&
-                  "flex-1",
+                "flex min-w-0 items-center gap-2.5",
+                actions != null
+                  ? "flex-1 basis-40"
+                  : file.progress != null && "flex-1",
               )}
             >
-              {href ? (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(
-                    "block truncate font-medium hover:underline",
-                    smallType,
-                  )}
-                >
-                  {name}
-                </a>
-              ) : file.onOpen ? (
-                <Button
-                  variant="link"
-                  size="xs"
-                  onClick={file.onOpen}
-                  className={cn(
-                    "block h-auto max-w-full truncate p-0 font-medium text-foreground",
-                    smallType,
-                  )}
-                >
-                  {name}
-                </Button>
-              ) : (
-                <div className={cn("truncate font-medium", smallType)}>
-                  {name}
+              <FileTile mono kind={kind} size={32} aria-hidden="true" />
+              <div
+                className={cn(
+                  "min-w-0",
+                  (file.progress != null || actions != null) && "flex-1",
+                )}
+              >
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      "block truncate font-medium hover:underline",
+                      smallType,
+                    )}
+                  >
+                    {name}
+                  </a>
+                ) : file.onOpen ? (
+                  <Button
+                    variant="link"
+                    size="xs"
+                    onClick={file.onOpen}
+                    className={cn(
+                      "block h-auto max-w-full truncate p-0 font-medium text-foreground",
+                      smallType,
+                    )}
+                  >
+                    {name}
+                  </Button>
+                ) : (
+                  <div className={cn("truncate font-medium", smallType)}>
+                    {name}
+                  </div>
+                )}
+                <div className="wrap-break-word text-xs text-muted-foreground">
+                  {meta}
                 </div>
-              )}
-              <div className="wrap-break-word text-xs text-muted-foreground">
-                {meta}
+                {file.progress != null ? (
+                  <Progress
+                    aria-label={`Upload progress for ${name}`}
+                    value={file.progress}
+                    className="mt-1.5 min-w-0"
+                  />
+                ) : null}
               </div>
-              {file.progress != null ? (
-                <Progress
-                  aria-label={`Upload progress for ${name}`}
-                  value={file.progress}
-                  className="mt-1.5 min-w-0"
-                />
-              ) : null}
             </div>
-            {mayEdit && file.actions != null ? (
+            {actions != null ? (
               <div
                 data-slot="draft-block-attachment-actions"
                 role="group"
                 aria-label={`Actions for ${name}`}
-                className="flex shrink-0 items-center gap-1"
+                className="flex min-w-0 max-w-full flex-wrap items-center gap-1 *:max-w-full *:min-h-max *:whitespace-normal *:wrap-anywhere"
               >
-                {file.actions}
+                {actions}
               </div>
             ) : null}
           </li>
@@ -1263,8 +1275,8 @@ function SendBlock(props: Exclude<DraftBlockProps, { kind: "message" }>) {
       </div>
       <div data-slot="draft-block-fields" className="min-w-0 px-4">
         {body}
-        <Attachments files={attachments} mayEdit={mayEdit} />
-        {props.kind === "email" && mayEdit && props.addFiles != null ? (
+        <Attachments files={attachments} mayEditFiles={mayEdit && !off} />
+        {props.kind === "email" && mayEdit && !off && props.addFiles != null ? (
           <div data-slot="draft-block-add-files" className="pb-2.5">
             {props.addFiles}
           </div>
@@ -1560,7 +1572,10 @@ function MessageBlock(props: Extract<DraftBlockProps, { kind: "message" }>) {
             </Clamp>
           </div>
         )}
-        <Attachments files={attachments} mayEdit={!readOnly} />
+        <Attachments
+          files={attachments}
+          mayEditFiles={!readOnly && state === "editing"}
+        />
         {editNotice != null && !readOnly ? (
           <p
             data-slot="draft-block-edit-notice"

@@ -471,7 +471,14 @@ export function draftBlockHostGates(): ReactNode {
 
 /** The email's file controls, including a link, unknown size, progress and an interrupted upload. */
 export function draftBlockFiles(): ReactNode {
-  const [value, setValue] = useState<EmailDraft>(HALO);
+  const [value, setValue] = useState<EmailDraft>({
+    to: ["priya@example.com"],
+    cc: [],
+    bcc: [],
+    from: "asha@example.com",
+    subject: "Revised specifications",
+    body: "Hi Priya,\n\nThe revised specifications are attached. Would 3 pm tomorrow work for a review?\n\nRegards,\nAsha",
+  });
   const [files, setFiles] = useState<(DraftAttachment & { id: string })[]>([
     {
       id: "specs",
@@ -501,7 +508,7 @@ export function draftBlockFiles(): ReactNode {
     {
       id: "failed",
       name: "Revised drawings.pdf",
-      supportingText: "Couldn't attach Revised drawings.pdf.",
+      supportingText: "Upload failed",
     },
   ]);
   const updateFile = (id: string, update: Partial<DraftAttachment>) =>
@@ -514,55 +521,45 @@ export function draftBlockFiles(): ReactNode {
     <Wrapper className="flex-col flex-nowrap items-stretch">
       <DraftBlock
         kind="email"
-        className="w-full max-w-80"
+        className="w-full max-w-160"
         value={value}
         onChange={setValue}
-        accounts={ACCOUNTS}
+        accounts={[{ value: "asha@example.com", label: "asha@example.com" }]}
+        actions={
+          files.some(
+            (file) =>
+              file.progress != null || file.supportingText === "Upload failed",
+          )
+            ? ["save", "discard"]
+            : undefined
+        }
         attachments={files.map((file) => ({
           ...file,
-          actions: (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
+          actions:
+            file.id === "failed" ? (
+              <>
+                {file.supportingText === "Upload failed" ? (
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`More actions for ${file.name}`}
-                  />
-                }
-              >
-                <MoreHorizontal />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {file.id === "failed" && file.progress == null ? (
-                  <DropdownMenuItem
-                    onClick={() =>
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
                       updateFile(file.id, {
                         supportingText: "Uploading",
                         progress: 0,
-                      })
-                    }
+                      });
+                      await wait(800);
+                      updateFile(file.id, {
+                        supportingText: "Attachment",
+                        progress: undefined,
+                      });
+                    }}
                   >
                     Try again
-                  </DropdownMenuItem>
+                  </Button>
                 ) : null}
-                {file.progress == null && file.id !== "failed" ? (
-                  <DropdownMenuItem
-                    onClick={() =>
-                      updateFile(file.id, {
-                        supportingText:
-                          file.supportingText === "Sharing link"
-                            ? "Attachment"
-                            : "Sharing link",
-                      })
-                    }
-                  >
-                    {file.supportingText === "Sharing link"
-                      ? "Send as attachment"
-                      : "Send as link"}
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuItem
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() =>
                     setFiles((current) =>
                       current.filter((entry) => entry.id !== file.id),
@@ -570,10 +567,80 @@ export function draftBlockFiles(): ReactNode {
                   }
                 >
                   Remove file
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ),
+                </Button>
+              </>
+            ) : file.id === "drawings" ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    updateFile(file.id, {
+                      supportingText:
+                        file.supportingText === "Sharing link"
+                          ? "Attachment"
+                          : "Sharing link",
+                    })
+                  }
+                >
+                  {file.supportingText === "Sharing link"
+                    ? "Send as attachment"
+                    : "Send as link"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setFiles((current) =>
+                      current.filter((entry) => entry.id !== file.id),
+                    )
+                  }
+                >
+                  Remove file
+                </Button>
+              </>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`More actions for ${file.name}`}
+                    />
+                  }
+                >
+                  <MoreHorizontal />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {file.progress == null ? (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        updateFile(file.id, {
+                          supportingText:
+                            file.supportingText === "Sharing link"
+                              ? "Attachment"
+                              : "Sharing link",
+                        })
+                      }
+                    >
+                      {file.supportingText === "Sharing link"
+                        ? "Send as attachment"
+                        : "Send as link"}
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuItem
+                    onClick={() =>
+                      setFiles((current) =>
+                        current.filter((entry) => entry.id !== file.id),
+                      )
+                    }
+                  >
+                    Remove file
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
         }))}
         addFiles={
           <Button
