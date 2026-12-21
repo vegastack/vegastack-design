@@ -2,9 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-import { ReceiptText, Wrench, X } from "lucide-react";
+import { MoreHorizontal, ReceiptText, Wrench, X } from "lucide-react";
 import {
   DraftBlock,
+  type DraftAttachment,
   type DraftPlaceholder,
   type DraftState,
   type EmailDraft,
@@ -13,7 +14,12 @@ import {
   type SlackDraft,
 } from "@/components/ui/draft-block";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Pick, PickChoice, PickScale } from "@/components/ui/pick";
 
 const scout = {
@@ -455,6 +461,206 @@ export function draftBlockHostGates(): ReactNode {
         onChange={setValue}
         accounts={ACCOUNTS}
         reopened
+        onSend={noop}
+        onSaveDraft={noop}
+        onDiscard={noop}
+      />
+    </Wrapper>
+  );
+}
+
+/** The email's file controls, including a link, unknown size, progress and an interrupted upload. */
+export function draftBlockFiles(): ReactNode {
+  const [value, setValue] = useState<EmailDraft>({
+    to: ["priya@example.com"],
+    cc: [],
+    bcc: [],
+    from: "asha@example.com",
+    subject: "Revised specifications",
+    body: "Hi Priya,\n\nThe revised specifications are attached. Would 3 pm tomorrow work for a review?\n\nRegards,\nAsha",
+  });
+  const [files, setFiles] = useState<(DraftAttachment & { id: string })[]>([
+    {
+      id: "specs",
+      name: "Specifications.pdf",
+      size: 4_404_019,
+      mimeType: "application/pdf",
+      supportingText: "Attachment",
+    },
+    {
+      id: "drawings",
+      name: "Drawings.zip",
+      size: 90_596_966,
+      href: "https://example.com/drawings",
+      supportingText: "Sharing link",
+    },
+    {
+      id: "notes",
+      name: "Notes from the review.docx",
+      supportingText: "Attachment",
+    },
+    {
+      id: "upload",
+      name: "Site photographs.zip",
+      supportingText: "Uploading",
+      progress: 38,
+    },
+    {
+      id: "failed",
+      name: "Revised drawings.pdf",
+      supportingText: "Upload failed",
+    },
+  ]);
+  const updateFile = (id: string, update: Partial<DraftAttachment>) =>
+    setFiles((current) =>
+      current.map((file) =>
+        file.id === id ? { ...file, ...update, id } : file,
+      ),
+    );
+  return (
+    <Wrapper className="flex-col flex-nowrap items-stretch">
+      <DraftBlock
+        kind="email"
+        className="w-full max-w-160"
+        value={value}
+        onChange={setValue}
+        accounts={[{ value: "asha@example.com", label: "asha@example.com" }]}
+        actions={
+          files.some(
+            (file) =>
+              file.progress != null || file.supportingText === "Upload failed",
+          )
+            ? ["save", "discard"]
+            : undefined
+        }
+        attachments={files.map((file) => ({
+          ...file,
+          actions:
+            file.id === "failed" ? (
+              <>
+                {file.supportingText === "Upload failed" ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      updateFile(file.id, {
+                        supportingText: "Uploading",
+                        progress: 0,
+                      });
+                      await wait(800);
+                      updateFile(file.id, {
+                        supportingText: "Attachment",
+                        progress: undefined,
+                      });
+                    }}
+                  >
+                    Try again
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setFiles((current) =>
+                      current.filter((entry) => entry.id !== file.id),
+                    )
+                  }
+                >
+                  Remove file
+                </Button>
+              </>
+            ) : file.id === "drawings" ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    updateFile(file.id, {
+                      supportingText:
+                        file.supportingText === "Sharing link"
+                          ? "Attachment"
+                          : "Sharing link",
+                    })
+                  }
+                >
+                  {file.supportingText === "Sharing link"
+                    ? "Send as attachment"
+                    : "Send as link"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setFiles((current) =>
+                      current.filter((entry) => entry.id !== file.id),
+                    )
+                  }
+                >
+                  Remove file
+                </Button>
+              </>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`More actions for ${file.name}`}
+                    />
+                  }
+                >
+                  <MoreHorizontal />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {file.progress == null ? (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        updateFile(file.id, {
+                          supportingText:
+                            file.supportingText === "Sharing link"
+                              ? "Attachment"
+                              : "Sharing link",
+                        })
+                      }
+                    >
+                      {file.supportingText === "Sharing link"
+                        ? "Send as attachment"
+                        : "Send as link"}
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuItem
+                    onClick={() =>
+                      setFiles((current) =>
+                        current.filter((entry) => entry.id !== file.id),
+                      )
+                    }
+                  >
+                    Remove file
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
+        }))}
+        addFiles={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={files.some((file) => file.id === "schedule")}
+            onClick={() =>
+              setFiles((current) => [
+                ...current,
+                {
+                  id: "schedule",
+                  name: "Schedule.pdf",
+                  supportingText: "Attachment",
+                },
+              ])
+            }
+          >
+            Add files
+          </Button>
+        }
         onSend={noop}
         onSaveDraft={noop}
         onDiscard={noop}

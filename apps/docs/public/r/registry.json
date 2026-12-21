@@ -23215,7 +23215,8 @@
         "@vegastack/use-media-query",
         "@vegastack/file-tile",
         "@vegastack/file-kind",
-        "@vegastack/placeholder"
+        "@vegastack/placeholder",
+        "@vegastack/progress"
       ],
       "files": [
         {
@@ -23228,7 +23229,7 @@
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
         "version": "0.183.0",
-        "integrity": "sha256-RkIaUWV2qUgSJewnF3rBNGSZZGAlvMgYbC3wCDCwxcA="
+        "integrity": "sha256-1QDKjITnB+c3hhChZKaA4xkN/AqSE/WxAhFspAbaIyY="
       }
     },
     {

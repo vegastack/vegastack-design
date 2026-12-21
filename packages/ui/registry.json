@@ -19293,7 +19293,8 @@
         "@vegastack/use-media-query",
         "@vegastack/file-tile",
         "@vegastack/file-kind",
-        "@vegastack/placeholder"
+        "@vegastack/placeholder",
+        "@vegastack/progress"
       ],
       "files": [
         {
