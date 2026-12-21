@@ -46,6 +46,7 @@
     "selftest": "node tooling/verify-affected-tests.mjs --self-test && node tooling/verify-registry-deps.mjs --self-test && node tooling/verify-all-browser-runner.mjs --self-test && pnpm upstream:selftest && pnpm design:sync:self-test && node tooling/verify-component-contracts.mjs --self-test && node tooling/verify-animated-icons.mjs --self-test && node tooling/verify-test-css-layers.mjs --self-test && node tooling/verify-token-references.mjs --self-test && node tooling/verify-registry-integrity-negative.mjs && node tooling/a11y-sweep.mjs --self-test && pnpm -F @vegastack/docs selftest",
     "format": "prettier --write .",
     "prepare": "husky",
+    "setup:browsers": "playwright install chromium-headless-shell chromium",
     "gen": "node tooling/gen.mjs",
     "a11y:sweep": "node tooling/a11y-sweep.mjs"
   },
