@@ -3393,6 +3393,182 @@
   border-radius: var(--corner-item);
 }
 
+/* The inset divider between a card's rows (BRD-14): worn by the part of a row that starts at its text
+   (past a leading icon or logo), with `data-divided` on the row itself. Only between two rows, and
+   gone on both sides of a hovered row that opens something (`data-press`), whose fill replaces it. */
+@utility row-divider {
+  position: relative;
+
+  :where([data-divided] + [data-divided]) &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 1px;
+    background-color: var(--border);
+    pointer-events: none;
+    transition: opacity var(--duration-instant) var(--motion-ease-standard);
+  }
+
+  @media (hover: hover) {
+    :where(
+        [data-divided][data-press]:hover,
+        [data-divided][data-press]:hover + [data-divided]
+      )
+      &::before {
+      opacity: 0;
+    }
+  }
+}
+
+/* A meter's fill (MeterRow): a full-width bar moved in by its percentage, so its leading end stays
+   round and only a transform moves. It fills once when it appears and eases to a new value. Set
+   `--meter` (0 to 100) on it and `overflow: hidden` on the track. */
+@utility meter-fill {
+  --meter-offset: calc((var(--meter, 0) - 100) * 1%);
+  inline-size: 100%;
+  block-size: 100%;
+  translate: var(--meter-offset) 0;
+  transition: translate var(--duration-slow) var(--motion-ease-emphasized);
+
+  @starting-style {
+    translate: -100% 0;
+  }
+
+  &:dir(rtl) {
+    translate: calc(var(--meter-offset) * -1) 0;
+
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
+}
+
+/* A drawing that draws itself on once and rests, or erases itself and stays gone (Illustration
+   `animate`): the clip slides one way while its content slides the other, so the drawing stands
+   still and is uncovered from its start edge. Two transforms, nothing repainted. Reduced motion
+   settles both at once (MOT-5), and the clip's `animationend`, the run's end, still comes. */
+@keyframes vs-draw-clip {
+  from {
+    translate: var(--draw-away) 0;
+  }
+}
+
+@keyframes vs-draw-art {
+  from {
+    translate: calc(var(--draw-away) * -1) 0;
+  }
+}
+
+@keyframes vs-erase-clip {
+  to {
+    translate: var(--draw-away) 0;
+  }
+}
+
+@keyframes vs-erase-art {
+  to {
+    translate: calc(var(--draw-away) * -1) 0;
+  }
+}
+
+@utility motion-draw {
+  --draw-away: -100%;
+
+  overflow: hidden;
+  animation: vs-draw-clip var(--duration-draw) var(--motion-ease-standard) both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
+  }
+
+  > * {
+    animation: vs-draw-art var(--duration-draw) var(--motion-ease-standard) both;
+  }
+}
+
+@utility motion-erase {
+  --draw-away: -100%;
+
+  overflow: hidden;
+  animation: vs-erase-clip var(--duration-draw-exit) var(--motion-ease-exit)
+    both;
+
+  &:dir(rtl) {
+    --draw-away: 100%;
+  }
+
+  > * {
+    animation: vs-erase-art var(--duration-draw-exit) var(--motion-ease-exit)
+      both;
+  }
+}
+
+/* An endless slow row (Marquee): its track holds the content twice and moves by one copy. It stops
+   under the pointer, the focus and off screen; reduced motion keeps one copy, wrapped and still. */
+@keyframes vs-marquee {
+  to {
+    translate: var(--marquee-end, -50%) 0;
+  }
+}
+
+@utility marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--scroll-edge),
+    #000 calc(100% - var(--scroll-edge)),
+    transparent
+  );
+
+  > [data-slot="marquee-track"] {
+    display: flex;
+    inline-size: max-content;
+    animation: vs-marquee var(--marquee-seconds, 60s) linear infinite;
+  }
+
+  &:dir(rtl) {
+    --marquee-end: 50%;
+  }
+
+  > [data-slot="marquee-track"] > [data-slot="marquee-run"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--marquee-gap, calc(var(--spacing) * 4));
+    padding-inline-end: var(--marquee-gap, calc(var(--spacing) * 4));
+  }
+
+  &:is(:hover, :active, :focus-within, [data-offscreen])
+    > [data-slot="marquee-track"] {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    mask-image: none;
+
+    > [data-slot="marquee-track"] {
+      inline-size: auto;
+      animation: none;
+
+      > [data-copy] {
+        display: none;
+      }
+
+      > [data-slot="marquee-run"] {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        padding-inline-end: 0;
+      }
+    }
+  }
+}
+
 /* A pressed control sinks (T3): scale .97 while held, back in 100 ms. Reduced motion keeps it still. */
 @utility press {
   transition-property: scale;

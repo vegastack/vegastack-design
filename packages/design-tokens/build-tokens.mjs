@@ -28,6 +28,7 @@ import {
 import { chartsDart } from "./charts.mjs";
 import { writePhoneContract } from "./phone-contract.mjs";
 import { writePhoneManifest } from "./phone-manifest.mjs";
+import { writePhoneBrandMarks } from "../../tooling/gen-brand-marks.mjs";
 import { writePhoneIllustrations } from "../../tooling/gen-illustrations.mjs";
 import { verifyThemeParity } from "../../tooling/verify-theme-parity.mjs";
 
@@ -420,6 +421,8 @@ const motionRows = [
   "loader-dots",
   "indeterminate",
   "complete-hold",
+  "draw",
+  "draw-exit",
   "stagger-step",
   "page",
 ];
@@ -749,6 +752,8 @@ writeFileSync(
 writePhoneContract(pkgVersion);
 // DS-2.23: the illustration set, two layers per drawing, the sketch wobble baked into the paths.
 writePhoneIllustrations("dist");
+// P71: the bundled brand marks, by connection.
+writePhoneBrandMarks("dist");
 const phoneArtifacts = writePhoneManifest(pkgVersion);
 
 console.log(

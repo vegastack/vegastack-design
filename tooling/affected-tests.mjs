@@ -23,13 +23,17 @@ import { ROOT, readJson } from "./lib/fs.mjs";
 
 const CONTRACT_PATH = "packages/ui/component-contracts.json";
 const REGISTRY_PATH = "packages/ui/registry.json";
-// Hand-drawn inputs a generator turns into a registry source file. They ship only through that
-// output, so they belong to the item that owns it: `gen-illustrations` builds the 17 SVGs into
-// `illustration-art.tsx`, which the `illustration` record lists.
+// Inputs a generator turns into registry source files. They ship only through that output, so they
+// belong to the item that owns it: `gen-illustrations` builds the drawings into
+// `illustration-art.tsx`, and `gen-brand-marks` the marks `brand-logo.tsx` loads.
 const GENERATOR_INPUTS = [
   {
     prefix: "packages/ui/registry/illustrations/",
     output: "packages/ui/registry/ui/illustration-art.tsx",
+  },
+  {
+    prefix: "packages/ui/registry/brand-marks/",
+    output: "packages/ui/registry/ui/brand-logo.tsx",
   },
 ];
 const PREFIX = "affected-tests";

@@ -1,11 +1,11 @@
-// @vegastack chart-format@0.174.0 sha256-0EgT4ip/nPAkCMddsJplLkG1jkkJ6MKexRgA/MhS+ZE=
+// @vegastack chart-format@0.174.0 sha256-fHYw3dlHLCYSNZ+/sCk0xkJI9UM9NQDcl50+gEfQztA=
 
 import {
   DEFAULT_DATE_FORMAT,
   formatDuration,
   type DateFormat,
 } from "@/lib/date-time";
-import type { ChartBasis, ChartValueFormat } from "@/lib/chart-spec";
+import type { ChartBasis, ChartFormat } from "@/lib/chart-spec";
 
 /**
  * Chart and analytics numbers, formatted once, at display, without losing precision (web app
@@ -165,6 +165,43 @@ export function formatNumber(
 }
 
 /**
+ * An amount in any currency's own units: "$12.50", "₹1,234", compact "$182.4K" from 10,000 as
+ * `formatNumber` does. A whole amount drops the cents; any other keeps the currency's own decimals
+ * (none for yen). A code `Intl` refuses reads as the number and the code ("1,234 US$"): never an
+ * error in the middle of a chart. `usd` cells are micro-USD and take `formatUsd` instead.
+ */
+export function formatCurrency(
+  value: number,
+  currency: string,
+  options: ChartFormatOptions = {},
+): string {
+  if (!Number.isFinite(value)) return "";
+  const format = (digits?: Intl.NumberFormatOptions) =>
+    new Intl.NumberFormat(options.locale ?? "en-US", {
+      style: "currency",
+      currency,
+      ...digits,
+    });
+  try {
+    if (options.compact && Math.abs(value) >= 10_000)
+      return format({ notation: "compact", maximumFractionDigits: 1 }).format(
+        value,
+      );
+    const own = format();
+    // As it will read: 1000.001 dollars is a whole amount, and −0.001 is zero.
+    const digits = own.resolvedOptions().maximumFractionDigits ?? 2;
+    const shown = Number(value.toFixed(digits)) || 0;
+    return Number.isInteger(shown)
+      ? format({ minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(
+          shown,
+        )
+      : own.format(value);
+  } catch {
+    return `${formatNumber(value, options)} ${currency}`.trim();
+  }
+}
+
+/**
  * Seconds as a duration with two units at most: "42s", "1m 30s", "1h 15m", "2d 3h". Under an hour
  * the seconds stay, so a chart's 90 s never reads as a minute.
  */
@@ -240,13 +277,13 @@ export function formatChartDate(
 /** Any chart value by its format. `null` reads "—", never 0. */
 export function formatChartValue(
   value: number | string | boolean | null | undefined,
-  format: ChartValueFormat | undefined,
+  format: ChartFormat | undefined,
   options: ChartDateOptions = {},
 ): string {
   if (value == null) return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "string") {
-    return format && format.startsWith("date:")
+    return typeof format === "string" && format.startsWith("date:")
       ? formatChartDate(
           value,
           format as "date:day" | "date:week" | "date:month",
@@ -254,6 +291,8 @@ export function formatChartValue(
         )
       : value;
   }
+  if (typeof format === "object")
+    return formatCurrency(value, format.currency, options);
   switch (format) {
     case "usd":
       return formatUsd(value, options);
@@ -315,7 +354,7 @@ export interface ChartChange {
 export function chartChange(
   current: number | null | undefined,
   previous: number | null | undefined,
-  format: ChartValueFormat | undefined,
+  format: ChartFormat | undefined,
   better: "up" | "down" = "up",
 ): ChartChange {
   if (

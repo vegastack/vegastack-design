@@ -179,14 +179,21 @@ still works with a keyboard.
 
 `handle="auto"` shows the grip only while two or more rows can move; with fewer there is no handle
 column, so a one-key `SortBuilder` starts at the menu's inset like the rows around it.
-`handle="hover"` takes no column at all: the grip hangs in the 16px before the row's content
-(absolutely placed, so the host's card keeps 12px of start padding and equal inline padding), shows
-on hover or while focus is in it (always on a touch screen), and stays a tab stop with the focus
-tint. A row that can't move — locked, alone, or in a `disabled` list — shows none, and every row's
-content starts at the same edge, so lists stacked together line up. With `flush`, rows carry no hover wash and no side padding — the shape a
+`handle="row"` has no handle at all: the whole row is what you drag, and a press on a control inside
+it stays the control's. **Move up** and **Move down** join the row's ⋯ menu, which is how the
+keyboard reorders; a host that draws its own menu through `renderActions` takes them from its second
+argument. A row that can't move (locked, alone, or in a `disabled` list) doesn't drag and offers no
+moves. Use it for plain rows on a settings page; keep a handle where a row's content is a field.
+
+<ComponentPreview
+  name="sortableListWholeRow"
+  file="components/preview/sortable-list.tsx"
+/>
+
+With `flush`, rows carry no hover wash and no side padding — the shape a
 list takes inside a popover, where the popover is the one surface.
 
-Only the handle starts a pointer drag — the rest of the row stays free for text selection and the
+With a handle, only the handle starts a pointer drag — the rest of the row stays free for text selection and the
 controls inside it. That holds even when the handle mounts after its row, such as a row that was
 disabled and becomes editable: the row's drag source is rebuilt around the handle as it is now.
 

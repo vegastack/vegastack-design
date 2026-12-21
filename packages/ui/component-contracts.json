@@ -12,25 +12,25 @@
     "evidencePolicy": "Observed fields come from source, registry metadata, docs, and test topology. Unknown/not-applicable values are explicit; no inferred behavior is presented as verified."
   },
   "expectedCounts": {
-    "totalRegistryItems": 984,
-    "components": 372,
+    "totalRegistryItems": 992,
+    "components": 378,
     "animatedIcons": 467,
     "hooks": 17,
-    "blocks": 19,
-    "libs": 41,
+    "blocks": 20,
+    "libs": 42,
     "chartBlocks": 68
   },
   "expectedWaveCounts": {
     "Core controls": 28,
-    "Forms/editing": 64,
-    "Navigation/layout": 31,
+    "Forms/editing": 67,
+    "Navigation/layout": 32,
     "Overlays": 34,
     "Data display": 104,
-    "Content/marketing": 17,
+    "Content/marketing": 19,
     "Shared internals": 9,
     "AI/chat": 85,
     "Hooks": 17,
-    "Block": 19,
+    "Block": 20,
     "Animated icons": 467
   },
   "expectedWaveMembers": {
@@ -128,7 +128,10 @@
       "status-chip",
       "filter-builder",
       "accent-scope",
-      "search-field"
+      "search-field",
+      "settings-capsule",
+      "choice-carousel",
+      "day-toggle-group"
     ],
     "Navigation/layout": [
       "accordion",
@@ -161,7 +164,8 @@
       "list-page-header",
       "scope-tabs",
       "place-tree",
-      "top-bar"
+      "top-bar",
+      "settings-account-card"
     ],
     "Overlays": [
       "action-bar",
@@ -322,7 +326,9 @@
       "status-line",
       "terminal",
       "truncated-text",
-      "video-player"
+      "video-player",
+      "connect-notice",
+      "marquee"
     ],
     "Shared internals": [
       "data-table-parts",
@@ -460,7 +466,8 @@
       "make-01",
       "feature-intro-01",
       "get-app-01",
-      "start-page-01"
+      "start-page-01",
+      "download-01"
     ],
     "Animated icons": "packages/ui/animated-icon-sources.json"
   },
@@ -7785,14 +7792,21 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Brand Logo",
-      "summary": "A provider, tool or connected app named by its own logo (ICO-11): the official mark from its brand kit, unaltered, the kit's light or dark file by theme, where the kit permits it; else the provider's site icon through the host's favicon route; else its first letter on the muted tile; decorative beside its name or an image named by label. Server-safe; the site icon's load check is a client leaf.",
+      "summary": "A provider, tool or connected app named by its own logo (ICO-11): its official mark where its kit allows it, unaltered, light and dark, each loaded only where it is drawn; else the provider's site icon through the host's favicon route; else its first letter. Server-safe; the site icon's load check is a client leaf.",
       "status": "stable",
       "since": "0.60.3",
       "family": "display",
       "wave": "Data display",
       "sourceFiles": [
         "packages/ui/registry/ui/brand-logo.tsx",
-        "packages/ui/registry/ui/brand-logo-client.tsx"
+        "packages/ui/registry/ui/brand-logo-client.tsx",
+        "packages/ui/registry/ui/brand-mark-image.tsx",
+        "packages/ui/registry/ui/brand-marks/github.tsx",
+        "packages/ui/registry/ui/brand-marks/google.tsx",
+        "packages/ui/registry/ui/brand-marks/microsoft.tsx",
+        "packages/ui/registry/ui/brand-marks/openai.tsx",
+        "packages/ui/registry/ui/brand-marks/openrouter.tsx",
+        "packages/ui/registry/ui/brand-marks/slack.tsx"
       ],
       "publicSymbols": [
         {
@@ -7880,6 +7894,87 @@
         {
           "name": "brandSource",
           "kind": "function",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMarkImage",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "BrandMarkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GithubMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "GoogleMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MicrosoftMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenaiMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "OpenrouterMark",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/brand-logo.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SlackMark",
+          "kind": "component",
           "source": "packages/ui/registry/ui/brand-logo.tsx",
           "ref": {
             "status": "not-applicable",
@@ -18124,7 +18219,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/checkbox",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "lucide-react@^1.47.0",
@@ -18641,6 +18736,145 @@
             {
               "name": "data-slot",
               "values": ["choice-card", "choice-card-icon"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppChoiceCarousel",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "choice-carousel",
+      "title": "Choice Carousel",
+      "summary": "A few looks to choose between, each a small picture with its name under it, as one radio group that scrolls when it doesn't fit. ThemePreview draws the System, Light and Dark pictures.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/choice-carousel.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ChoiceCarousel",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChoiceCarouselOption",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChoiceCarouselProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThemePreview",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ThemePreviewProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/choice-carousel.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": [
+            "unchecked",
+            "checked",
+            "disabled",
+            "keyboard",
+            "scrolling"
+          ],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["radiogroup", "named-by-label", "keyboard"],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "checked", "focus"],
+          "evidence": "packages/ui/registry/ui/choice-carousel.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Colour transitions only; the row scrolls natively with a snap."
+        }
+      },
+      "docsSlug": "/docs/components/choice-carousel",
+      "previewModule": "choice-carousel",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@base-ui/react@^1.6.0",
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "ChoiceCarousel": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "choice-carousel",
+                "choice-carousel-check",
+                "choice-carousel-option",
+                "choice-carousel-preview"
+              ]
             }
           ],
           "cssVariables": []
@@ -20002,7 +20236,8 @@
         "@vegastack/kbd",
         "@vegastack/use-announcer",
         "@vegastack/use-platform",
-        "@vegastack/shortcut-keys"
+        "@vegastack/shortcut-keys",
+        "@vegastack/server-label"
       ],
       "npmDependencies": [
         "cmdk@^1.1.1",
@@ -25005,6 +25240,105 @@
                 "date-range-picker-content",
                 "date-range-picker-trigger"
               ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppDayToggleGroup",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "day-toggle-group",
+      "title": "Day Toggle Group",
+      "summary": "Days of the week as seven chips, the chosen ones filled. A day is its ISO number, 1 for Monday to 7 for Sunday; names come from the reader's language.",
+      "family": "form",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/day-toggle-group.tsx"],
+      "publicSymbols": [
+        {
+          "name": "DayToggleGroup",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/day-toggle-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DayToggleGroupProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/day-toggle-group.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["unpressed", "pressed", "disabled", "keyboard"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-group", "full-day-names", "keyboard"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "pressed", "focus"],
+          "evidence": "packages/ui/registry/ui/day-toggle-group.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "Colour transitions only."
+        }
+      },
+      "docsSlug": "/docs/components/day-toggle-group",
+      "previewModule": "day-toggle-group",
+      "registryDependencies": ["@vegastack/toggle-group"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "DayToggleGroup": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["day-toggle-group"]
             }
           ],
           "cssVariables": []
@@ -30019,7 +30353,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/field",
-      "registryDependencies": ["@vegastack/label", "@vegastack/separator"],
+      "registryDependencies": [
+        "@vegastack/label",
+        "@vegastack/separator",
+        "@vegastack/server-label"
+      ],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "class-variance-authority@^0.7.1",
@@ -34734,7 +35072,7 @@
       },
       "registryType": "registry:ui",
       "title": "Meter",
-      "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it.",
+      "summary": "An allowance or quota and how much of it is used: the amount, of the limit, a role=meter bar toned by the allowance thresholds (attention from 80%, reached at 100%), Over the limit in words, and lines under it. MeterRow is the same as one row of a settings card.",
       "status": "stable",
       "since": "0.149.0",
       "family": "display",
@@ -34767,6 +35105,24 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "MeterRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MeterRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/meter.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -34782,7 +35138,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "attention", "reached", "over"],
+          "values": ["default", "attention", "reached", "over", "row"],
           "evidence": "packages/ui/registry/ui/meter.tsx"
         },
         "accessibility": {
@@ -34845,6 +35201,23 @@
             }
           ],
           "cssVariables": []
+        },
+        "MeterRow": {
+          "attributes": [
+            {
+              "name": "data-divided",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["meter-fill", "meter-row"]
+            },
+            {
+              "name": "data-tone",
+              "values": []
+            }
+          ],
+          "cssVariables": ["--meter"]
         }
       }
     },
@@ -38325,7 +38698,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/input",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -46987,6 +47360,8 @@
         "list": "Options",
         "rename": "Rename",
         "colour": "Colour",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
         "deactivate": "Deactivate",
         "activate": "Activate",
         "merge": "Merge into…",
@@ -52068,7 +52443,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/radio-group",
-      "registryDependencies": ["@vegastack/field"],
+      "registryDependencies": ["@vegastack/field", "@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -58614,7 +58989,7 @@
       "phone": "AppSettingsSection",
       "registryType": "registry:ui",
       "title": "Settings Row",
-      "summary": "A borders-only settings layout — titled sections, bordered cards, label-plus-control rows whose controls share one width and right edge (controlSize), and a settings × channels switch matrix with its column names once.",
+      "summary": "Settings as titled sections of cards: label-plus-control rows on one right edge with inset dividers, inline label rows, whole rows that open a page or act (destructive in red), a footnote under a section, a loading card, and a settings × channels switch matrix.",
       "status": "stable",
       "since": "0.1.0",
       "family": "layout",
@@ -58732,11 +59107,45 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "SettingsCardSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsCardSkeletonProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/settings-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "layout",
+            "values": ["default", "inline"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `layout` prop"
+          },
+          {
+            "name": "tone",
+            "values": ["default", "destructive"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `tone` prop"
+          },
+          {
+            "name": "affordance",
+            "values": ["chevron", "menu", "none"],
+            "evidence": "packages/ui/registry/ui/settings-row.tsx: the `affordance` prop"
+          }
+        ],
         "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
       },
       "sizes": {
@@ -58752,7 +59161,7 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["default", "read-only"],
+          "values": ["default", "read-only", "press", "loading", "swap"],
           "evidence": "Observed from branches, state attributes, and inline source contract."
         },
         "accessibility": {
@@ -58785,8 +59194,13 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/settings-row",
-      "registryDependencies": ["@vegastack/card", "@vegastack/switch"],
+      "registryDependencies": [
+        "@vegastack/card",
+        "@vegastack/skeleton",
+        "@vegastack/switch"
+      ],
       "npmDependencies": [
+        "lucide-react@^1.47.0",
         "@vegastack/design@^0.45.0",
         "@vegastack/design-tokens@^0.45.0"
       ],
@@ -58813,6 +59227,7 @@
                 "settings-section-actions",
                 "settings-section-content",
                 "settings-section-description",
+                "settings-section-footnote",
                 "settings-section-grid",
                 "settings-section-header",
                 "settings-section-title"
@@ -58850,20 +59265,43 @@
               "values": []
             },
             {
+              "name": "data-divided",
+              "values": [""]
+            },
+            {
+              "name": "data-layout",
+              "values": ["inline"]
+            },
+            {
+              "name": "data-press",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
               "values": [
                 "settings-row",
+                "settings-row-affordance",
+                "settings-row-body",
                 "settings-row-control",
                 "settings-row-description",
                 "settings-row-label",
+                "settings-row-lead",
                 "settings-row-meta"
               ]
+            },
+            {
+              "name": "data-tone",
+              "values": []
             }
           ],
           "cssVariables": []
         },
         "SettingsMatrix": {
           "attributes": [
+            {
+              "name": "data-divided",
+              "values": [""]
+            },
             {
               "name": "data-slot",
               "values": [
@@ -58878,12 +59316,200 @@
             },
             {
               "name": "data-surface",
-              "values": [""]
+              "values": ["flat"]
             }
           ],
           "cssVariables": ["--settings-matrix-columns"]
         }
       }
+    },
+    {
+      "phone": "AppSettingsSection",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "settings-capsule",
+      "title": "Settings Capsule",
+      "summary": "A settings group of one row, with round ends: Sign out, Delete account, a status line. A SettingsCard with the overlay corner.",
+      "family": "layout",
+      "wave": "Forms/editing",
+      "sourceFiles": ["packages/ui/registry/ui/settings-capsule.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SettingsCapsule",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-capsule.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsCapsuleProps",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/settings-capsule.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "press"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover"],
+          "evidence": "packages/ui/registry/ui/settings-capsule.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "No motion of its own; the row's hover fill is a colour transition."
+        }
+      },
+      "docsSlug": "/docs/components/settings-capsule",
+      "previewModule": "settings-capsule",
+      "registryDependencies": ["@vegastack/settings-row"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "SettingsCapsule": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["settings-capsule"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppSettingsAccountCard",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "settings-account-card",
+      "title": "Settings Account Card",
+      "summary": "Who is signed in, at the top of the settings column: avatar, name and email (or the workspace), one row that opens the profile and shows when it is the open page.",
+      "family": "navigation",
+      "wave": "Navigation/layout",
+      "sourceFiles": ["packages/ui/registry/ui/settings-account-card.tsx"],
+      "publicSymbols": [
+        {
+          "name": "SettingsAccountCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/settings-account-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SettingsAccountCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/settings-account-card.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["default", "active"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["link", "aria-current"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "hover", "selected", "truncated"],
+          "evidence": "packages/ui/registry/ui/settings-account-card.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "A colour transition on hover only."
+        }
+      },
+      "docsSlug": "/docs/components/settings-account-card",
+      "previewModule": "settings-account-card",
+      "registryDependencies": ["@vegastack/person-avatar"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {}
     },
     {
       "registryType": "registry:ui",
@@ -65230,7 +65856,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/switch",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -68158,7 +68784,7 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/textarea",
-      "registryDependencies": [],
+      "registryDependencies": ["@vegastack/server-label"],
       "npmDependencies": [
         "@base-ui/react@^1.6.0",
         "@vegastack/design@^0.45.0",
@@ -70194,8 +70820,14 @@
         }
       ],
       "variants": {
-        "status": "not-applicable-or-inherited",
-        "dimensions": [],
+        "status": "observed",
+        "dimensions": [
+          {
+            "name": "position",
+            "values": ["end", "middle"],
+            "evidence": "packages/ui/registry/ui/truncated-text.tsx: the `position` prop"
+          }
+        ],
         "rationale": "No explicit local CVA or string-union variant dimension observed; structure or inherited props define the surface."
       },
       "sizes": {
@@ -71521,7 +72153,7 @@
       "phone": "n/a",
       "registryType": "registry:ui",
       "title": "Connection Icon",
-      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, a custom MCP server) on a 16px or 20px tile: a built-in's provider BrandLogo (official mark, else site icon), a custom one's site icon through the host's favicon route (iconUrl), MCP's logo or a plug when there is none or it fails; decorative. Server-safe.",
+      "summary": "A connected app's logo by its connection key (Gmail, Slack, GitHub, Microsoft 365, an AI app, a custom MCP server): a built-in's official mark where its kit allows it, else its site icon; a custom one's site icon, MCP's or a plug when there is none. Server-safe.",
       "status": "stable",
       "since": "0.159.0",
       "family": "display",
@@ -79650,6 +80282,110 @@
       }
     },
     {
+      "phone": "n/a",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "connect-notice",
+      "title": "Connect Notice",
+      "summary": "The one page of every connect flow: two marks joined by a dotted line (or a drawing), a serif title that reads as the question or the outcome, one line, what it covers, and full-width actions.",
+      "family": "feedback",
+      "wave": "Content/marketing",
+      "sourceFiles": ["packages/ui/registry/ui/connect-notice.tsx"],
+      "publicSymbols": [
+        {
+          "name": "ConnectNotice",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/connect-notice.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ConnectNoticeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/connect-notice.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["ask", "done", "art", "single-mark"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["heading", "decorative-marks"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/ui/connect-notice.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "No motion of its own; a drawing may draw itself on once."
+        }
+      },
+      "docsSlug": "/docs/components/connect-notice",
+      "previewModule": "connect-notice",
+      "registryDependencies": ["@vegastack/logo", "@vegastack/vegastack-mark"],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "ConnectNotice": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": [
+                "connect-notice",
+                "connect-notice-actions",
+                "connect-notice-art",
+                "connect-notice-body"
+              ]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
+    },
+    {
       "name": "record-menu",
       "phone": "n/a",
       "registryType": "registry:ui",
@@ -82500,7 +83236,7 @@
       "phone": "AppIllustration",
       "registryType": "registry:ui",
       "title": "Illustration",
-      "summary": "VegaStack's hand-drawn illustrations: ten sketches for empty states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour.",
+      "summary": "VegaStack's hand-drawn illustrations: fourteen sketches for empty and end states, four check-in drawings and three thread drawings, one ink and one accent in a tag hue or the agent's colour; `animate` draws one on or erases it, once.",
       "status": "preview",
       "since": "0.183.0",
       "family": "display",
@@ -82597,8 +83333,8 @@
       "states": {
         "behavior": {
           "status": "observed",
-          "values": ["static"],
-          "evidence": "packages/ui/registry/ui/illustration.tsx: a still drawing; the sketch wobble is a still filter"
+          "values": ["still", "draw", "erase"],
+          "evidence": "packages/ui/registry/ui/illustration.test.tsx: still by default; animate runs once and reports its end"
         },
         "accessibility": {
           "status": "observed",
@@ -82617,11 +83353,19 @@
         "rationale": "Fixed-size part; its container lays it out."
       },
       "motion": {
-        "status": "not-applicable",
-        "mechanisms": [],
+        "status": "observed",
+        "mechanisms": [
+          "css keyed run: motion-draw / motion-erase (the clip and the drawing translate against each other; nothing repaints)"
+        ],
         "reducedMotion": {
-          "status": "not-applicable",
-          "rationale": "No component-owned motion mechanism."
+          "status": "covered",
+          "rationale": "base.css MOT-5 settles both at once: draw shows the finished drawing, erase hides it, and onAnimateEnd still fires."
+        },
+        "spec": {
+          "draw": "animate=\"draw\", once on appearance, never on a re-render: uncovered from the start edge over duration-draw (800ms) on motion-ease-standard, then at rest.",
+          "erase": "animate=\"erase\", once on exit: covered back to the start edge over duration-draw-exit (400ms) on motion-ease-exit, and stays hidden; the caller takes it out in onAnimateEnd.",
+          "phone": "AppIllustration twin: the same two transforms, DesignMotion.drawMs / drawExitMs; MediaQuery.disableAnimations lands on the end state at once.",
+          "never": "no loop, no bounce, no layout shift; the drawing stays aria-hidden"
         }
       },
       "engines": [],
@@ -82633,7 +83377,7 @@
       ],
       "coverage": {
         "source": "required",
-        "test": "none",
+        "test": "invariants",
         "docs": "required",
         "navigation": "required",
         "preview": "required",
@@ -82643,6 +83387,10 @@
       "dataAttributes": {
         "Illustration": {
           "attributes": [
+            {
+              "name": "data-animate",
+              "values": []
+            },
             {
               "name": "data-family",
               "values": []
@@ -82657,12 +83405,17 @@
             },
             {
               "name": "data-slot",
-              "values": ["illustration"]
+              "values": ["illustration", "illustration-motion"]
             }
           ],
           "cssVariables": []
         }
-      }
+      },
+      "invariants": [
+        "A still drawing passes no event handler, so a server component can render it",
+        "animate keeps the drawing's size and aria-hidden and calls onAnimateEnd once per run, also erase after a finished draw"
+      ],
+      "testFiles": ["packages/ui/registry/ui/illustration.test.tsx"]
     },
     {
       "name": "project-ring",
@@ -84474,6 +85227,109 @@
             }
           ],
           "cssVariables": []
+        }
+      }
+    },
+    {
+      "phone": "AppMarquee",
+      "status": "stable",
+      "since": "0.184.0",
+      "registryType": "registry:ui",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "marquee",
+      "title": "Marquee",
+      "summary": "A row that drifts slowly and never ends, for the apps you can connect. It stops under the pointer, the focus and off screen; under reduced motion it is one wrapped, still row.",
+      "family": "marketing",
+      "wave": "Content/marketing",
+      "sourceFiles": ["packages/ui/registry/ui/marquee.tsx"],
+      "publicSymbols": [
+        {
+          "name": "Marquee",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/marquee.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "MarqueeProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/marquee.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["moving", "paused", "offscreen", "reduced-motion"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["pause-on-hover-and-focus", "copy-hidden-and-inert"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "reduced-motion"],
+          "evidence": "packages/ui/registry/ui/marquee.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-animation"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "One transform loop; paused under the pointer, the focus and off screen."
+        }
+      },
+      "docsSlug": "/docs/components/marquee",
+      "previewModule": "marquee",
+      "registryDependencies": [],
+      "npmDependencies": [
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
+      "dataAttributes": {
+        "Marquee": {
+          "attributes": [
+            {
+              "name": "data-copy",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": ["marquee", "marquee-run", "marquee-track"]
+            }
+          ],
+          "cssVariables": ["--marquee-seconds"]
         }
       }
     }
@@ -92093,6 +92949,167 @@
         "vrt": "required"
       },
       "previewModule": "get-app-01",
+      "dataAttributes": {},
+      "status": "deprecated"
+    },
+    {
+      "registryType": "registry:block",
+      "engines": [],
+      "coverage": {
+        "source": "required",
+        "test": "none",
+        "docs": "required",
+        "navigation": "required",
+        "preview": "required",
+        "vrt": "required"
+      },
+      "name": "download-01",
+      "title": "Download 01",
+      "summary": "The public download page: a moving hero that leads with the visitor's platform and one large button, every platform on two cards, a QR code, and a link by email for signed-in people.",
+      "family": "starter-block",
+      "wave": "Block",
+      "sourceFiles": [
+        "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+        "packages/ui/registry/blocks/download-01/components/email-link.tsx",
+        "packages/ui/registry/blocks/download-01/components/app-picture.tsx",
+        "packages/ui/registry/blocks/download-01/page.tsx"
+      ],
+      "publicSymbols": [
+        {
+          "name": "AppPicture",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "AppPictureProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DownloadPage",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "DownloadPageProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailLink",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "EmailLinkProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "Page",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PlatformRow",
+          "kind": "component",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PlatformRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/blocks/download-01/components/download-page.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One look."
+      },
+      "sizes": {
+        "status": "not-applicable",
+        "dimensions": [],
+        "rationale": "One size."
+      },
+      "states": {
+        "behavior": {
+          "status": "observed",
+          "values": ["signed-in", "signed-out", "sending", "sent", "error"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["semantic-html", "status-message"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        },
+        "visual": {
+          "status": "observed",
+          "values": ["light", "dark", "narrow"],
+          "evidence": "packages/ui/registry/blocks/download-01/components/download-page.tsx"
+        }
+      },
+      "responsive": {
+        "status": "observed",
+        "risks": ["narrow-container"],
+        "rationale": "Fits a 320px container: text truncates or wraps, rows scroll or stack."
+      },
+      "motion": {
+        "status": "observed",
+        "mechanisms": ["css-transition"],
+        "reducedMotion": {
+          "status": "observed",
+          "rationale": "The hero's own drift pauses off screen and under reduced motion."
+        }
+      },
+      "docsSlug": "/docs/blocks/download-01",
+      "previewModule": "download-01",
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/hero-surface",
+        "@vegastack/kbd",
+        "@vegastack/qr-code"
+      ],
+      "npmDependencies": [
+        "lucide-react@^1.47.0",
+        "@vegastack/design@^0.45.0",
+        "@vegastack/design-tokens@^0.45.0"
+      ],
       "dataAttributes": {}
     }
   ],
@@ -92764,6 +93781,60 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
+        },
+        {
+          "name": "CHART_CURRENCY_CHARS",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "CHART_CURRENCY_ERROR",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartCurrencyFormat",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFormat",
+          "kind": "type",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "chartFormatName",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "isChartCurrencyFormat",
+          "kind": "constant",
+          "source": "packages/ui/registry/lib/chart-check.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -93138,6 +94209,24 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "ChartCurrencyFormat",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ChartFormat",
+          "kind": "component",
+          "source": "packages/ui/registry/lib/chart-spec.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -93825,6 +94914,15 @@
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "formatCurrency",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/chart-format.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
         }
       ],
@@ -95157,6 +96255,110 @@
         "Column resize steps and clamps by keyboard and commits once on drag release; summary picker reports changes"
       ],
       "testFiles": ["packages/ui/registry/ui/data-table-parts.test.tsx"],
+      "coverage": {
+        "source": "required",
+        "test": "invariants",
+        "docs": "shared-guide-only",
+        "navigation": "exempt",
+        "preview": "exempt",
+        "vrt": "exempt"
+      }
+    },
+    {
+      "name": "server-label",
+      "registryType": "registry:lib",
+      "title": "Server Label",
+      "summary": "A control's accessible name before hydration: the label ids a Field and a Label write at render, and the hook that points a Base UI control at them until Base UI reads its label.",
+      "family": "lib",
+      "wave": "Libs",
+      "sourceFiles": ["packages/ui/registry/lib/server-label.ts"],
+      "publicSymbols": [
+        {
+          "name": "FieldScopeContext",
+          "kind": "component-constant",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "useHydrated",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "useServerLabel",
+          "kind": "function",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Hooks and contexts render nothing and take no ref."
+          }
+        },
+        {
+          "name": "FieldScope",
+          "kind": "interface",
+          "source": "packages/ui/registry/lib/server-label.ts",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
+      "variants": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no variant surface."
+      },
+      "sizes": {
+        "status": "not-applicable-or-inherited",
+        "dimensions": [],
+        "rationale": "A data/recipe module renders nothing and has no size scale."
+      },
+      "motion": {
+        "status": "not-applicable",
+        "mechanisms": [],
+        "reducedMotion": {
+          "status": "not-applicable",
+          "rationale": "No component-owned motion mechanism observed."
+        }
+      },
+      "engines": [],
+      "registryDependencies": [],
+      "docsSlug": "/docs/guides/components",
+      "states": {
+        "behavior": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "Returns props; renders nothing."
+        },
+        "accessibility": {
+          "status": "observed",
+          "values": ["named-before-hydration"],
+          "evidence": "aria-labelledby to the label ids Label and FieldLabel write at render, until hydrated."
+        },
+        "visual": {
+          "status": "not-applicable",
+          "values": ["not-applicable"],
+          "evidence": "No DOM of its own."
+        }
+      },
+      "responsive": {
+        "status": "not-applicable",
+        "risks": [],
+        "rationale": "No DOM of its own; consumers own layout."
+      },
+      "npmDependencies": [],
+      "invariants": [
+        "Before hydration a checkbox, switch, radio, input or textarea in a Field or beside a Label names itself by an id the server wrote",
+        "After hydration it adds nothing, and Base UI's own naming stands"
+      ],
+      "testFiles": ["packages/ui/registry/lib/server-label.test.tsx"],
       "coverage": {
         "source": "required",
         "test": "invariants",

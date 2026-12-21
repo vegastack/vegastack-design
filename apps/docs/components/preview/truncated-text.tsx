@@ -155,3 +155,20 @@ export function tableCellText(): ReactNode {
     </Wrapper>
   );
 }
+
+/** The cut in the middle: an address keeps its domain, a file its extension. */
+export function truncatedTextMiddle(): ReactNode {
+  return (
+    <Wrapper>
+      <div className="flex w-40 flex-col gap-2 text-sm">
+        <TruncatedText position="middle">
+          manoj.kumar.operations@aster.in
+        </TruncatedText>
+        <TruncatedText position="middle">
+          Halo quotation, final, signed by everyone.pdf
+        </TruncatedText>
+        <TruncatedText position="middle">mk@aster.in</TruncatedText>
+      </div>
+    </Wrapper>
+  );
+}

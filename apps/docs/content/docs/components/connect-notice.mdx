@@ -1,0 +1,87 @@
+---
+title: Connect Notice
+description: "The one page of every connect flow: the marks, the question, the actions."
+audience: public
+registry: connect-notice
+status: stable
+since: 0.184.0
+a11y: one heading, decorative marks
+preview: connectNotice
+---
+
+## Install
+
+<InstallSteps name="connect-notice" />
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button";
+import { ConnectNotice } from "@/components/ui/connect-notice";
+
+<ConnectNotice
+  to={{ provider: "claude", name: "Claude" }}
+  title="Allow Claude to use VegaStack?"
+  description="Signed in as mk@aster.in in Aster."
+  primary={<Button size="lg">Allow</Button>}
+  secondary={
+    <Button size="lg" variant="ghost">
+      Cancel
+    </Button>
+  }
+/>;
+```
+
+An app asking for access, the desktop app's sign-in hand-off, connecting an account, a link that
+expired. The title is the question or the outcome. `from` is VegaStack's own mark unless you pass
+another; `to` is the app. `children` holds what the connection covers.
+
+<ComponentPreview
+  name="connectNotice"
+  file="components/preview/connect-notice.tsx"
+/>
+
+## Anatomy
+
+<Anatomy name="connect-notice" />
+
+## Examples
+
+### Outcome
+
+After the choice: one action back, and a quiet line.
+
+<ComponentPreview
+  name="connectNoticeDone"
+  file="components/preview/connect-notice.tsx"
+/>
+
+### Drawing
+
+`art` replaces the marks when there is nothing to join: an expired link, a cancelled or failed sign-in.
+
+<ComponentPreview
+  name="connectNoticeExpired"
+  file="components/preview/connect-notice.tsx"
+/>
+
+## API Reference
+
+<ApiTable
+  path="../../packages/ui/registry/ui/connect-notice.tsx"
+  name="ConnectNoticeProps"
+/>
+
+## Accessibility
+
+- One heading (`titleAs`, an `h1` by default); the marks and the drawing are decorative, so the title names the app.
+- The actions are full width, primary first in the reading and focus order.
+
+<StatesTested name="connect-notice" />
+
+## Do / Don't
+
+<DoDont
+  do="Ask the question in the title: “Allow Claude to use VegaStack?”"
+  dont="Add a second primary action, or tell people to close the tab."
+/>

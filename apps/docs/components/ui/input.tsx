@@ -1,9 +1,13 @@
-// @vegastack input@0.183.0 sha256-bvzKPd7I3RZrYOchMehKm2bUMHOaV2WUqvWyL713ioA=
+// @vegastack input@0.183.0 sha256-bPNoPS3dlKViYjLZaTHbF3h9a6LatLSzjVFipaxhLQ4=
+
+"use client";
 
 import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@vegastack/design";
+
+import { useServerLabel } from "@/lib/server-label";
 
 const inputVariants = cva(
   [
@@ -92,6 +96,8 @@ function Input({
             "data-lpignore": "true",
             "data-bwignore": "",
           })}
+      // A11Y-16: named on the server too, before Base UI reads the label.
+      {...useServerLabel(props)}
       type={type}
       data-slot="input"
       data-variant={variant ?? "default"}

@@ -445,6 +445,235 @@
       ]
     },
     {
+      "name": "a currency column, in fractions of its own units",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "cost",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": {
+              "kind": "currency",
+              "currency": "INR"
+            }
+          },
+          {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 1,
+            "cost": 1.25
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "two currencies on one axis",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "cost",
+          "compare": {
+            "field": "stored"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": {
+              "kind": "currency",
+              "currency": "INR"
+            }
+          },
+          {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": {
+              "kind": "currency",
+              "currency": "USD"
+            }
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "spec"
+      ]
+    },
+    {
+      "name": "a currency without its code",
+      "payload": {
+        "spec": {
+          "version": 1,
+          "kind": "line",
+          "title": "Tasks assigned each day",
+          "summary": "39 tasks in January, 6 on the busiest day.",
+          "x": "day",
+          "xFormat": "date:day",
+          "y": "assigned",
+          "compare": {
+            "field": "previous",
+            "label": "Previous 31 days"
+          },
+          "format": {
+            "kind": "currency"
+          }
+        },
+        "columns": [
+          {
+            "field": "day",
+            "label": "Day",
+            "type": "date"
+          },
+          {
+            "field": "assigned",
+            "label": "Assigned",
+            "type": "number"
+          },
+          {
+            "field": "previous",
+            "label": "Previous",
+            "type": "number"
+          },
+          {
+            "field": "cost",
+            "label": "Provider cost",
+            "type": "number",
+            "format": "usd"
+          },
+          {
+            "field": "stored",
+            "label": "Stored",
+            "type": "number",
+            "format": "bytes"
+          },
+          {
+            "field": "person",
+            "label": "Person",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          {
+            "day": "2027-01-01",
+            "assigned": 2,
+            "previous": 1
+          },
+          {
+            "day": "2027-01-02",
+            "assigned": 0,
+            "previous": null
+          }
+        ],
+        "meta": {
+          "basis": "measured",
+          "source": "Tasks · Assigned to you",
+          "range": {
+            "from": "2027-01-01",
+            "to": "2027-01-31"
+          }
+        }
+      },
+      "issues": [
+        "spec.format"
+      ]
+    },
+    {
       "name": "an impossible day",
       "payload": {
         "spec": {

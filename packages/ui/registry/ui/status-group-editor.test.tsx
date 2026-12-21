@@ -76,6 +76,9 @@ test("a group's last status cannot be deleted; a single group has no Add and no 
     triage.getByRole("button", { name: /Add status/ }).elements(),
   ).toHaveLength(0);
   await screen.getByRole("button", { name: "Actions for Triage" }).click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Rename" }))
+    .toBeVisible();
   expect(
     screen.getByRole("menuitem", { name: "Delete" }).elements(),
   ).toHaveLength(0);
@@ -83,6 +86,9 @@ test("a group's last status cannot be deleted; a single group has no Add and no 
 
   // A locked status has no Delete; the other status of a two-status group can be deleted.
   await screen.getByRole("button", { name: "Actions for In progress" }).click();
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Rename" }))
+    .toBeVisible();
   expect(
     screen.getByRole("menuitem", { name: "Delete" }).elements(),
   ).toHaveLength(0);

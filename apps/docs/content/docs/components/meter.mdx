@@ -26,15 +26,28 @@ then reached at 100%. Past the limit the bar stays full and says **Over the limi
 
 <ComponentPreview name="meter" file="components/preview/meter.tsx" />
 
+## Anatomy
+
+<Anatomy name="meter" />
+
 ## Examples
 
 ### Fine, attention and over the limit
 
 The preview above shows the three: under 80% in the success tone, from 80% in the warning tone, and past the limit full, in the danger tone, with "Over the limit" written beside the amount.
 
+### In a settings card
+
+`MeterRow` is one row of a `SettingsCard`: the label, the amount in words, a thin bar that fills once
+(blue, amber from 80%, red at 100%), and a line under it. `lead` takes an avatar or a `Logo`.
+
+<ComponentPreview name="meterRow" file="components/preview/meter.tsx" />
+
 ## API Reference
 
 <ApiTable path="../../packages/ui/registry/ui/meter.tsx" name="MeterProps" />
+
+<ApiTable path="../../packages/ui/registry/ui/meter.tsx" name="MeterRowProps" />
 
 ## Accessibility
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chartChange, formatUsd } from "./chart-format";
+import { chartChange, formatChartValue, formatUsd } from "./chart-format";
 
 test("money reads in whole cents, under a cent as < $0.01; a change below the display precision is no change", () => {
   expect(formatUsd(0)).toBe("$0.00");
@@ -34,4 +34,25 @@ test("money reads in whole cents, under a cent as < $0.01; a change below the di
     text: "↑ $1.21",
   });
   expect(chartChange(31, 22, "number").text).toBe("↑ 9");
+});
+
+test("a currency reads in its own units, compact from 10,000 as a number is; a code Intl refuses never throws", () => {
+  const read = (value: number, currency: string, compact = false) =>
+    formatChartValue(value, { kind: "currency", currency }, { compact });
+  expect(read(1234.5, "USD")).toBe("$1,234.50");
+  expect(read(182_400, "USD")).toBe("$182,400");
+  expect(read(182_400, "USD", true)).toBe("$182.4K");
+  expect(read(9_999, "USD", true)).toBe("$9,999");
+  expect(read(1_250_000, "INR", true)).toBe("₹1.3M");
+  expect(read(1234.5, "JPY")).toBe("¥1,235");
+  expect(read(-1.5, "EUR")).toBe("-€1.50");
+  expect(read(1000.001, "USD")).toBe("$1,000");
+  expect(read(-0.001, "USD")).toBe("$0");
+  // "US$" and "" make Intl throw; an unlisted code is written out.
+  expect(read(1234, "US$")).toBe("1,234 US$");
+  expect(read(1234, "")).toBe("1,234");
+  expect(read(1234, "ZZZ")).toContain("1,234");
+  const usd = { kind: "currency", currency: "USD" } as const;
+  expect(chartChange(1200, 1000, usd).text).toBe("↑ $200");
+  expect(chartChange(1000.001, 1000, usd).text).toBe("No change");
 });

@@ -1,4 +1,4 @@
-// @vegastack radio-group@0.183.0 sha256-WiJ4gYRyeqGjA3x/IiYo1G4mfFmbkOaCKrmZ1k9XIUU=
+// @vegastack radio-group@0.183.0 sha256-uYDJgkRqlKDsWNHcxgzfoSarsVD483ZWU0MgPSmnWBw=
 
 "use client";
 
@@ -7,6 +7,7 @@ import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { useFieldScope } from "@/components/ui/field";
+import { useServerLabel } from "@/lib/server-label";
 
 // API-26: the Field a `RadioGroup` sits in names the GROUP. Base UI also hands that Field's label
 // to every radio item, so each item would answer to the group's name; an item keeps its own name
@@ -31,8 +32,11 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
   const itemField = useFieldScope();
   // Same Field as the group: that Field's label is the group's, not this item's.
   const sharedField = groupField !== false && groupField === itemField;
+  const serverLabel = useServerLabel(props);
   return (
     <RadioPrimitive.Root
+      // A11Y-16: named on the server too, before Base UI reads the label.
+      {...serverLabel}
       // Base UI resolves the item's `aria-labelledby` from the Field label after the props it is
       // given, so the shared-Field case drops it at render time instead.
       {...(sharedField

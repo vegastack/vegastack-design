@@ -27,9 +27,8 @@ import { Logo } from "@/components/ui/logo";
 <Logo provider="slack" name="Slack" size={28} aria-hidden />;
 ```
 
-`Logo` names a company or a provider by its own logo. A `provider` draws its official mark where
-its brand kit allows it (see [`BrandLogo`](/docs/components/brand-logo) › Provenance), else its site
-icon. A company draws its stored logo (`src`), else its site's icon through the host app's favicon
+`Logo` names a company or a provider by its own logo. A `provider` draws its official mark (see
+[`BrandLogo`](/docs/components/brand-logo) › Provenance), else its site icon. A company draws its stored logo (`src`), else its site's icon through the host app's favicon
 route (`/api/favicon?site=<domain>`). Logos sit on a white plate with a hairline inset ring, so a
 transparent icon reads on any surface; in dark the plate is dimmed a little and ringed in light.
 

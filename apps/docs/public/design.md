@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 100495
-      sha256: "6e20f31308e4490e77feb2abaa30fcf060bdf46030323646af2e43c77a52b666"
+      bytes: 101013
+      sha256: "3edfe0bc2289195078c18f23705b6a92cab395a5fe5211e775ca3b3612ae7b27"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44792
@@ -331,6 +331,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "DS-3.7: a hand-drawn illustration drawing itself on, once (`Illustration`, `animate` draw). Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "DS-3.7: the same drawing erasing itself (`animate` erase); an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -1784,6 +1792,14 @@ themes:
       type: "duration"
       value: "600ms"
       description: "DS-2.6: a done row holds this long before it collapses."
+    duration-draw:
+      type: "duration"
+      value: "800ms"
+      description: "DS-3.7: a hand-drawn illustration drawing itself on, once (`Illustration`, `animate` draw). Pairs with `ease-standard`."
+    duration-draw-exit:
+      type: "duration"
+      value: "400ms"
+      description: "DS-3.7: the same drawing erasing itself (`animate` erase); an exit is never slower than its enter. Pairs with `ease-exit`."
     duration-fast:
       type: "duration"
       value: "150ms"
@@ -3857,10 +3873,10 @@ and its `.vs-marketing` selectors, the marketing tokens and every marketing lint
 One library: **lucide** (functional line icons), the lucide-animated mirrors for motion, and `thesvg`
 for brand glyphs — through `Icon` / `BrandIcon`. A brand named in a list or picker (a model
 provider, a coding tool, a connected app) is a `BrandLogo`, the way integrations pages show one
-(ICO-11): the provider's official mark from its own brand kit, unaltered, in its own colours and
-its kit's light or dark file, where the kit lets an app show it; else the provider's own site icon
-through the host's favicon route; else its first letter. Each mark's source and licence clause sit
-beside it, and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
+(ICO-11): the provider's official mark, unaltered, in its own colours and with its light or dark file,
+where its kit lets an app show it, loaded only where it is drawn; else the provider's own site icon
+through the host's favicon route; else its first letter. Each mark's source and licence clause open its
+own file (`registry/brand-marks/`), and a sign-in button uses the provider's own button assets, never a tile. Icon sizes are ordinary utilities (`size-3`,
 `size-3.5`, `size-4`) sitting on the control tier that carries them; never pass `size`/`width`/
 `height` to a lucide component. Stroke 1.5–2px, always `currentColor`, so an icon inherits text
 colour and every state. Never inline an ad-hoc `<svg>` as an icon, and never mix icon libraries.

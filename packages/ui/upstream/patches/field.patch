@@ -1,6 +1,9 @@
 # component: field
-# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34
+# decisions: A11Y-13, A11Y-8, API-26, COL-12, DOC-1, DOC-2, FOC-13, FOC-12, FOC-16, FOC-6, COL-24, INT-4, BRD-12, COL-27, FOC-17, FRM-18, LAY-34, A11Y-16
 # hunks:
+#   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): each Field's label id is known at render
+#     (`useId`), so a control inside it is named in the server's HTML. The Field's context moves to
+#     `@/lib/server-label` (`FieldScopeContext`), where the controls read it without importing Field.
 #   LAY-34 (DS-2.31): `FieldCounter` is `self-end` under a control and keeps the label row's alignment in a `FieldHeader`.
 #   FRM-18 (Regent operator 16-12-2026, Round 2, via coordinator: "8px, like labels (Recommended)"): `FieldLegend variant="label"`
 #     sits 8px over its group (`data-[variant=label]:mb-2`), the gap `FieldLabel` keeps to its control;
@@ -52,7 +55,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..d38b1a5 100644
+index 8bb6199..a9fd474 100644
 --- a/field.tsx
 +++ b/field.tsx
 @@ -1,11 +1,46 @@
@@ -62,14 +65,7 @@ index 8bb6199..d38b1a5 100644
 -import { useMemo } from "react"
 -import { cva, type VariantProps } from "class-variance-authority"
 -import { cn } from "cn"
-+import {
-+  createContext,
-+  useContext,
-+  useEffect,
-+  useMemo,
-+  useRef,
-+  useState,
-+} from "react";
++import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 +import { cva, type VariantProps } from "class-variance-authority";
 +import { Field as FieldPrimitive } from "@base-ui/react/field";
 +import { cn } from "@vegastack/design";
@@ -79,12 +75,12 @@ index 8bb6199..d38b1a5 100644
 -import { Separator } from "@/components/ui/separator"
 +import { Label } from "@/components/ui/label";
 +import { Separator } from "@/components/ui/separator";
++import { FieldScopeContext, type FieldScope } from "@/lib/server-label";
 +
 +// API-26: the Base UI Field parts need a `Field.Root` above them, and upstream also places these
 +// parts outside one (a FieldDescription in a FieldSet, a FieldLabel wrapping a choice-card Field, a
 +// standalone FieldError). Each part renders its Base UI part only inside a `Field`, and upstream's
 +// plain element everywhere else.
-+const FieldScope = createContext<object | false>(false);
 +
 +/**
 + * The enclosing `Field`'s identity, or `false` outside one. A composite control reads it to tell
@@ -94,12 +90,19 @@ index 8bb6199..d38b1a5 100644
 + * @example
 + * const field = useFieldScope();
 + */
-+function useFieldScope(): object | false {
-+  return useContext(FieldScope);
++function useFieldScope(): FieldScope | false {
++  return useContext(FieldScopeContext);
 +}
 +
 +function FieldPartLabel(props: React.ComponentProps<typeof Label>) {
-+  return <FieldPrimitive.Label render={<Label />} {...props} />;
++  const field = useContext(FieldScopeContext);
++  // A11Y-16: an id known at render, so the server's HTML can name the control by it.
++  const id = props.htmlFor
++    ? `${props.htmlFor}-label`
++    : field
++      ? field.labelId
++      : undefined;
++  return <FieldPrimitive.Label render={<Label />} id={id} {...props} />;
 +}
 +
 +function FieldPartError(props: React.ComponentProps<"div">) {
@@ -138,7 +141,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
-@@ -44,45 +79,53 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+@@ -44,45 +79,56 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-group"
        className={cn(
          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
@@ -196,7 +199,8 @@ index 8bb6199..d38b1a5 100644
 +    "data-invalid"?: boolean | "true" | "false";
 +  }) {
 +  // A stable identity per Field, so `useFieldScope` can tell one Field from another.
-+  const [scope] = useState(() => ({}));
++  const labelId = useId();
++  const scope = useMemo(() => ({ labelId }), [labelId]);
    return (
 -    <div
 +    <FieldPrimitive.Root
@@ -210,13 +214,15 @@ index 8bb6199..d38b1a5 100644
 -    />
 -  )
 +    >
-+      <FieldScope.Provider value={scope}>{children}</FieldScope.Provider>
++      <FieldScopeContext.Provider value={scope}>
++        {children}
++      </FieldScopeContext.Provider>
 +    </FieldPrimitive.Root>
 +  );
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +134,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +137,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -233,7 +239,7 @@ index 8bb6199..d38b1a5 100644
    className,
    ...props
  }: React.ComponentProps<typeof Label>) {
-+  const Root = useContext(FieldScope) ? FieldPartLabel : Label;
++  const Root = useContext(FieldScopeContext) ? FieldPartLabel : Label;
    return (
 -    <Label
 +    <Root
@@ -348,7 +354,7 @@ index 8bb6199..d38b1a5 100644
 +  className,
 +  ...props
 +}: FieldCounterProps) {
-+  const inField = useContext(FieldScope) !== false;
++  const inField = useContext(FieldScopeContext) !== false;
 +  const length = value.length;
 +  const band = counterBand(length, maxLength, threshold);
 +  const remaining = Math.max(0, maxLength - length);
@@ -445,7 +451,7 @@ index 8bb6199..d38b1a5 100644
 +  /** `footnote`: a centred 12px muted line with a small gap above, for form and auth-block footers. */
 +  variant?: "default" | "footnote";
 +}) {
-+  const Root = useContext(FieldScope) ? FieldPrimitive.Description : "p";
++  const Root = useContext(FieldScopeContext) ? FieldPrimitive.Description : "p";
    return (
 -    <p
 +    <Root
@@ -467,7 +473,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +371,7 @@ function FieldSeparator({
+@@ -148,7 +374,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -476,7 +482,7 @@ index 8bb6199..d38b1a5 100644
  }) {
    return (
      <div
-@@ -156,7 +379,7 @@ function FieldSeparator({
+@@ -156,7 +382,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -485,7 +491,7 @@ index 8bb6199..d38b1a5 100644
        )}
        {...props}
      >
-@@ -170,7 +393,7 @@ function FieldSeparator({
+@@ -170,7 +396,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -494,14 +500,14 @@ index 8bb6199..d38b1a5 100644
  }
  
  function FieldError({
-@@ -179,49 +402,54 @@ function FieldError({
+@@ -179,49 +405,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
 -  errors?: Array<{ message?: string } | undefined>
 +  errors?: Array<{ message?: string } | undefined>;
  }) {
-+  const Root = useContext(FieldScope) ? FieldPartError : "div";
++  const Root = useContext(FieldScopeContext) ? FieldPartError : "div";
    const content = useMemo(() => {
      if (children) {
 -      return children
@@ -564,7 +570,7 @@ index 8bb6199..d38b1a5 100644
  }
  
  export {
-@@ -235,4 +463,9 @@ export {
+@@ -235,4 +466,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

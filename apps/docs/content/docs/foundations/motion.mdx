@@ -58,17 +58,18 @@ Sheets, panels and the phone drawer move on springs, not curves (MOT-8); a few m
 loop at a named period. Each is a token on the web (springs as CSS `linear()`) and in Dart
 (`DesignMotion.`, springs as `SpringDescription`).
 
-| Token                                  | Value                                                    | Use                                                                        |
-| -------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `spring-sheet`                         | mass 1, stiffness 420, damping 40                        | a sheet, a side panel or a peek opening (`duration-panel`)                 |
-| `spring-drawer`                        | mass 1, stiffness 360, damping 34; scale 0.92, radius 44 | the phone drawer: the screen slides right and scales                       |
-| `duration-complete-hold`               | 600ms                                                    | a completed row holds, then collapses                                      |
-| `duration-stagger-step`, `stagger-max` | 20ms, 8 items                                            | a list's first load, once ([Choreography](/docs/foundations/choreography)) |
-| `duration-page`, `page-lift`           | 200ms, 4px                                               | a page change: the content only, the shell stays still                     |
-| `hero-period` / `hero-conic-period`    | 18s / 14s                                                | a [hero surface](/docs/foundations/hero-surfaces) drifting                 |
-| `skeleton-period`                      | 1.6s                                                     | the one skeleton shimmer                                                   |
-| `working-shimmer-period`               | 2.4s                                                     | the live step of a working agent                                           |
-| `spin-period` / `breath-period`        | 1s / 2.4s                                                | a spinner, a breathing status                                              |
+| Token                                  | Value                                                    | Use                                                                              |
+| -------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `spring-sheet`                         | mass 1, stiffness 420, damping 40                        | a sheet, a side panel or a peek opening (`duration-panel`)                       |
+| `spring-drawer`                        | mass 1, stiffness 360, damping 34; scale 0.92, radius 44 | the phone drawer: the screen slides right and scales                             |
+| `duration-complete-hold`               | 600ms                                                    | a completed row holds, then collapses                                            |
+| `duration-draw` / `duration-draw-exit` | 800ms / 400ms                                            | an [illustration](/docs/foundations/illustrations) drawing on, once, and erasing |
+| `duration-stagger-step`, `stagger-max` | 20ms, 8 items                                            | a list's first load, once ([Choreography](/docs/foundations/choreography))       |
+| `duration-page`, `page-lift`           | 200ms, 4px                                               | a page change: the content only, the shell stays still                           |
+| `hero-period` / `hero-conic-period`    | 18s / 14s                                                | a [hero surface](/docs/foundations/hero-surfaces) drifting                       |
+| `skeleton-period`                      | 1.6s                                                     | the one skeleton shimmer                                                         |
+| `working-shimmer-period`               | 2.4s                                                     | the live step of a working agent                                                 |
+| `spin-period` / `breath-period`        | 1s / 2.4s                                                | a spinner, a breathing status                                                    |
 
 Every loop is still under reduced motion: a hero shows its resting frame, a skeleton a plain fill.
 

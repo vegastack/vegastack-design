@@ -32,13 +32,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -229,13 +254,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -349,13 +399,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -546,13 +621,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -747,13 +847,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -822,13 +947,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -1024,13 +1174,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -1123,13 +1298,38 @@
             },
             "format": {
               "description": "How the values read; must match the columns' own unit when they declare one",
-              "type": "string",
-              "enum": [
-                "number",
-                "percent",
-                "duration",
-                "bytes",
-                "usd"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "percent",
+                    "duration",
+                    "bytes",
+                    "usd"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^\\r\\n]*$",
+                      "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               ]
             },
             "x": {
@@ -1338,17 +1538,42 @@
             ]
           },
           "format": {
-            "description": "The unit: a number format on a number column, a date format on a date column",
-            "type": "string",
-            "enum": [
-              "number",
-              "percent",
-              "duration",
-              "bytes",
-              "usd",
-              "date:day",
-              "date:week",
-              "date:month"
+            "description": "The unit: a number format or a currency on a number column, a date format on a date column",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "percent",
+                  "duration",
+                  "bytes",
+                  "usd",
+                  "date:day",
+                  "date:week",
+                  "date:month"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "currency"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8,
+                    "pattern": "^[^\\r\\n]*$",
+                    "description": "The ISO 4217 code (\"INR\"); values are in its own units"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "currency"
+                ],
+                "additionalProperties": false
+              }
             ]
           }
         },
@@ -1370,12 +1595,19 @@
             "then": {
               "properties": {
                 "format": {
-                  "enum": [
-                    "number",
-                    "percent",
-                    "duration",
-                    "bytes",
-                    "usd"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "number",
+                        "percent",
+                        "duration",
+                        "bytes",
+                        "usd"
+                      ]
+                    },
+                    {
+                      "type": "object"
+                    }
                   ]
                 }
               }

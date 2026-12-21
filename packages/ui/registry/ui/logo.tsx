@@ -1,11 +1,11 @@
-// @vegastack logo@0.183.0 sha256-F7zXuZrhVuOCRd5yiIFTyJnblIFl0+UbjlkgZ6RJOX8=
+// @vegastack logo@0.183.0 sha256-qGCWYeXuSPAIGG4DiG1KOImIUhpyOe/qsjutw9y58eQ=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { BrandIcon } from "@vegastack/design/icons";
 import {
+  BrandMark,
   brandIconUrl,
   brandSource,
   type Brand,
@@ -137,7 +137,7 @@ export function Logo({
   const imageSrc =
     src ||
     (host ? iconUrl(host, `https://${host}/`) : null) ||
-    (brand && !brand.mark ? iconUrl(brand.site, brand.page) : null);
+    (brand && !brand.hasMark ? iconUrl(brand.site, brand.page) : null);
 
   const [state, setState] = React.useState<{
     src: string | null;
@@ -145,8 +145,20 @@ export function Logo({
   } | null>(null);
   const loaded = state?.src === imageSrc && state.status === "loaded";
   const failed = state?.src === imageSrc && state.status === "failed";
-  const showMark = !!brand?.mark;
+  const showMark = !!brand?.hasMark;
   const plate = showMark || (imageSrc && loaded);
+  const monogram = (
+    <IconTile
+      aria-hidden
+      icon={(brand?.name ?? name).trim().charAt(0).toUpperCase()}
+      tone={hueOf(brand?.name ?? name)}
+      className={cn(
+        "absolute inset-0 size-full",
+        LETTER[size],
+        shape === "circle" && "rounded-full",
+      )}
+    />
+  );
 
   return (
     <span
@@ -168,26 +180,15 @@ export function Logo({
       )}
     >
       {showMark ? (
-        <BrandIcon
-          icon={brand!.mark!}
-          variant="light"
-          aria-label=""
+        <BrandMark
+          brand={provider!}
+          surface="light"
+          fallback={monogram}
           className={brand!.ownClearSpace ? "size-full" : "size-[68%]"}
         />
       ) : (
         <>
-          {!loaded && (
-            <IconTile
-              aria-hidden
-              icon={(brand?.name ?? name).trim().charAt(0).toUpperCase()}
-              tone={hueOf(brand?.name ?? name)}
-              className={cn(
-                "absolute inset-0 size-full",
-                LETTER[size],
-                shape === "circle" && "rounded-full",
-              )}
-            />
-          )}
+          {!loaded && monogram}
           {imageSrc && !failed && (
             <img
               src={imageSrc}

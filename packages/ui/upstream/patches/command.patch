@@ -1,6 +1,8 @@
 # component: command
 # decisions: A11Y-2, A11Y-3, A11Y-4, A11Y-7, API-18, API-19, DOC-1, DOC-2, INT-1, LAY-10, OVL-16, OVL-20, VOI-1, COL-24, BRD-12, LAY-26, OVL-24, LAY-28, OVL-35
 # hunks:
+#   A11Y-7 (22-12-2026, R2 S2): `CommandEmpty` waits for hydration (`useHydrated`). cmdk counts its items in
+#     effects, so on the server every list read as empty and carried the "no results" message.
 #   OVL-16 (DS-2.15, T11): the list keeps its scroll to itself (`overscroll-contain`).
 #   OVL-35 (DS-2.35, design Search ds line): `CommandDialog` is an opaque `bg-popover` surface over its own
 #     `scrim-palette` (40%), passed to the dialog's scrim through `overlayClassName`.
@@ -95,7 +97,7 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/command.tsx b/command.tsx
-index 5cb64c9..22034db 100644
+index 5cb64c9..fd63ec4 100644
 --- a/command.tsx
 +++ b/command.tsx
 @@ -1,8 +1,8 @@
@@ -111,7 +113,7 @@ index 5cb64c9..22034db 100644
  
  import {
    Dialog,
-@@ -10,42 +10,276 @@ import {
+@@ -10,42 +10,277 @@ import {
    DialogDescription,
    DialogHeader,
    DialogTitle,
@@ -136,6 +138,7 @@ index 5cb64c9..22034db 100644
 +  useItemDescriptionId,
 +} from "@/components/ui/item";
 +import { useAnnouncer } from "@/components/ui/use-announcer";
++import { useHydrated } from "@/lib/server-label";
 +
 +// VOI-1: the result count is built-in copy, so it is overridable (and localisable) as a label.
 +const defaultResultsLabel = (count: number) =>
@@ -410,7 +413,7 @@ index 5cb64c9..22034db 100644
  }) {
    return (
      <Dialog {...props}>
-@@ -55,29 +289,55 @@ function CommandDialog({
+@@ -55,29 +290,55 @@ function CommandDialog({
        </DialogHeader>
        <DialogContent
          className={cn(
@@ -475,7 +478,7 @@ index 5cb64c9..22034db 100644
            )}
            {...props}
          />
-@@ -86,36 +346,293 @@ function CommandInput({
+@@ -86,36 +347,295 @@ function CommandInput({
          </InputGroupAddon>
        </InputGroup>
      </div>
@@ -584,7 +587,9 @@ index 5cb64c9..22034db 100644
 +  // cmdk's own Empty counts them, so with a footer it would never show.
 +  const count = useResultCount();
 +  const { count: actions } = React.useContext(CommandRegistryContext);
-+  if (count > 0) return null;
++  // cmdk counts its items in effects, so on the server every list would read as empty.
++  const hydrated = useHydrated();
++  if (count > 0 || !hydrated) return null;
    return (
 -    <CommandPrimitive.Empty
 +    <div
@@ -776,7 +781,7 @@ index 5cb64c9..22034db 100644
  }
  
  function CommandGroup({
-@@ -126,45 +643,81 @@ function CommandGroup({
+@@ -126,45 +646,81 @@ function CommandGroup({
      <CommandPrimitive.Group
        data-slot="command-group"
        className={cn(
@@ -867,7 +872,7 @@ index 5cb64c9..22034db 100644
  }
  
  function CommandShortcut({
-@@ -176,21 +729,70 @@ function CommandShortcut({
+@@ -176,21 +732,70 @@ function CommandShortcut({
        data-slot="command-shortcut"
        className={cn(
          "ms-auto text-xs tracking-widest text-muted-foreground group-data-selected/command-item:text-foreground",

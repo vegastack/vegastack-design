@@ -1,4 +1,4 @@
-// @vegastack command@0.183.0 sha256-ObJK6xc9JZHBTuE+tYkXlYO+A3AeSYUTulTH+iQDVqo=
+// @vegastack command@0.183.0 sha256-SyY+PN1Y012fxmI1Jb4Ya3Xn8Jv67WVOL18eQPOYqrk=
 
 "use client";
 
@@ -28,6 +28,7 @@ import {
   useItemDescriptionId,
 } from "@/components/ui/item";
 import { useAnnouncer } from "@/components/ui/use-announcer";
+import { useHydrated } from "@/lib/server-label";
 
 // VOI-1: the result count is built-in copy, so it is overridable (and localisable) as a label.
 const defaultResultsLabel = (count: number) =>
@@ -449,7 +450,9 @@ function CommandEmpty({
   // cmdk's own Empty counts them, so with a footer it would never show.
   const count = useResultCount();
   const { count: actions } = React.useContext(CommandRegistryContext);
-  if (count > 0) return null;
+  // cmdk counts its items in effects, so on the server every list would read as empty.
+  const hydrated = useHydrated();
+  if (count > 0 || !hydrated) return null;
   return (
     <div
       data-slot="command-empty"

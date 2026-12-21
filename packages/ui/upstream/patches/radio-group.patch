@@ -1,6 +1,10 @@
 # component: radio-group
-# decisions: A11Y-2, API-26, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, FOC-17
+# decisions: A11Y-2, API-26, DOC-1, DOC-2, FOC-13, FOC-12, FOC-5, FOC-6, FRM-15, FOC-14, A11Y-24, FOC-17, A11Y-16
 # hunks:
+#   A11Y-16 (widened 22-12-2026, R2 S2: names before hydration): the control takes `useServerLabel`'s
+#     `aria-labelledby` on the server and in the first client render, from its `<label for>` or its
+#     Field's label; Base UI names it itself once it has read the label, in an effect. Imports
+#     `useServerLabel` from `@/lib/server-label`.
 #   FOC-17 (Regent coordinator ruling 2026-12-15, polish Phase A, WCAG 1.4.11): the resting
 #     control boundary is `control-boundary` (3:1 on every neutral surface) in place of `input`.
 #     Invalid keeps the full `destructive` edge in dark too: upstream's
@@ -35,10 +39,10 @@
 #               reflows the file, and `registry-stamp.mjs` writes the provenance header the
 #               three-copy model needs (DOC-1); those hunks carry no decision of their own.
 diff --git a/radio-group.tsx b/radio-group.tsx
-index ef52dfe..296c979 100644
+index ef52dfe..5037f4f 100644
 --- a/radio-group.tsx
 +++ b/radio-group.tsx
-@@ -1,26 +1,49 @@
+@@ -1,26 +1,53 @@
 -"use client"
 +"use client";
  
@@ -50,6 +54,7 @@ index ef52dfe..296c979 100644
 +import * as React from "react";
 +import { cn } from "@vegastack/design";
 +import { useFieldScope } from "@/components/ui/field";
++import { useServerLabel } from "@/lib/server-label";
 +
 +// API-26: the Field a `RadioGroup` sits in names the GROUP. Base UI also hands that Field's label
 +// to every radio item, so each item would answer to the group's name; an item keeps its own name
@@ -80,8 +85,11 @@ index ef52dfe..296c979 100644
 +  const itemField = useFieldScope();
 +  // Same Field as the group: that Field's label is the group's, not this item's.
 +  const sharedField = groupField !== false && groupField === itemField;
++  const serverLabel = useServerLabel(props);
    return (
      <RadioPrimitive.Root
++      // A11Y-16: named on the server too, before Base UI reads the label.
++      {...serverLabel}
 +      // Base UI resolves the item's `aria-labelledby` from the Field label after the props it is
 +      // given, so the shared-Field case drops it at render time instead.
 +      {...(sharedField
@@ -100,7 +108,7 @@ index ef52dfe..296c979 100644
        )}
        {...props}
      >
-@@ -31,7 +54,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+@@ -31,7 +58,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
          <span className="absolute top-1/2 start-1/2 size-2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
        </RadioPrimitive.Indicator>
      </RadioPrimitive.Root>

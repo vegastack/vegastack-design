@@ -1,4 +1,4 @@
-// @vegastack chart-check@0.158.2 sha256-zsyMDZNAubi48CL6dXLIFy8C57Nt/xNbNAy5WFqpEhI=
+// @vegastack chart-check@0.158.2 sha256-3TUD8rkSliXxwB4QOGgIXrFCHeCpe6enkW/7clH/G7A=
 
 import type { ChartColumn, ChartPayload, ChartSpec } from "@/lib/chart-spec";
 
@@ -82,6 +82,31 @@ export const CHART_VALUE_FORMATS = [
   "date:month",
 ] as const;
 export type ChartValueFormat = (typeof CHART_VALUE_FORMATS)[number];
+
+/**
+ * Money in any currency, in the currency's own units (12.5 = "$12.50"), unlike `usd`, whose cells
+ * are micro-USD. `currency` is an ISO 4217 code ("INR"); a code the browser doesn't know reads as
+ * the number followed by the code.
+ */
+export interface ChartCurrencyFormat {
+  kind: "currency";
+  currency: string;
+}
+/** Every format a value can read in: a named one, or a currency. */
+export type ChartFormat = ChartValueFormat | ChartCurrencyFormat;
+/** A currency code's length, at most: ISO 4217's three letters, with room for a private code. */
+export const CHART_CURRENCY_CHARS = 8;
+/** What a currency that isn't one is told. */
+export const CHART_CURRENCY_ERROR = `A currency is { kind: "currency", currency: "INR" }`;
+/** Whether a format is a currency. */
+export const isChartCurrencyFormat = (f: unknown): f is ChartCurrencyFormat =>
+  typeof f === "object" &&
+  f !== null &&
+  (f as ChartCurrencyFormat).kind === "currency" &&
+  typeof (f as ChartCurrencyFormat).currency === "string";
+/** A format in one word, to compare two or name one in a message: "bytes", "currency INR". */
+export const chartFormatName = (f: ChartFormat): string =>
+  typeof f === "string" ? f : `currency ${f.currency}`;
 
 /** The formats that label a date axis: by day, week (starting Monday) or month. */
 export const CHART_DATE_FORMATS = [
@@ -587,6 +612,24 @@ const object =
   (value, path, found) =>
     checkObject(value, path, found, shape);
 
+/** One of the named formats, or a currency: `{ kind: "currency", currency: "INR" }`. */
+const currencyFormat = object({
+  kind: required(oneOf(["currency"], "kind")),
+  currency: required(
+    text({ trim: true, min: 1, max: CHART_CURRENCY_CHARS, oneLine: true }),
+  ),
+});
+const format = (names: readonly string[], what: string): Rule => {
+  const named = oneOf(names, what);
+  return (value, path, found) => {
+    if (!isObject(value)) return named(value, path, found);
+    const issues: Found[] = [];
+    const currency = currencyFormat(value, path, issues);
+    if (issues.length) found.push({ path, message: CHART_CURRENCY_ERROR });
+    return currency;
+  };
+};
+
 // The spec: one shape per kind, keys in the schema's order.
 const seriesItem = object({
   field: required(field),
@@ -612,7 +655,7 @@ const base: Shape = {
       oneLine: true,
     }),
   ),
-  format: optional(oneOf(CHART_NUMBER_FORMATS, "A format")),
+  format: optional(format(CHART_NUMBER_FORMATS, "A format")),
 };
 const measures: Shape = {
   y: optional(field),
@@ -737,7 +780,7 @@ const column = object({
   field: required(field),
   label: required(label),
   type: required(oneOf(CHART_COLUMN_TYPES, "A column type")),
-  format: optional(oneOf(CHART_VALUE_FORMATS, "A column format")),
+  format: optional(format(CHART_VALUE_FORMATS, "A column format")),
 });
 
 /** One cell: text up to 200 characters, a finite number within ±(2^53 − 1), a boolean or null. */
@@ -883,19 +926,23 @@ export function checkChartSpecRules(spec: ChartSpec): ChartIssue[] {
 export function effectiveFormats(
   spec: ChartSpec,
   columns: readonly ChartColumn[],
-): Map<string, ChartValueFormat> {
+): Map<string, ChartFormat> {
   const byField = new Map(columns.map((c) => [c.field, c]));
-  const out = new Map<string, ChartValueFormat>();
+  const out = new Map<string, ChartFormat>();
   const fields = measuresOf(spec).map((m) => m.field);
   if ("compare" in spec && spec.compare) fields.push(spec.compare.field);
   const numeric = fields
     .map((f) => byField.get(f))
     .filter((c): c is ChartColumn => c?.type === "number");
-  const declared = new Set(numeric.map((c) => c.format).filter(Boolean));
+  // By name: two columns in the same currency declare one unit.
+  const declared = new Map(
+    numeric.flatMap((c) =>
+      c.format ? [[chartFormatName(c.format), c.format] as const] : [],
+    ),
+  );
   const specFormat = "format" in spec ? spec.format : undefined;
-  const inherit: ChartValueFormat =
-    specFormat ??
-    (declared.size === 1 ? ([...declared][0] as ChartValueFormat) : "number");
+  const inherit: ChartFormat =
+    specFormat ?? (declared.size === 1 ? [...declared.values()][0]! : "number");
   for (const col of numeric) out.set(col.field, col.format ?? inherit);
   return out;
 }
@@ -964,7 +1011,7 @@ function checkFields(
   if ("compare" in spec && spec.compare)
     need(spec.compare.field, "spec.compare.field", ["number"], "a comparison");
   const formats = effectiveFormats(spec, [...columns.values()]);
-  const units = new Set(formats.values());
+  const units = new Set([...formats.values()].map(chartFormatName));
   const perCardUnits = spec.kind === "stats" && !!spec.unit;
   if (units.size > 1 && !perCardUnits)
     issues.push({
@@ -974,12 +1021,16 @@ function checkFields(
   const clash = [...formats.keys()]
     .map((f) => columns.get(f)?.format)
     .find(
-      (own) => "format" in spec && spec.format && own && own !== spec.format,
+      (own) =>
+        "format" in spec &&
+        spec.format &&
+        own &&
+        chartFormatName(own) !== chartFormatName(spec.format),
     );
   if (clash)
     issues.push({
       path: "spec.format",
-      message: `The values are ${clash}; format must be ${clash} or left out`,
+      message: `The values are ${chartFormatName(clash)}; format must be ${chartFormatName(clash)} or left out`,
     });
   return issues;
 }
@@ -998,14 +1049,14 @@ function checkColumns(columns: readonly ChartColumn[]): ChartIssue[] {
     if (c.format) {
       const fits =
         c.type === "number"
-          ? isChartNumberFormat(c.format)
+          ? isChartNumberFormat(c.format) || isChartCurrencyFormat(c.format)
           : c.type === "date"
             ? isChartDateFormat(c.format)
             : false;
       if (!fits)
         issues.push({
           path: `columns[${i}].format`,
-          message: `${c.format} doesn't fit a ${c.type} column`,
+          message: `${chartFormatName(c.format)} doesn't fit a ${c.type} column`,
         });
     }
   });
@@ -1113,7 +1164,7 @@ function checkRows(payload: ChartPayload): ChartIssue[] {
       )
         push({
           path: `rows[${r}].${f}`,
-          message: `${unit} values are whole numbers (usd in micro-USD)`,
+          message: `${String(unit)} values are whole numbers (usd in micro-USD)`,
         });
     }
   });

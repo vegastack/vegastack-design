@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "server-label",
+  "title": "Server Label",
+  "description": "A control's accessible name before hydration: the label ids a Field and a Label write at render, and the hook that points a Base UI control at them until Base UI reads its label.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/registry/lib/server-label.ts",
+      "content": "// @vegastack server-label@0.184.0 sha256-vHTHFWyGxf176mPlKBufnT+q0FVuGvSa2hWVUyc+K8k=\n\n\"use client\";\n\nimport * as React from \"react\";\n\n/* ---\nA control's name before hydration. Base UI names a control from its label in an effect: it reads the\nDOM (a `<label for>` beside a checkbox's hidden input) or the Field's registered label. The server's\nHTML carries neither, so a checkbox is a `role=\"checkbox\"` with no name, and an input in a Field sits\nbeside a `<label for>` that points at an id the server didn't write, until the page's code runs.\n\nThe two ids it needs are known at render, so the server can write them:\n- `Label` with an `htmlFor` has the id `<htmlFor>-label` — the id Base UI itself gives such a label.\n- `FieldLabel` with none has the Field's own id, from `FieldScopeContext`.\n\n`useServerLabel` points the control at both; a reference to an id that isn't there is ignored. Once\nhydrated it returns nothing and Base UI's own naming stands, so the finished page is unchanged.\n--- */\n\n/** The `Field` a part sits in: one object per Field, and its label's id. */\nexport interface FieldScope {\n  labelId: string;\n}\n\nexport const FieldScopeContext = React.createContext<FieldScope | false>(false);\n\nconst never = () => () => {};\n\n/** False on the server and in the first client render, true after: for what only a browser knows. */\nexport function useHydrated(): boolean {\n  return React.useSyncExternalStore(\n    never,\n    () => true,\n    () => false,\n  );\n}\n\n/**\n * The `aria-labelledby` a control needs until Base UI has read its label. Spread it before the\n * control's own props.\n */\nexport function useServerLabel({\n  id,\n  \"aria-label\": ariaLabel,\n  \"aria-labelledby\": ariaLabelledBy,\n}: {\n  id?: string;\n  \"aria-label\"?: string;\n  \"aria-labelledby\"?: string;\n}): { \"aria-labelledby\"?: string } {\n  const field = React.useContext(FieldScopeContext);\n  const hydrated = useHydrated();\n  if (hydrated || ariaLabel || ariaLabelledBy) return {};\n  const ids = [id && `${id}-label`, field && field.labelId].filter(Boolean);\n  return ids.length ? { \"aria-labelledby\": ids.join(\" \") } : {};\n}\n",
+      "type": "registry:lib",
+      "target": "@lib/server-label.ts"
+    }
+  ],
+  "meta": {
+    "whenToUse": "A form control built on Base UI that must carry its name in the server's HTML: spread useServerLabel(props) before its props.",
+    "whenNotToUse": "A control named by its own text or an aria-label; anything that never renders on the server.",
+    "version": "0.184.0",
+    "integrity": "sha256-vHTHFWyGxf176mPlKBufnT+q0FVuGvSa2hWVUyc+K8k="
+  },
+  "categories": [
+    "form"
+  ],
+  "type": "registry:lib"
+}

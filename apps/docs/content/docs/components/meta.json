@@ -48,6 +48,7 @@
     "record-picker",
     "destination-picker",
     "date-picker",
+    "day-toggle-group",
     "range-picker",
     "activity-type-chips",
     "time-field",
@@ -56,12 +57,14 @@
     "accent-scope",
     "color-picker",
     "choice-card",
+    "choice-carousel",
     "space-picker",
     "emoji-picker",
     "---Overlays---",
     "dialog",
     "alert-dialog",
     "confirm-dialog",
+    "connect-notice",
     "sheet",
     "drawer",
     "responsive-dialog",
@@ -123,6 +126,8 @@
     "diff-view",
     "reactions",
     "settings-row",
+    "settings-capsule",
+    "settings-account-card",
     "---Data Display---",
     "sortable-list",
     "table",
@@ -374,6 +379,7 @@
     "status-icon",
     "status-picker",
     "svg-block",
-    "touchpoint-item"
+    "touchpoint-item",
+    "marquee"
   ]
 }

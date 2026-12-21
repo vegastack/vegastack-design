@@ -87,10 +87,6 @@
     "match": "word",
     "allow": [
       {
-        "path": "packages/ui/registry/ui/brand-logo.tsx",
-        "why": "a verbatim quote of Slack's brand terms beside its mark (ICO-11 provenance); a third party's wording, not ours"
-      },
-      {
         "path": "packages/ui/registry/ui/identity-mark.tsx",
         "why": "suggestMark's name words: a word people put in a space's name (\"Customers\", \"Design team\") that picks its icon, like icon-data's search keywords; not a product name"
       },
@@ -217,6 +213,10 @@
     "match": "word",
     "allow": [
       {
+        "path": "apps/docs/content/docs/components/brand-logo.mdx",
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
+      },
+      {
         "path": "apps/docs/content/docs/components/draft-block.mdx",
         "why": "Microsoft Teams, a message channel a draft goes to (A.3 D, the message variant: SMS, WhatsApp or Teams); a product's name, not ours"
       },
@@ -227,6 +227,14 @@
       {
         "path": "packages/ui/registry/lib/icon-data.ts",
         "why": "an icon's search keywords: the words people type to find it, not a product name"
+      },
+      {
+        "path": "packages/ui/registry/ui/brand-logo.tsx",
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
+      },
+      {
+        "path": "packages/ui/registry/ui/connection-icon.tsx",
+        "why": "Microsoft Teams, a connection the system names by its logo (P71, ICO-11); a product's name, not ours"
       },
       {
         "path": "packages/ui/registry/ui/draft-block.tsx",

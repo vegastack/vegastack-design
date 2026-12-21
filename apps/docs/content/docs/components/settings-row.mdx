@@ -1,6 +1,6 @@
 ---
 title: Settings Row
-description: Settings sections on tonal cards of label-plus-control rows on one control measure, a settings × channels switch matrix, and the settings overview pattern.
+description: Settings sections on tonal cards — rows with inset dividers, whole rows that open or act, inline label rows and a switch matrix.
 audience: public
 registry: settings-row
 status: stable
@@ -69,12 +69,10 @@ element with a forwarded ref and a `data-slot` for styling and targeting:
   Danger zone). `layout="split"` moves that header into a sticky left column beside the children
   once the section itself is 768px wide (a container query, not the viewport).
 - `SettingsCard` — **upstream's [`Card`](/docs/components/card)** (`data-slot="settings-card"`),
-  flattened for a divided list: `py-0 gap-0`, so rows sit edge to edge and each row's own `border-b`
-  is the only divider. The radius, the `bg-card` ground and the `border border-border` hairline come from `Card`, which is
-  why a settings card and every other card on the page are the same object; the last row's border is
-  collapsed so the list ends on the card edge rather than on a stray rule.
+  on the resting surface with no edge (BRD-14). Its rows part by an inset divider that starts at the
+  row's text; the first row has none.
 - `SettingsRow` — one setting (`data-slot="settings-row"`): a `label` and optional `description` on
-  the left, the control `children` on the right, with a `border-b` divider. The row is its own named
+  the left, the control `children` on the right. The row is its own named
   `@container` — it stacks or goes horizontal based on **its own measured width**, not the viewport,
   so a row placed in a narrow card (a settings panel in a split view, a dialog) stacks even on a wide
   screen, while the same row in a full-width page goes horizontal. A row whose control is a `Switch`
@@ -86,7 +84,7 @@ All three are flat named exports — there is no dotted namespace.
 ### Content that is not a row
 
 `SettingsCard` has one look (DS-2.31): a tonal card on the surface, with no edge, and `variant` is
-ignored until R2. Its rows have no dividers; they part by their own spacing. Content that is not a
+ignored until R2. Its rows part by inset dividers. Content that is not a
 row — a paragraph, a list, a preview — goes in `SettingsCardContent`, padded as a row is so it
 lines up with the rows around it.
 
@@ -120,6 +118,39 @@ wide (`max-w-reading`).
 
 <ComponentPreview
   name="settingsOverview"
+  file="components/preview/settings-row.tsx"
+/>
+
+### Rows that open something
+
+With `href`, or `render` for the app's router link or a button, the whole row is the target: the label
+is the one link and its hit area covers the row, so nothing is nested inside a link. Its hover fill
+sits 6px inside the card's edges and the dividers beside it give way. `meta` is the value before the
+chevron; `affordance` is `chevron` for a page, `menu` for a pick-list, `none` for an action.
+`tone="destructive"` writes the label in the destructive ink. `lead` is an icon, a `Logo` or an
+avatar; the divider starts past it. `SettingsSection footnote` is one line under the card.
+
+<ComponentPreview
+  name="settingsRowPress"
+  file="components/preview/settings-row.tsx"
+/>
+
+### Inline rows
+
+`layout="inline"` puts a muted label in a 120px column with the value or the field beside it at every
+width: a profile's Name and Email.
+
+<ComponentPreview
+  name="settingsRowInline"
+  file="components/preview/settings-row.tsx"
+/>
+
+### Loading
+
+`SettingsCardSkeleton` is the card while its rows load, at the rows' own height.
+
+<ComponentPreview
+  name="settingsCardSkeleton"
   file="components/preview/settings-row.tsx"
 />
 
@@ -170,7 +201,7 @@ on the control itself: pick a size.
 
 ### Settings matrix
 
-`SettingsMatrix` is settings × channels on one bordered surface: the column names ("Push",
+`SettingsMatrix` is settings × channels on one resting surface: the column names ("Push",
 "Email") once, in a header that sticks to the top of the scrolling page, a switch under each, and
 the row labels on the left — not "Push" and "Email" repeated beside every switch. It sits where a
 `SettingsCard` would. Each row passes its `values` (one per column) and an `onChange(column,
@@ -196,7 +227,7 @@ danger-zone intro.
 
 ### A fact that gives way
 
-`meta` holds a fact in the control's place (when it was added); the control swaps in over it on hover, on focus within the row and while its menu is open (API-66). On touch the control shows.
+`meta` is the row's trailing fact (when it was added). With a control in `children`, the control swaps in over it on hover, on focus within the row and while its menu is open (API-66). On touch the control shows.
 
 <ComponentPreview
   name="settingsRowMeta"
@@ -240,6 +271,13 @@ Each row of `rows`:
   name="SettingsCardContentProps"
 />
 
+### SettingsCardSkeleton
+
+<ApiTable
+  path="../../packages/ui/registry/ui/settings-row.tsx"
+  name="SettingsCardSkeletonProps"
+/>
+
 ### SettingsSection
 
 <ApiTable
@@ -260,9 +298,10 @@ Each row of `rows`:
 - Every `SettingsMatrix` switch is named by its row and its column ("Mentions Email") through
   `aria-labelledby`; the column header is visual only, and on a narrow matrix the column name is
   visible beside the switch.
-- A settings card is a resting tonal surface (BRD-14): no hairline, rows separated by their own
-  spacing. It carries `data-surface`, so forced-colors mode draws its edge back; the rows need no
-  divider there either, since each row's label and control already read as one line.
+- A row that opens something is one link or button named by its label and described by its
+  description; a control in `children` stays its own stop.
+- A settings card is a resting tonal surface (BRD-14): it carries `data-surface`, so forced-colors
+  mode draws its edge back, and its inset dividers are decorative.
 
 | Key                                 | Action                                                      |
 | ----------------------------------- | ----------------------------------------------------------- |
