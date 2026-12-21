@@ -11,10 +11,10 @@
 #   formatting: the repository formatter (prettier defaults: semicolons, trailing commas)
 #               reflows the file; those hunks carry no decision of their own.
 diff --git a/label.tsx b/label.tsx
-index ddfd2e1..2957289 100644
+index ddfd2e1..964340c 100644
 --- a/label.tsx
 +++ b/label.tsx
-@@ -1,19 +1,19 @@
+@@ -1,19 +1,24 @@
 -"use client"
 -
 -import * as React from "react"
@@ -27,7 +27,12 @@ index ddfd2e1..2957289 100644
      <label
        data-slot="label"
 +      // A11Y-16: the id Base UI gives a label with none; `useServerLabel` points a control at it.
-+      id={props.htmlFor ? `${props.htmlFor}-label` : undefined}
++      // The same rule as `labelIdFor`: a space would split the reference in two.
++      id={
++        props.htmlFor
++          ? `${props.htmlFor.replace(/\s+/g, "-")}-label`
++          : undefined
++      }
        className={cn(
          "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
 -        className

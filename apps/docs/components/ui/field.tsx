@@ -1,4 +1,4 @@
-// @vegastack field@0.183.0 sha256-1+XhbTAmLNuhUC/ZmeBlMUvBkTnQ5wktRrcOo8WWHHA=
+// @vegastack field@0.183.0 sha256-P9OCX1NTu5wNM4sCFNAEPeCZuwmHoEJlXUvAVEQs78E=
 
 "use client";
 
@@ -10,7 +10,11 @@ import { CircleAlertIcon } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { FieldScopeContext, type FieldScope } from "@/lib/server-label";
+import {
+  FieldScopeContext,
+  labelIdFor,
+  type FieldScope,
+} from "@/lib/server-label";
 
 // API-26: the Base UI Field parts need a `Field.Root` above them, and upstream also places these
 // parts outside one (a FieldDescription in a FieldSet, a FieldLabel wrapping a choice-card Field, a
@@ -33,7 +37,7 @@ function FieldPartLabel(props: React.ComponentProps<typeof Label>) {
   const field = useContext(FieldScopeContext);
   // A11Y-16: an id known at render, so the server's HTML can name the control by it.
   const id = props.htmlFor
-    ? `${props.htmlFor}-label`
+    ? labelIdFor(props.htmlFor)
     : field
       ? field.labelId
       : undefined;

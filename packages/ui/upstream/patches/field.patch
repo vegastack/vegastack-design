@@ -56,10 +56,10 @@
 #     `hover:bg-muted`/`bg-accent` and their dark-only overrides; selected / open / highlighted
 #     fills are `bg-state-selected` / `bg-state-hover` (operator, Regent, 2026-10-31).
 diff --git a/field.tsx b/field.tsx
-index 8bb6199..bc1cf14 100644
+index 8bb6199..29519c0 100644
 --- a/field.tsx
 +++ b/field.tsx
-@@ -1,11 +1,46 @@
+@@ -1,11 +1,50 @@
 -"use client"
 +"use client";
  
@@ -76,7 +76,11 @@ index 8bb6199..bc1cf14 100644
 -import { Separator } from "@/components/ui/separator"
 +import { Label } from "@/components/ui/label";
 +import { Separator } from "@/components/ui/separator";
-+import { FieldScopeContext, type FieldScope } from "@/lib/server-label";
++import {
++  FieldScopeContext,
++  labelIdFor,
++  type FieldScope,
++} from "@/lib/server-label";
 +
 +// API-26: the Base UI Field parts need a `Field.Root` above them, and upstream also places these
 +// parts outside one (a FieldDescription in a FieldSet, a FieldLabel wrapping a choice-card Field, a
@@ -99,7 +103,7 @@ index 8bb6199..bc1cf14 100644
 +  const field = useContext(FieldScopeContext);
 +  // A11Y-16: an id known at render, so the server's HTML can name the control by it.
 +  const id = props.htmlFor
-+    ? `${props.htmlFor}-label`
++    ? labelIdFor(props.htmlFor)
 +    : field
 +      ? field.labelId
 +      : undefined;
@@ -112,7 +116,7 @@ index 8bb6199..bc1cf14 100644
  
  function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
    return (
-@@ -13,11 +48,11 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
+@@ -13,11 +52,11 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
        data-slot="field-set"
        className={cn(
          "flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
@@ -126,7 +130,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  function FieldLegend({
-@@ -30,12 +65,12 @@ function FieldLegend({
+@@ -30,12 +69,12 @@ function FieldLegend({
        data-slot="field-legend"
        data-variant={variant}
        className={cn(
@@ -142,7 +146,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
-@@ -44,45 +79,74 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+@@ -44,45 +83,74 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-group"
        className={cn(
          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
@@ -242,7 +246,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
-@@ -91,56 +155,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+@@ -91,56 +159,236 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
        data-slot="field-content"
        className={cn(
          "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
@@ -493,7 +497,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  function FieldSeparator({
-@@ -148,7 +392,7 @@ function FieldSeparator({
+@@ -148,7 +396,7 @@ function FieldSeparator({
    className,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -502,7 +506,7 @@ index 8bb6199..bc1cf14 100644
  }) {
    return (
      <div
-@@ -156,7 +400,7 @@ function FieldSeparator({
+@@ -156,7 +404,7 @@ function FieldSeparator({
        data-content={!!children}
        className={cn(
          "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
@@ -511,7 +515,7 @@ index 8bb6199..bc1cf14 100644
        )}
        {...props}
      >
-@@ -170,7 +414,7 @@ function FieldSeparator({
+@@ -170,7 +418,7 @@ function FieldSeparator({
          </span>
        )}
      </div>
@@ -520,7 +524,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  function FieldError({
-@@ -179,49 +423,54 @@ function FieldError({
+@@ -179,49 +427,54 @@ function FieldError({
    errors,
    ...props
  }: React.ComponentProps<"div"> & {
@@ -590,7 +594,7 @@ index 8bb6199..bc1cf14 100644
  }
  
  export {
-@@ -235,4 +484,9 @@ export {
+@@ -235,4 +488,9 @@ export {
    FieldSet,
    FieldContent,
    FieldTitle,

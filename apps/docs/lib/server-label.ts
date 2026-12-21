@@ -1,4 +1,4 @@
-// @vegastack server-label@0.184.0 sha256-vHTHFWyGxf176mPlKBufnT+q0FVuGvSa2hWVUyc+K8k=
+// @vegastack server-label@0.184.0 sha256-2quoJgTAhVJFc5yRCEPRE9i6OKVVilmTNznZdWNQF3Y=
 
 "use client";
 
@@ -11,7 +11,8 @@ HTML carries neither, so a checkbox is a `role="checkbox"` with no name, and an 
 beside a `<label for>` that points at an id the server didn't write, until the page's code runs.
 
 The two ids it needs are known at render, so the server can write them:
-- `Label` with an `htmlFor` has the id `<htmlFor>-label` — the id Base UI itself gives such a label.
+- `Label` with an `htmlFor` has the id `labelIdFor(htmlFor)`: `<htmlFor>-label`, the id Base UI itself
+  gives such a label, with any space in it replaced.
 - `FieldLabel` with none has the Field's own id, from `FieldScopeContext`.
 
 `useServerLabel` points the control at both; a reference to an id that isn't there is ignored. Once
@@ -37,6 +38,14 @@ export function useHydrated(): boolean {
 }
 
 /**
+ * The id of the label for a control. `aria-labelledby` is a space-separated list, so an id with a
+ * space in it ("notify-Due dates") would name nothing: spaces become hyphens. `Label` writes the same
+ * rule inline, since it renders on the server and can't call into this client module.
+ */
+export const labelIdFor = (controlId: string) =>
+  `${controlId.replace(/\s+/g, "-")}-label`;
+
+/**
  * The `aria-labelledby` a control needs until Base UI has read its label. Spread it before the
  * control's own props.
  */
@@ -52,6 +61,6 @@ export function useServerLabel({
   const field = React.useContext(FieldScopeContext);
   const hydrated = useHydrated();
   if (hydrated || ariaLabel || ariaLabelledBy) return {};
-  const ids = [id && `${id}-label`, field && field.labelId].filter(Boolean);
+  const ids = [id && labelIdFor(id), field && field.labelId].filter(Boolean);
   return ids.length ? { "aria-labelledby": ids.join(" ") } : {};
 }

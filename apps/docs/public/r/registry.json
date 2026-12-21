@@ -3854,7 +3854,7 @@
         "whenToUse": "A form control built on Base UI that must carry its name in the server's HTML: spread useServerLabel(props) before its props.",
         "whenNotToUse": "A control named by its own text or an aria-label; anything that never renders on the server.",
         "version": "0.184.0",
-        "integrity": "sha256-vHTHFWyGxf176mPlKBufnT+q0FVuGvSa2hWVUyc+K8k="
+        "integrity": "sha256-2quoJgTAhVJFc5yRCEPRE9i6OKVVilmTNznZdWNQF3Y="
       }
     },
     {
@@ -4263,7 +4263,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.183.0",
-        "integrity": "sha256-1+XhbTAmLNuhUC/ZmeBlMUvBkTnQ5wktRrcOo8WWHHA="
+        "integrity": "sha256-P9OCX1NTu5wNM4sCFNAEPeCZuwmHoEJlXUvAVEQs78E="
       }
     },
     {
@@ -17903,7 +17903,7 @@
         "whenToUse": "Label any form control — pair via htmlFor/id or by wrapping. Mark a mandatory field on the control itself (required, aria-required) and say so in the label text.",
         "whenNotToUse": "As a heading, or when you need a full field layout — use Field.",
         "version": "0.183.0",
-        "integrity": "sha256-DNOXSRsEDyO83KWHI7nuwwiotuGDHH2LHb2V5E+RYmU="
+        "integrity": "sha256-YWEuYbHOv/8pvGiN9Ihc7mXHrQtIGcEE+SmRoIaB0sw="
       }
     },
     {
