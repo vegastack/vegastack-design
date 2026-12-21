@@ -37,10 +37,20 @@ const showSpinner = useDelayedPending(isSaving);
 
 ## Page transitions
 
-`Shell` wraps the page in React's `<ViewTransition>` where the app's React has it (Next's App
-Router, with no flag since Next 16.3): on a route change the content rises 4 px and fades in
-over `duration-page` (200 ms) while the rail, column and bars hold still. Elsewhere the page simply
-swaps. Under reduced motion it only fades (`base.css`). The rules ship in `base.css`.
+Give `Shell` the pathname as `routeKey`. When it changes, the page content rises 4 px and fades in
+over `duration-page` (200 ms) while the rail, column and bars hold still. It uses React's
+`<ViewTransition>`, where the app's React has it (Next's App Router, with no flag since Next 16.3);
+elsewhere the page simply swaps. Under reduced motion it only fades. The rules ship in `base.css`.
+
+```tsx
+const pathname = usePathname();
+<Shell routeKey={pathname} rail={rail}>
+  {children}
+</Shell>;
+```
+
+Only a route change animates. A `router.refresh()`, a revalidation, or data replacing a skeleton is
+a React transition too, but the page just updates. Without `routeKey` there is no page transition.
 
 ## Reduced motion
 

@@ -935,3 +935,43 @@ export function ShellBottomBar({
     />
   );
 }
+
+type ViewTransitionComponent = React.ComponentType<{
+  default?: string;
+  update?: string;
+  children?: React.ReactNode;
+}>;
+/** React's `<ViewTransition>` where the React build has it (React 19.3; Next 16.3+ App Router,
+ * no flag); none elsewhere, so the content simply swaps. */
+const ReactViewTransition = ((React as unknown as Record<string, unknown>)
+  .ViewTransition ??
+  (React as unknown as Record<string, unknown>).unstable_ViewTransition) as
+  ViewTransitionComponent | undefined;
+
+/**
+ * DS-2.15: the page content (never the frame) animates on a route change, as `.vs-page`.
+ *
+ * React runs a `<ViewTransition>` for every transition that changes what's inside it: a refresh, a
+ * revalidation, a Suspense reveal. So it names the page only in the commit where `routeKey`
+ * changed, and drops the name right after; everything else is `none`, which starts no view
+ * transition at all.
+ */
+export function ShellPageTransition({
+  routeKey,
+  children,
+}: {
+  routeKey?: string;
+  children?: React.ReactNode;
+}) {
+  const [settled, setSettled] = React.useState(routeKey);
+  React.useEffect(() => setSettled(routeKey), [routeKey]);
+  if (!ReactViewTransition) return children;
+  return (
+    <ReactViewTransition
+      default="none"
+      update={settled === routeKey ? "none" : "vs-page"}
+    >
+      {children}
+    </ReactViewTransition>
+  );
+}

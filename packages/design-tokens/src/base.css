@@ -265,7 +265,7 @@
 }
 
 /* DS-2.15 (slop 9): a route change moves the page content only. `Shell` names it `.vs-page` (React's
- * <ViewTransition>); it rises `page-lift` and fades in over `duration-page` on the standard ease (the design's "200 ms
+ * <ViewTransition>) in the commit where its `routeKey` changes, never on a refresh or a reveal; it rises `page-lift` and fades in over `duration-page` on the standard ease (the design's "200 ms
  * standard ease"), the old page fades out
  * on `duration-quick-exit`. The frame sits in the root snapshot, identical before and after. */
 ::view-transition-old(.vs-page) {
