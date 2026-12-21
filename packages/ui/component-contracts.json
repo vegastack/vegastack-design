@@ -5652,17 +5652,22 @@
         "retryLabel": "Try again",
         "seek": "Seek",
         "trimStart": "Trim start",
-        "trimEnd": "Trim end"
+        "trimEnd": "Trim end",
+        "playhead": "Playhead",
+        "selectionStart": "Selection start",
+        "selectionEnd": "Selection end",
+        "timeline": "Timeline"
       },
       "registryType": "registry:ui",
       "title": "Media Dock",
-      "summary": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "summary": "The one player: an inline bar at the foot of a column (chapters, comment and reaction pins, skipped stretches, a stretch to comment on, a video frame at 16:9 above it, or the bar alone for a video playing in its own frame), the floating capsule of the global recording on AudioPlayerProvider, and MediaDockTimeline, the clip editor's timeline in its own file (range, trim, splits, speeds, words, filmstrip, zoom); skips 10 seconds, J/K/L and Space.",
       "status": "preview",
       "since": "0.184.0",
       "family": "media",
       "wave": "Content/marketing",
       "sourceFiles": [
         "packages/ui/registry/ui/media-dock-floating.tsx",
+        "packages/ui/registry/ui/media-dock-timeline.tsx",
         "packages/ui/registry/ui/media-dock.tsx"
       ],
       "publicSymbols": [
@@ -5712,6 +5717,33 @@
           }
         },
         {
+          "name": "MediaDockAttachedSource",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockChapter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "MediaDockControls",
           "kind": "component",
           "source": "packages/ui/registry/ui/media-dock.tsx",
@@ -5732,7 +5764,7 @@
         {
           "name": "MediaDockTimeline",
           "kind": "component",
-          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
           "ref": {
             "status": "observed",
             "target": "div",
@@ -5742,7 +5774,61 @@
         {
           "name": "MediaDockTimelineProps",
           "kind": "interface",
-          "source": "packages/ui/registry/ui/media-dock.tsx",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineRange",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineActions",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockTimelineView",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockClock",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockSpeed",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaDockWord",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-dock-timeline.tsx",
           "ref": {
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
@@ -5824,9 +5910,21 @@
             "global-player",
             "video",
             "muted",
-            "volume"
+            "volume",
+            "chapters",
+            "skipped-stretch",
+            "choosing-stretch",
+            "attached-element",
+            "range-selected",
+            "split",
+            "speed-range",
+            "word-lane",
+            "filmstrip",
+            "zoomed",
+            "context-menu",
+            "read-only"
           ],
-          "evidence": "Observed from the media events, the rail slider and trim sliders, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, and the floating branch on GlobalAudioPlayer."
+          "evidence": "Observed from the media events, the rail slider, useMediaShortcuts (J/K/L, Space, M, C), the speed step, the lazy src resolved once, the renewal on an expired URL, useMediaSkipRanges, MediaSeekRail's chapters, pins and range drag, the attached-element source, the floating branch on GlobalAudioPlayer, and the timeline's range, trim, split, speed, zoom, menu and readOnly branches."
         },
         "accessibility": {
           "status": "observed",
@@ -5836,9 +5934,12 @@
             "labeled",
             "landmark-region",
             "alert",
-            "slider"
+            "slider",
+            "live-region",
+            "menu",
+            "toolbar"
           ],
-          "evidence": "The inline dock is a region named by its label; the rail and trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); the error line is role=alert."
+          "evidence": "The inline dock is a region named by its label; the rail, the playhead, the selection's edges and the trim handles are sliders with value text; skip and play buttons are named with their keys (aria-keyshortcuts); chapters are a menu; marking and clearing a selection are announced; the error line is role=alert."
         },
         "visual": {
           "status": "observed",
@@ -5849,7 +5950,11 @@
             "error",
             "timeline",
             "video",
-            "floating"
+            "floating",
+            "chapters",
+            "markers",
+            "range-selected",
+            "read-only"
           ],
           "evidence": "Observed from token classes and preview states."
         }
@@ -5861,7 +5966,7 @@
           "responsive-or-container-layout",
           "mobile-or-touch-mode"
         ],
-        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
+        "rationale": "The rail is min-w-0 flex-1 and clips its bars; the skip buttons leave a bar narrower than 28rem; the timeline's tools wrap and its track scrolls inside itself when zoomed; the video frame is 16:9 capped at 40vh; the floating capsule inherits GlobalAudioPlayer (full width on the bottom edge below sm)."
       },
       "motion": {
         "status": "not-applicable",
@@ -5876,9 +5981,14 @@
       "registryDependencies": [
         "@vegastack/audio-player",
         "@vegastack/button",
+        "@vegastack/context-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/media-player-controls",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -5889,13 +5999,23 @@
         "Play, the skips (10 s on the buttons and J/L), the rail (5 s on the arrows), pins and speed act on the real media time",
         "Space and K play from any control in the dock; the rail owns the arrows",
         "A lazy source resolves once on the first play and an expired URL is renewed once",
-        "The timeline reports seeks and trim moves within the length and the other handle",
+        "Skipped stretches leave the time, the length, the pins and every seek: both edges are one moment, and callbacks stay on the media's own clock",
+        "An expired source resumes at the second it stopped, playing only if it was",
+        "An attached element is shown and moved, never loaded, renewed or skipped by the dock",
+        "A page that only plays loads no timeline code",
+        "Every timeline drag has a key: range by I and O, handles by a frame or a second",
+        "A trim stays within the length and the shortest clip, reports once per drag, and a cancelled drag reports nothing",
+        "A drag selects across a split; a click between splits picks the part inside the trim",
+        "Read-only seeks and changes nothing",
         "The floating dock is the provider's one recording",
         "A renewal that lands after the dock closed, its source changed or Try again neither loads nor plays",
         "The floating capsule takes K, J, L, the arrows and C while focus is in it",
         "The rail draws only the bars that fit; a video frame stays 16:9 under the 40vh cap"
       ],
-      "testFiles": ["packages/ui/registry/ui/media-dock.test.tsx"],
+      "testFiles": [
+        "packages/ui/registry/ui/media-dock-timeline.test.tsx",
+        "packages/ui/registry/ui/media-dock.test.tsx"
+      ],
       "coverage": {
         "source": "required",
         "test": "invariants",
@@ -5918,28 +6038,23 @@
         "MediaDockTimeline": {
           "attributes": [
             {
-              "name": "data-bars",
-              "values": []
-            },
-            {
-              "name": "data-cut",
-              "values": []
-            },
-            {
-              "name": "data-played",
+              "name": "data-readonly",
               "values": []
             },
             {
               "name": "data-slot",
               "values": [
-                "media-dock-marker",
-                "media-dock-playhead",
-                "media-dock-rail",
-                "media-dock-timeline"
+                "media-dock-filmstrip",
+                "media-dock-range",
+                "media-dock-speeds",
+                "media-dock-split",
+                "media-dock-timeline",
+                "media-dock-timeline-view",
+                "media-dock-track"
               ]
             }
           ],
-          "cssVariables": ["--bar"]
+          "cssVariables": ["--strip"]
         },
         "MediaDockSkeleton": {
           "attributes": [
@@ -42752,6 +42867,60 @@
           }
         },
         {
+          "name": "MediaSeekRail",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "A rail around the caller's own slider; it takes no ref."
+          }
+        },
+        {
+          "name": "MediaSeekRailProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "MediaRailSurface",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailChapter",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailMarker",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
+          "name": "RailRange",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/media-player-controls.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Type-only exports do not render or accept runtime refs."
+          }
+        },
+        {
           "name": "MediaRange",
           "kind": "interface",
           "source": "packages/ui/registry/ui/media-player-controls.tsx",
@@ -43036,6 +43205,37 @@
       },
       "previewModule": "media-player-controls",
       "dataAttributes": {
+        "MediaSeekRail": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-start"]
+            },
+            {
+              "name": "data-media-comment-at",
+              "values": [""]
+            },
+            {
+              "name": "data-selecting",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "media-player-progress",
+                "media-player-range",
+                "media-player-range-select",
+                "media-player-seek-area",
+                "media-player-seek-preview"
+              ]
+            },
+            {
+              "name": "data-variant",
+              "values": ["default", "overlay"]
+            }
+          ],
+          "cssVariables": []
+        },
         "MediaPlayerControls": {
           "attributes": [
             {

@@ -1,4 +1,4 @@
-// @vegastack media-player-controls@0.183.0 sha256-vY+AUZRQXGSzj0opvUYymdt1gKU++jYfI8OD/Z2A5hs=
+// @vegastack media-player-controls@0.183.0 sha256-9uMx0mN5/2opZG8BgREYnUnQpAAWCgbQDFWL2ThmZuU=
 
 "use client";
 
@@ -511,7 +511,9 @@ export function playheadAnchor(root: Element | null): DOMRect | null {
     "[data-slot=media-player-progress]",
   );
   if (!rail) return null;
-  const thumb = rail.querySelector<HTMLElement>("[data-slot=slider-thumb]");
+  const thumb = rail.querySelector<HTMLElement>(
+    "[data-slot=slider-thumb], [data-slot=media-dock-now]",
+  );
   const box = (thumb ?? rail).getBoundingClientRect();
   return thumb ? box : new DOMRect(box.left, box.top, 0, box.height);
 }
@@ -1156,22 +1158,28 @@ function useSliderValueText(
 }
 
 /** A chapter on the displayed timeline: where it starts (seconds shown and on the media) and its title. */
-interface RailChapter {
+export interface RailChapter {
   start: number;
   media: number;
   title: string;
 }
 
 /** A marker on the displayed timeline, in seconds shown. */
-interface RailMarker {
+export interface RailMarker {
   at: number;
   /** Where its range ends on the displayed timeline, when it is one. */
   end?: number;
   marker: MediaMarker;
 }
 
+/**
+ * Where a seek rail sits: over video (`overlay`), in a page's card (`page`, the pins get a row of
+ * their own above the rail), or in the dock's bar (`dock`, the pins perch on its top edge).
+ */
+export type MediaRailSurface = "overlay" | "page" | "dock";
+
 /** A stretch on the displayed timeline, in seconds. */
-interface RailRange {
+export interface RailRange {
   start: number;
   end: number;
 }
@@ -1218,6 +1226,7 @@ function chapterGapMask(
 }
 
 const CHAPTER_GAP_CLASS =
+  "[&_[data-slot=media-dock-bars]]:[mask-image:var(--media-chapter-gaps)] rtl:[&_[data-slot=media-dock-bars]]:[mask-image:var(--media-chapter-gaps-rtl)] " +
   "[&_[data-slot=slider-track]]:[mask-image:var(--media-chapter-gaps)] [&_[data-slot=media-player-waveform-layers]]:[mask-image:var(--media-chapter-gaps)] " +
   "rtl:[&_[data-slot=slider-track]]:[mask-image:var(--media-chapter-gaps-rtl)] rtl:[&_[data-slot=media-player-waveform-layers]]:[mask-image:var(--media-chapter-gaps-rtl)]";
 
@@ -1366,7 +1375,7 @@ function MarkerPin({
 }: {
   cluster: MarkerCluster;
   max: number;
-  surface: "overlay" | "page";
+  surface: MediaRailSurface;
   tabIndex: number;
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
@@ -1516,7 +1525,7 @@ function MediaMarkerPins({
   /** Over video the pins float above the rail; on the page they sit in a row the rail reserves. */
   markers: readonly RailMarker[];
   max: number;
-  surface: "overlay" | "page";
+  surface: MediaRailSurface;
   label: string;
   formatTime: (seconds: number) => string;
   onSelect: (at: number, marker: MediaMarker, anchor: DOMRect) => void;
@@ -1605,7 +1614,9 @@ function MediaMarkerPins({
       onKeyDown={handleKeyDown}
       className={cn(
         "pointer-events-none absolute inset-x-0 h-5 [&_[data-media-marker]]:pointer-events-auto",
-        surface === "overlay" ? "bottom-full mb-1.5" : "top-0",
+        surface === "page" ? "top-0" : "bottom-full",
+        surface === "overlay" && "mb-1.5",
+        surface === "dock" && "mb-1",
       )}
     >
       <span
@@ -1675,12 +1686,78 @@ const HOVER_CARD_GRACE_MS = 250;
 /** A press that moves less than this is a click, not a drag (range select). */
 const RANGE_DRAG_MIN_PX = 4;
 
+/** Props accepted by `MediaSeekRail`. Every time is in seconds on the displayed timeline. */
+export interface MediaSeekRailProps {
+  /** Where the rail sits. */
+  surface: MediaRailSurface;
+  /**
+   * The seek control is a waveform: a stretch tints its full height, not just the track.
+   * @default false
+   */
+  waveform?: boolean;
+  /** The length shown. */
+  max: number;
+  /** Not seekable (the length is unknown). */
+  disabled: boolean;
+  /** Names the pins' toolbar. */
+  label: string;
+  /**
+   * One segment each, named in the hover card.
+   * @default undefined
+   */
+  chapters?: readonly RailChapter[];
+  /**
+   * The pins: comments and reactions.
+   * @default undefined
+   */
+  markers?: readonly RailMarker[];
+  /**
+   * A frame in the hover card.
+   * @default undefined
+   */
+  storyboard?: MediaStoryboard;
+  /** Maps the time shown to the media's own. */
+  timeline: MediaTimeline;
+  /** Formats the times it shows. */
+  formatTime: (seconds: number) => string;
+  /**
+   * Called after a pin's press has moved there, with the pin's box.
+   * @default undefined
+   */
+  onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
+  /** Called with where to move, in seconds shown. */
+  onSeek: (seconds: number) => void;
+  /**
+   * "+ Comment" in the hover card: that moment (seconds shown) and its box.
+   * @default undefined
+   */
+  onCommentAt?: (seconds: number, anchor: DOMRect) => void;
+  /**
+   * A highlighted stretch.
+   * @default undefined
+   */
+  range?: RailRange | null;
+  /**
+   * While set, a drag on the rail selects a stretch (no seek); a press without a drag clears it.
+   * @default undefined
+   */
+  onRangeChange?: (range: RailRange | null) => void;
+  /** The seek control. */
+  children: React.ReactNode;
+}
+
 /**
- * The seek rail's decorations, shared by the slider and the waveform: chapter segments, the pins of
- * marked moments, a highlighted stretch (a range comment), and the hover card (chapter title, time
- * and, with a storyboard, a thumbnail; with `onCommentAt`, "+ Comment").
+ * `MediaSeekRail` — the seek rail's decorations, shared by the slider, the waveform and the dock's
+ * bars: chapter segments, the pins of marked moments, a highlighted stretch (a range comment), and
+ * the hover card (chapter title, time and, with a storyboard, a thumbnail; with `onCommentAt`,
+ * "+ Comment"). The seek control itself is `children`.
+ *
+ * @example
+ * <MediaSeekRail surface="dock" max={duration} disabled={false} label="Halo weekly" timeline={timeline} formatTime={formatTime} onSeek={seek}>
+ *   <Rail />
+ * </MediaSeekRail>
  */
-function MediaSeekRail({
+export function MediaSeekRail({
   surface,
   max,
   disabled,
@@ -1697,29 +1774,7 @@ function MediaSeekRail({
   onRangeChange,
   waveform = false,
   children,
-}: {
-  surface: "overlay" | "page";
-  /** The seek control is the waveform: a stretch tints its full height, not just the track. */
-  waveform?: boolean;
-  max: number;
-  disabled: boolean;
-  label: string;
-  chapters?: readonly RailChapter[];
-  markers?: readonly RailMarker[];
-  storyboard?: MediaStoryboard;
-  timeline: MediaTimeline;
-  formatTime: (seconds: number) => string;
-  onMarkerSelect?: (marker: MediaMarker, anchor: DOMRect) => void;
-  /** Seek to seconds on the displayed timeline. */
-  onSeek: (displaySeconds: number) => void;
-  /** "+ Comment" on the hover card: the displayed seconds under the pointer and that spot's box. */
-  onCommentAt?: (displaySeconds: number, anchor: DOMRect) => void;
-  /** A stretch shown on the rail, in displayed seconds. */
-  range?: RailRange | null;
-  /** While set, a drag on the rail selects a stretch (no seek); a press without a drag clears it. */
-  onRangeChange?: (range: RailRange | null) => void;
-  children: React.ReactNode;
-}) {
+}: MediaSeekRailProps) {
   // Where the pointer is over the rail, as a ratio, while it hovers.
   const [hoverRatio, setHoverRatio] = React.useState<number | null>(null);
   const [hovered, setHovered] = React.useState(false);
@@ -1956,8 +2011,8 @@ function MediaSeekRail({
             // phone-sized frame, which has no room above the rail for it.
             "[--media-tile-scale:0.6] @md/media-controls:[--media-tile-scale:1]",
             "[&_[data-slot=media-player-seek-thumbnail]]:hidden @xs/media-controls:[&_[data-slot=media-player-seek-thumbnail]]:block",
-            // Over video, clear of the pins that float above the rail.
-            surface === "overlay" && shownMarkers?.length ? "mb-8" : "mb-2",
+            // Clear of the pins that float above the rail (over video, and on the dock's edge).
+            surface !== "page" && shownMarkers?.length ? "mb-8" : "mb-2",
             surface === "overlay"
               ? "bg-media-scrim-strong text-media-foreground"
               : "border border-popover-border surface-popup bg-popover text-popover-foreground shadow-md",

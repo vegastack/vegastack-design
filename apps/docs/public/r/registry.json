@@ -1241,7 +1241,7 @@
       "name": "media-dock",
       "type": "registry:ui",
       "title": "Media Dock",
-      "description": "The one player: an inline bar at the foot of a column (a video source shows its frame above it at 16:9, at most 40vh), the floating capsule of the global recording on AudioPlayerProvider, and the clip editor timeline with cuts, trim handles and an accent playhead; skips 10 seconds, J/K/L and Space.",
+      "description": "The one player: an inline bar at the foot of a column (chapters, comment and reaction pins, skipped stretches, a stretch to comment on, a video frame at 16:9 above it, or the bar alone for a video playing in its own frame), the floating capsule of the global recording on AudioPlayerProvider, and MediaDockTimeline, the clip editor's timeline in its own file (range, trim, splits, speeds, words, filmstrip, zoom); skips 10 seconds, J/K/L and Space.",
       "categories": [
         "media"
       ],
@@ -1253,9 +1253,14 @@
       "registryDependencies": [
         "@vegastack/audio-player",
         "@vegastack/button",
+        "@vegastack/context-menu",
+        "@vegastack/dropdown-menu",
         "@vegastack/media-player-controls",
+        "@vegastack/person-avatar",
         "@vegastack/slider",
-        "@vegastack/spinner"
+        "@vegastack/spinner",
+        "@vegastack/tooltip",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
@@ -1267,13 +1272,18 @@
           "path": "packages/ui/registry/ui/media-dock-floating.tsx",
           "type": "registry:ui",
           "target": "@ui/media-dock-floating.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/media-dock-timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-dock-timeline.tsx"
         }
       ],
       "meta": {
-        "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src and stored peaks), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or the clip editor timeline (timeline, cuts, trim). MediaDockControls is the full transport for a video frame.",
+        "whenToUse": "Playing a recording: the bar at the foot of a recording page or a file stage (inline, with a signed or lazy src, stored peaks, chapters and comment pins, or bound to a video playing in its own frame), the floating capsule that keeps the global recording playing across routes (variant=\"floating\" under AudioPlayerProvider), or a clip editor (MediaDockTimeline from media-dock-timeline: range, trim, splits, speeds, words). MediaDockControls is the full transport for a video frame.",
         "whenNotToUse": "Recording audio, playlists, or a bar of bulk actions over a selection (ActionBar).",
         "version": "0.183.0",
-        "integrity": "sha256-Dra7hm0Z2PWqZedSvxc8xYClGHdERB8CREj5TMKQZXY="
+        "integrity": "sha256-EE+cvv1k0sSAVNxSQDP2g86hvNGssx4rEtELyfmnDDY="
       }
     },
     {
@@ -18192,7 +18202,7 @@
         "whenToUse": "You are building a player around your own <audio>/<video> element and want the VegaStack transport, chrome and keyboard map.",
         "whenNotToUse": "A ready-made player — reach for Audio Player or Video Player, which compose this.",
         "version": "0.183.0",
-        "integrity": "sha256-vY+AUZRQXGSzj0opvUYymdt1gKU++jYfI8OD/Z2A5hs="
+        "integrity": "sha256-9uMx0mN5/2opZG8BgREYnUnQpAAWCgbQDFWL2ThmZuU="
       }
     },
     {

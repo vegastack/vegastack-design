@@ -5,7 +5,7 @@ audience: public
 registry: media-dock
 status: preview
 since: 0.184.0
-a11y: a named region; the rail and trim handles are sliders
+a11y: a named region; the rail and every handle are sliders
 preview: mediaDock
 ---
 
@@ -31,11 +31,36 @@ on the rail move 5, M mutes, and C comments at the playhead where `onCommentAt` 
 
 <ComponentPreview name="mediaDock" file="components/preview/media-dock.tsx" />
 
+Every time in and out is in seconds on the media's own clock.
+
 ## Anatomy
 
 <Anatomy name="media-dock" />
 
 ## Examples
+
+### A recording's page
+
+`chapters` break the rail and add a menu that jumps between them. `markers` are pins on the bar's
+top edge: a comment shows its author's face, a reaction its emoji, and pins too close to tell apart
+share one that opens a list. Pressing a pin seeks, then calls `onMarkerSelect(marker, rect)`, so
+the page can open the thread beside it. With `onCommentAt` the rail's hover card offers "+ Comment"
+and C comments at the playhead.
+
+`skipRanges` plays an edit before it is rendered: playback jumps those stretches, and the time, the
+length, the pins, the chapters and the waveform show only what people hear. The numbers you pass
+and get back stay on the media's own clock.
+
+Give `onRangeChange` while someone is writing a comment about a stretch: a drag on the rail then
+chooses one, and I, O and Escape set its start, its end and clear it.
+
+`onSourceExpired` renews an expired signed URL once and carries on from the same second, playing
+only if it was. `defaultPlaybackRate` and `onPlaybackRateChange` keep the listener's speed.
+
+<ComponentPreview
+  name="mediaDockRecording"
+  file="components/preview/media-dock.tsx"
+/>
 
 ### Video
 
@@ -43,6 +68,17 @@ A video source shows its frame above the bar at 16:9, never taller than 40% of t
 
 <ComponentPreview
   name="mediaDockVideo"
+  file="components/preview/media-dock.tsx"
+/>
+
+### A video in its own frame
+
+When the frame scrolls away, dock its bar: `source={{ mediaRef, title }}` shows and moves an element
+that plays elsewhere on the page. That element's own player keeps loading, renewing and skipping
+it. Render the dock once the element is mounted.
+
+<ComponentPreview
+  name="mediaDockAttached"
   file="components/preview/media-dock.tsx"
 />
 
@@ -69,13 +105,55 @@ import { MediaDockFloating } from "@/components/ui/media-dock-floating";
 
 ### Timeline
 
-`timeline` is the clip editor's footer: the rail runs the width with the accent playhead, cut
-stretches (`cuts`) faded, and trim handles (`trim`, `onTrimChange`) for a meeting, which can only
-be trimmed. `MediaDockTimeline` is the rail on its own, for an editor that runs its own clock: it
-shows `time` of `duration` and reports `onSeek`.
+`timeline` is the clip editor's footer in one prop: play, the time, the timeline and the length,
+with cut stretches (`cuts`) faded and trim handles (`trim`, `onTrimChange`). The timeline loads only
+when the prop is set, so a page that plays a recording never ships it.
 
 <ComponentPreview
   name="mediaDockTimeline"
+  file="components/preview/media-dock.tsx"
+/>
+
+### The clip editor
+
+An editor with its own player renders `MediaDockTimeline` from its own file. It draws what it is
+given (`peaks`, `filmstrip`, `words`, `cuts`, `speeds`, `splits`, `trim`, `range`) and asks through
+`onSeek`, `onRangeChange`, `onTrimChange` and `actions`; the page holds the edit. What comes back is
+what shows, so a page that snaps a range to the words shows the snapped one during the drag.
+
+Drag to select, click to seek (between two splits, to pick the part), right-click for the actions,
+and ⌘ scroll to zoom. A tool, a menu row and a key appear only for an action you pass. It sits
+on the page itself (`bg-background`), which its cut and trimmed stretches fade into.
+
+```tsx
+import { MediaDockTimeline } from "@/components/ui/media-dock-timeline";
+
+<MediaDockTimeline
+  time={clock}
+  duration={length}
+  peaks={peaks}
+  words={words}
+  range={range}
+  onRangeChange={setRange}
+  onSeek={seek}
+  actions={{ split, cut, restore }}
+/>;
+```
+
+`time` is a number, or a clock (`get`, `subscribe`) when the player ticks many times a second: only
+the playhead and the time then follow it.
+
+<ComponentPreview
+  name="mediaDockEditor"
+  file="components/preview/media-dock.tsx"
+/>
+
+### Read-only
+
+`readOnly` leaves seeking and zoom, for an old version.
+
+<ComponentPreview
+  name="mediaDockReadOnly"
   file="components/preview/media-dock.tsx"
 />
 
@@ -107,16 +185,41 @@ frame. A recording passes `skipSeconds={10}` and `arrowSkipSeconds={5}`.
 ### MediaDockTimeline
 
 <ApiTable
-  path="../../packages/ui/registry/ui/media-dock.tsx"
+  path="../../packages/ui/registry/ui/media-dock-timeline.tsx"
   name="MediaDockTimelineProps"
 />
+
+### MediaDockTimelineActions
+
+<ApiTable
+  path="../../packages/ui/registry/ui/media-dock-timeline.tsx"
+  name="MediaDockTimelineActions"
+/>
+
+### Timeline keys
+
+| Key                     | Does                                                |
+| ----------------------- | --------------------------------------------------- |
+| ← →                     | Move the playhead or the focused handle a frame     |
+| Shift ← →               | Move it a second                                    |
+| Home, End               | The start and the end (a handle: as far as it goes) |
+| I, O                    | Start and end the selection at the playhead         |
+| Escape                  | Clear the selection                                 |
+| S or ⌘B                 | Split at the playhead                               |
+| ⌫, Shift ⌫              | Cut the selection, restore what is cut in it        |
+| \+, −, \\               | Zoom in, zoom out, fit                              |
+| Shift F10, the menu key | The actions, at the playhead                        |
 
 ## Accessibility
 
 - The inline dock is a region named by the recording (`label`, then `source.title`).
 - Play, back and forward name their keys (`aria-keyshortcuts`); the speed button says the rate.
-- The rail is a slider whose value reads "12:04 of 42:18"; each trim handle is a slider too
-  (← → move a second, Home and End go to the ends).
+- The rail is a slider whose value reads "12:04 of 42:18", with the chapter after it. Pins and
+  chapters are buttons and menu rows with their time and title.
+- On the timeline, the playhead, both edges of the selection and both trim handles are sliders. A
+  handle's value has the hundredths ("0:04.30"), and marking, clearing and refusing a selection are
+  announced. The words under the waveform are hidden from screen readers: the transcript is where
+  they are read.
 - A failed load is an alert with Try again.
 
 <StatesTested name="media-dock" />
