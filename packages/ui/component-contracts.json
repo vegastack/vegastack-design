@@ -466,14 +466,14 @@
     "crossCuttingTests": [
       {
         "file": "packages/ui/test/overlay-portal.browser.test.tsx",
-        "owners": ["dialog", "popover", "sheet"],
+        "owners": ["dialog", "drawer", "popover"],
         "globalInputGroups": ["shared-runtime"]
       },
       {
         "file": "packages/ui/test/stacking.browser.test.tsx",
         "owners": [
           "dialog",
-          "sheet",
+          "drawer",
           "select",
           "popover",
           "tooltip",
@@ -60135,9 +60135,6 @@
     {
       "name": "sheet",
       "phone": "n/a",
-      "copy": {
-        "closeLabel": "Close"
-      },
       "registryType": "registry:ui",
       "title": "Sheet",
       "summary": "Deprecated: the old name of Drawer, kept while apps move. The same exports, drawn by Drawer.",
