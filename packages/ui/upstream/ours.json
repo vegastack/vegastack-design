@@ -315,6 +315,12 @@
       "source": "internal part of media-dock: the floating capsule apart so an app shell ships no player code (it reads AudioPlayerProvider and renders GlobalAudioPlayer, which loads the player once a recording opens); Design refresh contract (DS-1.1) row 3.4, Codex review of R2 slice 1; not listed in extras.md",
       "rationale": "Upstream ships no media player. The shell entry of MediaDock's floating variant; no patch."
     },
+    "media-dock-timeline": {
+      "disposition": "keep",
+      "family": "internal",
+      "source": "internal part of media-dock: the clip editor's timeline apart so a page that only plays a recording never ships it; Design refresh contract (DS-1.1) row 3.4, R2 batch 2 section M; not listed in extras.md",
+      "rationale": "Upstream ships no media timeline. The editor timeline of screens/rec.tsx with the web clip editor's behaviour; no patch."
+    },
     "meeting-icon": {
       "disposition": "keep",
       "family": "data-display",
