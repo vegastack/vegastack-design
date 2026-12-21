@@ -1,4 +1,4 @@
-// @vegastack inbox@0.183.0 sha256-lK/WPd+L3EHOdh+jcv/0NY+ARbi8X6MpchRvBXCaVws=
+// @vegastack inbox@0.183.0 sha256-1A02zSG0Xste0kVeKK4YLNX5QX/Iv9llH0lkxy+9Md4=
 
 "use client";
 
@@ -150,7 +150,7 @@ export interface InboxProps extends Omit<
   loadMoreError?: boolean;
   /**
    * The end of the list once `hasMore` is false.
-   * @default "You’re all caught up"
+   * @default "Nothing needs you right now."
    */
   endLabel?: React.ReactNode;
   /**
@@ -179,7 +179,7 @@ export interface InboxProps extends Omit<
  * a scrolling body of inset rows and an optional footer. Pass `onLoadMore` + `hasMore` +
  * `loadingMore` for infinite scroll: an IntersectionObserver sentinel pages as the list nears its
  * end, three skeleton rows stand in while a page loads, a ghost "Try again" follows a failure and
- * "You’re all caught up" ends the list. It fills its container, so put it in
+ * "Nothing needs you right now." ends the list. It fills its container, so put it in
  * a `Sheet`, a `Popover` or a docked panel; on a phone give that container the whole screen.
  * On an Inbox page use `layout="page"`: no header, and the rows scroll with the page.
  *
@@ -211,7 +211,7 @@ export function Inbox({
   hasMore = false,
   loadingMore = false,
   loadMoreError = false,
-  endLabel = "You’re all caught up",
+  endLabel = "Nothing needs you right now.",
   activeId: activeIdProp,
   onActiveChange,
   onOpen,

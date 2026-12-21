@@ -23869,7 +23869,10 @@
         "@vegastack/meta-line",
         "@vegastack/record-chip",
         "@vegastack/skeleton",
-        "@vegastack/snooze-menu"
+        "@vegastack/snooze-menu",
+        "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/icon-tile"
       ],
       "files": [
         {

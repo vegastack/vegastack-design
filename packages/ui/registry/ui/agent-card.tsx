@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.183.0 sha256-D2Sv9CNHR9WkoMyGLekRZcxzYk1hIzQ/WvxgWmFRXwo=
+// @vegastack agent-card@0.183.0 sha256-ffHQ+Vr2YiBJ29JjUhKUrvcNUA+//aOiQV6VhE45m7g=
 
 "use client";
 
@@ -96,6 +96,16 @@ export interface AgentCardProps extends Omit<
   pattern?: "grain" | "dots" | "iso" | "none";
   /** The status words, to translate or reword. @default { needs: "Needs you", paused: "Paused", more: (n) => `+${n} more` } */
   labels?: Partial<AgentCardLabels>;
+  /**
+   * The name as drawn, when it is more than `agent.name` (a link to its card, a Retired badge).
+   * @default undefined
+   */
+  name?: React.ReactNode;
+  /**
+   * One action at the card's top end or the row's end ("Chat", the ⋯). It stays its own control
+   * above the card's link. @default undefined
+   */
+  action?: React.ReactNode;
 }
 
 /** The fixed words an `AgentCard` says. */
@@ -239,9 +249,42 @@ function StatusLine({
  *   agent={{ name: "Email triage", tone: "blue" }}
  *   role="Sorts your inbox and drafts replies in your voice" />
  */
-function AgentCard({
+function AgentCard({ action, ...props }: AgentCardProps) {
+  if (action == null) return <AgentCardBody {...props} />;
+  // The card is one link, and a link holds no other control: the action sits over it, beside it in
+  // the tree.
+  return (
+    <div
+      data-slot="agent-card-frame"
+      data-variant={props.variant ?? "card"}
+      className="group/agent-card relative grid min-w-0"
+    >
+      <AgentCardBody
+        {...props}
+        className={cn(
+          props.variant !== "card" && props.variant && "pe-14",
+          props.className,
+        )}
+      />
+      <span
+        data-slot="agent-card-action"
+        className={cn(
+          "absolute flex items-center",
+          props.variant && props.variant !== "card"
+            ? "end-3 top-1/2 -translate-y-1/2"
+            : "end-3 top-3",
+        )}
+      >
+        {action}
+      </span>
+    </div>
+  );
+}
+
+function AgentCardBody({
   variant = "card",
   agent,
+  name = agent.name,
   role,
   week,
   needs,
@@ -253,7 +296,7 @@ function AgentCard({
   labels: labelsProp,
   className,
   ...props
-}: AgentCardProps) {
+}: Omit<AgentCardProps, "action">) {
   const labels = labelsProp ? { ...LABELS, ...labelsProp } : LABELS;
   const size = FACE_SIZE[variant];
   const face = <CardFace agent={agent} size={size} />;
@@ -318,7 +361,7 @@ function AgentCard({
             title={agent.name}
             className="min-w-0 truncate text-chat font-semibold"
           >
-            {agent.name}
+            {name}
           </span>
           <p
             data-slot="agent-card-role"
@@ -366,7 +409,7 @@ function AgentCard({
           title={agent.name}
           className="w-55 shrink-0 truncate text-sm font-medium max-md:w-auto max-md:min-w-0 max-md:flex-1"
         >
-          {agent.name}
+          {name}
         </span>
         <span
           data-slot="agent-card-role"
@@ -401,7 +444,7 @@ function AgentCard({
             title={agent.name}
             className="block truncate text-sm font-medium"
           >
-            {agent.name}
+            {name}
           </span>
           <span
             data-slot="agent-card-role"

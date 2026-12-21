@@ -1,4 +1,4 @@
-// @vegastack section-header@0.183.0 sha256-roVLzWB7hI3LeYjTds1ION8/2p9gA5o7Q02wYR4N0tU=
+// @vegastack section-header@0.183.0 sha256-8jQlfoODiSkYz72glnRR38FN2Y1Fq91Cq6FHh6ImWns=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -27,6 +27,13 @@ export interface SectionHeaderProps extends Omit<
    * @default undefined
    */
   count?: React.ReactNode;
+  /** One quiet line under the title: what the section is for. @default undefined */
+  description?: React.ReactNode;
+  /**
+   * `muted` sets the title in the muted ink, for a quiet section beside the page's main one.
+   * @default "default"
+   */
+  tone?: "default" | "muted";
   /**
    * The section's action at the end of the row, centred on the title's line: a create-a-linked-
    * thing action as `Button variant="ghost" size="sm"`, or the section's view controls.
@@ -66,6 +73,8 @@ export interface SectionHeaderProps extends Omit<
 export function SectionHeader({
   title,
   count,
+  description,
+  tone = "default",
   action,
   headingLevel = "h2",
   size = "default",
@@ -74,7 +83,7 @@ export function SectionHeader({
   ...props
 }: SectionHeaderProps) {
   const Heading = headingLevel;
-  return (
+  const row = (
     <div
       data-slot="section-header"
       data-size={size}
@@ -83,15 +92,16 @@ export function SectionHeader({
         // a centre and a row with an action is as tall as one without.
         "flex min-w-0 items-center justify-between gap-3",
         size === "sm" ? "min-h-7" : "min-h-8",
-        className,
+        description == null && className,
       )}
-      {...props}
+      {...(description == null ? props : undefined)}
     >
       <Heading
         id={titleId}
         data-slot="section-header-title"
         className={cn(
-          "min-w-0 text-foreground wrap-break-word",
+          "min-w-0 wrap-break-word",
+          tone === "muted" ? "text-muted-foreground" : "text-foreground",
           size === "sm"
             ? "text-sm font-medium"
             : size === "lg"
@@ -122,6 +132,22 @@ export function SectionHeader({
           {action}
         </div>
       ) : null}
+    </div>
+  );
+  if (description == null) return row;
+  return (
+    <div
+      data-slot="section-header-group"
+      className={cn("flex min-w-0 flex-col", className)}
+      {...props}
+    >
+      {row}
+      <p
+        data-slot="section-header-description"
+        className="text-small text-pretty wrap-break-word text-muted-foreground"
+      >
+        {description}
+      </p>
     </div>
   );
 }

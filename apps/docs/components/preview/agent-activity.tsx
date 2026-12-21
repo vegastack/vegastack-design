@@ -99,7 +99,9 @@ export function agentActivity(): ReactNode {
                     ? "replied"
                     : run.state === "failed"
                       ? "failed"
-                      : run.state
+                      : run.state === "queued"
+                        ? "scheduled"
+                        : run.state
                 }
                 label=""
               />

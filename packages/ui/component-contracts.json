@@ -2633,16 +2633,11 @@
           "attributes": [
             {
               "name": "data-slot",
-              "values": [
-                "agent-card-band",
-                "agent-card-name",
-                "agent-card-role",
-                "agent-card-week"
-              ]
+              "values": ["agent-card-action", "agent-card-frame"]
             },
             {
-              "name": "data-tone",
-              "values": []
+              "name": "data-variant",
+              "values": ["card"]
             }
           ],
           "cssVariables": []
@@ -7911,7 +7906,62 @@
       "family": "data",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/suggested.tsx"],
-      "publicSymbols": [],
+      "publicSymbols": [
+        {
+          "name": "NeedsChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "NeedsChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedCard",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedCardProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedRail",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "SuggestedRailProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/suggested.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
@@ -7988,7 +8038,49 @@
         "vrt": "required"
       },
       "previewModule": "suggested",
-      "dataAttributes": {},
+      "dataAttributes": {
+        "SuggestedCard": {
+          "attributes": [
+            {
+              "name": "data-faded",
+              "values": [""]
+            },
+            {
+              "name": "data-slot",
+              "values": [
+                "suggested-card",
+                "suggested-card-by",
+                "suggested-card-place",
+                "suggested-card-reason",
+                "suggested-card-title"
+              ]
+            }
+          ],
+          "cssVariables": []
+        },
+        "SuggestedRail": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["suggested-lane", "suggested-rail"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "NeedsChip": {
+          "attributes": [
+            {
+              "name": "data-icon",
+              "values": ["inline-end"]
+            },
+            {
+              "name": "data-slot",
+              "values": ["needs-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      },
       "invariants": [
         "Keyboard focus moves between the rail and the fold button when the lane folds or opens",
         "A press in flight can't run twice, and a faded card takes no input"
@@ -8012,7 +8104,62 @@
       "family": "data",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/people-row.tsx"],
-      "publicSymbols": [],
+      "publicSymbols": [
+        {
+          "name": "PeopleRow",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowContributor",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowField",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowLabels",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "PeopleRowSkeleton",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/people-row.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
@@ -8086,7 +8233,26 @@
         "vrt": "required"
       },
       "previewModule": "people-row",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "PeopleRow": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["people-row"]
+            }
+          ],
+          "cssVariables": []
+        },
+        "PeopleRowSkeleton": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["people-row-skeleton"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "repeat-chip",
@@ -8105,7 +8271,35 @@
       "family": "data",
       "wave": "Data display",
       "sourceFiles": ["packages/ui/registry/ui/repeat-chip.tsx"],
-      "publicSymbols": [],
+      "publicSymbols": [
+        {
+          "name": "RepeatChip",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RepeatChipProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "RepeatFace",
+          "kind": "type",
+          "source": "packages/ui/registry/ui/repeat-chip.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        }
+      ],
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
@@ -8163,7 +8357,21 @@
         "vrt": "required"
       },
       "previewModule": "repeat-chip",
-      "dataAttributes": {}
+      "dataAttributes": {
+        "RepeatChip": {
+          "attributes": [
+            {
+              "name": "data-face",
+              "values": []
+            },
+            {
+              "name": "data-slot",
+              "values": ["repeat-chip"]
+            }
+          ],
+          "cssVariables": []
+        }
+      }
     },
     {
       "name": "brand-logo",
@@ -37622,7 +37830,7 @@
       "copy": {
         "inbox": "Inbox",
         "closeLabel": "Close inbox",
-        "endLabel": "You’re all caught up",
+        "endLabel": "Nothing needs you right now.",
         "loadingMoreNotifications": "Loading more notifications",
         "tryAgain": "Try again",
         "inboxSettings": "Inbox settings",
@@ -43687,6 +43895,15 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "membersTuck",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/members-stack.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -46215,6 +46432,8 @@
                 "section-header",
                 "section-header-action",
                 "section-header-count",
+                "section-header-description",
+                "section-header-group",
                 "section-header-title"
               ]
             }
@@ -62802,6 +63021,15 @@
           ],
           "cssVariables": []
         },
+        "ShellBottomBarItem": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["shell-bottombar-dot"]
+            }
+          ],
+          "cssVariables": []
+        },
         "ShellController": {
           "attributes": [
             {
@@ -74542,7 +74770,8 @@
         "whatsNew": "What’s new",
         "thoughtForTheDay": "Thought for the day",
         "lessLikeThis": "Less like this",
-        "yourWeek": "Your week"
+        "yourWeek": "Your week",
+        "couldntLoad": "Couldn’t load"
       },
       "registryType": "registry:ui",
       "title": "Home",
@@ -75064,7 +75293,10 @@
         "@vegastack/snooze-menu",
         "@vegastack/meta-line",
         "@vegastack/empty",
-        "@vegastack/hero-surface"
+        "@vegastack/hero-surface",
+        "@vegastack/item",
+        "@vegastack/section-header",
+        "@vegastack/icon-tile"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -75105,6 +75337,10 @@
         "HomeOpening": {
           "attributes": [
             {
+              "name": "data-greeting",
+              "values": [""]
+            },
+            {
               "name": "data-plain",
               "values": [""]
             },
@@ -75113,6 +75349,7 @@
               "values": [
                 "home-opening",
                 "home-opening-by",
+                "home-opening-greeting",
                 "home-opening-skeleton",
                 "home-opening-status",
                 "home-opening-text"
@@ -75251,7 +75488,7 @@
             },
             {
               "name": "data-slot",
-              "values": ["today-item"]
+              "values": ["today-item", "today-item-logo"]
             }
           ],
           "cssVariables": []
@@ -75291,6 +75528,10 @@
             {
               "name": "data-slot",
               "values": ["for-you-today-card", "for-you-today-quote"]
+            },
+            {
+              "name": "data-variant",
+              "values": ["row"]
             }
           ],
           "cssVariables": []

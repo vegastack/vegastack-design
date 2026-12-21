@@ -65,6 +65,7 @@ const PROPOSED = [
 
 /** The Tasks board: the Suggested lane leads and folds to a rail; Needs you quietens the rest. */
 export function suggested(): ReactNode {
+  const [lanes, setLanes] = useState(LANES);
   const [open, setOpen] = useState(true);
   const [only, setOnly] = useState(false);
   const [proposed, setProposed] = useState(PROPOSED);
@@ -79,7 +80,7 @@ export function suggested(): ReactNode {
         height="26rem"
         columnWidth="17rem"
         aria-label="Tasks"
-        columns={LANES}
+        columns={lanes}
         collapsible={false}
         leading={
           <SuggestedRail
@@ -103,6 +104,17 @@ export function suggested(): ReactNode {
         }
         getItemId={(task) => task.id}
         getItemLabel={(task) => task.title}
+        onMove={({ id, to }) =>
+          setLanes((prev) => {
+            const task = prev.flatMap((l) => l.items).find((t) => t.id === id);
+            if (!task) return prev;
+            return prev.map((lane) => {
+              const items = lane.items.filter((t) => t.id !== id);
+              if (lane.id === to.container) items.splice(to.index, 0, task);
+              return { ...lane, items };
+            });
+          })
+        }
         renderCard={(task) => (
           <BoardCard
             surface={false}

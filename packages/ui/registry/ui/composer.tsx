@@ -1,4 +1,4 @@
-// @vegastack composer@0.183.0 sha256-in2lPXBuJj8WLdD4oTU6haSRo4ulOcdZbh8dPG+p6lQ=
+// @vegastack composer@0.183.0 sha256-EXH3qmlQC5PtQ7xur2a4zuuoQoPE884ZqfYoXw2e0Tg=
 
 "use client";
 
@@ -710,6 +710,9 @@ export function Composer({
             // turns red: a failed send says so under it.
             "group/composer @container/composer relative flex min-w-0 flex-col overflow-hidden rounded-overlay corner-scope",
             composerSurfaceVariants(),
+            // The design's composer: the page's white with a soft drop, a hairline in dark. The
+            // focus tone and glow above still take over while anything in it has focus.
+            "bg-background shadow-composer",
             // At rest: one row, 7px in, so its 32px controls make it 48px tall. Growing and resting
             // ease the card's height between 48px and its natural height on the layout motion —
             // CSS only (`interpolate-size`), never a measured height; the focus tone rides along.

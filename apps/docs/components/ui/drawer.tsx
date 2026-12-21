@@ -1,4 +1,4 @@
-// @vegastack drawer@0.183.0 sha256-91uqFPMbiaBl9AGZ9YoD5VT0pfWR0drGg19vxFzELuk=
+// @vegastack drawer@0.183.0 sha256-fIjujJd3X7Bv5QevpaJdcr3TtAvxBsyJt9pDH+1MysE=
 
 "use client";
 
@@ -86,6 +86,7 @@ function Drawer({
   defaultOpen = false,
   dirty = false,
   discard,
+  narrow = "bottom",
   actionsRef,
   onOpenChange,
   children,
@@ -105,6 +106,11 @@ function Drawer({
    * @default { title: "Discard changes?", confirmLabel: "Discard", cancelLabel: "Keep editing" }
    */
   discard?: DrawerDiscard;
+  /**
+   * A side drawer below 640px: `bottom` opens it from the bottom with a grab handle (a form);
+   * `side` keeps it at its edge (a phone's navigation). @default "bottom"
+   */
+  narrow?: "bottom" | "side";
 }) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const panel = swipeDirection === "left" || swipeDirection === "right";
@@ -130,7 +136,7 @@ function Drawer({
   )
     setLocked({ phone: viewportPhone, measured });
   const phone =
-    (panel || swipeDirection === "down") &&
+    ((panel && narrow === "bottom") || swipeDirection === "down") &&
     (open ? locked.phone : viewportPhone);
   const direction = phone ? "down" : swipeDirection;
   const handle = showSwipeHandle ?? phone;

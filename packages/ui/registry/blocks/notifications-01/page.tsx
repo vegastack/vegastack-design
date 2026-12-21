@@ -1,4 +1,4 @@
-// @vegastack notifications-01@0.183.0 sha256-eSvMNd7UUWcXxQqSHe1wM1qoU63WIhtM/EQhqd+lQh8=
+// @vegastack notifications-01@0.183.0 sha256-ipZlskW8bO99IGjNnMFvkTpe3xqcxfsUjdfNk9hoNKI=
 
 "use client";
 
@@ -50,7 +50,7 @@ export default function Page() {
     updates.filter((u) => u.unread).length;
 
   // Infinite scroll: the first page fails once to show "Try again"; the retry loads the last page
-  // and the list ends on "You’re all caught up". Page your API 15 rows at a time.
+  // and the list ends on "Nothing needs you right now." Page your API 15 rows at a time.
   function loadOlder() {
     setLoadingOlder(true);
     setOlderFailed(false);

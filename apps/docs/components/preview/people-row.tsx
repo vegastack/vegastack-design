@@ -18,7 +18,7 @@ import {
 
 const priya = { id: "u1", name: "Priya Shah", hue: "purple" } as const;
 const manoj = { id: "u2", name: "Manoj Kumar", hue: "blue" } as const;
-const sara = { id: "u3", name: "Sara Mathew", hue: "teal" } as const;
+const sara = { id: "u3", name: "Sara Mathew", hue: "green" } as const;
 const quoteCheck: PeopleRowContributor = {
   id: "a1",
   name: "Quote check",

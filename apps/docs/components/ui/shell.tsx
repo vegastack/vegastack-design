@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g=
+// @vegastack shell@0.183.0 sha256-8O1GjasotpDOgGwsl88qg+B4IWl+72BCvhrTWGTGF3c=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -1114,6 +1114,11 @@ export interface ShellBottomBarItemProps extends Omit<
   label: string;
   /** A count on the icon: the rail's compact badge (`RailBadge`, "99+" past 99). @default undefined */
   badge?: number | string;
+  /**
+   * Something new with no number to give: a 6px dot on the icon, and "{label}, new" to a screen
+   * reader. A `badge` wins. @default false
+   */
+  dot?: boolean;
   /** Whether this is the current tab. @default false */
   active?: boolean;
   /** The app's own link or button element; its props win. @default undefined */
@@ -1130,6 +1135,7 @@ export function ShellBottomBarItem({
   icon,
   label,
   badge,
+  dot = false,
   active = false,
   render,
   href,
@@ -1142,7 +1148,11 @@ export function ShellBottomBarItem({
     "data-slot": "shell-bottombar-item",
     "data-active": active ? "" : undefined,
     "aria-current": active ? "page" : undefined,
-    "aria-label": count ? `${label}, ${count}` : undefined,
+    "aria-label": count
+      ? `${label}, ${count}`
+      : dot
+        ? `${label}, new`
+        : undefined,
     className: cn(
       "group/bottom-item relative flex min-h-11 min-w-0 flex-1 flex-col items-center gap-0.5 pt-0.5 text-xs font-medium text-muted-foreground no-underline outline-none data-active:text-foreground",
       className,
@@ -1159,6 +1169,12 @@ export function ShellBottomBarItem({
               count={count}
               className="shadow-[0_0_0_1.5px_var(--background)]"
             />
+            {dot && !count ? (
+              <span
+                data-slot="shell-bottombar-dot"
+                className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-unread shadow-[0_0_0_1.5px_var(--background)]"
+              />
+            ) : null}
           </span>
         </span>
         <span className="max-w-full truncate">{label}</span>

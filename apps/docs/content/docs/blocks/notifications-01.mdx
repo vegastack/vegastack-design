@@ -8,7 +8,7 @@ preview: notifications01Demo
 
 ## What it is
 
-An Inbox in a sheet, as a block (the VegaStack web app's desktop Inbox is a full page: list left, item right): the shell rail's and the phone bar's Inbox items, with the unread count in their names, opening a sheet that holds the [`Inbox`](/docs/components/inbox) panel — Mark all read and ⋯ in the header, For you | Updates | Done tabs, day groups of calm rows, one row per record on Updates, infinite scroll and "You’re all caught up". It is a **block**: you pull it once with `shadcn add`, and then you own it —
+An Inbox in a sheet, as a block (the VegaStack web app's desktop Inbox is a full page: list left, item right): the shell rail's and the phone bar's Inbox items, with the unread count in their names, opening a sheet that holds the [`Inbox`](/docs/components/inbox) panel — Mark all read and ⋯ in the header, For you | Updates | Done tabs, day groups of calm rows, one row per record on Updates, infinite scroll and "Nothing needs you right now." It is a **block**: you pull it once with `shadcn add`, and then you own it —
 nothing re-pulls it and no integrity hash tracks your edits, unlike the components it composes.
 
 `InboxSheet` in `components/` is the sheet; the page wires it to two triggers and the sample notifications and updates.
@@ -52,7 +52,7 @@ to whichever trigger opened it.
   more.
 - **Infinite scroll** — `onLoadMore` / `hasMore` / `loadingMore` on `Inbox` page older rows 15 at a
   time as the list scrolls: three skeleton rows while a page loads, a ghost **Try again** after a
-  failure (the preview's first page fails once to show it), and "You’re all caught up" at the end.
+  failure (the preview's first page fails once to show it), and "Nothing needs you right now." at the end.
 
 ## States
 
@@ -60,11 +60,11 @@ to whichever trigger opened it.
 | -------------- | --------------------------------------------------------- |
 | Loading        | `InboxSkeleton` rows, "Loading inbox" for screen readers  |
 | Nothing at all | No notifications — Assignments and requests show up here. |
-| Nothing unread | You’re all caught up                                      |
+| Nothing unread | Nothing needs you right now.                              |
 | Failed load    | Couldn’t load your inbox. — Retry (`ListError`)           |
 | Loading more   | Three skeleton rows under the list                        |
 | Page failed    | Try again (ghost button)                                  |
-| End of list    | You’re all caught up                                      |
+| End of list    | Nothing needs you right now.                              |
 
 ## Files
 

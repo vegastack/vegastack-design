@@ -1,3 +1,5 @@
+// @vegastack repeat-chip@0.183.0 sha256-wifcK7BKB55ktS7RxzPWcVoFcuJ5qLfP1DNWWxhnq/g=
+
 import * as React from "react";
 import { cn } from "@vegastack/design";
 import { Repeat } from "lucide-react";

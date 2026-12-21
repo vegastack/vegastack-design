@@ -47,7 +47,8 @@ the person's texture choice). A connected AI app shows its own logo where a face
 to two lines so a row of cards lines up. Hover changes the card's background fill only.
 
 The whole card is one link (`href`, or `linkRender` for a router link) or one button (`onClick`):
-put no other control inside it.
+put no other control inside it. One control of its own (Chat, the ⋯) goes in `action`, which sits
+over the card's end beside its link.
 
 <ComponentPreview name="agentCard" file="components/preview/agent-card.tsx" />
 
@@ -60,6 +61,16 @@ else the week, sits at the end.
 
 <ComponentPreview
   name="agentCardRow"
+  file="components/preview/agent-card.tsx"
+/>
+
+### An action, and a name that says more
+
+`action` is one control at the card's top end or the row's end, outside the card's link. `name` draws
+the name when it is more than text, such as a Retired badge after it.
+
+<ComponentPreview
+  name="agentCardAction"
   file="components/preview/agent-card.tsx"
 />
 
@@ -90,7 +101,7 @@ needs.
 ## Accessibility
 
 - The card is one link (or one button): its name is the card's text, the name first. The face and
-  the band are decorative.
+  the band are decorative. `action` is its own stop after the card.
 - A cut name carries the full name in a `title` tooltip.
 - Hover changes the background fill only; the working face is still under reduced motion.
 
@@ -100,5 +111,5 @@ needs.
 
 <DoDont
   do="Read the digest: role, week and the top ask with its count."
-  dont="Put a Chat button, a menu or live counts inside the card: it is one link."
+  dont="Put more than one control on a card, or live counts inside it: it is one link."
 />

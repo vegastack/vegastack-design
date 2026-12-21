@@ -1,4 +1,4 @@
-// @vegastack input-group@0.183.0 sha256-ee3F9nirtvhUMkzkTKunWIiSRB4CzHIp+EErY2oiZ00=
+// @vegastack input-group@0.183.0 sha256-iO/GXOgMpM8LyNfSjhUmkr5GW2njcJy8QLDiG3s0MWQ=
 
 "use client";
 
@@ -183,11 +183,33 @@ function InputGroupInput({
 
 function InputGroupTextarea({
   className,
+  typePlaceholder,
+  placeholder,
+  onFocus,
+  onBlur,
   ...props
-}: React.ComponentProps<"textarea">) {
+}: React.ComponentProps<"textarea"> & {
+  /**
+   * The person's own example asks, typed one after another while the field is empty and unfocused,
+   * as `InputGroupInput` does. No examples, `placeholder`. @default undefined
+   */
+  typePlaceholder?: TypingExamples;
+}) {
+  const [focused, setFocused] = React.useState(false);
+  const examples = typePlaceholder?.examples ?? NO_EXAMPLES;
+  const typed = useTypingPlaceholder(examples, { paused: focused });
   return (
     <Textarea
       data-slot="input-group-control"
+      placeholder={examples.length ? typed : placeholder}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       className={cn(
         "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none field-sizing-content disabled:bg-transparent dark:bg-transparent dark:disabled:bg-transparent",
         className,

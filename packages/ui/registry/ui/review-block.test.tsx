@@ -112,6 +112,29 @@ test("as the To-confirm list, Confirm waits for a pick and a row's warning sits 
   expect(onSelectedChange).toHaveBeenCalledWith([0, 1]);
 });
 
+test("a locked row is out of Select all, the count and the picks", async () => {
+  const onSelectedChange = vi.fn();
+  const screen = await render(
+    <ReviewBlock
+      layout="list"
+      items={[items[0]!, { ...items[1]!, locked: true }]}
+      selected={[1]}
+      onSelectedChange={onSelectedChange}
+      onApply={noop}
+      onDiscard={noop}
+      applyLabel="Confirm 0"
+    />,
+  );
+  expect(screen.container.querySelectorAll("[role='checkbox']")).toHaveLength(
+    1,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Confirm 0" }))
+    .toBeDisabled();
+  await screen.getByRole("button", { name: "Select all" }).click();
+  expect(onSelectedChange).toHaveBeenCalledWith([0]);
+});
+
 test("someone who can't confirm sees the list with no picks, Select all or Confirm", async () => {
   const screen = await render(
     <ReviewBlock

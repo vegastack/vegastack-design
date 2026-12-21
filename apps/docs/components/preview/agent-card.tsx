@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { AgentCard, type AgentCardAgent } from "@/components/ui/agent-card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 
 const quote: AgentCardAgent = {
@@ -110,6 +112,41 @@ export function agentCardRow(): ReactNode {
           paused="by Dev"
         />
       </div>
+    </Wrapper>
+  );
+}
+
+/** The agent's own action beside the card's link, and a name that is more than its text. */
+export function agentCardAction(): ReactNode {
+  const chat = (
+    <Button variant="secondary" size="sm" shape="pill">
+      Chat
+    </Button>
+  );
+  return (
+    <Wrapper className="flex-col items-stretch gap-4">
+      <div className="w-full max-w-72">
+        <AgentCard
+          href="#research"
+          agent={research}
+          role="Finds companies and people and checks them before a call"
+          week="4 company briefs this week, each with sources"
+          action={chat}
+        />
+      </div>
+      <AgentCard
+        variant="row"
+        href="#price-watch"
+        agent={price}
+        name={
+          <span className="inline-flex items-center gap-1.5">
+            {price.name} <Badge variant="secondary">Retired</Badge>
+          </span>
+        }
+        role="Reads supplier price lists every Monday and flags changes over 5%"
+        week="3 price lists read, 1 change flagged"
+        action={chat}
+      />
     </Wrapper>
   );
 }

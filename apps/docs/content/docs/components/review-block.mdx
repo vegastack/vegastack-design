@@ -62,6 +62,10 @@ bar: the host's `barStart` (play and the time), "3 selected", Discard and Confir
 `warning` sits on that row, in amber under its title, never above the list. `canApply={false}` is for someone who
 may read the suggestions but not confirm them: no picks, no Select all and no bar.
 
+A row the viewer can't confirm though they can confirm others is `locked`: no checkbox, and out of the
+count and of Select all; say why in its `detail`. Below 640px `trailing` is hidden, or with
+`narrowTrailing="below"` drawn under the title.
+
 <ComponentPreview
   name="reviewBlockList"
   file="components/preview/review-block.tsx"
