@@ -1,5 +1,17 @@
 # @vegastack/design-tokens
 
+## 0.45.2
+
+### Patch Changes
+
+- [#1250](https://github.com/vegastack/vegastack-design/pull/1250) [`3168bfd`](https://github.com/vegastack/vegastack-design/commit/3168bfd37c6fa7e000b21b5c55650d7299e6af43) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **The check-in hero no longer turns black.** Half way through each loop `surface-aurora` had slid its colour fields off the card, which left the bare surface. The hero grounds are rebuilt: a solid tinted base, and moving layers that never leave the card and move by `transform` alone, with no filter or blend mode. The ground is its own element behind the content, so the host keeps its `::before` and `::after`. `surface-conic` turns the same way, a little softer so text in its corners reads. In dark the fields are laid a little lighter, so secondary text keeps 4.5:1 where they overlap. The phone gets the same geometry (`DesignHero.auroraDrift`, `auroraOverhang`, `auroraMixLight`, `auroraMixDark`); `auroraSizes` and `auroraSaturate` are gone.
+
+- [#1250](https://github.com/vegastack/vegastack-design/pull/1250) [`3168bfd`](https://github.com/vegastack/vegastack-design/commit/3168bfd37c6fa7e000b21b5c55650d7299e6af43) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **Cards answer hover with a background fill only** (MOT-20, operator 2026-12-22). `Card`, `PreviewCard`, `TemplateCard`, `AgentCard`, Home's starter cards and `get-app-01` no longer widen, lift, move or gain a shadow. The `lift` props of `Card` and `PreviewCard`, and the `hover-lift` and `hover-lift-fill` utilities, are deprecated: they give the same plain fill and go in R3. `MediaCard` keeps the place of its ⋯, so the title no longer shifts when it shows.
+
+- [#1250](https://github.com/vegastack/vegastack-design/pull/1250) [`3168bfd`](https://github.com/vegastack/vegastack-design/commit/3168bfd37c6fa7e000b21b5c55650d7299e6af43) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 `Shell` animates the page only on a route change. Before, every refresh, revalidation and loading state that finished faded the whole page out and slid it back in, which looked like a flicker. Pass the pathname as the new `routeKey` prop to keep the page's entrance; without it the page simply swaps. It now animates `ShellMain` itself instead of running a view transition, so the rail, column, bars, toasts and open drawers never move, and it works in every browser.
+
+- [#1250](https://github.com/vegastack/vegastack-design/pull/1250) [`3168bfd`](https://github.com/vegastack/vegastack-design/commit/3168bfd37c6fa7e000b21b5c55650d7299e6af43) Thanks [@kmanojkumar](https://github.com/kmanojkumar)! - 🐛 **`skeleton-sweep`** moves its band by `transform`: its clock on the root repainted the whole page on every frame while one skeleton showed. Skeletons that load together still sweep together. `--vs-sweep-x` is gone. A linked `Card pattern="mesh"` shows its hover and focus fill again.
+
 ## 0.45.0
 
 ### Minor Changes
