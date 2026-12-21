@@ -9,6 +9,20 @@ All notable changes to VegaStack Design, versioned by the **design-system (regis
 The docs [Changelog page](https://design.vegastack.com/docs/changelog) is **generated from this
 file** by `tooling/sync-changelog.mjs` — edit here, never there.
 
+## [0.184.2] — December 21, 2026
+
+<!-- assembled from 1 changeset: 4675dfa53b22 -->
+
+### 📦 npm
+
+- **`@vegastack/design`** → **`0.45.3`** (was `0.45.2`).
+- The design-system registry (`@vegastack/ui`) bumps 0.184.1 → 0.184.2.
+
+### 🐛 Fixed
+
+- **`doctor` accepts `text-display-*` and `shadow-overlay` again.** Both were deleted in the reset and came back as the serif display ramp (TYP-22) and the overlay elevation, but the retired list still rejected them, so an app using the documented classes failed its audit. Only the old `--shadow-overlay` variable stays retired. A test now fails when a retired rule matches anything the current tokens define.
+  [`a75b828`](https://github.com/VegaStack/vegastack-design/commit/a75b828)
+
 ## [0.184.1] — December 21, 2026
 
 <!-- assembled from 5 changesets: 6e26eb2ad4ec -->
