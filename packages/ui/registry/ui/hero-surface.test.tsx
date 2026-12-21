@@ -15,9 +15,14 @@ import { TemplateCard } from "./template-card";
  * over a solid tinted base, and overhangs the card by more than it travels.
  */
 function movingLayers(host: Element) {
+  // Keyframe animations only: geometry.css gives every element a 0.01ms transition, so an inherited
+  // colour settling adds one transition per layer for a frame.
   return host
     .getAnimations({ subtree: true })
-    .filter((a) => (a.effect as KeyframeEffect).pseudoElement);
+    .filter(
+      (a) =>
+        a instanceof CSSAnimation && (a.effect as KeyframeEffect).pseudoElement,
+    );
 }
 
 for (const variant of ["aurora", "conic"] as const) {
