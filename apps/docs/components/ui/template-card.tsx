@@ -1,4 +1,4 @@
-// @vegastack template-card@0.183.0 sha256-p0vwJwtLf+ocgpNGKhF9dMIQsiLTU5q9xAun/8Zw+2k=
+// @vegastack template-card@0.184.1 sha256-EsjqEVVIHTH3cqIUjEmXShUD7HVqJp7T/R+MsBBTrvE=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
