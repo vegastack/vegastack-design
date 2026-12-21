@@ -206,18 +206,14 @@ const FILE_KINDS = [
   "skill",
 ];
 // Every hero ground text sits on, as each surface lays it (R1 Codex tooling #12): HeroSurface's
-// aurora takes the accent, lilac or warm fields (hero-surface.tsx TONE re-points hero-a/b/c) at
-// 55/45/40% (utilities.css surface-aurora); grain-soft lays warm-a 30% and warm-b 26%; mesh lays
-// hero-a 30% and hero-b 24%. Each stop is measured at its alpha over `surface`.
-const AURORA_ALPHAS = [0.55, 0.45, 0.4];
+// aurora and conic are sampled as they are drawn (`auroraGrounds`, `conicGrounds`): the fields overlap
+// and drift, so no single stop is the worst case. grain-soft lays warm-a 30% and warm-b 26%; mesh lays
+// hero-a 30% and hero-b 24%: each stop is measured at its alpha over `surface`.
+const AURORA_MIX = {
+  light: { base: 0.3, a: 0.55, b: 0.45, c: 0.4 },
+  dark: { base: 0.24, a: 0.38, b: 0.28, c: 0.28 },
+};
 const HERO_STOPS = [
-  ...["hero", "hero-lilac", "hero-warm"].flatMap((tone) =>
-    ["a", "b", "c"].map((field, i) => [
-      `${tone}-${field}`,
-      AURORA_ALPHAS[i],
-      "aurora",
-    ]),
-  ),
   ["hero-warm-a", 0.3, "grain-soft"],
   ["hero-warm-b", 0.26, "grain-soft"],
   ["hero-a", 0.3, "mesh"],
@@ -372,6 +368,100 @@ function compositeLinear(fgOklch, alpha, bgOklch) {
     .map(lin2gam);
   return fg.map((c, i) => gam2lin(alpha * c + (1 - alpha) * bg[i]));
 }
+/** `compositeLinear` over a ground that is already a composite (linear sRGB). */
+function compositeOver(fgOklch, alpha, groundLin) {
+  const fg = oklchToLinearSrgb(...fgOklch)
+    .map(clamp)
+    .map(lin2gam);
+  return fg.map((c, i) =>
+    gam2lin(alpha * c + (1 - alpha) * lin2gam(groundLin[i])),
+  );
+}
+/** CSS `color-mix(in oklab, a t, b)`, as linear sRGB. */
+function mixOklab(a, t, b) {
+  const lab = ([L, C, H]) => {
+    const h = (H * Math.PI) / 180;
+    return [L, C * Math.cos(h), C * Math.sin(h)];
+  };
+  const [x, y] = [lab(a), lab(b)];
+  const [L, A, B] = x.map((v, i) => v * t + y[i] * (1 - t));
+  return oklchToLinearSrgb(
+    L,
+    Math.hypot(A, B),
+    (Math.atan2(B, A) * 180) / Math.PI,
+  ).map(clamp);
+}
+
+// The hero grounds as utilities.css draws them, sampled over the card and the whole loop (each layer
+// on its own clock, so every pairing counts). Keep the geometry in step with `surface-aurora` and
+// `surface-conic`.
+const AURORA_FIELDS = {
+  a: [0.35, 0.27, 0.67, 0.83],
+  b: [0.69, 0.37, 0.57, 0.77],
+  c: [0.57, 0.87, 0.77, 0.67],
+};
+const AURORA_DRIFT = [
+  [0, 0, 1],
+  [0.08, 0.05, 1.06],
+  [-0.06, 0.07, 1.12],
+  [0, 0, 1],
+];
+const driftPoints = AURORA_DRIFT.slice(1).flatMap((to, i) =>
+  [0, 1 / 3, 2 / 3].map((k) =>
+    to.map(
+      (v, axis) => AURORA_DRIFT[i][axis] + (v - AURORA_DRIFT[i][axis]) * k,
+    ),
+  ),
+);
+const gridOf = (n, m) =>
+  Array.from({ length: (n + 1) * (m + 1) }, (_, i) => [
+    (i % (n + 1)) / n,
+    Math.floor(i / (n + 1)) / m,
+  ]);
+function auroraGrounds(vars, tone, mix) {
+  const color = (f) => vars[`${tone}-${f}`];
+  const base = mixOklab(color("b"), mix.base, vars.surface);
+  // How strongly a field shows at a point of the card, its layer drifted by [dx, dy, scale].
+  const lay = (f, [x, y], [dx, dy, scale]) => {
+    const [fx, fy, w, h] = AURORA_FIELDS[f];
+    const u = ((x + 0.25) / 1.5 - 0.5 - dx) / scale + 0.5;
+    const v = ((y + 0.25) / 1.5 - 0.5 - dy) / scale + 0.5;
+    return (
+      mix[f] * Math.max(0, 1 - Math.hypot((u - fx) / w, (v - fy) / h) / 0.7)
+    );
+  };
+  return gridOf(12, 6).flatMap((point) =>
+    driftPoints.flatMap((first) =>
+      driftPoints.map((second) => {
+        const c = compositeOver(color("c"), lay("c", point, first), base);
+        const a = compositeOver(color("a"), lay("a", point, first), c);
+        return compositeOver(color("b"), lay("b", point, second), a);
+      }),
+    ),
+  );
+}
+const CONIC_RING = { light: 0.94, dark: 0.56 };
+function conicGrounds(theme, vars) {
+  const base = mixOklab(vars["tag-purple"], 0.3, vars.surface);
+  // Dark mixes red into the warm stop (`--hero-conic-warm`), so red is its worst case there.
+  const warm = theme === "dark" ? "tag-red" : "tag-orange";
+  return [warm, "tag-pink", "tag-purple", "tag-blue"].flatMap((stop) =>
+    gridOf(12, 6).map(([x, y]) => {
+      const ring = compositeOver(vars[stop], CONIC_RING[theme], base);
+      // The calm centre: solid to 62% of its ellipse, clear at its edge.
+      const d = Math.hypot((x - 0.5) / 0.7, (y - 0.61) / 0.99);
+      const calm = Math.min(1, Math.max(0, (1 - d) / 0.38));
+      return compositeOver(vars.surface, calm, ring);
+    }),
+  );
+}
+const heroGrounds = (theme, vars) => [
+  ...["hero", "hero-lilac", "hero-warm"].map((tone) => [
+    `the ${tone} aurora`,
+    auroraGrounds(vars, tone, AURORA_MIX[theme]),
+  ]),
+  ["the conic ring", conicGrounds(theme, vars)],
+];
 function contrastCompositeBg(fgOklch, compositeLin) {
   const a = relLum(oklchToLinearSrgb(...fgOklch)) + 0.05;
   const b = relLum(compositeLin) + 0.05;
@@ -1070,15 +1160,25 @@ export function checkTheme(css) {
       for (const inkName of ["hero-ink", "hero-ink-muted"]) {
         const ink = need(theme, vars, inkName, "a hero ink");
         if (!ink || !surface) continue;
-        for (const [stop, alpha, recipe] of HERO_STOPS) {
+        for (const [stop, lay, recipe] of HERO_STOPS) {
           const color = need(theme, vars, stop, "a hero stop");
           if (!color) continue;
           checked++;
-          const ground = compositeLinear(color, alpha, surface);
+          const ground = compositeLinear(color, lay, surface);
           const ratio = contrastCompositeBg(ink, ground);
           if (ratio < AA_NORMAL)
             fail(
-              `${theme}: ${inkName} on ${recipe} ${stop} at ${Math.round(alpha * 100)}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+              `${theme}: ${inkName} on ${recipe} ${stop} at ${Math.round(lay * 100)}% = ${ratio.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
+            );
+        }
+        for (const [recipe, grounds] of heroGrounds(theme, vars)) {
+          checked++;
+          const worst = Math.min(
+            ...grounds.map((ground) => contrastCompositeBg(ink, ground)),
+          );
+          if (worst < AA_NORMAL)
+            fail(
+              `${theme}: ${inkName} on ${recipe} falls to ${worst.toFixed(2)}:1 (needs ${AA_NORMAL}:1)`,
             );
         }
       }

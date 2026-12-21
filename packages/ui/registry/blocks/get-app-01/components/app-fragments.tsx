@@ -1,4 +1,4 @@
-// @vegastack get-app-01@0.183.0 sha256-IDk8g/ScwParXE/uD11XjgcQVj0lSrFL++25Ac8jdlo=
+// @vegastack get-app-01@0.183.0 sha256-ZhcM4RoMQRVpp0XObOwMbYvH7VMHZ9cd4RC57Jp5pHo=
 
 import { ArrowUp, Search } from "lucide-react";
 import { cn } from "@vegastack/design";
@@ -7,11 +7,10 @@ import { QrCode } from "@/components/ui/qr-code";
 import { VegaStackMark } from "@/components/ui/vegastack-mark";
 
 /**
- * A fragment of the product, on its card's stage: `raised` with one shadow, and on the card's
- * hover it lifts 6px with a deeper shadow while the card and the stage stay put.
+ * A fragment of the product, on its card's stage: `raised` with one shadow. It stays still
+ * when the card is hovered: hover is the card's background fill (MOT-20).
  */
-const FRAGMENT =
-  "bg-raised text-start text-foreground shadow-md transition-[translate,box-shadow] duration-state ease-standard group-hover/get-app:-translate-y-1.5 group-hover/get-app:shadow-lg group-has-[:focus-visible]/get-app:-translate-y-1.5";
+const FRAGMENT = "bg-raised text-start text-foreground shadow-md";
 
 /** The composer as it appears in the product, small. */
 function Composer({ text }: { text: string }) {
@@ -64,7 +63,7 @@ export function WebFragment({ url }: { url: string }) {
 export function MacFragment() {
   return (
     <div className="relative w-[92%]">
-      <span className="absolute -top-3 end-3 z-10 flex items-center gap-1.5 rounded-capsule bg-raised px-2.5 py-1 text-xs font-medium text-foreground tabular-nums shadow-md transition-[translate] duration-state ease-standard group-hover/get-app:-translate-y-2.5">
+      <span className="absolute -top-3 end-3 z-10 flex items-center gap-1.5 rounded-capsule bg-raised px-2.5 py-1 text-xs font-medium text-foreground tabular-nums shadow-md">
         <span className="size-1.5 rounded-capsule bg-destructive" />
         Recording · 02:14
       </span>

@@ -1,4 +1,4 @@
-// @vegastack hero-surface@0.183.0 sha256-MtzsKnd1DgYBoACjIWiPnjTyi0C1FHEBMJt40GHhhvQ=
+// @vegastack hero-surface@0.183.0 sha256-OKpOHd2OHFyMWR8kYnU0HTJ1POvs7HUkZj6Vc8ZtbzA=
 
 "use client";
 
@@ -12,7 +12,8 @@ import { cn } from "@vegastack/design";
  * card on Home, a first-run or creation hero, the download page. Three grounds, all on the
  * `surface-*` utilities and the `hero-*` tokens (DS-2.5):
  *
- *   aurora      three soft colour fields drifting slowly, with a faint grain (the default)
+ *   aurora      three soft colour fields drifting slowly over a tinted base with a faint grain (the
+ *               default); the fields never leave the card
  *   conic       a slow ring of light around a calm centre
  *   grain-soft  a still, warm two-tone wash under the same faint grain
  *
@@ -71,15 +72,16 @@ export function HeroSurface({
   className,
   render,
   ref,
+  children,
   ...props
 }: HeroSurfaceProps) {
-  const localRef = React.useRef<HTMLDivElement | null>(null);
+  const ground = React.useRef<HTMLSpanElement | null>(null);
   const animated = moving && variant !== "grain-soft";
 
-  // Pause the drift while the ground is off screen: the attribute is set on the element itself, so
+  // Pause the drift while the ground is off screen: the attribute is set on the ground itself, so
   // scrolling never re-renders the content.
   React.useEffect(() => {
-    const element = localRef.current;
+    const element = ground.current;
     if (!animated || element == null) return;
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
@@ -93,22 +95,47 @@ export function HeroSurface({
     };
   }, [animated]);
 
+  const element = React.isValidElement<React.PropsWithChildren>(render)
+    ? render
+    : undefined;
+  const content = (
+    <>
+      {/* The ground is its own layer behind the content: the host's own background, `::before` and
+          `::after` stay the host's. */}
+      <span
+        ref={ground}
+        aria-hidden="true"
+        data-slot="hero-surface-ground"
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-1 m-0 rounded-[inherit] border-0",
+          VARIANT[variant],
+          variant === "aurora" && TONE[tone],
+          !moving && "before:animate-none after:animate-none",
+        )}
+      />
+      {children ?? element?.props.children}
+    </>
+  );
+
   return useRender({
     defaultTagName: "div",
-    ref: ref ? [ref, localRef] : localRef,
-    render,
+    ref,
+    // A render element's own `children` win the merge, even when undefined, so it carries the ground.
+    render: element
+      ? React.cloneElement(element, { children: content })
+      : render,
     props: mergeProps<"div">(
       {
         ...({ "data-slot": "hero-surface" } as React.ComponentProps<"div">),
         className: cn(
-          "relative isolate overflow-hidden",
-          VARIANT[variant],
-          variant === "aurora" && TONE[tone],
-          !moving && "animate-none",
+          "relative isolate overflow-hidden text-hero-ink",
           className,
         ),
       },
-      props,
+      {
+        ...props,
+        children: content,
+      },
     ),
     state: {
       variant,

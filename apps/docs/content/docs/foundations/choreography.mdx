@@ -19,8 +19,9 @@ the motion tokens and comes to rest under reduced motion.
 
 ## Page change
 
-The shell stays still: rail, sidebar and top bar never move. Only the content changes, a 200ms
-crossfade with a 4px lift (`duration-page`, `page-lift`), through a View Transition. A record's
+The shell stays still: rail, sidebar and top bar never move. Only the content changes: the
+new page fades in over 200ms with a 4px lift (`duration-page`, `page-lift`). `Shell` runs it when
+its `routeKey` changes, never on a refresh or a reveal. A record's
 title can morph from the row it was opened from. There are no directional slides on the web.
 
 ## Use

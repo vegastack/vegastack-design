@@ -11,7 +11,7 @@ import {
   TrackerScene,
 } from "../../../../packages/ui/registry/blocks/make-01/components/template-scenes";
 
-/** A row of starters: one stage height and tone, scenes from real parts; point at one to lift it. */
+/** A row of starters: one stage height and tone, scenes from real parts; point at one for its background fill. */
 export function templateCard(): ReactNode {
   return (
     <Wrapper className="@container/templates block bg-background p-4 sm:p-6">

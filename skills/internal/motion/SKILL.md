@@ -36,14 +36,14 @@ them running. This skill is the decision guide.
 | Tabs, segmented controls           | `motion-indicator` (reads `--active-tab-*`)                                                                    |
 | Row inserted or removed            | `motion-list-insert` / `motion-list-remove`; Undo reinserts with the same motion                               |
 | Optimistic save                    | no motion on success; `motion-pop-in` on the status glyph; rollback `motion-shake` and an error toast          |
-| Skeleton → content                 | crossfade in place on the one skeleton clock; never a height jump                                              |
+| Skeleton → content                 | crossfade in place; never a height jump                                                                        |
 | Toast                              | `layout` (280) in on `enter`, `quick-exit` out; swipe follows the finger                                       |
 | Drag                               | lift on `instant`; settle on `spring`                                                                          |
 | Changed number                     | `motion-number`, `tabular-nums`, remount with a `key`; no odometers                                            |
 | Sent message                       | `motion-send`                                                                                                  |
 | Streamed prose word                | `--duration-stream-word` fade, prose only                                                                      |
 | Agent working or thinking          | `TextSpinner` (Strike for work, Pulse for thinking); a working line wears `text-working`                       |
-| Route change                       | `<ViewTransition>` on the shell's main area only: `page` (200 ms) with a 4 px lift; the shell never moves      |
+| Route change                       | `Shell routeKey` fades in `ShellMain` only: `page` (200 ms) with a 4 px lift; the shell never moves            |
 | Row actions                        | the ⋯ swaps in over the row's trailing fact on hover or focus (`ItemTrailing swap`); no box is reserved for it |
 
 ## Loops (MOT-8)
@@ -52,7 +52,8 @@ Only loaders, live agent states (MOT-19) and hero surfaces loop. Periods are tok
 `working-shimmer-period` 2.4 s, `skeleton-period` 1.6 s, `spin-period`, `breath-period`,
 `hero-period` 18 s and `hero-conic-period` 14 s. A hero surface (`surface-aurora`,
 `surface-conic`, `surface-grain-soft`) pauses off-screen (`data-offscreen`), under reduced motion and
-in print. One skeleton band runs on one clock for the whole page, never one per box.
+in print; its moving parts are layers moved by `transform` only, over a solid tinted base, never an
+animated gradient, filter or blend. A skeleton band is a layer moved by `transform`: no clock on the root and no fixed background, which repaint the whole page.
 
 ## Never animate
 
@@ -63,7 +64,7 @@ exclusions MOT-13 lists. Completion is a state change. One moving thing per thre
 ## Reduced motion (MOT-5)
 
 `prefers-reduced-motion: reduce` keeps opacity fades and drops movement, globally in `base.css`.
-Springs become fades, a route change becomes a crossfade, loops stop on a resting frame. Never
+Springs become fades, a route change only fades in, loops stop on a resting frame. Never
 restate it per component (`restated-motion-reduce`); a JS-driven animation reads the token or
 `usePrefersReducedMotion`.
 

@@ -44,8 +44,7 @@ badge.
 The band is the agent's hue as a soft mesh with the card pattern (decision 28; `pattern` follows
 the person's texture choice). A connected AI app shows its own logo where a face would be
 (`agent.logo`). A long name stays on one line with the full name in a tooltip, and the role clamps
-to two lines so a row of cards lines up. Hover tints the card, lifts it 1px and adds one soft
-shadow.
+to two lines so a row of cards lines up. Hover changes the card's background fill only.
 
 The whole card is one link (`href`, or `linkRender` for a router link) or one button (`onClick`):
 put no other control inside it.
@@ -93,7 +92,7 @@ needs.
 - The card is one link (or one button): its name is the card's text, the name first. The face and
   the band are decorative.
 - A cut name carries the full name in a `title` tooltip.
-- The hover lift moves only with motion allowed; the working face is still under reduced motion.
+- Hover changes the background fill only; the working face is still under reduced motion.
 
 <StatesTested name="agent-card" />
 

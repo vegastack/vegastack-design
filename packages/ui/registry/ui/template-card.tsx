@@ -1,4 +1,4 @@
-// @vegastack template-card@0.183.0 sha256-eNw29aZjtIE/ME33FwdIxlZKFS35o8aQPdd/VHrT9XA=
+// @vegastack template-card@0.183.0 sha256-p0vwJwtLf+ocgpNGKhF9dMIQsiLTU5q9xAun/8Zw+2k=
 
 import * as React from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -11,8 +11,7 @@ import { Card } from "@/components/ui/card";
  * coordinator: "approved the 5 artifacts"). A small scene built from real UI parts on a toned stage,
  * then the template's name and one line. Every card in a row has the same stage: one height, one
  * tone (`stage-tone` with grain), so scenes compare at a glance. Borderless at rest; on hover, or
- * keyboard focus on its link, the fill arrives widened on the inline axis only (`hover-lift-fill`,
- * MOT-20). The title is the card's one link, stretched over it.
+ * keyboard focus on its link, a background fill arrives and nothing else changes (MOT-20). The title is the card's one link, stretched over it.
  *
  * Compose the scene from real parts — an email draft, a meeting note, a week, a pipeline — with
  * `TemplateSheet` for the raised paper they sit on. A preset on `Card` (DS-2.27). No hooks of its
@@ -46,7 +45,7 @@ const LINK_STRETCH =
 
 /**
  * `TemplateCard` — a scene on a toned stage, the template's name and one line; borderless, with
- * the width-only hover lift.
+ * a background fill on hover.
  *
  * @example
  * <TemplateCard
@@ -83,17 +82,18 @@ export function TemplateCard({
       <a {...linkProps} />
     );
   }
-  // A preset on `Card` (DS-2.27): a plain card whose fill arrives with the lift.
+  // A preset on `Card` (DS-2.27): a plain card whose fill arrives on hover (MOT-20).
   return (
     <Card
       render={<article />}
       surface="plain"
-      lift={href !== undefined}
       press={false}
       data-slot="template-card"
       data-interactive={href !== undefined ? "" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col gap-3 rounded-card p-2 text-card-foreground",
+        href !== undefined &&
+          "state-layer has-[[data-slot=template-card-link]:focus-visible]:layer-focus",
         className,
       )}
       {...(props as React.ComponentProps<"div">)}

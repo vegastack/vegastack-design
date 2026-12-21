@@ -2363,17 +2363,17 @@
   "hero-a": {
     "$type": "color",
     "$value": "{tag-blue}",
-    "$description": "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55%."
+    "$description": "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55% (38% in dark)."
   },
   "hero-b": {
     "$type": "color",
     "$value": "{tag-purple}",
-    "$description": "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45%."
+    "$description": "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45% (28% in dark), and it tints the base."
   },
   "hero-c": {
     "$type": "color",
     "$value": "{tag-cyan}",
-    "$description": "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40%."
+    "$description": "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40% (28% in dark)."
   },
   "hero-ink": {
     "$type": "color",
@@ -2873,6 +2873,6 @@
   "pattern-aurora-grain": {
     "$type": "string",
     "$value": "0.18",
-    "$description": "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
+    "$description": "DS-2.5: the faint grain of a hero ground, 18%: `HeroSurface` `grain-soft` lays it in overlay. `surface-aurora` carries its own drawn grain tile. Dart `DesignHero.auroraGrain`."
   }
 }

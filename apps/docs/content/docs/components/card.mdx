@@ -82,13 +82,13 @@ layer, so the content and the card's tone are untouched.
 
 <ComponentPreview name="cardPattern" file="components/preview/card.tsx" />
 
-### Link, media and lift
+### Link and media
 
 `href` makes the whole card one link (`linkRender` takes a router `Link`); it sinks a little when
 pressed. Put no other control inside a linked card: give it a `CardTitle` link instead.
-`media` puts a full-bleed cover on top, clipped by the card's top corners. `lift` is the hover lift
-(MOT-20): the surface widens 6px each side, never its height — on overview and template cards only.
-A `surface="plain"` card has no fill at rest; with `lift` its fill arrives on hover.
+`media` puts a full-bleed cover on top, clipped by the card's top corners. Hover and keyboard
+focus change the card's background fill and nothing else (MOT-20): it never grows, lifts or gains a
+shadow. A `surface="plain"` card has no fill at rest, so its fill arrives on hover.
 
 <ComponentPreview name="cardLink" file="components/preview/card.tsx" />
 
@@ -212,8 +212,8 @@ Upstream's file plus `packages/ui/upstream/patches/card.patch`. Every hunk:
 - **DOC-2** — `cn` is imported from `@vegastack/design`.
 - **API-30, MOT-20, BRD-14 (DS-2.27)** — `Card` takes `surface` (`tonal` | `plain`), `pattern`
   (`grain` | `dots` | `iso` | `mesh`, a `surface-*` layer under the content), `media` (a full-bleed
-  cover), `href` and `linkRender` (the card renders as one link, with `press`), `lift` (the hover
-  lift: `hover-lift` on a tonal card, `hover-lift-fill` on a plain one) and `render`. It renders
+  cover), `href` and `linkRender` (the card renders as one link, with `press`), `lift` (accepted
+  and retired: hover is a background fill on every card) and `render`. It renders
   through `useRender`, like `CardTitle`. `MediaCard` and `TemplateCard` are presets on it.
 
 Nothing else. The `--card-spacing` mechanism, the seven parts and every other class are upstream's,
