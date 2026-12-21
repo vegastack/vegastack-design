@@ -16,11 +16,11 @@ first-run welcome, a download page. It is `HeroSurface`, and a screen has **at m
 
 ## Variants
 
-| `variant`    | What it draws                                                             | Moves                                |
-| ------------ | ------------------------------------------------------------------------- | ------------------------------------ |
-| `aurora`     | three soft fields of colour over the surface, with a grain overlay at 18% | drifts over `hero-period` (18s)      |
-| `conic`      | a ring of orange, pink, purple and blue around a calm centre              | turns over `hero-conic-period` (14s) |
-| `grain-soft` | two warm washes in opposite corners under grain                           | still                                |
+| `variant`    | What it draws                                                     | Moves                                |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| `aurora`     | three soft fields of colour over a tinted base with a faint grain | drifts over `hero-period` (18s)      |
+| `conic`      | a ring of orange, pink, purple and blue around a calm centre      | turns over `hero-conic-period` (14s) |
+| `grain-soft` | two warm washes in opposite corners under grain                   | still                                |
 
 The check-in card is `aurora`, with no edge (decision 63).
 
@@ -37,6 +37,9 @@ stop of every tone, light and dark.
 
 ## Behaviour
 
+- The ground can never go dark or blank. The element carries a solid tinted base; each moving part is
+  its own layer, moved by `transform` only, that overhangs the card by more than it travels. Write
+  no filter, blend mode or animated gradient on a hero: that is what made it repaint every frame.
 - `moving` (default `true`) turns the drift on. It pauses when the surface is off screen, under
   reduced motion and in print, and shows its resting frame.
 - One per screen: a second hero halves the first.

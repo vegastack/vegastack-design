@@ -1,4 +1,4 @@
-// @vegastack media-card@0.183.0 sha256-M0/4V1OgMxsmfqSOkE1mMIfYTUuH48cYXie3ybK6ho0=
+// @vegastack media-card@0.183.0 sha256-6Wh683p5b6QTCNKYk58zZcRcXbWUuXJfhniCUi9DGmc=
 
 "use client";
 
@@ -302,10 +302,10 @@ export function MediaCard({
             {actions != null ? (
               <div
                 data-slot="media-card-actions"
-                // Centred on the title's first line. On a fine pointer it takes no width until it
-                // shows (hover, keyboard focus, its menu open), so the title keeps the line at rest;
-                // on touch it is always there.
-                className="relative z-10 -my-1.5 w-0 shrink-0 overflow-hidden opacity-0 transition-opacity group-hover/media-card:ms-2 group-hover/media-card:w-auto group-hover/media-card:opacity-100 focus-within:ms-2 focus-within:w-auto focus-within:opacity-100 has-data-popup-open:ms-2 has-data-popup-open:w-auto has-data-popup-open:opacity-100 pointer-coarse:ms-2 pointer-coarse:w-auto pointer-coarse:opacity-100"
+                // Centred on the title's first line. Its place is always kept, so showing it (hover,
+                // keyboard focus, its menu open) never moves the title (MOT-20); on touch it is
+                // always there.
+                className="relative z-10 -my-1.5 ms-2 shrink-0 opacity-0 transition-opacity group-hover/media-card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
               >
                 {actions}
               </div>

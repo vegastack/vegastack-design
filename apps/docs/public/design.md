@@ -22,8 +22,8 @@ generated:
       sha256: "e5a24bfbb45f7c368d1873210183349fb109016271f636f32487d36ab94b0e8e"
     light:
       path: "packages/design-tokens/tokens/semantic.tokens.json"
-      bytes: 100426
-      sha256: "2a0aed2755b4cabf183aae3c2acc8ecf3e29440a922542aebc51d37812606534"
+      bytes: 100495
+      sha256: "6e20f31308e4490e77feb2abaa30fcf060bdf46030323646af2e43c77a52b666"
     dark:
       path: "packages/design-tokens/tokens/semantic.dark.tokens.json"
       bytes: 44792
@@ -783,15 +783,15 @@ themes:
     hero-a:
       type: "color"
       value: "oklch(0.6 0.16 256)"
-      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55%."
+      description: "DS-2.5: the aurora's field (1) — tag-blue; the utility lays it at 55% (38% in dark)."
     hero-b:
       type: "color"
       value: "oklch(0.6 0.16 295)"
-      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45%."
+      description: "DS-2.5: the aurora's field (2) — tag-purple; the utility lays it at 45% (28% in dark), and it tints the base."
     hero-c:
       type: "color"
       value: "oklch(0.6 0.11 226)"
-      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40%."
+      description: "DS-2.5: the aurora's field (3) — tag-cyan; the utility lays it at 40% (28% in dark)."
     hero-conic-period:
       type: "duration"
       value: "14000ms"
@@ -936,7 +936,7 @@ themes:
     pattern-aurora-grain:
       type: "string"
       value: "0.18"
-      description: "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
+      description: "DS-2.5: the faint grain of a hero ground, 18%: `HeroSurface` `grain-soft` lays it in overlay. `surface-aurora` carries its own drawn grain tile. Dart `DesignHero.auroraGrain`."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -2348,7 +2348,7 @@ themes:
     pattern-aurora-grain:
       type: "string"
       value: "0.18"
-      description: "DS-2.5: the aurora's grain layer, laid at 18% in overlay (the design's hero). `surface-aurora` bakes it into its first layer (0.35 × 0.18). Dart `DesignHero.auroraGrain`."
+      description: "DS-2.5: the faint grain of a hero ground, 18%: `HeroSurface` `grain-soft` lays it in overlay. `surface-aurora` carries its own drawn grain tile. Dart `DesignHero.auroraGrain`."
     pattern-dot:
       type: "dimension"
       value: "1px"
@@ -2948,8 +2948,9 @@ code, Geist Pixel draws the machine; and **motion where work happens** (MOT-16) 
 when something real changes, everything else is still. Grain (COL-31) marks canvas-level moments
 only. Personality is spent in those named places: neutral ink, one muted blue-violet for agent presence (R14),
 generous space, a signature visual per module drawn from the same parts, and cards that show a
-living preview of their content rather than a list of fields. An overview or template card lifts
-on hover by widening its surface on the inline axis only, never its height (MOT-20, `hover-lift`);
+living preview of their content rather than a list of fields. A card, a row and a
+cover answer hover with a background fill only (MOT-20): they never grow, widen, lift or gain a
+shadow, and their content never moves;
 starters, heroes, feature intros and the download page show real slices of the product on a toned
 stage (`stage-tone`), never device frames or clip-art (API-53 to API-56). A thumbnail that has not loaded waits
 in its type's colour, a flat tag-hue fill with the type's icon, never a grey box (COL-33, Regent
@@ -3300,7 +3301,7 @@ API-24 · API-26 · API-27 · API-28 · API-32 · VOI-1`
   720px wide. A card that introduces, summarises or launches something is a `PreviewCard` (title ·
   one line · a living preview drawn with real data in the mini parts — `MiniCalendar`, `MiniList`,
   `MiniChart`, `MiniDoc`, `MiniThread`, `MiniRoute`, `MiniFaces` — · one action) in a
-  `PreviewCardGrid`, never a list of fields; hover lifts its tone one step.
+  `PreviewCardGrid`, never a list of fields; hover is a background fill.
 - **One record anatomy** (API-51, polish L19–L21) — every record type is a header (title, one
   line, at most four tabs), an Overview in the reading width that answers the record's one question
   first — `RecordBrief`, two sentences in Geist Sans body text (R3) with sources, at most two
@@ -3784,9 +3785,9 @@ the words of a live agent state (the live line's "Thinking" and step verbs, a
 thread row's step, a running subagent, a composer or Quick ask sending, the Assistant's "Reading…") carry
 `shimmer-live`, one soft sweep of `shimmer-highlight` through muted ink every 2.1s that stops the moment the state
 ends, AA at every point, one per row, never on headings or body text; every skeleton carries `skeleton-sweep`, a
-barely-there band in viewport space so a page's skeletons sweep together — both paint-only `background-position`,
-still under reduced motion (MOT-19, operator 16-12-2026); route changes use React's `<ViewTransition>` with Link
-`transitionTypes`, native in the App Router since Next 16.3. Never animated: page and history load,
+barely-there band moved by `transform` only, so a loading page never repaints, both
+still under reduced motion (MOT-19, operator 16-12-2026); a route change fades the page in
+(`Shell routeKey`), the frame and open overlays still. Never animated: page and history load,
 focus, selection, sort and filter results, scrolling, typing, streaming code and tables, layout
 properties, polled refreshes, celebrations. Type SIZES are Tailwind's stock scale —
 `text-sm` is 14px and `text-base` is 16px, everywhere, including the docs shell. One named step

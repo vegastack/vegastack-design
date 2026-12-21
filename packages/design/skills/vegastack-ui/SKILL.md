@@ -91,7 +91,7 @@ another part. A missing variant is a design-system change, not an app override.
 
 - `Card` `surface`: `tonal` (default) or `plain` (transparent: drafts, previews, email, question
   cards). `pattern`: `grain` (the product's texture, COL-31), `dots`, `iso`, `mesh` — never under more
-  than two lines of text. `media`, `href` (whole card is the link, `press`), `lift` (MOT-20).
+  than two lines of text. `media`, `href` (whole card is the link, `press`), hover a background fill only (MOT-20).
 - A hero moment is `HeroSurface` (`aurora · conic · grain-soft`; COL-28): one per screen, never
   behind dense text; it stills under reduced motion and off screen. Today's users: the check-in card,
   an agent's first run, voice.

@@ -1,4 +1,4 @@
-// @vegastack shell@0.183.0 sha256-OLm4zVn91btkm1Y3/btYN6rH7Imfomi+HUv67HHiyPY=
+// @vegastack shell@0.183.0 sha256-qqSH3iZqfAPpHTNwH4di4wpXMmjMrWPW/XkquCo850g=
 
 import { TIME_ZONE_COOKIE_SCRIPT } from "@/lib/date-time";
 import { SHELL_COOKIES, SHELL_SIZES } from "@/lib/shell-layout";

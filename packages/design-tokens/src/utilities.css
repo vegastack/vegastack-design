@@ -1476,13 +1476,11 @@
  *                   Both ends are gated AA on every tone (contrast-check 2b), so the words stay
  *                   readable at every point. Remove the class the moment the state ends: the
  *                   words settle to plain muted ink. Never on headings or body text, one per row.
- *   skeleton-sweep  a loading skeleton: the `state-tile` fill with a barely-there
- *                   `skeleton-highlight` band. The band is laid in viewport space
- *                   (`background-attachment: fixed`) and its position is one clock on the root
- *                   (`--vs-sweep-x`), so every skeleton on the page shows one light crossing the
- *                   page together, however late it mounted.
+ *   skeleton-sweep  a loading skeleton: the `skeleton` fill with a barely-there band crossing it.
+ *                   Skeletons that mount together sweep together.
  *
- * Paint-only: `background-position` on the element's own background, no layout, no JS. Reduced
+ * `shimmer-live` is paint-only (`background-position` on the words' own background);
+ * `skeleton-sweep` moves a layer by `transform`, so it never repaints the page. No layout, no JS. Reduced
  * motion and forced colours show the plain ink and a still block (the loader tokens are 0ms there,
  * and the band is dropped outright).
  * ------------------------------------------------------------------------- */
@@ -1495,39 +1493,15 @@
   }
 }
 
-/* The skeletons' one clock: a registered position animated on the root while any skeleton is on
- * the page. Every skeleton reads it, so one mounted 700ms after the rest sweeps in phase with them;
- * no per-element animation, no JavaScript. It does not inherit: only a skeleton and its ancestors
- * pass it down (`inherit` below), so a tick restyles that one chain, never the whole document. */
-@property --vs-sweep-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-:where(:has(.skeleton-sweep), .skeleton-sweep) {
-  --vs-sweep-x: inherit;
-}
-
-/* DS-2.14 (the design's one shimmer): the band moves 0 → 100vw over skeleton-period. */
-@keyframes vs-sweep-clock {
+/* DS-2.14 (the design's one shimmer): the band crosses the window, 0 → 100vw, over skeleton-period.
+ * `transform` only: a clock on the root and a fixed background repainted the whole page on every
+ * frame while one skeleton showed (0.45.2). */
+@keyframes vs-skeleton-sweep {
   from {
-    --vs-sweep-x: 0px;
+    transform: translateX(calc(var(--vs-sweep-sign) * -14vw));
   }
   to {
-    --vs-sweep-x: 100vw;
-  }
-}
-
-/* The clock runs only while a skeleton is on the page: a loaded page has no timer and no extra
- * style work. Reduced motion keeps no timer at all. */
-:root:has(.skeleton-sweep) {
-  animation: vs-sweep-clock var(--skeleton-period) linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root:has(.skeleton-sweep) {
-    animation: none;
+    transform: translateX(calc(var(--vs-sweep-sign) * 100vw));
   }
 }
 
@@ -1559,26 +1533,50 @@
   }
 }
 
-/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark) with one viewport-wide band — 100°,
-   stops 44/50/56%, 100vw, fixed to the viewport — so every bar shows a slice of the same light. */
+/* DS-2.14: the `skeleton` fill (foreground 7% light, 9% dark), laid twice as the design's rest fill
+   is, and one narrow band (100°, 14vw) over it. The band travels the window's width from the bar's
+   start, so bars that share an edge show one light, whatever their lengths. */
 @utility skeleton-sweep {
+  --vs-sweep-sign: 1;
+  --vs-sweep-band: color-mix(in oklab, var(--surface) 31%, transparent);
+  contain: paint;
   background-color: var(--skeleton);
-  background-image: linear-gradient(
-    100deg,
-    var(--skeleton) 44%,
-    var(--skeleton-highlight) 50%,
-    var(--skeleton) 56%
-  );
-  background-size: 100vw 100%;
-  background-attachment: fixed;
-  background-position-x: var(--vs-sweep-x);
+  background-image: linear-gradient(var(--skeleton), var(--skeleton));
+
+  @variant dark {
+    --vs-sweep-band: color-mix(
+      in oklab,
+      var(--skeleton-highlight) 52%,
+      transparent
+    );
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 14vw;
+    pointer-events: none;
+    background-image: linear-gradient(
+      100deg,
+      transparent,
+      var(--vs-sweep-band),
+      transparent
+    );
+    animation: vs-skeleton-sweep var(--skeleton-period) linear infinite;
+  }
 
   &:where([dir="rtl"], [dir="rtl"] *) {
-    background-position-x: calc(100vw - var(--vs-sweep-x));
+    --vs-sweep-sign: -1;
   }
 
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     background-image: none;
+
+    &::after {
+      content: none;
+    }
   }
 }
 
@@ -2895,95 +2893,31 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * MOT-20 (ours, Regent operator 2026-12-16, Round 4 via coordinator: "approved the 5 artifacts";
- * the constraint: "dont grow vertically, just horizontally a bit"): the hover lift. A card's
- * surface is its own `::before` layer — the fill, the surface edge and the shadow — and on hover
- * (or keyboard focus inside the card) only that layer's inline insets move out 6px each side,
- * with one soft shadow step (a raised tone in dark, where a shadow cannot be seen). The card's
- * box, its content, its height and its neighbours never move: no scale, no reflow. Overview and
- * template cards only, never rows or dense lists. `hover-lift` rests on `surface` with its edge;
- * `hover-lift-fill` is borderless at rest and takes the fill on hover (template cards). The
- * transition is `duration-state`, instant under reduced motion (MOT-5); forced colours keep the
- * edge and drop the shadow.
+ * MOT-20 (ours; amended by the Regent operator, 2026-12-22: "remove such hover effect instead keep
+ * a simple bg fill"): a card answers hover, or keyboard focus inside it, with a background fill
+ * and nothing else. It never grows, widens, lifts or gains a shadow. Cards use `state-layer` and
+ * `layer-focus`; these two are the retired lift's names, kept with the same plain fill for copies
+ * pulled before 0.45.2, and go in R3.
  * ------------------------------------------------------------------------------------------- */
 @utility hover-lift {
-  position: relative;
-  isolation: isolate;
-  background-color: transparent;
-  outline-color: transparent;
+  background-color: var(--surface);
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-color: var(--surface);
-    outline: 1px solid var(--surface-edge);
-    outline-offset: -1px;
-    pointer-events: none;
-    transition-property: inset, box-shadow, background-color;
-    transition-duration: var(--duration-state);
-    transition-timing-function: var(--motion-ease-standard);
+  &:has(:focus-visible) {
+    background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }
 
-  &:has(:focus-visible)::before {
-    inset-inline: calc(var(--spacing) * -1.5);
-  }
-
-  @media (hover: hover) {
-    &:hover::before {
-      inset-inline: calc(var(--spacing) * -1.5);
-      box-shadow:
-        0 calc(var(--spacing) * 3) calc(var(--spacing) * 7)
-          calc(var(--spacing) * -4) oklch(0 0 0 / 0.3),
-        0 2px 6px -3px oklch(0 0 0 / 0.08);
-    }
-
-    :where(.dark) &:hover::before {
-      background-color: var(--raised);
-      box-shadow: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    &::before {
-      box-shadow: none;
-    }
+  @variant hover {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
   }
 }
 
 @utility hover-lift-fill {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-color: transparent;
-    pointer-events: none;
-    transition-property: inset, background-color;
-    transition-duration: var(--duration-state);
-    transition-timing-function: var(--motion-ease-standard);
+  &:has(:focus-visible) {
+    background-image: linear-gradient(var(--state-focus), var(--state-focus));
   }
 
-  &:has(:focus-visible)::before {
-    inset-inline: calc(var(--spacing) * -1.5);
-    background-color: var(--surface);
-  }
-
-  @media (hover: hover) {
-    &:hover::before {
-      inset-inline: calc(var(--spacing) * -1.5);
-      background-color: var(--surface);
-    }
-
-    :where(.dark) &:hover::before {
-      background-color: var(--raised);
-    }
+  @variant hover {
+    background-image: linear-gradient(var(--state-hover), var(--state-hover));
   }
 }
 
@@ -3504,78 +3438,106 @@
 }
 
 /* Hero grounds (DS-2.5, decisions 26, 28, 63): aurora, conic and grain-soft, on the `hero-*` tokens.
-   Movement pauses under `data-offscreen`, reduced motion and print. */
-/* The ring rests at 0deg, the design's resting frame: a still frame (reduced motion, off screen,
-   print, `moving={false}`) puts the orange stop at the top, under the calm centre, so the card
-   shows blue on the left and pink on the right. The spin runs one full turn from there. */
-@property --hero-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+   A moving ground is built so that it can never go dark or blank (operator, 2026-12-22: the check-in
+   card "turned fully black"; the drift slid its fields off the card half way through each loop):
+     - the element itself carries a solid tinted base, so the worst case is a calm colour;
+     - each moving part is its own pseudo-element layer, painted once and moved by `transform`
+       only, with no filter and no blend mode on it;
+     - a layer overhangs the card by more than it ever travels, so its edge never shows.
+   Worn by a positioned, empty element behind the content (`HeroSurface` draws it). Movement pauses under `data-offscreen`, reduced motion
+   and print; the resting frame is the first one. */
 @keyframes vs-hero-drift {
   0%,
   100% {
-    background-position:
-      0 0,
-      0% 50%,
-      100% 0%,
-      50% 100%;
+    transform: none;
   }
-  50% {
-    background-position:
-      0 0,
-      100% 50%,
-      0% 100%,
-      20% 0%;
+  33% {
+    transform: translate(8%, 5%) scale(1.06);
+  }
+  66% {
+    transform: translate(-6%, 7%) scale(1.12);
   }
 }
 @keyframes vs-hero-spin {
-  from {
-    --hero-angle: 0deg;
-  }
   to {
-    --hero-angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 @utility surface-aurora {
-  /* The design's aurora carries the grain at `--pattern-aurora-grain` (18%) in overlay: the grain's
-     own alpha (0.35) times 18% is written into the first layer, which alone blends as overlay. */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .063 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
-      0 0 / 160px 160px repeat,
-    radial-gradient(
-      60% 80% at 20% 30%,
-      color-mix(in oklab, var(--color-hero-a) 55%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 70% at 80% 20%,
-      color-mix(in oklab, var(--color-hero-b) 45%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      70% 60% at 60% 100%,
-      color-mix(in oklab, var(--color-hero-c) 40%, transparent),
-      transparent 70%
-    ),
-    var(--color-surface);
-  background-size:
-    160px 160px,
-    180% 180%,
-    160% 160%,
-    170% 170%,
-    auto;
-  background-blend-mode: overlay, normal, normal, normal, normal;
-  animation: vs-hero-drift var(--hero-period) ease-in-out infinite;
-  filter: saturate(1.05);
+  /* What each part lays down. Dark lays less, so the light ink keeps 4.5:1 where fields overlap. */
+  --hero-base-mix: 30%;
+  --hero-mix-a: 55%;
+  --hero-mix-b: 45%;
+  --hero-mix-c: 40%;
+  @variant dark {
+    --hero-base-mix: 24%;
+    --hero-mix-a: 38%;
+    --hero-mix-b: 28%;
+    --hero-mix-c: 28%;
+  }
+  isolation: isolate;
+  overflow: hidden;
   color: var(--hero-ink);
+  background-color: color-mix(
+    in oklab,
+    var(--color-hero-b) var(--hero-base-mix),
+    var(--color-surface)
+  );
+  /* The grain: one 64px tile of white and black noise at 1 to 4% alpha, already drawn (a 2-bit PNG),
+     on the base, which never repaints. */
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEX///////8AAAAAAAAFvkLQAAAABHRSTlMKAwMKFZCCegAABEtJREFUeNoBQAS/+wDR3GdDFHoAAD3cBCfAM/T8AEx0mVXhr5o+2YIwXVltodIAkG0Q+Fv84Ku3/ipv5P++nACq8LgeJWnJJsmLbDSiZDiFAOF+VJv+1W1E+5nduqVwgkcApLY84gxqPQQG5FrTr7I4cACE4UjWP+TNwnQFLzanXPeaAHsZfdWiOVymgoIIkVbseWAAu7Ucp9JQCJuyOKp6tuaTMwBl9HfD3gKGb8UJ/RWc2G0mAPkvzw8pI0YCxrCtQUfHkWgAwp6tMj9X/3ptSAZOnPreHwDS3mFMKzpuVVV4FZPMXc0xAOz5qdkYq4VAxUsxkTfIQWgACd4yYABtAoCYST3mf8Lg0gCIR+9RMmFGE45+ft9BMmQQAKywjEDUgde94Giok3CFPb4AHAPwlKCz/rd2heATfL4eugDqg8m4nQ/8Ml/xgvAwJIJrANw6czFwDshwGUr523J7Ym0AIoYnOMxnHyISf8qFKw9xfgDRm+fNU2wyKS4qFTk7pOUwAJrDSeA7wsqsH44dAvZ2hNQAZcodEt21Ii0FwJoxTIMdCgBHIU4fNvMYBN94zlZVfHisANeDQx34ozEQ1SCO6uYXlhgALWOJRPeVDium5eh3BXr2wwD4mTOb3eHt6yvlsspVbGDpADMOcvxPLGi3rB51EzBNj/wArMDKIXm+y9VM64AwRoaiPgDkl/QUN1nYyUbF8pGkBFfNAP8jtHhVV9zKXkqThxA1yygA1yR6CRJTnaCPKxCX30n2WwBLLHMFXjHu0Z4SqZG81jO6ADFCq/42AVj2v39tdMaifuYA+zjNtRwtOfCDaYnxPufwmACBV7Z7byEYiEObzOz9/sliABKDwbygE/AnrN2DsYcpxO0AASB8utqRdtpvyyeLKNvQ1gB1sJqxK1L1XXnDgytkFHMiAK5BRllBPnqUhUo5StxMGwIATIHn0rhmCd+XdcE0zGp5JAB+iePn15m8LyITKzv1c/27AMoky7G0VgUFp0VeRaMQrEYAazVvLblSaF5cw2EkbX6c6wAyKza6lRElB1N4zIDfcBfPABsoGZmBJAVVcZD99ukY7sgAwYOYjqLcMj4IW36dwp8nbwCd6s9kkKlJNbm5jIaGTpNMAMMAs2Dne02KqBAda3YlTX4AzTJgYiTB/7bLyncfD8yqowDt5hf3L0G2QSAYYHUxqmASAPbEaYYYb7xBdjbe/HD+5jwAJPtkpxizoDSwXuTO0IsF5ADsD4IdOhp/iJ5Qy/04GSJBAGtgM9CR0iKsEXZR2SUUvkoA2HA7Jk98BPUg+Q3j4vcQHgBxjtngpPvTnKHPXbA9CIOcAI/WNfnaVkVQbDzsyrLyW8UARJhcLz6uYHhV1C+CrHjYgwCRa3247PBwiFoaa14VFljqAJCXKrpEIysA8tJO6ZzOgggAk5LoMRZ+OBjfXqflxgRtDACMpnnuvpvYNeHjcxauKBNOMGH5l/W71WwAAAAASUVORK5CYII=");
+  background-size: 64px 64px;
 
-  &[data-offscreen] {
+  /* Fields 1 and 3 drift together; field 2 drifts the other way on a longer loop, so the three
+     never repeat the same picture together. Each layer is the card plus 25% on every side. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    will-change: transform;
+    animation: vs-hero-drift var(--hero-period) ease-in-out infinite;
+  }
+  &::before {
+    background-image:
+      radial-gradient(
+        67% 83% at 35% 27%,
+        color-mix(in oklab, var(--color-hero-a) var(--hero-mix-a), transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        77% 67% at 57% 87%,
+        color-mix(in oklab, var(--color-hero-c) var(--hero-mix-c), transparent),
+        transparent 70%
+      );
+  }
+  &::after {
+    background-image: radial-gradient(
+      57% 77% at 69% 37%,
+      color-mix(in oklab, var(--color-hero-b) var(--hero-mix-b), transparent),
+      transparent 70%
+    );
+    animation-duration: calc(var(--hero-period) * 1.5);
+    animation-direction: reverse;
+  }
+
+  &[data-offscreen]::before,
+  &[data-offscreen]::after {
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce), print {
-    animation-play-state: paused;
+    &::before,
+    &::after {
+      animation-play-state: paused;
+    }
+  }
+  @media (forced-colors: active) {
+    &::before,
+    &::after {
+      display: none;
+    }
   }
 }
 @utility surface-conic {
@@ -3590,34 +3552,75 @@
       var(--color-tag-red)
     );
   }
-  background:
-    radial-gradient(
+  /* How strongly the ring lies on the base: the ink keeps 4.5:1 in the corners too. */
+  --hero-ring: 0.94;
+  @variant dark {
+    --hero-ring: 0.56;
+  }
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--hero-ink);
+  background-color: color-mix(
+    in oklab,
+    var(--color-tag-purple) 30%,
+    var(--color-surface)
+  );
+
+  /* The ring: a square that covers the card at any angle (its side is at least the card's
+     diagonal through the ring's centre), turned by `transform`. It rests at 0deg, the design's
+     resting frame: the orange stop at the top, under the calm centre, blue on the left and pink on
+     the right. In OKLCH, so the blue to orange seam passes through purple and pink, never the grey
+     an sRGB mix draws. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: 55%;
+    left: 50%;
+    aspect-ratio: 1;
+    min-width: 142%;
+    min-height: 156%;
+    translate: -50% -50%;
+    pointer-events: none;
+    will-change: transform;
+    opacity: var(--hero-ring);
+    background-image: conic-gradient(
+      in oklch,
+      var(--hero-conic-warm),
+      var(--color-tag-pink),
+      var(--color-tag-purple),
+      var(--color-tag-blue),
+      var(--hero-conic-warm)
+    );
+    animation: vs-hero-spin var(--hero-conic-period) linear infinite;
+  }
+  /* The calm centre, still, over the ring. */
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -60% -20%;
+    pointer-events: none;
+    background-image: radial-gradient(
       closest-side at 50% 55%,
       var(--color-surface) 62%,
       transparent 100%
-    ),
-    /* In OKLCH: the ring's blue → orange seam passes through purple and pink, never the grey an
-       sRGB mix draws there (a still frame, reduced motion or off screen, shows it top-left). */
-      conic-gradient(
-        in oklch from var(--hero-angle) at 50% 55%,
-        var(--hero-conic-warm),
-        var(--color-tag-pink),
-        var(--color-tag-purple),
-        var(--color-tag-blue),
-        var(--hero-conic-warm)
-      );
-  background-size:
-    140% 220%,
-    100% 100%;
-  background-position: center;
-  animation: vs-hero-spin var(--hero-conic-period) linear infinite;
-  color: var(--hero-ink);
+    );
+  }
 
-  &[data-offscreen] {
+  &[data-offscreen]::before {
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce), print {
-    animation-play-state: paused;
+    &::before {
+      animation-play-state: paused;
+    }
+  }
+  @media (forced-colors: active) {
+    &::before,
+    &::after {
+      display: none;
+    }
   }
 }
 @utility surface-grain-soft {
@@ -3672,6 +3675,20 @@
       transparent 70%
     ),
     var(--color-surface);
+}
+/* The mesh alone, for a layer over a card that has its own fill. */
+@utility surface-mesh-wash {
+  background:
+    radial-gradient(
+      60% 80% at 20% 30%,
+      color-mix(in oklab, var(--color-hero-a) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 80% 20%,
+      color-mix(in oklab, var(--color-hero-b) 24%, transparent),
+      transparent 70%
+    );
 }
 
 /* An agent at work, beside a title (the design's shimmer): muted → foreground → muted swept across

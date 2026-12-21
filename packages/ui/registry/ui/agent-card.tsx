@@ -1,4 +1,4 @@
-// @vegastack agent-card@0.183.0 sha256-uJ0ApX3bFi40s52ITnSWvT4kRi8ovobNoIBPg6oTBa4=
+// @vegastack agent-card@0.183.0 sha256-D2Sv9CNHR9WkoMyGLekRZcxzYk1hIzQ/WvxgWmFRXwo=
 
 "use client";
 
@@ -22,7 +22,7 @@ import { AppLink } from "@/components/ui/link-provider";
  *
  *   card      a face on a band of the agent's hue with the card pattern (decision 28), the name,
  *             the role in up to two lines, the week line, and the needs or paused line on a
- *             hairline at the foot. Hover tints it, lifts it 1px and adds one soft shadow.
+ *             hairline at the foot. Hover changes its background fill only (MOT-20).
  *   row       the list form: face, name, role, and the needs, paused or week line at the end.
  *   template  a template to start from: face, name and the role in up to two lines; no Did or
  *             Needs.
@@ -283,9 +283,9 @@ function AgentCard({
         }
         onClick={href === undefined ? onClick : undefined}
         className={cn(
-          "min-w-0 gap-0 py-0 text-start transition-[translate,box-shadow] duration-state ease-standard",
+          "min-w-0 gap-0 py-0 text-start",
           (href !== undefined || onClick) &&
-            "cursor-pointer hover:shadow-lift motion-safe:hover:-translate-y-px",
+            "cursor-pointer state-layer focus-visible:layer-focus",
           className,
         )}
       >

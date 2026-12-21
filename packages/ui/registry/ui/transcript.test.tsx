@@ -549,7 +549,11 @@ test("follow centres the current turn with notes among the rows", async () => {
   await screen.rerender(
     <Harness segments={many} notes={notes} currentTime={many[30]!.start + 2} />,
   );
-  await expect.poll(() => inView(screen.container, "s30")).toBe(true);
+  // The glide crosses 60 rows that are still being added in idle time: 0.9 to 1.7 s for the whole
+  // test on CI, so the default one second is no margin. A row that never arrives still fails.
+  await expect
+    .poll(() => inView(screen.container, "s30"), { timeout: 5000 })
+    .toBe(true);
   expect(
     screen.container
       .querySelector('[aria-current="true"]')

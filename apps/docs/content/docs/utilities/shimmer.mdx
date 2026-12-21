@@ -11,12 +11,11 @@ A sweep says "this is happening now". The system has one, in two forms (MOT-19, 
 - **`shimmer-live`** — the words of a live agent state: muted ink with a soft band of
   `shimmer-highlight` passing through every 2.1s. It runs only while the state is live and stops the
   moment it ends, when the words settle to plain muted ink.
-- **`skeleton-sweep`** — every skeleton: the `state-tile` fill with a low-contrast
-  `skeleton-highlight` band laid in viewport space, so all the skeletons on a page sweep together
-  as one light.
+- **`skeleton-sweep`** — every skeleton: the `skeleton` fill with a low-contrast
+  band crossing the window, so skeletons that load together sweep together.
 
-Both are pure CSS and paint-only (`background-position`, no layout, no JavaScript), and both are
-still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
+Both are pure CSS with no layout and no JavaScript: `shimmer-live` moves its own `background-position`,
+`skeleton-sweep` a layer by `transform`. Both are still under `prefers-reduced-motion` and in forced colours. Upstream's general `shimmer` utility
 stays for non-agent copy; agent states use `shimmer-live`.
 
 ## Install
@@ -78,9 +77,8 @@ and all seven accents at the AA text floor. Light `muted-foreground` already sit
 />
 
 `Skeleton` (and `SkeletonText`, `Image`'s placeholder and `Timeline`'s loading rows) carry
-`skeleton-sweep`. The band is laid in viewport space and its position is one clock on the root
-(`--vs-sweep-x`, animated while any skeleton is on the page), so every skeleton shows the same
-light at the same moment, including one that mounts later than the rest.
+`skeleton-sweep`. The band crosses the window's width from each bar's start and moves by `transform`
+only, so skeletons that load together show one light and a loading page never repaints.
 
 ### The general utility
 
@@ -158,7 +156,7 @@ The sweep follows reading direction automatically in `dir="rtl"`.
 | Class                | Effect                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------- |
 | `shimmer-live`       | The live agent words' sweep (MOT-19): muted ink, `shimmer-highlight` band, 2.1s; AA at every point.   |
-| `skeleton-sweep`     | A skeleton's fill and its page-wide, barely-there band (MOT-19).                                      |
+| `skeleton-sweep`     | A skeleton's fill and its barely-there band (MOT-19).                                                 |
 | `shimmer`            | Animate the highlight sweep (loops by default).                                                       |
 | `shimmer-once`       | Run the sweep a single time.                                                                          |
 | `shimmer-reverse`    | Reverse the sweep direction.                                                                          |
