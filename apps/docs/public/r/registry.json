@@ -3721,7 +3721,7 @@
         "whenToUse": "Every form and record editor, and every side panel over a page: a detail or research view, a record peek, a panel the user drags.",
         "whenNotToUse": "A short confirmation or choice (ConfirmDialog, ResponsiveDialog), a quick pick (DropdownMenu, Popover), or a panel docked beside the page with no backdrop (ShellPanel).",
         "version": "0.183.0",
-        "integrity": "sha256-emlhJVhTAplDa70Xxd32XXVZhKmJDKWYbY/yea8sMp0="
+        "integrity": "sha256-91uqFPMbiaBl9AGZ9YoD5VT0pfWR0drGg19vxFzELuk="
       }
     },
     {
@@ -19081,7 +19081,7 @@
         "whenToUse": "A dialog that must also work on a phone: share, members, move, create flows.",
         "whenNotToUse": "A desktop-only modal (Dialog) or a side panel (Drawer; FormDialog takes `layout=\"drawer\"` for a form in one).",
         "version": "0.183.0",
-        "integrity": "sha256-Vz3CdUWRifQGxOlXKKRzUQYbb74MSRr+8kFW826Y1T0="
+        "integrity": "sha256-8F4rXRJbd4PG+NV9Y/tsYfPWXb+gndye0GGa0bqIh/I="
       }
     },
     {

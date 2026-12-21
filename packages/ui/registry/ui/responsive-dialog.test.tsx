@@ -6,7 +6,13 @@ import { afterEach, expect, test, vi } from "vitest";
 // inert backdrop (an inline-styled fixed layer) covers it — a test-only overlap no user sees.
 import "../../test/stacking.css";
 import { Button } from "./button";
-import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "./drawer";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+} from "./drawer";
 import {
   FormDialog,
   ResponsiveDialog,
@@ -78,6 +84,7 @@ test("the form is locked while open: crossing 640px keeps it open with its typed
 
 test("OVL-33: a pending or failed save keeps the form open with what was typed", async () => {
   let fail: () => void = () => {};
+  let land: () => void = () => {};
   function NewCompany() {
     const [open, setOpen] = React.useState(false);
     const [pending, setPending] = React.useState(false);
@@ -93,7 +100,8 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
         onSubmit={async () => {
           setPending(true);
           try {
-            await new Promise<void>((_, reject) => {
+            await new Promise<void>((resolve, reject) => {
+              land = resolve;
               fail = () => reject(new Error("offline"));
             });
             setOpen(false);
@@ -127,9 +135,82 @@ test("OVL-33: a pending or failed save keeps the form open with what was typed",
     .element(screen.getByText("Couldn't save. Try again."))
     .toBeVisible();
   await expect.element(name).toHaveValue("Acme");
+  const create = screen.getByRole("button", { name: "Create" });
+  await expect.element(create).toBeEnabled();
+
+  // The save that lands closes it, and takes a question still open with it.
+  const question = () => document.querySelector('[data-slot="confirm-dialog"]');
+  await create.click();
+  await expect.element(create).toBeDisabled();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(question).not.toBeNull();
+  land();
   await expect
-    .element(screen.getByRole("button", { name: "Create" }))
-    .toBeEnabled();
+    .poll(() => document.querySelector('[data-slot="form-dialog"]'))
+    .toBeNull();
+  await expect.poll(question).toBeNull();
+});
+
+test("OVL-33: on a phone the form is a bottom drawer: its footer sits on the keyboard and only its body scrolls", async () => {
+  await page.viewport(390, 844);
+  const keyboard = 336;
+  const viewport = window.visualViewport!;
+  const filler = document.createElement("div");
+  filler.style.height = "3000px";
+  document.body.append(filler);
+  try {
+    const screen = await render(
+      <FormDialog defaultOpen title="New company" onSubmit={() => {}}>
+        {Array.from({ length: 20 }, (_, i) => (
+          <input
+            key={i}
+            aria-label={`Field ${i + 1}`}
+            className="h-10 shrink-0"
+          />
+        ))}
+      </FormDialog>,
+    );
+    const popup = () =>
+      document.querySelector<HTMLElement>('[data-slot="form-dialog"]')!;
+    await expect
+      .poll(() => popup()?.dataset.swipeDirection, { timeout: 3000 })
+      .toBe("down");
+    const last = screen.getByRole("textbox", { name: "Field 20" });
+    (last.element() as HTMLElement).focus({ preventScroll: true });
+
+    // The keyboard comes up: the visual viewport shrinks, the layout viewport doesn't.
+    Object.defineProperty(viewport, "height", {
+      configurable: true,
+      get: () => window.innerHeight - keyboard,
+    });
+    viewport.dispatchEvent(new Event("resize"));
+
+    const top = window.innerHeight - keyboard;
+    const box = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    const footer = '[data-slot="form-dialog-footer"]';
+    await expect
+      .poll(() => Math.round(box(footer).bottom))
+      .toBeLessThanOrEqual(top);
+    expect(box(footer).bottom).toBeGreaterThan(top - 24);
+    // The field being typed in scrolled up over the footer, inside the body.
+    const body = document.querySelector<HTMLElement>(
+      '[data-slot="form-dialog-body"]',
+    )!;
+    await expect
+      .poll(() => last.element().getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(box(footer).top);
+    expect(body.scrollTop).toBeGreaterThan(0);
+    expect(box('[data-slot="drawer-title"]').top).toBeGreaterThan(0);
+
+    // The page behind it stays put, even once the body has no more to scroll.
+    body.scrollTop = body.scrollHeight;
+    await userEvent.wheel(body, { delta: { y: 600 } });
+    expect(window.scrollY).toBe(0);
+  } finally {
+    delete (viewport as unknown as { height?: number }).height;
+    filler.remove();
+  }
 });
 
 test("a drawer opened from a dialog returns focus to its opener in the dialog", async () => {
@@ -159,5 +240,38 @@ test("a drawer opened from a dialog returns focus to its opener in the dialog", 
   await expect.poll(() => document.activeElement).toBe(element);
   await expect
     .element(screen.getByRole("dialog", { name: "Members" }))
+    .toBeVisible();
+});
+
+test("a dialog opened from a drawer returns focus to its opener in the drawer", async () => {
+  await page.viewport(1280, 900);
+  const screen = await render(
+    <Drawer swipeDirection="right" defaultOpen>
+      <DrawerContent>
+        <DrawerTitle>New company</DrawerTitle>
+        <DrawerBody>
+          <ResponsiveDialog>
+            <ResponsiveDialogTrigger render={<Button />}>
+              Choose a file
+            </ResponsiveDialogTrigger>
+            <ResponsiveDialogContent>
+              <ResponsiveDialogTitle>Files</ResponsiveDialogTitle>
+              <input aria-label="Find a file" />
+            </ResponsiveDialogContent>
+          </ResponsiveDialog>
+        </DrawerBody>
+      </DrawerContent>
+    </Drawer>,
+  );
+  const opener = screen.getByRole("button", { name: "Choose a file" });
+  const element = opener.element();
+  await opener.click();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Find a file" }))
+    .toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.activeElement).toBe(element);
+  await expect
+    .element(screen.getByRole("dialog", { name: "New company" }))
     .toBeVisible();
 });

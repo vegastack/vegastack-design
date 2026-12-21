@@ -1,4 +1,4 @@
-// @vegastack drawer@0.183.0 sha256-emlhJVhTAplDa70Xxd32XXVZhKmJDKWYbY/yea8sMp0=
+// @vegastack drawer@0.183.0 sha256-91uqFPMbiaBl9AGZ9YoD5VT0pfWR0drGg19vxFzELuk=
 
 "use client";
 
@@ -261,8 +261,8 @@ function DrawerSwipeHandle({
 }
 
 /**
- * Where focus lands when a side drawer opens: the first field or control in it, never the close ×,
- * else the popup itself, so opening it never lights up the × (FOC-13).
+ * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
+ * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
  */
 function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
   if (!popup) return true;
@@ -333,7 +333,9 @@ function DrawerContent({
           <DrawerPrimitive.Popup
             ref={mergedRef}
             initialFocus={
-              panel ? () => initialFocusTarget(nodeRef.current) : undefined
+              closeButton || panel
+                ? () => initialFocusTarget(nodeRef.current)
+                : undefined
             }
             data-slot="drawer-popup"
             data-reduced-motion="fade"
@@ -516,7 +518,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
         // Cancel a quiet line on top, the action a full-width button last, clear of the home
         // indicator.
         context?.phone
-          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 [&>:is(button,a)]:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
+          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
           : context?.panel &&
               "flex-row flex-wrap items-center justify-end pt-3",
         className,

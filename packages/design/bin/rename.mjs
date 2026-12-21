@@ -1100,6 +1100,16 @@ export function rewriteCode(ts, text, file, compiled, ui) {
     };
     const add = (el, name, value) =>
       edit(el.tagName.getEnd(), el.tagName.getEnd(), ` ${name}="${value}"`);
+    const usesOf = (sym) => {
+      let uses = 0;
+      const count = (n) => {
+        if (ts.isIdentifier(n) && n.text === sym.name && symbolOf(n) === sym)
+          uses++;
+        ts.forEachChild(n, count);
+      };
+      count(sf);
+      return uses;
+    };
     const roots = new Map(); // root tag → its rule, for the ones no part reported to
     const reported = new Set();
     const applyRules = (el, part) => {
@@ -1173,7 +1183,16 @@ export function rewriteCode(ts, text, file, compiled, ui) {
           warnings.push(
             `${at(el)}: ${name}="${value}" belongs on the root as ${rule.as}="${rule.values[value]}", which renders elsewhere; add it by hand`,
           );
-        if (attr) cut(attr);
+        if (attr) {
+          cut(attr);
+          // the condition's variable may have been for this prop alone
+          const cond = attr.initializer?.expression?.condition;
+          const sym = cond && ts.isIdentifier(cond) && symbolOf(cond);
+          if (sym && usesOf(sym) === 2)
+            warnings.push(
+              `${at(attr)}: ${cond.text} was only for ${name}; delete it`,
+            );
+        }
         // A side drawer has its close × by default; an edge one has to ask for it.
         if (!sideways && !attrOf(el, "showCloseButton"))
           edit(el.tagName.getEnd(), el.tagName.getEnd(), " showCloseButton");
@@ -1275,7 +1294,16 @@ export function textRules(map) {
         what: `class ${from}`,
       });
   }
-  for (const [from, to] of Object.entries(map.slots ?? {}))
+  for (const [from, to] of Object.entries(map.slots ?? {})) {
+    // null: the slot is gone, so the attribute goes and the element keeps its own slot
+    if (to === null) {
+      rules.push({
+        re: new RegExp(`\\s+data-slot=(["'])${esc(from)}\\1`, "gu"),
+        to: "",
+        what: `data-slot ${from}`,
+      });
+      continue;
+    }
     // a data-slot value or selector naming the part or one of its sub-slots: data-slot="old-…"
     rules.push({
       re: new RegExp(
@@ -1285,6 +1313,7 @@ export function textRules(map) {
       to,
       what: `data-slot ${from}`,
     });
+  }
   return rules;
 }
 
@@ -1294,7 +1323,7 @@ export function rewriteText(text, rules) {
   for (const r of rules) {
     r.re.lastIndex = 0;
     const next = out.replace(r.re, r.to);
-    if (next !== out) changes.push(`${r.what} → ${r.to}`);
+    if (next !== out) changes.push(`${r.what} → ${r.to || "removed"}`);
     out = next;
   }
   return { text: out, changes };

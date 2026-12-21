@@ -486,7 +486,8 @@
         "sheet-footer": "drawer-footer",
         "sheet-title": "drawer-title",
         "sheet-description": "drawer-description",
-        "sheet-section": "drawer-section"
+        "sheet-section": "drawer-section",
+        "sheet-cancel": null
       }
     }
   }

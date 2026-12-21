@@ -358,7 +358,7 @@ test("r2 moves Sheet to Drawer: the side goes to the root, the size to the neare
       'import { Sheet, SheetContent, SheetFooter } from "@/components/ui/sheet";',
       "export const Edit = () => (",
       "  <Sheet open>",
-      '    <SheetContent side="left" size="lg"><SheetFooter /></SheetContent>',
+      '    <SheetContent side="left" size="lg"><SheetFooter /><Button data-slot="sheet-cancel" /></SheetContent>',
       "  </Sheet>",
       ");",
       "export const Pick = ({ phone }) => (",
@@ -390,7 +390,10 @@ test("r2 moves Sheet to Drawer: the side goes to the root, the size to the neare
     assert.match(edit, /from "@\/components\/ui\/drawer"/);
     assert.doesNotMatch(edit, /Sheet|side=/);
     assert.match(edit, /<Drawer swipeDirection="left" open>/);
-    assert.match(edit, /<DrawerContent size="lg"><DrawerFooter \/>/);
+    assert.match(
+      edit,
+      /<DrawerContent size="lg"><DrawerFooter \/><Button \/><\/DrawerContent>/,
+    );
     // a side drawer already opens from the bottom on a phone
     assert.match(
       edit,
@@ -404,7 +407,8 @@ test("r2 moves Sheet to Drawer: the side goes to the root, the size to the neare
     assert.match(forms, /<FormDialog layout="dialog" size="sm"/);
     assert.match(forms, /<FormDialog title="New company"/);
     assert.match(forms, /<FormDialog layout="drawer" title="Edit"/);
-    assert.equal(report.warnings.length, 3);
+    assert.equal(report.warnings.length, 4);
+    assert.match(report.warnings.join("\n"), /phone was only for side/);
     assert.match(report.warnings.join("\n"), /forms\.tsx:3.*side Drawer now/);
     assert.match(report.warnings.join("\n"), /swipeDirection="up"/);
     assert.match(report.warnings.join("\n"), /side has a value/);

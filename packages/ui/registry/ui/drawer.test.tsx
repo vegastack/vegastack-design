@@ -2,6 +2,8 @@ import * as React from "react";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { expect, test } from "vitest";
+// The real compiled CSS: a swipe hit-tests the popup, which without it sits under Base UI's backdrop.
+import "../../test/stacking.css";
 import {
   Drawer,
   DrawerBody,
@@ -65,13 +67,7 @@ const openDrawer = async (screen: {
   await expect.poll(popup).not.toBeNull();
 };
 
-/**
- * Fire a native click on a control that lives INSIDE the portal.
- *
- * A trusted Playwright click cannot reach one in this lane: no CSS is compiled, so Base UI's
- * `data-base-ui-inert` backdrop has no stacking context to sit behind and covers the popup, and
- * Playwright refuses to click through it. The same pattern is what `dialog.test.tsx` uses.
- */
+/** A native click on a control inside the portal, by selector. */
 function clickInPortal(selector: string) {
   const element = document.querySelector<HTMLElement>(selector);
   expect(
@@ -258,31 +254,36 @@ async function openAndType(screen: Parameters<typeof openDrawer>[0]) {
   await expect.poll(() => field()!.value).toBe("Acme");
 }
 
-/** A mouse drag of the popup's own edge towards its closing side, as a person flicks it away. */
+/** A finger flicks the drawer away by its title (a mouse never drags the content: it selects text). */
 async function swipeAway() {
-  const target = popup()!;
+  await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+  const target = document.querySelector('[data-slot="drawer-title"]')!;
   const box = target.getBoundingClientRect();
-  const down = target.dataset.swipeDirection === "down";
-  const at = (type: string, distance: number) =>
+  const down = popup()!.dataset.swipeDirection === "down";
+  const at = (type: string, distance: number) => {
+    const touch = new Touch({
+      identifier: 1,
+      target,
+      clientX: box.left + 4 + (down ? 0 : distance),
+      clientY: box.top + 4 + (down ? distance : 0),
+    });
+    const touches = type === "touchend" ? [] : [touch];
     target.dispatchEvent(
-      new PointerEvent(type, {
+      new TouchEvent(type, {
         bubbles: true,
         cancelable: true,
-        pointerId: 1,
-        pointerType: "mouse",
-        isPrimary: true,
-        button: 0,
-        buttons: type === "pointerup" ? 0 : 1,
-        clientX: box.left + 2 + (down ? 0 : distance),
-        clientY: box.top + 2 + (down ? distance : 0),
+        touches,
+        targetTouches: touches,
+        changedTouches: [touch],
       }),
     );
-  at("pointerdown", 0);
-  for (const step of [20, 80, 200, 400, 700]) {
-    at("pointermove", step);
+  };
+  at("touchstart", 0);
+  for (const step of [10, 40, 120, 240, 360]) {
+    at("touchmove", step);
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
-  at("pointerup", 700);
+  at("touchend", 360);
 }
 
 const WAYS_OUT: Array<[string, () => Promise<unknown> | void]> = [
@@ -309,6 +310,12 @@ test.each(WAYS_OUT)(
     const heard: boolean[] = [];
     const screen = await render(<FormDrawer heard={(o) => heard.push(o)} />);
     await openAndType(screen);
+    const place = () => {
+      const box = popup()!.getBoundingClientRect();
+      return [Math.round(box.left), Math.round(box.top)];
+    };
+    await expect.poll(() => popup()!.getAnimations().length).toBe(0);
+    const rest = place();
 
     await leave();
     await expect.poll(question).not.toBeNull();
@@ -317,7 +324,7 @@ test.each(WAYS_OUT)(
     pressInQuestion("Keep editing");
     await expect.poll(question).toBeNull();
     expect(field()!.value).toBe("Acme");
-    expect(popup()).not.toBeNull();
+    await expect.poll(place).toEqual(rest);
     await expect
       .poll(() => popup()!.contains(document.activeElement))
       .toBe(true);
@@ -416,7 +423,7 @@ test("a menu and a nested drawer inside it close on their own, and leave it open
   expect(question()).toBeNull();
 
   const nested = () => document.querySelector('[data-testid="nested-popup"]');
-  clickInPortal('[data-testid="nested"]');
+  await screen.getByRole("button", { name: "Pick", exact: true }).click();
   await expect.poll(nested).not.toBeNull();
   await userEvent.keyboard("{Escape}");
   await expect.poll(nested).toBeNull();

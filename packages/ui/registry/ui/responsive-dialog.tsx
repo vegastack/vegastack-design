@@ -1,9 +1,9 @@
-// @vegastack responsive-dialog@0.183.0 sha256-Vz3CdUWRifQGxOlXKKRzUQYbb74MSRr+8kFW826Y1T0=
+// @vegastack responsive-dialog@0.183.0 sha256-8F4rXRJbd4PG+NV9Y/tsYfPWXb+gndye0GGa0bqIh/I=
 
 "use client";
 
 import * as React from "react";
-import { cn } from "@vegastack/design";
+import { cn, mergeRefs } from "@vegastack/design";
 import { addRowButtonProps, addRowHangClasses } from "@/lib/add-row";
 import {
   Dialog,
@@ -189,11 +189,18 @@ export function ResponsiveDialogContent({
   size,
   className,
   children,
+  ref,
   ...props
 }: ResponsiveDialogContentProps) {
+  // On a phone the popup takes focus, not the first field: a list's search doesn't raise the
+  // keyboard over the list until it is tapped.
+  const drawerRef = React.useRef<HTMLDivElement | null>(null);
+  const mergedRef = React.useMemo(() => mergeRefs(ref, drawerRef), [ref]);
   if (useResponsiveMobile()) {
     return (
       <DrawerContent
+        ref={mergedRef}
+        initialFocus={drawerRef}
         data-responsive-dialog=""
         showCloseButton
         className={className as string | undefined}
@@ -205,6 +212,7 @@ export function ResponsiveDialogContent({
   }
   return (
     <DialogContent
+      ref={ref}
       size={size}
       data-responsive-dialog=""
       className={cn(DIALOG_MOTION, className)}

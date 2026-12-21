@@ -68,7 +68,7 @@ test("the old names draw a Drawer: a side at the root, SheetClose and Escape clo
     .poll(() => panel.getAttribute("data-swipe-direction"))
     .toBe("left");
   expect(panel.dataset.side).toBe("left");
-  await screen.getByRole("button", { name: "Cancel" }).click();
+  bySlot("drawer-close")!.click();
   await waitForClosed();
   await trigger.click();
   await expect.element(screen.getByRole("dialog")).toBeInTheDocument();

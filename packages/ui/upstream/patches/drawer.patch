@@ -72,7 +72,7 @@
 #   LAY-34: `DrawerBody` is a flex column 16px apart with a `gap` prop.
 #   FOC-13: a side drawer opens onto its first field or the popup, so it never lights the ×.
 diff --git a/drawer.tsx b/drawer.tsx
-index 42d7186..3d776e8 100644
+index 42d7186..bdd4959 100644
 --- a/drawer.tsx
 +++ b/drawer.tsx
 @@ -1,42 +1,169 @@
@@ -347,7 +347,7 @@ index 42d7186..3d776e8 100644
  }
  
  function DrawerSwipeHandle({
-@@ -88,102 +250,278 @@ function DrawerSwipeHandle({
+@@ -88,102 +250,280 @@ function DrawerSwipeHandle({
        data-slot="drawer-swipe-handle"
        aria-hidden="true"
        className={cn(
@@ -363,8 +363,8 @@ index 42d7186..3d776e8 100644
 +}
 +
 +/**
-+ * Where focus lands when a side drawer opens: the first field or control in it, never the close ×,
-+ * else the popup itself, so opening it never lights up the × (FOC-13).
++ * Where focus lands when a side drawer, or any drawer with a close ×, opens: the first field or
++ * control in it, never the ×, else the popup itself, so opening it never lights up the × (FOC-13).
 + */
 +function initialFocusTarget(popup: HTMLElement | null): HTMLElement | true {
 +  if (!popup) return true;
@@ -478,7 +478,9 @@ index 42d7186..3d776e8 100644
 +          <DrawerPrimitive.Popup
 +            ref={mergedRef}
 +            initialFocus={
-+              panel ? () => initialFocusTarget(nodeRef.current) : undefined
++              closeButton || panel
++                ? () => initialFocusTarget(nodeRef.current)
++                : undefined
 +            }
 +            data-slot="drawer-popup"
 +            data-reduced-motion="fade"
@@ -671,7 +673,7 @@ index 42d7186..3d776e8 100644
 +        // Cancel a quiet line on top, the action a full-width button last, clear of the home
 +        // indicator.
 +        context?.phone
-+          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 [&>:is(button,a)]:w-full *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
++          ? "flex-col flex-nowrap items-stretch gap-1 pt-3 pb-[calc(var(--spacing)*4+env(safe-area-inset-bottom))] [&>:is(button,a)]:h-10 *:data-[slot=drawer-close]:border-transparent *:data-[slot=drawer-close]:bg-transparent *:data-[slot=drawer-close]:text-muted-foreground *:data-[slot=drawer-close]:shadow-none dark:*:data-[slot=drawer-close]:border-transparent dark:*:data-[slot=drawer-close]:bg-transparent"
 +          : context?.panel &&
 +              "flex-row flex-wrap items-center justify-end pt-3",
 +        className,
@@ -683,7 +685,7 @@ index 42d7186..3d776e8 100644
  }
  
  function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
-@@ -192,11 +530,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+@@ -192,11 +532,11 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
        data-slot="drawer-title"
        className={cn(
          "font-heading text-base font-medium text-foreground",
@@ -697,7 +699,7 @@ index 42d7186..3d776e8 100644
  }
  
  function DrawerDescription({
-@@ -209,11 +547,105 @@ function DrawerDescription({
+@@ -209,11 +549,105 @@ function DrawerDescription({
        className={cn("text-sm text-balance text-muted-foreground", className)}
        {...props}
      />
@@ -804,7 +806,7 @@ index 42d7186..3d776e8 100644
    DrawerPortal,
    DrawerOverlay,
    DrawerSwipeHandle,
-@@ -221,7 +653,13 @@ export {
+@@ -221,7 +655,13 @@ export {
    DrawerClose,
    DrawerContent,
    DrawerHeader,

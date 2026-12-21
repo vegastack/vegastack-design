@@ -1,13 +1,17 @@
 import * as React from "react";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
-import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { afterEach, expect, test, vi } from "vitest";
 import { Button } from "./button";
 import {
   TableOfContents,
   type TableOfContentsItem,
   useActiveHeading,
 } from "./table-of-contents";
+
+afterEach(async () => {
+  await page.viewport(414, 896);
+});
 
 const ITEMS: TableOfContentsItem[] = [
   { id: "wiring", level: 1, text: "Wiring" },
@@ -347,6 +351,7 @@ test("rail: a tap opens it and a press elsewhere closes it", async () => {
 });
 
 test("trigger: opens a left sheet titled with the label; choosing an item closes it, then navigates", async () => {
+  await page.viewport(1024, 768); // below 640px it is a bottom drawer
   const onNavigate = vi.fn();
   const screen = await render(
     <TableOfContents
@@ -363,7 +368,7 @@ test("trigger: opens a left sheet titled with the label; choosing an item closes
   expect(
     document
       .querySelector('[data-slot="drawer-popup"]')
-      ?.getAttribute("data-side"),
+      ?.getAttribute("data-swipe-direction"),
   ).toBe("left");
   await expect
     .element(
