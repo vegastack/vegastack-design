@@ -7,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { WorkRow } from "./home";
 import { Item, ItemContent, ItemTitle, ItemTrailing } from "./item";
 
 /** A touch held on `target` for `ms`, ending in the mouse events a release may send. */
@@ -69,4 +70,34 @@ test("on touch, a long press on a swap row opens its ⋯ menu, and the release n
     .element(screen.getByRole("menuitem", { name: "Rename" }))
     .toBeVisible();
   expect(followed).not.toHaveBeenCalled();
+});
+
+test("on touch, a long press on a work row opens its ⋯ menu, though its trigger covers the row", async () => {
+  const opened = vi.fn();
+  const screen = await render(
+    <WorkRow
+      title="Approve the Halo discount"
+      trailing="09:05"
+      onOpenChange={opened}
+      menu={
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button size="icon-xs" variant="ghost" />}
+          >
+            <span className="sr-only">More actions</span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Snooze</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+    >
+      The body
+    </WorkRow>,
+  );
+  await longPress(screen.getByText("Approve the Halo discount").element());
+  await expect
+    .element(screen.getByRole("menuitem", { name: "Snooze" }))
+    .toBeVisible();
+  expect(opened).not.toHaveBeenCalled();
 });

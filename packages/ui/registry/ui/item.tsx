@@ -1,4 +1,4 @@
-// @vegastack item@0.183.0 sha256-uF247628g7B/zKt/X6a9eSu22hCfi4kSnfOKDaKqXK4=
+// @vegastack item@0.183.0 sha256-XoiStUroXQcHWCgeF2B96peAXZUVs8QRoeIxKrbM9oo=
 
 "use client";
 
@@ -375,7 +375,10 @@ const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP = 10;
 /** The compatibility mouse events a touch's release can send after a long press. */
 const SWALLOWED = ["mousedown", "mouseup", "click"] as const;
-/** A row's own controls: a long press that starts on one is that control's, not the row's. */
+/**
+ * A row's own controls: a long press that starts on one is that control's, not the row's. A
+ * control that is the row itself (a full-size trigger over it) says so with `data-row-trigger`.
+ */
 const ROW_CONTROLS =
   'button, input, select, textarea, label, summary, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="menuitem"], [contenteditable="true"], [contenteditable=""]';
 
@@ -415,7 +418,12 @@ function useRowLongPress(
       if (box.current?.closest("[data-long-press]")) return false;
       const control =
         target instanceof Element ? target.closest(ROW_CONTROLS) : null;
-      return !control || control.contains(row) || !row.contains(control);
+      return (
+        !control ||
+        control.matches("[data-row-trigger]") ||
+        control.contains(row) ||
+        !row.contains(control)
+      );
     };
     const fire = () => {
       cancel();

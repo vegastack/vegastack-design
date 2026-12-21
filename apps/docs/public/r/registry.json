@@ -3953,7 +3953,7 @@
         "whenToUse": "A form control built on Base UI that must carry its name in the server's HTML: spread useServerLabel(props) before its props.",
         "whenNotToUse": "A control named by its own text or an aria-label; anything that never renders on the server.",
         "version": "0.184.0",
-        "integrity": "sha256-vHTHFWyGxf176mPlKBufnT+q0FVuGvSa2hWVUyc+K8k="
+        "integrity": "sha256-2quoJgTAhVJFc5yRCEPRE9i6OKVVilmTNznZdWNQF3Y="
       }
     },
     {
@@ -4362,7 +4362,7 @@
         "whenToUse": "Wrap any form control to give it a label, description and error message: inside a Field the control gets its label, aria-describedby ids and aria-invalid from Base UI Field with no ids to wire.",
         "whenNotToUse": "A bare control with its own label already wired — Field is for the label+message+a11y scaffold.",
         "version": "0.183.0",
-        "integrity": "sha256-1+XhbTAmLNuhUC/ZmeBlMUvBkTnQ5wktRrcOo8WWHHA="
+        "integrity": "sha256-P9OCX1NTu5wNM4sCFNAEPeCZuwmHoEJlXUvAVEQs78E="
       }
     },
     {
@@ -17948,7 +17948,7 @@
         "whenToUse": "A row of structured content in a feed, list, or panel — a person, file, notification, or settings link — with optional media and trailing actions. Rows rendered as links or buttons can sit inside an ItemGroup (the list item moves to a wrapper), and ItemGroupLabel names a group. ItemGroup size=\"xs\": a short list of plain entries in a sheet, dialog or popover.",
         "whenNotToUse": "Tabular/sortable data with columns (use Table or DataList) or a zero-data placeholder (use Empty).",
         "version": "0.183.0",
-        "integrity": "sha256-uF247628g7B/zKt/X6a9eSu22hCfi4kSnfOKDaKqXK4="
+        "integrity": "sha256-XoiStUroXQcHWCgeF2B96peAXZUVs8QRoeIxKrbM9oo="
       }
     },
     {
@@ -18002,7 +18002,7 @@
         "whenToUse": "Label any form control — pair via htmlFor/id or by wrapping. Mark a mandatory field on the control itself (required, aria-required) and say so in the label text.",
         "whenNotToUse": "As a heading, or when you need a full field layout — use Field.",
         "version": "0.183.0",
-        "integrity": "sha256-DNOXSRsEDyO83KWHI7nuwwiotuGDHH2LHb2V5E+RYmU="
+        "integrity": "sha256-YWEuYbHOv/8pvGiN9Ihc7mXHrQtIGcEE+SmRoIaB0sw="
       }
     },
     {
@@ -23657,7 +23657,8 @@
         "@vegastack/use-media-query",
         "@vegastack/file-tile",
         "@vegastack/file-kind",
-        "@vegastack/placeholder"
+        "@vegastack/placeholder",
+        "@vegastack/progress"
       ],
       "files": [
         {
@@ -23669,8 +23670,8 @@
       "meta": {
         "whenToUse": "A draft an agent wrote for the person to send from a thread.",
         "whenNotToUse": "A request for permission (RequestCard) or a composer for the person's own message (Composer).",
-        "version": "0.183.0",
-        "integrity": "sha256-+mSWL1YUYhDuk5+aCz0+LtJsFMNztBJZLKoMBkQqSoY="
+        "version": "0.184.0",
+        "integrity": "sha256-acLnwuqCbfXdSorCcFYDaY4iUO+HhQxIlaFhHR5noqs="
       }
     },
     {
@@ -28679,7 +28680,7 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.183.0",
-        "integrity": "sha256-pJZg6Hj4/SdQxUSaWXbVMIegJ7Hn92NORqscObrll6A="
+        "integrity": "sha256-LMus5nesI5jaycl7RBRIvxQTBQxaHpTiEa3fX06AuEQ="
       }
     },
     {

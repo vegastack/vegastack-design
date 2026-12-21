@@ -106,8 +106,9 @@ test("Escape closes the popup and returns focus to the trigger (Usage)", async (
 test("ArrowRight on the sub trigger opens the submenu (Submenu)", async () => {
   const screen = await render(<WithSubmenu />);
   await userEvent.click(screen.getByRole("button", { name: "Open" }));
+  // The popup mounts a frame or two after the click: wait for it.
+  await expect.poll(() => slot("sub-trigger")).not.toBeNull();
   const subTrigger = slot("sub-trigger");
-  expect(subTrigger).not.toBeNull();
   expect(subTrigger!.getAttribute("aria-haspopup")).toBe("menu");
 
   await userEvent.keyboard("{ArrowDown}");

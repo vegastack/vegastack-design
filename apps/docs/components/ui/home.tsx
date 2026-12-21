@@ -1,4 +1,4 @@
-// @vegastack home@0.183.0 sha256-pJZg6Hj4/SdQxUSaWXbVMIegJ7Hn92NORqscObrll6A=
+// @vegastack home@0.183.0 sha256-LMus5nesI5jaycl7RBRIvxQTBQxaHpTiEa3fX06AuEQ=
 
 "use client";
 
@@ -1417,6 +1417,8 @@ export function WorkRow({
           // trailing slot sit above it.
           <CollapsibleTrigger
             data-slot="work-row-trigger"
+            // It covers the row, so press and hold on it is the row's: it opens `menu`.
+            data-row-trigger=""
             className="flex min-w-0 flex-col gap-0.5 text-start outline-none after:absolute after:inset-0 after:rounded-item after:content-['']"
           >
             {head}
@@ -2544,7 +2546,7 @@ export function EndQuote({
           {actions != null ? (
             <span
               data-slot="end-quote-actions"
-              className="absolute start-full top-1/2 ms-1 -translate-y-1/2 opacity-0 transition-opacity duration-quick group-focus-within/end-quote:opacity-100 group-hover/end-quote:opacity-100 has-data-popup-open:opacity-100"
+              className="absolute start-full top-1/2 ms-1 -translate-y-1/2 opacity-0 transition-opacity duration-quick group-focus-within/end-quote:opacity-100 group-hover/end-quote:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100"
             >
               {actions}
             </span>

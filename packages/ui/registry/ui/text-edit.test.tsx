@@ -6385,13 +6385,18 @@ test("read-only: comments, heading links and task lists show without the editor"
     screen.container.querySelector('[data-slot="markdown-heading-link"]'),
   ).not.toBeNull();
   selectText(screen.getByText("Ship the glass order").element(), "glass");
-  const comment = await vi.waitFor(() => {
-    const button = document.querySelector<HTMLButtonElement>(
-      '[data-slot="markdown-selection-menu"] button',
-    );
-    expect(button).not.toBeNull();
-    return button!;
-  });
+  // The menu opens on the next frame: 24 to 158 ms measured, the most at a 20× CPU throttle. The
+  // default 1 s ran out once on a CI runner with four browser pages drawing at the same time.
+  const comment = await vi.waitFor(
+    () => {
+      const button = document.querySelector<HTMLButtonElement>(
+        '[data-slot="markdown-selection-menu"] button',
+      );
+      expect(button).not.toBeNull();
+      return button!;
+    },
+    { timeout: 5000 },
+  );
   comment.click();
   expect(onCreateAnnotation).toHaveBeenCalledWith(
     expect.objectContaining({ quote: "glass" }),
