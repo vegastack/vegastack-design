@@ -245,7 +245,7 @@ block — the view stays where they are reading; it never jumps to the bottom be
 A chat that is the whole page scrolls with the page, like a document, not in an inset box. Pass
 `scroller: "page"` and leave `MessageScroller` out: the hook follows the nearest scrolling ancestor of
 the content (the app shell's content region), and `atBottom` drives the page's own Jump to latest
-button. Keep the header and the composer sticky so they stay put while the thread scrolls under them.
+button. `scrollElement` is what scrolls, to measure it or keep your own place in it. Keep the header and the composer sticky so they stay put while the thread scrolls under them.
 A side panel keeps its own pane and the engine.
 
 ```tsx
@@ -264,7 +264,7 @@ const { attachContent, scrollToBottom, atBottom } = useStickToBottom({
       <span className="sr-only">Jump to latest</span>
     </Button>
   )}
-  <ChatComposer />
+  <Composer />
 </div>;
 ```
 
@@ -421,7 +421,13 @@ our token chrome and nothing more.
 ### Jump Button Variants
 
 `MessageScrollerButton` forwards `variant` and `size` to [`Button`](/docs/components/button) and
-accepts custom `children` in place of the default arrow. It defaults to `secondary` / `icon-sm`.
+accepts custom `children` in place of the default arrow. It defaults to `ghost` / `icon-sm` on the
+glass of `surface-chrome`, so it reads over any message in both themes; a `variant` with a solid fill
+(`default`, `secondary`) replaces the glass and keeps its own ink. With Reduce Transparency or Increase Contrast on, it is solid.
+
+It stands centred, 8px over the frame's end. With a composer over the thread's foot, put the button in
+its [`ComposerDock`](/docs/components/composer#over-its-thread): it stays 8px over the composer however
+tall that grows. It goes once the list is at its end, so it never covers the last line.
 
 <ComponentPreview
   name="messageScrollerButtonVariants"
@@ -535,7 +541,7 @@ accepts custom `children` in place of the default arrow. It defaults to `seconda
     },
     variant: {
       type: '"default" | "secondary" | "destructive" | "outline" | "ghost" | "link"',
-      default: '"secondary"',
+      default: '"ghost"',
       description: "Forwarded to the Button this control renders.",
     },
     size: {
@@ -584,9 +590,10 @@ the underlying `<div>` accepts, and the content additionally takes `aria-busy` a
 
 Upstream's file plus `packages/ui/upstream/patches/message-scroller.patch`. Every hunk:
 
-- **BRD-1** — `MessageScrollerButton` is a floating bar: the raised `surface-popup` fill with its
-  `border-popover-border` edge and `shadow-md`, so it reads as a layer; the end button sits
-  `bottom-2`, in the bottom fade just above the composer, not over the last line of text.
+- **BRD-1** — `MessageScrollerButton` is a floating bar, so it reads as a layer: the glass of
+  `surface-chrome` over what scrolls under it, a `border-glass-edge` hairline and `shadow-floating`
+  (operator, chat polish, 22-12-2026), which needs the `ghost` variant's bare fill; the end button
+  sits `bottom-2`, in the bottom fade just above the composer, not over the last line of text.
 - **FOC-9** — `MessageScrollerViewport` gains `focus-visible:-outline-offset-2`. The viewport is a
   tab stop and `MessageScroller` above it clips with `overflow-hidden`, so `base.css`'s outward
   `outline-offset: 1px` is drawn and then cut away by the ancestor. This is the one permitted local

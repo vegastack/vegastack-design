@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-iH+GwaRhRHtDSuoQhlJ6bbcucmE+fWprT6e7OFJI3Vc=
+// @vegastack shell@0.186.0 sha256-orNLmftzehCgZ45NbTzZWxqnDcH/sUfIzxMWiO/UlvU=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -48,7 +48,7 @@ in `@/lib/shell-layout` is the frame's rule in TypeScript; the browser test hold
 
 The client islands are small and live in `shell-client.tsx`: the controller (⌘\, F6, hover-peek,
 the tablet slide-over, the cookie, the `data-tier`/`data-column` mirror for scripts), the column's resize
-handle, the skip link, the column toggle and the phone bottom bar. The global bar (`global-bar`),
+handle, the skip link, the column toggle and the phone bottom bar. The global bar (`top-bar`),
 the rail (`rail`) and the column's items (`nav-tree`) are their own items, passed in as slots.
 --- */
 
@@ -295,7 +295,7 @@ ${S}[data-fill="parent"] > [data-slot="shell-room"] { min-height: 0; height: 100
   }
   ${COL_OPEN} [data-slot="shell-main-area"] { margin-inline-start: 0; --shell-layout-column: shown; }
 }
-/* The desktop app's title row is the global bar's (\`global-bar\`): it drags the window and clears
+/* The desktop app's title row is the global bar's (\`top-bar\`): it drags the window and clears
    the window's own buttons, so nothing below it does. */
 
 @media (prefers-reduced-motion: reduce) {
@@ -316,7 +316,7 @@ export interface ShellProps extends Omit<
   "children"
 > {
   /**
-   * The 44px bar over everything: a `GlobalBar` (column toggle, back and forward, workspace
+   * The 44px bar over everything: a `TopBar` (column toggle, back and forward, workspace
    * switcher · search · Ask, Help, account). It is the desktop app's title row; hidden on phones.
    * @default undefined
    */
@@ -338,7 +338,7 @@ export interface ShellProps extends Omit<
   /** Floating items at the page's bottom-right: a `ShellFloatingArea`. @default undefined */
   floating?: React.ReactNode;
   /**
-   * The assistant: an `AssistantCard`, docked beside the page card as a second card while open
+   * The assistant: an `AssistantPanel`, docked beside the page card as a second card while open
    * (the split view, LAY-26). From 40rem only: a phone puts the card's parts in a bottom sheet.
    * @default undefined
    */
@@ -373,7 +373,7 @@ export interface ShellProps extends Omit<
  *
  * @example
  * <Shell
- *   globalBar={<GlobalBar>…</GlobalBar>}
+ *   globalBar={<TopBar>…</TopBar>}
  *   rail={<Rail>…</Rail>}
  *   column={<ShellColumn label="Tasks">…</ShellColumn>}
  *   bottomBar={<ShellBottomBar>…</ShellBottomBar>}

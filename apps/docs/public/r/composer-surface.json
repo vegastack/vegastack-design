@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "composer-surface",
   "title": "Composer Surface",
-  "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
+  "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
   "dependencies": [
     "class-variance-authority@^0.7.1"
   ],
@@ -10,16 +10,16 @@
   "files": [
     {
       "path": "packages/ui/registry/lib/composer-surface.ts",
-      "content": "// @vegastack composer-surface@0.185.0 sha256-H2AX2tlnQ+y1sBL8hNCeiGLFAaQiU7cqF2VAG1Gla8Y=\n\nimport { cva } from \"class-variance-authority\";\n\n/* ---\nThe composer card's surface, on its own so a part that only borrows the look (`CommentComposer`)\ndoes not ship `ChatComposer`. Its own registry lib, so `comments` depends on it and not on `chat-composer`.\n--- */\n\n/**\n * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard\n * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which\n * steps up on hover and again while the text has focus; while anything in it has focus it\n * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.\n *\n * @example\n * <div className={composerSurfaceVariants()}>…</div>\n */\nexport const composerSurfaceVariants = cva(\n  \"border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus\",\n);\n",
+      "content": "// @vegastack composer-surface@0.185.0 sha256-1tRiHWlH28xczy3zOQR5ReTgg24GGZ/UheXsAKOG4vE=\n\nimport { cva } from \"class-variance-authority\";\n\n/* ---\nThe composer card's surface, on its own so a part that only borrows the look (`CommentComposer`)\ndoes not ship `Composer`. Its own registry lib, so `comments` depends on it and not on `composer`.\n--- */\n\n/**\n * The composer card's surface (BRD-14, COL-31, COL-32): `bg-surface` at rest inside the standard\n * `border` edge (FOC-17 amended: its fill, placeholder and controls identify it at rest), which\n * steps up on hover and again while the text has focus; while anything in it has focus it\n * rises to `bg-raised` with the grain and the agent presence glow. Shared by every composer, `CommentComposer` included, so they read as one part.\n *\n * @example\n * <div className={composerSurfaceVariants()}>…</div>\n */\nexport const composerSurfaceVariants = cva(\n  \"border border-border bg-surface hover:border-input-hover transition-[border-color,background-color,box-shadow] duration-quick ease-standard focus-within:surface-grain focus-within:bg-raised focus-within:glow-presence has-[[contenteditable=true]:focus]:border-input-focus\",\n);\n",
       "type": "registry:lib",
       "target": "@lib/composer-surface.ts"
     }
   ],
   "meta": {
-    "whenToUse": "A composer of your own that must look like ChatComposer's card (its surface, edge and focus states).",
+    "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
     "whenNotToUse": "Any other card or input — use Card or InputGroup.",
     "version": "0.185.0",
-    "integrity": "sha256-H2AX2tlnQ+y1sBL8hNCeiGLFAaQiU7cqF2VAG1Gla8Y="
+    "integrity": "sha256-1tRiHWlH28xczy3zOQR5ReTgg24GGZ/UheXsAKOG4vE="
   },
   "categories": [
     "chat"

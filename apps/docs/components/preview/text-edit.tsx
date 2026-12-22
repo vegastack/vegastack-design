@@ -608,6 +608,55 @@ export function textEditMentions(): ReactNode {
   );
 }
 
+const SUBMENU_KINDS: MentionKindConfig[] = [
+  { id: "agent", noun: "Agent", plural: "Agents", order: 0 },
+  ...MENTION_KINDS,
+];
+const SUBMENU_OPTIONS: MentionOption[] = [
+  { kind: "agent", id: "a1", label: "Quote check", group: "Recent" },
+  { kind: "page", id: "p1", label: "Q3 install plan", group: "Recent" },
+  { kind: "agent", id: "a1", label: "Quote check" },
+  { kind: "agent", id: "a2", label: "BOQ processor" },
+  { kind: "agent", id: "a3", label: "Site walk notes" },
+  ...PEOPLE,
+];
+
+/**
+ * A long `@` menu kept short: Recent first, then a row per submenu. → or Enter opens one, ← or Esc
+ * goes back; typing searches everything in one flat list.
+ */
+export function textEditMentionSubmenus(): ReactNode {
+  const [markdown, setMarkdown] = useState("");
+  return (
+    <Wrapper className="min-h-96 flex-col items-stretch justify-start">
+      <InlineChipProvider value={{ kinds: CHIP_KINDS }}>
+        <TextEdit
+          format="markdown"
+          variant="boxed"
+          value={markdown}
+          onValueChange={setMarkdown}
+          placeholder="Type @ to mention someone or something"
+          mentions={{
+            kinds: SUBMENU_KINDS,
+            search: async (query) =>
+              SUBMENU_OPTIONS.filter(
+                (option) =>
+                  !(query && option.group) &&
+                  option.label.toLowerCase().includes(query.toLowerCase()),
+              ),
+            submenus: [
+              { label: "Agents", kinds: ["agent"] },
+              { label: "People", kinds: ["user"] },
+              { label: "Pages and records", kinds: ["page", "file", "task"] },
+            ],
+          }}
+          aria-label="Notes with mention submenus"
+        />
+      </InlineChipProvider>
+    </Wrapper>
+  );
+}
+
 /**
  * Uploads — paste or drop an image (or pick one from the slash menu's Image), or drop any file.
  * The placeholder stays until the host's upload resolves; this demo "uploads" in a second.

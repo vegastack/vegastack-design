@@ -1,4 +1,4 @@
-// @vegastack person-avatar@0.186.0 sha256-SKbH5eyr4QGBsWgj2TSxZDKx2cwNATu/pWzvfg7NnNA=
+// @vegastack person-avatar@0.186.0 sha256-DeVOdQS4zr5S0QFYbJf/isEspH9vYnrzPYyva4kGJ0g=
 
 "use client";
 
@@ -13,7 +13,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
 /* ------------------------------------------------------------------------------------------------
  * PersonAvatar — the ONE way a person is drawn as an avatar: their photo, else their initials on
  * their own colour (`hue`, API-32), else initials on the muted fallback. Every people surface
- * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, RecordAside, SearchableSelect's person
+ * (PersonHoverCard, RecordChip, BoardCard, Inbox, Comments, record details, SearchableSelect's person
  * rows, AvatarPicker) composes it, so a person reads the same everywhere. Initials follow the one
  * rule in `personInitials`, exported here for anything else that shows a person's initials.
  * A group (`kind: "team"`) is drawn as a rounded-square tile with the group icon on its hue — never
@@ -23,7 +23,7 @@ import type { AgentFaceSpec, FaceState } from "@/components/ui/agent-face";
  * A project (`kind: "project"`) — shared with as a group, "everyone on Tower B" — is the group's
  * rounded-square tile with the project icon (`Flag`) on its hue; it has no person card.
  * Both tiles are `IdentityTile`, exported here: the one icon-on-hue tile (L33), which
- * `IdentityMark` also draws for a space's or project's own mark.
+ * `PlaceIcon` also draws for a space's or project's own mark.
  * An agent (`kind: "agent"`) — an AI assistant working for a member — is its face (`AgentFace`,
  * operator 27-11-2026: "agent avatars are no longer hexagones"): a preset character in its palette,
  * the Pebble from 40px and the Mini below, showing what it is doing. `PersonName` writes its name
@@ -615,7 +615,7 @@ export interface IdentityTileProps extends Omit<
 /**
  * `IdentityTile` — THE identity tile (L33): an icon on a tonal rounded-square tile in the item's
  * hue, at the avatar steps. A team, a project, a space all draw it — `PersonAvatar` for a team or
- * a project shared with as a group, `IdentityMark` for a space or a project's own mark — so a
+ * a project shared with as a group, `PlaceIcon` for a space or a project's own mark — so a
  * group never reads as a person and every tile matches. Children (a corner indicator) sit over it.
  *
  * @example <IdentityTile hue="green" step="default" icon={<UsersRound />} />

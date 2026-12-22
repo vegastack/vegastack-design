@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Editor } from "@tiptap/core";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import geometryCss from "../../test/geometry.css?inline";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
@@ -1569,6 +1569,120 @@ test("mentions: `@task ` and Tab narrow the menu to one kind, shown as a chip; i
   expect(mentionMenu()).not.toBeNull();
 });
 
+test("mentions: `submenus` open from the bare @, Escape goes back one level at a time, and typing is one flat list", async () => {
+  // Room for a list beside the list (the test page is a phone's width).
+  await page.viewport(1024, 768);
+  onTestFinished(() => page.viewport(414, 896));
+  clearMentionCache();
+  const search = vi.fn(async (query: string): Promise<MentionOption[]> =>
+    [
+      { kind: "agent", id: "a0", label: "Scout", group: "Recent" },
+      { kind: "user", id: "u1", label: "Asha Rao" },
+      { kind: "user", id: "u2", label: "Priya Nair" },
+      { kind: "agent", id: "a1", label: "Quote check" },
+    ].filter((option) =>
+      option.label.toLowerCase().includes(query.toLowerCase()),
+    ),
+  );
+  const onValueChange = vi.fn();
+  const screen = await markdownEditor({
+    mentions: {
+      kinds: mentionKinds("user", "agent", "task"),
+      search,
+      submenus: [
+        { label: "Agents", kinds: ["agent"] },
+        { label: "People", kinds: ["user"] },
+        { label: "Tasks", kinds: ["task"] },
+      ],
+    },
+    onValueChange,
+  });
+  const surface = screen.getByRole("textbox", { name: "Notes" });
+  await surface.click();
+  await userEvent.keyboard("@");
+  const words = (slot: string) =>
+    [...document.querySelectorAll(`[data-slot="${slot}"]`)].flatMap((list) =>
+      [
+        ...list.querySelectorAll(
+          ':scope > * [data-slot="suggestion-menu-label"], :scope > [data-slot="suggestion-menu-option"] [data-slot="suggestion-menu-label"]',
+        ),
+      ].map((each) => each.textContent),
+    );
+  // Recent stays in the list, then a row per submenu; an empty one (Tasks) is not offered.
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu")).toEqual(["Scout", "Agents", "People"]),
+  );
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu-sub")).toEqual(["Asha Rao", "Priya Nair"]),
+  );
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="suggestion-menu-sub"]'),
+    ).toBeNull(),
+  );
+  expect(mentionMenu()).not.toBeNull();
+  await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
+  await vi.waitFor(() =>
+    expect(lastValue(onValueChange)).toContain(
+      "[@Priya Nair](mention://user/u2)",
+    ),
+  );
+  await userEvent.keyboard(" @a");
+  await vi.waitFor(() =>
+    expect(words("suggestion-menu")).toEqual(["Asha Rao", "Priya Nair"]),
+  );
+  await userEvent.keyboard("{Escape}");
+  await vi.waitFor(() => expect(mentionMenu()).toBeNull());
+});
+
+test("mentions: a fresh answer with another recent leaves the open submenu on the same option", async () => {
+  await page.viewport(1024, 768);
+  onTestFinished(() => page.viewport(414, 896));
+  clearMentionCache();
+  const recent = { kind: "agent", id: "a0", label: "Scout", group: "Recent" };
+  const people = [
+    { kind: "user", id: "u1", label: "Asha Rao" },
+    { kind: "user", id: "u2", label: "Priya Nair" },
+  ];
+  let answer = (_: MentionOption[]) => {};
+  const mentions = {
+    kinds: mentionKinds("user", "agent"),
+    search: () =>
+      new Promise<MentionOption[]>((resolve) => {
+        answer = resolve;
+      }),
+    submenus: [{ label: "People", kinds: ["user" as const] }],
+  };
+  const screen = await markdownEditor({ mentions });
+  await screen.getByRole("textbox", { name: "Notes" }).click();
+  await userEvent.keyboard("@");
+  await vi.waitFor(() => answer([recent, ...people]));
+  await vi.waitFor(() => expect(mentionMenu()?.textContent).toContain("Scout"));
+  // Later, an `@` shows the answer it kept and asks again.
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3_600_000);
+  onTestFinished(() => clock.mockRestore());
+  await userEvent.keyboard("{Escape}{Backspace}@");
+  await vi.waitFor(() => expect(mentionMenu()?.textContent).toContain("Scout"));
+  await userEvent.keyboard("{ArrowDown}{ArrowRight}{ArrowDown}");
+  const active = () =>
+    document.querySelector(
+      '[data-slot="suggestion-menu-sub"] [aria-selected="true"]',
+    )?.textContent;
+  await vi.waitFor(() => expect(active()).toContain("Priya Nair"));
+  answer([
+    { ...recent, id: "a9", label: "Quote check" },
+    recent,
+    { kind: "user", id: "u3", label: "Meera Iyer" },
+    ...people,
+  ]);
+  await vi.waitFor(() =>
+    expect(mentionMenu()?.textContent).toContain("Quote check"),
+  );
+  expect(active()).toContain("Priya Nair");
+});
+
 test("mentions: a failed search says so with Retry; Retry (or Enter) asks again", async () => {
   clearMentionCache();
   let fail = true;
@@ -2874,10 +2988,10 @@ test("dictation: words not yet settled are never sent, saved or undone; settled 
   handleRef.current!.setInterim("wor");
   const interim = () =>
     box.element().querySelector<HTMLElement>('[data-slot="text-edit-interim"]');
-  await vi.waitFor(() => expect(interim()?.textContent).toBe("wor"));
+  await vi.waitFor(() => expect(interim()?.textContent).toBe(" wor"));
   expect(interim()!.className).toContain("italic");
   handleRef.current!.setInterim("world is");
-  await vi.waitFor(() => expect(interim()?.textContent).toBe("world is"));
+  await vi.waitFor(() => expect(interim()?.textContent).toBe(" world is"));
   // A send while they show carries only what is settled.
   box.element().dispatchEvent(
     new KeyboardEvent("keydown", {
@@ -2910,6 +3024,79 @@ test("dictation: words not yet settled are never sent, saved or undone; settled 
   await vi.waitFor(() => expect(interim()).toBeNull());
   expect(box.element().textContent).toBe("Hello world");
 });
+
+test("dictation: ✕ takes back only what was said; words typed among them, or into one of them, stay", async () => {
+  const handleRef = React.createRef<TextEditHandle>();
+  const screen = await markdownEditor({ handleRef });
+  const box = screen.getByRole("textbox", { name: "Notes" });
+  const text = () => box.element().textContent;
+  await box.click();
+  const say = async (words: string, caretBack: number, typed: string) => {
+    handleRef.current!.beginDictation();
+    handleRef.current!.commitInterim(words);
+    await vi.waitFor(() => expect(text()).toContain(words));
+    await userEvent.keyboard(`{ArrowLeft>${caretBack}/}${typed}`);
+  };
+  await userEvent.keyboard("Hi");
+  await say("meet Jon tomorrow", 9, " at the Pune office");
+  await vi.waitFor(() =>
+    expect(text()).toBe("Hi meet Jon at the Pune office tomorrow"),
+  );
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() => expect(text()).toBe("Hi at the Pune office"));
+  // Typed between two spoken words: the space between what is left stays one space.
+  await userEvent.keyboard(END);
+  await say("call Ana now", 3, "today ");
+  await vi.waitFor(() =>
+    expect(text()).toBe("Hi at the Pune office call Ana today now"),
+  );
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() =>
+    expect(text()?.trimEnd()).toBe("Hi at the Pune office today"),
+  );
+  // A spoken word someone typed into is theirs now, whole.
+  await userEvent.keyboard(`${END}.`);
+  await say("ask Jon first", 6, "as");
+  await vi.waitFor(() => expect(text()).toContain("ask Jonas first"));
+  handleRef.current!.discardDictation();
+  await vi.waitFor(() => expect(text()).toMatch(/^Hi at .* Jonas$/));
+});
+
+for (const [typed, caretBack, said, then, left] of [
+  // Next to typed text or a full stop.
+  ["Call Bob.", 1, "tomorrow", "", "Call Bob."],
+  ["Call Bob", 3, "please", "", "Call Bob"],
+  ["Call Bob", 3, "my friend", "", "Call Bob"],
+  // Something typed straight after it.
+  ["", 0, "meet Jon tomorrow", ".", "."],
+  ["Hi", 0, "meet Jon tomorrow", ", not before nine", "Hi, not before nine"],
+  ["Hi", 0, "meet Jon tomorrow", "{Shift>}{Enter}{/Shift}typed", "Hi\ntyped"],
+  // Among it: a line break is not typing into a word, and what stays keeps one space.
+  [
+    "Hi",
+    0,
+    "meet Jon tomorrow",
+    "{ArrowLeft>9/}{Shift>}{Enter}{/Shift}typed",
+    "Hi\ntyped",
+  ],
+  ["Call Bob", 3, "meet Jon now", "{ArrowLeft>4/}as", "Call Jonas Bob"],
+] as const)
+  test(`dictation: ✕ leaves no spoken word: "${typed}", said "${said}", then "${then}"`, async () => {
+    const handleRef = React.createRef<TextEditHandle>();
+    const screen = await markdownEditor({ handleRef });
+    const box = screen.getByRole("textbox", { name: "Notes" });
+    await box.click();
+    if (typed) await userEvent.keyboard(typed);
+    if (caretBack) await userEvent.keyboard(`{ArrowLeft>${caretBack}/}`);
+    handleRef.current!.beginDictation();
+    handleRef.current!.commitInterim(said);
+    await vi.waitFor(() => expect(box.element().textContent).toContain(said));
+    if (then) await userEvent.keyboard(then);
+    handleRef.current!.discardDictation();
+    await vi.waitFor(() =>
+      expect((box.element() as HTMLElement).innerText.trimEnd()).toBe(left),
+    );
+  });
 
 test("pendingUploads counts uploads still landing, and onPendingUploadsChange reports each change (A7)", async () => {
   let land!: (result: { src: string }) => void;

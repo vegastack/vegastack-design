@@ -1,4 +1,4 @@
-// @vegastack property-list@0.186.0 sha256-Od1qlvpFeQv15Kg6XpE17UN8kPuSJyUWCjPTZcEGP3Y=
+// @vegastack property-list@0.186.0 sha256-D4SsoruYMAg3noR/XutgznxbkrItcPRltx2bMTKxwtc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -21,7 +21,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 export interface PropertyListProps extends React.ComponentPropsWithRef<"dl"> {
   /**
    * `stacked` — the label column beside the value, stacking when the pane is narrow. `inline` —
-   * the record-aside row for a narrow rail card. `panel` — the record side panel's row
+   * the record-details row for a narrow rail card. `panel` — the record side panel's row
    * (`RecordPanelSection`): the key at the value's size, in the muted ink, rows at least 30px
    * tall. Both share one key column down the whole list (a CSS subgrid): it is as wide as the
    * longest key, from 80px up to 128px, so every value starts at the same x as in Linear or

@@ -1,4 +1,4 @@
-// @vegastack overview-grid@0.186.0 sha256-8Vz1Z8jDE+HBfNv6dSUY4ONm4AqE4XAY6iBYbnHO/1w=
+// @vegastack overview-grid@0.186.0 sha256-e0/89R2XfuXVGyjm7lRdNGaah+Hp3oFEXHGTgqAYqq4=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -168,7 +168,7 @@ export interface LivingCardProps extends Omit<
   href?: string;
   /** The link element to render instead of `<a>` (a router `Link`). @default undefined */
   linkRender?: React.ReactElement<Record<string, unknown>>;
-  /** A space's or project's chosen icon, on its `IdentityMark` tile. @default the kind's default */
+  /** A space's or project's chosen icon, on its `PlaceIcon` tile. @default the kind's default */
   icon?: IconValue | null;
   /** The identity mark's hue; the generated cover takes it too. @default undefined */
   hue?: AvatarHue | null;

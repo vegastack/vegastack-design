@@ -1,4 +1,4 @@
-// @vegastack stat@0.186.0 sha256-hwP3cGSNEK/TsQHZeo9+56SJLC9XD+3GZhGj3q/6HWs=
+// @vegastack stat@0.186.0 sha256-enLgFG7ca27j8npW8xrZVJTsSPNGLLVr2cjbCtHJaV0=
 
 "use client";
 
@@ -15,7 +15,7 @@ import {
   type StatGoodDirection,
 } from "@/lib/number-format";
 
-// Server-safe in number-format (a server-rendered PeriodSummary or ChangeLine calls it); stat keeps
+// Server-safe in number-format (a server-rendered PeriodSummary calls it); stat keeps
 // exporting them for its own callers.
 export { deltaTone, type StatDeltaTone, type StatGoodDirection };
 

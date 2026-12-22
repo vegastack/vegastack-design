@@ -301,7 +301,7 @@
         "whenToUse": "The app's frame: the global bar, the rail of modules, a module's column, the page's top bar and the page, on every width from a 320px phone to a wide desktop window, in the browser and the desktop app.",
         "whenNotToUse": "Sign-in, public and marketing pages (no shell), or a region inside a page (use a grid or ResizablePanelGroup).",
         "version": "0.186.0",
-        "integrity": "sha256-iH+GwaRhRHtDSuoQhlJ6bbcucmE+fWprT6e7OFJI3Vc="
+        "integrity": "sha256-orNLmftzehCgZ45NbTzZWxqnDcH/sUfIzxMWiO/UlvU="
       }
     },
     {
@@ -400,7 +400,7 @@
         "whenToUse": "The app's modules in the shell (Shell's rail).",
         "whenNotToUse": "A module's own places (NavTree in the column), search, help or the account (the global bar), or a phone (ShellBottomBar).",
         "version": "0.186.0",
-        "integrity": "sha256-s9rkZ55LQVp2Pb/dFI1Hg9nKxgZYDI/NEGYhcR+5pZ8="
+        "integrity": "sha256-X8uf/SqPROzhI/V36VTUCPnCetJmQO4US4LLITFV6OE="
       }
     },
     {
@@ -593,7 +593,7 @@
         "whenToUse": "Discussion on a record's page (a task, a meeting): Linear-style thread cards (first comment, replies, a flat reply row) with the composer at the end (at the top newest first).",
         "whenNotToUse": "An activity feed or notifications — use Inbox.",
         "version": "0.186.0",
-        "integrity": "sha256-s8TCt8Fxe/+CXfcBnVhNIgs7A7rHStUX7a2g5KCI6y8="
+        "integrity": "sha256-tMbRJYvv6q+Aee8wWeko/uRVYbR1Mwvnq3sf8AM6l2U="
       }
     },
     {
@@ -628,7 +628,7 @@
         "whenToUse": "A record's history on its page (a task, a deal, a document): what changed, who changed it and when, interleaved with the comment threads.",
         "whenNotToUse": "Comments alone (Comments), a cross-record notification list (Inbox).",
         "version": "0.186.0",
-        "integrity": "sha256-Wj+r/nHBPKWIWtz+7cDIBw/Rx/nkvDCea1SIWUMvXms="
+        "integrity": "sha256-6BzHTWPxYwzjKWNIsFPqTcbKB9OWYyG+yyoMIq6ieVk="
       }
     },
     {
@@ -1087,8 +1087,8 @@
       "meta": {
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
-        "version": "0.186.0",
-        "integrity": "sha256-qkO+J/42GInPRXUcnufHH//rqKn0wB7UVXn2L/3L4sM="
+        "version": "0.187.0",
+        "integrity": "sha256-5qhc421TfvBqbumvlIZu6znvjUr8FtQip/VhIXk0gWc="
       }
     },
     {
@@ -2082,7 +2082,7 @@
         "whenToUse": "Pick a single color from a small curated set — labels, tags, calendar categories.",
         "whenNotToUse": "Full-spectrum hue/saturation/alpha selection.",
         "version": "0.186.0",
-        "integrity": "sha256-wX+CtGVJeZ+boiOj7Q2umxftb5Wm/n24GWiF/pg90iU="
+        "integrity": "sha256-bry/p3L65jCksdq+raNw+ZUoonOCZpL7BUViKR9Lw10="
       }
     },
     {
@@ -3878,7 +3878,7 @@
       "name": "composer-surface",
       "type": "registry:lib",
       "title": "Composer Surface",
-      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
+      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
       "categories": [
         "chat"
       ],
@@ -3894,10 +3894,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A composer of your own that must look like ChatComposer's card (its surface, edge and focus states).",
+        "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.185.0",
-        "integrity": "sha256-H2AX2tlnQ+y1sBL8hNCeiGLFAaQiU7cqF2VAG1Gla8Y="
+        "integrity": "sha256-1tRiHWlH28xczy3zOQR5ReTgg24GGZ/UheXsAKOG4vE="
       }
     },
     {
@@ -3928,7 +3928,7 @@
       "name": "disclosure-trigger",
       "type": "registry:lib",
       "title": "Disclosure Trigger",
-      "description": "The one class recipe for a ghost Button that expands a section in place — clears the popup-open grey that aria-expanded paints, so an open section never looks pressed — shared by RecordAsideSection, SectionToggle, AgentPanel and ShareDialog.",
+      "description": "The one class recipe for a ghost Button that expands a section in place — clears the popup-open grey that aria-expanded paints, so an open section never looks pressed — shared by RecordDetailsSection, SectionToggle, AgentPanel and ShareDialog.",
       "categories": [
         "data"
       ],
@@ -3945,7 +3945,7 @@
         "whenToUse": "A ghost Button that is a CollapsibleTrigger or otherwise toggles a section open in place — put disclosureTriggerClasses in its className.",
         "whenNotToUse": "A trigger that opens a popup (menu, popover, select) — there the aria-expanded grey is the right cue.",
         "version": "0.148.1",
-        "integrity": "sha256-Whv9JbM1WI6pvp052fl5l6i6YKDcJyaAK4PgFX9+SKE="
+        "integrity": "sha256-y8YcfWnrdu8xM+GrvPWNZzUe1exR90uLkThjDIydDwk="
       }
     },
     {
@@ -4274,7 +4274,7 @@
         "whenToUse": "Lightweight emoji insertion — reactions, comments, status, icon selection.",
         "whenNotToUse": "A complete Unicode emoji browser — extend the embedded set or use a library.",
         "version": "0.186.0",
-        "integrity": "sha256-7tDQX+PsWTCPNp+Gu3IjkxF1tan8Gkxt2z1Qe2CsYp4="
+        "integrity": "sha256-JWScaPpVFZc4c+7u4rdSTD3x6AeweOldJjwyR6eSUtk="
       }
     },
     {
@@ -4316,7 +4316,8 @@
       ],
       "dependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -4336,8 +4337,8 @@
       "meta": {
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
-        "version": "0.186.0",
-        "integrity": "sha256-bUan5PiCISlIA/n1dUTCUy0ar7Eaj7nDyd1Y/lpS3GU="
+        "version": "0.187.0",
+        "integrity": "sha256-BB++H6G9asoHs8EuchysXUhEIl1Qn+2BmAPUmNGHFQ0="
       }
     },
     {
@@ -18043,7 +18044,7 @@
         "whenToUse": "A mention or a file link inside text — an editor, a Markdown body, a comment — that should read as part of the sentence and open or preview its target.",
         "whenNotToUse": "A record's property value or a picker (RecordChip), a removable token in an input (Chip), or a status label (Badge).",
         "version": "0.186.0",
-        "integrity": "sha256-d5gfc735mGhCl5LFf+HAomTiGkpEQn/KgQjbx8p3vAc="
+        "integrity": "sha256-0hPR/AQicMupYQlJZe12dgFj1Qh4eHaxn6cyMKyN4hM="
       }
     },
     {
@@ -18255,8 +18256,8 @@
       "meta": {
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
-        "version": "0.186.0",
-        "integrity": "sha256-vD1zRvoX/MgIArOjVHujy04Fzo+TMf0e7y4zf8qASRw="
+        "version": "0.187.0",
+        "integrity": "sha256-Q7ztrh0wFSEsHQclYxTVGYB9nCrCfPvYOgSARWzHtdc="
       }
     },
     {
@@ -18278,8 +18279,8 @@
       "meta": {
         "whenToUse": "A MessageScroller thread whose answers stream: pass the reader's newest message id as follow, and keep the engine's autoScroll off.",
         "whenNotToUse": "A list that never grows while read, or a feed that should hold its place (a log the reader pages through).",
-        "version": "0.133.0",
-        "integrity": "sha256-1ncYXsfseQ6pr+DJ7po7EY0eTmhQ++pwyhx0XZaZP2w="
+        "version": "0.187.0",
+        "integrity": "sha256-3EzkNcZSEI2zSMNjSXVBMaBz4qEtUq4QIOFxSeG2spE="
       }
     },
     {
@@ -18372,9 +18373,9 @@
       ],
       "meta": {
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
-        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
+        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordDetailsSection, RecordPanelSection) or an embedded block (BlockHeader).",
         "version": "0.186.0",
-        "integrity": "sha256-QxGrDe+K/oIaYE51jqyB9Mi6+TUXw+IUmXdn7JJs15k="
+        "integrity": "sha256-/bA6UL1G44N2YkKu+s1+NpnXLcI7LRnb0ENYKe/SxW8="
       }
     },
     {
@@ -19066,7 +19067,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.186.0",
-        "integrity": "sha256-Od1qlvpFeQv15Kg6XpE17UN8kPuSJyUWCjPTZcEGP3Y="
+        "integrity": "sha256-D4SsoruYMAg3noR/XutgznxbkrItcPRltx2bMTKxwtc="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -19262,7 +19263,7 @@
         "whenToUse": "A Move to… dialog: moving a page, file, folder, table, task or meeting into a space or folder.",
         "whenNotToUse": "Picking a record to link (RecordPicker) or a space alone (SpacePicker).",
         "version": "0.186.0",
-        "integrity": "sha256-O5oNGBCyEt02rgN0CKjGwPreEpeupUp6Mrorxp7Xt60="
+        "integrity": "sha256-mtQKYzoOtFoTyhwW1jSC1Jxonm48Pz8LDNLdHIhveVQ="
       }
     },
     {
@@ -19365,7 +19366,7 @@
         "whenToUse": "Choosing or showing which space a record lives in, in a create dialog title or a property row.",
         "whenNotToUse": "Choosing anything that is not a space (SearchableSelect, Combobox).",
         "version": "0.186.0",
-        "integrity": "sha256-0JtjPpQ2kuRA74Gs+yxTEl3d2MmdguYlEA/douvpCjQ="
+        "integrity": "sha256-betCSaaBEw68OwOXuIzkYO0d+abwEtvagpBIC92DZrU="
       }
     },
     {
@@ -19566,9 +19567,9 @@
       ],
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
-        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
+        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (PlaceIcon), or a non-person avatar composition (Avatar).",
         "version": "0.186.0",
-        "integrity": "sha256-SKbH5eyr4QGBsWgj2TSxZDKx2cwNATu/pWzvfg7NnNA="
+        "integrity": "sha256-DeVOdQS4zr5S0QFYbJf/isEspH9vYnrzPYyva4kGJ0g="
       }
     },
     {
@@ -19605,7 +19606,7 @@
         "whenToUse": "A record's details (the record page's Details panel, a peek, or a sheet): a Details section of inline properties, people and linked records, then sections of full-width rows for the record's tasks and suggestions.",
         "whenNotToUse": "A full list page (DataList) or a settings form (Field).",
         "version": "0.186.0",
-        "integrity": "sha256-bgPx+W2rBD8Qgk58ZluFdB36Y6+ix3gan3RugcmZPO8="
+        "integrity": "sha256-9OvU5wMXxMjsVm0abt/sQWdp8Wlpb2gElw4gmtraWdg="
       }
     },
     {
@@ -19777,9 +19778,9 @@
       ],
       "meta": {
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
-        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
+        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (Composer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.186.0",
-        "integrity": "sha256-bYe3ELTiTAZtS6kUawRSVqnj7+DC8QSrGi40KnbJQC8="
+        "integrity": "sha256-fyxuge9fVNiKRtGkqiF1cju47/KA3IwZ7SkaOpXA2xg="
       }
     },
     {
@@ -19814,9 +19815,9 @@
       ],
       "meta": {
         "whenToUse": "Images, videos, recording frames and files an agent made or looked at, drawn in the message from its AI SDK file parts.",
-        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (ChatComposer), a link to a record (RecordCard).",
+        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (Composer), a link to a record (RecordCard).",
         "version": "0.186.0",
-        "integrity": "sha256-uACdCxoB3iOpMAg/Hvj498OJn8F5HOjKCcq3bHvqIBw="
+        "integrity": "sha256-JFED6QMOYW+VupGb4p0qAX/ZQsQ9iUts6VoDySCE08k="
       }
     },
     {
@@ -20755,7 +20756,7 @@
         "whenToUse": "Record highlights and dashboard stat tiles where a value needs a quiet label.",
         "whenNotToUse": "Tabular data (Table/DataList).",
         "version": "0.186.0",
-        "integrity": "sha256-hwP3cGSNEK/TsQHZeo9+56SJLC9XD+3GZhGj3q/6HWs="
+        "integrity": "sha256-enLgFG7ca27j8npW8xrZVJTsSPNGLLVr2cjbCtHJaV0="
       },
       "registryDependencies": [
         "@vegastack/chart-tones",
@@ -20907,9 +20908,9 @@
       ],
       "meta": {
         "version": "0.186.0",
-        "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
+        "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable).",
-        "integrity": "sha256-hD0sw6PzRbCvLArI+jcDRc7yTLa1XTH/IOXfRx+D7Fg="
+        "integrity": "sha256-+IQZJGKzahM/w5r65b02i4OznUuLpZUFksBZNwG085s="
       }
     },
     {
@@ -21653,8 +21654,8 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.186.0",
-        "integrity": "sha256-uXsN9YzuXijUbVTcyD3kyxB6J3PKt7SaRV+B6/fb5/4="
+        "version": "0.187.0",
+        "integrity": "sha256-jX4nk8A8BTU+Ajn2Eaghb1ja+0xowxHo0BnEBklQOcI="
       }
     },
     {
@@ -22135,17 +22136,17 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in ChatComposer: Plan after ChatComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: Plan after ComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.186.0",
-        "integrity": "sha256-4g/H/2gB+2iud3AKFU3nIHiRxPFvrxI05uiY0299HUA="
+        "integrity": "sha256-sy4sRVgyhoO+sNPmI1WgZxXD7h15mnMURdFXt5CipkA="
       }
     },
     {
       "name": "context-usage",
       "type": "registry:ui",
       "title": "Context Usage",
-      "description": "What fills a chat's context window: share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat. How full a chat's context window is: a still 10px ring and its share in the composer's actions row, primary from 75%, the warning ink from 90%, opening its ContextPanel on hover, focus or click.",
+      "description": "What fills a chat's context window: share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat. How full a chat's context window is: a still 10px ring and its share in the composer's actions row, primary from 75%, the warning ink from 90%, opening its ContextUsage on hover, focus or click.",
       "categories": [
         "chat"
       ],
@@ -22168,10 +22169,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Show how much of a chat's working window the last request used, in ChatComposerActionsEnd beside the model.",
+        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd beside the model.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsage).",
         "version": "0.186.0",
-        "integrity": "sha256-0wrjZlj85KwhcgTCxNvpCqzajPYNhIMdhEjh0jb74p0="
+        "integrity": "sha256-I/N9vO1GZBviYaF+YVjtZMocDIfQdoTKFkFiTvRnex8="
       }
     },
     {
@@ -22402,7 +22403,7 @@
       "name": "thread-skeleton",
       "type": "registry:ui",
       "title": "Thread Skeleton",
-      "description": "A chat thread while it loads in the shapes it will take (ChatSkeleton), and ScrollToLatest, the round ↓ back to the latest message with a new-words dot.",
+      "description": "A chat thread while it loads in the shapes it will take (ThreadSkeleton), and ScrollToLatest, the round ↓ back to the latest message with a new-words dot.",
       "categories": [
         "chat"
       ],
@@ -22426,7 +22427,7 @@
         "whenToUse": "Loading a chat thread; returning a scrolled-up reader to the latest message.",
         "whenNotToUse": "Page-level loading (Spinner).",
         "version": "0.186.0",
-        "integrity": "sha256-2J0xxGQvsvRvzWxWJKWmsbtEReo7OsOn6bT0fXq9rNg="
+        "integrity": "sha256-kxKPsMfQeXjX+65SDTK1B/LFfzXqIE1R4yMJgmgW560="
       }
     },
     {
@@ -22718,8 +22719,8 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.186.0",
-        "integrity": "sha256-aP+nt1DbtHFxoaYX707bUeX7Ff7FmlmnoIkt+NEdfOg="
+        "version": "0.187.0",
+        "integrity": "sha256-mIBlCqhJlCjM+mcTXgabskr8utTbdLSwKfW8Km+PC6w="
       }
     },
     {
@@ -22892,9 +22893,9 @@
       ],
       "meta": {
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
-        "whenNotToUse": "The Inbox opened item or a Home card, which answer through RespondMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
+        "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.186.0",
-        "integrity": "sha256-eTGR8grK6Ym3oEbYtlxHz3y/PdIVTqNQlQb+52DMcqk="
+        "integrity": "sha256-oICvt5fI9lAiHj51GNqfKjdqF1bKq+vtbLVMjHA+KDg="
       }
     },
     {
@@ -23030,9 +23031,9 @@
       ],
       "meta": {
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
-        "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
+        "whenNotToUse": "The Inbox's opened item or a Home card, which answer through AnswerMenu and AnswerPair.",
         "version": "0.186.0",
-        "integrity": "sha256-je+GfdwR5V+LVI5wCbxUt897i5eoNYZhsTmf3ORnJow="
+        "integrity": "sha256-NPQwj8XZQuAmAHLuuAYktyghs4lsGuubq+hCtrla97A="
       }
     },
     {
@@ -23101,9 +23102,9 @@
       ],
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.; mode=\"thread\" for a plan inside an agent's turn (was ChatPlanCard)",
-        "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
+        "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.186.0",
-        "integrity": "sha256-k45ivk5qCUxP6GxsjU7gnd94pV+lulJ+c5iUZarnLb8="
+        "integrity": "sha256-x0s5M73s2lIyeo/tyIbKPLycU9lL7fwXJLf98pqXh9o="
       }
     },
     {
@@ -23138,7 +23139,7 @@
         "whenToUse": "Show the agent's own checklist above its answer while a job of three or more steps runs, and its end state (done or stopped).",
         "whenNotToUse": "What the agent did step by step (MessageActivity), a short static checklist (MessagePlan), or a plan waiting for approval (PlanCard).",
         "version": "0.186.0",
-        "integrity": "sha256-bn94Wze6RNy63TMBv0n9ZgaHG4Sx7SHcSfvbSKH5ZnY="
+        "integrity": "sha256-2xfmASDT3789d5BFRdv14+3PFapOvlbpHNms0xV6PV8="
       }
     },
     {
@@ -23201,7 +23202,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
@@ -23213,8 +23215,8 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.186.0",
-        "integrity": "sha256-vGtI4ZQlf6K5b8AnlBh8zIbMvl3KHxLcAZByRmdI7v0="
+        "version": "0.187.0",
+        "integrity": "sha256-5/Nvl8Udi5eqz3/WwsLqyMkKVDpTgJhvDcc33vtRTN8="
       }
     },
     {
@@ -23273,9 +23275,9 @@
       ],
       "meta": {
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
-        "whenNotToUse": "A composer's small mic (ComposerMic in chat-composer), or recording a meeting (the recorder).",
+        "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.186.0",
-        "integrity": "sha256-ZbsXZqEx6ENSO326iKFJHKoJK+n3WQWLI/fUp0fK+J0="
+        "integrity": "sha256-PKXBRN3jRHKQNspqcZR0TVNHLQ3/ZhB9V6QLH1ut4fM="
       }
     },
     {
@@ -23333,10 +23335,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ChatComposerActionsEnd).",
+        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ComposerActionsEnd).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.186.0",
-        "integrity": "sha256-1KtbD6qRRhn07BcF/9nxXOnjPy/6ssnBL1/nhPIa0yg="
+        "integrity": "sha256-/Drz+JhoIhD5AQuzrGBwMorP99sXG86+z3hwjq3Za3Y="
       }
     },
     {
@@ -23385,8 +23387,8 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.186.0",
-        "integrity": "sha256-bYlYe6YTXqJQEmrWMrimLKgdSwcIfRnRNos7qjSmkpE="
+        "version": "0.187.0",
+        "integrity": "sha256-n1eIzZr6+c5jILMBb7B2elBXN6WPwG06wSVhFBzK7pU="
       }
     },
     {
@@ -27051,9 +27053,9 @@
       ],
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
-        "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
+        "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.186.0",
-        "integrity": "sha256-0UkWL7tLFkkUBdHGAp5YAZFfL7T5B7vEg98tRe0zW44="
+        "integrity": "sha256-0H1BxvOygdnPSBedHlevQqprl9sDOveQhXm+4kxBdUU="
       }
     },
     {
@@ -27096,9 +27098,9 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.186.0",
-        "integrity": "sha256-o5ULF/nKroDAO3LAazOpzFfRMbIPwe4tupCX0viu4hE="
+        "integrity": "sha256-fhU0HUZFyw4EjlfuRg7CAhnT+ShVcIhagUW4qi89oQg="
       }
     },
     {
@@ -27164,9 +27166,9 @@
       ],
       "meta": {
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
-        "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
+        "whenNotToUse": "An agent asking to perform one action (RequestCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.186.0",
-        "integrity": "sha256-x4HRSal+acWLqCUR5zBQrtaPjVv5Be6SA5Iqg/KrDXk="
+        "integrity": "sha256-JdpTOI6NKmaVs3Nn/ktuAnK0N2dDFpFBA72rgBx30P0="
       }
     },
     {
@@ -27198,7 +27200,7 @@
         "whenToUse": "An app's one place to learn the product, behind the Help button at the end of the global bar: what changed, the docs, the shortcuts, support and the version.",
         "whenNotToUse": "The account menu (profile, theme, sign out) or a page's own help hint (InfoHint).",
         "version": "0.186.0",
-        "integrity": "sha256-lC6QQLbrJD2fvwo4F6Q9swd33is6zBpEtqhed/Lx7Pg="
+        "integrity": "sha256-FHN+Ia7TaBquEVgro5YbsXLln/kWtMk+LbhIh+IQGUs="
       }
     },
     {
@@ -27584,14 +27586,14 @@
         "whenToUse": "Home: its frame, opening, Your work, the Check-in card, Today, My reports, Your week, For you today and the thought for the day.",
         "whenNotToUse": "Another page's layout (PageHeader and the shell), the Inbox's rows (InboxRow), or a card on any page but Home (Card).",
         "version": "0.186.0",
-        "integrity": "sha256-vQENmosIu7ubiTNZE9A2qMBrPUjQqS9curv5s77w4dY="
+        "integrity": "sha256-OUF6HEuKvUehDii7EUZAmiY9MTPci40x9D/ITYgIpbE="
       }
     },
     {
       "name": "answer-menu",
       "type": "registry:ui",
       "title": "Answer Menu",
-      "description": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
+      "description": "Answering a request: AnswerMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (AnswerStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
       "categories": [
         "overlay"
       ],
@@ -27626,10 +27628,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
+        "whenToUse": "An opened request a person answers: AnswerMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.186.0",
-        "integrity": "sha256-/FkVGFhebbVI4uooCGnIR0T36X3oK5elYnSM2CuSdr0="
+        "integrity": "sha256-WnzC1XZ+pxtLTDjFNSNk18G4qlIBsIC78qwXdCOHwNI="
       }
     },
     {
@@ -28096,9 +28098,9 @@
       ],
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
-        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
+        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (RequestCard).",
         "version": "0.186.0",
-        "integrity": "sha256-nrsMj1mKPaHZn4zNkBwpBfwKW4ytwuoKCF1lioSy44I="
+        "integrity": "sha256-QjQ7KiqnedXCXSQ2A/pjXrakF/IQwiFlxLQrZOLDYwE="
       }
     },
     {
@@ -28499,7 +28501,7 @@
         "whenToUse": "A list or overview page of spaces, projects or agents: your items as living cards, the rest as Join rows.",
         "whenNotToUse": "A dense, sortable list (DataList), a record in a board (BoardCard), or a launcher card that is not one of your places (PreviewCard).",
         "version": "0.186.0",
-        "integrity": "sha256-8Vz1Z8jDE+HBfNv6dSUY4ONm4AqE4XAY6iBYbnHO/1w="
+        "integrity": "sha256-e0/89R2XfuXVGyjm7lRdNGaah+Hp3oFEXHGTgqAYqq4="
       }
     },
     {
@@ -28570,7 +28572,7 @@
         "whenToUse": "Choosing or changing the mark of a space, a project or a team.",
         "whenNotToUse": "Emoji as content (EmojiPicker, Reactions), a person's photo (AvatarPicker) or a free colour (ColorPicker).",
         "version": "0.186.0",
-        "integrity": "sha256-vVUr92xBdHX/CRjDMNed0HtK9dw7bWpmOymCXC7/fuM="
+        "integrity": "sha256-Qvelg7/aXZ3GlHDd5ziARj5wipm6GXqP5cM60iy3rzQ="
       }
     },
     {
@@ -28660,7 +28662,7 @@
         "whenToUse": "One hero at the top of a start page (Make) or a module's first-run home. With `art` and `searching` it is also a module's home that opens with a search field.",
         "whenNotToUse": "A record page, a dashboard, or more than one per page; an empty state (EmptyHero).",
         "version": "0.186.0",
-        "integrity": "sha256-GqJchTqAvLzXgzFi5TddoLInF62jN8PBf0ciqTFKo/c="
+        "integrity": "sha256-DB1sxjcsyBMeRBZ966rbhpDM4D/sKYK41wTeQlYRfYQ="
       }
     },
     {

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/chat-chip` (dogfoods the registry) → auto-scanned.
+// Copied INTO apps/docs via `shadcn add @vegastack/work-chip` (dogfoods the registry) → auto-scanned.
 import { WorkChip } from "@/components/ui/work-chip";
 import { TextSpinner } from "@/components/ui/text-spinner";
 import { StatusGlyph } from "@/components/ui/status-glyph";
@@ -24,7 +24,7 @@ export function workChip(): ReactNode {
         tone="attention"
         icon={<StatusGlyph status="failed" size={14} label={null} />}
         label="11 commands done, 1 failed"
-        href="#chat-chip"
+        href="#work-chip"
       />
       <WorkChip label="4 files" />
     </Wrapper>

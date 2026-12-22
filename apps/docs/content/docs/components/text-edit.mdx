@@ -631,6 +631,21 @@ option's own `group`, else its kind) where its first option arrives — for a so
 own groups (the record the person is on, Recent, then each kind as it ranks them). Typing filters
 those rows in place. The default, `"kinds"`, orders by each kind's `order` and the best match.
 
+**Submenus.** `mentions.submenus` keeps a long menu short: before anything is typed, each entry
+(`{ label, kinds, icon? }`) is one row that opens its kinds beside the menu, up to twenty of each,
+under the options that carry their own `group` ("Recent"). A kind in no submenu stays in the list, and
+a submenu with nothing in it is not offered. <kbd>→</kbd> or <kbd>Enter</kbd> opens one,
+
+<kbd>←</kbd> or <kbd>Esc</kbd> goes back to the list, and a second
+<kbd>Esc</kbd> closes the menu. In a narrow window and in the phone's sheet the
+submenu takes the list's place, with a row that goes back. As soon as something
+is typed, the menu is one flat list under group headings.
+
+<ComponentPreview
+  name="textEditMentionSubmenus"
+  file="components/preview/text-edit.tsx"
+/>
+
 <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Enter</kbd> picks (and <kbd>Tab</kbd> in a
 menu of one kind),
 <kbd>Esc</kbd> closes. A pick becomes a chip, stored as `[@Asha
@@ -1219,7 +1234,7 @@ fires it with the current value. It's presentational only: the **host** decides 
 
 `submitOnEnter` makes plain Enter send too, for a chat box, with Shift+Enter for a new line. Enter
 keeps its usual job in a code block, after a ``` that opens one, and on a coarse pointer, and an open
-menu keeps its Enter. [`ChatComposer`](/docs/components/composer)'s `ChatComposerInput` is built on it, inside
+menu keeps its Enter. [`Composer`](/docs/components/composer)'s `ComposerInput` is built on it, inside
 the composer's own card.
 
 ### Sized content area

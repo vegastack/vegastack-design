@@ -94,6 +94,7 @@ describe("affected component closure", () => {
       "packages/ui/registry/ui/attachment.test.tsx",
       "packages/ui/registry/ui/block-view.test.tsx",
       "packages/ui/registry/ui/comments.test.tsx",
+      "packages/ui/registry/ui/composer-loading.test.tsx",
       "packages/ui/registry/ui/composer.test.tsx",
       "packages/ui/registry/ui/draft-block.test.tsx",
       "packages/ui/registry/ui/field-cell.test.tsx",

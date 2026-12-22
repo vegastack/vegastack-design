@@ -81,8 +81,8 @@ import {
 ```
 
 `Composer` is the card, and it owns the turn: the text, the send, Stop, the files and the drop.
-The parts only lay the card out, top to bottom: a `ComposerNotice` on the top edge, the files
-(`ComposerAttachments`), the text (`ComposerInput`) and the actions row
+The parts only lay the card out, top to bottom: a `ComposerNotice` on the top edge, what the message
+quotes (`ComposerQuote`), the files (`ComposerAttachments`), the text (`ComposerInput`) and the actions row
 (`ComposerActions`): + first, then a mode that is on (Plan), the mic and Send at the end. The card
 carries no agent tag: the thread's agent is `target`, first among the agents in the `@` list, and
 agent, model and scope sit in a quiet row under the card (`ComposerMeta`), shown only to people who
@@ -120,6 +120,26 @@ which `CommentComposer` uses too.
   file="components/preview/composer.tsx"
 />
 
+### Over its thread
+
+`ComposerDock` stands the composer at the foot of the scroller, over the messages, which fade out
+behind it, with the scroller's ↓ button 8px above it: the button moves with the card as it grows, and a reader at the end stays there; one who opened something in the last message stays where they
+are. `MessageScrollerContent` leaves its height and 24px free at its end, in place of any bottom
+padding of its own. Keyboard focus in the thread is scrolled clear of the dock, and keys typed in
+the composer never count as scrolling the thread. Put it straight after the messages, inside what scrolls, and give the gap around the card as its padding, so
+nothing shows beside or under it. `ground` is the colour the thread scrolls on, when that is not the
+page's.
+
+In a window under 640px, and in a composer narrower than 24rem (a side panel on a wide screen), the
+`chat` composer is glass: the shared `surface-chrome` with its thin edge, at rest and open, in the
+glass inks that hold 4.5:1 over any content. From 640px it is the solid card. With Reduce
+Transparency or Increase Contrast on, it is solid everywhere.
+
+<ComponentPreview
+  name="composerThread"
+  file="components/preview/composer.tsx"
+/>
+
 ### Send hand-off
 
 `onSent({ text, rect })` fires once per send, as the box empties, with the card's rect. Render the
@@ -136,9 +156,10 @@ appears. Never animate bubbles loaded from history.
 
 With `rest`, a card that nothing in it has focus and that holds nothing to keep in view rests at
 one 48px capsule: +, the hint, the mic and Send. 1px border + 7px + a 32px control + 7px + 1px makes
-48, so the 24px corner draws a capsule and the circles inside sit 8px in, concentric. Focus, a click
-anywhere on it or a key the host sends to the box grows it back into the card (MOT-13): its height
-eases between the two on `duration-layout ease-enter`, at once under reduced motion. `ComposerMeta`
+48, so the 24px corner draws a capsule and the circles inside sit 8px in, concentric. Focus, a click anywhere on it or a key the host sends to the box grows it back into the card (MOT-13): its height
+eases between the two on `duration-quick ease-enter`, and the text glides on the same motion from
+beside + to the card's own inset while the buttons hold the card's foot. Under reduced motion, and in
+a browser that can't ease to `auto` (`interpolate-size`), it changes at once. `ComposerMeta`
 stays under it either way.
 
 - **Empty:** `restPlaceholder` ("Reply to William…"), else `placeholder`.
@@ -146,7 +167,7 @@ stays under it either way.
   it can go without opening the card.
 - **While the agent works:** Stop stays; say "Add to this while it works" in `restPlaceholder` and
   `workingPlaceholder`. No strip and no second Stop.
-- **It stays open** while it has files or chips, a notice, steers, an error, a menu open from one of
+- **It stays open** while it has a quote, files or chips, a notice, steers, an error, a menu open from one of
   its controls, or anything marked `data-composer-hold` (a mode that is on), and with `holdOpen`.
   The card reads these from its parts before it renders, so a server-rendered card starts in the right
   shape; a notice drawn inside your own component is hidden from it, so pass `holdOpen` with it.
@@ -161,12 +182,29 @@ caret and the draft never move.
 
 There is no agent tag in the card. Pass the thread's agent as `target`: typing `@` (or
 `ComposerMentionButton`) lists it first among the agents, whenever the query is empty or in its
-name. Agent, model and scope sit in `ComposerMeta`, a quiet 24px row of muted 12px words under the
-card at its end, apart by a middle dot: `agent` (a picker's trigger, a `ComposerMetaButton`, which
-opens the agents with the current one checked; the `target`'s name as text when none is given),
+name. Agent, model and scope sit in `ComposerMeta`, a quiet row of muted 12px words 6px under the card, 24px on
+one line. `note` stands at its start, in line with the text in the card ("AI can make mistakes"); the rest stand at its end, apart by a middle dot, and on a narrow card the model's name shortens first, so the row stays one line: `agent` (a picker's trigger, a `ComposerMetaButton`, which
+opens the agents with the current one checked; the `target`'s name as text when none is given, nothing with `agent={null}`),
 `model` (a `ModelEffortMenu` with `className="h-6 px-1.5"`) and `scope` (what the thread is about).
 Give it as a direct part of `Composer` (the root can't see into your own component); it draws under the card, at rest too. Show it only to
 people who can change the agent or the model, and leave it out otherwise.
+
+In a window under 640px the card stands alone, as in the phone app. `model`, given once, is a pill
+beside + while the card is open, and only there: there is one menu for the keyboard and a screen reader at
+any width, and nothing moves on load. With large text the effort goes first, then the name
+shortens; Send keeps its place. The note and the default agent name are not drawn (an `agent` or
+`scope` you give keeps the row), so put the note under the thread's last reply:
+
+```tsx
+<ReplyRow {...actions} />;
+{
+  isLastReply ? (
+    <p className="mt-2 text-xs text-muted-foreground sm:hidden">
+      AI can make mistakes
+    </p>
+  ) : null;
+}
+```
 
 `ComposerAgent` (the old agent tag after +) is deprecated and stays until R2 as a picker's trigger
 and menu item; new code names the agent in `ComposerMeta`.
@@ -215,7 +253,7 @@ prompt on a start page, never a thread's reply box.
 ### Send, Stop and the states between
 
 `state` drives `ComposerSubmit`, a circle (`capsule-scope`) the size of +. `idle` with text
-is a primary ↑; an empty box is a quiet outline. `sending` shows the bolt
+is a primary ↑; an empty box is a quiet fill. `sending` shows the bolt
 [`TextSpinner`](/docs/components/text-spinner) inside the same button — keep it for at most ~300ms,
 then move to `running` — and Send becomes Stop ■ with a crossfade and a small scale (with the
 root's `onStop`). `stopping` holds Stop while the agent winds down; say "Stopping…" in a notice. A
@@ -226,6 +264,18 @@ once and the spinner is a still `…`.
   name="composerStates"
   file="components/preview/composer.tsx"
 />
+
+### A quote
+
+`ComposerQuote` is what the message quotes: a block inside the card, above the text, behind a 2px
+rule. It wraps at the card's width and shows three lines, the third fading out when there is more.
+Its ✕ is level with the first line, however many there are, and the words wrap clear
+of it; it shows on hover and focus, and always on touch. Give it as a direct part of `Composer`, before
+`ComposerAttachments`; the card stays open while it is there. A screen reader hears "Quote from Quote
+check", then the words. Removing it by keyboard puts the caret back in the text. It replaces
+`QuotedReplyChip`, which stays until your app has moved.
+
+<ComponentPreview name="composerQuote" file="components/preview/composer.tsx" />
 
 ### Files, chips and drag-over
 
@@ -381,12 +431,24 @@ const composer = useRef<ComposerHandle>(null);
 
 ### Dictation
 
-`ComposerMic` is the small mic, in `ComposerActionsEnd` just before `ComposerSubmit`. It
-draws and never captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`,
-`stopping`) and passes the latest sound `level` (0 to 1). While it listens it is a stop square on the
-destructive colour with two soft rings at 11% and 23% of the button, spread by the level and gone at
-silence; it never draws bars. The rings follow the level through a short transition, never a loop,
-so with reduced motion they change without it. A listening mic stays in reach when the card rests.
+`ComposerMic` is the mic, in `ComposerActionsEnd` just before `ComposerSubmit`. It draws and never
+captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`, `stopping`) and
+passes the latest sound `level` (0 to 1).
+
+While it listens the composer keeps the shape it had. The resting capsule stays 48px: + becomes ✕, a
+line of dots that rise into bars with the voice fills the middle, the mic becomes a stop square and
+Send stays bright. Once there are words it is the card, with the words above that row. The line has a
+fixed room, so nothing beside it shifts; it is still under reduced motion.
+
+- **✕** takes back what was said since the mic opened, words that settle afterwards included. What was
+  typed stays: before, meanwhile, or in among the spoken words, and a spoken word someone typed into
+  stays whole. It calls `onCancel`: let go of the microphone there. Without `onCancel` it calls
+  `onToggle`. A Send pressed before the mic is `idle` waits for it.
+- **Stop** calls `onToggle` and keeps the words.
+- **Send** (Enter too) calls `onToggle`, waits for `idle`, and sends once, with the last words in, when
+  the host says that they are: `clearInterim({ finished: true })`. After a failure, or without that
+  word, the message may be cut off, so nothing is sent and the text stays, with Send on.
+
 An error is the host's toast; the mic goes back to `idle`.
 
 The words go in through `handleRef`:
@@ -396,7 +458,9 @@ The words go in through `handleRef`:
   call replaces them; `null` removes them.
 - `commitInterim(text)` settles them: `text` goes in where they stood, as one undo step, with a
   space before it when needed, and the caret after it.
-- `clearInterim()` removes them and inserts nothing (stopped or failed).
+- `clearInterim({ finished })` removes them and inserts nothing. Call it as the dictation ends, just
+  before `state` goes `idle` or with it: `finished: true` when the service got to its end and every
+  word is settled, `false` when it failed.
 
 ```tsx
 const composer = useRef<ComposerHandle>(null);
@@ -405,7 +469,12 @@ const composer = useRef<ComposerHandle>(null);
   <ComposerInput placeholder="Ask William anything…" />
   <ComposerActions>
     <ComposerActionsEnd>
-      <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+      <ComposerMic
+        state={mic.state}
+        level={mic.level}
+        onToggle={mic.toggle}
+        onCancel={mic.cancel}
+      />
       <ComposerSubmit />
     </ComposerActionsEnd>
   </ComposerActions>
@@ -414,7 +483,7 @@ const composer = useRef<ComposerHandle>(null);
 // As the speech service answers:
 composer.current?.setInterim(partial); // words not yet settled
 composer.current?.commitInterim(final); // settled
-composer.current?.clearInterim(); // stopped or failed
+composer.current?.clearInterim({ finished: !error }); // it ended
 ```
 
 <ComponentPreview
@@ -549,8 +618,20 @@ hint invites adding to the work).
   name="ComposerLabels"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerQuoteProps"
+/>
+
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerDockProps"
+/>
+
 ## Accessibility
 
+- `ComposerQuote` is a group named "Quote from …" (`labels.quote`) around a `blockquote`; its ✕ is a
+  button named "Remove quote" (`labels.removeQuote`), in the Tab order while hidden.
 - The text is a textbox named by `labels.message`, described by the error.
 - `ComposerMeta`'s agent is a named button opening the agents; its focus cue is the system's
   background tint, never a ring (FOC-13).
@@ -560,7 +641,8 @@ hint invites adding to the work).
 - Send, Stop and + are named buttons in the Tab order with a tooltip each; Send's name follows its
   face ("Send", "Sending", "Stop", "Stopping"), and Sending is `aria-busy`.
 - The mic is a button named "Speak", then "Stop" while it listens (`aria-pressed`); connecting and
-  stopping are `aria-busy`. Words not yet settled are drawn, not text: a screen reader reads what
+  stopping are `aria-busy`. "Listening" is said once as it starts; ✕ is named "Discard what you
+  said"; the sound line is hidden. Words not yet settled are drawn, not text: a screen reader reads what
   is settled.
 - Each attachment tile is in the Tab order, named by its file ("Q-212 revised.pdf", with "62%" while
   it uploads or its error); its ✕ is named "Remove Q-212 revised.pdf" and Try again "Try Q-212

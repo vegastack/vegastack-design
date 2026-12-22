@@ -1,4 +1,4 @@
-// @vegastack shell@0.186.0 sha256-iH+GwaRhRHtDSuoQhlJ6bbcucmE+fWprT6e7OFJI3Vc=
+// @vegastack shell@0.186.0 sha256-orNLmftzehCgZ45NbTzZWxqnDcH/sUfIzxMWiO/UlvU=
 
 "use client";
 
@@ -769,7 +769,7 @@ export type ShellColumnToggleProps = Omit<
  * column, where the column cannot take room (a tablet) it slides the column over the page.
  *
  * @example
- * <GlobalBarLeading><ShellColumnToggle /></GlobalBarLeading>
+ * <TopBarLeading><ShellColumnToggle /></TopBarLeading>
  */
 export function ShellColumnToggle({
   className,

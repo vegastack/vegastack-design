@@ -974,7 +974,7 @@
       "meta": {
         "whenToUse": "Letting people react to a comment, message or post with emoji.",
         "whenNotToUse": "A single like or rating — use a toggle button.",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -3426,7 +3426,7 @@
       "name": "composer-surface",
       "type": "registry:lib",
       "title": "Composer Surface",
-      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by ChatComposer and CommentComposer so every composer reads as one part.",
+      "description": "The composer card's surface — at rest, on hover, while its text has focus and while anything in it has focus — shared by Composer and CommentComposer so every composer reads as one part.",
       "categories": ["chat"],
       "dependencies": ["class-variance-authority@^0.7.1"],
       "registryDependencies": [],
@@ -3438,7 +3438,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A composer of your own that must look like ChatComposer's card (its surface, edge and focus states).",
+        "whenToUse": "A composer of your own that must look like Composer's card (its surface, edge and focus states).",
         "whenNotToUse": "Any other card or input — use Card or InputGroup.",
         "version": "0.185.0"
       }
@@ -3468,7 +3468,7 @@
       "name": "disclosure-trigger",
       "type": "registry:lib",
       "title": "Disclosure Trigger",
-      "description": "The one class recipe for a ghost Button that expands a section in place — clears the popup-open grey that aria-expanded paints, so an open section never looks pressed — shared by RecordAsideSection, SectionToggle, AgentPanel and ShareDialog.",
+      "description": "The one class recipe for a ghost Button that expands a section in place — clears the popup-open grey that aria-expanded paints, so an open section never looks pressed — shared by RecordDetailsSection, SectionToggle, AgentPanel and ShareDialog.",
       "categories": ["data"],
       "dependencies": [],
       "registryDependencies": [],
@@ -3819,7 +3819,8 @@
       "categories": ["overlay"],
       "dependencies": [
         "@vegastack/design@^0.47.0",
-        "@vegastack/design-tokens@^0.47.0"
+        "@vegastack/design-tokens@^0.47.0",
+        "lucide-react@^1.47.0"
       ],
       "registryDependencies": [
         "@vegastack/button",
@@ -3839,7 +3840,7 @@
       "meta": {
         "whenToUse": "Installed automatically with TextEdit or TemplateEditor; import it directly when another editor that keeps focus needs a caret-anchored list of suggestions.",
         "whenNotToUse": "A list that takes focus or hangs off a trigger element — that is Combobox, Command or DropdownMenu.",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -14872,7 +14873,7 @@
       "meta": {
         "whenToUse": "A live chat/AI thread that must auto-scroll, keep its place when older messages load, and offer a jump-to-latest control.",
         "whenNotToUse": "A short, static list that fits without scrolling - use Message inside a plain container or Scroll Area.",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -14892,7 +14893,7 @@
       "meta": {
         "whenToUse": "A MessageScroller thread whose answers stream: pass the reader's newest message id as follow, and keep the engine's autoScroll off.",
         "whenNotToUse": "A list that never grows while read, or a feed that should hold its place (a log the reader pages through).",
-        "version": "0.133.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -14975,7 +14976,7 @@
       ],
       "meta": {
         "whenToUse": "The title row of a section in a record page or a panel (Open work, Activity), with the action that creates into it (New task, Log activity).",
-        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordAsideSection, RecordPanelSection) or an embedded block (BlockHeader).",
+        "whenNotToUse": "A page title (PageHeader, RecordHeader), a side-panel folding section (RecordDetailsSection, RecordPanelSection) or an embedded block (BlockHeader).",
         "version": "0.186.0"
       }
     },
@@ -16040,7 +16041,7 @@
       ],
       "meta": {
         "whenToUse": "Any avatar that stands for a person: rows, chips, cards, menus, comments and the user menu.",
-        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (IdentityMark), or a non-person avatar composition (Avatar).",
+        "whenNotToUse": "An organisation or record image (Thumbnail), a space or project (PlaceIcon), or a non-person avatar composition (Avatar).",
         "version": "0.186.0"
       }
     },
@@ -16227,7 +16228,7 @@
       ],
       "meta": {
         "whenToUse": "A record's files anywhere — a task's attachments, a company's or deal's files, a table row's, a page's, a product's, a project's Files tab.",
-        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (ChatComposer), a single file's page (FileViewer mode=\"page\").",
+        "whenNotToUse": "A chat answer's media (MessageMedia), a composer's staged attachments (Composer), a single file's page (FileViewer mode=\"page\").",
         "version": "0.186.0"
       }
     },
@@ -16261,7 +16262,7 @@
       ],
       "meta": {
         "whenToUse": "Images, videos, recording frames and files an agent made or looked at, drawn in the message from its AI SDK file parts.",
-        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (ChatComposer), a link to a record (RecordCard).",
+        "whenNotToUse": "A record's files (RecordFiles), a composer's attachments (Composer), a link to a record (RecordCard).",
         "version": "0.186.0"
       }
     },
@@ -17241,7 +17242,7 @@
       ],
       "meta": {
         "version": "0.186.0",
-        "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, CohortGrid or Meter as children.",
+        "whenToUse": "Any chart on a page or in an answer: a ChartSpec payload, or a FunnelChart, RetentionTable or Meter as children.",
         "whenNotToUse": "A single number (KpiCard) or a table that is the page itself (DataTable)."
       }
     },
@@ -17894,7 +17895,7 @@
       "meta": {
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -18321,7 +18322,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in ChatComposer: Plan after ChatComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: Plan after ComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.186.0"
       }
@@ -18330,7 +18331,7 @@
       "name": "context-usage",
       "type": "registry:ui",
       "title": "Context Usage",
-      "description": "What fills a chat's context window: share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat. How full a chat's context window is: a still 10px ring and its share in the composer's actions row, primary from 75%, the warning ink from 90%, opening its ContextPanel on hover, focus or click.",
+      "description": "What fills a chat's context window: share used, a segmented bar, a legend with tokens, shares and what's left, and Continue in a new chat. How full a chat's context window is: a still 10px ring and its share in the composer's actions row, primary from 75%, the warning ink from 90%, opening its ContextUsage on hover, focus or click.",
       "categories": ["chat"],
       "dependencies": [
         "@vegastack/design@^0.47.0",
@@ -18351,7 +18352,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Show how much of a chat's working window the last request used, in ChatComposerActionsEnd beside the model.",
+        "whenToUse": "Show how much of a chat's working window the last request used, in ComposerActionsEnd beside the model.",
         "whenNotToUse": "Upload or task progress (Progress, UploadPanel), or money and run cost (RunUsage).",
         "version": "0.186.0"
       }
@@ -18563,7 +18564,7 @@
       "name": "thread-skeleton",
       "type": "registry:ui",
       "title": "Thread Skeleton",
-      "description": "A chat thread while it loads in the shapes it will take (ChatSkeleton), and ScrollToLatest, the round ↓ back to the latest message with a new-words dot.",
+      "description": "A chat thread while it loads in the shapes it will take (ThreadSkeleton), and ScrollToLatest, the round ↓ back to the latest message with a new-words dot.",
       "categories": ["chat"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -18848,7 +18849,7 @@
       "meta": {
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -19002,7 +19003,7 @@
       ],
       "meta": {
         "whenToUse": "A permission ask, reminder, blocked step or agent ask in a thread or a task, on the web.",
-        "whenNotToUse": "The Inbox opened item or a Home card, which answer through RespondMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
+        "whenNotToUse": "The Inbox opened item or a Home card, which answer through AnswerMenu and AnswerPair; a draft, whose Send is the permission (DraftBlock).",
         "version": "0.186.0"
       }
     },
@@ -19128,7 +19129,7 @@
       ],
       "meta": {
         "whenToUse": "A permission request in a thread, on the web and in the phone's push sheet.",
-        "whenNotToUse": "The Inbox's opened item or a Home card, which answer through RespondMenu and AnswerPair.",
+        "whenNotToUse": "The Inbox's opened item or a Home card, which answer through AnswerMenu and AnswerPair.",
         "version": "0.186.0"
       }
     },
@@ -19193,7 +19194,7 @@
       ],
       "meta": {
         "whenToUse": "An agent in plan mode proposes a plan and waits for the person's answer.; mode=\"thread\" for a plan inside an agent's turn (was ChatPlanCard)",
-        "whenNotToUse": "A single action to allow (AskCard), or a live checklist of work in progress (TaskList).",
+        "whenNotToUse": "A single action to allow (RequestCard), or a live checklist of work in progress (TaskList).",
         "version": "0.186.0"
       }
     },
@@ -19284,7 +19285,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {
@@ -19296,7 +19298,7 @@
       "meta": {
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -19348,7 +19350,7 @@
       ],
       "meta": {
         "whenToUse": "A check-in or a Log activity sheet where speaking is the first way in: the one large mic with the words above it.",
-        "whenNotToUse": "A composer's small mic (ComposerMic in chat-composer), or recording a meeting (the recorder).",
+        "whenNotToUse": "A composer's small mic (ComposerMic in composer), or recording a meeting (the recorder).",
         "version": "0.186.0"
       }
     },
@@ -19400,7 +19402,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ChatComposerActionsEnd).",
+        "whenToUse": "Choosing the model and effort for a chat, in its composer's actions row (ComposerActionsEnd).",
         "whenNotToUse": "An agent's default model in settings (Select or a settings form), or a list of many options that needs search (Combobox).",
         "version": "0.186.0"
       }
@@ -19449,7 +19451,7 @@
       "meta": {
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
-        "version": "0.186.0"
+        "version": "0.187.0"
       }
     },
     {
@@ -22431,7 +22433,7 @@
       ],
       "meta": {
         "whenToUse": "Pinned under a page's header after an agent edited or created it, so people can see the change and undo it.",
-        "whenNotToUse": "An agent asking before it acts (AskCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
+        "whenNotToUse": "An agent asking before it acts (RequestCard), a transient result after the viewer's own action (Toast), or a page-wide notice (Alert).",
         "version": "0.186.0"
       }
     },
@@ -22473,7 +22475,7 @@
       ],
       "meta": {
         "whenToUse": "A record (a task, a table row) with an agent on it: the rail card on its page, the section in its peek, and the state mark or ring in lists and boards.",
-        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (AskCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
+        "whenNotToUse": "A strip after an agent edited a document (AgentEditBanner), an agent asking before one action with a preview (RequestCard), listing a record's agents (ContributorRow), or naming an agent with its card (AgentName).",
         "version": "0.186.0"
       }
     },
@@ -22535,7 +22537,7 @@
       ],
       "meta": {
         "whenToUse": "An agent that needs the person's choice before it goes on: one quick pick, or a batch of questions with options, previews and own words.",
-        "whenNotToUse": "An agent asking to perform one action (AskCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
+        "whenNotToUse": "An agent asking to perform one action (RequestCard), offering a next step the person may ignore (a WorkCard), or a survey the host defines itself (Questionnaire).",
         "version": "0.186.0"
       }
     },
@@ -22914,7 +22916,7 @@
       "name": "answer-menu",
       "type": "registry:ui",
       "title": "Answer Menu",
-      "description": "Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
+      "description": "Answering a request: AnswerMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (AnswerStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.",
       "categories": ["overlay"],
       "dependencies": [
         "lucide-react@^1.47.0",
@@ -22947,7 +22949,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "An opened request a person answers: RespondMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
+        "whenToUse": "An opened request a person answers: AnswerMenu for three or more answers, AnswerPair for one or two, each taking the server's answers as served.",
         "whenNotToUse": "A record's general actions (DropdownMenu or RowActionMenu), a form that is the page's main content (Field), or a yes/no confirmation of a destructive action (AlertDialog).",
         "version": "0.186.0"
       }
@@ -23373,7 +23375,7 @@
       ],
       "meta": {
         "whenToUse": "A change an agent, a recording or a check-in proposes for a person to confirm: requests, recording drafts, check-in apply items.",
-        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (AskCard).",
+        "whenNotToUse": "A change already made (ActivityEvent), or a yes/no question to an agent's user (RequestCard).",
         "version": "0.186.0"
       }
     },

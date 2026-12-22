@@ -1,4 +1,4 @@
-// @vegastack rail@0.186.0 sha256-s9rkZ55LQVp2Pb/dFI1Hg9nKxgZYDI/NEGYhcR+5pZ8=
+// @vegastack rail@0.186.0 sha256-X8uf/SqPROzhI/V36VTUCPnCetJmQO4US4LLITFV6OE=
 
 import * as React from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
@@ -19,7 +19,7 @@ has too many modules, which is the app's choice to fix, not the rail's. It rende
 only an item's animated icon (`RailIcon`) is a client leaf.
 
 Every item is the rail's full width, so its tile and icon sit on the rail's centre line; the
-global bar's first control is placed on the same line (`global-bar`).
+global bar's first control is placed on the same line (`top-bar`).
 --- */
 
 /** A count as the badge shows it: nothing for 0 or empty, "99+" past 99. */

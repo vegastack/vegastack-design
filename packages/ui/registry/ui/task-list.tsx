@@ -1,4 +1,4 @@
-// @vegastack task-list@0.186.0 sha256-bn94Wze6RNy63TMBv0n9ZgaHG4Sx7SHcSfvbSKH5ZnY=
+// @vegastack task-list@0.186.0 sha256-2xfmASDT3789d5BFRdv14+3PFapOvlbpHNms0xV6PV8=
 
 "use client";
 
@@ -256,7 +256,7 @@ export interface TaskListFoldRow {
  * short list and a fold that would hide one line don't fold. A row holding the reader's focus
  * stays in the part it was in (`pinned`), and a fold whose row holds focus stays while it has
  * anything in it (`keep`), so nothing the reader is on moves or vanishes under them. Shared by
- * `TaskList` and `ChatTaskList`.
+ * `TaskList` and `ThreadTaskList`.
  */
 export function foldTaskList<T extends TaskListFoldRow>(
   rows: readonly T[],

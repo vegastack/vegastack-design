@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Wrapper } from "./wrapper";
 import { MarkdownView } from "@/components/ui/markdown-view";
 import {
@@ -13,12 +13,21 @@ import { AgentFace, type AgentFaceSpec } from "@/components/ui/agent-face";
 import { DayLine, NewLine } from "@/components/ui/day-line";
 import {
   AgentScope,
-  QuotedReplyChip,
   ThreadDayDivider,
   ThreadJumpToLatest,
   ThreadMessage,
 } from "@/components/ui/thread-message";
 import { ReplyRow } from "@/components/ui/message-parts";
+import {
+  Composer,
+  ComposerActions,
+  ComposerActionsEnd,
+  ComposerActionsStart,
+  ComposerAddButton,
+  ComposerInput,
+  ComposerQuote,
+  ComposerSubmit,
+} from "@/components/ui/composer";
 
 const DAY = 86_400_000;
 const priya = { id: "p1", name: "Priya Shah" };
@@ -64,21 +73,41 @@ export function threadMessage(): ReactNode {
   );
 }
 
-/** Quoting a reply: the chip sits above the composer's text until it is sent or removed. */
+/** Quoting a reply: it stands in the composer, above the text, until it is sent or removed. */
 export function threadMessageQuote(): ReactNode {
+  const [quoted, setQuoted] = useState(true);
   return (
     <Wrapper className="items-start">
       <div className="w-full max-w-160">
-        <QuotedReplyChip
-          author={scout}
-          text="The Pune site needs 24 downlights across the lobby and the two corridors."
-          onOpen={() => {}}
-          onRemove={() => {}}
-        />
+        <Composer onSubmit={() => {}}>
+          {quoted ? (
+            <ComposerQuote
+              author={scout.name}
+              text="The Pune site needs 24 downlights across the lobby and the two corridors."
+              onRemove={() => setQuoted(false)}
+            />
+          ) : null}
+          <ComposerInput placeholder="Reply to Scout" />
+          <ComposerActions>
+            <ComposerActionsStart>
+              <ComposerAddButton onClick={() => {}} />
+            </ComposerActionsStart>
+            <ComposerActionsEnd>
+              <ComposerSubmit />
+            </ComposerActionsEnd>
+          </ComposerActions>
+        </Composer>
       </div>
     </Wrapper>
   );
 }
+
+const JUMP_LINES = [
+  "The revised quote is in: 24 Halo pendants at ₹1,980 each, and the corridor stays on the standard downlight.",
+  "Good. Does the lobby still clear 300 lux with the wider spacing?",
+  "It does on paper, 340 at the desk. I'll measure it on the walk tomorrow.",
+  "Then send it, and copy Rohit.",
+];
 
 /** Day dividers stay at the top while their day scrolls; Jump to latest carries the count of new messages. */
 export function threadMessageJump(): ReactNode {
@@ -100,7 +129,7 @@ export function threadMessageJump(): ReactNode {
                     <ThreadMessage
                       side={i % 2 ? "own" : "other"}
                       author={priya}
-                      text={`Message ${i + 1}`}
+                      text={JUMP_LINES[i % JUMP_LINES.length]!}
                     />
                   </Fragment>
                 ))}

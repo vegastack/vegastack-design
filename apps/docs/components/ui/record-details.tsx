@@ -1,4 +1,4 @@
-// @vegastack record-details@0.186.0 sha256-bgPx+W2rBD8Qgk58ZluFdB36Y6+ix3gan3RugcmZPO8=
+// @vegastack record-details@0.186.0 sha256-9OvU5wMXxMjsVm0abt/sQWdp8Wlpb2gElw4gmtraWdg=
 
 "use client";
 
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/tooltip";
 
 /* ------------------------------------------------------------------------------------------------
- * RecordAside — the cards of a record page's right rail (and of its small-screen Details sheet):
+ * Record details — the cards of a record page's right rail (and of its small-screen Details sheet):
  * a `RecordDetails` holds `RecordDetailsSection`s, each a small header (title, count, an icon
  * action with a tooltip, or a button) above its content — an inline `PropertyList`, a
  * `PropertySection`, or an `ActionList` whose rows run to the card's edges like the Inbox's.

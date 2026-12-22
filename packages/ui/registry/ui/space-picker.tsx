@@ -1,4 +1,4 @@
-// @vegastack space-picker@0.186.0 sha256-0JtjPpQ2kuRA74Gs+yxTEl3d2MmdguYlEA/douvpCjQ=
+// @vegastack space-picker@0.186.0 sha256-betCSaaBEw68OwOXuIzkYO0d+abwEtvagpBIC92DZrU=
 
 "use client";
 
@@ -27,7 +27,7 @@ import type { AvatarHue } from "@/components/ui/avatar";
 export interface Space {
   /** Name shown beside the glyph. */ name: string;
   /**
-   * Its chosen icon, drawn as an `IdentityMark` on its hue; a stored emoji draws as its nearest
+   * Its chosen icon, drawn as an `PlaceIcon` on its hue; a stored emoji draws as its nearest
    * icon, none as the spaces icon. @default undefined
    */
   icon?: IconValue | null;
@@ -275,7 +275,7 @@ export function SpaceChip({
 export interface SpacePickerItem {
   /** The space's id — what `value` and `onValueChange` carry. */
   id: string;
-  /** The space, drawn with `IdentityMark`. `access: "personal"` lists it under "My space". */
+  /** The space, drawn with `PlaceIcon`. `access: "personal"` lists it under "My space". */
   space: Space;
   /**
    * Shown but not choosable. A string says why, muted at the row's end: "You can't add here".

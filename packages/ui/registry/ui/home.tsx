@@ -1,4 +1,4 @@
-// @vegastack home@0.186.0 sha256-vQENmosIu7ubiTNZE9A2qMBrPUjQqS9curv5s77w4dY=
+// @vegastack home@0.186.0 sha256-OUF6HEuKvUehDii7EUZAmiY9MTPci40x9D/ITYgIpbE=
 
 "use client";
 
@@ -960,7 +960,7 @@ export type WorkCardProps = WorkCardBaseProps & WorkCardAnswers;
  * WorkCard — one card in Your work: a 60px row that opens in place. Closed, a kind tile, the title
  * and one line ("Decide · Due today · …"), `meta` at the right and a chevron. Open, the same
  * title (one style open and closed; it wraps instead of truncating), its line and facts, the answers (one or two as `AnswerPair`, three or more as
- * `RespondMenu`) and the source; Snooze and the ⋯ menu (Ask about this, Not useful,
+ * `AnswerMenu`) and the source; Snooze and the ⋯ menu (Ask about this, Not useful,
  * Don't show this kind) in its head. Once Discuss has started a thread, `thread` is its row under
  * the card, in the text column.
  *

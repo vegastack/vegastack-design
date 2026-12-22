@@ -484,7 +484,7 @@ function importantModifierTokens(lit) {
 // filter, generated from registry/illustrations/*.svg, which no icon could stand in for.
 // `media-dock-timeline` draws the recording's waveform as one path: a data graphic, not an icon.
 const SVG_GRAPHIC_ALLOWLIST =
-  /(?:^|\/)(?:empty|status-icon|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
+  /(?:^|\/)(?:empty|workflow-icon|qr-code|kpi-card|text-spinner|agent-face|chart-view|stack-bar|project-ring|illustration|media-dock-timeline)\.tsx$/;
 
 /**
  * `icon-button-name`'s host escape hatch (Batch 4 of the shadcn reset, 2026-09-18).
@@ -785,7 +785,7 @@ const RAW_INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
 // cards and blocks, and the agent panels. `no-status-fill` and `chat-motion-tokens` read only these files; `no-success-check`
 // reads all registry source.
 const AGENT_UI_FILE =
-  /^(?:message-[\w-]+|ask-card|tool-permission-list|digest-group|run-timeline|routine-row|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|status-icon|workflow-icon|status-glyph|text-spinner|upload-panel|context-ring|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|side-chat|draft-block|review-block|svg-block|svg-image)\.tsx$/;
+  /^(?:message-[\w-]+|run-timeline|task-list|plan-card|memory-[\w-]+|agent-[\w-]+|chat-[\w-]+|activity-feed|workflow-icon|status-glyph|text-spinner|upload-panel|context-usage|work-[\w-]+|helpers|composer|run-usage|tool-call-chip|cited-list|file-card|home|thread-[\w-]+|draft-block|review-block|svg-image)\.tsx$/;
 const CHECK_ICON =
   /^(?:Check|CheckCheck|CircleCheck|CircleCheckBig|CheckCircle2?|BookmarkCheck|SquareCheck|SquareCheckBig|ListChecks|CopyCheck|BadgeCheck)(?:Icon)?$/;
 // Tested against a token's utility with its variants removed (`utilityOf`), so

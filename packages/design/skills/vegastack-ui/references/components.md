@@ -226,7 +226,7 @@ starts with `icon-` is a component and never an icon.
 ## Overlay
 
 - **`alert-dialog`** — A modal that interrupts for a decision — an optional media slot, two sizes and an action/cancel footer.
-- **`answer-menu`** — Answering a request: RespondMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (RespondStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.
+- **`answer-menu`** — Answering a request: AnswerMenu, the one filled Respond button that opens the answers with a line each, an answer that needs more continuing in place (AnswerStep: a note, a day, a person, a reason or fields) until the button that names the result; AnswerPair for one or two answers. A bottom sheet at phone width.
 - **`command-search`** — The search palette's frame, results first — one row of scope chips with a More menu (and Include archived), results up to min(60dvh, 520px), an in-flight state that dims stale results under an input progress bar, Recent · Create · Places start sections, and a preview pane from 1280px.
 - **`confirm-dialog`** — The one confirmation: {Verb} {name}?, the consequence, Cancel and a confirm that repeats the verb; async with the error in place; a bottom sheet on phones; useConfirm for handlers.
 - **`context-menu`** — The same menu vocabulary opened by right-click, positioned at the pointer.
@@ -346,7 +346,7 @@ starts with `icon-` is a component and never an icon.
 - **`cited-list`** — An answer as numbered points, each a sentence followed by its sources as small muted chips — links by default, or any element through render.
 - **`composer`** — The box a person talks to an agent in, as a compound: an optional context strip, files above an auto-growing text, and an actions row with round + and @, the model, and a round Send that morphs into Stop.
 - **`composer-chip`** — A round toolbar chip for the chat composer: a toggle (Plan), a menu trigger with a chevron (the model), or read-only words, with an optional tooltip.
-- **`context-usage`** — How full a chat's context window is: a still 10px ring and its share, opening its ContextPanel on hover, focus or click.
+- **`context-usage`** — How full a chat's context window is: a still 10px ring and its share, opening its ContextUsage on hover, focus or click.
 - **`contributor-row`** — One Contributor on a task, a person or an agent: picture or face, name, an agent's state with After another agent and Start now while queued and its status line, and remove; plus the task's one-line summary of its agents.
 - **`day-line`** — The one line a thread draws per day, and New since you left, which replaces the day line it lands on (New · Today); both carry data-turn for the thread rhythm.
 - **`draft-block`** — An agent's draft to send — an email, Slack message or event, transparent with inline label and value rows, every field editable in place as the host allows, placeholders Send waits on — or a text, WhatsApp or Teams message to send from your own app.

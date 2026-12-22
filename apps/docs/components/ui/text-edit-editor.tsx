@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.186.0 sha256-uXsN9YzuXijUbVTcyD3kyxB6J3PKt7SaRV+B6/fb5/4=
+// @vegastack text-edit@0.187.0 sha256-jX4nk8A8BTU+Ajn2Eaghb1ja+0xowxHo0BnEBklQOcI=
 
 "use client";
 
@@ -254,6 +254,7 @@ import {
 } from "@/components/ui/inline-chip";
 import {
   SuggestionMenu,
+  suggestionMenuControls,
   suggestionMenuKeyDown,
   suggestionMenuOptionId,
   useSuggestionMenuSheet,
@@ -337,6 +338,7 @@ import type {
   MentionKindConfig,
   MentionOption,
   MentionSection,
+  TextEditMentionSubmenu,
   TextEditMentionStatus,
   TextEditAnchor,
   TextEditCollaboration,
@@ -3314,6 +3316,98 @@ type InterimMeta = { set: string | null };
 
 const INTERIM_KEY = new PluginKey<InterimState>("textEditInterim");
 
+/** The space dictated words need when the text before `pos` doesn't end in one. */
+function gapBefore(doc: PMNode, pos: number, text: string): string {
+  const $pos = doc.resolve(pos);
+  const before =
+    $pos.parent.inlineContent && $pos.parentOffset > 0
+      ? doc.textBetween(pos - 1, pos, undefined, "\uFFFC")
+      : "";
+  return before && !/\s$/.test(before) && !/^\s/.test(text) ? " " : "";
+}
+
+/** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
+type Said = readonly {
+  from: number;
+  to: number;
+  /** Something was put in among the said words here, so a word at this edge may be one typed into. */
+  cutStart?: boolean;
+  cutEnd?: boolean;
+}[];
+type SaidMeta = { begin: true } | { add: { from: number; to: number } };
+
+const SAID_KEY = new PluginKey<Said>("textEditSaid");
+
+/** Where the said words are after a change; what the change put in among them was not said. */
+function saidAfter(said: Said, tr: Transaction): Said {
+  let next = said;
+  for (const map of tr.mapping.maps)
+    next = next.flatMap((range) => {
+      const { from, to } = range;
+      const parts: Said[number][] = [];
+      let start = from;
+      let cutStart = range.cutStart;
+      map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+        if (newStart === newEnd || oldStart >= to || oldEnd <= from) return;
+        parts.push({ from: start, to: oldStart, cutStart, cutEnd: true });
+        start = oldEnd;
+        cutStart = true;
+      });
+      return [...parts, { from: start, to, cutStart, cutEnd: range.cutEnd }]
+        .filter((part) => part.from < part.to)
+        .map((part) => ({
+          ...part,
+          from: map.map(part.from, 1),
+          to: map.map(part.to, -1),
+        }))
+        .filter((part) => part.from < part.to);
+    });
+  return next;
+}
+
+/**
+ * What ✕ deletes: the said words, whole. A word someone typed into is theirs and stays, and what is
+ * left on either side of it keeps one space between. Said words that only stand next to typed ones,
+ * a full stop, a line break or a chip all go.
+ */
+function saidToDelete(doc: PMNode, said: Said): Said {
+  const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
+  for (const part of [...said].sort((a, b) => a.from - b.from)) {
+    const last = runs.at(-1);
+    if (last && part.from <= last.to) {
+      if (part.to < last.to) continue;
+      last.to = part.to;
+      last.cutEnd = part.cutEnd;
+    } else runs.push({ ...part });
+  }
+  return runs
+    .map(({ from, to, cutStart, cutEnd }) => {
+      const $from = doc.resolve(from);
+      const { parent } = $from;
+      if (!parent.inlineContent || to > $from.end()) return { from, to };
+      const start = $from.start();
+      const at = (pos: number) =>
+        pos >= start && pos < start + parent.content.size
+          ? parent.textBetween(pos - start, pos - start + 1, undefined, " ")
+          : "";
+      const letter = (pos: number) => /\S/.test(at(pos));
+      const space = (pos: number) => /\s/.test(at(pos));
+      let [a, b] = [from, to];
+      if (cutStart && letter(a - 1)) while (a < b && letter(a)) a += 1;
+      if (cutEnd && letter(b)) while (a < b && letter(b - 1)) b -= 1;
+      if (
+        (cutStart || cutEnd) &&
+        letter(a - 1) &&
+        /[\p{L}\p{N}]/u.test(at(b))
+      ) {
+        if (a < b && space(b - 1)) b -= 1;
+        else if (a < b && space(a)) a += 1;
+      }
+      return { from: a, to: b };
+    })
+    .filter(({ from, to }) => from < to);
+}
+
 /**
  * Dictation's unsettled words (`TextEditHandle.setInterim`): a widget decoration in plugin state,
  * so they are never in the document, its Markdown, a send or the undo history. The first words pin
@@ -3324,6 +3418,19 @@ const Interim = Extension.create({
   name: "textEditInterim",
   addProseMirrorPlugins() {
     return [
+      // The settled words' places, mapped through every edit; typed text beside or among them stays out.
+      new Plugin<Said>({
+        key: SAID_KEY,
+        state: {
+          init: () => [],
+          apply(tr, value) {
+            const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
+            if (meta && "begin" in meta) return [];
+            const kept = tr.docChanged ? saidAfter(value, tr) : value;
+            return meta ? [...kept, meta.add] : kept;
+          },
+        },
+      }),
       new Plugin<InterimState>({
         key: INTERIM_KEY,
         state: {
@@ -3364,12 +3471,12 @@ const Interim = Extension.create({
                   const span = document.createElement("span");
                   span.className = "italic text-muted-foreground";
                   span.dataset.slot = "text-edit-interim";
-                  span.textContent = interim.text;
+                  span.textContent = `${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`;
                   return span;
                 },
                 {
                   // Drawn again when the words change; the caret sits after them.
-                  key: `interim:${interim.text}`,
+                  key: `interim:${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`,
                   side: -1,
                   marks: [],
                   ignoreSelection: true,
@@ -3405,18 +3512,36 @@ function commitInterimIn(editor: Editor, text: string) {
     set: null,
   } satisfies InterimMeta);
   if (text) {
-    const $pos = state.doc.resolve(pos);
-    const before =
-      $pos.parent.inlineContent && $pos.parentOffset > 0
-        ? state.doc.textBetween(pos - 1, pos, undefined, "\uFFFC")
-        : "";
-    const words =
-      before && !/\s$/.test(before) && !/^\s/.test(text) ? ` ${text}` : text;
+    const words = `${gapBefore(state.doc, pos, text)}${text}`;
     tr.insertText(words, pos);
     tr.setSelection(TextSelection.create(tr.doc, pos + words.length));
+    tr.setMeta(SAID_KEY, {
+      add: { from: pos, to: pos + words.length },
+    } satisfies SaidMeta);
   }
   // Its own undo step (ProseMirror's and a shared document's), never merged with what was typed
   // or settled around it.
+  dispatchOwnStep(editor.view, tr.scrollIntoView());
+}
+
+/** Dictation starts: what it writes from here on is what `discardDictationIn` takes back. */
+function beginDictationIn(editor: Editor) {
+  editor.view.dispatch(
+    editor.state.tr
+      .setMeta(SAID_KEY, { begin: true } satisfies SaidMeta)
+      .setMeta("addToHistory", false),
+  );
+}
+
+/** Take back every word dictation wrote since it began, unsettled ones too; what was typed stays. */
+function discardDictationIn(editor: Editor) {
+  const tr = editor.state.tr.setMeta(INTERIM_KEY, {
+    set: null,
+  } satisfies InterimMeta);
+  const said = SAID_KEY.getState(editor.state) ?? [];
+  for (const { from, to } of saidToDelete(editor.state.doc, said))
+    tr.delete(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
+  tr.setMeta(SAID_KEY, { begin: true } satisfies SaidMeta);
   dispatchOwnStep(editor.view, tr.scrollIntoView());
 }
 
@@ -3527,12 +3652,62 @@ interface MentionMenuState {
   results: MentionOption[] | null;
   loading: boolean;
   error: boolean;
+  /** The active row of `mentionRows`. */
   index: number;
+  /** The active row of the submenu that row opened: `null` closed, `-1` open with none active. */
+  sub: number | null;
   rect: DOMRect | null;
   command: (option: MentionOption) => void;
 }
 
 const flatOptions = (results: MentionOption[] | null) => results ?? [];
+
+/** A row of the mention menu: something to mention, or a submenu of them. */
+type MentionRow =
+  | { option: MentionOption; submenu?: undefined }
+  | { submenu: TextEditMentionSubmenu; options: MentionOption[] };
+
+/**
+ * The menu's rows. A bare `@` with `submenus` shows the options with a group of their own, then the
+ * kinds no submenu holds, then a row per submenu; anything typed, or a kind filter, is one flat list.
+ */
+function mentionRows(
+  state: MentionMenuState,
+  submenus: readonly TextEditMentionSubmenu[] | undefined,
+): MentionRow[] {
+  const results = flatOptions(state.results);
+  if (!submenus?.length || state.only || state.query.trim())
+    return results.map((option) => ({ option }));
+  const held = new Set(submenus.flatMap((submenu) => submenu.kinds));
+  return [
+    ...results
+      .filter((option) => option.group || !held.has(option.kind))
+      .map((option) => ({ option })),
+    ...submenus
+      .map((submenu) => ({
+        submenu,
+        options: submenu.kinds.flatMap((kind) =>
+          results.filter((option) => !option.group && option.kind === kind),
+        ),
+      }))
+      .filter((row) => row.options.length > 0),
+  ];
+}
+
+/** What the row at `index` (or row `sub` of its submenu) mentions. */
+function mentionAt(
+  rows: readonly MentionRow[],
+  index: number,
+  sub?: number,
+): MentionOption | undefined {
+  const row = rows[index];
+  if (!row) return undefined;
+  return row.submenu
+    ? sub === undefined
+      ? undefined
+      : row.options[sub]
+    : row.option;
+}
 
 /**
  * How well a label matches the query, lower first: the whole label (0), its start (1), a word's
@@ -3568,7 +3743,7 @@ function groupResults(
   kinds: readonly MentionKindConfig[],
   query = "",
   sections?: readonly MentionSection[],
-  perKind = MENTION_PER_KIND,
+  perKind: (kind: MentionKind) => number = () => MENTION_PER_KIND,
   order: "kinds" | "answer" = "kinds",
 ): MentionOption[] {
   const enabled = new Set(kinds.map((kind) => kind.id));
@@ -3587,7 +3762,7 @@ function groupResults(
         ? `group:${option.group}`
         : `kind:${option.kind}`;
       const run = runs.get(key) ?? [];
-      if (option.group || run.length < perKind) run.push(option);
+      if (option.group || run.length < perKind(option.kind)) run.push(option);
       runs.set(key, run);
     }
     return [...runs.values()].flat();
@@ -3600,7 +3775,7 @@ function groupResults(
   const groups = orderedKinds(kinds).map((kind) =>
     offered
       .filter((option) => !option.group && option.kind === kind.id)
-      .slice(0, perKind),
+      .slice(0, perKind(kind.id)),
   );
   const best = (group: MentionOption[]) =>
     Math.min(...group.map((option) => mentionMatchRank(option.label, query)));
@@ -3636,7 +3811,7 @@ function mentionSection(kind: MentionKind): MentionSection {
 
 /** How long a keystroke waits for the next before the mention search asks. */
 const MENTION_DEBOUNCE_MS = 120;
-/** Rows per kind the menu shows; with a kind filter, that kind shows up to `MENTION_ONLY_ROWS`. */
+/** Rows per kind the menu shows; under a kind filter or in a submenu, up to `MENTION_ONLY_ROWS`. */
 const MENTION_PER_KIND = 5;
 const MENTION_ONLY_ROWS = 20;
 
@@ -3716,12 +3891,14 @@ function MentionFilterHeader({
 
 /**
  * The mention menu's rows: under their own group or their kind's `plural`, each with its kind's
- * icon (as its chip shows it) or its own.
+ * icon (as its chip shows it) or its own; a submenu's rows under it, with headings only when it
+ * holds more than one kind.
  */
 function mentionOptions(
   state: MentionMenuState,
   kinds: readonly MentionKindConfig[],
   sections?: readonly MentionSection[],
+  submenus?: readonly TextEditMentionSubmenu[],
 ): SuggestionMenuOption[] {
   const byId = new Map(kinds.map((kind) => [kind.id, kind]));
   const results = flatOptions(state.results);
@@ -3732,7 +3909,7 @@ function mentionOptions(
       names.set(option.label, (names.get(option.label) ?? 0) + 1);
   // Suggestions are the host's search results, and the host searches only what this person can
   // see: their labels are theirs to read, so no restriction applies here.
-  return results.map((option) => {
+  const drawn = (option: MentionOption): SuggestionMenuOption => {
     const config = byId.get(option.kind);
     const person =
       sections !== undefined &&
@@ -3772,6 +3949,27 @@ function mentionOptions(
             ))}
         </span>
       ),
+    };
+  };
+  return mentionRows(state, submenus).map((row) => {
+    if (!row.submenu) return drawn(row.option);
+    const { label, icon, kinds: held } = row.submenu;
+    const first = held[0]!;
+    return {
+      key: `submenu:${label}`,
+      label,
+      icon: (
+        <span
+          aria-hidden
+          className="flex size-5 shrink-0 items-center justify-center"
+        >
+          {icon ?? mentionKindIcon(byId.get(first), first)}
+        </span>
+      ),
+      options: row.options.map((option) => ({
+        ...drawn(option),
+        ...(held.length > 1 ? {} : { group: undefined }),
+      })),
     };
   });
 }
@@ -4394,6 +4592,8 @@ interface EditorRuntime {
     get: () => MentionMenuState | null;
     set: (next: MentionMenuState | null) => void;
     query: (query: string) => void;
+    /** The open menu's rows now. */
+    rows: () => MentionRow[];
     /** <kbd>Tab</kbd> (`1`) or <kbd>Shift+Tab</kbd> (`-1`): the next kind filter; false when there is none. */
     cycle: (step: 1 | -1) => boolean;
     /** Ask the open menu's query again (after a failed search). */
@@ -4648,6 +4848,7 @@ function mentionBehaviour(runtime: EditorRuntime) {
                 loading: previous ? previous.loading : true,
                 error: previous?.error ?? false,
                 index: previous?.index ?? 0,
+                sub: previous?.query === query ? previous.sub : null,
                 rect: props.clientRect?.() ?? null,
                 command: props.command,
               });
@@ -4661,11 +4862,12 @@ function mentionBehaviour(runtime: EditorRuntime) {
               onKeyDown: ({ event }) => {
                 const state = runtime.mention.get();
                 if (!state) return false;
-                const options = flatOptions(state.results);
+                const rows = runtime.mention.rows();
                 if (event.isComposing || event.keyCode === 229) return false;
-                // Tab steps through the kinds (`@task `), Shift+Tab back.
+                // Tab steps through the kinds (`@task `), Shift+Tab back; in a submenu it picks.
                 if (
                   event.key === "Tab" &&
+                  state.sub === null &&
                   runtime.mention.cycle(event.shiftKey ? -1 : 1)
                 )
                   return true;
@@ -4677,13 +4879,29 @@ function mentionBehaviour(runtime: EditorRuntime) {
                 // While a search is in flight the menu holds ↑ ↓ and Enter: the caret stays put
                 // and Enter never breaks the line.
                 return suggestionMenuKeyDown(event, {
-                  count: options.length,
+                  count: rows.length,
                   activeIndex: state.index,
                   onActiveIndexChange: (index) =>
-                    runtime.mention.set({ ...state, index }),
-                  onSelect: (index) => state.command(options[index]!),
+                    runtime.mention.set({ ...state, index, sub: null }),
+                  onSelect: (index, sub) => {
+                    const option = mentionAt(rows, index, sub);
+                    if (option) state.command(option);
+                  },
                   onClose: () => exitSuggestion(editor.view, MENTION_KEY),
                   holdWhenEmpty: true,
+                  options: rows.map((row, at) => ({
+                    key: String(at),
+                    label: null,
+                    options: row.submenu
+                      ? row.options.map((each) => ({
+                          key: each.id,
+                          label: each.label,
+                        }))
+                      : undefined,
+                  })),
+                  activeSubIndex: state.sub,
+                  onActiveSubIndexChange: (sub) =>
+                    runtime.mention.set({ ...state, sub }),
                 });
               },
             };
@@ -13165,7 +13383,11 @@ export function TextEditEditor({
       askedRef.current = true;
       const { only: filter, query } = mentionFilter(typed, source.kinds);
       const only = filter ?? undefined;
-      const perKind = only ? MENTION_ONLY_ROWS : MENTION_PER_KIND;
+      const held = query.trim()
+        ? undefined
+        : source.submenus?.flatMap((submenu) => submenu.kinds);
+      const perKind = (kind: MentionKind) =>
+        only || held?.includes(kind) ? MENTION_ONLY_ROWS : MENTION_PER_KIND;
       const ofKind = (options: readonly MentionOption[]) =>
         only ? options.filter((option) => option.kind === only) : options;
       const grouped = (options: readonly MentionOption[]) =>
@@ -13199,14 +13421,35 @@ export function TextEditEditor({
           /\s$/.test(typed)
         )
           return true;
-        setMention({
+        const next: MentionMenuState = {
           ...state,
           only: filter,
           results: grouped(options),
           loading,
           error: false,
           index: 0,
-        });
+          sub: null,
+        };
+        // A fresh answer for the same query never closes the submenu someone is in, nor moves them
+        // off the option they are on, wherever the two now stand.
+        const was = mentionRows(state, source.submenus)[state.index];
+        if (state.sub !== null && was?.submenu) {
+          const rows = mentionRows(next, source.submenus);
+          const at = rows.findIndex(
+            (row) => row.submenu?.label === was.submenu.label,
+          );
+          const now = rows[at];
+          if (now?.submenu) {
+            const on = was.options[state.sub];
+            const still = now.options.findIndex(
+              (option) => option.kind === on?.kind && option.id === on.id,
+            );
+            next.index = at;
+            next.sub =
+              still >= 0 ? still : Math.min(state.sub, now.options.length - 1);
+          }
+        }
+        setMention(next);
         return false;
       };
       const hit = mentionAnswers.peek(source, query, only);
@@ -13236,6 +13479,7 @@ export function TextEditEditor({
           loading: true,
           error: false,
           index: 0,
+          sub: null,
         });
       }
       const controller = new AbortController();
@@ -13288,7 +13532,7 @@ export function TextEditEditor({
       if (menuSheetRef.current) {
         // A sheet's search field is the query: the hidden text keeps its `@` as typed.
         setSheetQuery(typed);
-        setMention({ ...state, query: typed, index: 0 });
+        setMention({ ...state, query: typed, index: 0, sub: null });
         runSearch(typed, true);
         return true;
       }
@@ -13388,6 +13632,13 @@ export function TextEditEditor({
             setMention(next);
           },
           query: runSearch,
+          rows: () =>
+            mentionStateRef.current
+              ? mentionRows(
+                  mentionStateRef.current,
+                  callbacks.current.mentions?.submenus,
+                )
+              : [],
           cycle: (step) => setMentionFilter(step),
           retry: () => retryMention(),
           sheet: () => menuSheetRef.current,
@@ -13556,26 +13807,35 @@ export function TextEditEditor({
     !editable || disabled
       ? null
       : slash
-        ? { id: slashListId, count: slash.items.length, index: slash.index }
+        ? {
+            id: slashListId,
+            count: slash.items.length,
+            index: slash.index,
+            sub: null,
+          }
         : mentionMenu
           ? {
               id: mentionListId,
               count: mentionStatus(mentionMenu)
                 ? 0
-                : flatOptions(mentionMenu.results).length,
+                : mentionRows(mentionMenu, mentions?.submenus).length,
               index: mentionMenu.index,
+              sub: mentionMenu.sub,
             }
           : emojiMenu
             ? {
                 id: emojiListId,
                 count: emojiMenu.items.length,
                 index: emojiMenu.index,
+                sub: null,
               }
             : null;
-  const menuControls = openMenu?.id;
+  const menuControls = openMenu
+    ? suggestionMenuControls(openMenu.id, openMenu.index, openMenu.sub)
+    : undefined;
   const menuActive =
     openMenu && openMenu.count > 0
-      ? suggestionMenuOptionId(openMenu.id, openMenu.index)
+      ? suggestionMenuOptionId(openMenu.id, openMenu.index, openMenu.sub)
       : undefined;
   const editorAttributes = React.useMemo(
     () => ({
@@ -14222,7 +14482,14 @@ export function TextEditEditor({
       }
       // The slash and mention menus own Enter, arrows and Escape while open.
       if (SLASH_KEY.getState(view.state)?.active) return false;
-      if (MENTION_KEY.getState(view.state)?.active) return false;
+      if (MENTION_KEY.getState(view.state)?.active) {
+        // The suggestion plugin closes on any Escape: from a submenu, go back to the list first.
+        const menu = mentionStateRef.current;
+        if (event.key !== "Escape" || !menu || menu.sub === null) return false;
+        event.stopPropagation();
+        setMention({ ...menu, sub: null });
+        return true;
+      }
       if (EMOJI_KEY.getState(view.state)?.active) return false;
       const mod = event.metaKey || event.ctrlKey;
       // In a code block (a diagram's source too), ⌘Enter leaves it — a diagram for its preview —
@@ -15134,7 +15401,22 @@ export function TextEditEditor({
           Math.max(0, $from.parentOffset - 1),
           $from.parentOffset,
         );
-        const text = !before || /[\s([{]/.test(before) ? "@" : " @";
+        // Pressed again, it closes the menu it opened.
+        if (MENTION_KEY.getState(ed.state)?.active) {
+          exitSuggestion(ed.view, MENTION_KEY);
+          ed.commands.focus();
+          return;
+        }
+        // An "@" standing alone at the caret (its menu was closed) opens again instead of a second
+        // one: taken out first, since a closed menu stays closed for the "@" it was closed on.
+        const alone = $from.parent.textBetween(
+          Math.max(0, $from.parentOffset - 2),
+          $from.parentOffset,
+        );
+        const stands = /^(?:@|[\s([{]@)$/.test(alone);
+        if (stands && ed.state.selection.empty)
+          ed.commands.deleteRange({ from: $from.pos - 1, to: $from.pos });
+        const text = stands || !before || /[\s([{]/.test(before) ? "@" : " @";
         ed.chain().focus().insertContent({ type: "text", text }).run();
       },
       pendingUploads: () => uploadsRef.current.size,
@@ -15168,6 +15450,14 @@ export function TextEditEditor({
       clearInterim: () => {
         const ed = editorRef.current;
         if (ed && !ed.isDestroyed) setInterimIn(ed, null);
+      },
+      beginDictation: () => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) beginDictationIn(ed);
+      },
+      discardDictation: () => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) discardDictationIn(ed);
       },
       pulseAnnotation: (id: string) => {
         const ed = editorRef.current;
@@ -15503,7 +15793,7 @@ export function TextEditEditor({
           query={sheetQuery}
           onQueryChange={(query) => {
             setSheetQuery(query);
-            setMention({ ...mentionMenu, query, index: 0 });
+            setMention({ ...mentionMenu, query, index: 0, sub: null });
             runSearch(query, true);
           }}
           onClose={() => {
@@ -15517,6 +15807,7 @@ export function TextEditEditor({
             mentionMenu,
             mentions?.kinds ?? [],
             mentions?.sections,
+            mentions?.submenus,
           )}
           header={(() => {
             const kind = mentions?.kinds.find(
@@ -15540,10 +15831,24 @@ export function TextEditEditor({
           emptyMessage="No matches"
           loading={mentionMenu.loading}
           activeIndex={mentionMenu.index}
-          onActiveIndexChange={(index) => setMention({ ...mentionMenu, index })}
-          onSelect={(index) =>
-            mentionMenu.command(flatOptions(mentionMenu.results)[index]!)
-          }
+          // From the latest state: the pointer may close a submenu and move on in one event.
+          onActiveIndexChange={(index) => {
+            const state = mentionStateRef.current;
+            if (state) setMention({ ...state, index });
+          }}
+          activeSubIndex={mentionMenu.sub}
+          onActiveSubIndexChange={(sub) => {
+            const state = mentionStateRef.current;
+            if (state) setMention({ ...state, sub });
+          }}
+          onSelect={(index, sub) => {
+            const option = mentionAt(
+              mentionRows(mentionMenu, mentions?.submenus),
+              index,
+              sub,
+            );
+            if (option) mentionMenu.command(option);
+          }}
         />
       ) : null}
       {emojiMenu && editable ? (

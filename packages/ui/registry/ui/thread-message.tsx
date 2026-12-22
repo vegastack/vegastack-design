@@ -1,4 +1,4 @@
-// @vegastack thread-message@0.186.0 sha256-aP+nt1DbtHFxoaYX707bUeX7Ff7FmlmnoIkt+NEdfOg=
+// @vegastack thread-message@0.187.0 sha256-mIBlCqhJlCjM+mcTXgabskr8utTbdLSwKfW8Km+PC6w=
 
 "use client";
 
@@ -525,7 +525,10 @@ function isAgent(author: Person | Agent): author is Agent {
   );
 }
 
-/** Props accepted by `QuotedReplyChip`. */
+/**
+ * Props accepted by `QuotedReplyChip`.
+ * @deprecated Use `ComposerQuoteProps` (`composer`).
+ */
 export interface QuotedReplyChipProps extends Omit<
   React.ComponentProps<"div">,
   "children"
@@ -541,15 +544,18 @@ export interface QuotedReplyChipProps extends Omit<
 }
 
 /**
- * The composer's chip for a quoted reply, above the input inside `ChatComposer`: a leading bar,
+ * @deprecated Use `ComposerQuote` (`composer`), which wraps the quote inside the card instead of
+ * cutting it to one line in the attachments row. Kept until the apps have moved.
+ *
+ * The composer's chip for a quoted reply, above the input inside `Composer`: a leading bar,
  * "Quoting <name>" and the reply's first words on one line, and × (Remove quote). The sent message
  * carries the quote as a Markdown blockquote; there is no chip in it.
  *
  * @example
- * <ChatComposer …>
+ * <Composer …>
  *   {quote ? <QuotedReplyChip author={scout} text={quote.text} onRemove={() => setQuote(null)} /> : null}
- *   <ChatComposerInput />
- * </ChatComposer>
+ *   <ComposerInput />
+ * </Composer>
  */
 function QuotedReplyChip({
   author,
@@ -704,9 +710,10 @@ export type ThreadJumpToLatestProps = Omit<
 };
 
 /**
- * Jump to latest: the message scroller's end button with the count of new messages beside the
- * arrow, named "Jump to latest, 3 new" (or "Jump to latest" with none). It shows while the reader
- * is away from the end. Put it inside `MessageScroller`.
+ * Jump to latest: the message scroller's end button as a glass pill, "↓ 3 new" (the arrow alone with
+ * none new), centred 8px above the scroller's foot, where the composer starts. It is named "Jump to
+ * latest, 3 new", shows while the reader is away from the end and goes at it. Put it inside
+ * `MessageScroller`.
  *
  * @example
  * <MessageScroller>
@@ -732,7 +739,7 @@ function ThreadJumpToLatest({
       <ArrowDown aria-hidden="true" />
       {count > 0 ? (
         <span aria-hidden="true" className="tabular-nums">
-          {count}
+          {count} new
         </span>
       ) : null}
     </MessageScrollerButton>

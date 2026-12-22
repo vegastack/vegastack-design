@@ -1,4 +1,4 @@
-// @vegastack comments@0.186.0 sha256-s8TCt8Fxe/+CXfcBnVhNIgs7A7rHStUX7a2g5KCI6y8=
+// @vegastack comments@0.186.0 sha256-tMbRJYvv6q+Aee8wWeko/uRVYbR1Mwvnq3sf8AM6l2U=
 
 "use client";
 
@@ -1390,7 +1390,7 @@ function CommentBox({
           variant="boxed"
           className={cn(
             size === "sm" ? "px-3 pt-2 pb-1.5" : "px-4 pt-3 pb-2",
-            // The one composer surface (`ChatComposer`'s): `surface` at rest, `raised` with the
+            // The one composer surface (`Composer`'s): `surface` at rest, `raised` with the
             // grain and the presence glow while focused.
             composerSurfaceVariants(),
           )}

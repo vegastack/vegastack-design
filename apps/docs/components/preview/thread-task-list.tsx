@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Wrapper } from "./wrapper";
-// Copied INTO apps/docs via `shadcn add @vegastack/chat-task-list` (dogfoods the registry).
+// Copied INTO apps/docs via `shadcn add @vegastack/thread-task-list` (dogfoods the registry).
 import {
   ThreadTaskList,
   type TaskListData,

@@ -154,20 +154,14 @@ carries the presence dot at its corner while its run is live.
 
 #### The live line moves on with the work
 
-`LiveLine`'s words fade in when the step changes (never per token), and `steps` rises once as each
-step lands (`motion-number`). `AgentActivity` does the same with its `label`.
+`WorkLog`'s live words swap when the step changes (never per token). `AgentActivity` does the same
+with its `label`.
 
-<ComponentPreview
-  name="characterLiveLine"
-  file="components/preview/agent-activity.tsx"
-/>
+<ComponentPreview name="workLog" file="components/preview/work-log.tsx" />
 
 After 45 seconds with no news, the second line says who waits on what: "Scout is waiting on Xero".
 
-<ComponentPreview
-  name="characterWaiting"
-  file="components/preview/agent-activity.tsx"
-/>
+<ComponentPreview name="workLogStuck" file="components/preview/work-log.tsx" />
 
 #### What happened while you were away
 

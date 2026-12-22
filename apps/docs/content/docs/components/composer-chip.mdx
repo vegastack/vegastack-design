@@ -32,9 +32,9 @@ One look, three forms. With `pressed` or `defaultPressed` it is a toggle: a quie
 the primary tint when on. With `menu` it is a picker's trigger with a chevron, and it spreads every
 prop onto its button so a menu can render it (`render={<ComposerChip menu … />}`). With `readOnly` it
 shows the same words with no control, for a reader who may not change them. Plan is a row in
-[`ChatComposer`](/docs/components/composer)'s + menu; while it is on, a pressed chip after
-`ChatComposerAgent` says so and turns it off (mark it `data-composer-hold` so a resting card stays open). For what
-travels with the message, use the composer's own chips (`ChatComposerAttachments`' children).
+[`Composer`](/docs/components/composer)'s + menu; while it is on, a pressed chip after
+`ComposerAgent` says so and turns it off (mark it `data-composer-hold` so a resting card stays open). For what
+travels with the message, use the composer's own chips (`ComposerAttachments`' children).
 
 <ComponentPreview
   name="composerChip"
@@ -54,8 +54,8 @@ Off, on, a menu trigger, disabled, and read-only.
 
 ### Pasted
 
-A paste too long for the box (`ChatComposer`'s `onLongPaste`) is kept as an attachment: the
-`pasted` look, the size of a file chip in `ChatComposerAttachments`, reads "Pasted · 289 lines", or
+A paste too long for the box (`Composer`'s `onLongPaste`) is kept as an attachment: the
+`pasted` look, the size of a file chip in `ComposerAttachments`, reads "Pasted · 289 lines", or
 "Pasted · 6,166 characters" for one long line. A click previews it (`onClick`); × takes it off
 (`onRemove`). Its glyph sits in the one inline glyph box (C31).
 

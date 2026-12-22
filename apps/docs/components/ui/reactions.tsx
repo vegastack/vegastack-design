@@ -1,4 +1,4 @@
-// @vegastack reactions@0.186.0 sha256-qkO+J/42GInPRXUcnufHH//rqKn0wB7UVXn2L/3L4sM=
+// @vegastack reactions@0.187.0 sha256-5qhc421TfvBqbumvlIZu6znvjUr8FtQip/VhIXk0gWc=
 
 "use client";
 
@@ -310,6 +310,8 @@ export interface FeedbackChoicesProps {
   pending?: boolean;
   /** Why it didn't go through, in a line under the choices; the menu stays open. @default null */
   error?: string | null;
+  /** The reader has said the reply was bad: the thumbs-down is drawn on (`aria-pressed`). @default undefined */
+  pressed?: boolean;
   /** The thumbs-down's accessible name. @default "Bad response" */
   label?: string;
   /** Classes for the thumbs-down button. @default undefined */
@@ -319,24 +321,30 @@ export interface FeedbackChoicesProps {
 /**
  * `FeedbackChoices` — the thumbs-down under a reply and the menu it opens, in this order: Not
  * accurate, Didn't follow instructions, Too long, Other. Other continues in the same menu with
- * "What went wrong?", a note and Send (`RespondStep`). While it sends the menu is `aria-busy`; a
+ * "What went wrong?", a note and Send (`AnswerStep`). While it sends the menu is `aria-busy`; a
  * failure shows a line and keeps the menu open with what was typed.
  *
  * @example
  * <FeedbackChoices noteMaxLength={2000} onChoose={(choice, note) => sendFeedback(reply.id, choice, note)} />
  */
-export function FeedbackChoices(props: FeedbackChoicesProps) {
+export function FeedbackChoices({ className, ...props }: FeedbackChoicesProps) {
+  // On, it looks as a pressed `Toggle` does: it stands beside 👍 in a `ReplyRow`.
+  const look = cn(
+    "aria-pressed:bg-state-selected aria-pressed:text-foreground aria-pressed:**:[svg:not([data-icon-tone])]:text-foreground",
+    className,
+  );
   const [loaded, setLoaded] = React.useState(false);
   const button = (onClick?: () => void) => (
     <Button
       type="button"
       variant="ghost"
-      size="icon-xs"
+      size="icon-sm"
       aria-label={props.label ?? "Bad response"}
+      aria-pressed={props.pressed}
       aria-haspopup="menu"
       aria-expanded={loaded || undefined}
       data-slot="feedback-trigger"
-      className={props.className}
+      className={look}
       onClick={onClick}
     >
       <ThumbsDown aria-hidden="true" strokeWidth={1.5} />
@@ -345,7 +353,7 @@ export function FeedbackChoices(props: FeedbackChoicesProps) {
   if (!loaded) return button(() => setLoaded(true));
   return (
     <React.Suspense fallback={button()}>
-      <LazyFeedbackMenu {...props} />
+      <LazyFeedbackMenu {...props} className={look} />
     </React.Suspense>
   );
 }

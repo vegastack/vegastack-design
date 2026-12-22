@@ -1,4 +1,4 @@
-// @vegastack section-header@0.186.0 sha256-QxGrDe+K/oIaYE51jqyB9Mi6+TUXw+IUmXdn7JJs15k=
+// @vegastack section-header@0.186.0 sha256-/bA6UL1G44N2YkKu+s1+NpnXLcI7LRnb0ENYKe/SxW8=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -11,7 +11,7 @@ a contact's Open work, "Log activity" in its Activity — as a ghost `Button siz
 record's own verbs live in the page bar's ⋯, and its one primary on the `RecordHeader` title row.
 
 Deliberately NOT done here: no section wrapper, no folding and no frame. The host owns the
-`section` (name it with `titleId`), `RecordAsideSection` and `RecordPanelSection` own a rail's
+`section` (name it with `titleId`), `RecordDetailsSection` and `RecordPanelSection` own a rail's
 folding sections, and `BlockHeader` owns an embedded block's header.
 --- */
 

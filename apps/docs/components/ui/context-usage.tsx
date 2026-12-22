@@ -1,4 +1,4 @@
-// @vegastack context-usage@0.186.0 sha256-0wrjZlj85KwhcgTCxNvpCqzajPYNhIMdhEjh0jb74p0=
+// @vegastack context-usage@0.186.0 sha256-I/N9vO1GZBviYaF+YVjtZMocDIfQdoTKFkFiTvRnex8=
 
 "use client";
 
@@ -470,7 +470,7 @@ const ARC: Record<ContextRingTone, string> = {
 const OPEN_DELAY_MS = 150;
 
 /**
- * `ContextRing` — a still 10px ring and its share ("◔ 26%") for a chat composer's actions row (`ChatComposerActionsEnd`): muted
+ * `ContextRing` — a still 10px ring and its share ("◔ 26%") for a chat composer's actions row (`ComposerActionsEnd`): muted
  * track, foreground arc, primary from 75%, the warning ink from 90%. Hidden until measured. Hover or
  * focus opens `ContextUsage` after 150ms and a click toggles it; with `onOpen` the host opens its
  * own surface instead. When the share drops (a summary ran) it says the new share once.

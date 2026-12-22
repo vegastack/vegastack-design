@@ -1046,7 +1046,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "VegaStack agent harness DS1 Task D.4 (plan mode: plan card, effect pills, composer chips) — operator batch approval 12-11-2026 \"Agent harness\"",
-      "rationale": "Upstream ships no plan approval. Shares AskCard's shell (card, agent hexagon, stacking answers, announced settled line) over upstream button and textarea with our effect-pill, person-avatar and use-announcer; no patch."
+      "rationale": "Upstream ships no plan approval. Shares RequestCard's shell (card, agent hexagon, stacking answers, announced settled line) over upstream button and textarea with our effect-pill, person-avatar and use-announcer; no patch."
     },
     "text-spinner": {
       "disposition": "keep",
@@ -1331,7 +1331,7 @@
       "disposition": "keep",
       "family": "chat",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-7 (\"Approve, go dark to end\"; \"Take all recommendations\")",
-      "rationale": "Upstream ships no permission card. chat-request-card rebuilt on the server's answers: Allow once, Always allow and Block in two widths, Decline with a note through RespondStep; no patch."
+      "rationale": "Upstream ships no permission card. chat-request-card rebuilt on the server's answers: Allow once, Always allow and Block in two widths, Decline with a note through AnswerStep; no patch."
     },
     "source-mark": {
       "disposition": "keep",
@@ -1695,7 +1695,7 @@
       "disposition": "keep",
       "family": "overlay",
       "source": "Regent operator, 12-12-2026, catch-up plan DS-5 (\"Approve, go dark to end\"; \"Take all recommendations\"); renamed from respond (DS-2.9, decisions 55 and 78, API-64)",
-      "rationale": "Upstream ships no request answer surface. RespondMenu is the one filled Respond over upstream dropdown-menu (an answer per row with its line, ItemTitle + ItemDescription) and the responsive-dialog sheet at phone width; RespondStep continues an answer in place with upstream textarea, input, radio-group, the date-picker calendar and the people-picker list; AnswerPair is two upstream buttons; no patch."
+      "rationale": "Upstream ships no request answer surface. AnswerMenu is the one filled Respond over upstream dropdown-menu (an answer per row with its line, ItemTitle + ItemDescription) and the responsive-dialog sheet at phone width; AnswerStep continues an answer in place with upstream textarea, input, radio-group, the date-picker calendar and the people-picker list; AnswerPair is two upstream buttons; no patch."
     },
     "assistant-panel": {
       "disposition": "keep",
@@ -1772,7 +1772,7 @@
       "disposition": "keep",
       "family": "overlay",
       "source": "Operator-approved icon picker implementation plan, 6 October 2026; identity marks, L33 (operator, 15-12-2026: \"Map to icons\"); renamed from identity-mark-picker (DS-2.9, decisions 55 and 78, API-64)",
-      "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live IdentityMark preview; no emoji; no patch."
+      "rationale": "Upstream ships no identity picker. Icon + hue for a space, project or team mark, on the shared picker-panel grid with a live PlaceIcon preview; no emoji; no patch."
     },
     "record-details": {
       "disposition": "keep",
@@ -1835,7 +1835,7 @@
     "top-bar-client": {
       "disposition": "keep",
       "family": "internal",
-      "source": "internal part of global-bar (the search and Ask triggers, which print the platform's shortcut through use-platform) apart so GlobalBar stays server-safe. Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"; renamed from global-bar-client (DS-2.9, API-64)"
+      "source": "internal part of global-bar (the search and Ask triggers, which print the platform's shortcut through use-platform) apart so TopBar stays server-safe. Regent Layout v2 P0 (`.vegastack/plans/layout-v2/00-plan.md` D1, D2, D9 in the Regent web app) — operator approval 17-11-2026 \"Okay, the plan looks good to me, as we shared in the design artifact.\"; renamed from global-bar-client (DS-2.9, API-64)"
     },
     "work-chip": {
       "disposition": "keep",

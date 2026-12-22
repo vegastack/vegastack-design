@@ -655,7 +655,7 @@
 /* ---------------------------------------------------------------------------------------------
  * glyph-box + inline-glyph — the one glyph box beside a label: every kind of `InlineChip` in
  * running text (`glyph-box inline-glyph`), and the leading glyph of every chip that lays out as a
- * flex row (`glyph-box` alone: ChatChip, ComposerChip, FileChip, RecordChip, StatusChip,
+ * flex row (`glyph-box` alone: WorkChip, ComposerChip, FileChip, RecordChip, StatusChip,
  * ToolCallChip, SourceMark), where the row's own centre line is the label's cap-height centre in
  * Geist (within 0.1px). One anatomy for every kind (operator, 16-12-2026: "consistent through all
  * mention types"):
@@ -2622,7 +2622,8 @@
  * (tooling/contrast-check.mjs §9b), so secondary text is `text-glass-ink-muted`, never
  * `text-muted-foreground`. Its edge is `border-glass-edge` on the side that meets the page. Solid
  * under Reduce Transparency and Increase Contrast, where the browser has no blur, and in forced
- * colours. Never on a page, a card, a dialog or a menu, and never on desktop-width chrome.
+ * colours. Never on a page, a card, a dialog or a menu; at desktop width only a
+ * thread's jump button wears it (operator, chat polish, 22-12-2026).
  * ------------------------------------------------------------------------------------------- */
 @utility surface-chrome {
   background-color: var(--glass-solid);
@@ -2645,14 +2646,75 @@
   }
 }
 
-/* What lifts a floating piece of phone chrome off the page (S6): the hairline edge, the light on its
- * top edge and one soft drop. Beside `surface-chrome` on a circle or a capsule, never on a bar that
+/* `chrome-lift` with the hairline edge drawn in: what lifts the phone top bar's circle and capsule off
+ * the page (S6). Beside `surface-chrome` on a circle or a capsule, never on a bar that
  * meets the screen's edge (that takes `border-glass-edge` on one side). */
 @utility chrome-float {
   box-shadow:
     0 0 0 var(--glass-edge-width) var(--glass-edge),
     inset 0 var(--glass-edge-width) 0 var(--glass-highlight),
     0 8px 24px -8px var(--glass-shadow);
+}
+
+/* The lift of a floating piece of `surface-chrome`: the light along its top edge and a soft drop. */
+@utility chrome-lift {
+  box-shadow:
+    inset 0 var(--glass-edge-width) 0 var(--glass-highlight),
+    0 calc(var(--spacing) * 2) calc(var(--spacing) * 6)
+      calc(var(--spacing) * -2) var(--glass-shadow);
+
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The chat composer where it floats over its conversation (operator, 22-12-2026, from the phone
+ * app's glass): `composer-glass:` holds in a window under 640px, and in a composer whose own width
+ * (its `composer-root` container) is under 24rem, such as a side panel on a wide screen. It outranks
+ * the card's focus and hover fills, which are written for the solid card.
+ *
+ * `composer-veil` lies behind a docked composer (`ComposerDock`): the ground it stands on, solid
+ * under the card and the row below it, so nothing shows through behind small print. On a wide
+ * screen it fades in over 12px above the solid card; behind the glass it rises over 24px and is
+ * thinner under the card, with a light blur, so the text nears, softens and is gone.
+ * ------------------------------------------------------------------------------------------- */
+@custom-variant composer-glass {
+  @media (width < 40rem) {
+    &&& {
+      @slot;
+    }
+  }
+  @container composer-root (width < 24rem) {
+    &&& {
+      @slot;
+    }
+  }
+}
+
+@utility composer-veil {
+  background-color: var(--composer-ground, var(--background));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 calc(var(--spacing) * 3)
+  );
+
+  @variant composer-glass {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgb(0 0 0 / 45%) calc(var(--spacing) * 6),
+      #000 calc(100% - var(--spacing) * 10)
+    );
+    backdrop-filter: blur(calc(var(--glass-blur) / 6));
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    &&&& {
+      backdrop-filter: none;
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------

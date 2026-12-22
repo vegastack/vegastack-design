@@ -1,4 +1,4 @@
-// @vegastack reactions@0.186.0 sha256-qkO+J/42GInPRXUcnufHH//rqKn0wB7UVXn2L/3L4sM=
+// @vegastack reactions@0.187.0 sha256-5qhc421TfvBqbumvlIZu6znvjUr8FtQip/VhIXk0gWc=
 
 "use client";
 
@@ -63,6 +63,7 @@ export function FeedbackMenu({
   pending = false,
   error,
   label = "Bad response",
+  pressed,
   className,
 }: FeedbackChoicesProps) {
   // It mounts when the thumbs-down is first pressed, so it starts open.
@@ -109,8 +110,9 @@ export function FeedbackMenu({
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
             aria-label={label}
+            aria-pressed={pressed}
             data-slot="feedback-trigger"
             className={className}
           />
