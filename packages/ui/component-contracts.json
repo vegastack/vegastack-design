@@ -11991,6 +11991,24 @@
             "status": "not-applicable",
             "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
           }
+        },
+        {
+          "name": "ComposerDock",
+          "kind": "component",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
+        },
+        {
+          "name": "ComposerDockProps",
+          "kind": "interface",
+          "source": "packages/ui/registry/ui/composer.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -12105,7 +12123,8 @@
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
         "@vegastack/typing-placeholder",
-        "@vegastack/dropdown-menu"
+        "@vegastack/dropdown-menu",
+        "@vegastack/use-announcer"
       ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
@@ -12157,6 +12176,19 @@
             {
               "name": "data-variant",
               "values": []
+            },
+            {
+              "name": "data-voice",
+              "values": [""]
+            }
+          ],
+          "cssVariables": []
+        },
+        "ComposerDock": {
+          "attributes": [
+            {
+              "name": "data-slot",
+              "values": ["composer-dock", "composer-veil"]
             }
           ],
           "cssVariables": []
@@ -12229,8 +12261,12 @@
         "ComposerActions": {
           "attributes": [
             {
+              "name": "data-rest-keep",
+              "values": [""]
+            },
+            {
               "name": "data-slot",
-              "values": ["composer-actions"]
+              "values": ["composer-actions", "composer-mic-cancel"]
             }
           ],
           "cssVariables": []
@@ -12321,7 +12357,7 @@
               "values": []
             }
           ],
-          "cssVariables": ["--mic-level"]
+          "cssVariables": []
         }
       },
       "invariants": [

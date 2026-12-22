@@ -104,8 +104,8 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
 - A picture on a space, project, collection or product is `Cover` (`shape` `tile · band`, `src`, `hue`
   - `seed`, `art`): one crop, no words on it, no hover movement.
 - Glass is only for floating chrome. Desktop windows use `surface-glass`; the phone-width
-  bottom bar and what floats beside it, and a thread's jump button at every width, use
-  `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
+  bottom bar and what floats beside it, the chat composer there, and a thread's jump button at every
+  width, use `surface-chrome` (`text-glass-ink`, `text-glass-ink-muted`);
   a web page never uses a `backdrop-blur-*` "glass".
 - Content under a floating header fades: `scroll-edge-t` (sideways strips: `scroll-edge-x`). Never a
   hard line under a header.
@@ -139,7 +139,8 @@ mesh · daylight · dots` are still, for a main page's header through `PageHeade
   `RecordChanges`, `MediaGroup`. An agent message may open with `Illustration`
   (`thread-brief · thread-result · thread-question`).
 - **The composer:** `Composer` with `target={agent}` preselected in the @ picker and `ComposerMeta`
-  (agent, model, scope) in a quiet row under the field. No agent chrome above the field. A hero
+  (agent, model, scope) in a quiet row under the field, both in a `ComposerDock` with
+  `ThreadJumpToLatest` at the scroller's foot. No agent chrome above the field. A hero
   input cycles examples with `typePlaceholder examples` (MOT-18).
 - **Spaces and projects:** `PlaceCard` (with `onJoin` for one you can join) in a grid, `PlaceTree` in
   the Spaces column, `PlaceChip` for where an item lives, `ProjectRing` for a project. Updates are

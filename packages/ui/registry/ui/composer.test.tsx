@@ -13,11 +13,13 @@ import {
   ComposerAgent,
   ComposerInput,
   ComposerMentionButton,
+  ComposerMic,
   ComposerNotice,
   ComposerQuote,
   ComposerSubmit,
   type ComposerHandle,
   type ComposerInputProps,
+  type ComposerMicProps,
   type ComposerProps,
 } from "./composer";
 import { ComposerChip } from "./composer-chip";
@@ -669,4 +671,73 @@ test("the handle never types a second @: pressed again it closes the menu, and t
   handle.current!.openMentionMenu();
   await vi.waitFor(() => expect(menu()).not.toBeNull());
   expect(box().element().textContent).toBe("@");
+});
+
+/** A host's dictation: `state` as its engine moves it, and a stop the test ends itself. */
+function Speaking({ onSubmit }: { onSubmit: (text: string) => void }) {
+  const [state, setState] = React.useState<ComposerMicProps["state"]>("idle");
+  const box = React.useRef<ComposerHandle>(null);
+  dictation = { box, setState };
+  return (
+    <Composer onSubmit={onSubmit} handleRef={box}>
+      <ComposerInput />
+      <ComposerActions>
+        <ComposerActionsEnd>
+          <ComposerMic
+            state={state}
+            onToggle={() =>
+              setState((was) => (was === "idle" ? "listening" : "stopping"))
+            }
+            onCancel={() => setState("stopping")}
+          />
+          <ComposerSubmit />
+        </ComposerActionsEnd>
+      </ComposerActions>
+    </Composer>
+  );
+}
+let dictation: {
+  box: React.RefObject<ComposerHandle | null>;
+  setState: (state: ComposerMicProps["state"]) => void;
+};
+
+test("✕ while speaking takes back only what was said, late words too", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(<Speaking onSubmit={onSubmit} />);
+  await typeInto("Typed before");
+  await screen.getByRole("button", { name: "Speak" }).click();
+  dictation.box.current!.commitInterim("said one");
+  dictation.box.current!.setInterim("said two");
+  await vi.waitFor(() =>
+    expect(box().element().textContent).toBe("Typed before said one said two"),
+  );
+  await screen.getByRole("button", { name: "Discard what you said" }).click();
+  // The engine's last words land after the ✕.
+  dictation.box.current!.commitInterim("said late");
+  dictation.setState("idle");
+  await vi.waitFor(() =>
+    expect(box().element().textContent).toBe("Typed before"),
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Speak" }))
+    .toBeInTheDocument();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("Send while speaking sends once, with the last words in", async () => {
+  const onSubmit = vi.fn();
+  const screen = await render(<Speaking onSubmit={onSubmit} />);
+  await typeInto("Hello");
+  await screen.getByRole("button", { name: "Speak" }).click();
+  dictation.box.current!.setInterim("there");
+  await screen.getByRole("button", { name: "Send" }).click();
+  // A second Enter while the words settle is not a second message.
+  await userEvent.keyboard("{Enter}");
+  expect(onSubmit).not.toHaveBeenCalled();
+  dictation.box.current!.commitInterim("there");
+  dictation.setState("idle");
+  await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  expect(onSubmit.mock.calls[0]![0]).toBe("Hello there");
+  await expect.element(box()).toHaveTextContent("");
+  expect(onSubmit).toHaveBeenCalledTimes(1);
 });

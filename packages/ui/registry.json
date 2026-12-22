@@ -20186,7 +20186,8 @@
         "@vegastack/file-tile",
         "@vegastack/person-hover-card",
         "@vegastack/tile-overlay",
-        "@vegastack/typing-placeholder"
+        "@vegastack/typing-placeholder",
+        "@vegastack/use-announcer"
       ],
       "files": [
         {

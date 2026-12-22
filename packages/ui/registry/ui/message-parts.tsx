@@ -683,7 +683,7 @@ export function ReplyRow({
       aria-label={label}
       aria-busy={pending || undefined}
       className={cn(
-        "mt-1.5 flex min-h-7 min-w-0 items-center gap-1 text-muted-foreground",
+        "mt-1.5 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1 text-muted-foreground",
         align === "end" ? "-me-1.5 justify-end" : "-ms-1.5",
         ONE_ACTION,
         reveal === "hover" && [REVEAL_ON_HOVER, REVEAL_ON_REPLY_HOVER],

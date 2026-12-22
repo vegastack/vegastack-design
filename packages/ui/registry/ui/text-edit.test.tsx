@@ -2942,10 +2942,10 @@ test("dictation: words not yet settled are never sent, saved or undone; settled 
   handleRef.current!.setInterim("wor");
   const interim = () =>
     box.element().querySelector<HTMLElement>('[data-slot="text-edit-interim"]');
-  await vi.waitFor(() => expect(interim()?.textContent).toBe("wor"));
+  await vi.waitFor(() => expect(interim()?.textContent).toBe(" wor"));
   expect(interim()!.className).toContain("italic");
   handleRef.current!.setInterim("world is");
-  await vi.waitFor(() => expect(interim()?.textContent).toBe("world is"));
+  await vi.waitFor(() => expect(interim()?.textContent).toBe(" world is"));
   // A send while they show carries only what is settled.
   box.element().dispatchEvent(
     new KeyboardEvent("keydown", {

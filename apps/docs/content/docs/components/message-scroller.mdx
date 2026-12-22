@@ -425,10 +425,9 @@ accepts custom `children` in place of the default arrow. It defaults to `ghost` 
 glass of `surface-chrome`, so it reads over any message in both themes; a `variant` with a fill of its
 own replaces the glass. With Reduce Transparency or Increase Contrast on, it is solid.
 
-It stands centred, 8px over the frame's end. When the page itself scrolls and the composer is sticky
-inside the viewport, put the button in the composer's wrapper with
-`data-[direction=end]:bottom-full data-[direction=end]:mb-2`, so it stays 8px over the composer
-however tall that grows. It goes once the list is at its end, so it never covers the last line.
+It stands centred, 8px over the frame's end. With a composer over the thread's foot, put the button in
+its [`ComposerDock`](/docs/components/composer#over-its-thread): it stays 8px over the composer however
+tall that grows. It goes once the list is at its end, so it never covers the last line.
 
 <ComponentPreview
   name="messageScrollerButtonVariants"

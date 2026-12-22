@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   AtSign,
   Clock,
@@ -22,6 +28,7 @@ import {
   ComposerActionsStart,
   ComposerAddButton,
   ComposerAttachments,
+  ComposerDock,
   ComposerInput,
   ComposerMeta,
   ComposerMetaButton,
@@ -62,7 +69,20 @@ import {
 } from "@/components/ui/record-chip";
 import type { TextEditMentions } from "@/components/ui/text-edit";
 import type { Agent as AgentRecord } from "@/components/ui/person-hover-card";
-import { ThreadMessage } from "@/components/ui/thread-message";
+import { MarkdownView } from "@/components/ui/markdown-view";
+import { ReplyRow } from "@/components/ui/message-parts";
+import {
+  MessageScroller,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller";
+import { Toggle } from "@/components/ui/toggle";
+import {
+  ThreadJumpToLatest,
+  ThreadMessage,
+} from "@/components/ui/thread-message";
 
 const mentions: TextEditMentions = {
   kinds: [
@@ -1266,6 +1286,187 @@ export function composerAsk(): ReactNode {
           </ComposerActions>
         </ChatComposer>
       </div>
+    </Wrapper>
+  );
+}
+
+/** An invented thread, long enough to run behind the composer at every size. */
+const TALK: readonly { from: "you" | "agent"; text: string; time: string }[] = [
+  {
+    from: "you",
+    text: "Is the 12% discount on Q-212 safe?",
+    time: "09:12",
+  },
+  {
+    from: "agent",
+    text: "Yes. After 12% off the margin is **21.4%**, above the 18% floor, so the quote can go out as it is.\n\n- Line 2 uses the ₹1,980 Priya agreed on the call, not the ₹2,040 in Price list v7.\n- The 24 Halo pendants keep their volume price.\n- Line 7 has no driver on it yet.",
+    time: "09:13",
+  },
+  { from: "you", text: "What if Rohit asks for 15%?", time: "09:20" },
+  {
+    from: "agent",
+    text: "It still clears the floor, at **18.6%**, but only while the pendants stay at 24. Below 20 they lose the volume price and the margin drops to 16.9%.\n\nIf he pushes, offer free delivery to the Pune site instead: it costs ₹4,200 and keeps the margin where it is.",
+    time: "09:21",
+  },
+  {
+    from: "you",
+    text: "Add the driver to line 7 and compare it with the lobby schedule.",
+    time: "09:34",
+  },
+  {
+    from: "agent",
+    text: "Done. Line 7 now carries the dimmable driver at ₹640 each. Three things differ from the lobby schedule:\n\n1. The schedule lists 26 pendants, the quote 24. The two extra are over the reception desk.\n2. The corridor downlights are 3000 K in the schedule and 4000 K here.\n3. The east wall has no wall washers in the quote.\n\nI left the counts alone. Tell me which of the three to change and I'll revise the quote and note it in the history.",
+    time: "09:36",
+  },
+];
+
+/** The host's side of dictation, played: words arrive, settle, and stop takes a moment. */
+function usePlayedVoice(box: RefObject<ComposerHandle | null>) {
+  const [state, setState] = useState<ComposerMicProps["state"]>("idle");
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const at = (ms: number, run: () => void) =>
+    timers.current.push(setTimeout(run, ms));
+  const quiet = () => timers.current.splice(0).forEach(clearTimeout);
+  useEffect(() => quiet, []);
+  return {
+    state,
+    level: useFakeLevel(state === "listening"),
+    onToggle: () => {
+      quiet();
+      if (state !== "idle") {
+        setState("stopping");
+        at(500, () => setState("idle"));
+        return;
+      }
+      setState("connecting");
+      at(400, () => setState("listening"));
+      at(4400, () => box.current?.setInterim("Change the corridor to"));
+      at(5600, () =>
+        box.current?.commitInterim("Change the corridor to 3000 K"),
+      );
+      at(6800, () => box.current?.setInterim("and add the two"));
+    },
+    onCancel: () => {
+      quiet();
+      setState("idle");
+    },
+  };
+}
+
+/**
+ * The composer over its thread, as a page lays it out: docked at the scroller's foot, the messages
+ * fading out behind it, ↓ 8px above it. Under 640px, and in a narrow panel, it is glass. Turn on what
+ * it holds; the mic plays a phrase.
+ */
+export function composerThread(): ReactNode {
+  function Demo(): ReactNode {
+    const box = useRef<ComposerHandle>(null);
+    const mic = usePlayedVoice(box);
+    const [on, setOn] = useState<Record<string, boolean>>({});
+    const [sent, setSent] = useState<{ id: number; text: string }[]>([]);
+    const turn = (key: string) => (
+      <Toggle
+        key={key}
+        size="sm"
+        variant="outline"
+        pressed={on[key] ?? false}
+        onPressedChange={(next) => setOn((was) => ({ ...was, [key]: next }))}
+      >
+        {key}
+      </Toggle>
+    );
+    return (
+      <div className="flex w-full flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          {["Quote", "Files", "Answering", "New messages"].map(turn)}
+        </div>
+        <MessageScrollerProvider defaultScrollPosition="end" autoScroll>
+          <MessageScroller
+            data-demo="composer-thread"
+            className="h-160 rounded-block border border-border bg-background"
+          >
+            <MessageScrollerViewport
+              aria-label="Thread with Quote check"
+              className="scroll-fade-none"
+            >
+              <MessageScrollerContent className="mx-auto w-full max-w-180 gap-0 px-4 pt-4 *:last:mb-6">
+                {TALK.map((turn, index) => (
+                  <MessageScrollerItem
+                    key={turn.time}
+                    messageId={turn.time}
+                    className={`-mx-1.5 mt-10 px-1.5 first:mt-0 ${
+                      turn.from === "agent" && index < TALK.length - 1
+                        ? "-mb-8.5"
+                        : ""
+                    }`}
+                  >
+                    {turn.from === "you" ? (
+                      <ThreadMessage text={turn.text} time={turn.time} />
+                    ) : (
+                      <div className="group/thread-reply">
+                        <MarkdownView className="text-[length:var(--text-chat,0.9375rem)] leading-[var(--text-chat--line-height,1.5rem)] [&_p]:my-3 [&>:first-child]:mt-0">
+                          {turn.text}
+                        </MarkdownView>
+                        <ReplyRow
+                          reveal={index < TALK.length - 1 ? "hover" : "always"}
+                          text={turn.text}
+                          onRetry={() => {}}
+                          onRate={() => {}}
+                          time={turn.time}
+                        />
+                      </div>
+                    )}
+                  </MessageScrollerItem>
+                ))}
+                {sent.map((message) => (
+                  <MessageScrollerItem
+                    key={message.id}
+                    messageId={String(message.id)}
+                    className="-mx-1.5 mt-10 px-1.5"
+                  >
+                    <ThreadMessage text={message.text} time="09:41" />
+                  </MessageScrollerItem>
+                ))}
+              </MessageScrollerContent>
+              <ComposerDock className="mx-auto w-full max-w-184">
+                <ThreadJumpToLatest count={on["New messages"] ? 2 : 0} />
+                <Composer
+                  handleRef={box}
+                  restPlaceholder="Reply to Quote check"
+                  placeholder="Reply to Quote check"
+                  note="AI can make mistakes"
+                  state={on.Answering ? "running" : "idle"}
+                  onStop={() => setOn((was) => ({ ...was, Answering: false }))}
+                  attachments={on.Files ? FILES : undefined}
+                  onRemoveAttachment={() =>
+                    setOn((was) => ({ ...was, Files: false }))
+                  }
+                  onSubmit={(text) =>
+                    setSent((list) => [...list, { id: Date.now(), text }])
+                  }
+                  quote={
+                    on.Quote ? (
+                      <ComposerQuote
+                        author="Quote check"
+                        text="The schedule lists 26 pendants, the quote 24. The two extra are over the reception desk. The corridor downlights are 3000 K in the schedule and 4000 K here. The east wall has no wall washers in the quote."
+                        onRemove={() =>
+                          setOn((was) => ({ ...was, Quote: false }))
+                        }
+                      />
+                    ) : null
+                  }
+                  mic={<ComposerMic {...mic} />}
+                />
+              </ComposerDock>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>
+      </div>
+    );
+  }
+  return (
+    <Wrapper className="items-stretch">
+      <Demo />
     </Wrapper>
   );
 }

@@ -120,6 +120,26 @@ which `CommentComposer` uses too.
   file="components/preview/composer.tsx"
 />
 
+### Over its thread
+
+`ComposerDock` stands the composer at the foot of the scroller, over the messages, which fade out
+behind it, with the scroller's ↓ button 8px above it: the button moves with the card as it grows, and a reader at the end stays there. `MessageScrollerContent` leaves
+its height free at its end; for more room above it, give the last message a bottom margin, never the
+content a bottom padding. Put
+it after the messages, inside what scrolls, and give the gap around the card as its padding, so
+nothing shows beside or under it. `ground` is the colour the thread scrolls on, when that is not the
+page's.
+
+In a window under 640px, and in a composer narrower than 24rem (a side panel on a wide screen), the
+`chat` composer is glass: the shared `surface-chrome` with its thin edge, at rest and open, in the
+glass inks that hold 4.5:1 over any content. From 640px it is the solid card. With Reduce
+Transparency or Increase Contrast on, it is solid everywhere.
+
+<ComponentPreview
+  name="composerThread"
+  file="components/preview/composer.tsx"
+/>
+
 ### Send hand-off
 
 `onSent({ text, rect })` fires once per send, as the box empties, with the card's rect. Render the
@@ -163,8 +183,7 @@ caret and the draft never move.
 There is no agent tag in the card. Pass the thread's agent as `target`: typing `@` (or
 `ComposerMentionButton`) lists it first among the agents, whenever the query is empty or in its
 name. Agent, model and scope sit in `ComposerMeta`, a quiet row of muted 12px words 6px under the card, 24px on
-one line. `note` stands at its start, in line with the text in the card ("AI can make mistakes"); the rest stand at its end, apart by a middle dot, and drop to a second line when
-both can't fit: `agent` (a picker's trigger, a `ComposerMetaButton`, which
+one line. `note` stands at its start, in line with the text in the card ("AI can make mistakes"); the rest stand at its end, apart by a middle dot, and on a narrow card the model's name shortens first, so the row stays one line: `agent` (a picker's trigger, a `ComposerMetaButton`, which
 opens the agents with the current one checked; the `target`'s name as text when none is given, nothing with `agent={null}`),
 `model` (a `ModelEffortMenu` with `className="h-6 px-1.5"`) and `scope` (what the thread is about).
 Give it as a direct part of `Composer` (the root can't see into your own component); it draws under the card, at rest too. Show it only to
@@ -395,12 +414,22 @@ const composer = useRef<ComposerHandle>(null);
 
 ### Dictation
 
-`ComposerMic` is the small mic, in `ComposerActionsEnd` just before `ComposerSubmit`. It
-draws and never captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`,
-`stopping`) and passes the latest sound `level` (0 to 1). While it listens it is a stop square on the
-destructive colour with two soft rings at 11% and 23% of the button, spread by the level and gone at
-silence; it never draws bars. The rings follow the level through a short transition, never a loop,
-so with reduced motion they change without it. A listening mic stays in reach when the card rests.
+`ComposerMic` is the mic, in `ComposerActionsEnd` just before `ComposerSubmit`. It draws and never
+captures audio: the host records, moves `state` (`idle`, `connecting`, `listening`, `stopping`) and
+passes the latest sound `level` (0 to 1).
+
+While it listens the composer keeps the shape it had. The resting capsule stays 48px: + becomes ✕, a
+line of dots that rise into bars with the voice fills the middle, the mic becomes a stop square and
+Send stays bright. Once there are words it is the card, with the words above that row. The line has a
+fixed room, so nothing beside it shifts; it is still under reduced motion.
+
+- **✕** takes back what was said since the mic opened, words that settle afterwards included. What was
+  typed, before or meanwhile, stays. It calls `onCancel`: let go of the microphone there. Without
+  `onCancel` it calls `onToggle`.
+- **Stop** calls `onToggle` and keeps the words.
+- **Send** (Enter too) calls `onToggle`, waits for `idle`, and sends once, with the last words in. If
+  words on screen never settled, nothing is sent and the text stays.
+
 An error is the host's toast; the mic goes back to `idle`.
 
 The words go in through `handleRef`:
@@ -419,7 +448,12 @@ const composer = useRef<ComposerHandle>(null);
   <ComposerInput placeholder="Ask William anything…" />
   <ComposerActions>
     <ComposerActionsEnd>
-      <ComposerMic state={mic.state} level={mic.level} onToggle={mic.toggle} />
+      <ComposerMic
+        state={mic.state}
+        level={mic.level}
+        onToggle={mic.toggle}
+        onCancel={mic.cancel}
+      />
       <ComposerSubmit />
     </ComposerActionsEnd>
   </ComposerActions>
@@ -568,6 +602,11 @@ hint invites adding to the work).
   name="ComposerQuoteProps"
 />
 
+<ApiTable
+  path="../../packages/ui/registry/ui/composer.tsx"
+  name="ComposerDockProps"
+/>
+
 ## Accessibility
 
 - `ComposerQuote` is a group named "Quote from …" (`labels.quote`) around a `blockquote`; its ✕ is a
@@ -581,7 +620,8 @@ hint invites adding to the work).
 - Send, Stop and + are named buttons in the Tab order with a tooltip each; Send's name follows its
   face ("Send", "Sending", "Stop", "Stopping"), and Sending is `aria-busy`.
 - The mic is a button named "Speak", then "Stop" while it listens (`aria-pressed`); connecting and
-  stopping are `aria-busy`. Words not yet settled are drawn, not text: a screen reader reads what
+  stopping are `aria-busy`. "Listening" is said once as it starts; ✕ is named "Discard what you
+  said"; the sound line is hidden. Words not yet settled are drawn, not text: a screen reader reads what
   is settled.
 - Each attachment tile is in the Tab order, named by its file ("Q-212 revised.pdf", with "62%" while
   it uploads or its error); its ✕ is named "Remove Q-212 revised.pdf" and Try again "Try Q-212

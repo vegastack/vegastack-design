@@ -686,6 +686,13 @@ export interface TextEditHandle {
   commitInterim: (text: string) => void;
   /** Dictation stopped or failed: remove the unsettled words and insert nothing. */
   clearInterim: () => void;
+  /** Dictation starts: `discardDictation` takes back what `commitInterim` writes from here on. */
+  beginDictation: () => void;
+  /**
+   * Dictation thrown away: remove every word it wrote since `beginDictation`, the unsettled ones
+   * too, as one undo step. What was typed, before or meanwhile, stays.
+   */
+  discardDictation: () => void;
 }
 
 /** Who this viewer is to collaborators: their caret, selection and name label wear it. */
@@ -2562,6 +2569,16 @@ export function TextEdit(props: TextEditProps) {
         if (editorHandle.current && readyRef.current)
           editorHandle.current.clearInterim();
         else pendingDictationRef.current.push({ kind: "clear" });
+      },
+      beginDictation: () => {
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.beginDictation();
+      },
+      discardDictation: () => {
+        if (editorHandle.current && readyRef.current)
+          editorHandle.current.discardDictation();
+        // Nothing said has reached the editor yet.
+        else pendingDictationRef.current = [];
       },
     }),
     // `activate` reads only refs and stable setters.

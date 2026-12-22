@@ -974,7 +974,8 @@ export function SuggestionMenu({
           : cn(
               SURFACE,
               // Never wider than the window less its 8px edge gaps.
-              lg ? "w-80 max-w-[calc(100vw-1rem)]" : "w-64",
+              "max-w-[calc(100vw-1rem)]",
+              lg ? "w-80" : "w-64",
               "data-loading:overflow-hidden",
               className,
             )
@@ -1134,7 +1135,11 @@ export function SuggestionMenu({
           style={{ position: "fixed" }}
           onMouseDown={(event) => event.preventDefault()}
           onMouseEnter={settle}
-          className={cn(SURFACE, lg ? "w-80 max-w-[calc(100vw-1rem)]" : "w-64")}
+          className={cn(
+            SURFACE,
+            "max-w-[calc(100vw-1rem)]",
+            lg ? "w-80" : "w-64",
+          )}
         >
           {subRows}
         </div>

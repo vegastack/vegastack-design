@@ -3316,6 +3316,22 @@ type InterimMeta = { set: string | null };
 
 const INTERIM_KEY = new PluginKey<InterimState>("textEditInterim");
 
+/** The space dictated words need when the text before `pos` doesn't end in one. */
+function gapBefore(doc: PMNode, pos: number, text: string): string {
+  const $pos = doc.resolve(pos);
+  const before =
+    $pos.parent.inlineContent && $pos.parentOffset > 0
+      ? doc.textBetween(pos - 1, pos, undefined, "\uFFFC")
+      : "";
+  return before && !/\s$/.test(before) && !/^\s/.test(text) ? " " : "";
+}
+
+/** What dictation has written since it began (`TextEditHandle.beginDictation`), to take back whole. */
+type Said = readonly { from: number; to: number }[];
+type SaidMeta = { begin: true } | { add: { from: number; to: number } };
+
+const SAID_KEY = new PluginKey<Said>("textEditSaid");
+
 /**
  * Dictation's unsettled words (`TextEditHandle.setInterim`): a widget decoration in plugin state,
  * so they are never in the document, its Markdown, a send or the undo history. The first words pin
@@ -3326,6 +3342,26 @@ const Interim = Extension.create({
   name: "textEditInterim",
   addProseMirrorPlugins() {
     return [
+      // The settled words' places, mapped through every edit; typed text beside them stays out.
+      new Plugin<Said>({
+        key: SAID_KEY,
+        state: {
+          init: () => [],
+          apply(tr, value) {
+            const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
+            if (meta && "begin" in meta) return [];
+            const kept = tr.docChanged
+              ? value
+                  .map(({ from, to }) => ({
+                    from: tr.mapping.map(from, 1),
+                    to: tr.mapping.map(to, -1),
+                  }))
+                  .filter(({ from, to }) => from < to)
+              : value;
+            return meta ? [...kept, meta.add] : kept;
+          },
+        },
+      }),
       new Plugin<InterimState>({
         key: INTERIM_KEY,
         state: {
@@ -3366,12 +3402,12 @@ const Interim = Extension.create({
                   const span = document.createElement("span");
                   span.className = "italic text-muted-foreground";
                   span.dataset.slot = "text-edit-interim";
-                  span.textContent = interim.text;
+                  span.textContent = `${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`;
                   return span;
                 },
                 {
                   // Drawn again when the words change; the caret sits after them.
-                  key: `interim:${interim.text}`,
+                  key: `interim:${gapBefore(state.doc, interim.pos, interim.text)}${interim.text}`,
                   side: -1,
                   marks: [],
                   ignoreSelection: true,
@@ -3407,18 +3443,35 @@ function commitInterimIn(editor: Editor, text: string) {
     set: null,
   } satisfies InterimMeta);
   if (text) {
-    const $pos = state.doc.resolve(pos);
-    const before =
-      $pos.parent.inlineContent && $pos.parentOffset > 0
-        ? state.doc.textBetween(pos - 1, pos, undefined, "\uFFFC")
-        : "";
-    const words =
-      before && !/\s$/.test(before) && !/^\s/.test(text) ? ` ${text}` : text;
+    const words = `${gapBefore(state.doc, pos, text)}${text}`;
     tr.insertText(words, pos);
     tr.setSelection(TextSelection.create(tr.doc, pos + words.length));
+    tr.setMeta(SAID_KEY, {
+      add: { from: pos, to: pos + words.length },
+    } satisfies SaidMeta);
   }
   // Its own undo step (ProseMirror's and a shared document's), never merged with what was typed
   // or settled around it.
+  dispatchOwnStep(editor.view, tr.scrollIntoView());
+}
+
+/** Dictation starts: what it writes from here on is what `discardDictationIn` takes back. */
+function beginDictationIn(editor: Editor) {
+  editor.view.dispatch(
+    editor.state.tr
+      .setMeta(SAID_KEY, { begin: true } satisfies SaidMeta)
+      .setMeta("addToHistory", false),
+  );
+}
+
+/** Take back every word dictation wrote since it began, unsettled ones too; what was typed stays. */
+function discardDictationIn(editor: Editor) {
+  const tr = editor.state.tr.setMeta(INTERIM_KEY, {
+    set: null,
+  } satisfies InterimMeta);
+  for (const { from, to } of SAID_KEY.getState(editor.state) ?? [])
+    tr.delete(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
+  tr.setMeta(SAID_KEY, { begin: true } satisfies SaidMeta);
   dispatchOwnStep(editor.view, tr.scrollIntoView());
 }
 
@@ -15320,6 +15373,14 @@ export function TextEditEditor({
       clearInterim: () => {
         const ed = editorRef.current;
         if (ed && !ed.isDestroyed) setInterimIn(ed, null);
+      },
+      beginDictation: () => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) beginDictationIn(ed);
+      },
+      discardDictation: () => {
+        const ed = editorRef.current;
+        if (ed && !ed.isDestroyed) discardDictationIn(ed);
       },
       pulseAnnotation: (id: string) => {
         const ed = editorRef.current;
