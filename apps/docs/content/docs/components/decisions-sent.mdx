@@ -39,6 +39,17 @@ The rows sit under the message they belong to, quieter than its text; an unsure 
   file="components/preview/decisions-sent.tsx"
 />
 
+### While it can still change
+
+`onSelect` makes each phrase a button with its value dotted. It gets the decision's `id` and the
+button, so the picker opens under the phrase. Leave it out once the agent has read the decisions: the
+rows are plain words again.
+
+<ComponentPreview
+  name="decisionsSentSelect"
+  file="components/preview/decisions-sent.tsx"
+/>
+
 ## API Reference
 
 <ApiTable
@@ -49,6 +60,7 @@ The rows sit under the message they belong to, quieter than its text; an unsure 
 ## Accessibility
 
 - It is a list; glyphs are decorative.
+- With `onSelect`, each phrase is a button that says it opens a dialog; "you chose" stays outside its name.
 
 <StatesTested name="decisions-sent" />
 
