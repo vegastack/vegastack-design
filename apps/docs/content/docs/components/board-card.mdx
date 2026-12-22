@@ -129,6 +129,12 @@ makes the tick a control — without it the tick is read-only.
 `status` puts your status control in the tick's place — the same Status menu your list rows use
 (a `StatusIcon` trigger: click opens the menu with its one-key shortcuts, Alt-click marks it done). It sits
 above the card's activator on a `Board`, so a click edits the status without opening the card.
+A title beside a status reads at normal weight; `titleWeight="medium"` keeps it medium.
+
+<ComponentPreview
+  name="boardCardStatus"
+  file="components/preview/board-card.tsx"
+/>
 
 ```tsx
 <BoardCard

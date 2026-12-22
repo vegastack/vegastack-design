@@ -1,4 +1,4 @@
-// @vegastack board@0.188.0 sha256-e4Qb0wTnqHTXzpjGp7ICs7OOQyE4aLL8QtSSmZToDzQ=
+// @vegastack board@0.188.0 sha256-occu0gtxWZzyWCdSGM5nwEsDZ645dSnspapWxOXqjMA=
 
 "use client";
 
@@ -64,7 +64,7 @@ collapse strip, empty drop zones, skeletons, paging, the add button, the lifted 
 
 Layout. By default the board FILLS the viewport below where it starts (`height="fill"`): lanes run
 to the bottom of the screen and their cards scroll inside them, so the page itself never scrolls.
-Lanes are plain (no slab behind them), 320px with a 16px gap. The board scrolls sideways with a
+Lanes are plain (no slab behind them) with a 16px gap: 320px, giving way together to 212px as the board narrows. The board scrolls sideways with a
 hidden scrollbar and edge fades. Below 768px it shows one lane at a time at full width: a swipe
 moves between lanes (scroll snap) and a lane strip above names each lane with its count.
 
@@ -400,10 +400,11 @@ export interface BoardProps<T> {
    */
   fillOffset?: string;
   /**
-   * Every lane's width as a CSS length. Lanes keep it whatever the board's width and however
-   * many lanes are collapsed (the board scrolls sideways when they overflow); on a phone each
-   * lane takes the full width.
-   * @default "20rem"
+   * Every lane's width as a CSS length, fixed: the board scrolls sideways when they overflow. Left
+   * out, the lanes share the board's width: 20rem each while there is room, giving way together to
+   * 13.25rem so more of them stand side by side, and only then scrolling. A collapsed lane never
+   * stretches the others past 20rem. On a phone each lane takes the full width.
+   * @default undefined
    */
   columnWidth?: string;
   /**
@@ -578,6 +579,14 @@ const CARD_MENU_CLASS =
 /** The card chrome, shared by a resting card and the lifted one. */
 const cardClasses =
   "group/board-card relative flex min-w-0 flex-col rounded-block bg-surface px-3 py-2.5 text-start text-sm text-card-foreground [anchor-scope:--board-card-date] select-none [-webkit-touch-callout:none]";
+
+/** A lane's width where the board has room, and the narrowest it gives way to (212px: a card's two-line
+ * title and its footer still read). */
+const LANE_WIDTH = "20rem";
+const LANE_MIN_WIDTH = "13.25rem";
+/** Every lane, the leading one and a loading one: they share the board's width between those two. */
+const LANE_BOX =
+  "flex min-w-(--board-column-min) shrink grow-0 basis-(--board-column-width) flex-col max-md:min-w-0 max-md:shrink-0 max-md:basis-full max-md:snap-start";
 
 /** A lane's header row, shared by the board's lanes, `BoardLane` and the loading lanes. */
 const LANE_HEAD =
@@ -759,7 +768,7 @@ export function Board<T>({
   moveErrorToast = (label) => `Couldn't move ${label}`,
   height,
   fillOffset = "0px",
-  columnWidth = "20rem",
+  columnWidth,
   columnMaxHeight,
   renderColumnAction,
   dragDisabled = false,
@@ -1948,8 +1957,9 @@ export function Board<T>({
         data-compact={compact ? "" : undefined}
         className={cn(
           // A plain lane: its cards sit on the page; only a card held over it washes it.
-          "flex min-h-0 min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col rounded-block transition-colors data-drop-over:bg-state-selected",
-          "max-md:basis-full max-md:snap-start max-md:snap-always",
+          LANE_BOX,
+          "min-h-0 rounded-block transition-colors data-drop-over:bg-state-selected",
+          "max-md:snap-always",
           // A compact empty lane is as tall as its header and drop target, even on a fill board.
           fill && !compact ? "h-full" : "self-start",
         )}
@@ -2173,7 +2183,8 @@ export function Board<T>({
       // Only --* custom properties — the classes consume them.
       style={
         {
-          ["--board-column-width"]: columnWidth,
+          ["--board-column-width"]: columnWidth ?? LANE_WIDTH,
+          ["--board-column-min"]: columnWidth ?? LANE_MIN_WIDTH,
           ["--board-column-max-height"]:
             columnMaxHeight ?? "calc(100dvh - 16rem)",
           ["--board-gap-height"]: `${drag?.height ?? 64}px`,
@@ -2288,8 +2299,9 @@ export function Board<T>({
             <div
               data-slot="board-leading"
               className={cn(
-                "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col has-data-[slot=suggested-rail]:basis-auto",
-                "max-md:basis-full max-md:snap-start max-md:snap-always",
+                LANE_BOX,
+                "has-data-[slot=suggested-rail]:min-w-0 has-data-[slot=suggested-rail]:shrink-0 has-data-[slot=suggested-rail]:basis-auto",
+                "max-md:snap-always",
                 fill
                   ? "relative h-full overflow-y-auto scrollbar-none"
                   : "self-start",
@@ -2306,11 +2318,7 @@ export function Board<T>({
                   key={index}
                   aria-hidden="true"
                   data-slot="board-column-skeleton-lane"
-                  className={cn(
-                    "flex min-w-0 shrink-0 grow-0 basis-(--board-column-width) flex-col",
-                    "max-md:basis-full max-md:snap-start",
-                    fill ? "h-full" : "h-48 self-start",
-                  )}
+                  className={cn(LANE_BOX, fill ? "h-full" : "h-48 self-start")}
                 >
                   <div className={LANE_HEAD}>
                     <Skeleton className="size-4 shrink-0 rounded-full" />
@@ -2335,7 +2343,7 @@ export function Board<T>({
               aria-labelledby={hiddenHeadingId}
               data-slot="board-hidden-columns"
               className={cn(
-                "flex w-56 shrink-0 flex-col gap-1 pt-2 max-md:snap-start",
+                "flex w-40 shrink-0 flex-col gap-1 pt-2 max-md:snap-start",
                 !fill && "self-start",
               )}
             >

@@ -1410,7 +1410,7 @@
         "whenToUse": "Cross-column card movement — pipelines, kanban, staged workflows — where the host owns ordering and the move can be refused by a server gate; lanes may be partially loaded (count shows the total) and cards may be links to their records.",
         "whenNotToUse": "Single-list reordering (sortable-list), tabular data (data-list/data-grid), or static column layouts with no movement (plain Cards in a flex row).",
         "version": "0.188.0",
-        "integrity": "sha256-e4Qb0wTnqHTXzpjGp7ICs7OOQyE4aLL8QtSSmZToDzQ="
+        "integrity": "sha256-occu0gtxWZzyWCdSGM5nwEsDZ645dSnspapWxOXqjMA="
       }
     },
     {
@@ -2760,7 +2760,7 @@
         "whenToUse": "Above any list, table or board page — scope tabs (their own row), search, filter, sort, layout, display options and view actions. The page's main button is not here: it sits at the right end of the app's top bar.",
         "whenNotToUse": "A form's own controls, a record page's header actions (PageHeader), or a picker's inline search (SearchInput).",
         "version": "0.188.0",
-        "integrity": "sha256-HlFyi6dgh0JsKB94TfQUy9DlLY4GldJTSalcICSvB0s="
+        "integrity": "sha256-umcszgKs6U9rkvBzwS9GybZPyTmVMiWftF/mM9JNtng="
       }
     },
     {
@@ -2946,7 +2946,7 @@
         "whenToUse": "Installed automatically with DataList or DataGrid; import it directly when building a bespoke table that should share their sort header, selection cells and column rules.",
         "whenNotToUse": "A plain presentational table (Table alone), or as a table component in its own right — these are parts, not a renderer.",
         "version": "0.188.0",
-        "integrity": "sha256-Pbdd4/SnZF91cNIx33CoUOwhyuLjegUf0YTgFuZDYl8="
+        "integrity": "sha256-VAVNZUfLqJn/vF1FmobSxejTAqFXxPwcjmfEUrLXaLw="
       }
     },
     {
@@ -18505,7 +18505,7 @@
         "whenToUse": "Linking a record to another one in its header — a meeting's company or project — with a picker and a jump to the linked record.",
         "whenNotToUse": "A free-form tag (Chip) or a form field with a label (Combobox, Select).",
         "version": "0.188.0",
-        "integrity": "sha256-63URwkKMH4S0YHdvLk9tXyMu5Lhsh6j8DXS5V8QOmRw="
+        "integrity": "sha256-9cf+kXQOZwYeFCl4WUhpr1GOx6FK/o6ZzbbdhmCN+xg="
       }
     },
     {
@@ -19067,7 +19067,7 @@
         "whenToUse": "Heterogeneous key→value panes (record details, metadata sidebars).",
         "whenNotToUse": "Homogeneous collections (DataList/Table) or form editing (Field).",
         "version": "0.188.0",
-        "integrity": "sha256-n/+TXcPqAkrC/Y9CeopjAz7buIor+8ja91X3OhVSStU="
+        "integrity": "sha256-RDNgVwQ1Mhh+dc7wVi+nVkgamsbV2neSzIZxOVwZDDc="
       },
       "registryDependencies": [
         "@vegastack/copy-button"
@@ -21216,7 +21216,7 @@
         "whenToUse": "Show a task or item's priority in rows, cards and pickers — beside StatusIcon.",
         "whenNotToUse": "Status (StatusIcon) or a severity message (Alert, Badge).",
         "version": "0.188.0",
-        "integrity": "sha256-nOoWLojnicldN4V8eL/an3BHu4rJ/0cqq46WcL58d5U="
+        "integrity": "sha256-6XIMXPUfiqUz+9fDQQN4x391GbZLG0qcdgGc24qyDLE="
       }
     },
     {
@@ -29026,6 +29026,16 @@
           "target": "@ui/illustration-art/sketch-door.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-space-home.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-trash.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
           "type": "registry:ui",
           "target": "@ui/illustration-art/checkin-morning.tsx"
@@ -29065,7 +29075,7 @@
         "whenToUse": "An empty state's art (a sketch), a check-in card's drawing, the line art that opens an agent's brief, result or question.",
         "whenNotToUse": "An icon (lucide), a logo (Logo), a hero ground or card texture (HeroSurface, Card pattern), a person (PersonAvatar).",
         "version": "0.188.0",
-        "integrity": "sha256-DvufIzT5qD5NyrJ4lpwXIW28N58upmZEJOjKdpjUIk4="
+        "integrity": "sha256-sWedcZurEFINU1tXCaEmfteFJjvcPKnCQXP0RrfOIoU="
       }
     },
     {
@@ -29216,7 +29226,7 @@
         "whenToUse": "A decided value or an interpreted word in smart input.",
         "whenNotToUse": "A link (AppLink) or a placeholder in a draft (Placeholder).",
         "version": "0.188.0",
-        "integrity": "sha256-sHSXvJ3Gjtcub9Y8iunkaYY9srlHunUucr5NFHN7NK0="
+        "integrity": "sha256-dCnir552AEfviqDXu7Rr+JBZ3TZv2MRgGbMOpZb68Qs="
       }
     },
     {
@@ -29265,7 +29275,8 @@
       ],
       "registryDependencies": [
         "@vegastack/button",
-        "@vegastack/fill-value"
+        "@vegastack/fill-value",
+        "@vegastack/underline"
       ],
       "files": [
         {
@@ -29278,7 +29289,7 @@
         "whenToUse": "Under a dialog's sentence or above the composer, what smart input decided.",
         "whenNotToUse": "After sending (DecisionsSent).",
         "version": "0.188.0",
-        "integrity": "sha256-OigIZfmxrfzto0/nrbxpsPNLHO1K+Wro59iNnw5jfZY="
+        "integrity": "sha256-LW8fEe5wvHLPzwgKyg6Yy2UQNau8h400LHWCovFUmzI="
       }
     },
     {
@@ -29439,7 +29450,9 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "registryDependencies": [
-        "@vegastack/decision-line"
+        "@vegastack/button",
+        "@vegastack/decision-line",
+        "@vegastack/underline"
       ],
       "files": [
         {
@@ -29452,7 +29465,7 @@
         "whenToUse": "Under a sent message.",
         "whenNotToUse": "Before sending (DecisionLine).",
         "version": "0.188.0",
-        "integrity": "sha256-2Z2vJhqvqXn6Bdc8VnvvIfS2OtMD7cOJxvyeX5WxgjU="
+        "integrity": "sha256-hLPkSptAwHG5NtAtJeWQm7OxShHVN+lYTbhAWUzeMNA="
       }
     },
     {

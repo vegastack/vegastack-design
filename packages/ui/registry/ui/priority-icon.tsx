@@ -1,4 +1,4 @@
-// @vegastack priority-icon@0.188.0 sha256-nOoWLojnicldN4V8eL/an3BHu4rJ/0cqq46WcL58d5U=
+// @vegastack priority-icon@0.188.0 sha256-6XIMXPUfiqUz+9fDQQN4x391GbZLG0qcdgGc24qyDLE=
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -9,15 +9,17 @@ import { cn } from "@vegastack/design";
  * PriorityIcon variants — `priority` selects the semantic colour token, `size` matches StatusIcon
  * (14 / 16 / 20 / 24px).
  *
- * Colour is conveyed through `currentColor` on a lucide `Flag`: `urgent` → `text-destructive-text`
- * (filled), `high` → `text-warning-text` (filled), `medium` → `text-info-text` (filled), `low` →
- * `text-muted-foreground` (outline), `none` → `text-muted-foreground` (dashed outline).
+ * Colour is conveyed through `currentColor` on a lucide `Flag`: `urgent` → `text-tag-red`
+ * (filled), `high` → `text-tag-orange` (filled), `medium` → `text-info-text` (filled), `low` →
+ * `text-muted-foreground` (outline), `none` → `text-muted-foreground` (dashed outline). Urgent and
+ * High are the solid flag colours, not a text ink: a text ink dark enough for words turns an orange
+ * flag brown. The flag is a glyph, held to 3:1, never the colour of the words beside it.
  */
 export const priorityIconVariants = cva("inline-block shrink-0", {
   variants: {
     priority: {
-      urgent: "text-destructive-text fill-current",
-      high: "text-warning-text fill-current",
+      urgent: "text-tag-red fill-current",
+      high: "text-tag-orange fill-current",
       medium: "text-info-text fill-current",
       low: "text-muted-foreground",
       none: "text-muted-foreground [stroke-dasharray:2_2]",
@@ -48,8 +50,8 @@ export interface PriorityIconProps
     VariantProps<typeof priorityIconVariants> {
   /**
    * Priority to display, on a lucide `Flag`:
-   * - `urgent` → filled, `text-destructive-text`
-   * - `high` → filled, `text-warning-text`
+   * - `urgent` → filled, `text-tag-red`
+   * - `high` → filled, `text-tag-orange`
    * - `medium` → filled, `text-info-text`
    * - `low` → outline, `text-muted-foreground`
    * - `none` → dashed outline, `text-muted-foreground`

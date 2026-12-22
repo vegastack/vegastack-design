@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "vegastack-zero-gap-audit-register",
   "generatedFrom": "packages/ui/component-contracts.json",
-  "contractSha256": "da8a57329bf2179ec9fef3441465f7c65550e10d001c9bb0d61df4c229450420",
+  "contractSha256": "b47545533434adc211dc5835629d91eb614483bdb1ebdd380b4aa49101950f4d",
   "expectedCounts": {
     "totalRegistryItems": 959,
     "components": 347,
@@ -3671,6 +3671,8 @@
         "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-done.tsx",

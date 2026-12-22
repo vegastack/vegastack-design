@@ -1,4 +1,4 @@
-// @vegastack record-chip@0.188.0 sha256-63URwkKMH4S0YHdvLk9tXyMu5Lhsh6j8DXS5V8QOmRw=
+// @vegastack record-chip@0.188.0 sha256-9cf+kXQOZwYeFCl4WUhpr1GOx6FK/o6ZzbbdhmCN+xg=
 
 import * as React from "react";
 import { AppLink } from "@/components/ui/link-provider";
@@ -34,8 +34,10 @@ export interface RecordChipProps extends Omit<
   "children" | "value"
 > {
   /**
-   * `default` — the bordered chip, for a record's links ("Linked to"); empty, a dashed border,
-   * the muted placeholder and a muted icon. `data-empty` is set when empty, in both variants.
+   * `default` — the filled chip, for a value chosen in a form ("Assignee", "Due") and a record's
+   * links ("Linked to"): 28px tall (32px under a finger), 13px, a light fill, no border and no ▾.
+   * Empty, the same fill with the placeholder in the muted ink. `data-empty` is set when empty, in
+   * both variants.
    * `ghost` — a property value that reads as plain body text (empty: the muted placeholder alone,
    * the one ghost "Add …" affordance a `PropertyValue` uses): no border, no leading icon (a
    * status or priority icon stays), the standard tint on hover and keyboard focus, and a ▾ that
@@ -62,8 +64,7 @@ export interface RecordChipProps extends Omit<
    */
   value?: React.ReactNode;
   /**
-   * Shown when there is no `value`, e.g. "Add company". `null` shows the icon alone (no text, no
-   * ▾) — an unset chip in a dense row; name the button with `aria-label`.
+   * Shown when there is no `value`, e.g. "Add company". `null` shows the icon alone (no text) — an unset chip in a dense row; name the button with `aria-label`.
    * @default "Select"
    */
   placeholder?: React.ReactNode;
@@ -127,9 +128,10 @@ const defaultRenderLink: NonNullable<RecordChipProps["renderLink"]> = (
 export type SplitChipProps = React.ComponentProps<"span">;
 
 /**
- * `SplitChip` — the chip shell behind RecordChip: a bordered `rounded-chip` (6px) container with one
+ * `SplitChip` — the chip shell for a "main action + icon action" (RecordChip lays its own fill over
+ * it): a bordered `rounded-chip` (6px) container with one
  * shared `p-0.5` inset and a surface-aware fill (none in light, the outline Button's translucent
- * `input/30` in dark), so it sits one step above a page, card, dialog, sheet or popover alike, so every segment inside it (a `SplitChipButton` main action, a
+ * `input/30` in dark), so it sits one step above a page, card, dialog, sheet or popover alike, and every segment inside it (a `SplitChipButton` main action, a
  * `SplitChipSeparator`, an icon link or button with `splitChipIconActionClassName`) shows its hover and open background with the
  * same gap from the border on every side. Use it for any "main action + icon action in one chip".
  *
@@ -210,6 +212,16 @@ export function SplitChipSeparator({
   );
 }
 
+/**
+ * The filled chip (`variant="default"`): the hover step as its rest fill (5% of the ink, so it sits
+ * one step above a page, card or dialog alike), no border. Without a ↗ the picker is the whole chip;
+ * with one, both keep SplitChip's 2px inset, so each shows its own hover.
+ */
+const FILLED_CHIP =
+  "h-7 border-0 bg-state-hover text-small font-normal data-empty:text-muted-foreground dark:bg-state-hover pointer-coarse:h-8 not-has-data-[slot=split-chip-separator]:p-0";
+const FILLED_TRIGGER =
+  "h-full rounded-chip px-2.5 text-small font-normal [&:has(+[data-slot=split-chip-separator])]:rounded-mark [&:has(+[data-slot=split-chip-separator])]:ps-2 [&:has(+[data-slot=split-chip-separator])]:pe-1.5";
+
 /** An agent's face draws at its own pixel size: it is told the glyph box's solid size. */
 const GLYPH_SOLID: React.CSSProperties = {
   width: "var(--inline-glyph-solid)",
@@ -223,8 +235,8 @@ const GLYPH_SOLID: React.CSSProperties = {
 const GHOST_GLYPH = "mt-[calc((1lh-var(--inline-glyph-box))/2)]";
 
 /**
- * `RecordChip` — a chip that shows which record something belongs to and picks another: an icon,
- * the record's name and a ▾, plus a ↗ link to the record. Every other prop — and the ref — goes to
+ * `RecordChip` — a chip that shows which record something belongs to and picks another: an icon and
+ * the record's name on a light fill, plus a ↗ link to the record. Every other prop — and the ref — goes to
  * the picker button, so it drops into a trigger's `render`:
  * `<PopoverTrigger render={<RecordChip … />} />`.
  *
@@ -326,7 +338,7 @@ export function RecordChip({
         ghost
           ? // No border and no fill: the chip is the value's text; the button carries the tint.
             "gap-1 border-0 bg-transparent p-0 text-sm font-normal text-inherit data-empty:text-muted-foreground dark:bg-transparent"
-          : "data-empty:border-dashed data-empty:text-muted-foreground",
+          : FILLED_CHIP,
         className,
       )}
     >
@@ -347,7 +359,7 @@ export function RecordChip({
                 // the ▾ stay on the first line.
                 "h-auto min-h-6 items-start gap-2 rounded-segment px-1.5 py-0.5 text-start text-sm font-normal whitespace-normal [&:has(+[data-slot=split-chip-separator])]:pe-1.5 [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mt-0.75",
               )
-            : undefined
+            : FILLED_TRIGGER
         }
         // A record the person can't see: none of the caller's attributes that could name it
         // (`id`, `title`, `aria-*`, `data-*`) reach the button (`withoutIdentifying`).
@@ -380,15 +392,13 @@ export function RecordChip({
               </span>
             )}
             {badge}
-            <ChevronDown
-              aria-hidden
-              data-slot="record-chip-chevron"
-              className={cn(
-                "text-muted-foreground",
-                ghost &&
-                  "-ms-1 opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 group-aria-expanded/button:opacity-100",
-              )}
-            />
+            {ghost ? (
+              <ChevronDown
+                aria-hidden
+                data-slot="record-chip-chevron"
+                className="-ms-1 text-muted-foreground opacity-0 transition-opacity group-hover/button:opacity-100 group-focus-visible/button:opacity-100 group-aria-expanded/button:opacity-100"
+              />
+            ) : null}
           </>
         ) : null}
       </SplitChipButton>

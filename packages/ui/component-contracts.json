@@ -7111,7 +7111,7 @@
           "text-truncation-and-flex-shrink",
           "viewport-breakpoint"
         ],
-        "rationale": "Full-height lanes fill the viewport below the board (height=fill) with cards scrolling inside each lane; 320px lanes grow on wide screens and scroll sideways with a hidden scrollbar; below 768px one full-width lane shows at a time with scroll snap and a lane strip."
+        "rationale": "Full-height lanes fill the viewport below the board (height=fill) with cards scrolling inside each lane; lanes share the width, 320px down to 212px, then scroll sideways with a hidden scrollbar; below 768px one full-width lane shows at a time with scroll snap and a lane strip."
       },
       "motion": {
         "status": "observed",
@@ -7302,6 +7302,7 @@
           ],
           "cssVariables": [
             "--board-column-max-height",
+            "--board-column-min",
             "--board-column-width",
             "--board-gap-height",
             "--board-height",
@@ -36380,6 +36381,7 @@
         "@vegastack/design-tokens@^0.48.0"
       ],
       "invariants": [
+        "The server's HTML draws the row as it stands once measured, at every width: no tool appears, goes or moves when the page is live",
         "/ focuses the search and F opens the filter row",
         "Search suggestion: Enter searches unless reached, Escape hides then clears, leaving forgets the row",
         "Tabbing through tools shows one tooltip at a time and leaving closes it"
@@ -36458,9 +36460,12 @@
                 "list-toolbar-filter",
                 "list-toolbar-filter-row",
                 "list-toolbar-layout",
+                "list-toolbar-lead",
+                "list-toolbar-more",
                 "list-toolbar-primary",
                 "list-toolbar-row",
                 "list-toolbar-search",
+                "list-toolbar-search-toggle",
                 "list-toolbar-sort",
                 "list-toolbar-sort-content",
                 "list-toolbar-state",
@@ -75901,6 +75906,8 @@
         "packages/ui/registry/ui/illustration-art/sketch-key.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-phone.tsx",
         "packages/ui/registry/ui/illustration-art/sketch-door.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+        "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-evening.tsx",
         "packages/ui/registry/ui/illustration-art/checkin-done.tsx",
@@ -76471,6 +76478,15 @@
             "status": "not-applicable",
             "rationale": "Underline does not forward a stable public ref."
           }
+        },
+        {
+          "name": "underlineValueClass",
+          "kind": "function",
+          "source": "packages/ui/registry/ui/underline.tsx",
+          "ref": {
+            "status": "not-applicable",
+            "rationale": "Added by pnpm gen; set a target if this part forwards a ref."
+          }
         }
       ],
       "variants": {
@@ -76759,7 +76775,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/decision-line",
-      "registryDependencies": ["@vegastack/button", "@vegastack/fill-value"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/fill-value",
+        "@vegastack/underline"
+      ],
       "npmDependencies": [
         "lucide-react@^1.47.0",
         "@vegastack/design@^0.48.0",
@@ -77624,7 +77644,11 @@
       },
       "engines": [],
       "docsSlug": "/docs/components/decisions-sent",
-      "registryDependencies": ["@vegastack/decision-line"],
+      "registryDependencies": [
+        "@vegastack/decision-line",
+        "@vegastack/underline",
+        "@vegastack/button"
+      ],
       "npmDependencies": [
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"

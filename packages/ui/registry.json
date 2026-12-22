@@ -24210,6 +24210,16 @@
           "target": "@ui/illustration-art/sketch-door.tsx"
         },
         {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-space-home.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-space-home.tsx"
+        },
+        {
+          "path": "packages/ui/registry/ui/illustration-art/sketch-trash.tsx",
+          "type": "registry:ui",
+          "target": "@ui/illustration-art/sketch-trash.tsx"
+        },
+        {
           "path": "packages/ui/registry/ui/illustration-art/checkin-morning.tsx",
           "type": "registry:ui",
           "target": "@ui/illustration-art/checkin-morning.tsx"
@@ -24418,7 +24428,11 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/button", "@vegastack/fill-value"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/fill-value",
+        "@vegastack/underline"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/decision-line.tsx",
@@ -24569,7 +24583,11 @@
         "@vegastack/design@^0.48.0",
         "@vegastack/design-tokens@^0.48.0"
       ],
-      "registryDependencies": ["@vegastack/decision-line"],
+      "registryDependencies": [
+        "@vegastack/button",
+        "@vegastack/decision-line",
+        "@vegastack/underline"
+      ],
       "files": [
         {
           "path": "packages/ui/registry/ui/decisions-sent.tsx",

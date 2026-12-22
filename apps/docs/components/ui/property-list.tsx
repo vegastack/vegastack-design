@@ -1,4 +1,4 @@
-// @vegastack property-list@0.188.0 sha256-n/+TXcPqAkrC/Y9CeopjAz7buIor+8ja91X3OhVSStU=
+// @vegastack property-list@0.188.0 sha256-RDNgVwQ1Mhh+dc7wVi+nVkgamsbV2neSzIZxOVwZDDc=
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
@@ -280,7 +280,7 @@ export function PropertyValue({
         // box, the hover tint around it — never a pill, a dashed border or a dropdown.
         "[&_[data-slot=editable-cell-display][data-empty]:not([data-editing])]:text-muted-foreground",
         // L21, enforced here whatever editor a caller passes: every EMPTY trigger at any depth — a
-        // date picker, a select, a record link or person picker (`RecordChip`, ghost or bordered) —
+        // date picker, a select, a record link or person picker (`RecordChip`, ghost or filled) —
         // is the text editor's prompt exactly: a borderless 24px box with 6px of padding hung into the gutter
         // so "Add …" starts on the label's edge, muted 14px text, no border, fill, dashed edge or
         // leading glyph. The hover and focus tint is the trigger's own; a ▾ appears only on hover,

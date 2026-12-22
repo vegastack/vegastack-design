@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Building2, Folder } from "lucide-react";
+import { Building2, Calendar, Ellipsis, Folder, Lock } from "lucide-react";
 import { Wrapper } from "./wrapper";
 import {
   DropdownMenu,
@@ -232,7 +232,18 @@ export function recordChipGhost(): ReactNode {
 
 export function recordChipStates(): ReactNode {
   return (
-    <Wrapper className="flex-col items-start">
+    <Wrapper className="flex-col items-start gap-4">
+      {/* A form's row of chips: each holds its default, More is empty. */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <RecordChip icon={<Lock />} value="My space" />
+        <RecordChip person={{ name: "Asha Rao", hue: "blue" }} />
+        <RecordChip icon={<Calendar />} value="Fri 11 Dec" aria-expanded />
+        <RecordChip
+          icon={<PriorityIcon priority="high" size="xs" label="" />}
+          value="High"
+        />
+        <RecordChip icon={<Ellipsis />} placeholder="More" />
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <RecordChip placeholder="Add company" icon={<Building2 />} />
         <RecordChip

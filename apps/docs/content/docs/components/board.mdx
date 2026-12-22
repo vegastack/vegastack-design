@@ -106,7 +106,9 @@ its bottom padding, a footer — measured from the boxes, never guessed from the
 scroll inside each lane and the page never scrolls (one scroller per axis,
 [Scrolling](/docs/foundations/scrolling)) — down to a 20rem floor: with less room left, the lanes
 keep 20rem and the page scrolls to reach them. `fillOffset` (default `0px`) is only extra room on top of
-that. Lanes are 320px (`columnWidth`) with a 16px gap; the board scrolls
+that. Lanes share the board's width with a 16px gap between them: 320px each while there is
+room, giving way together to 212px, so four lanes and the hidden list stand side by side on a laptop.
+Past that the board scrolls
 sideways with a hidden scrollbar and fades only at an edge with lanes past it; on a phone, where one lane fills the width, the lane strip is the cue instead. A sideways pan — a
 trackpad swipe, <kbd>Shift</kbd>+wheel or a touch swipe — scrolls the board wherever it starts,
 over a lane or a card included; a lane body scrolls only vertically. Pass `height="auto"` to size lanes to their cards, or any CSS length.
@@ -123,9 +125,9 @@ strip with an expand icon and its count (tooltip "Expand lane"); activating it e
 `onCollapsedChange` to remember it. A lane declared `defaultCollapsed` is a terminal lane: it
 expands read-only.
 
-Lanes keep their width (`columnWidth`, default `20rem`) however many are collapsed: the space a
-collapsed lane frees stays empty instead of stretching the others, and a board with more lanes than
-fit scrolls sideways. The preview starts with two lanes collapsed.
+A lane is never wider than 20rem, however many are collapsed: the space a collapsed lane frees goes to
+the others up to that, then stays empty. Pass `columnWidth` to fix every lane at one width instead; the
+board then scrolls sideways as soon as they overflow. The preview starts with two lanes collapsed.
 
 <ComponentPreview name="boardCollapsed" file="components/preview/board.tsx" />
 

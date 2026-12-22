@@ -10,6 +10,11 @@ import {
 } from "@/components/ui/board-card";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import {
+  StatusPicker,
+  type StatusOption,
+  type StatusPickerGroup,
+} from "@/components/ui/status-chip";
 import { WorkflowIcon } from "@/components/ui/workflow-icon";
 import { CalendarDays, Tag } from "lucide-react";
 import {
@@ -54,6 +59,53 @@ export function boardCard(): ReactNode {
           />
         }
       />
+    </Wrapper>
+  );
+}
+
+const STATUSES: StatusOption[] = [
+  { id: "todo", label: "Todo", group: "unstarted" },
+  { id: "doing", label: "In progress", group: "started" },
+  { id: "done", label: "Done", group: "completed" },
+];
+const STATUS_GROUPS: StatusPickerGroup[] = [
+  { key: "unstarted", label: "Todo" },
+  { key: "started", label: "In progress" },
+  { key: "completed", label: "Done" },
+];
+
+/** The status circle leads the title's line; a wrapped title hangs under its own first line. */
+export function boardCardStatus(): ReactNode {
+  const [status, setStatus] = useState("doing");
+  const cards = [
+    { title: "Site survey for Orchid Pune", weight: "medium" as const },
+    { title: "Send Halo the revised lobby fixture schedule for sign-off" },
+  ];
+  return (
+    <Wrapper className="grid gap-2 sm:grid-cols-2">
+      {cards.map((card) => (
+        <BoardCard
+          key={card.title}
+          title={card.title}
+          titleWeight={card.weight}
+          context="Halo Pune rollout"
+          status={
+            <StatusPicker
+              trigger="icon"
+              options={STATUSES}
+              groups={STATUS_GROUPS}
+              value={status}
+              quickValue="done"
+              recordLabel={card.title}
+              onValueChange={setStatus}
+            />
+          }
+          done={status === "done"}
+          due={at(3)}
+          priority="urgent"
+          assignee={{ name: "Priya Shah", hue: "purple" }}
+        />
+      ))}
     </Wrapper>
   );
 }

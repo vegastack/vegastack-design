@@ -1,4 +1,4 @@
-// @vegastack data-table-parts@0.188.0 sha256-Pbdd4/SnZF91cNIx33CoUOwhyuLjegUf0YTgFuZDYl8=
+// @vegastack data-table-parts@0.188.0 sha256-VAVNZUfLqJn/vF1FmobSxejTAqFXxPwcjmfEUrLXaLw=
 
 "use client";
 
@@ -423,9 +423,9 @@ export const LIST_ROW_HEIGHT_CLASS = {
  *   as one square band across the row's cells, edge to edge (BRD-12, amended 2026-11-19);
  * - selected (ticked) — `SELECTED_ROW_CLASS`, the `state-selected` wash, held through hover (the
  *   hover layer stands down on it, so secondary text keeps AA);
- * - open (`activeRowId`) — `PEEK_ACTIVE_ROW_CLASS`, the `state-selected` wash plus the 2px `foreground`
- *   start edge. The edge belongs to the open row alone; keyboard focus and DataList's keyboard
- *   cursor take the soft focus tint with no bar, and the pointer never draws it.
+ * - open (`activeRowId`) — `PEEK_ACTIVE_ROW_CLASS`, the same `state-selected` wash and nothing
+ *   else: no bar down the start edge. The checkbox tells a ticked row from the open one; keyboard
+ *   focus and DataList's keyboard cursor take the soft focus tint.
  */
 export const ROW_HOVER_CLASS = "row-fill";
 
@@ -464,16 +464,14 @@ export const PHONE_LINE_WRAP_CLASS =
 
 /**
  * The row whose record is open beside the list or grid (a peek, `activeRowId`): it carries
- * `data-peek-active`, which `row-fill` washes in `state-selected`, and the 2px start edge, painted
- * as an extra layer of the first cell's `row-fill` shape (a table row can't hold a positioned
- * `::before`), so the edge sits inside the shape's rounded start. A selected row's own wash
- * (`SELECTED_ROW_CLASS`) is applied after it, so the checkbox's state still reads; the edge stays.
+ * `data-peek-active` and takes the `state-selected` tint alone, through the row's `row-fill` colour.
+ * One class weight (`:where`), so a drop target's or a selected row's own wash still wins.
  */
 export const PEEK_ACTIVE_ROW_CLASS =
-  "[&[data-peek-active]>:first-child]:before:bg-[image:linear-gradient(var(--foreground),var(--foreground)),var(--row-fill-layer,none)] [&[data-peek-active]>:first-child]:before:bg-no-repeat [&[data-peek-active]>:first-child]:before:bg-size-[2px_100%,100%_100%] [&[data-peek-active]>:first-child]:before:bg-left rtl:[&[data-peek-active]>:first-child]:before:bg-right";
+  "[&:where([data-peek-active])]:[--row-fill-color:var(--state-selected)]";
 
 /** The card whose record is open beside a card grid: the same selected step as a layer over the
- * card's own fill, with no edge. */
+ * card's own fill. */
 export const PEEK_ACTIVE_CARD_CLASS = "data-peek-active:layer-selected";
 
 /** What a row-open callback (`onRowOpen`) receives beside the row id. */
