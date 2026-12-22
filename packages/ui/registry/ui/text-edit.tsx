@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-jX4nk8A8BTU+Ajn2Eaghb1ja+0xowxHo0BnEBklQOcI=
+// @vegastack text-edit@0.187.0 sha256-IZKlZOZaIrKJdE9VF++Vml4+zBTczSe8TU4f9saBd4s=
 
 "use client";
 
@@ -2204,7 +2204,7 @@ export interface TextEditProps {
  */
 const GRIP_CLEARANCE = 6 + 16 + 4;
 const GRIP_FRAME =
-  '[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
+  '[data-slot="dialog-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
 
 function useHandleGutter(
   rootRef: React.RefObject<HTMLDivElement | null>,

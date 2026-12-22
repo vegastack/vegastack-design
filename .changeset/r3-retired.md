@@ -14,6 +14,7 @@
 - The key names re-exported from `shortcuts` → import them from `shortcut-keys`.
 - The old names of the renamed parts, published beside the new ones until every project had moved: `chat-composer`, `chat-skeleton`, `chat-chip`, `chat-work-log`, `chat-subagents`, `chat-task-list`, `chat-message-parts`, `identity-mark`, `identity-mark-picker`, `meeting-icon`, `touchpoint-item`, `status-picker`, `svg-block`, `shell-assistant`, `record-aside`, `agent-name-lazy`, `respond`, `data-cells`, `status-icon`, `filter-bar-managed`, `basis-badge`, `cohort-grid`, `interaction-summary`, `change-line`, `context-ring`, `context-panel`, `picker-panel`, `global-bar` and `make-01`. `npx vegastack-design rename` moves a project over.
 - Replaced parts: `ask-card` and `chat-request-card` → `RequestCard`; `chat-question-card` → `QuestionCard`; `chat-plan-card` → `PlanCard`; `chat-user-bubble` → `ThreadMessage`; `request-status-chip` → `StatusChip`; `digest-group`, `tool-permission-list`, `routine-row` and `side-chat` had no user left.
+- `ComposerAgent` → `ComposerMeta`'s `agent`; `MessageActions` and `ThreadReplyActions` → `ReplyRow`; `maxLines` on `ThreadMessage` → `clampLines`.
 - `StatEmpty` → `<Empty tier="inline" title="No connection" />`; `EmptyHeroMark` → `Empty` with `art`.
 - `useOverflowFold` → `useOverflow({ fold: true })`; the `accent` module → `accent-scope`.
 - In `thread-block` and `thread-block-rows`: `ChatRow`, `ChatGroup` and their props → `ThreadBlockRow` and `ThreadBlockGroup`. `chat-card`'s own parts of the same names stay.

@@ -1,10 +1,10 @@
-// @vegastack thread-message@0.187.0 sha256-mIBlCqhJlCjM+mcTXgabskr8utTbdLSwKfW8Km+PC6w=
+// @vegastack thread-message@0.187.0 sha256-lsFMvH4a/mUnjvgXbci5IjlToTnVwERvJzIgbu8PZeY=
 
 "use client";
 
 import * as React from "react";
 import { cn } from "@vegastack/design";
-import { ArrowDown, Clock3, Pencil, Quote, RotateCcw, X } from "lucide-react";
+import { ArrowDown, Clock3, Pencil, Quote, X } from "lucide-react";
 
 import { agentFaceFor, type AgentFaceSpec } from "@/components/ui/agent-face";
 import {
@@ -23,7 +23,6 @@ import {
 import { MarkdownView } from "@/components/ui/markdown-view";
 import { MessageScrollerButton } from "@/components/ui/message-scroller";
 import type { Person } from "@/components/ui/person-avatar";
-import { ReactionAdd } from "@/components/ui/reactions";
 import {
   useDateFormat,
   useDateTimeNow,
@@ -40,8 +39,7 @@ import { dayDelta, formatLongDate, type DateInput } from "@/lib/date-time";
  * ThreadMessage — a person's message in a thread. Your own sit on the right in a soft tint of the
  * agent's own colour (COL-35, decision 71); other people's on the left under their name, on the
  * quiet muted ground. AgentScope sets that colour for everything inside a thread.
- * ThreadReplyActions (old, merged into `ReplyRow`) are an agent reply's actions, QuotedReplyChip the
- * composer's chip for a quoted reply, and ThreadDayDivider the day that stays in view while the
+ * QuotedReplyChip is the composer's chip for a quoted reply, and ThreadDayDivider the day that stays in view while the
  * thread scrolls.
  * ----------------------------------------------------------------------------------------------*/
 
@@ -136,11 +134,6 @@ export interface ThreadMessageProps {
   typeScale?: "default" | "chat";
   /** Lines shown before the message fades, in its own tint, into "Show more". @default 9 */
   clampLines?: number;
-  /**
-   * @deprecated Use `clampLines`; read when `clampLines` is not set. Removed in R2 (DS-3.11).
-   * @default undefined
-   */
-  maxLines?: number;
   /** Edit the message (the source goes back into the composer); own messages only. @default undefined */
   onEdit?: () => void;
   /** When it was sent, already formatted ("14:02"): on hover for your own, beside the name for others. @default undefined */
@@ -181,8 +174,7 @@ function ThreadMessage({
   files,
   onOpenFile,
   typeScale = "chat",
-  clampLines: clampLinesProp,
-  maxLines,
+  clampLines = 9,
   onEdit,
   time,
   queued = false,
@@ -190,7 +182,6 @@ function ThreadMessage({
   mentionHref,
   className,
 }: ThreadMessageProps) {
-  const clampLines = clampLinesProp ?? maxLines ?? 9;
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -423,95 +414,6 @@ function ThreadMessage({
           ) : null}
         </div>
       )}
-    </div>
-  );
-}
-
-/**
- * Props accepted by `ThreadReplyActions`.
- * @deprecated Use `ReplyRowProps` from message-parts (DS-2.38); retires in R2.
- */
-export interface ThreadReplyActionsProps extends Omit<
-  React.ComponentProps<"div">,
-  "children"
-> {
-  /** The reply's text, as Markdown, for Copy. */
-  text: string;
-  /** React with an emoji. @default undefined */
-  onReact?: (emoji: string) => void;
-  /** Quote the reply into the composer (`QuotedReplyChip`). @default undefined */
-  onQuote?: () => void;
-  /** Try a reply that failed again; shown only on one that failed. @default undefined */
-  onRetry?: () => void;
-  /**
-   * Show only on hover or focus of the reply whose root carries `group/thread-reply` (always on
-   * touch); `false` keeps them in view.
-   * @default true
-   */
-  revealOnHover?: boolean;
-}
-
-/**
- * An agent reply's actions, in their fixed order: React, Copy, Quote, and Retry on a reply that
- * failed. The caller supplies the handlers; an action without one is left out. They show on hover
- * or focus of the reply (always on touch) when the reply's root carries `group/thread-reply`.
- *
- * @deprecated Merged into `ReplyRow` (message-parts, DS-2.38): Copy · Try again · 👍 · 👎 · ⋯ with
- * Quote and React; retires in R2.
- * @example
- * <div className="group/thread-reply">
- *   <MarkdownView>{reply.text}</MarkdownView>
- *   <ThreadReplyActions text={reply.text} onReact={react} onQuote={quote} />
- * </div>
- */
-function ThreadReplyActions({
-  text,
-  onReact,
-  onQuote,
-  onRetry,
-  revealOnHover = true,
-  className,
-  ...props
-}: ThreadReplyActionsProps) {
-  const chipResolver = useInlineChipResolver();
-  return (
-    <div
-      data-slot="thread-reply-actions"
-      className={cn(
-        "flex items-center gap-1 text-muted-foreground",
-        revealOnHover &&
-          "opacity-0 transition-opacity duration-instant group-focus-within/thread-reply:opacity-100 group-hover/thread-reply:opacity-100 pointer-coarse:opacity-100 has-aria-expanded:opacity-100",
-        className,
-      )}
-      {...props}
-    >
-      {onReact ? <ReactionAdd onSelect={onReact} label="React" /> : null}
-      <CopyButton
-        value={markdownAsShown(text, chipResolver)}
-        variant="ghost"
-        size="icon-xs"
-        copyLabel="Copy reply"
-      />
-      {onQuote ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Quote"
-          onClick={onQuote}
-        >
-          <Quote aria-hidden="true" strokeWidth={1.5} />
-        </Button>
-      ) : null}
-      {onRetry ? (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Try again"
-          onClick={onRetry}
-        >
-          <RotateCcw aria-hidden="true" strokeWidth={1.5} />
-        </Button>
-      ) : null}
     </div>
   );
 }
@@ -749,7 +651,6 @@ function ThreadJumpToLatest({
 export {
   AgentScope,
   ThreadMessage,
-  ThreadReplyActions,
   QuotedReplyChip,
   ThreadDayDivider,
   ThreadJumpToLatest,

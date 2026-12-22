@@ -18322,7 +18322,7 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in Composer: Plan after ComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: Plan after + while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.186.0"
       }
@@ -18832,7 +18832,6 @@
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
-        "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",

@@ -10858,24 +10858,6 @@
           }
         },
         {
-          "name": "ComposerAgent",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
-          "name": "ComposerAgentProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/composer.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
-        },
-        {
           "name": "ComposerMic",
           "kind": "component",
           "source": "packages/ui/registry/ui/composer.tsx",
@@ -11175,19 +11157,6 @@
             {
               "name": "data-tone",
               "values": []
-            }
-          ],
-          "cssVariables": []
-        },
-        "ComposerAgent": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": [
-                "composer-agent",
-                "composer-agent-media",
-                "composer-agent-name"
-              ]
             }
           ],
           "cssVariables": []
@@ -12728,10 +12697,6 @@
         "takeBack": "Take back",
         "copyMessage": "Copy message",
         "editMessage": "Edit message",
-        "react": "React",
-        "copyReply": "Copy reply",
-        "quote": "Quote",
-        "tryAgain": "Try again",
         "quoting": "Quoting",
         "removeQuote": "Remove quote"
       },
@@ -12843,24 +12808,6 @@
             "status": "not-applicable",
             "rationale": "Type-only exports do not render or accept runtime refs."
           }
-        },
-        {
-          "name": "ThreadReplyActions",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/thread-message.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "ThreadReplyActions takes no ref; it composes other parts."
-          }
-        },
-        {
-          "name": "ThreadReplyActionsProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/thread-message.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
-          }
         }
       ],
       "variants": {
@@ -12922,7 +12869,6 @@
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
-        "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
@@ -13002,15 +12948,6 @@
             }
           ],
           "cssVariables": ["--vs-bubble-lines"]
-        },
-        "ThreadReplyActions": {
-          "attributes": [
-            {
-              "name": "data-slot",
-              "values": ["thread-reply-actions"]
-            }
-          ],
-          "cssVariables": []
         },
         "QuotedReplyChip": {
           "attributes": [
@@ -40230,7 +40167,6 @@
         "groupLabel": "Steps",
         "results": "Results",
         "newTabLabel": "(opens in new tab)",
-        "messageActions": "Message actions",
         "tryThisStepAgain": "Try this step again"
       },
       "registryType": "registry:ui",
@@ -40401,25 +40337,6 @@
             "status": "observed",
             "target": "p",
             "rationale": "Props, including ref, spread onto the p."
-          }
-        },
-        {
-          "name": "MessageActions",
-          "kind": "component",
-          "source": "packages/ui/registry/ui/message-parts.tsx",
-          "ref": {
-            "status": "observed",
-            "target": "div",
-            "rationale": "Props, including ref, spread onto the group div."
-          }
-        },
-        {
-          "name": "MessageActionsProps",
-          "kind": "interface",
-          "source": "packages/ui/registry/ui/message-parts.tsx",
-          "ref": {
-            "status": "not-applicable",
-            "rationale": "Type-only exports do not render or accept runtime refs."
           }
         },
         {
@@ -40717,7 +40634,7 @@
       "variants": {
         "status": "not-applicable-or-inherited",
         "dimensions": [],
-        "rationale": "One look per part; a step's status and a plan item's state are data attributes, and MessageActions' reveal is a behaviour, not a variant."
+        "rationale": "One look per part; a step's status and a plan item's state are data attributes, and ReplyRow's reveal is a behaviour, not a variant."
       },
       "sizes": {
         "status": "not-applicable-or-inherited",
@@ -41096,19 +41013,6 @@
             {
               "name": "data-slot",
               "values": ["message-activity-result", "message-activity-results"]
-            }
-          ],
-          "cssVariables": []
-        },
-        "MessageActions": {
-          "attributes": [
-            {
-              "name": "data-reveal",
-              "values": []
-            },
-            {
-              "name": "data-slot",
-              "values": ["message-actions"]
             }
           ],
           "cssVariables": []

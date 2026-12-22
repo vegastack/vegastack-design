@@ -1,4 +1,4 @@
-// @vegastack composer-chip@0.186.0 sha256-sy4sRVgyhoO+sNPmI1WgZxXD7h15mnMURdFXt5CipkA=
+// @vegastack composer-chip@0.186.0 sha256-K10q+HC0ny158M8wQQo5zsdNA9aHOiVNLEX5uYL6+eM=
 
 "use client";
 
@@ -81,7 +81,7 @@ export function pastedSize(pasted: NonNullable<ComposerChipProps["pasted"]>) {
 }
 
 /**
- * `ComposerChip` — a mode or a choice in the composer: Plan while it is on (after `ComposerAgent`), a
+ * `ComposerChip` — a mode or a choice in the composer: Plan while it is on (after +), a
  * picker's trigger, or a choice shown read-only.
  *
  * @example

@@ -1,4 +1,4 @@
-// @vegastack message-parts@0.187.0 sha256-n1eIzZr6+c5jILMBb7B2elBXN6WPwG06wSVhFBzK7pU=
+// @vegastack message-parts@0.187.0 sha256-FVJNRM7WFPsjMBYWzNIZOmimmJRCM415jGZLnYOJ0vU=
 
 "use client";
 
@@ -619,7 +619,7 @@ export interface ReplyRowProps extends React.ComponentProps<"div"> {
 
 /**
  * Shown while the pointer is over the `Message` or focus is inside it, always on a touch screen —
- * `MessageActions reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
+ * `ReplyRow reveal="hover"` and `MessageTime reveal="hover"`. The place is kept while hidden.
  */
 const REVEAL_ON_HOVER =
   "opacity-0 transition-opacity duration-quick ease-enter group-hover/message:opacity-100 group-focus-within/message:opacity-100 hover:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
@@ -1811,66 +1811,6 @@ export function MessageActivityResults({
         ))}
       </ul>
     </div>
-  );
-}
-
-// The old name, published beside the new one for one release (P43); it retires in R2 (DS-3.11).
-// It keeps today's shape: a container for the host's own buttons, its place held while hidden.
-
-/**
- * Props accepted by `MessageActions`.
- * @deprecated Use `ReplyRowProps` (DS-2.38); retires in R2.
- */
-export interface MessageActionsProps extends React.ComponentProps<"div"> {
-  /**
-   * `hover` — shown while the pointer is over the message or focus is inside it, and always on a
-   * touch screen. `always` — for the last message, where the next step is likely one of these.
-   * @default "hover"
-   */
-  reveal?: "hover" | "always";
-  /** Names the group of buttons. @default "Message actions" */
-  label?: string;
-}
-
-/**
- * One button style in the actions row, whatever size a host passes: every button in it (a `Button`,
- * `CopyButton` or `Toggle`, bare or inside a `TooltipTrigger` or `PopoverTrigger`, which rename its
- * `data-slot`) is a 24px square with a 14px icon, and 28px with a 16px icon on a coarse pointer or
- * below `sm`, so Copy, Retry, 👍 and 👎 always match. An icon given its own `size-*` class keeps it.
- */
-const ONE_BUTTON_SIZE =
-  "[&_button]:size-6 [&_button]:min-w-6 [&_button:not([hidden])]:px-0 [&_button]:rounded-segment [&_button_svg:not([class*='size-'])]:size-3.5 pointer-coarse:[&_button]:size-7 pointer-coarse:[&_button]:min-w-7 pointer-coarse:[&_button_svg:not([class*='size-'])]:size-4 max-sm:[&_button]:size-7 max-sm:[&_button]:min-w-7 max-sm:[&_button_svg:not([class*='size-'])]:size-4";
-
-/**
- * `MessageActions` — the host's own buttons in a row under the message, their place kept while
- * hidden. Merged into `ReplyRow`, which draws the row's actions itself.
- *
- * @deprecated Use `ReplyRow` (DS-2.38); retires in R2.
- * @example
- * <MessageActions>
- *   <Button size="icon-sm" variant="ghost" aria-label="Copy"><Copy aria-hidden /></Button>
- * </MessageActions>
- */
-export function MessageActions({
-  reveal = "hover",
-  label = "Message actions",
-  className,
-  ...props
-}: MessageActionsProps) {
-  return (
-    <div
-      data-slot="message-actions"
-      data-reveal={reveal}
-      role="group"
-      aria-label={label}
-      className={cn(
-        "flex min-w-0 items-center text-muted-foreground",
-        ONE_BUTTON_SIZE,
-        reveal === "hover" && REVEAL_ON_HOVER,
-        className,
-      )}
-      {...props}
-    />
   );
 }
 

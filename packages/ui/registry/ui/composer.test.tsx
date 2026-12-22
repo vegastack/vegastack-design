@@ -10,7 +10,6 @@ import {
   ComposerActionsStart,
   ComposerAddButton,
   ComposerAttachments,
-  ComposerAgent,
   ComposerDock,
   ComposerInput,
   ComposerMentionButton,
@@ -24,7 +23,6 @@ import {
   type ComposerMicProps,
   type ComposerProps,
 } from "./composer";
-import { ComposerChip } from "./composer-chip";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -58,7 +56,6 @@ type FullProps = Omit<ComposerProps, "children"> &
     chips?: React.ReactNode;
     notice?: React.ReactNode;
     quote?: React.ReactNode;
-    agent?: React.ReactNode;
     mention?: boolean;
   };
 
@@ -74,7 +71,6 @@ function Full({
   chips,
   notice,
   quote,
-  agent,
   mention = false,
   ...props
 }: FullProps) {
@@ -93,7 +89,6 @@ function Full({
           {onAttach || addMenu ? (
             <ComposerAddButton onClick={onAttach} menu={addMenu} />
           ) : null}
-          {agent}
           {mention ? <ComposerMentionButton /> : null}
         </ComposerActionsStart>
         <ComposerActionsEnd>
@@ -546,20 +541,6 @@ test("a turned-off box takes nothing off and takes no steer back", async () => {
   expect(remove).not.toHaveBeenCalled();
 });
 
-const agent = (
-  <>
-    <ComposerAgent
-      media={<span>W</span>}
-      description="Chief of staff of the whole operations group"
-    >
-      William Shakespeare-Montgomery of the regional operations group
-    </ComposerAgent>
-    <ComposerChip data-composer-hold="" pressed onPressedChange={() => {}}>
-      Plan
-    </ComposerChip>
-  </>
-);
-
 test("@ opens the mention list at the caret", async () => {
   const search = vi.fn(async () => [
     { kind: "agent", id: "a1", label: "BOQ processor" },
@@ -588,13 +569,6 @@ test("a press on the card's padding puts the caret in the text", async () => {
   await vi.waitFor(() =>
     expect(document.activeElement?.className).toContain("ProseMirror"),
   );
-});
-
-test("a turned-off composer turns its agent button off too", async () => {
-  await mount({ agent, disabled: true });
-  await expect
-    .element(page.getByRole("button", { name: /^Talking to William/ }))
-    .toHaveAttribute("aria-disabled", "true");
 });
 
 test("a steer shows a restricted mention only as its kind, in its text and its Take back name", async () => {
@@ -968,7 +942,6 @@ test("the model given once is one control: beside + in a phone's window, where i
       </ComposerActions>
       <ComposerMeta
         note="AI can make mistakes"
-        agent={null}
         model={
           <ModelEffortMenu
             models={[model]}

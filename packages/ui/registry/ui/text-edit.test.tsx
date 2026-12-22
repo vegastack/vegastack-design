@@ -3080,6 +3080,8 @@ for (const [typed, caretBack, said, then, left] of [
     "Hi\ntyped",
   ],
   ["Call Bob", 3, "meet Jon now", "{ArrowLeft>4/}as", "Call Jonas Bob"],
+  // "|": settled in two goes; where they meet is inside what was said, not its edge.
+  ["Hi", 0, "meet Jon|tomorrow", "{ArrowLeft>9/}as", "Hi Jonas"],
 ] as const)
   test(`dictation: ✕ leaves no spoken word: "${typed}", said "${said}", then "${then}"`, async () => {
     const handleRef = React.createRef<TextEditHandle>();
@@ -3089,8 +3091,12 @@ for (const [typed, caretBack, said, then, left] of [
     if (typed) await userEvent.keyboard(typed);
     if (caretBack) await userEvent.keyboard(`{ArrowLeft>${caretBack}/}`);
     handleRef.current!.beginDictation();
-    handleRef.current!.commitInterim(said);
-    await vi.waitFor(() => expect(box.element().textContent).toContain(said));
+    for (const words of said.split("|")) {
+      handleRef.current!.commitInterim(words);
+      await vi.waitFor(() =>
+        expect(box.element().textContent).toContain(words),
+      );
+    }
     if (then) await userEvent.keyboard(then);
     handleRef.current!.discardDictation();
     await vi.waitFor(() =>

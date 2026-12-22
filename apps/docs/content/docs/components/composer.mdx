@@ -206,9 +206,6 @@ shortens; Send keeps its place. The note and the default agent name are not draw
 }
 ```
 
-`ComposerAgent` (the old agent tag after +) is deprecated and stays until R2 as a picker's trigger
-and menu item; new code names the agent in `ComposerMeta`.
-
 <ComponentPreview
   name="composerThreadPicker"
   file="components/preview/composer.tsx"
@@ -512,8 +509,7 @@ privacy note has no place in the card: say who can read the chat in a quiet line
 ### Migrating from the context strip
 
 `ChatComposerHeader` and `ChatComposerHeaderTrigger` are gone: the card has no strip on its top. Who
-the message goes to is `target` and `ComposerMeta`'s `agent` under the card (`ComposerAgent` after +
-is deprecated). Plan moves from the strip to the + menu as a selectable row, and shows as a pressed
+the message goes to is `target` and `ComposerMeta`'s `agent` under the card. Plan moves from the strip to the + menu as a selectable row, and shows as a pressed
 `ComposerChip` after + while it is on.
 
 ### In a thread

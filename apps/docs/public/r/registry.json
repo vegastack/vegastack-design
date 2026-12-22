@@ -21655,7 +21655,7 @@
         "whenToUse": "Comments, notes, summaries and documents stored as Markdown (format=\"markdown\") or HTML — with @ mentions, uploads, callouts, toggles, an outline and comment highlights for page editors; in-place editing of a MarkdownView (the read view is the editor until first edited).",
         "whenNotToUse": "Plain single-line input (Input) or collaborative real-time docs (deferred text-edit-collab).",
         "version": "0.187.0",
-        "integrity": "sha256-jX4nk8A8BTU+Ajn2Eaghb1ja+0xowxHo0BnEBklQOcI="
+        "integrity": "sha256-IZKlZOZaIrKJdE9VF++Vml4+zBTczSe8TU4f9saBd4s="
       }
     },
     {
@@ -22136,10 +22136,10 @@
         }
       ],
       "meta": {
-        "whenToUse": "A mode or a choice in Composer: Plan after ComposerAgent while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
+        "whenToUse": "A mode or a choice in Composer: Plan after + while it is on (data-composer-hold keeps a resting card open), a picker's trigger, or a choice shown read-only.",
         "whenNotToUse": "Something that travels with the message (the composer's chips), or a filter in a toolbar (Toggle, Segmented).",
         "version": "0.186.0",
-        "integrity": "sha256-sy4sRVgyhoO+sNPmI1WgZxXD7h15mnMURdFXt5CipkA="
+        "integrity": "sha256-K10q+HC0ny158M8wQQo5zsdNA9aHOiVNLEX5uYL6+eM="
       }
     },
     {
@@ -22702,7 +22702,6 @@
         "@vegastack/markdown-view",
         "@vegastack/message-scroller",
         "@vegastack/person-avatar",
-        "@vegastack/reactions",
         "@vegastack/relative-time",
         "@vegastack/tooltip",
         "@vegastack/date-time",
@@ -22720,7 +22719,7 @@
         "whenToUse": "People's messages in a thread, the agent scope around a thread, the reply actions under an agent's reply, a quote in the composer, day dividers in the message scroller.",
         "whenNotToUse": "An agent's reply text (plain full-width Markdown) or a comment on a record (Comments).",
         "version": "0.187.0",
-        "integrity": "sha256-mIBlCqhJlCjM+mcTXgabskr8utTbdLSwKfW8Km+PC6w="
+        "integrity": "sha256-lsFMvH4a/mUnjvgXbci5IjlToTnVwERvJzIgbu8PZeY="
       }
     },
     {
@@ -23216,7 +23215,7 @@
         "whenToUse": "Talking to an agent: a chat side panel, an agent's page, a full thread, a desktop quick ask, Home's Ask. Pass the thread's agent as target (first in the @ list), + and modes in ComposerActionsStart, the mic and Send in ComposerActionsEnd, agent and model in ComposerMeta under the card; pass rest so a reply box rests as a capsule until focused.",
         "whenNotToUse": "A comment or a reply on a record (CommentComposer), or a one-line prompt in a popover (Textarea in an InputGroup).",
         "version": "0.187.0",
-        "integrity": "sha256-5/Nvl8Udi5eqz3/WwsLqyMkKVDpTgJhvDcc33vtRTN8="
+        "integrity": "sha256-3jU7pEuz6uWi9s/Yu3tWvpA+klyQrc/lvqRcZMhLahw="
       }
     },
     {
@@ -23388,7 +23387,7 @@
         "whenToUse": "An agent's turn, composed inside MessageContent: what it did, what it changed, where the answer came from.",
         "whenNotToUse": "The row layout (Message), a person's message (Bubble with align end) or a single tool chip on its own (ToolCallChip).",
         "version": "0.187.0",
-        "integrity": "sha256-n1eIzZr6+c5jILMBb7B2elBXN6WPwG06wSVhFBzK7pU="
+        "integrity": "sha256-FVJNRM7WFPsjMBYWzNIZOmimmJRCM415jGZLnYOJ0vU="
       }
     },
     {

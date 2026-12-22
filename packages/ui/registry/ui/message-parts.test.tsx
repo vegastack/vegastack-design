@@ -6,7 +6,6 @@ import { Button } from "./button";
 import { Message, MessageContent } from "./message";
 import { Toggle } from "./toggle";
 import {
-  MessageActions,
   MessageActivity,
   MessageActivityNote,
   MessageNotice,
@@ -50,29 +49,6 @@ test("status and notice lines stay silent unless marked live", async () => {
     </MessageStatus>,
   );
   expect(screen.container.querySelector("[role=alert]")).not.toBeNull();
-});
-
-test("actions show on hover or focus and hold their place while hidden", async () => {
-  const screen = await render(
-    <Message data-testid="message">
-      <MessageContent>
-        <p>An answer.</p>
-        <MessageActions>
-          <Button size="icon-xs" variant="ghost" aria-label="Copy" />
-        </MessageActions>
-      </MessageContent>
-    </Message>,
-  );
-  const row = slot(screen.container, "message-actions")!;
-  const height = row.getBoundingClientRect().height;
-  expect(row.dataset.reveal).toBe("hover");
-  expect(getComputedStyle(row).opacity).toBe("0");
-  expect(height).toBeGreaterThanOrEqual(24);
-  await page.getByTestId("message").hover();
-  await vi.waitFor(() => expect(getComputedStyle(row).opacity).toBe("1"));
-  (page.getByRole("button", { name: "Copy" }).element() as HTMLElement).focus();
-  await vi.waitFor(() => expect(getComputedStyle(row).opacity).toBe("1"));
-  expect(row.getBoundingClientRect().height).toBe(height);
 });
 
 test("an older reply's row is reached by Tab, whole and inside an item that clips, and moves nothing", async () => {

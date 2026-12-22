@@ -24,6 +24,14 @@
     "allow": []
   },
   {
+    "name": "ComposerAgent",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ComposerMeta with agent",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "CoverageBanner",
     "kind": "export",
     "package": "DS-9",
@@ -104,6 +112,14 @@
     "allow": []
   },
   {
+    "name": "MessageActions",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ReplyRow",
+    "match": "token",
+    "allow": []
+  },
+  {
     "name": "MiniFaces",
     "kind": "export",
     "package": "DS-3.11",
@@ -137,6 +153,14 @@
     "kind": "export",
     "package": "DS-3.11",
     "replacedBy": "Empty tier=\"inline\"",
+    "match": "token",
+    "allow": []
+  },
+  {
+    "name": "ThreadReplyActions",
+    "kind": "export",
+    "package": "DS-3.11",
+    "replacedBy": "ReplyRow",
     "match": "token",
     "allow": []
   },

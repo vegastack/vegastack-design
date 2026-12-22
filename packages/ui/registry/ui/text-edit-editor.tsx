@@ -1,4 +1,4 @@
-// @vegastack text-edit@0.187.0 sha256-jX4nk8A8BTU+Ajn2Eaghb1ja+0xowxHo0BnEBklQOcI=
+// @vegastack text-edit@0.187.0 sha256-IZKlZOZaIrKJdE9VF++Vml4+zBTczSe8TU4f9saBd4s=
 
 "use client";
 
@@ -3338,6 +3338,20 @@ type SaidMeta = { begin: true } | { add: { from: number; to: number } };
 
 const SAID_KEY = new PluginKey<Said>("textEditSaid");
 
+/** Said ranges that touch or overlap as one: where two settled chunks meet is not an edge. */
+function joined(said: Said): Said {
+  const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
+  for (const part of [...said].sort((a, b) => a.from - b.from)) {
+    const last = runs.at(-1);
+    if (last && part.from <= last.to) {
+      if (part.to < last.to) continue;
+      last.to = part.to;
+      last.cutEnd = part.cutEnd;
+    } else runs.push({ ...part });
+  }
+  return runs;
+}
+
 /** Where the said words are after a change; what the change put in among them was not said. */
 function saidAfter(said: Said, tr: Transaction): Said {
   let next = said;
@@ -3371,16 +3385,7 @@ function saidAfter(said: Said, tr: Transaction): Said {
  * a full stop, a line break or a chip all go.
  */
 function saidToDelete(doc: PMNode, said: Said): Said {
-  const runs: { -readonly [K in keyof Said[number]]: Said[number][K] }[] = [];
-  for (const part of [...said].sort((a, b) => a.from - b.from)) {
-    const last = runs.at(-1);
-    if (last && part.from <= last.to) {
-      if (part.to < last.to) continue;
-      last.to = part.to;
-      last.cutEnd = part.cutEnd;
-    } else runs.push({ ...part });
-  }
-  return runs
+  return joined(said)
     .map(({ from, to, cutStart, cutEnd }) => {
       const $from = doc.resolve(from);
       const { parent } = $from;
@@ -3427,7 +3432,7 @@ const Interim = Extension.create({
             const meta = tr.getMeta(SAID_KEY) as SaidMeta | undefined;
             if (meta && "begin" in meta) return [];
             const kept = tr.docChanged ? saidAfter(value, tr) : value;
-            return meta ? [...kept, meta.add] : kept;
+            return meta ? joined([...kept, meta.add]) : kept;
           },
         },
       }),
@@ -8440,7 +8445,7 @@ const HANDLE_GUTTER = HANDLE_WIDTH + 4;
 const FRAME_INSET = 6;
 /** The containers whose padding the block grip stays inside. */
 const HANDLE_FRAME =
-  '[data-slot="dialog-content"],[data-slot="sheet-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
+  '[data-slot="dialog-content"],[data-slot="drawer-popup"],[data-slot="popover-content"],[data-slot="card"]';
 
 /** The frame the block grip and the drop line stay inside: a boxed editor's border, else a Dialog, Drawer, Popover or Card. */
 function handleFrame(editor: Editor) {

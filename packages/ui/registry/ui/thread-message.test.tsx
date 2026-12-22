@@ -7,16 +7,12 @@ import { DiffView } from "./diff-view";
 import { FieldCellEditor } from "./field-cell";
 import { CommentItem } from "./comments";
 import { WorkLog } from "./work-log";
-import { MessageActivityNote } from "./message-parts";
+import { MessageActivityNote, ReplyRow } from "./message-parts";
 import { MiniThread } from "./mini-thread";
 import { MemoryGroup } from "./memory-group";
 import { RecordBrief } from "./record-brief";
 import { ReviewSplit } from "../blocks/review-split-01/components/review-split";
-import {
-  QuotedReplyChip,
-  ThreadMessage,
-  ThreadReplyActions,
-} from "./thread-message";
+import { QuotedReplyChip, ThreadMessage } from "./thread-message";
 
 test("a restricted mention leaves a message's Copy and a quote's text only as its kind and opaque token", async () => {
   const write = vi
@@ -32,7 +28,7 @@ test("a restricted mention leaves a message's Copy and a quote's text only as it
       }}
     >
       <ThreadMessage author={{ name: "Asha" }} side="own" text={text} />
-      <ThreadReplyActions text={text} />
+      <ReplyRow text={text} />
       <QuotedReplyChip
         author={{ name: "Asha" }}
         text={text}
@@ -41,7 +37,7 @@ test("a restricted mention leaves a message's Copy and a quote's text only as it
     </InlineChipProvider>,
   );
   const copies = screen.container.querySelectorAll<HTMLElement>(
-    '[aria-label="Copy message"], [aria-label="Copy reply"]',
+    'button[aria-label^="Copy"]',
   );
   expect(copies.length).toBeGreaterThanOrEqual(2);
   for (const copy of copies) await userEvent.click(copy);
