@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
@@ -64,7 +64,7 @@ export interface FileViewerPdfProps {
    * @default true
    */
   turns?: boolean;
-  /** Called with the page count, once it is known. */
+  /** Called with the page count, once it is known. @default undefined */
   onPages?: (count: number) => void;
 }
 
@@ -349,7 +349,12 @@ export async function pdfPageOf(
   }
 }
 
-/** The stylesheet a page's text needs; React keeps one copy however many stages render it. */
+/**
+ * The stylesheet a page's text needs; React keeps one copy however many stages render it.
+ *
+ * @example
+ * <PdfTextStyle />
+ */
 export function PdfTextStyle() {
   return (
     <style href="file-viewer-pdf-text" precedence="default">
@@ -401,6 +406,9 @@ export function FileViewerPdf({
 /**
  * An open PDF's pages in a vertical scroller. `FileViewerPdf` shows a document with it, and the
  * slide stage a deck's slides where there is no room for its strip.
+ *
+ * @example
+ * <PdfPages doc={doc} name="Q3.pptx" counts="Slide" … />
  */
 export function PdfPages({
   doc,

@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
@@ -134,6 +134,10 @@ export type GridSheetInfo = {
   /** Rows in the whole sheet; more than `rows` when it was cut. Null: more, and nobody counted. */
   total: number | null;
   blocks: number;
+  /** It has columns past `columns`. */
+  moreColumns?: boolean;
+  /** It has pictures or charts that aren't in the copy. */
+  morePictures?: boolean;
 };
 /** A workbook's viewing copy: its parts are at `<base>-<id>.json`, as the host's converter wrote them. */
 export type GridCopy = {
@@ -911,6 +915,7 @@ const GridRow = React.memo(function GridRow({
 
 /** Props for the lazily loaded grid stage. Internal to `FileViewer`. */
 export interface FileViewerGridProps {
+  /** A workbook's viewing copy, or tables already read. */
   source: GridCopy | GridTables;
   /** File name, for the sheet's accessible label. */
   name: string;
@@ -1021,6 +1026,19 @@ export function FileViewerGrid({
 
   const count = Math.max(0, info.rows - source.heads).toLocaleString();
   const cut = info.total === null || info.total > info.rows;
+  const more = [
+    ...(info.total === null
+      ? [`the first ${count} rows`]
+      : cut
+        ? [
+            `the first ${count} of ${(info.total - source.heads).toLocaleString()} rows`,
+          ]
+        : []),
+    ...(info.moreColumns
+      ? [`the first ${info.columns.toLocaleString()} columns`]
+      : []),
+    ...(info.morePictures ? ["some of the pictures"] : []),
+  ];
   return (
     <div
       data-slot="file-viewer-grid"
@@ -1048,16 +1066,12 @@ export function FileViewerGrid({
       ) : (
         <div className="relative min-h-0 flex-1">{loading}</div>
       )}
-      {cut ? (
+      {more.length ? (
         <div
           data-slot="file-viewer-note"
           className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-3 py-2 text-sm"
         >
-          <span className="tabular-nums">
-            {info.total === null
-              ? `Showing the first ${count} rows`
-              : `Showing the first ${count} of ${(info.total - source.heads).toLocaleString()} rows`}
-          </span>
+          <span className="tabular-nums">Showing {more.join(", ")}</span>
           <a
             href={downloadHref}
             download

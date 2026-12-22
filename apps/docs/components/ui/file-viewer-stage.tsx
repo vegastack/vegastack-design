@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
@@ -143,7 +143,12 @@ export function StageToolbar({
   );
 }
 
-/** "3 / 12": where the reader is, in a stage's floating bar. */
+/**
+ * "3 / 12": where the reader is, in a stage's floating bar.
+ *
+ * @example
+ * <StageCount at={3} of={12} label="Page" />
+ */
 export function StageCount({
   at,
   of,
@@ -168,7 +173,12 @@ export function StageCount({
   );
 }
 
-/** A hairline between groups in a stage's bar. */
+/**
+ * A hairline between groups in a stage's bar.
+ *
+ * @example
+ * <StageDivider />
+ */
 export function StageDivider() {
   return <span aria-hidden className="mx-1 h-4 w-px bg-border" />;
 }

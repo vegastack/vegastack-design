@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
@@ -95,12 +95,15 @@ export interface FileViewerCopyProps {
   name: string;
   /** What to draw while the copy is made. */
   shape: FileCopyShape;
-  /** The slide a deck opens at, from 0. */
+  /** The slide a deck opens at, from 0. @default undefined */
   startAt?: number | null;
   /** The original, for "Download all". */
   downloadHref: string;
+  /** The viewer's zoom command slot: +/−/0 on the keyboard call it. */
   zoomRef: React.RefObject<((op: "in" | "out" | "reset") => void) | null>;
+  /** The viewer's find command slot: ⌘/Ctrl+F calls it. */
   findRef: React.RefObject<(() => void) | null>;
+  /** The viewer's key slot: arrows move the slide or the chosen cell. */
   keysRef: React.RefObject<((key: string) => boolean) | null>;
   /** The copy is here: what it holds, and in words. */
   onReady: (info: FileCopyInfo, facts: string) => void;
@@ -110,7 +113,12 @@ export interface FileViewerCopyProps {
   fallback: React.ReactNode;
 }
 
-/** Why the host made no copy of a file. The viewer puts it in words. */
+/**
+ * Why the host made no copy of a file. The viewer puts it in words.
+ *
+ * @example
+ * throw new NoCopy("locked");
+ */
 export class NoCopy extends Error {
   constructor(readonly reason: string) {
     super(reason);

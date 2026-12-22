@@ -1,4 +1,4 @@
-// @vegastack file-viewer@0.190.0 sha256-lSTxWkHDipwwu6+eHCYrupKoZwNZJzqptptrv8Kt2Bo=
+// @vegastack file-viewer@0.190.0 sha256-tOIaZkqaRHniM246maQ1DcncfGSbcRbpE9F5vs3jGSM=
 
 "use client";
 
@@ -55,9 +55,12 @@ export interface FileViewerSlidesProps extends Omit<
 > {
   /** Each slide's title, for its name in the strip; empty where it has none. */
   titles: readonly string[];
-  /** The speaker's notes, one per slide. Left out, no notes show at all (a public link). */
+  /**
+   * The speaker's notes, one per slide. Left out, no notes show at all (a public link).
+   * @default undefined
+   */
   notes?: readonly string[];
-  /** The slide it opens at, from 0. */
+  /** The slide it opens at, from 0. @default undefined */
   startAt?: number | null;
   /** The viewer's key slot: arrows, Page Up/Down, Home and End move between slides. */
   keysRef: React.RefObject<((key: string) => boolean) | null>;
