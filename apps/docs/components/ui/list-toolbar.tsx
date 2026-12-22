@@ -1,4 +1,4 @@
-// @vegastack list-toolbar@0.188.0 sha256-3MzBw3g9qqxe9OLQLIkqiGO4g4Bc1/rRp3rur55bTlE=
+// @vegastack list-toolbar@0.188.0 sha256-Fhc0d6Lh08n6gqY2pbrqukxObM5+//HlBH6wcSFv6ik=
 
 "use client";
 
@@ -1380,10 +1380,13 @@ export function ListToolbar({
           compact ? "h-7" : "h-8",
           // 320px when there is room, down to 144px; open from an icon, it takes the row's free
           // room and the tools stay in view.
-          iconSearch ? "w-auto min-w-0 flex-1" : "w-80 min-w-36 shrink",
-          // Not measured yet: a field holding a query stays, in the room there is; an empty one
-          // is its icon.
-          !live && (search.value !== "" ? "min-w-0" : cssFold(3)?.hide),
+          iconSearch ? "w-auto flex-1" : "w-80 min-w-36 shrink",
+          // Folded, its narrowest is a tool's width, as the collapse arithmetic counts it: a row
+          // with less than that puts the primary on the next line instead of squeezing the query.
+          (iconSearch || (!live && search.value !== "")) &&
+            (compact ? "min-w-7" : "min-w-8"),
+          // Not measured yet: an empty field folds to its icon.
+          !live && search.value === "" && cssFold(3)?.hide,
         )}
       />
     );
