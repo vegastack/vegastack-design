@@ -718,6 +718,7 @@ writeFileSync(
           `(x: ${dbl(x)}, y: ${dbl(y)}, w: ${dbl(w)}, h: ${dbl(h)})`,
       )
       .join(", ")}];\n` +
+    `  /// Which field (0 a, 1 b, 2 c) tints the solid base.\n  static const auroraBase = ${"abc".indexOf(HERO.aurora.base)};\n` +
     `  static const auroraOverhang = ${HERO.aurora.overhang};\n` +
     `  /// The loop's stops: (dx, dy) as fractions of the layer, and its scale. Fields a and c run it over [period]; b runs it backwards over 1.5 of it.\n` +
     `  static const auroraDrift = [${HERO.aurora.drift
@@ -730,6 +731,8 @@ writeFileSync(
     `  static const auroraMixLight = ${heroMix("light")};\n  static const auroraMixDark = ${heroMix("dark")};\n  static const auroraGrain = 0.18;\n` +
     `  /// Conic ring: orange, pink, purple, blue, orange around a surface centre (closest-side at 50% 55%, solid to ${HERO.conic.centre.solidTo * 100}%).\n` +
     `  static const conicStops = ['orange', 'pink', 'purple', 'blue', 'orange'];\n  static const conicCentre = (x: ${HERO.conic.centre.x}, y: ${HERO.conic.centre.y}, solidTo: ${HERO.conic.centre.solidTo});\n` +
+    `  /// How strongly the ring lies on its base (${HERO.conic.base.color.replace("tag-", "")} mixed into the surface by [conicBase]).\n` +
+    `  static const conicRingLight = ${HERO.conic.ring.light};\n  static const conicRingDark = ${HERO.conic.ring.dark};\n  static const conicBase = ${HERO.conic.base.mix};\n` +
     `  /// Grain-soft: orange 30% top-left and pink 26% bottom-right washes, 120%×90%, clear at 60%; still.\n` +
     `  static const grainSoftWashes = [(hue: 'orange', alpha: ${dbl(grainA.mix.light)}, x: ${dbl(grainA.x)}, y: ${dbl(grainA.y)}), (hue: 'pink', alpha: ${dbl(grainB.mix.light)}, x: ${dbl(grainB.x)}, y: ${dbl(grainB.y)})];\n` +
     `${groundNames.map(groundDart).join("\n")}\n` +
